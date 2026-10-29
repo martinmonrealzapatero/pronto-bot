@@ -1,0 +1,72 @@
+// Claude calls. Every call is logged in llm_calls with tokens and cost,
+// never with its content. Model names come from the settings table.
+import Anthropic from "npm:@anthropic-ai/sdk@0.134.0";
+import { sql } from "./db.ts";
+
+const client = new Anthropic({ apiKey: (Deno.env.get("ANTHROPIC_API_KEY") ?? "").trim() });
+
+// US dollars per million tokens: input, output, cache read. Check before
+// launch against Anthropic's pricing page; unknown models cost 0 here.
+const PRICES: Record<string, [number, number, number]> = {
+  "claude-sonnet-5-5": [2, 10, 0.2],
+  "claude-haiku-5-5": [0.1, 0.5, 0.01],
+  "claude-opus-5-5": [4, 20, 0.2],
+};
+
+export type Purpose = "receipt_read" | "daily_ideas" | "free_text" | "weekly" | "classify" | "exclusions";
+
+export async function models() {
+  const [s] = await sql`select main_model, small_model from settings`;
+  return { main: s.main_model as string, small: s.small_model as string };
+}
+
+// Sends one request and returns the parsed JSON answer, or null if the
+// model declined or the answer could not be read.
+export async function askJson<T>(opts: {
+  purpose: Purpose;
+  model: string;
+  system: string;
+  user: string;
+  schema: Record<string, unknown>;
+  effort: "low" | "medium" | "high";
+  maxTokens: number;
+  participantId: string | null;
+}): Promise<T | null> {
+  const isSonnet = opts.model.startsWith("claude-sonnet");
+  const params = {
+    model: opts.model,
+    max_tokens: opts.maxTokens,
+    system: opts.system,
+    messages: [{ role: "user" as const, content: opts.user }],
+    output_config: { effort: opts.effort, format: { type: "json_schema", schema: opts.schema } },
+  };
+  // On Sonnet, a declined request is retried server-side on a fallback model.
+  const res: any = isSonnet
+    ? await client.beta.messages.create({
+        ...params,
+        betas: ["server-side-fallback-2026-07-01"],
+        fallbacks: "default",
+      } as any)
+    : await client.messages.create(params as any);
+
+  await logCall(opts.purpose, res.model ?? opts.model, res.usage, opts.participantId);
+
+  if (res.stop_reason === "refusal" || res.stop_reason === "max_tokens") return null;
+  const text = (res.content ?? []).filter((b: any) => b.type === "text").map((b: any) => b.text).join("");
+  try {
+    return JSON.parse(text) as T;
+  } catch {
+    return null;
+  }
+}
+
+async function logCall(purpose: Purpose, model: string, usage: any, participantId: string | null) {
+  const input = usage?.input_tokens ?? 0;
+  const output = usage?.output_tokens ?? 0;
+  const cached = usage?.cache_read_input_tokens ?? 0;
+  const [pIn, pOut, pCache] = PRICES[model] ?? [0, 0, 0];
+  const cost = (input * pIn + output * pOut + cached * pCache) / 1_000_000;
+  await sql`
+    insert into llm_calls (purpose, model, input_tokens, output_tokens, cached_tokens, cost_usd, participant_id)
+    values (${purpose}, ${model}, ${input}, ${output}, ${cached}, ${cost}, ${participantId})`;
+}

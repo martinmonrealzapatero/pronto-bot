@@ -1,0 +1,19 @@
+# Secrets and local settings never go in the repository.
+# Secrets live only in Supabase's Edge Function Secrets page.
+.env
+.env.*
+*.local
+supabase/.temp/
+supabase/.branches/
+supabase/functions/.env
+
+# Real receipts and personal data stay out of the code.
+# Use fake fixtures only (see build brief).
+receipts/
+exports/
+*.csv
+
+# Mac and editor files
+.DS_Store
+.vscode/
+node_modules/
