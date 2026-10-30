@@ -266,27 +266,45 @@ export async function sendRecipe(p: { id: string; telegram_chat_id: number }, o:
     where id = any(${o.item_ids}::uuid[])`;
   if (!items.length) return false;
   const { main } = await models();
-  const recipe = await askJson<{ ingredients: { name: string; amount: string }[]; steps: string[]; doneness: string }>({
-    purpose: "daily_ideas",
-    model: main,
-    system: RECIPE_SYSTEM,
-    user: `Dish: ${o.title}\nServings: ${servings}\nCooking time: about ${o.minutes} minutes\nFoods:\n${items.map((i) => `- ${shortName(i.name)}`).join("\n")}`,
-    schema: RECIPE_SCHEMA,
-    effort: "low",
-    maxTokens: 4000,
-    participantId: p.id,
-  }).catch((e) => {
-    logError("recipe", e);
-    return null;
-  });
-  if (!recipe?.steps?.length) return false;
-
-  // The same checks as the ideas: nothing blocked, no raw meat.
   const blocked = await blocklist(p.id);
-  const allText = [...recipe.ingredients.map((i) => i.name), ...recipe.steps, recipe.doneness].join(" ");
-  if (isBlocked(allText, blocked)) return false;
-  // "until no longer raw inside" is fine; serving meat raw is not.
-  if (items.some((i) => i.food_group === "raw_meat") && SERVED_RAW.test(allText)) return false;
+  const foods = items.map((i) => `- ${shortName(i.name)}`).join("\n");
+  const write = (extra: string) =>
+    askJson<{ ingredients: { name: string; amount: string }[]; steps: string[]; doneness: string }>({
+      purpose: "daily_ideas",
+      model: main,
+      system: RECIPE_SYSTEM,
+      user: `Dish: ${o.title}\nServings: ${servings}\nCooking time: about ${o.minutes} minutes\nFoods:\n${foods}${extra}`,
+      schema: RECIPE_SCHEMA,
+      effort: "low",
+      maxTokens: 4000,
+      participantId: p.id,
+    }).catch((e) => {
+      logError("recipe", e);
+      return null;
+    });
+  // The same checks as the ideas: nothing blocked, no meat served raw
+  // ("until no longer raw inside" is fine).
+  const passes = (r: { ingredients: { name: string }[]; steps: string[]; doneness: string } | null) => {
+    if (!r?.steps?.length) return false;
+    const text = [...r.ingredients.map((i) => i.name), ...r.steps, r.doneness].join(" ");
+    if (isBlocked(text, blocked)) return false;
+    return !(items.some((i) => i.food_group === "raw_meat") && SERVED_RAW.test(text));
+  };
+
+  // If the recipe fails, it almost always added something that isn't in the
+  // idea (butter, cream, a garnish). Ask once more, strictly. Claude is never
+  // told which word failed, so no one's allergies are revealed.
+  let recipe = await write("");
+  if (!passes(recipe)) {
+    await logEvent(p.id, "recipe_rewritten");
+    recipe = await write(
+      "\nUse strictly only the foods listed above, plus salt, pepper, oil and water. Do not mention any other food at all, not even as an option, a swap or a garnish.",
+    );
+  }
+  if (!recipe || !passes(recipe)) {
+    await logEvent(p.id, "recipe_blocked");
+    return false;
+  }
 
   const have = recipe.ingredients.map((i) => `• ${escapeHtml(i.name)} – ${escapeHtml(i.amount)}`).join("\n");
   const steps = recipe.steps.slice(0, 8).map((s, n) => `${n + 1}. ${escapeHtml(s)}`).join("\n");

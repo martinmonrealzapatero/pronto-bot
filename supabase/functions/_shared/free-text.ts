@@ -30,7 +30,7 @@ Pick one category:
 - privacy_question: they ask about their data, privacy or deletion.
 - chat: greetings, thanks or small talk.
 - unclear: anything else.
-meal: "dinner" if they mention tonight, dinner or this evening; "lunch" if they mention lunch or midday; otherwise "any".
+meal: "dinner" if they mention tonight, dinner or this evening; "lunch" if they mention lunch, midday or afternoon; otherwise "any".
 When in doubt between leave_or_stop and anything else, choose leave_or_stop.`;
 
 // The meal the person named, or by the clock: before 15:00 lunch, after that dinner.

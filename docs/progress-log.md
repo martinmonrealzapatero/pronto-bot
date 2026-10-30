@@ -10,6 +10,8 @@ From Martin's tests ("cooking for 3 tonight", fridge view, tapping an idea):
 - **Full day names** in the fridge list: "by Sunday", not "by Sun".
 - **Recipe on tap** (scripts section 6, brought forward from Release 2): tapping an idea now sends its recipe. It is written only for the chosen dish (one call, not three), from that idea's foods plus salt, pepper, oil and water, scaled to the servings, with "You have", "You need to buy: nothing", up to 8 steps, a doneness check for meat and eggs, and the safety line. Code checks the recipe against the allergen and diet list, and for meat served raw; if it fails, no recipe is sent. [Start cooking], [Swap this] and [Not cooking this] stay in Release 2.
 - Type-check clean; 20 automatic tests pass (now also checking full day names).
+- Martin: "afternoon" and "midday" also mean lunch (added).
+- Martin: a safe idea should always get a recipe. If a recipe fails the code check, it's almost always because Claude added something extra (butter, cream, a garnish), so it is now asked once more to use strictly only the listed foods. It is never told which word failed, so no allergy is revealed to the AI, and the AI never overrules the code check. Only if the rewrite also fails is the fallback message sent; both cases are logged (`recipe_rewritten`, `recipe_blocked`).
 - **New wording to approve:** "Good choice! I've noted it and updated your fridge. Here's the recipe:", and "I couldn't write a safe recipe for this one, sorry. The idea above still stands."
 
 ## 30 October 2026 – Code review, fixes, and settings changes (deployed)
