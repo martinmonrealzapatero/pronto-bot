@@ -136,7 +136,7 @@ For households of 2 or more, add \[Cooking for 3 ▾\] so the headcount can be c
 - Run the allergen and diet filter before sending.
 - Each option has a one-line reason.
 - Do not repeat the same dish within 3 days unless the person asked to re-cook it.
-- A tap logs the plan and deducts the ingredients from the fridge, marked as planned.
+- A tap logs the plan and sends the recipe, which ends with \[✅ Cooked\] \[↩️ Back\]. While planned, the meal's ingredients are reserved (left out of the next ideas). Cooked, or no answer within 12 hours: the meal is logged and its ingredients deducted. Back: the same ideas are shown again.
 - If there is no reply, do not nag. After 3 days of silence, send once: "Still want these ideas? \[Keep going\] \[Pause\]".
 
 **Log:** daily\_sent, option\_tapped (1, 2 or 3), ate\_out, skipped, cooked\_other, headcount\_changed, no\_response, silence\_check\_sent, silence\_check\_answer.

@@ -160,3 +160,12 @@ Deno.test("typedPhrases: splits an 'Other' answer into phrases", () => {
   assertEquals(typedPhrases("kiwi and stone fruit, mango"), ["kiwi", "stone fruit", "mango"]);
   assertEquals(typedPhrases("kiwi e fragole"), ["kiwi", "fragole"]);
 });
+
+// --- Meal idea wording --------------------------------------------------------------
+
+Deno.test("sentence: a reason always ends with a full stop", async () => {
+  const { sentence } = await import("../_shared/meals.ts");
+  assertEquals(sentence("Uses chicken and rocket, both expiring soon"), "Uses chicken and rocket, both expiring soon.");
+  assertEquals(sentence("Quick and easy!"), "Quick and easy!");
+  assertEquals(sentence("Uses the chicken (cook by tomorrow)"), "Uses the chicken (cook by tomorrow)");
+});

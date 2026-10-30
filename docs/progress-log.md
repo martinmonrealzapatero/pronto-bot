@@ -2,7 +2,22 @@
 
 Newest entry on top. Plain language, no secrets.
 
-## 30 October 2026 – Meal ideas: Martin's test round (built, checked, not deployed)
+## 30 October 2026 – Recipes: Cooked / Back, reserved ingredients, new layout (built, checked, not deployed)
+
+From Martin's test of "something for after work today" and the recipe:
+- **Grammar:** a reason without a full stop ran into the "may have" note ("…expiring soon Needs piadina…"). Each reason now always ends as a full sentence (tested).
+- **Planned, then cooked** (Martin's design, matching scripts 5: "a tap logs the plan"): tapping an idea now marks it as **planned** and sends the recipe, which ends with **[✅ Cooked] [↩️ Back]**.
+  - Cooked: the meal goes into the meal log, and its fresh ingredients are marked as partly used.
+  - Back: the meal is no longer planned, and the same ideas are shown again.
+  - No answer within **12 hours**: the background job counts it as cooked (marked in the meal log as assumed).
+- **Reserved ingredients:** while a meal is planned, its ingredients are left out of the next meal ideas, until it's confirmed or Martin goes back.
+- **Recipe layout:** ⏱️ time · 👤 servings, 🧺 You have (with amounts), 🛒 You need to buy, 👩‍🍳 Steps numbered 1️⃣ to 8️⃣ with space between them, ✅ doneness check.
+- **Timer:** not added. A live countdown needs the bot to keep editing a message for minutes, but our functions stop after about 2.5 minutes, and the background job runs every 15 minutes, so alerts would be late. Martin agreed it works well without; reconsider in Release 2 if testers ask.
+- **Database update:** `20261030150000_suggestion_planned.sql` adds the "planned" state (not pushed yet).
+- Type-check clean; 21 automatic tests pass.
+- **New wording to approve:** "Good choice! Here's the recipe:", "✅ Cooked", "↩️ Back", "Great, enjoy! I've noted it and updated your fridge."
+
+## 30 October 2026 – Meal ideas: Martin's test round (deployed)
 
 From Martin's tests ("cooking for 3 tonight", fridge view, tapping an idea):
 - **"Tonight" gave lunch ideas**, because the bot chose lunch or dinner by the clock only. Haiku now also notes the meal named ("tonight", "dinner" or "this evening" means dinner; "lunch" means lunch); the clock is only the fallback.
@@ -10,7 +25,7 @@ From Martin's tests ("cooking for 3 tonight", fridge view, tapping an idea):
 - **Full day names** in the fridge list: "by Sunday", not "by Sun".
 - **Recipe on tap** (scripts section 6, brought forward from Release 2): tapping an idea now sends its recipe. It is written only for the chosen dish (one call, not three), from that idea's foods plus salt, pepper, oil and water, scaled to the servings, with "You have", "You need to buy: nothing", up to 8 steps, a doneness check for meat and eggs, and the safety line. Code checks the recipe against the allergen and diet list, and for meat served raw; if it fails, no recipe is sent. [Start cooking], [Swap this] and [Not cooking this] stay in Release 2.
 - Type-check clean; 20 automatic tests pass (now also checking full day names).
-- Martin: "afternoon" and "midday" also mean lunch (added).
+- Martin: "afternoon" and "midday" also mean lunch (added). Haiku now judges the meal from the whole message, not just keywords ("after work" means dinner, "before my 2pm meeting" means lunch); the clock is only used when the message gives no hint.
 - Martin: a safe idea should always get a recipe. If a recipe fails the code check, it's almost always because Claude added something extra (butter, cream, a garnish), so it is now asked once more to use strictly only the listed foods. It is never told which word failed, so no allergy is revealed to the AI, and the AI never overrules the code check. Only if the rewrite also fails is the fallback message sent; both cases are logged (`recipe_rewritten`, `recipe_blocked`).
 - **New wording to approve:** "Good choice! I've noted it and updated your fridge. Here's the recipe:", and "I couldn't write a safe recipe for this one, sorry. The idea above still stands."
 

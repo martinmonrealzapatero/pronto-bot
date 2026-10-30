@@ -5,7 +5,7 @@
 import "../_shared/edge-runtime.ts";
 import { sql } from "../_shared/db.ts";
 import { answerCallback, editKeyboard, editMessage, Keyboard, sendMessage } from "../_shared/telegram.ts";
-import { ideasTap, sendRecipe } from "../_shared/meals.ts";
+import { confirmCooked, ideasTap, recipeButtons, sendRecipe, showIdeasAgain } from "../_shared/meals.ts";
 import { zoneForPlace } from "../_shared/time.ts";
 import { logError } from "../_shared/log.ts";
 import { logEvent } from "../_shared/events.ts";
@@ -367,10 +367,23 @@ async function handleCallback(cb: any) {
     const label = result.title ?? (choice === "out" ? T.ateOut : choice === "skip" ? T.skipped : T.cookedOther);
     await editKeyboard(chatId, messageId, []);
     await sendMessage(chatId, `✓ ${label}\n${result.title ? T.mealNoted : T.outcomeNoted}`);
-    // The recipe for the chosen dish (scripts section 6).
-    if (result.option && !(await sendRecipe(p, result.option, result.servings ?? 1))) {
-      return sendMessage(chatId, T.recipeFailed);
+    // The recipe for the chosen dish (scripts section 6), with [Cooked] [Back].
+    if (result.option && !(await sendRecipe(p, result.option, result.servings ?? 1, suggestionId))) {
+      return sendMessage(chatId, T.recipeFailed, recipeButtons(suggestionId));
     }
+    return;
+  }
+
+  // [Cooked] or [Back] under a recipe.
+  if (data.startsWith("k:")) {
+    const [, suggestionId, choice] = data.split(":");
+    await editKeyboard(chatId, messageId, []);
+    if (choice === "back") {
+      await showIdeasAgain(p.id, chatId, suggestionId);
+      return;
+    }
+    const title = await confirmCooked(p.id, suggestionId, false);
+    if (title) return sendMessage(chatId, `✓ ${title}\n${T.cookedNoted}`);
     return;
   }
 

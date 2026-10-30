@@ -21,7 +21,10 @@ type Item = {
   id: string; name: string; raw_text: string | null; food_group: string; storage: string;
   est_use_by: Date | null; is_staple: boolean;
 };
-type Option = { title: string; emoji: string; minutes: number; reason: string; item_ids: string[]; uses_urgent: boolean; may_have: string[] };
+type Option = {
+  title: string; emoji: string; minutes: number; reason: string; item_ids: string[];
+  uses_urgent: boolean; may_have: string[]; note?: string;
+};
 
 const SYSTEM = `You suggest home meals from what is already in someone's kitchen.
 You get a numbered list of the foods they have, with days left before each should be used, and which are only "may have" (they may have run out).
@@ -91,7 +94,9 @@ export async function sendIdeas(
            or i.food_group in ('pantry', 'drink'))
     order by i.est_use_by nulls last`;
   const blocked = await blocklist(p.id);
-  const safe = items.filter((i) => !isBlocked(`${i.name} ${i.raw_text ?? ""}`, blocked));
+  // Ingredients of a planned meal not yet confirmed as cooked are kept for it.
+  const reserved = await reservedItemIds(p.id);
+  const safe = items.filter((i) => !reserved.has(i.id) && !isBlocked(`${i.name} ${i.raw_text ?? ""}`, blocked));
 
   if (!safe.length) {
     if (!opts.scheduled) await sendMessage(chatId, items.length ? T.noIdeas : T.fridgeEmpty);
@@ -182,30 +187,86 @@ async function sendOptions(
   p: P, slot: "lunch" | "dinner", servings: number, tz: string, chosen: Option[], urgent: Item | null, onRequest: boolean,
 ): Promise<boolean> {
   const chatId = p.telegram_chat_id;
+  chosen.forEach((o, n) => {
+    const main = o.uses_urgent && n === 0 && urgent
+      ? T.urgentNote(shortName(urgent.name).toLowerCase(), byWhen(urgent.est_use_by!, tz))
+      : sentence(o.reason);
+    o.note = o.may_have.length ? `${main} ${T.mayHaveNote(o.may_have.join(", "))}` : main;
+  });
   const [s] = await sql`
     insert into suggestions (participant_id, slot, servings, options)
     values (${p.id}, ${slot}, ${servings}, ${sql.json(chosen)})
     returning id`;
-
-  const lines = chosen.map((o, n) => {
-    const note = o.uses_urgent && n === 0 && urgent
-      ? T.urgentNote(shortName(urgent.name).toLowerCase(), byWhen(urgent.est_use_by!, tz))
-      : o.reason;
-    const mayHave = o.may_have.length ? ` ${T.mayHaveNote(o.may_have.join(", "))}` : "";
-    return `${n + 1}. ${o.emoji} <b>${escapeHtml(o.title)}</b>, about ${o.minutes} min.\n<i>${escapeHtml(note)}${escapeHtml(mayHave)}</i>`;
-  });
-  const text = `<b>${T.ideasHeader(slot, servings)}</b>\n\n${lines.join("\n\n")}\n\n${T.ideasDisclaimer}`;
-  await sendMessage(chatId, text, [
-    chosen.map((_, n) => ({ text: String(n + 1), callback_data: `s:${s.id}:${n + 1}` })),
-    [{ text: T.ateOut, callback_data: `s:${s.id}:out` }, { text: T.skipped, callback_data: `s:${s.id}:skip` }],
-    [{ text: T.cookedOther, callback_data: `s:${s.id}:other` }],
-  ], true);
+  await sendMessage(chatId, ideasText(slot, servings, chosen), ideasButtons(s.id, chosen.length), true);
   await logEvent(p.id, "daily_sent", { slot, on_request: onRequest, options: chosen.length });
   return true;
 }
 
-// A tap under the ideas: logs the outcome; a chosen meal goes into the
-// meal log and its fresh ingredients are marked as partly used.
+// A reason always ends as a full sentence, so a following note reads well.
+export function sentence(text: string): string {
+  const t = text.trim();
+  return /[.!?)]$/.test(t) ? t : `${t}.`;
+}
+
+function ideasText(slot: "lunch" | "dinner", servings: number, options: Option[]): string {
+  const lines = options.map((o, n) =>
+    `${n + 1}. ${o.emoji} <b>${escapeHtml(o.title)}</b>, about ${o.minutes} min.\n<i>${escapeHtml(o.note ?? sentence(o.reason))}</i>`
+  );
+  return `<b>${T.ideasHeader(slot, servings)}</b>\n\n${lines.join("\n\n")}\n\n${T.ideasDisclaimer}`;
+}
+
+function ideasButtons(suggestionId: string, count: number) {
+  return [
+    Array.from({ length: count }, (_, n) => ({ text: String(n + 1), callback_data: `s:${suggestionId}:${n + 1}` })),
+    [{ text: T.ateOut, callback_data: `s:${suggestionId}:out` }, { text: T.skipped, callback_data: `s:${suggestionId}:skip` }],
+    [{ text: T.cookedOther, callback_data: `s:${suggestionId}:other` }],
+  ];
+}
+
+// Item ids reserved by planned meals that aren't confirmed yet.
+async function reservedItemIds(pid: string): Promise<Set<string>> {
+  const rows = await sql`
+    select options, tapped_option from suggestions
+    where participant_id = ${pid} and outcome = 'planned' and tapped_option is not null`;
+  const ids = new Set<string>();
+  for (const r of rows) for (const id of r.options[r.tapped_option - 1]?.item_ids ?? []) ids.add(id);
+  return ids;
+}
+
+// [Back] under a recipe: the meal is no longer planned, and the same ideas
+// are shown again to choose from.
+export async function showIdeasAgain(pid: string, chatId: number, suggestionId: string): Promise<boolean> {
+  const [s] = await sql`
+    update suggestions set tapped_option = null, tapped_at = null, outcome = null
+    where id = ${suggestionId} and participant_id = ${pid} and outcome = 'planned'
+    returning slot, servings, options`;
+  if (!s) return false;
+  await logEvent(pid, "recipe_back");
+  await sendMessage(chatId, ideasText(s.slot, s.servings, s.options), ideasButtons(suggestionId, s.options.length), true);
+  return true;
+}
+
+// [Cooked] under a recipe, or 12 hours without an answer (assumed = true):
+// the meal goes into the meal log and its fresh ingredients are partly used.
+export async function confirmCooked(pid: string, suggestionId: string, assumed: boolean): Promise<string | null> {
+  const [s] = await sql`
+    update suggestions set outcome = 'cooked'
+    where id = ${suggestionId} and participant_id = ${pid} and outcome = 'planned'
+    returning servings, options, tapped_option`;
+  if (!s) return null;
+  const o: Option = s.options[s.tapped_option - 1];
+  await sql`
+    insert into meal_log (participant_id, dish_name, servings, ingredients_deducted, assumed)
+    values (${pid}, ${o.title}, ${s.servings}, ${sql.json(o.item_ids)}, ${assumed})`;
+  await sql`
+    update items set status = 'partly', opened_at = coalesce(opened_at, now())
+    where id = any(${o.item_ids}::uuid[]) and not is_staple and status = 'full'`;
+  await logEvent(pid, assumed ? "cooked_assumed" : "cooked_confirmed");
+  return o.title;
+}
+
+// A tap under the ideas. A chosen meal is "planned": its recipe is sent and
+// its ingredients are reserved until [Cooked] (or 12 hours) or [Back].
 export async function ideasTap(
   pid: string, suggestionId: string, choice: string,
 ): Promise<{ ok: boolean; title?: string; option?: Option; servings?: number }> {
@@ -215,13 +276,7 @@ export async function ideasTap(
   if (["1", "2", "3"].includes(choice)) {
     const o: Option | undefined = s.options[Number(choice) - 1];
     if (!o) return { ok: false };
-    await sql`update suggestions set tapped_option = ${Number(choice)}, tapped_at = now(), outcome = 'cooked' where id = ${s.id}`;
-    await sql`
-      insert into meal_log (participant_id, dish_name, servings, ingredients_deducted, assumed)
-      values (${pid}, ${o.title}, ${s.servings}, ${sql.json(o.item_ids)}, false)`;
-    await sql`
-      update items set status = 'partly', opened_at = coalesce(opened_at, now())
-      where id = any(${o.item_ids}::uuid[]) and not is_staple and status = 'full'`;
+    await sql`update suggestions set tapped_option = ${Number(choice)}, tapped_at = now(), outcome = 'planned' where id = ${s.id}`;
     await logEvent(pid, "option_tapped", { option: Number(choice) });
     return { ok: true, title: o.title, option: o, servings: s.servings };
   }
@@ -260,7 +315,9 @@ const RECIPE_SCHEMA = {
 };
 
 // Returns false if no recipe could be written safely.
-export async function sendRecipe(p: { id: string; telegram_chat_id: number }, o: Option, servings: number): Promise<boolean> {
+export async function sendRecipe(
+  p: { id: string; telegram_chat_id: number }, o: Option, servings: number, suggestionId: string,
+): Promise<boolean> {
   const items: Item[] = await sql`
     select id, name, raw_text, food_group, storage, est_use_by, is_staple from items
     where id = any(${o.item_ids}::uuid[])`;
@@ -306,18 +363,26 @@ export async function sendRecipe(p: { id: string; telegram_chat_id: number }, o:
     return false;
   }
 
-  const have = recipe.ingredients.map((i) => `• ${escapeHtml(i.name)} – ${escapeHtml(i.amount)}`).join("\n");
-  const steps = recipe.steps.slice(0, 8).map((s, n) => `${n + 1}. ${escapeHtml(s)}`).join("\n");
+  const KEYCAPS = ["1️⃣", "2️⃣", "3️⃣", "4️⃣", "5️⃣", "6️⃣", "7️⃣", "8️⃣"];
+  const have = recipe.ingredients.map((i) => `▫️ ${escapeHtml(i.name)} · <i>${escapeHtml(i.amount)}</i>`).join("\n");
+  const steps = recipe.steps.slice(0, 8).map((st, n) => `${KEYCAPS[n]} ${escapeHtml(st)}`).join("\n\n");
   const text = [
-    `${o.emoji} <b>${escapeHtml(o.title)}</b>`,
-    `${o.minutes} min · ${servings} serving${servings === 1 ? "" : "s"}`,
-    `<b>${T.youHave}</b>\n${have}`,
-    `<b>${T.youNeedToBuy}</b> ${T.nothing}`,
-    `<b>${T.steps}</b>\n${steps}`,
-    recipe.doneness ? `<i>${escapeHtml(recipe.doneness)}</i>` : "",
+    `${o.emoji} <b>${escapeHtml(o.title)}</b>\n⏱️ ${o.minutes} min · 👤 ${servings} serving${servings === 1 ? "" : "s"}`,
+    `🧺 <b>${T.youHave}</b>\n${have}`,
+    `🛒 <b>${T.youNeedToBuy}</b> ${T.nothing}`,
+    `👩‍🍳 <b>${T.steps}</b>\n\n${steps}`,
+    recipe.doneness ? `✅ <i>${escapeHtml(recipe.doneness)}</i>` : "",
     T.ideasDisclaimer,
   ].filter(Boolean).join("\n\n");
-  await sendMessage(p.telegram_chat_id, text, undefined, true);
+  await sendMessage(p.telegram_chat_id, text, recipeButtons(suggestionId), true);
   await logEvent(p.id, "recipe_sent");
   return true;
+}
+
+// Under a recipe: confirm it was cooked, or go back to the other ideas.
+export function recipeButtons(suggestionId: string) {
+  return [[
+    { text: T.cookedButton, callback_data: `k:${suggestionId}:cooked` },
+    { text: T.backButton, callback_data: `k:${suggestionId}:back` },
+  ]];
 }

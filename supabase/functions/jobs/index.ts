@@ -12,11 +12,11 @@ import { formLink } from "../_shared/participants.ts";
 import { T } from "../_shared/texts.ts";
 import { keepOneCopy, processReceipt } from "../_shared/receipt-flow.ts";
 import { inQuietHours, localMinutes } from "../_shared/time.ts";
-import { sendIdeas } from "../_shared/meals.ts";
+import { confirmCooked, sendIdeas } from "../_shared/meals.ts";
 
 
 Deno.serve(async () => {
-  const done = { nudged: 0, expired: 0, fileRefsCleared: 0, retried: 0, ideasSent: 0 };
+  const done = { nudged: 0, expired: 0, fileRefsCleared: 0, retried: 0, ideasSent: 0, assumedCooked: 0 };
   try {
     const due = await sql`
       select p.id, p.code, p.telegram_chat_id, coalesce(p.time_zone, 'Europe/Rome') as tz
@@ -82,6 +82,14 @@ Deno.serve(async () => {
       await logEvent(s.id, "receipt_retry", { receipt: s.receipt_id });
       await processReceipt(s, s.receipt_id);
       done.retried++;
+    }
+
+    // A planned meal with no [Cooked] or [Back] after 12 hours counts as cooked.
+    const planned = await sql`
+      select id, participant_id from suggestions
+      where outcome = 'planned' and tapped_at < now() - interval '12 hours'`;
+    for (const m of planned) {
+      if (await confirmCooked(m.participant_id, m.id, true)) done.assumedCooked++;
     }
 
     // A "Same receipt?" question unanswered for a day: keep the best copy.

@@ -131,7 +131,10 @@ export const T = {
   // New wording, waiting for Martin's approval:
   mayHaveNote: (names: string) => `Needs ${names}, which I think you may have.`,
   ideasDisclaimer: "Ideas can be wrong: always check use-by dates and allergens on the pack.",
-  mealNoted: "Good choice! I've noted it and updated your fridge. Here's the recipe:",
+  mealNoted: "Good choice! Here's the recipe:",
+  cookedButton: "✅ Cooked",
+  backButton: "↩️ Back",
+  cookedNoted: "Great, enjoy! I've noted it and updated your fridge.",
   recipeFailed: "I couldn't write a safe recipe for this one, sorry. The idea above still stands.",
   // Recipe headings (scripts section 6).
   youHave: "You have:",
