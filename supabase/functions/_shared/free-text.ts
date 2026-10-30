@@ -30,7 +30,14 @@ Pick one category:
 - privacy_question: they ask about their data, privacy or deletion.
 - chat: greetings, thanks or small talk.
 - unclear: anything else.
+meal: "dinner" if they mention tonight, dinner or this evening; "lunch" if they mention lunch or midday; otherwise "any".
 When in doubt between leave_or_stop and anything else, choose leave_or_stop.`;
+
+// The meal the person named, or by the clock: before 15:00 lunch, after that dinner.
+function slotFor(p: Participant, meal: string | undefined): "lunch" | "dinner" {
+  if (meal === "lunch" || meal === "dinner") return meal;
+  return localMinutes(p.time_zone ?? "Europe/Rome") < 15 * 60 ? "lunch" : "dinner";
+}
 
 const ROUTER_SCHEMA = {
   type: "object",
@@ -47,8 +54,9 @@ const ROUTER_SCHEMA = {
     },
     setting: { type: "string", enum: ["servings", "cook_time", "meal_times", "time_zone", "diet_or_allergy", "none"] },
     value: { type: "string" },
+    meal: { type: "string", enum: ["lunch", "dinner", "any"] },
   },
-  required: ["category", "foods", "setting", "value"],
+  required: ["category", "foods", "setting", "value", "meal"],
   additionalProperties: false,
 };
 
@@ -59,7 +67,7 @@ type Participant = {
 export async function handleFreeText(p: Participant, chatId: number, text: string) {
   const { small } = await models();
   const routed = await askJson<{
-    category: string; foods: { name: string; change: string }[]; setting: string; value: string;
+    category: string; foods: { name: string; change: string }[]; setting: string; value: string; meal: string;
   }>({
     purpose: "classify",
     model: small,
@@ -92,10 +100,9 @@ export async function handleFreeText(p: Participant, chatId: number, text: strin
   if (category === "meal_request") {
     // Before 15:00 local time it's lunch, after that dinner. The request
     // goes to Claude for this one call and is not saved.
-    const minutes = localMinutes(p.time_zone ?? "Europe/Rome");
-    return sendIdeas(p as any, minutes < 15 * 60 ? "lunch" : "dinner", { request: text });
+    return sendIdeas(p as any, slotFor(p, routed?.meal), { request: text });
   }
-  if (category === "settings_change") return settingsChange(p, chatId, routed?.setting ?? "none", routed?.value ?? "", text);
+  if (category === "settings_change") return settingsChange(p, chatId, routed?.setting ?? "none", routed?.value ?? "", text, routed?.meal);
   return sendMessage(chatId, T.unrelated);
 }
 
@@ -170,7 +177,7 @@ function describe(setting: string, value: string): string {
   return `${value} time`;
 }
 
-async function settingsChange(p: Participant, chatId: number, setting: string, raw: string, text: string) {
+async function settingsChange(p: Participant, chatId: number, setting: string, raw: string, text: string, meal?: string) {
   if (setting === "diet_or_allergy") return sendMessage(chatId, T.dietByEmail);
 
   let value: string | null = null;
@@ -183,8 +190,7 @@ async function settingsChange(p: Participant, chatId: number, setting: string, r
 
   // Servings and cooking time shape tonight's ideas straight away.
   if (setting === "servings" || setting === "cook_time") {
-    const minutes = localMinutes(p.time_zone ?? "Europe/Rome");
-    await sendIdeas(p as any, minutes < 15 * 60 ? "lunch" : "dinner", {
+    await sendIdeas(p as any, slotFor(p, meal), {
       request: text,
       ...(setting === "servings" ? { servings: Number(value) } : { minutes: Number(value) }),
     });

@@ -21,7 +21,7 @@ type Item = {
   id: string; name: string; raw_text: string | null; food_group: string; storage: string;
   est_use_by: Date | null; is_staple: boolean;
 };
-type Option = { title: string; minutes: number; reason: string; item_ids: string[]; uses_urgent: boolean; may_have: string[] };
+type Option = { title: string; emoji: string; minutes: number; reason: string; item_ids: string[]; uses_urgent: boolean; may_have: string[] };
 
 const SYSTEM = `You suggest home meals from what is already in someone's kitchen.
 You get a numbered list of the foods they have, with days left before each should be used, and which are only "may have" (they may have run out).
@@ -31,7 +31,7 @@ Rules:
 - At least one meal must use the most urgent food (fewest days left).
 - Meat and eggs are always fully cooked. Never suggest raw meat or beef tartare served raw.
 - Avoid the recent dishes listed.
-- title: a short dish name. reason: one short line on why this meal (for example "Uses the spinach before Friday").
+- title: a short dish name. emoji: one food emoji that fits the dish (for example 🍝 for pasta). reason: one short line on why this meal (for example "Uses the spinach before Friday").
 - If a request is given, follow it as long as these rules allow.
 - Do not give medical or nutrition advice.`;
 
@@ -44,11 +44,12 @@ const SCHEMA = {
         type: "object",
         properties: {
           title: { type: "string" },
+          emoji: { type: "string" },
           minutes: { type: "integer" },
           reason: { type: "string" },
           ingredients: { type: "array", items: { type: "integer" } },
         },
-        required: ["title", "minutes", "reason", "ingredients"],
+        required: ["title", "emoji", "minutes", "reason", "ingredients"],
         additionalProperties: false,
       },
     },
@@ -58,6 +59,7 @@ const SCHEMA = {
 };
 
 const RAW_WORDS = /\braw\b|\bcrud[oa]\b|tartare|carpaccio/i;
+const SERVED_RAW = /\b(serve[sd]?|eat(en)?|enjoy(ed)?)\s+(it\s+)?raw\b|\bcrud[oa]\b|carpaccio/i;
 
 function daysLeft(d: Date | null): number | null {
   if (!d) return null;
@@ -117,7 +119,7 @@ export async function sendIdeas(
 
   const { main } = await models();
   const ask = (extra: string) =>
-    askJson<{ options: { title: string; minutes: number; reason: string; ingredients: number[] }[] }>({
+    askJson<{ options: { title: string; emoji: string; minutes: number; reason: string; ingredients: number[] }[] }>({
       purpose: opts.request ? "free_text" : "daily_ideas",
       model: main,
       system: SYSTEM,
@@ -151,7 +153,7 @@ export async function sendIdeas(
 
 // Checks every option in code and drops any that fails.
 function checkOptions(
-  raw: { title: string; minutes: number; reason: string; ingredients: number[] }[],
+  raw: { title: string; emoji: string; minutes: number; reason: string; ingredients: number[] }[],
   safe: Item[],
   blocked: string[],
   urgent: Item | null,
@@ -164,6 +166,8 @@ function checkOptions(
     if (used.some((u) => u.food_group === "raw_meat") && RAW_WORDS.test(`${o.title} ${o.reason}`)) continue;
     options.push({
       title: o.title.trim(),
+      // One short emoji only; anything else falls back to a plate.
+      emoji: o.emoji && [...o.emoji.trim()].length <= 3 && !/[\p{L}\p{N}]/u.test(o.emoji) ? o.emoji.trim() : "🍽️",
       minutes: o.minutes,
       reason: o.reason.trim(),
       item_ids: used.map((u) => u.id),
@@ -188,7 +192,7 @@ async function sendOptions(
       ? T.urgentNote(shortName(urgent.name).toLowerCase(), byWhen(urgent.est_use_by!, tz))
       : o.reason;
     const mayHave = o.may_have.length ? ` ${T.mayHaveNote(o.may_have.join(", "))}` : "";
-    return `${n + 1}. <b>${escapeHtml(o.title)}</b>, about ${o.minutes} min.\n<i>${escapeHtml(note)}${escapeHtml(mayHave)}</i>`;
+    return `${n + 1}. ${o.emoji} <b>${escapeHtml(o.title)}</b>, about ${o.minutes} min.\n<i>${escapeHtml(note)}${escapeHtml(mayHave)}</i>`;
   });
   const text = `<b>${T.ideasHeader(slot, servings)}</b>\n\n${lines.join("\n\n")}\n\n${T.ideasDisclaimer}`;
   await sendMessage(chatId, text, [
@@ -202,7 +206,9 @@ async function sendOptions(
 
 // A tap under the ideas: logs the outcome; a chosen meal goes into the
 // meal log and its fresh ingredients are marked as partly used.
-export async function ideasTap(pid: string, suggestionId: string, choice: string): Promise<{ ok: boolean; title?: string }> {
+export async function ideasTap(
+  pid: string, suggestionId: string, choice: string,
+): Promise<{ ok: boolean; title?: string; option?: Option; servings?: number }> {
   const [s] = await sql`select * from suggestions where id = ${suggestionId} and participant_id = ${pid}`;
   if (!s || s.tapped_at) return { ok: false };
 
@@ -217,10 +223,83 @@ export async function ideasTap(pid: string, suggestionId: string, choice: string
       update items set status = 'partly', opened_at = coalesce(opened_at, now())
       where id = any(${o.item_ids}::uuid[]) and not is_staple and status = 'full'`;
     await logEvent(pid, "option_tapped", { option: Number(choice) });
-    return { ok: true, title: o.title };
+    return { ok: true, title: o.title, option: o, servings: s.servings };
   }
   const outcome = choice === "out" ? "ate_out" : choice === "skip" ? "skipped" : "other";
   await sql`update suggestions set tapped_at = now(), outcome = ${outcome} where id = ${s.id}`;
   await logEvent(pid, outcome === "other" ? "cooked_other" : outcome);
   return { ok: true };
+}
+
+// ---------------------------------------------------------------------------
+// Recipe on tap (scripts section 6). Written only for the chosen dish, from
+// that idea's own foods, then checked in code like the ideas themselves.
+
+const RECIPE_SYSTEM = `You write short, clear home recipes.
+Use only the listed foods, plus salt, pepper, oil and water. Scale the amounts to the servings, in metric units.
+Meat, poultry, fish and eggs are always fully cooked: give a simple doneness check (for example "until no longer pink inside"). Never raw meat.
+At most 8 short steps. Do not give medical or nutrition advice.`;
+
+const RECIPE_SCHEMA = {
+  type: "object",
+  properties: {
+    ingredients: {
+      type: "array",
+      items: {
+        type: "object",
+        properties: { name: { type: "string" }, amount: { type: "string" } },
+        required: ["name", "amount"],
+        additionalProperties: false,
+      },
+    },
+    steps: { type: "array", items: { type: "string" } },
+    doneness: { type: "string" },
+  },
+  required: ["ingredients", "steps", "doneness"],
+  additionalProperties: false,
+};
+
+// Returns false if no recipe could be written safely.
+export async function sendRecipe(p: { id: string; telegram_chat_id: number }, o: Option, servings: number): Promise<boolean> {
+  const items: Item[] = await sql`
+    select id, name, raw_text, food_group, storage, est_use_by, is_staple from items
+    where id = any(${o.item_ids}::uuid[])`;
+  if (!items.length) return false;
+  const { main } = await models();
+  const recipe = await askJson<{ ingredients: { name: string; amount: string }[]; steps: string[]; doneness: string }>({
+    purpose: "daily_ideas",
+    model: main,
+    system: RECIPE_SYSTEM,
+    user: `Dish: ${o.title}\nServings: ${servings}\nCooking time: about ${o.minutes} minutes\nFoods:\n${items.map((i) => `- ${shortName(i.name)}`).join("\n")}`,
+    schema: RECIPE_SCHEMA,
+    effort: "low",
+    maxTokens: 4000,
+    participantId: p.id,
+  }).catch((e) => {
+    logError("recipe", e);
+    return null;
+  });
+  if (!recipe?.steps?.length) return false;
+
+  // The same checks as the ideas: nothing blocked, no raw meat.
+  const blocked = await blocklist(p.id);
+  const allText = [...recipe.ingredients.map((i) => i.name), ...recipe.steps, recipe.doneness].join(" ");
+  if (isBlocked(allText, blocked)) return false;
+  // "until no longer raw inside" is fine; serving meat raw is not.
+  if (items.some((i) => i.food_group === "raw_meat") && SERVED_RAW.test(allText)) return false;
+
+  const have = recipe.ingredients.map((i) => `• ${escapeHtml(i.name)} – ${escapeHtml(i.amount)}`).join("\n");
+  const steps = recipe.steps.slice(0, 8).map((s, n) => `${n + 1}. ${escapeHtml(s)}`).join("\n");
+  const text = [
+    `${o.emoji} <b>${escapeHtml(o.title)}</b>`,
+    `${o.minutes} min · ${servings} serving${servings === 1 ? "" : "s"}`,
+    `<b>${T.youHave}</b>\n${have}`,
+    `<b>${T.youNeedToBuy}</b> ${T.nothing}`,
+    `<b>${T.steps}</b>\n${steps}`,
+    recipe.doneness ? `<i>${escapeHtml(recipe.doneness)}</i>` : "",
+    T.ideasDisclaimer,
+  ].filter(Boolean).join("\n\n");
+  await sendMessage(p.telegram_chat_id, text, undefined, true);
+  await logEvent(p.id, "recipe_sent");
+  return true;
 }

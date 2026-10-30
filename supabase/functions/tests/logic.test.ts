@@ -97,6 +97,7 @@ Deno.test("byWhen: today and tomorrow", () => {
   assertEquals(byWhen(today, "Europe/Rome"), "today");
   assertEquals(byWhen(tomorrow, "Europe/Rome"), "tomorrow");
   assertEquals(byWhen("2020-01-01", "Europe/Rome"), "today"); // past dates read as today
+  assertEquals(byWhen("2030-01-06", "Europe/Rome"), "Sunday"); // full day name, not "Sun"
 });
 
 // --- File references -------------------------------------------------------------

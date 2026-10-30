@@ -2,7 +2,17 @@
 
 Newest entry on top. Plain language, no secrets.
 
-## 30 October 2026 – Code review, fixes, and settings changes (built, not deployed)
+## 30 October 2026 – Meal ideas: Martin's test round (built, checked, not deployed)
+
+From Martin's tests ("cooking for 3 tonight", fridge view, tapping an idea):
+- **"Tonight" gave lunch ideas**, because the bot chose lunch or dinner by the clock only. Haiku now also notes the meal named ("tonight", "dinner" or "this evening" means dinner; "lunch" means lunch); the clock is only the fallback.
+- **An emoji per idea** (Martin's request), picked by Claude in the same call: "1. 🍝 Chicken and rocket pesto pasta". Anything that isn't a single emoji falls back to 🍽️.
+- **Full day names** in the fridge list: "by Sunday", not "by Sun".
+- **Recipe on tap** (scripts section 6, brought forward from Release 2): tapping an idea now sends its recipe. It is written only for the chosen dish (one call, not three), from that idea's foods plus salt, pepper, oil and water, scaled to the servings, with "You have", "You need to buy: nothing", up to 8 steps, a doneness check for meat and eggs, and the safety line. Code checks the recipe against the allergen and diet list, and for meat served raw; if it fails, no recipe is sent. [Start cooking], [Swap this] and [Not cooking this] stay in Release 2.
+- Type-check clean; 20 automatic tests pass (now also checking full day names).
+- **New wording to approve:** "Good choice! I've noted it and updated your fridge. Here's the recipe:", and "I couldn't write a safe recipe for this one, sorry. The idea above still stands."
+
+## 30 October 2026 – Code review, fixes, and settings changes (deployed)
 
 **Deno:** Homebrew can't install it on this Mac (Intel). With Martin's OK, it was installed with Deno's official installer into `~/.deno/bin`, without changing the shell settings. Claude now checks every change before Martin deploys:
 - **Type-check:** all four functions are clean. The 11 type messages were all about types, not real bugs, and were fixed so real problems can't hide among them.

@@ -131,7 +131,13 @@ export const T = {
   // New wording, waiting for Martin's approval:
   mayHaveNote: (names: string) => `Needs ${names}, which I think you may have.`,
   ideasDisclaimer: "Ideas can be wrong: always check use-by dates and allergens on the pack.",
-  mealNoted: "Enjoy! I've noted it and updated your fridge.",
+  mealNoted: "Good choice! I've noted it and updated your fridge. Here's the recipe:",
+  recipeFailed: "I couldn't write a safe recipe for this one, sorry. The idea above still stands.",
+  // Recipe headings (scripts section 6).
+  youHave: "You have:",
+  youNeedToBuy: "You need to buy:",
+  nothing: "nothing",
+  steps: "Steps:",
   outcomeNoted: "Thanks, noted.",
   // Scripts 5c, without its buttons until Release 2.
   noIdeas: "Your fridge looks nearly empty on my side. Did you shop since your last receipt? If so, send it whenever you're ready.",

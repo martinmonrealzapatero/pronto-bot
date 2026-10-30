@@ -5,7 +5,7 @@
 import "../_shared/edge-runtime.ts";
 import { sql } from "../_shared/db.ts";
 import { answerCallback, editKeyboard, editMessage, Keyboard, sendMessage } from "../_shared/telegram.ts";
-import { ideasTap } from "../_shared/meals.ts";
+import { ideasTap, sendRecipe } from "../_shared/meals.ts";
 import { zoneForPlace } from "../_shared/time.ts";
 import { logError } from "../_shared/log.ts";
 import { logEvent } from "../_shared/events.ts";
@@ -366,7 +366,12 @@ async function handleCallback(cb: any) {
     if (!result.ok) return;
     const label = result.title ?? (choice === "out" ? T.ateOut : choice === "skip" ? T.skipped : T.cookedOther);
     await editKeyboard(chatId, messageId, []);
-    return sendMessage(chatId, `✓ ${label}\n${result.title ? T.mealNoted : T.outcomeNoted}`);
+    await sendMessage(chatId, `✓ ${label}\n${result.title ? T.mealNoted : T.outcomeNoted}`);
+    // The recipe for the chosen dish (scripts section 6).
+    if (result.option && !(await sendRecipe(p, result.option, result.servings ?? 1))) {
+      return sendMessage(chatId, T.recipeFailed);
+    }
+    return;
   }
 
   // A receipt that looks like one already sent.

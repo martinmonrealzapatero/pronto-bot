@@ -16,7 +16,7 @@ export function shortName(name: string): string {
     .replace(/^./, (c) => c.toUpperCase());
 }
 
-// "today", "tomorrow" or a weekday ("Fri"), in the person's time zone.
+// "today", "tomorrow" or the full weekday ("Friday"), in the person's time zone.
 export function byWhen(date: Date | string, timeZone: string): string {
   const d = typeof date === "string" ? new Date(`${date}T12:00:00Z`) : date;
   const local = (x: Date) => new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).format(x);
@@ -25,7 +25,7 @@ export function byWhen(date: Date | string, timeZone: string): string {
   const day = d.toISOString().slice(0, 10);
   if (day <= today) return "today";
   if (day === tomorrow) return "tomorrow";
-  return new Intl.DateTimeFormat("en-GB", { weekday: "short", timeZone: "UTC" }).format(d);
+  return new Intl.DateTimeFormat("en-GB", { weekday: "long", timeZone: "UTC" }).format(d);
 }
 
 type Row = { name: string; storage: string; est_use_by: Date | null; is_staple: boolean; status: string; pack_count: number };
