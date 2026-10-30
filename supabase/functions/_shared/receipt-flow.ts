@@ -15,10 +15,10 @@ const OWNER_ID = Deno.env.get("OWNER_TELEGRAM_ID") ?? "";
 // the other half, a correction) are short, so a later unrelated photo or
 // message isn't mistaken for an answer.
 const STATE_HOURS = 48;
-const SHORT_WAITS = ["resend", "half", "half_or_whole", "correction"];
+const SHORT_WAITS = ["resend", "half", "half_or_whole", "correction", "cooked_other", "cooked_fix"];
 
 export async function setState(pid: string, waitingFor: string, receiptId: string | null = null) {
-  const hours = SHORT_WAITS.includes(waitingFor) ? 2 : STATE_HOURS;
+  const hours = SHORT_WAITS.some((w) => waitingFor === w || waitingFor.startsWith(`${w}:`)) ? 2 : STATE_HOURS;
   await sql`
     insert into conversation_state (participant_id, waiting_for, related_receipt_id, expires_at)
     values (${pid}, ${waitingFor}, ${receiptId}, now() + ${`${hours} hours`}::interval)

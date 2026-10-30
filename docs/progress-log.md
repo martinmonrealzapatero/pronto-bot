@@ -2,7 +2,17 @@
 
 Newest entry on top. Plain language, no secrets.
 
-## 30 October 2026 – More ideas, and cooking times as estimates (built, checked, not deployed)
+## 30 October 2026 – Cooked something else (built, checked, not deployed)
+
+From Martin's test: [Cooked something else] only said "Thanks, noted." It now follows scripts section 7:
+- "What did you make? A few words is fine." The reply goes to Haiku for one call, together with the numbered fridge list. Haiku returns which foods were used (all or some) and a short dish name.
+- Pronto deducts them and says what it assumed: "I took off the eggs and some of the spinach." [Sounds right] [Not quite].
+- Not quite: "What should I change?" The first guess is undone and the corrected one applied. No more questions.
+- Privacy: the person's words are used for that call only. The meal log keeps just a short dish name (at most 4 words), like the breakfast foods. `cooked_other_text` is a yes/no flag.
+- The wait for the answer ends after 2 hours, so a later unrelated message isn't taken as the answer.
+- **New wording to approve:** "Thanks, I've corrected your fridge.", and "Thanks, noted. I didn't find those foods in your fridge list, so nothing changed."
+
+## 30 October 2026 – More ideas, and cooking times as estimates (deployed)
 
 - **More ideas** (scripts 5a, from Martin's test "other options"): every set of ideas now also has [🔄 More ideas], and typing "other options" or "I don't like these" does the same (new free-text category `more_ideas`). The bot asks "Want me to think wider?" [Stay with what I have] [I'm open to buying a few things].
   - Stay: three different ideas from the fridge, never repeating the ones just shown.

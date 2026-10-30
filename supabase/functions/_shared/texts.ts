@@ -133,6 +133,15 @@ export const T = {
   ideasDisclaimer: "Ideas can be wrong: always check use-by dates and allergens on the pack.",
   mealNoted: "Good choice! Here's the recipe:",
   cookedButton: "✅ Cooked",
+  // Cooked something else (scripts section 7).
+  whatDidYouMake: "What did you make? A few words is fine.",
+  tookOff: (what: string) => `I took off ${what}.`,
+  soundsRight: "Sounds right",
+  notQuite: "Not quite",
+  whatToChange: "What should I change?",
+  // New wording, waiting for Martin's approval:
+  fridgeFixed: "Thanks, I've corrected your fridge.",
+  cookedOtherNoMatch: "Thanks, noted. I didn't find those foods in your fridge list, so nothing changed.",
   // More ideas (scripts section 5a).
   moreIdeas: "🔄 More ideas",
   thinkWider: "Want me to think wider?",

@@ -9,6 +9,7 @@ import {
   confirmCooked, ideasTap, moreIdeas, recipeButtons, sendRecipe, showIdeasAgain, thinkWiderButtons,
 } from "../_shared/meals.ts";
 import { zoneForPlace } from "../_shared/time.ts";
+import { cookedOtherAnswer, cookedOtherConfirmed, cookedOtherCorrection } from "../_shared/cooked-other.ts";
 import { logError } from "../_shared/log.ts";
 import { logEvent } from "../_shared/events.ts";
 import { newCode, sendWelcome } from "../_shared/participants.ts";
@@ -104,6 +105,15 @@ async function handleMessage(msg: any) {
     if (state.waiting_for === "correction" && p.status === "approved") {
       await clearState(p.id);
       return processReceipt(p, state.related_receipt_id, { correction: text });
+    }
+    // "What did you make?" and "What should I change?" (scripts 7).
+    if (state.waiting_for === "cooked_other" && p.status === "approved") {
+      await clearState(p.id);
+      return cookedOtherAnswer(p.id, chatId, text, p.default_servings ?? 1);
+    }
+    if (state.waiting_for.startsWith("cooked_fix:") && p.status === "approved") {
+      await clearState(p.id);
+      return cookedOtherCorrection(p.id, chatId, state.waiting_for.slice("cooked_fix:".length), text);
     }
     if ((state.waiting_for === "half_or_whole" || state.waiting_for === "half") && p.status === "approved") {
       return answerHalfText(p, chatId, state.waiting_for, state.related_receipt_id, text);
@@ -373,6 +383,10 @@ async function handleCallback(cb: any) {
     if (!result.ok) return;
     const label = result.title ?? (choice === "out" ? T.ateOut : choice === "skip" ? T.skipped : T.cookedOther);
     await editKeyboard(chatId, messageId, []);
+    if (choice === "other") {
+      await setState(p.id, "cooked_other");
+      return sendMessage(chatId, `✓ ${label}\n${T.whatDidYouMake}`);
+    }
     await sendMessage(chatId, `✓ ${label}\n${result.title ? T.mealNoted : T.outcomeNoted}`);
     // The recipe for the chosen dish (scripts section 6), with [Cooked] [Back].
     if (result.option && !(await sendRecipe(p, result.option, result.servings ?? 1, suggestionId))) {
@@ -387,6 +401,15 @@ async function handleCallback(cb: any) {
     await editMessage(chatId, messageId, `${T.thinkWider} ✓ ${choice === "buy" ? T.openToBuying : T.stayWithFridge}`);
     await moreIdeas(p, suggestionId, choice === "buy");
     return;
+  }
+
+  // [Sounds right] / [Not quite] after "I took off …".
+  if (data.startsWith("co:")) {
+    const [, mealId, choice] = data.split(":");
+    await editKeyboard(chatId, messageId, []);
+    if (choice === "ok") return cookedOtherConfirmed(p.id, mealId);
+    await setState(p.id, `cooked_fix:${mealId}`);
+    return sendMessage(chatId, T.whatToChange);
   }
 
   // [Cooked] or [Back] under a recipe.
