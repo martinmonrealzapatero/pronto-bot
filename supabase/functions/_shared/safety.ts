@@ -1,0 +1,101 @@
+// The allergen and diet filter, in code (build brief: never only in the
+// prompt). It turns a person's ticked allergens, diet, "Other" list and
+// dislikes into words to block, in English and Italian, and checks food
+// names against them. It errs on the side of blocking: a food is kept only
+// if nothing matches. Claude is never told anyone's allergies.
+import { sql } from "./db.ts";
+import { decrypt } from "./crypto.ts";
+import { exclusionsList } from "./exclusions.ts";
+
+// The 14 EU allergens. Filled pasta is listed under gluten, eggs and milk,
+// because it usually contains all three.
+const ALLERGENS: Record<string, string[]> = {
+  gluten: [
+    "wheat", "frumento", "grano", "flour", "farina", "pasta", "bread", "pane", "piadina", "couscous", "cous cous",
+    "barley", "orzo", "rye", "segale", "spelt", "farro", "semolina", "semola", "ravioli", "tortellini", "margherite",
+    "gnocchi", "pizza", "focaccia", "cracker", "biscuit", "biscott", "breadcrumb", "pangrattato", "beer", "birra",
+    "cereal", "oat", "avena", "fusilli", "penna", "farfalle", "tortiglioni", "spaghetti", "lasagne", "toast",
+  ],
+  eggs: ["egg", "uova", "uovo", "mayonnaise", "maionese", "carbonara", "frittata", "omelette", "ravioli", "tortellini", "margherite"],
+  fish: ["fish", "pesce", "salmon", "salmone", "tuna", "tonno", "cod", "merluzzo", "anchov", "acciug", "sardin", "trout", "trota", "branzino", "orata", "sea bass"],
+  crustaceans: ["shrimp", "prawn", "gamber", "crab", "granchio", "lobster", "astice", "aragosta", "scampi", "shellfish"],
+  peanuts: ["peanut", "arachid"],
+  tree_nuts: [
+    "almond", "mandorl", "hazelnut", "nocciol", "walnut", "noci", "cashew", "anacard", "pistachio", "pistacchi",
+    "pecan", "macadamia", "brazil nut", "pesto", "nutella", "nut",
+  ],
+  soy: ["soy", "soia", "tofu", "edamame", "miso", "tempeh"],
+  milk: [
+    "milk", "latte", "cheese", "formaggio", "butter", "burro", "cream", "panna", "yoghurt", "yogurt", "skyr",
+    "mozzarella", "parmigiano", "parmesan", "grana", "ricotta", "mascarpone", "pecorino", "gorgonzola", "stracchino",
+    "besciamella", "bechamel", "pesto", "ravioli", "tortellini", "margherite", "biancapra", "goat",
+  ],
+  sesame: ["sesame", "sesamo", "tahini"],
+  celery: ["celery", "sedano", "minestrone", "soffritto", "broth", "brodo", "soup", "zuppa"],
+  mustard: ["mustard", "senape"],
+  sulphites: ["wine", "vino", "vinegar", "aceto", "sulphite", "solfit", "dried apricot", "albicocche secche"],
+  lupin: ["lupin"],
+  molluscs: ["mussel", "cozze", "clam", "vongole", "squid", "calamar", "octopus", "polpo", "oyster", "ostric", "scallop", "capesante"],
+};
+
+// Form option text (lower case) to allergen key.
+const ALLERGY_OPTIONS: Record<string, string> = {
+  "gluten": "gluten", "eggs": "eggs", "fish": "fish", "crustaceans (shellfish)": "crustaceans", "shellfish": "crustaceans",
+  "peanuts": "peanuts", "tree nuts": "tree_nuts", "soy": "soy", "milk or lactose": "milk", "sesame": "sesame",
+  "celery": "celery", "mustard": "mustard", "sulphites": "sulphites", "lupin": "lupin", "molluscs": "molluscs",
+};
+
+const MEAT = [
+  "chicken", "pollo", "beef", "manzo", "scottona", "pork", "maiale", "ham", "prosciutto", "salami", "bacon", "pancetta",
+  "guanciale", "sausage", "salsiccia", "mince", "trita", "macinat", "tartare", "veal", "vitello", "lamb", "agnello",
+  "turkey", "tacchino", "meat", "carne", "bolognese", "ragù", "ragu", "wings", "speck", "mortadella", "bresaola", "lard", "strutto",
+];
+const PORK = ["pork", "maiale", "ham", "prosciutto", "salami", "bacon", "pancetta", "guanciale", "speck", "mortadella", "coppa", "lard", "strutto", "wurstel"];
+const ALCOHOL = ["wine", "vino", "beer", "birra", "rum", "liqueur", "liquore"];
+
+// Diet options: kosher is simplified to pork and shellfish (a pilot limit).
+const DIETS: Record<string, string[]> = {
+  vegetarian: [...MEAT, ...ALLERGENS.fish, ...ALLERGENS.crustaceans, ...ALLERGENS.molluscs],
+  vegan: [...MEAT, ...ALLERGENS.fish, ...ALLERGENS.crustaceans, ...ALLERGENS.molluscs, ...ALLERGENS.milk, ...ALLERGENS.eggs, "honey", "miele"],
+  pescatarian: MEAT,
+  halal: [...PORK, ...ALCOHOL],
+  kosher: [...PORK, ...ALLERGENS.crustaceans, ...ALLERGENS.molluscs],
+};
+
+export type Blocklist = string[];
+
+// Everything this person must not be offered, as lower-case words.
+export async function blocklist(participantId: string): Promise<Blocklist> {
+  const [s] = await sql`
+    select consent_allergy, allergies, consent_diet, diet_pattern, dislikes
+    from signups where participant_id = ${participantId}`;
+  if (!s) return [];
+  const words: string[] = [];
+
+  if (s.consent_allergy) {
+    const ticked: string[] = JSON.parse((await decrypt(s.allergies)) ?? "[]");
+    for (const t of ticked) words.push(...(ALLERGENS[ALLERGY_OPTIONS[t.toLowerCase()]] ?? []));
+  }
+  if (s.consent_diet) {
+    const ticked: string[] = JSON.parse((await decrypt(s.diet_pattern)) ?? "[]");
+    for (const t of ticked) words.push(...(DIETS[t.toLowerCase()] ?? []));
+  }
+  // "Other" answers, already turned into ingredients at sign-up.
+  words.push(...(await exclusionsList(participantId)));
+  // Dislikes stay in code too: split into phrases, never sent to the AI.
+  const dislikes = (await decrypt(s.dislikes)) ?? "";
+  words.push(...dislikes.toLowerCase().split(/,|;|\n|\band\b|\be\b/).map((w) => w.trim()).filter((w) => w.length > 2));
+
+  return [...new Set(words.map((w) => w.toLowerCase().trim()).filter(Boolean))];
+}
+
+// True if the text names something on the blocklist. Short words (4
+// letters or fewer) must match as whole words, so "ham" blocks "ham" and
+// "hams" but not "champagne"; longer words match anywhere.
+export function isBlocked(text: string, words: Blocklist): boolean {
+  const t = ` ${text.toLowerCase()} `;
+  return words.some((w) => {
+    if (w.length <= 4) return new RegExp(`[^a-zà-ù]${w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}s?[^a-zà-ù]`).test(t);
+    return t.includes(w);
+  });
+}

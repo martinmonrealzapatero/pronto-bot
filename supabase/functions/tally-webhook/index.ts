@@ -2,7 +2,7 @@
 // Checks Tally's signature, answers at once, then saves the answers in the
 // background. Allergies, diet, dislikes and the typed "Other" answers are
 // encrypted before saving. Unknown or already-used codes are ignored and reported.
-import "jsr:@supabase/functions-js/edge-runtime.d.ts";
+import "../_shared/edge-runtime.ts";
 import { Buffer } from "node:buffer";
 import { sql } from "../_shared/db.ts";
 import { sendMessage } from "../_shared/telegram.ts";

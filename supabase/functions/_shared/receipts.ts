@@ -1,0 +1,495 @@
+// Receipts (step 3). Claude reads the image or PDF; everything that can be
+// done in code is done in code: masking card and loyalty numbers, the total
+// check, printed sizes, shelf-life defaults and the "use first" list.
+// The image is held in memory only and never stored; only the Telegram file
+// reference is kept, until the person confirms or 48 hours pass.
+import { Buffer } from "node:buffer";
+import { sql } from "./db.ts";
+import { askJson, models } from "./claude.ts";
+import { downloadFile, escapeHtml } from "./telegram.ts";
+import { logError } from "./log.ts";
+
+export const FOOD_GROUPS = [
+  "raw_meat", "cured_meat", "fresh_pasta", "chilled_ready", "steam_veg", "leafy",
+  "fruit_veg_hardy", "dairy", "eggs", "bread", "pantry", "drink",
+];
+const STAPLE_KINDS = [
+  "yoghurt_or_skyr", "bread_or_toast", "eggs", "cereal_or_oats", "fruit",
+  "cured_meat", "cheese", "milk", "spreads", "",
+];
+const STORAGE = ["fridge", "freezer", "pantry", "counter"];
+
+// Starter shelf-life defaults in days, the shorter end of each window
+// (master plan). A printed date always overrides these.
+export const SHELF_DAYS: Record<string, number> = {
+  raw_meat: 1, cured_meat: 3, fresh_pasta: 3, chilled_ready: 3, steam_veg: 3, leafy: 2,
+  fruit_veg_hardy: 7, dairy: 7, eggs: 21, bread: 3, pantry: 180, drink: 180,
+};
+const USE_FIRST_DAYS = 2;
+const HIGH_RISK = ["raw_meat", "fresh_pasta"];
+
+export type Line = {
+  raw_text: string;
+  name: string;
+  food_group: string; // one of FOOD_GROUPS, or "non_food"
+  pack_count: number;
+  price_eur: number;
+  discount_eur: number;
+  storage: string;
+  confidence: number;
+  staple_kind: string;
+  question: string;
+  options: { label: string; food_group: string }[];
+};
+export type Extraction = {
+  is_receipt: boolean;
+  store: string;
+  purchased_on: string;
+  total_eur: number;
+  lines: Line[];
+};
+
+const SYSTEM = `You read supermarket receipts for a fridge-tracking assistant. The input is one receipt, usually Italian, as a photo, two photos of its halves, or a PDF.
+Return JSON only, following the schema.
+Rules:
+- Ignore personal data such as loyalty card numbers and payment details, and never copy them into your answer.
+- Return every line that has a price, including non-food lines such as bags (food_group "non_food"). Drop loyalty-point lines that have no price.
+- Attach each discount line to the item above it, as discount_eur (a positive number). Merge repeated items into one line with pack_count, and price_eur as the sum of their prices.
+- raw_text is the line as printed. name is a short, plain English name without the brand or store name, at most 4 words (for example "Pumpkin ravioli", "Minced beef", "Coconut skyr"). Never invent sizes or weights.
+- Assign one food_group and a storage place.
+- staple_kind: if the item is a typical breakfast or snack food, say which (for example skyr or yoghurt is yoghurt_or_skyr, milk is milk); otherwise an empty string.
+- total_eur is the total printed on the receipt. purchased_on is the purchase date printed on the receipt (usually near the top or bottom, for example 22/10/2026), written as YYYY-MM-DD, or an empty string only if no date is printed.
+- Read prices digit by digit; the sum of line prices minus discounts should equal the total. If it does not, look again at unclear prices before answering.
+- Set confidence below 0.8 when an item's meaning is a guess.
+- Only when an item is ambiguous and the answer changes how long it keeps (for example couscous: a dry packet or a chilled ready dish), add a short question and 2 options, each with the food_group it would mean. Otherwise leave question empty and options empty. At most one item per receipt.
+- If the image is not a supermarket receipt, set is_receipt to false.
+- Do not give medical or nutrition advice.`;
+
+const SCHEMA = {
+  type: "object",
+  properties: {
+    is_receipt: { type: "boolean" },
+    store: { type: "string" },
+    purchased_on: { type: "string" },
+    total_eur: { type: "number" },
+    lines: {
+      type: "array",
+      items: {
+        type: "object",
+        properties: {
+          raw_text: { type: "string" },
+          name: { type: "string" },
+          food_group: { type: "string", enum: [...FOOD_GROUPS, "non_food"] },
+          pack_count: { type: "integer" },
+          price_eur: { type: "number" },
+          discount_eur: { type: "number" },
+          storage: { type: "string", enum: STORAGE },
+          confidence: { type: "number" },
+          staple_kind: { type: "string", enum: STAPLE_KINDS },
+          question: { type: "string" },
+          options: {
+            type: "array",
+            items: {
+              type: "object",
+              properties: {
+                label: { type: "string" },
+                food_group: { type: "string", enum: FOOD_GROUPS },
+              },
+              required: ["label", "food_group"],
+              additionalProperties: false,
+            },
+          },
+        },
+        required: [
+          "raw_text", "name", "food_group", "pack_count", "price_eur", "discount_eur",
+          "storage", "confidence", "staple_kind", "question", "options",
+        ],
+        additionalProperties: false,
+      },
+    },
+  },
+  required: ["is_receipt", "store", "purchased_on", "total_eur", "lines"],
+  additionalProperties: false,
+};
+
+// ---------------------------------------------------------------------------
+// Code checks
+
+// Masks anything that looks like a card or loyalty number: masked card
+// patterns (****1234) and runs of 8 or more digits. Sizes such as 700 or
+// 500 g, prices and dates are kept.
+export function mask(s: string): string {
+  return s
+    .replace(/[*xX•]{2,}[\s-]*\d{2,6}/g, "[masked]")
+    .replace(/\d[\d\s-]{6,}\d/g, (m) => (m.replace(/\D/g, "").length >= 8 ? "[masked]" : m));
+}
+
+// A size printed in the item text, for example GR700, 150G, 1,5KG, 500ML, X6.
+export function printedSize(raw: string): string | null {
+  const unit = (u: string) => u.toLowerCase().replace("gr", "g").replace("lt", "l");
+  const amount = (n: string) => n.replace(",", ".");
+  // Number then unit: 150G, 650 G, 1,5L.
+  const after = raw.match(/(\d+(?:[.,]\d+)?)\s*(KG|GR|G|ML|CL|LT|L)\b/i);
+  if (after) return `${amount(after[1])} ${unit(after[2])}`;
+  // Unit then number, as Italian receipts often print it: GR700, KG1.
+  const before = raw.match(/\b(KG|GR|ML|CL|LT)\s?(\d+(?:[.,]\d+)?)\b/i);
+  if (before) return `${amount(before[2])} ${unit(before[1])}`;
+  // Pack count, also stuck to the name: X6, UOVAX6.
+  const count = raw.match(/(?:^|[\sA-Z])X\s?(\d{1,2})\b/i);
+  if (count) return `x${count[1]}`;
+  return null;
+}
+
+export function reconcile(lines: Line[], total: number) {
+  const linesTotal = round2(lines.reduce((s, l) => s + (l.price_eur || 0), 0));
+  const discounts = round2(lines.reduce((s, l) => s + (l.discount_eur || 0), 0));
+  const nonFood = round2(lines.filter((l) => l.food_group === "non_food").reduce((s, l) => s + l.price_eur, 0));
+  // Positive: the lines add up to more than the printed total.
+  const difference = round2(linesTotal - discounts - total);
+  const ok = Math.abs(difference) <= 0.02;
+  return { linesTotal, discounts, nonFood, difference, ok };
+}
+
+function round2(n: number) {
+  return Math.round(n * 100) / 100;
+}
+
+function addDays(isoDate: string, days: number) {
+  const d = new Date(`${isoDate}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().slice(0, 10);
+}
+
+// Accepts 2026-10-22, and Italian-style 22/10/2026, 22-10-26 or 22.10.2026.
+export function validDate(s: string): string | null {
+  const t = (s ?? "").trim();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(t)) return isNaN(Date.parse(t)) ? null : t;
+  const m = t.match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2}|\d{4})$/);
+  if (!m) return null;
+  const year = m[3].length === 2 ? `20${m[3]}` : m[3];
+  const iso = `${year}-${m[2].padStart(2, "0")}-${m[1].padStart(2, "0")}`;
+  return isNaN(Date.parse(iso)) ? null : iso;
+}
+
+// Key for the shared product dictionary: store plus normalised receipt text.
+export function dictionaryKey(store: string, raw: string) {
+  const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+  return `${norm(store)}|${norm(raw)}`;
+}
+
+// ---------------------------------------------------------------------------
+// Reading
+
+// kind: "photo" is a normal Telegram photo (shrunk by Telegram); "file" is
+// anything sent as a file (a PDF, or an image at its own resolution).
+export type FileRef = { fileId: string; mime: string; kind: "photo" | "file" };
+
+// Stored as "kind;mime;fileId" entries joined by commas (two photos are allowed).
+export function encodeRefs(refs: FileRef[]) {
+  return refs.map((r) => `${r.kind};${r.mime};${r.fileId}`).join(",");
+}
+export function decodeRefs(s: string | null): FileRef[] {
+  if (!s) return [];
+  return s.split(",").map((e) => {
+    const parts = e.split(";");
+    // Earlier format (30 October tests): "mime;fileId".
+    if (parts.length === 2) return { kind: "photo", mime: parts[0], fileId: parts[1] } as FileRef;
+    return { kind: parts[0] === "file" ? "file" : "photo", mime: parts[1], fileId: parts[2] };
+  });
+}
+
+// Returns null if a file is no longer available from Telegram.
+async function contentBlocks(refs: FileRef[]): Promise<unknown[] | null> {
+  const blocks: unknown[] = [];
+  for (const r of refs) {
+    const bytes = await downloadFile(r.fileId);
+    if (!bytes) return null;
+    const data = Buffer.from(bytes).toString("base64");
+    blocks.push(
+      r.mime === "application/pdf"
+        ? { type: "document", source: { type: "base64", media_type: "application/pdf", data } }
+        : { type: "image", source: { type: "base64", media_type: r.mime, data } },
+    );
+  }
+  return blocks;
+}
+
+export type ReadResult =
+  | { kind: "gone" }
+  | { kind: "failed" }
+  | { kind: "ok"; extraction: Extraction };
+
+// Reads the receipt. With a correction, Claude also gets the previous list
+// and the person's words (used for this one call only, never saved).
+export async function readReceipt(
+  participantId: string,
+  refs: FileRef[],
+  correction?: { previous: Line[]; text: string },
+): Promise<ReadResult> {
+  const blocks = await contentBlocks(refs);
+  if (!blocks) return { kind: "gone" };
+  const { main } = await models();
+  const [s] = await sql`select receipt_effort from settings`;
+  const instruction = correction
+    ? `Read this receipt again. Your previous reading was:\n${JSON.stringify(correction.previous)}\nThe person says something is wrong: "${correction.text}"\nFix what they point out, check it against the image, and return the full corrected reading.`
+    : refs.length > 1
+    ? "Read this receipt. The photos show its two halves, top first; lines in the overlap appear once."
+    : "Read this receipt.";
+  const extraction = await askJson<Extraction>({
+    purpose: "receipt_read",
+    model: main,
+    system: SYSTEM,
+    user: [...blocks, { type: "text", text: instruction }],
+    schema: SCHEMA,
+    effort: s.receipt_effort,
+    maxTokens: 16000,
+    participantId,
+  }).catch((e) => {
+    logError("receipt read", e);
+    return null;
+  });
+  if (!extraction) return { kind: "failed" };
+
+  // If the lines don't add up, one short follow-up asks Claude to find the
+  // misread price, using the same image. Rare, so it costs little.
+  if (extraction.is_receipt && !correction) {
+    const check = reconcile(extraction.lines, extraction.total_eur);
+    if (!check.ok) await recheckPrices(participantId, blocks, extraction, check.difference);
+  }
+  return { kind: "ok", extraction };
+}
+
+async function recheckPrices(participantId: string, blocks: unknown[], x: Extraction, difference: number) {
+  const { main } = await models();
+  const list = x.lines
+    .map((l, i) => `${i}: ${l.raw_text} | ${l.price_eur.toFixed(2)} | discount ${(l.discount_eur || 0).toFixed(2)}`)
+    .join("\n");
+  const direction = difference > 0 ? "more than" : "less than";
+  const answer = await askJson<{ corrections: { index: number; price_eur: number; discount_eur: number }[] }>({
+    purpose: "receipt_read",
+    model: main,
+    system: "You double-check prices read from a supermarket receipt image. Only report values you can clearly see.",
+    user: [
+      ...blocks,
+      {
+        type: "text",
+        text:
+          `These lines were read from the receipt (index: text | price | discount):\n${list}\n\n` +
+          `Printed total: €${x.total_eur.toFixed(2)}. The lines minus discounts come to €${Math.abs(difference).toFixed(2)} ${direction} the printed total, ` +
+          `so a price or discount was probably misread (often a single digit). Look closely at each line in the image and return only the lines whose printed price or discount differs from this list, with the values as printed. Return an empty list if every value matches.`,
+      },
+    ],
+    schema: {
+      type: "object",
+      properties: {
+        corrections: {
+          type: "array",
+          items: {
+            type: "object",
+            properties: {
+              index: { type: "integer" },
+              price_eur: { type: "number" },
+              discount_eur: { type: "number" },
+            },
+            required: ["index", "price_eur", "discount_eur"],
+            additionalProperties: false,
+          },
+        },
+      },
+      required: ["corrections"],
+      additionalProperties: false,
+    },
+    effort: "medium",
+    maxTokens: 4000,
+    participantId,
+  }).catch((e) => {
+    logError("receipt recheck", e);
+    return null;
+  });
+  if (!answer?.corrections?.length) return;
+
+  // Keep the corrections only if they bring the total closer to the printed one.
+  const fixed = x.lines.map((l) => ({ ...l }));
+  for (const c of answer.corrections) {
+    if (!fixed[c.index] || c.price_eur < 0 || c.discount_eur < 0) continue;
+    fixed[c.index].price_eur = c.price_eur;
+    fixed[c.index].discount_eur = c.discount_eur;
+  }
+  if (Math.abs(reconcile(fixed, x.total_eur).difference) < Math.abs(difference)) x.lines = fixed;
+}
+
+// ---------------------------------------------------------------------------
+// Saving
+
+export type Saved = {
+  foodCount: number;
+  store: string;
+  total: number;
+  totalOk: boolean; // adds up within 2 cents
+  totalAcceptable: boolean; // within the small-difference limit in settings
+  difference: number;
+  lowConfidence: number;
+  useFirst: string[];
+  hasFresh: boolean;
+  hasPantry: boolean;
+  highRiskNeedingLabel: boolean;
+  oneTap: { itemId: string; question: string; options: { label: string; food_group: string }[]; key: string } | null;
+};
+
+// Replaces the receipt's items with this reading and returns what the
+// confirmation message needs.
+export async function saveReading(participantId: string, receiptId: string, x: Extraction): Promise<Saved> {
+  const lines = x.lines.filter((l) => l.price_eur > 0 || l.food_group !== "non_food");
+  const check = reconcile(lines, x.total_eur);
+  const [settings] = await sql`select total_tolerance_eur from settings`;
+  const acceptable = Math.abs(check.difference) <= Math.max(0.02, Number(settings.total_tolerance_eur));
+  const purchased = validDate(x.purchased_on) ?? new Date().toISOString().slice(0, 10);
+  const store = mask(x.store || "").trim() || "your shop";
+
+  const [h] = await sql`select breakfast_items from habits where participant_id = ${participantId}`;
+  const breakfast: string[] = h?.breakfast_items ?? [];
+
+  const food = lines.filter((l) => FOOD_GROUPS.includes(l.food_group));
+  const keys = food.map((l) => dictionaryKey(store, l.raw_text));
+  const known = keys.length
+    ? new Set((await sql`select key from product_dictionary where key = any(${keys})`).map((r) => r.key))
+    : new Set<string>();
+
+  await sql`delete from items where receipt_id = ${receiptId}`;
+  const extractedText = lines
+    .map((l) => `${mask(l.raw_text)}  ${l.price_eur.toFixed(2)}${l.discount_eur ? `  -${l.discount_eur.toFixed(2)}` : ""}`)
+    .join("\n");
+
+  await sql`
+    update receipts set
+      store = ${store}, purchased_at = ${purchased}, purchase_date_printed = ${validDate(x.purchased_on) !== null},
+      total_eur = ${x.total_eur},
+      lines_total_eur = ${check.linesTotal}, discounts_eur = ${check.discounts}, non_food_eur = ${check.nonFood},
+      total_check = ${check.ok}, status = ${acceptable ? "read" : "tentative"},
+      extracted_text = ${extractedText}
+    where id = ${receiptId}`;
+
+  const useFirst: string[] = [];
+  let oneTap: Saved["oneTap"] = null;
+  let lowConfidence = 0;
+  for (const [i, l] of food.entries()) {
+    const raw = mask(l.raw_text);
+    const size = printedSize(l.raw_text);
+    const staple = l.staple_kind && breakfast.includes(l.staple_kind) ? l.staple_kind : null;
+    const useBy = addDays(purchased, SHELF_DAYS[l.food_group] ?? 3);
+    const confidence = Math.max(0, Math.min(1, l.confidence ?? 0.5));
+    if (confidence < 0.8) lowConfidence++;
+    const [item] = await sql`
+      insert into items (
+        receipt_id, participant_id, raw_text, name, food_group, pack_count, pack_size, size_source,
+        storage, est_use_by, shelf_life_source, price_eur, discount_eur, status, stock_basis,
+        is_staple, staple_kind, confidence
+      ) values (
+        ${receiptId}, ${participantId}, ${raw}, ${mask(l.name)}, ${l.food_group}, ${Math.max(1, l.pack_count || 1)},
+        ${size}, ${size ? "printed" : "unknown"},
+        ${STORAGE.includes(l.storage) ? l.storage : "fridge"}, ${useBy}, 'category_default',
+        ${l.price_eur}, ${l.discount_eur || 0}, 'full', 'known',
+        ${!!staple}, ${l.staple_kind || null}, ${confidence}
+      ) returning id`;
+    // Staples are never "use first"; their stock is only ever "may have".
+    if (!staple && (SHELF_DAYS[l.food_group] ?? 3) <= USE_FIRST_DAYS) useFirst.push(mask(l.name));
+    if (!oneTap && l.question && l.options?.length >= 2 && !known.has(keys[i])) {
+      oneTap = { itemId: item.id, question: l.question, options: l.options.slice(0, 3), key: keys[i] };
+    }
+  }
+
+  return {
+    foodCount: food.reduce((s, l) => s + Math.max(1, l.pack_count || 1), 0),
+    store,
+    total: x.total_eur,
+    totalOk: check.ok,
+    totalAcceptable: acceptable,
+    difference: check.difference,
+    lowConfidence,
+    useFirst,
+    hasFresh: food.some((l) => ["fresh_pasta", "chilled_ready", "steam_veg", "fruit_veg_hardy", "dairy"].includes(l.food_group)),
+    hasPantry: food.some((l) => ["pantry", "drink"].includes(l.food_group)),
+    highRiskNeedingLabel: food.some((l, i) => HIGH_RISK.includes(l.food_group) && !known.has(keys[i])),
+    oneTap,
+  };
+}
+
+// The confirmation message (scripts section 2), in Telegram HTML.
+export function confirmationText(s: Saved): string {
+  const parts = [`Done. I found ${s.foodCount} items from ${escapeHtml(s.store)} (€${s.total.toFixed(2)}).`];
+  if (s.useFirst.length) parts.push(`<b>Use first:</b> ${s.useFirst.map(escapeHtml).join(", ")}.`);
+  if (s.hasFresh) parts.push("<b>Fresh pasta, veg and dairy</b> are fine for several days.");
+  if (s.hasPantry) parts.push("<b>Pantry</b> items are noted too.");
+  return parts.join(" ");
+}
+
+// Which fields changed between two readings, for the review queue. Never the person's words.
+export function changedFields(before: Line[], after: Line[]): string {
+  const counts: Record<string, number> = {};
+  const byRaw = new Map(before.map((l) => [l.raw_text, l]));
+  for (const a of after) {
+    const b = byRaw.get(a.raw_text);
+    if (!b) {
+      counts.added = (counts.added ?? 0) + 1;
+      continue;
+    }
+    for (const f of ["name", "food_group", "pack_count", "price_eur", "discount_eur", "storage"] as const) {
+      if (a[f] !== b[f]) counts[f] = (counts[f] ?? 0) + 1;
+    }
+    byRaw.delete(a.raw_text);
+  }
+  if (byRaw.size) counts.removed = byRaw.size;
+  const list = Object.entries(counts).map(([f, n]) => `${f} ×${n}`);
+  return list.length ? `fields changed: ${list.join(", ")}` : "no fields changed";
+}
+
+// Reads use-by dates from a label photo for the high-risk items on a receipt.
+export async function readLabelDates(
+  participantId: string,
+  fileRef: FileRef,
+  items: { id: string; name: string }[],
+): Promise<{ isReceipt: boolean; dates: { id: string; use_by: string }[] } | null> {
+  const blocks = await contentBlocks([fileRef]);
+  if (!blocks) return null;
+  const { main } = await models();
+  const answer = await askJson<{ is_receipt: boolean; dates: { index: number; use_by: string }[] }>({
+    purpose: "receipt_read",
+    model: main,
+    system:
+      "You read use-by dates (da consumarsi entro, scadenza) from photos of food labels. Match each label to one item in the list by its index. Only give dates you can clearly read, as YYYY-MM-DD. Skip anything unclear. If the photo is a supermarket receipt rather than food labels, set is_receipt to true and return no dates.",
+    user: [
+      ...blocks,
+      { type: "text", text: `Items:\n${items.map((it, i) => `${i}: ${it.name}`).join("\n")}` },
+    ],
+    schema: {
+      type: "object",
+      properties: {
+        is_receipt: { type: "boolean" },
+        dates: {
+          type: "array",
+          items: {
+            type: "object",
+            properties: { index: { type: "integer" }, use_by: { type: "string" } },
+            required: ["index", "use_by"],
+            additionalProperties: false,
+          },
+        },
+      },
+      required: ["is_receipt", "dates"],
+      additionalProperties: false,
+    },
+    effort: "medium",
+    maxTokens: 4000,
+    participantId,
+  }).catch((e) => {
+    logError("label read", e);
+    return null;
+  });
+  if (!answer) return null;
+  return {
+    isReceipt: answer.is_receipt,
+    dates: answer.dates
+      .filter((d) => items[d.index] && validDate(d.use_by))
+      .map((d) => ({ id: items[d.index].id, use_by: validDate(d.use_by)! })),
+  };
+}

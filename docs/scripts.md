@@ -302,9 +302,14 @@ Then the shopping suggestions, each with a reason:
 
 - **Not a receipt:** "That doesn't look like a receipt. Try a clearer photo of the whole receipt, or a PDF."
 - **Part unreadable:** "I couldn't read the bottom part. Could you send a second photo of the lower half?"
-- **Totals don't add up:** "I might have missed something. Martin will check it and I'll confirm shortly." The receipt goes to the review queue, and the fridge list is marked tentative.
+- **Totals don't add up:** first, one automatic re-check asks the AI to find the misread price. If the gap is still within the small-difference limit set by Martin (`settings.total_tolerance_eur`), the list is accepted normally and the gap goes to the review queue only. Otherwise: "I might have missed something. Martin will check it and I'll confirm shortly." The receipt goes to the review queue, and the fridge list is shown and marked tentative. A sharper copy is asked for at most once, and only after a normal photo, never after a file.
 - **Service problem:** "I'm having trouble right now. I'll try again soon, so no need to resend."
 - **Something unrelated:** "I can help with receipts, tonight's ideas and your fridge. What do you need?"
+- **Reading uncertain** (low confidence, or the total check fails on a photo): "Some lines were hard to read. Could you send the receipt as a file or PDF instead, or as two photos, one of each half? That keeps more detail." Two photos sent within a few minutes of each other are read together as one receipt.
+- **After a correction:** "Thanks, I've fixed it. Here's the updated list:" followed by the confirmation message.
+- **Receipt from someone not yet approved:** no reply.
+- **Same receipt sent twice** (same shop and total, and the same printed date, or arriving within 7 days when no date could be read): "This looks like a receipt you've already sent me (Esselunga, €101.21). Is it the same one?" \[Same receipt\] \[It's a new one\]. Same receipt: "OK, I've kept just one copy." The better reading is kept (one that adds up beats one that doesn't). It's a new one: the normal confirmation follows.
+- **To Martin, if the "Other" check can't reach the AI** (for example an outage, a wrong API key or no credit left): "I couldn't check their 'Other' \[allergy or intolerance / dietary pattern\] answer with the AI just now, so for now I'm avoiding only what they typed. I'll try again when you approve." This affects only that sign-up check; later meal ideas are filtered in code.
 
 **Log:** error\_not\_receipt, error\_unreadable, error\_total\_mismatch, error\_service.
 

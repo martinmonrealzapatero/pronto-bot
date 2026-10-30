@@ -23,12 +23,38 @@ export async function telegram(method: string, body: Record<string, unknown>) {
   return data.result;
 }
 
-export function sendMessage(chatId: number, text: string, keyboard?: Keyboard) {
+export function sendMessage(chatId: number, text: string, keyboard?: Keyboard, html = false) {
   return telegram("sendMessage", {
     chat_id: chatId,
     text,
+    ...(html ? { parse_mode: "HTML" } : {}),
     ...(keyboard ? { reply_markup: { inline_keyboard: keyboard } } : {}),
   });
+}
+
+// For text inserted into an HTML message (names from receipts).
+export function escapeHtml(s: string) {
+  return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+// Downloads a file the person sent, into memory only; it is never stored.
+// Returns null if Telegram no longer has it.
+export async function downloadFile(fileId: string): Promise<Uint8Array | null> {
+  let file: { file_path?: string };
+  try {
+    file = await telegram("getFile", { file_id: fileId });
+  } catch {
+    return null;
+  }
+  if (!file?.file_path) return null;
+  let res: Response;
+  try {
+    res = await fetch(`https://api.telegram.org/file/bot${TOKEN}/${file.file_path}`);
+  } catch {
+    throw new Error("Telegram file download: network error");
+  }
+  if (!res.ok) return null;
+  return new Uint8Array(await res.arrayBuffer());
 }
 
 export function editMessage(chatId: number, messageId: number, text: string, keyboard?: Keyboard) {

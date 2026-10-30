@@ -2,6 +2,7 @@
 // already due, so an extra call is harmless.
 // - One nudge 24 hours after the form link if no form arrived (never in quiet hours).
 // - Codes unused after 7 days: the participant row is deleted.
+// - Receipt photo references are deleted after 48 hours; a failed reading is retried once.
 // - Technical rows are purged.
 import { sql } from "../_shared/db.ts";
 import { sendMessage } from "../_shared/telegram.ts";
@@ -9,19 +10,13 @@ import { logError } from "../_shared/log.ts";
 import { logEvent } from "../_shared/events.ts";
 import { formLink } from "../_shared/participants.ts";
 import { T } from "../_shared/texts.ts";
+import { keepOneCopy, processReceipt } from "../_shared/receipt-flow.ts";
+import { inQuietHours, localMinutes } from "../_shared/time.ts";
+import { sendIdeas } from "../_shared/meals.ts";
 
-// Nothing is sent between 21:30 and 10:00 in the person's time zone.
-function inQuietHours(timeZone: string) {
-  const parts = new Intl.DateTimeFormat("en-GB", { timeZone, hour: "2-digit", minute: "2-digit", hourCycle: "h23" })
-    .formatToParts(new Date());
-  const h = Number(parts.find((p) => p.type === "hour")?.value);
-  const m = Number(parts.find((p) => p.type === "minute")?.value);
-  const minutes = h * 60 + m;
-  return minutes >= 21 * 60 + 30 || minutes < 10 * 60;
-}
 
 Deno.serve(async () => {
-  const done = { nudged: 0, expired: 0 };
+  const done = { nudged: 0, expired: 0, fileRefsCleared: 0, retried: 0, ideasSent: 0 };
   try {
     const due = await sql`
       select p.id, p.code, p.telegram_chat_id, coalesce(p.time_zone, 'Europe/Rome') as tz
@@ -43,6 +38,82 @@ Deno.serve(async () => {
       await logEvent(p.id, "code_expired");
       await sql`delete from participants where id = ${p.id}`;
       done.expired++;
+    }
+
+    // Receipt photo references: deleted 48 hours after the receipt arrived
+    // (or earlier, when the person tapped "Looks right"). No image is ever stored.
+    const cleared = await sql`
+      update receipts set telegram_file_id = null
+      where telegram_file_id is not null and file_ref_delete_at < now()
+      returning id`;
+    done.fileRefsCleared = cleared.length;
+
+    // A label-photo request with no answer after 48 hours is marked ignored
+    // and not asked again.
+    await sql`
+      update questions set ignored = true
+      where kind = 'label_photo' and answered_at is null and not ignored
+        and asked_at < now() - interval '48 hours'`;
+
+    // A half photo with no second half after 15 minutes is read on its own.
+    const lone: any[] = await sql`
+      select cs.related_receipt_id as receipt_id, p.id, p.code, p.telegram_chat_id
+      from conversation_state cs join participants p on p.id = cs.participant_id
+      where cs.waiting_for in ('half', 'half_or_whole')
+        and cs.expires_at < now() + interval '1 hour 45 minutes'`;
+    for (const l of lone) {
+      await sql`delete from conversation_state where participant_id = ${l.id}`;
+      await processReceipt(l, l.receipt_id, { secondTry: true });
+      done.retried++;
+    }
+
+    // A receipt that couldn't be read because the AI service was down is
+    // tried once more, between 10 minutes and 48 hours after it arrived.
+    const stuck: any[] = await sql`
+      select r.id as receipt_id, p.id, p.code, p.telegram_chat_id
+      from receipts r join participants p on p.id = r.participant_id
+      where r.status = 'received' and r.telegram_file_id is not null
+        and r.received_at < now() - interval '10 minutes'
+        and not exists (select 1 from conversation_state cs where cs.related_receipt_id = r.id)
+        and not exists (
+          select 1 from events e
+          where e.participant_id = p.id and e.event = 'receipt_retry' and e.props->>'receipt' = r.id::text)`;
+    for (const s of stuck) {
+      await logEvent(s.id, "receipt_retry", { receipt: s.receipt_id });
+      await processReceipt(s, s.receipt_id);
+      done.retried++;
+    }
+
+    // A "Same receipt?" question unanswered for a day: keep the best copy.
+    const unanswered = await sql`
+      select id from receipts where status = 'needs_review' and received_at < now() - interval '24 hours'`;
+    for (const u of unanswered) await keepOneCopy(u.id);
+
+    // Daily meal ideas: dinner from 17:30, lunch from 11:30 (if chosen), in
+    // each person's time zone, once per meal per day, never in quiet hours.
+    const people: any[] = await sql`
+      select * from participants
+      where status = 'approved' and meal_slots is not null and time_zone is not null`;
+    for (const p of people) {
+      const now = localMinutes(p.time_zone);
+      const slots: ("lunch" | "dinner")[] = [];
+      if (now >= 17 * 60 + 30 && now < 18 * 60 + 30) slots.push("dinner");
+      if (p.meal_slots === "lunch_and_dinner" && now >= 11 * 60 + 30 && now < 12 * 60 + 30) slots.push("lunch");
+      for (const slot of slots) {
+        if (inQuietHours(p.time_zone)) continue;
+        // Once per meal per day; if it fails, at most one more try.
+        const [today] = await sql`
+          select
+            exists(select 1 from suggestions
+                   where participant_id = ${p.id} and slot = ${slot}
+                     and (sent_at at time zone ${p.time_zone})::date = (now() at time zone ${p.time_zone})::date) as sent,
+            (select count(*)::int from events
+             where participant_id = ${p.id} and event = 'daily_attempt' and props->>'slot' = ${slot}
+               and (at at time zone ${p.time_zone})::date = (now() at time zone ${p.time_zone})::date) as attempts`;
+        if (today.sent || today.attempts >= 2) continue;
+        await logEvent(p.id, "daily_attempt", { slot });
+        if (await sendIdeas(p, slot, { scheduled: true })) done.ideasSent++;
+      }
     }
 
     await sql`delete from processed_updates where received_at < now() - interval '7 days'`;

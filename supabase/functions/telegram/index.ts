@@ -1,21 +1,28 @@
-// Telegram webhook (step 2: sign-up and setup).
+// Telegram webhook: sign-up and setup (step 2), receipts (step 3).
 // Answers Telegram at once and does the work in the background.
 // Message text is never stored or logged: typed answers are read in memory,
 // turned into a category or setting, and dropped.
-import "jsr:@supabase/functions-js/edge-runtime.d.ts";
+import "../_shared/edge-runtime.ts";
 import { sql } from "../_shared/db.ts";
-import { answerCallback, editMessage, Keyboard, sendMessage } from "../_shared/telegram.ts";
+import { answerCallback, editKeyboard, editMessage, Keyboard, sendMessage } from "../_shared/telegram.ts";
+import { ideasTap } from "../_shared/meals.ts";
+import { zoneForPlace } from "../_shared/time.ts";
 import { logError } from "../_shared/log.ts";
 import { logEvent } from "../_shared/events.ts";
 import { newCode, sendWelcome } from "../_shared/participants.ts";
 import { addExclusions, Kind, typedAnswers } from "../_shared/exclusions.ts";
 import { askJson, models } from "../_shared/claude.ts";
 import { T } from "../_shared/texts.ts";
+import {
+  decodeRefs, dictionaryKey, encodeRefs, FileRef, FOOD_GROUPS, readLabelDates,
+  SHELF_DAYS as SHELF_DAYS_BY_GROUP,
+} from "../_shared/receipts.ts";
+import { clearState, continueSaved, keepOneCopy, processReceipt, setState } from "../_shared/receipt-flow.ts";
+import { applySetting, handleFreeText, leaveNow, pauseNow } from "../_shared/free-text.ts";
 
 const WEBHOOK_SECRET = Deno.env.get("TELEGRAM_WEBHOOK_SECRET") ?? "";
 const OWNER_ID = Deno.env.get("OWNER_TELEGRAM_ID") ?? "";
 const CODE_DAYS = 7;
-const STATE_HOURS = 48;
 
 // Compares two strings in constant time, so the secret can't be guessed by timing.
 function safeEqual(a: string, b: string) {
@@ -83,7 +90,7 @@ async function handleMessage(msg: any) {
   await sql`update participants set last_seen_at = now() where id = ${p.id}`;
 
   const [state] = await sql`
-    select waiting_for from conversation_state
+    select waiting_for, related_receipt_id from conversation_state
     where participant_id = ${p.id} and expires_at > now()`;
 
   if (state && text) {
@@ -91,10 +98,182 @@ async function handleMessage(msg: any) {
     if (state.waiting_for === "breakfast_other") return answerBreakfastOther(p, chatId, text);
     if (state.waiting_for === "exclusions:allergy") return answerExclusions(p, chatId, "allergy", text);
     if (state.waiting_for === "exclusions:diet") return answerExclusions(p, chatId, "diet", text);
+    // The correction is passed to Claude for one re-read and never saved.
+    if (state.waiting_for === "correction" && p.status === "approved") {
+      await clearState(p.id);
+      return processReceipt(p, state.related_receipt_id, { correction: text });
+    }
+    if ((state.waiting_for === "half_or_whole" || state.waiting_for === "half") && p.status === "approved") {
+      return answerHalfText(p, chatId, state.waiting_for, state.related_receipt_id, text);
+    }
   }
 
-  // Receipts come in step 3.
-  if (p.status === "approved") await sendMessage(chatId, T.unrelated);
+  // Receipts: approved people only.
+  const ref = fileRefOf(msg);
+  if (ref) {
+    if (p.status === "approved") return receiveFile(p, chatId, ref, state);
+    return;
+  }
+
+  // Typed messages are understood only from people who have consented on
+  // the form; someone with just a code is never sent to the AI.
+  if (text && ["approved", "paused", "form_received", "waitlisted"].includes(p.status)) {
+    return handleFreeText(p, chatId, text);
+  }
+}
+
+const IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif"];
+
+// A normal photo (Telegram sends several sizes; the largest is last), or a
+// PDF or image sent as a file.
+function fileRefOf(msg: any): FileRef | null {
+  if (msg.photo?.length) {
+    return { fileId: msg.photo[msg.photo.length - 1].file_id, mime: "image/jpeg", kind: "photo" };
+  }
+  const d = msg.document;
+  if (d && (d.mime_type === "application/pdf" || IMAGE_TYPES.includes(d.mime_type))) {
+    return { fileId: d.file_id, mime: d.mime_type, kind: "file" };
+  }
+  return null;
+}
+
+async function receiveFile(p: any, chatId: number, ref: FileRef, state: any) {
+  const waiting = state?.waiting_for;
+  const related = state?.related_receipt_id;
+  const isPhoto = ref.kind === "photo";
+
+  // A new photo or file ends a pending correction.
+  if (waiting === "correction") await clearState(p.id);
+
+  // A photo of the labels for the meat and fresh pasta. If it turns out to
+  // be a receipt, it is read as a new receipt instead.
+  if (waiting === "label_photo" && ref.mime !== "application/pdf") {
+    if (await answerLabelPhoto(p, chatId, related, ref)) return;
+  }
+
+  // A file while waiting about a photo replaces that photo.
+  if ((waiting === "half" || waiting === "half_or_whole") && !isPhoto) {
+    await clearState(p.id);
+    await sql`delete from receipts where id = ${related}`;
+  }
+
+  // The second of two half photos (also when sent without tapping a button):
+  // read both together.
+  if ((waiting === "half" || waiting === "half_or_whole") && isPhoto) {
+    await clearState(p.id);
+    const [r] = await sql`select telegram_file_id from receipts where id = ${related}`;
+    const refs = [...decodeRefs(r?.telegram_file_id ?? null), ref];
+    await sql`update receipts set telegram_file_id = ${encodeRefs(refs)} where id = ${related}`;
+    await sendMessage(chatId, T.gotIt);
+    return processReceipt(p, related);
+  }
+
+  const receiptId = await newReceipt(p.id, ref);
+  await logEvent(p.id, "receipt_received", { kind: isPhoto ? "photo" : "file" });
+
+  // After "hard to read": a file replaces the earlier reading; for a photo,
+  // ask whether it is the whole receipt or one of two halves.
+  if (waiting === "resend") {
+    await clearState(p.id);
+    await sql`delete from receipts where id = ${related}`;
+    if (isPhoto) {
+      await setState(p.id, "half_or_whole", receiptId);
+      return sendMessage(chatId, T.halfOrWhole, [[
+        { text: T.wholeReceipt, callback_data: `h:whole:${receiptId}` },
+        { text: T.oneOfTwo, callback_data: `h:half:${receiptId}` },
+      ]]);
+    }
+    await sendMessage(chatId, T.gotIt);
+    return processReceipt(p, receiptId, { secondTry: true });
+  }
+
+  await sendMessage(chatId, T.gotIt);
+  return processReceipt(p, receiptId);
+}
+
+async function readAsWhole(p: any, chatId: number, receiptId: string) {
+  await clearState(p.id);
+  await sendMessage(chatId, T.gotIt);
+  return processReceipt(p, receiptId, { secondTry: true });
+}
+
+async function expectOtherHalf(p: any, chatId: number, receiptId: string) {
+  await setState(p.id, "half", receiptId);
+  return sendMessage(chatId, T.firstHalf);
+}
+
+// A typed reply while the bot is waiting about a photo ("only one half",
+// "that's all of it", "cancel"). Haiku sorts it into a category; the words
+// are not kept.
+async function answerHalfText(p: any, chatId: number, waiting: string, receiptId: string, text: string) {
+  const { small } = await models();
+  const answer = await askJson<{ meaning: string }>({
+    purpose: "classify",
+    model: small,
+    system:
+      'The user sent a photo of a supermarket receipt and was asked whether it is the whole receipt or one of two halves. Sort their reply: "whole" (the photo is the whole receipt, or there is only one photo), "half" (they will send another half), "cancel" (they want to drop it), or "unclear".',
+    user: text,
+    schema: {
+      type: "object",
+      properties: { meaning: { type: "string", enum: ["whole", "half", "cancel", "unclear"] } },
+      required: ["meaning"],
+      additionalProperties: false,
+    },
+    effort: "low",
+    maxTokens: 500,
+    participantId: p.id,
+  }).catch((e) => {
+    logError("half or whole", e);
+    return null;
+  });
+  const meaning = answer?.meaning ?? "unclear";
+  await logEvent(p.id, "receipt_reply", { meaning });
+
+  if (meaning === "whole") return readAsWhole(p, chatId, receiptId);
+  if (meaning === "half" && waiting === "half_or_whole") return expectOtherHalf(p, chatId, receiptId);
+  if (meaning === "cancel") {
+    await clearState(p.id);
+    await sql`delete from receipts where id = ${receiptId}`;
+    return sendMessage(chatId, T.receiptDropped);
+  }
+  const whole = { text: T.wholeReceipt, callback_data: `h:whole:${receiptId}` };
+  return waiting === "half"
+    ? sendMessage(chatId, T.waitingOtherHalf, [[whole]])
+    : sendMessage(chatId, T.halfOrWhole, [[whole, { text: T.oneOfTwo, callback_data: `h:half:${receiptId}` }]]);
+}
+
+async function newReceipt(pid: string, ref: FileRef): Promise<string> {
+  const [r] = await sql`
+    insert into receipts (participant_id, status, telegram_file_id, file_ref_delete_at)
+    values (${pid}, 'received', ${encodeRefs([ref])}, now() + interval '48 hours')
+    returning id`;
+  return r.id;
+}
+
+// Returns false if the photo is a receipt, not labels.
+async function answerLabelPhoto(p: any, chatId: number, receiptId: string, ref: FileRef): Promise<boolean> {
+  await clearState(p.id);
+  const items = await sql`
+    select id, name from items
+    where receipt_id = ${receiptId} and food_group in ('raw_meat', 'fresh_pasta')`;
+  const result = await readLabelDates(p.id, ref, items.map((i) => ({ id: i.id, name: i.name })));
+  if (result?.isReceipt) {
+    await sql`
+      update questions set ignored = true
+      where receipt_id = ${receiptId} and kind = 'label_photo' and answered_at is null`;
+    await logEvent(p.id, "photo_ignored");
+    return false;
+  }
+  const dates = result?.dates;
+  for (const d of dates ?? []) {
+    await sql`update items set est_use_by = ${d.use_by}, shelf_life_source = 'pack_date' where id = ${d.id}`;
+  }
+  await sql`
+    update questions set answered_at = now(), answer = ${`${dates?.length ?? 0} dates`}
+    where receipt_id = ${receiptId} and kind = 'label_photo' and answered_at is null`;
+  await logEvent(p.id, "photo_received", { dates: dates?.length ?? 0 });
+  await sendMessage(chatId, T.labelThanks);
+  return true;
 }
 
 async function handleStart(from: any, chatId: number) {
@@ -149,6 +328,15 @@ async function handleCallback(cb: any) {
   await sql`update participants set last_seen_at = now() where id = ${p.id}`;
 
   if (data === "nm" && p.status === "form_received") return notMe(p, chatId, messageId);
+
+  // Leaving (scripts section 10), open to anyone with a sign-up.
+  if (data.startsWith("l:")) {
+    await editMessage(chatId, messageId, T.leaveAsk);
+    if (data === "l:leave") return leaveNow(p, chatId);
+    if (data === "l:pause" && p.status === "approved") return pauseNow(p, chatId);
+    await logEvent(p.id, "withdrawal_choice", { choice: "keep" });
+    return sendMessage(chatId, T.carryOn);
+  }
   if (data === "w:y" && p.status === "waitlisted") {
     await editMessage(chatId, messageId, T.full);
     return sendMessage(chatId, T.onWaitlist);
@@ -161,6 +349,51 @@ async function handleCallback(cb: any) {
   }
 
   if (p.status !== "approved") return;
+
+  if (data.startsWith("r:")) return receiptButton(p, data, chatId, messageId, cb.message.text ?? "");
+  // [Just this once] / [From now on] after a settings change.
+  if (data.startsWith("c:")) {
+    const reply = await applySetting(p.id, data);
+    if (!reply) return;
+    await editKeyboard(chatId, messageId, []);
+    return sendMessage(chatId, reply);
+  }
+
+  // Buttons under the meal ideas.
+  if (data.startsWith("s:")) {
+    const [, suggestionId, choice] = data.split(":");
+    const result = await ideasTap(p.id, suggestionId, choice);
+    if (!result.ok) return;
+    const label = result.title ?? (choice === "out" ? T.ateOut : choice === "skip" ? T.skipped : T.cookedOther);
+    await editKeyboard(chatId, messageId, []);
+    return sendMessage(chatId, `✓ ${label}\n${result.title ? T.mealNoted : T.outcomeNoted}`);
+  }
+
+  // A receipt that looks like one already sent.
+  if (data.startsWith("d:")) {
+    const [, choice, receiptId] = data.split(":");
+    const [r] = await sql`select id from receipts where id = ${receiptId} and participant_id = ${p.id}`;
+    if (!r) return;
+    await editMessage(chatId, messageId, `${cb.message.text ?? ""}\n\n✓ ${choice === "same" ? T.sameReceipt : T.newReceipt}`);
+    if (choice === "new") {
+      await logEvent(p.id, "duplicate_new");
+      return continueSaved(p, receiptId);
+    }
+    await logEvent(p.id, "duplicate_same");
+    const kept = await keepOneCopy(receiptId);
+    await sendMessage(chatId, T.keptOneCopy);
+    // If the new reading was the better one, it still needs confirming.
+    if (kept === "new") return continueSaved(p, receiptId);
+    return;
+  }
+  if (data.startsWith("h:")) {
+    const [, choice, receiptId] = data.split(":");
+    const [r] = await sql`select id from receipts where id = ${receiptId} and participant_id = ${p.id}`;
+    if (!r) return;
+    await editMessage(chatId, messageId, `${cb.message.text ?? ""}\n\n✓ ${choice === "whole" ? T.wholeReceipt : T.oneOfTwo}`);
+    return choice === "whole" ? readAsWhole(p, chatId, receiptId) : expectOtherHalf(p, chatId, receiptId);
+  }
+  if (data.startsWith("q:")) return oneTapAnswer(p, data, chatId, messageId, cb.message.text ?? "");
 
   if (data === "tz:rome") {
     await editMessage(chatId, messageId, `${T.tzQuestion} ✓ Yes`);
@@ -235,6 +468,72 @@ async function ownerDecision(data: string, chatId: number, messageId: number, or
     ]]);
     return editMessage(chatId, messageId, `${original}\n\n${T.ownerWaitlisted(p.code)}`);
   }
+}
+
+// [Looks right], [Something's off] and [Skip] under receipt messages.
+async function receiptButton(p: any, data: string, chatId: number, messageId: number, original: string) {
+  const [, action, receiptId] = data.split(":");
+  const [r] = await sql`select id, status from receipts where id = ${receiptId} and participant_id = ${p.id}`;
+  if (!r) return;
+
+  if (action === "ok") {
+    // Confirmed: the photo reference is deleted now, not after 48 hours.
+    await sql`
+      update receipts set status = 'confirmed', telegram_file_id = null, file_ref_delete_at = now()
+      where id = ${receiptId}`;
+    await editMessage(chatId, messageId, `${original}\n\n✓ ${T.looksRight}`);
+    return logEvent(p.id, "confirm_ok");
+  }
+  if (action === "off") {
+    await editMessage(chatId, messageId, `${original}\n\n✓ ${T.somethingsOff}`);
+    await logEvent(p.id, "confirm_off");
+    const [done] = await sql`
+      select count(*)::int as n from events
+      where participant_id = ${p.id} and event = 'correction_text' and props->>'receipt' = ${receiptId}`;
+    // The photo is re-read once; after that Martin checks it.
+    if (done.n > 0) {
+      await sql`
+        insert into review_queue (kind, participant_id, receipt_id, note)
+        values ('correction', ${p.id}, ${receiptId}, 'still wrong after one re-read')`;
+      return sendMessage(chatId, T.totalMismatch);
+    }
+    await setState(p.id, "correction", receiptId);
+    return sendMessage(chatId, T.offPrompt);
+  }
+  if (action === "skip") {
+    await clearState(p.id);
+    await sql`
+      update questions set answered_at = now(), answer = 'skip'
+      where receipt_id = ${receiptId} and kind = 'label_photo' and answered_at is null`;
+    await editMessage(chatId, messageId, T.labelPhoto);
+    await logEvent(p.id, "photo_skipped");
+    return sendMessage(chatId, T.labelSkipped);
+  }
+}
+
+// A one-tap answer changes the item's group (and so its shelf life), and
+// goes into the shared product dictionary so nobody is asked again.
+async function oneTapAnswer(p: any, data: string, chatId: number, messageId: number, original: string) {
+  const [, questionId, group] = data.split(":");
+  if (!FOOD_GROUPS.includes(group)) return;
+  const [q] = await sql`
+    select q.id, q.item_id, i.raw_text, i.name, r.store, r.purchased_at
+    from questions q join items i on i.id = q.item_id join receipts r on r.id = q.receipt_id
+    where q.id = ${questionId} and q.participant_id = ${p.id} and q.answered_at is null`;
+  if (!q) return;
+  const days = SHELF_DAYS_BY_GROUP[group] ?? 3;
+  await sql`
+    update items set food_group = ${group},
+      est_use_by = (coalesce(${q.purchased_at}::date, current_date) + ${days}::int)
+    where id = ${q.item_id}`;
+  await sql`update questions set answered_at = now(), answer = ${group} where id = ${q.id}`;
+  await sql`
+    insert into product_dictionary (key, name, food_group, times_confirmed, source)
+    values (${dictionaryKey(q.store ?? "", q.raw_text)}, ${q.name}, ${group}, 1, 'one_tap')
+    on conflict (key) do update set
+      food_group = excluded.food_group, times_confirmed = product_dictionary.times_confirmed + 1, updated_at = now()`;
+  await editMessage(chatId, messageId, `${original} ✓`);
+  return logEvent(p.id, "clarify_answered");
 }
 
 // A friend used this person's link first: drop those answers, start again.
@@ -363,38 +662,10 @@ async function breakfastDone(p: any, chatId: number, messageId: number, picked: 
 
 async function answerCity(p: any, chatId: number, text: string) {
   await clearState(p.id);
-  const zone = (await zoneFromCode(text)) ?? (await zoneFromModel(p.id, text)) ?? "Europe/Rome";
+  const zone = (await zoneForPlace(p.id, text)) ?? "Europe/Rome";
   await sql`update participants set time_zone = ${zone} where id = ${p.id}`;
   await logEvent(p.id, "setup_timezone", { choice: "other" });
   return nextSetupStep(p.id, chatId);
-}
-
-// Code first: "London" or "new york" match Europe/London, America/New_York.
-function zoneFromCode(city: string): string | null {
-  const wanted = city.toLowerCase().replace(/[^a-z]+/g, "_").replace(/^_|_$/g, "");
-  const zones: string[] = (Intl as any).supportedValuesOf?.("timeZone") ?? [];
-  return zones.find((z) => z.toLowerCase().split("/").pop() === wanted) ?? null;
-}
-
-async function zoneFromModel(pid: string, city: string): Promise<string | null> {
-  const { small } = await models();
-  const answer = await askJson<{ time_zone: string }>({
-    purpose: "classify",
-    model: small,
-    system: "Give the IANA time zone name for the place the user names, for example Europe/Rome. If you cannot tell, answer Europe/Rome.",
-    user: city,
-    schema: {
-      type: "object",
-      properties: { time_zone: { type: "string" } },
-      required: ["time_zone"],
-      additionalProperties: false,
-    },
-    effort: "low",
-    maxTokens: 1000,
-    participantId: pid,
-  });
-  const zones: string[] = (Intl as any).supportedValuesOf?.("timeZone") ?? [];
-  return answer && zones.includes(answer.time_zone) ? answer.time_zone : null;
 }
 
 // Categories for a typed "Something else" breakfast answer. Wider than the
@@ -501,21 +772,10 @@ async function updateBreakfastEstimates(pid: string) {
 // ---------------------------------------------------------------------------
 // Helpers
 
-async function participantByTelegram(telegramUserId: number) {
+// deno-lint-ignore no-explicit-any -- a participants row, with all its columns
+async function participantByTelegram(telegramUserId: number): Promise<any | null> {
   const [p] = await sql`select * from participants where telegram_user_id = ${telegramUserId}`;
   return p ?? null;
-}
-
-async function setState(pid: string, waitingFor: string) {
-  await sql`
-    insert into conversation_state (participant_id, waiting_for, expires_at)
-    values (${pid}, ${waitingFor}, now() + ${`${STATE_HOURS} hours`}::interval)
-    on conflict (participant_id) do update
-      set waiting_for = excluded.waiting_for, expires_at = excluded.expires_at`;
-}
-
-async function clearState(pid: string) {
-  await sql`delete from conversation_state where participant_id = ${pid}`;
 }
 
 // Deleting the participant row deletes everything about them. The event is

@@ -1,0 +1,277 @@
+// What happens after a receipt arrives: read it, save it, then send the
+// confirmation and at most 2 questions. Used by the bot and by the hourly
+// job (which retries a reading that failed).
+import { sql } from "./db.ts";
+import { sendMessage } from "./telegram.ts";
+import { logEvent } from "./events.ts";
+import { T } from "./texts.ts";
+import {
+  changedFields, confirmationText, decodeRefs, dictionaryKey, FileRef, Line, readReceipt, Saved, saveReading,
+  SHELF_DAYS,
+} from "./receipts.ts";
+
+const OWNER_ID = Deno.env.get("OWNER_TELEGRAM_ID") ?? "";
+// How long the bot waits for an answer. Receipt follow-ups (a sharper copy,
+// the other half, a correction) are short, so a later unrelated photo or
+// message isn't mistaken for an answer.
+const STATE_HOURS = 48;
+const SHORT_WAITS = ["resend", "half", "half_or_whole", "correction"];
+
+export async function setState(pid: string, waitingFor: string, receiptId: string | null = null) {
+  const hours = SHORT_WAITS.includes(waitingFor) ? 2 : STATE_HOURS;
+  await sql`
+    insert into conversation_state (participant_id, waiting_for, related_receipt_id, expires_at)
+    values (${pid}, ${waitingFor}, ${receiptId}, now() + ${`${hours} hours`}::interval)
+    on conflict (participant_id) do update
+      set waiting_for = excluded.waiting_for, related_receipt_id = excluded.related_receipt_id,
+          expires_at = excluded.expires_at`;
+}
+
+export async function clearState(pid: string) {
+  await sql`delete from conversation_state where participant_id = ${pid}`;
+}
+
+function confirmButtons(receiptId: string) {
+  return [[
+    { text: T.looksRight, callback_data: `r:ok:${receiptId}` },
+    { text: T.somethingsOff, callback_data: `r:off:${receiptId}` },
+  ]];
+}
+
+// Items saved for a receipt, in the shape Claude returned them, so a
+// correction can be compared with the earlier reading.
+export async function itemsAsLines(receiptId: string): Promise<Line[]> {
+  const rows = await sql`
+    select raw_text, name, food_group, pack_count, price_eur, discount_eur, storage
+    from items where receipt_id = ${receiptId}`;
+  return rows.map((r) => ({
+    raw_text: r.raw_text, name: r.name, food_group: r.food_group, pack_count: r.pack_count,
+    price_eur: Number(r.price_eur), discount_eur: Number(r.discount_eur), storage: r.storage,
+    confidence: 1, staple_kind: "", question: "", options: [],
+  }));
+}
+
+export async function processReceipt(
+  p: { id: string; code: string; telegram_chat_id: number },
+  receiptId: string,
+  opts: { replaces?: string; correction?: string; secondTry?: boolean } = {},
+) {
+  const chatId = p.telegram_chat_id;
+  const [r] = await sql`select telegram_file_id from receipts where id = ${receiptId}`;
+  const refs = decodeRefs(r?.telegram_file_id ?? null);
+  if (!refs.length) return sendMessage(chatId, T.resend);
+
+  const previous = opts.correction ? await itemsAsLines(receiptId) : undefined;
+  const result = await readReceipt(
+    p.id,
+    refs,
+    opts.correction && previous ? { previous, text: opts.correction } : undefined,
+  );
+  if (result.kind === "gone") {
+    await logEvent(p.id, "error_unreadable", { reason: "file_gone" });
+    return sendMessage(chatId, T.resend);
+  }
+  if (result.kind === "failed") {
+    // Left as "received": the hourly job tries once more.
+    await logEvent(p.id, "error_service");
+    return sendMessage(chatId, T.serviceProblem);
+  }
+  const x = result.extraction;
+  if (!x.is_receipt) {
+    await logEvent(p.id, "error_not_receipt");
+    await sql`delete from receipts where id = ${receiptId}`;
+    return sendMessage(chatId, T.notReceipt);
+  }
+
+  const saved = await saveReading(p.id, receiptId, x);
+  await logEvent(p.id, "extraction_done", { lines: x.lines.length });
+  await logEvent(p.id, saved.totalOk ? "total_check_pass" : "total_check_fail");
+  if (opts.replaces) await sql`delete from receipts where id = ${opts.replaces}`;
+
+  if (opts.correction && previous) {
+    await sql`
+      insert into review_queue (kind, participant_id, receipt_id, note)
+      values ('correction', ${p.id}, ${receiptId}, ${changedFields(previous, x.lines)})`;
+    await logEvent(p.id, "correction_text", { receipt: receiptId });
+  }
+
+  if (saved.lowConfidence > 0) {
+    await sql`
+      insert into review_queue (kind, participant_id, receipt_id, note)
+      values ('low_confidence', ${p.id}, ${receiptId}, ${`${saved.lowConfidence} items below 0.8`})`;
+  }
+
+  // The same receipt sent again: ask before adding everything twice.
+  if (!opts.correction) {
+    const dup = await findDuplicate(receiptId);
+    if (dup) {
+      // Held back from the fridge and meal ideas until answered.
+      await sql`update receipts set status = 'needs_review' where id = ${receiptId}`;
+      await logEvent(p.id, "duplicate_receipt_detected");
+      return sendMessage(chatId, T.duplicateAsk(saved.store, saved.total.toFixed(2)), [[
+        { text: T.sameReceipt, callback_data: `d:same:${receiptId}` },
+        { text: T.newReceipt, callback_data: `d:new:${receiptId}` },
+      ]]);
+    }
+  }
+
+  return continueAfterReading(p, receiptId, refs, saved, opts);
+}
+
+// A receipt counts as already sent if it has the same shop and total, and
+// either the same printed date or, when a date couldn't be read, it arrived
+// within 7 days of the earlier one.
+async function findDuplicate(receiptId: string): Promise<string | null> {
+  return (await findDuplicates(receiptId))[0] ?? null;
+}
+
+async function findDuplicates(receiptId: string): Promise<string[]> {
+  const rows = await sql`
+    select r2.id from receipts r1
+    join receipts r2 on r2.participant_id = r1.participant_id and r2.id <> r1.id
+    where r1.id = ${receiptId}
+      and lower(r2.store) = lower(r1.store) and r2.total_eur = r1.total_eur
+      and r2.status in ('read', 'tentative', 'needs_review', 'confirmed')
+      and (
+        (r1.purchase_date_printed and r2.purchase_date_printed and r1.purchased_at::date = r2.purchased_at::date)
+        or ((not r1.purchase_date_printed or not r2.purchase_date_printed)
+            and abs(extract(epoch from r1.received_at - r2.received_at)) < 7 * 86400)
+      )`;
+  return rows.map((r) => r.id);
+}
+
+// "Same receipt": keep one copy. The better reading is kept (one that adds
+// up beats one that doesn't); otherwise the earlier one.
+// Keeps the single best copy among this receipt and all its earlier copies:
+// one that adds up first, then one already confirmed, then the earliest.
+// Returns whether the new copy is the one kept.
+export async function keepOneCopy(receiptId: string): Promise<"new" | "old" | null> {
+  const dups = await findDuplicates(receiptId);
+  if (!dups.length) {
+    await releaseHeld(receiptId);
+    return null;
+  }
+  const copies = await sql`
+    select id, total_check, status, received_at from receipts where id = any(${[receiptId, ...dups]}::uuid[])
+    order by total_check desc, (status = 'confirmed') desc, received_at asc`;
+  const keep = copies[0].id;
+  await sql`delete from receipts where id = any(${copies.slice(1).map((c) => c.id)}::uuid[])`;
+  await releaseHeld(keep);
+  return keep === receiptId ? "new" : "old";
+}
+
+// A receipt held back while "Same receipt?" was open goes back to read, or
+// tentative if it doesn't add up within the small-difference limit.
+async function releaseHeld(receiptId: string) {
+  await sql`
+    update receipts set status = case
+      when abs(lines_total_eur - discounts_eur - total_eur)
+           <= greatest(0.02, (select total_tolerance_eur from settings)) then 'read'
+      else 'tentative' end
+    where id = ${receiptId} and status = 'needs_review'`;
+}
+
+// The confirmation step for a receipt already saved, rebuilt from the
+// database (used after "It's a new one").
+export async function continueSaved(p: { id: string; code: string; telegram_chat_id: number }, receiptId: string) {
+  await releaseHeld(receiptId);
+  const [r] = await sql`select * from receipts where id = ${receiptId}`;
+  if (!r) return;
+  const items = await sql`select * from items where receipt_id = ${receiptId}`;
+  const known = new Set(
+    (await sql`select key from product_dictionary where key = any(${items.map((i) => dictionaryKey(r.store ?? "", i.raw_text ?? ""))})`)
+      .map((k) => k.key),
+  );
+  const difference = Number(r.lines_total_eur) - Number(r.discounts_eur) - Number(r.total_eur);
+  const saved: Saved = {
+    foodCount: items.reduce((s, i) => s + (i.pack_count ?? 1), 0),
+    store: r.store,
+    total: Number(r.total_eur),
+    totalOk: r.total_check,
+    totalAcceptable: r.status !== "tentative",
+    difference: Math.round(difference * 100) / 100,
+    lowConfidence: items.filter((i) => Number(i.confidence) < 0.8).length,
+    useFirst: items.filter((i) => !i.is_staple && (SHELF_DAYS[i.food_group] ?? 3) <= 2).map((i) => i.name),
+    hasFresh: items.some((i) => ["fresh_pasta", "chilled_ready", "steam_veg", "fruit_veg_hardy", "dairy"].includes(i.food_group)),
+    hasPantry: items.some((i) => ["pantry", "drink"].includes(i.food_group)),
+    highRiskNeedingLabel: items.some(
+      (i) => ["raw_meat", "fresh_pasta"].includes(i.food_group) && !known.has(dictionaryKey(r.store ?? "", i.raw_text ?? "")),
+    ),
+    oneTap: null,
+  };
+  return continueAfterReading(p, receiptId, decodeRefs(r.telegram_file_id), saved, {});
+}
+
+async function continueAfterReading(
+  p: { id: string; code: string; telegram_chat_id: number },
+  receiptId: string,
+  refs: FileRef[],
+  saved: Saved,
+  opts: { correction?: string; secondTry?: boolean },
+) {
+  const chatId = p.telegram_chat_id;
+
+  // A single photo that doesn't add up, or is hard to read: ask once for a
+  // file or two photos. On the second try the reading goes to Martin instead.
+  // Only a normal Telegram photo can be improved on: Telegram shrinks it.
+  // A file is already the best copy the person has, so it is never asked for again.
+  const singlePhoto = refs.length === 1 && refs[0].kind === "photo";
+  // Unsure meanings (an unclear abbreviation) can't be fixed by a sharper
+  // photo, so only a total that doesn't add up counts here; unsure items go
+  // to the review queue instead.
+  const uncertain = !saved.totalAcceptable;
+  if (singlePhoto && uncertain && !opts.correction && !opts.secondTry) {
+    await setState(p.id, "resend", receiptId);
+    return sendMessage(chatId, T.uncertain);
+  }
+
+  // A small gap (a misread digit, not a missing product) is accepted: the
+  // person sees a normal list, and Martin finds the gap in the review queue.
+  if (!saved.totalOk && saved.totalAcceptable) {
+    await sql`
+      insert into review_queue (kind, participant_id, receipt_id, note)
+      values ('total_mismatch', ${p.id}, ${receiptId}, ${`small difference accepted: €${saved.difference.toFixed(2)}`})`;
+    await logEvent(p.id, "total_small_difference");
+  }
+
+  if (!saved.totalAcceptable) {
+    await sql`
+      insert into review_queue (kind, participant_id, receipt_id, note)
+      values ('total_mismatch', ${p.id}, ${receiptId}, ${`total check failed: €${saved.difference.toFixed(2)}`})`;
+    await logEvent(p.id, "error_total_mismatch");
+    const [rec] = await sql`select lines_total_eur, discounts_eur, total_eur from receipts where id = ${receiptId}`;
+    await sendMessage(Number(OWNER_ID), T.ownerTotalMismatch(
+      p.code, Number(rec.lines_total_eur).toFixed(2), Number(rec.discounts_eur).toFixed(2), Number(rec.total_eur).toFixed(2),
+    ));
+    // The tentative list is still shown, so the person can use it meanwhile.
+    await sendMessage(chatId, T.totalMismatch);
+    return sendMessage(chatId, confirmationText(saved), confirmButtons(receiptId), true);
+  }
+
+  const text = confirmationText(saved);
+  await sendMessage(chatId, opts.correction ? `${T.fixed}\n\n${text}` : text, confirmButtons(receiptId), true);
+  if (!opts.correction) await askQuestions(p.id, chatId, receiptId, saved);
+}
+
+// At most 2 prompts per receipt, ranked by risk: the label photo first,
+// then one one-tap clarification.
+async function askQuestions(pid: string, chatId: number, receiptId: string, s: Saved) {
+  if (s.highRiskNeedingLabel) {
+    await sql`
+      insert into questions (participant_id, receipt_id, kind, reason)
+      values (${pid}, ${receiptId}, 'label_photo', 'raw meat or fresh pasta, no pack date')`;
+    await setState(pid, "label_photo", receiptId);
+    await logEvent(pid, "photo_requested");
+    await sendMessage(chatId, T.labelPhoto, [[{ text: T.skip, callback_data: `r:skip:${receiptId}` }]]);
+  }
+  if (s.oneTap) {
+    const [q] = await sql`
+      insert into questions (participant_id, receipt_id, item_id, kind, reason)
+      values (${pid}, ${receiptId}, ${s.oneTap.itemId}, 'one_tap', 'ambiguous item')
+      returning id`;
+    await logEvent(pid, "clarify_asked");
+    await sendMessage(chatId, s.oneTap.question, [
+      s.oneTap.options.map((o) => ({ text: o.label, callback_data: `q:${q.id}:${o.food_group}` })),
+    ]);
+  }
+}

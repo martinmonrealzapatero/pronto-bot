@@ -46,7 +46,7 @@ const SCHEMA = {
 };
 
 // Splits "kiwi and stone fruit, mango" into ["kiwi", "stone fruit", "mango"].
-function typedPhrases(text: string): string[] {
+export function typedPhrases(text: string): string[] {
   return text
     .toLowerCase()
     .split(/,|;|\/|\n|\band\b|\be\b|\bo\b|\bor\b/)

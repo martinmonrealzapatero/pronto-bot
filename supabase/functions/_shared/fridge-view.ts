@@ -1,0 +1,77 @@
+// The fridge list as a Telegram message: short names, duplicates merged,
+// a use-by hint on urgent items, an icon per group, and long groups folded
+// (tap to expand). Breakfast staples are shown as "may have".
+import { sql } from "./db.ts";
+import { escapeHtml } from "./telegram.ts";
+
+const FOLD_AFTER = 6; // groups longer than this are folded
+
+// Drops store brands that receipts put in front of names.
+export function shortName(name: string): string {
+  return name
+    .replace(/^(esselunga|essel\.?|ess\.?|naturama|rana|mutti|voiello|mila|skipper)\s+/i, "")
+    .replace(/\s*\([^)]*\)\s*/g, " ")
+    .replace(/\s{2,}/g, " ")
+    .trim()
+    .replace(/^./, (c) => c.toUpperCase());
+}
+
+// "today", "tomorrow" or a weekday ("Fri"), in the person's time zone.
+export function byWhen(date: Date | string, timeZone: string): string {
+  const d = typeof date === "string" ? new Date(`${date}T12:00:00Z`) : date;
+  const local = (x: Date) => new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).format(x);
+  const today = local(new Date());
+  const tomorrow = local(new Date(Date.now() + 86400000));
+  const day = d.toISOString().slice(0, 10);
+  if (day <= today) return "today";
+  if (day === tomorrow) return "tomorrow";
+  return new Intl.DateTimeFormat("en-GB", { weekday: "short", timeZone: "UTC" }).format(d);
+}
+
+type Row = { name: string; storage: string; est_use_by: Date | null; is_staple: boolean; status: string; pack_count: number };
+
+export async function fridgeMessage(participantId: string, timeZone: string): Promise<string | null> {
+  // Items of a receipt waiting for "Same receipt?" are left out.
+  const items: Row[] = await sql`
+    select i.name, i.storage, i.est_use_by, i.is_staple, i.status, i.pack_count from items i
+    join receipts r on r.id = i.receipt_id
+    where i.participant_id = ${participantId} and i.status <> 'gone' and r.status <> 'needs_review'
+    order by i.est_use_by nulls last, i.name`;
+  if (!items.length) return null;
+
+  const soon = new Date(Date.now() + 2 * 86400000).toISOString().slice(0, 10);
+  const isUseFirst = (i: Row) =>
+    !i.is_staple && i.storage === "fridge" && !!i.est_use_by && i.est_use_by.toISOString().slice(0, 10) <= soon;
+
+  const groups: [string, Row[], boolean][] = [
+    ["🔴 Use first", items.filter(isUseFirst), true],
+    ["🧊 Fridge", items.filter((i) => i.storage === "fridge" && !isUseFirst(i)), false],
+    ["❄️ Freezer", items.filter((i) => i.storage === "freezer"), false],
+    ["🥫 Pantry", items.filter((i) => i.storage === "pantry" || i.storage === "counter"), false],
+  ];
+
+  const blocks = groups
+    .filter(([, list]) => list.length)
+    .map(([title, list, withDate]) => {
+      // Merge the same product bought more than once.
+      const merged = new Map<string, { row: Row; count: number }>();
+      for (const i of list) {
+        const key = shortName(i.name).toLowerCase();
+        const m = merged.get(key);
+        if (m) m.count += i.pack_count || 1;
+        else merged.set(key, { row: i, count: i.pack_count || 1 });
+      }
+      const lines = [...merged.values()].map(({ row, count }) => {
+        let line = escapeHtml(shortName(row.name));
+        if (count > 1) line += ` ×${count}`;
+        if (withDate && row.est_use_by) line += ` · by ${byWhen(row.est_use_by, timeZone)}`;
+        if (row.is_staple) line += " · may have";
+        else if (row.status === "low") line += " · low";
+        return line;
+      });
+      const body = lines.join("\n");
+      const content = lines.length > FOLD_AFTER ? `<blockquote expandable>${body}</blockquote>` : body;
+      return `<b>${title}</b>\n${content}`;
+    });
+  return blocks.join("\n\n");
+}

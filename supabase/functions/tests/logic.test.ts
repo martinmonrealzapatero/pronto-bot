@@ -1,0 +1,161 @@
+// Automatic tests for the logic that needs no Telegram, database or AI call.
+// Run from supabase/functions:
+//   ANTHROPIC_API_KEY=test deno test --allow-env --allow-net=none tests/
+// Test data is made up; no real receipts or personal data.
+import { assertEquals } from "jsr:@std/assert@1.0.13";
+import {
+  changedFields, decodeRefs, dictionaryKey, encodeRefs, Line, mask, printedSize, reconcile, validDate,
+} from "../_shared/receipts.ts";
+import { isBlocked } from "../_shared/safety.ts";
+import { byWhen, shortName } from "../_shared/fridge-view.ts";
+import { typedPhrases } from "../_shared/exclusions.ts";
+
+function line(raw: string, price: number, discount = 0, group = "pantry"): Line {
+  return {
+    raw_text: raw, name: raw, food_group: group, pack_count: 1, price_eur: price, discount_eur: discount,
+    storage: "pantry", confidence: 1, staple_kind: "", question: "", options: [],
+  };
+}
+
+// --- Masking card and loyalty numbers ---------------------------------------
+
+Deno.test("mask: hides masked card numbers", () => {
+  assertEquals(mask("CARTA ****1234"), "CARTA [masked]");
+  assertEquals(mask("XXXX XXXX 5678"), "XXXX [masked]");
+});
+
+Deno.test("mask: hides long digit runs (loyalty cards, barcodes)", () => {
+  assertEquals(mask("FIDATY 1234 5678 9012"), "FIDATY [masked]");
+  assertEquals(mask("8001234567890"), "[masked]");
+});
+
+Deno.test("mask: keeps sizes, prices and dates", () => {
+  assertEquals(mask("MUTTI PASSATA GR700"), "MUTTI PASSATA GR700");
+  assertEquals(mask("TOTALE 101.21"), "TOTALE 101.21");
+  assertEquals(mask("22/10/2026 18:42"), "22/10/2026 18:42");
+});
+
+// --- Printed sizes -----------------------------------------------------------
+
+Deno.test("printedSize: weights and volumes", () => {
+  assertEquals(printedSize("MUTTI PASSATA GR700"), "700 g");
+  assertEquals(printedSize("MILA SKYR BIANCO 150G"), "150 g");
+  assertEquals(printedSize("KIWI GIALLO 650 G"), "650 g");
+  assertEquals(printedSize("LATTE 1,5L"), "1.5 l");
+});
+
+Deno.test("printedSize: pack counts, including when stuck to the name", () => {
+  assertEquals(printedSize("UOVA X6 BIO"), "x6");
+  assertEquals(printedSize("UOVAX6 ESS. BIO"), "x6");
+});
+
+Deno.test("printedSize: nothing printed", () => {
+  assertEquals(printedSize("BANANE *"), null);
+});
+
+// --- Total check ---------------------------------------------------------------
+
+Deno.test("reconcile: the Esselunga example adds up", () => {
+  const lines = [line("A", 100.0, 10.0), line("B", 12.13, 0.92)];
+  const r = reconcile(lines, 101.21);
+  assertEquals(r.linesTotal, 112.13);
+  assertEquals(r.discounts, 10.92);
+  assertEquals(r.difference, 0);
+  assertEquals(r.ok, true);
+});
+
+Deno.test("reconcile: 10 cents too much is found and not ok", () => {
+  const r = reconcile([line("A", 112.23, 10.92)], 101.21);
+  assertEquals(r.difference, 0.1);
+  assertEquals(r.ok, false);
+});
+
+Deno.test("reconcile: bags count towards the total", () => {
+  const r = reconcile([line("FOOD", 5.0), line("BAG", 0.02, 0, "non_food")], 5.02);
+  assertEquals(r.ok, true);
+  assertEquals(r.nonFood, 0.02);
+});
+
+// --- Dates ---------------------------------------------------------------------
+
+Deno.test("validDate: Italian and ISO formats", () => {
+  assertEquals(validDate("2026-10-22"), "2026-10-22");
+  assertEquals(validDate("22/10/2026"), "2026-10-22");
+  assertEquals(validDate("22-10-26"), "2026-10-22");
+  assertEquals(validDate("2.3.2026"), "2026-03-02");
+});
+
+Deno.test("validDate: missing or impossible dates", () => {
+  assertEquals(validDate(""), null);
+  assertEquals(validDate("32/13/2026"), null);
+  assertEquals(validDate("yesterday"), null);
+});
+
+Deno.test("byWhen: today and tomorrow", () => {
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Rome" }).format(new Date());
+  const tomorrow = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Rome" }).format(new Date(Date.now() + 86400000));
+  assertEquals(byWhen(today, "Europe/Rome"), "today");
+  assertEquals(byWhen(tomorrow, "Europe/Rome"), "tomorrow");
+  assertEquals(byWhen("2020-01-01", "Europe/Rome"), "today"); // past dates read as today
+});
+
+// --- File references -------------------------------------------------------------
+
+Deno.test("file references: round trip and the older format", () => {
+  const refs = [
+    { fileId: "abc", mime: "image/jpeg", kind: "photo" as const },
+    { fileId: "def", mime: "application/pdf", kind: "file" as const },
+  ];
+  assertEquals(decodeRefs(encodeRefs(refs)), refs);
+  assertEquals(decodeRefs("image/jpeg;old"), [{ kind: "photo", mime: "image/jpeg", fileId: "old" }]);
+  assertEquals(decodeRefs(null), []);
+});
+
+// --- Corrections and dictionary ---------------------------------------------------
+
+Deno.test("changedFields: names fields, never words", () => {
+  const before = [line("UOVAX6", 5.78), line("PANE", 1.69)];
+  const after = [{ ...line("UOVAX6", 5.78), pack_count: 2 }, line("PANE", 1.69), line("LATTE", 1.2)];
+  assertEquals(changedFields(before, after), "fields changed: pack_count ×1, added ×1");
+  assertEquals(changedFields(before, before), "no fields changed");
+});
+
+Deno.test("dictionaryKey: store plus normalised text", () => {
+  assertEquals(dictionaryKey("Esselunga", "COUS COUS VEG"), "esselunga|cous cous veg");
+  assertEquals(dictionaryKey("ESSELUNGA ", "cous-cous  veg."), "esselunga|cous cous veg");
+});
+
+// --- Allergen and diet filter -------------------------------------------------------
+
+Deno.test("isBlocked: a kiwi allergy blocks kiwi products only", () => {
+  const words = ["kiwi", "kiwi juice"];
+  assertEquals(isBlocked("Yellow kiwi 650 g", words), true);
+  assertEquals(isBlocked("KIWI GIALLO", words), true);
+  assertEquals(isBlocked("Organic eggs", words), false);
+});
+
+Deno.test("isBlocked: short words match whole words only", () => {
+  assertEquals(isBlocked("Champagne", ["ham"]), false);
+  assertEquals(isBlocked("Cooked ham", ["ham"]), true);
+  assertEquals(isBlocked("Organic eggs, pack of 6", ["egg"]), true);
+  assertEquals(isBlocked("Eggplant", ["egg"]), false);
+});
+
+Deno.test("isBlocked: Italian receipt words are caught", () => {
+  assertEquals(isBlocked("ESSEL.RAVIOLI ERBETTE", ["ravioli"]), true);
+  assertEquals(isBlocked("MILA SKYR COCCO", ["skyr"]), true);
+  assertEquals(isBlocked("PROS S.DANIELE DOP", ["prosciutto", "pros "]), true);
+});
+
+// --- Display names and typed phrases --------------------------------------------------
+
+Deno.test("shortName: drops store brands and notes in brackets", () => {
+  assertEquals(shortName("Esselunga fresh ravioli with pumpkin"), "Fresh ravioli with pumpkin");
+  assertEquals(shortName("Skipper blueberry drink (sugar-free, abbreviation unclear)"), "Blueberry drink");
+  assertEquals(shortName("Naturama rocket (arugula)"), "Rocket");
+});
+
+Deno.test("typedPhrases: splits an 'Other' answer into phrases", () => {
+  assertEquals(typedPhrases("kiwi and stone fruit, mango"), ["kiwi", "stone fruit", "mango"]);
+  assertEquals(typedPhrases("kiwi e fragole"), ["kiwi", "fragole"]);
+});

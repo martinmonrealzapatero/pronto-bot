@@ -26,7 +26,7 @@ export async function askJson<T>(opts: {
   purpose: Purpose;
   model: string;
   system: string;
-  user: string;
+  user: string | unknown[]; // plain text, or content blocks (images, PDFs and text)
   schema: Record<string, unknown>;
   effort: "low" | "medium" | "high";
   maxTokens: number;

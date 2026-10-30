@@ -60,6 +60,85 @@ export const T = {
     "Tip for photos: close up, flat, in good light, with the receipt filling the frame. Long receipts work best as a file or PDF.",
   unrelated: "I can help with receipts, tonight's ideas and your fridge. What do you need?",
 
+  // Receipts (scripts sections 2, 3, 4 and 12).
+  gotIt: "Got it. Reading your receipt now.",
+  looksRight: "Looks right",
+  somethingsOff: "Something's off",
+  offPrompt: "Thanks for catching that. Tell me which item and what it should be, and I'll fix it.",
+  fixed: "Thanks, I've fixed it. Here's the updated list:",
+  labelPhoto:
+    "Quick favour: could you send one photo showing the labels on the meat and fresh pasta? I'll read the use-by dates so I don't have to guess.",
+  skip: "Skip",
+  labelSkipped: "No problem. I'll use cautious dates, so some alerts may come earlier than needed.",
+  labelThanks: "Thanks, that helps. I've updated the dates.",
+  notReceipt: "That doesn't look like a receipt. Try a clearer photo of the whole receipt, or a PDF.",
+  totalMismatch: "I might have missed something. Martin will check it and I'll confirm shortly.",
+  serviceProblem: "I'm having trouble right now. I'll try again soon, so no need to resend.",
+  uncertain:
+    "Some lines were hard to read. Could you send the receipt as a file or PDF instead, or as two photos, one of each half? That keeps more detail.",
+  // New wording, waiting for Martin's approval:
+  firstHalf: "Got the first half. Now send the other half.",
+  halfOrWhole: "Got it. Is this the whole receipt, or one of two halves?",
+  wholeReceipt: "Whole receipt",
+  oneOfTwo: "One of two halves",
+  waitingOtherHalf: "I'm waiting for the other half of the receipt. If that photo was the whole receipt, tap below.",
+  receiptDropped: "OK, I've dropped that receipt.",
+  duplicateAsk: (store: string, total: string) =>
+    `This looks like a receipt you've already sent me (${store}, €${total}). Is it the same one?`,
+  sameReceipt: "Same receipt",
+  newReceipt: "It's a new one",
+  keptOneCopy: "OK, I've kept just one copy.",
+
+  // Leaving the pilot (scripts section 10).
+  leaveAsk: "It sounds like you'd like to leave the pilot. What would you like to do?",
+  pauseMessages: "Pause messages",
+  leaveAndDelete: "Leave and delete my data",
+  keepGoing: "Keep going",
+  paused: "Paused. Message me any time to start again.",
+  leaveDone:
+    "Done. I've permanently deleted everything we held about you: receipts, fridge items, logs, settings and sign-up answers. This can't be undone. Thank you for trying Pronto.",
+  carryOn: "Great, carry on.",
+  ownerLeft: (code: string) =>
+    `${code} left the pilot and their data was deleted. Please delete their Tally submission and empty Tally's Trash.`,
+
+  // Privacy question (scripts section 11).
+  privacy:
+    "Short version: we read your receipts with an AI service, keep the extracted items until 60 days after the pilot ends, and we don't store the receipt image. Full notice: https://docs.google.com/document/d/17C6XPpp8Dcy_BtVXnA43Zf122FfDXGzcKK2NIJejsbw/edit?usp=sharing. To leave and delete everything, just tell me.",
+
+  // Free-text replies. New wording, waiting for Martin's approval:
+  welcomeBack: "Welcome back! Your messages are on again.",
+  fridgeMarked: (names: string) => `Got it. I've marked ${names} as gone.`,
+  fridgeLow: (names: string) => `Got it. I've marked ${names} as running low.`,
+  fridgeNotFound: (names: string) => `I couldn't find ${names} in your fridge list.`,
+  fridgeEmpty: "Your fridge list is empty on my side. Send me a receipt to start.",
+  // Settings changes (scripts section 5b).
+  justOnce: "Just this once",
+  fromNowOn: "From now on",
+  // New wording, waiting for Martin's approval:
+  scopeAsk: "Just this once, or from now on?",
+  onceOk: "OK, just this once.",
+  settingSaved: (what: string) => `Done. From now on: ${what}.`,
+  dietByEmail:
+    "To change allergies or your diet, please email Martin at mmonrealzapatero@gmail.com, so your consent is recorded properly.",
+
+  // Daily meal ideas (scripts section 5, basic version for Release 1).
+  ideasHeader: (slot: "lunch" | "dinner", servings: number) =>
+    `${slot === "lunch" ? "Lunch today" : "Tonight"} (${servings} serving${servings === 1 ? "" : "s"})`,
+  urgentNote: (name: string, by: string) => `⚠ Uses your most urgent item: the ${name} (cook by ${by}).`,
+  ateOut: "Ate out",
+  skipped: "Skipped",
+  cookedOther: "Cooked something else",
+  // New wording, waiting for Martin's approval:
+  mayHaveNote: (names: string) => `Needs ${names}, which I think you may have.`,
+  ideasDisclaimer: "Ideas can be wrong: always check use-by dates and allergens on the pack.",
+  mealNoted: "Enjoy! I've noted it and updated your fridge.",
+  outcomeNoted: "Thanks, noted.",
+  // Scripts 5c, without its buttons until Release 2.
+  noIdeas: "Your fridge looks nearly empty on my side. Did you shop since your last receipt? If so, send it whenever you're ready.",
+  resend: "I can't open that receipt any more. Could you send it again?",
+  ownerTotalMismatch: (code: string, lines: string, discounts: string, total: string) =>
+    `A receipt from ${code} doesn't add up: lines €${lines} minus discounts €${discounts} is not the printed total €${total}. It's in the review queue, and the list is marked tentative.`,
+
   // Messages to Martin.
   ownerNewSignup: (code: string, household: string, store: string, nights: string) =>
     `New sign-up ${code}: ${household}, shops at ${store}, cooks ${nights} nights a week.`,

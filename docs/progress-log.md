@@ -2,6 +2,150 @@
 
 Newest entry on top. Plain language, no secrets.
 
+## 30 October 2026 – Code review, fixes, and settings changes (built, not deployed)
+
+**Deno:** Homebrew can't install it on this Mac (Intel). With Martin's OK, it was installed with Deno's official installer into `~/.deno/bin`, without changing the shell settings. Claude now checks every change before Martin deploys:
+- **Type-check:** all four functions are clean. The 11 type messages were all about types, not real bugs, and were fixed so real problems can't hide among them.
+- **Automatic tests** (`supabase/functions/tests/logic.test.ts`, 20 tests, made-up data only): masking, printed sizes, the total check, dates, file references, corrections, the dictionary key, the allergen filter, short names and "Other" phrases. All pass.
+- **The tests found a real bug:** printed sizes in the Italian style ("GR700", "UOVAX6") were never read, so every size counted as unknown. Fixed.
+- To run them again (from `supabase/functions`): `ANTHROPIC_API_KEY=test ~/.deno/bin/deno test --allow-env tests/`
+
+**Code review** (built-in review tool, high effort): 9 findings, all fixed:
+1. Expired food could be suggested in meal ideas. Now food past its use-by date is left out (pantry food and drinks keep).
+2. A photo sent while a label-photo request was open was always read as labels. Now, if it's a receipt, it's read as a receipt.
+3. and 7. Waiting for a sharper copy, a second half or a correction lasted 48 hours, so a later unrelated photo or message could be mistaken for the answer. These waits now end after 2 hours, and a new photo ends a pending correction.
+4. A scheduled idea that failed the checks was retried every 15 minutes, with 2 Claude calls each time. Now at most 2 tries per meal per day.
+5. A suspected repeated receipt put its items in the fridge before the question was answered. Now they're held back until answered; if unanswered for a day, the best copy is kept automatically.
+6. "We're out of pasta" could mark every item containing "pasta" as gone. Now it matches whole words in the name only, and the reply names exactly what changed.
+8. One AI error wasn't logged. Now it is.
+9. The time-zone code was copied in two places. It's now one shared helper (`_shared/time.ts`).
+
+**Settings changes** (scripts 5b, Martin's request): "cooking for 3 tonight" or "only 15 minutes today" gets ideas for that request, then "Just this once, or from now on?" [Just this once] [From now on]. Meal times ("send lunch ideas too") and time zone ("I'm in Madrid now") work the same way, and only [From now on] saves. Allergies and diet are not changed by message (they need the form's consent wording); the bot asks the person to email Martin.
+
+**New wording to approve:** "Just this once, or from now on?", "OK, just this once.", "Done. From now on: …", "To change allergies or your diet, please email Martin at mmonrealzapatero@gmail.com, so your consent is recorded properly."
+
+## 30 October 2026 – Daily meal ideas (basic) and new fridge layout (built, not deployed)
+
+**Fixes from the repeated-receipt test**
+- An approved list was asked for again because Claude's "unsure about the meaning" flags counted as "hard to read". Now only a total that doesn't add up leads to "send a sharper photo"; unsure items go to the review queue.
+- "Same receipt" now keeps the single best copy among all earlier copies, not just one of them.
+
+**New fridge layout** (at Martin's request)
+- Groups with icons (🔴 Use first, 🧊 Fridge, ❄️ Freezer, 🥫 Pantry).
+- Short names without brands; new receipts get short names from Claude.
+- The same product merged ("×2"), "· by Fri" on urgent items, "· may have" on staples.
+- Long groups folded (tap to expand).
+
+**Daily meal ideas, basic version (step 5 for Release 1)**
+- **Allergen and diet filter in code** (`_shared/safety.ts`): ticked allergens (all 14 EU), diet (vegetarian, vegan, pescatarian, halal, and kosher simplified to pork and shellfish), the "Other" list and dislikes become English and Italian words to block. Matching fridge items are removed before Claude sees the list, and every option is checked again afterwards. Claude is never told anyone's allergies or dislikes.
+- **Claude picks foods by number from the safe list.** Code drops any option that uses something not on the list, names something blocked, or suggests raw meat. The option using the most urgent item comes first and is marked ⚠. Staples show "which I think you may have".
+- **Message** as in scripts section 5, with [1] [2] [3] [Ate out] [Skipped] [Cooked something else], and a short safety line at the end.
+- **A tap** logs the meal (meal log), marks its fresh ingredients as partly used, and replies.
+- **When:** dinner from 17:30, lunch from 11:30 if chosen, in each person's time zone, once per meal per day. The background job now runs every 15 minutes. Typed requests ("something quick tonight with the piadina") get ideas straight away.
+- **Not yet (Release 2):** recipes on tap, cook mode, "More ideas", headcount, the cooked-something-else questions, freezing, and the low-fridge messages.
+
+**New wording to approve:** "Needs …, which I think you may have.", "Ideas can be wrong: always check use-by dates and allergens on the pack.", "Enjoy! I've noted it and updated your fridge.", "Thanks, noted.", "I couldn't put together a safe idea from what I can see in your fridge right now.", "Changing settings in words isn't switched on yet. It's coming soon."
+
+- **Always an idea** (Martin's reminder, scripts 5c): if no idea passes the checks, Claude is asked once more for the simplest possible meal. Only when nothing safe is left at all does the bot send the 5c message, shortened until its buttons arrive in Release 2: "Your fridge looks nearly empty on my side. Did you shop since your last receipt? If so, send it whenever you're ready."
+
+**Database update:** `20261030140000_jobs_every_15_minutes.sql` (not pushed yet).
+
+## 30 October 2026 – Repeated receipts (deployed)
+
+At Martin's request. When a receipt has the same shop and total as an earlier one, and the same printed date (or, if no date could be read, it arrives within 7 days), the bot asks before showing the list: "This looks like a receipt you've already sent me (…). Is it the same one?" [Same receipt] [It's a new one].
+- **Same receipt:** one copy is deleted with its items. The better reading is kept (one that adds up beats one that doesn't). If the new copy is kept, its list is shown for confirming.
+- **It's a new one:** the normal confirmation and questions follow (no one-tap question in this case).
+- New database update `20261030130000_receipt_date_printed.sql` records whether the date was printed or guessed (not pushed yet).
+- New wording to approve: the question above, and "OK, I've kept just one copy."
+
+## 30 October 2026 – Receipts: working end to end
+
+Checked by Martin in the test bot and by Claude in Table Editor:
+- The photo was read correctly: lines €112.13, discounts €10.92, total €101.21, `total_check` true, 41 items.
+- [Looks right] confirmed the receipt and deleted the photo reference straight away.
+- The label-photo request, [Skip] with the cautious-dates reply, and the couscous one-tap question all worked.
+- Cost per receipt reading (Sonnet): about $0.05 at "medium" effort and about $0.085 at "high". The last reading needed no re-check.
+- The old cost rows from deleted test participants show no participant link, so deletion works as promised.
+
+Open points:
+- The purchase date isn't visible in the photo (the bottom of the receipt is cut off), so the bot used the day the receipt arrived. That's fine for fresh receipts.
+- The same receipt is now saved twice (two test sends), so the fridge list has duplicates. Proposed: detect a repeated receipt.
+- Effort level: to decide after a few more receipts.
+
+## 30 October 2026 – Receipts: fixing the 10-cent problem (deployed)
+
+What happened: "its the whole receipt" was understood and the photo was read straight away, but the same 10 cents were off again. Then the receipt sent as a file (146.5 KB, so the same shrunk image) was asked for again, because the bot treated an image file like a photo.
+
+Changes:
+- **Photos and files are told apart.** Only a normal Telegram photo, which Telegram shrinks, can lead to "send a sharper copy", and only once. A file is never asked for again.
+- **Targeted re-check.** When the lines don't add up, the code works out the exact gap. One short follow-up asks Claude, with the same image, to find the misread price. Corrections are kept only if they bring the total closer. It only runs on failed receipts, adding about 1 to 2 cents to that receipt.
+- **Small-difference limit** (new setting `settings.total_tolerance_eur`, set to €0.50 by Martin). A gap up to this limit is accepted: the person sees a normal list, and the gap goes to the review queue. A larger gap keeps the current behaviour (ask once for a sharper photo, then a tentative list and a message to Martin).
+- New database update `20261030120000_total_tolerance.sql` (not pushed yet).
+
+Good to know: Claude shrinks very large images before reading them, so a long receipt in one tall photo loses detail whatever its file size. Two photos of the halves, or a digital receipt (a PDF from the supermarket's app), read best.
+
+## 30 October 2026 – Free-text understanding brought forward (built, not deployed)
+
+At Martin's request, so it can be tested now. Haiku sorts any typed message into a category, code acts on it, and only the category is logged.
+- **Leave or stop:** Sonnet double-checks. A clear "leave" deletes everything at once (an anonymous leaver row is kept, and Martin is told to clean up Tally). A clear "pause" pauses. Anything unclear gets [Pause messages] [Leave and delete my data] [Keep going]. Writing anything after a pause switches messages back on.
+- **Fridge update** ("we're out of milk"): marks matching items as gone or low.
+- **Show fridge** ("what's in my fridge?"): grouped as Use first, Fridge, Freezer, Pantry, with staples shown as "may have".
+- **Receipt correction** typed without the button: re-reads the latest receipt if its photo is still there, otherwise goes to Martin.
+- **Privacy question:** the reply from scripts section 11.
+- **Meal requests and settings changes:** "coming soon" until step 5.
+- New wording to approve (in `_shared/texts.ts`): "Welcome back! Your messages are on again.", "Got it. I've marked … as gone." / "… as running low.", "I couldn't find … in your fridge list.", "Your fridge list is empty on my side. Send me a receipt to start.", "Meal ideas aren't switched on yet. They're coming soon, and I'll take this into account then.", and the message to Martin when someone leaves.
+
+## 30 October 2026 – Step 3: first receipt test
+
+- The Esselunga photo was read almost perfectly: total €101.21 and discounts €10.92 both right, but the lines added up to €112.23 instead of €112.13, so one price was 10 cents off. The total check therefore failed, and the bot asked for a file or two photos, as designed. Telegram shrinks normal photos, which leaves little margin (see the build brief).
+- The purchase date was saved as today, not 22 October. Fixed: the code now also accepts Italian date formats (22/10/2026), and the instructions tell Claude where the date is and to re-check prices that don't add up. Not deployed yet.
+- Second try: Martin sent the whole receipt again as a photo. The bot wrongly assumed it was the first of two halves, and didn't understand "Only one half". Fixed, at Martin's request, to be more flexible:
+  - after the "hard to read" message, a photo gets the question "Is this the whole receipt, or one of two halves?" with [Whole receipt] and [One of two halves];
+  - typed replies also work: Haiku sorts them into whole, half, cancel or unclear, and only that category is logged;
+  - a second photo sent without tapping anything is combined with the first;
+  - a file replaces the waiting photo;
+  - a lone half is read on its own after about 15 minutes (at the next hourly run);
+  - the bot asks for a sharper copy only once; if the second try still doesn't add up, the list is shown as tentative and goes to Martin's review queue.
+- The compost bag is €0.01 per bag. The receipt has two bags, so €0.02 was right, and the 10 cents is elsewhere.
+- New wording to approve: "Got it. Is this the whole receipt, or one of two halves?", "I'm waiting for the other half of the receipt. If that photo was the whole receipt, tap below.", "OK, I've dropped that receipt."
+- Next: the cost test, with the same photo at effort "high", then as a file.
+
+## 29 October 2026 – Step 3 (receipts): built, not deployed or tested yet
+
+**What I built**
+- **Receiving a receipt** (approved people only): a photo, a PDF, or an image sent as a file. The bot replies "Got it. Reading your receipt now." The file is downloaded from Telegram into memory only and never stored.
+- **Reading:** Sonnet reads it into a fixed format, at the effort level in `settings.receipt_effort` (default medium; you can change it in Table Editor for the cost test). Every priced line comes back, including bags, so the total can be checked.
+- **Checks in code:**
+  - card and loyalty numbers masked before anything is saved;
+  - the total check (lines minus discounts equals the printed total, within 2 cents);
+  - printed sizes (GR700, X6) read;
+  - shelf-life defaults at the shorter end;
+  - breakfast staples tagged with their kind (skyr is `yoghurt_or_skyr`) and never put in "use first".
+- **The confirmation** (scripts section 2) with [Looks right] and [Something's off]. [Looks right] deletes the photo reference straight away.
+- **At most 2 questions:** the label photo for raw meat and fresh pasta (Claude reads the dates, which then override the defaults), and one one-tap question whose answer goes into the shared product dictionary.
+- **[Something's off]:** the person says what's wrong, and the photo is re-read once with their words (not saved). The review queue records which fields changed. A second "Something's off" goes to Martin.
+- **Uncertain photo** (the total doesn't add up, or many unsure lines): the bot asks for a file, or two photos of the halves, and reads the two photos together.
+- **Total still wrong:** the list is marked tentative, it goes in the review queue, and Martin gets a message.
+- **Hourly job:** deletes photo references after 48 hours, marks unanswered label requests as ignored, and retries a receipt once if the AI was down.
+
+**How you can check it**
+See the test list in chat.
+
+**Questions for you**
+- New wording to approve: "Got the first half. Now send the other half." / "I can't open that receipt any more. Could you send it again?" / the message to you when a receipt doesn't add up.
+
+**Decisions that change the plan**
+- `settings.receipt_effort` (new column) holds the effort level, so the cost test needs no redeploy.
+- `questions.item_id` (new column) links a one-tap question to its item. `receipts.non_food_eur` (new column) holds bags and other non-food lines.
+- Two half photos are kept as two Telegram references on one receipt.
+
+## 29 October 2026 – Approvals before step 3
+
+- Martin approved the step 3 plan, the cost test (under $1) and the new messages, now in scripts.md section 12. At Martin's suggestion, the "hard to read" message also offers two photos, one of each half.
+- The "couldn't check 'Other'" message to Martin is approved.
+- First git commit made on Martin's Mac (no GitHub), after scanning for secrets.
+- Live Tally form checked: the reviewer's consent sentence is in both boxes, the hint is under both "Other" boxes, and the rights sentence is back.
+
 ## 29 October 2026 – Quiet hours changed
 
 Quiet hours are now 21:30 to 10:00 in each person's time zone (decided by Martin). Changed in scripts.md and in the hourly job (redeployed by Martin). Time zones are stored by name (for example Europe/London), so clock changes are handled automatically.

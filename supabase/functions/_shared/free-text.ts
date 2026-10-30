@@ -1,0 +1,264 @@
+// Free-text messages (scripts section 5b, brought forward for testing).
+// Haiku sorts each message into one category; code then does the action.
+// Only the category is logged, never the words. Anything that might be a
+// request to leave is checked again by the main model before acting.
+import { sql } from "./db.ts";
+import { askJson, models } from "./claude.ts";
+import { sendMessage } from "./telegram.ts";
+import { fridgeMessage, shortName } from "./fridge-view.ts";
+import { localMinutes, zoneForPlace } from "./time.ts";
+import { sendIdeas } from "./meals.ts";
+import { logEvent } from "./events.ts";
+import { T } from "./texts.ts";
+import { processReceipt } from "./receipt-flow.ts";
+
+const OWNER_ID = Deno.env.get("OWNER_TELEGRAM_ID") ?? "";
+
+const CATEGORIES = [
+  "leave_or_stop", "fridge_update", "show_fridge", "receipt_correction", "meal_request",
+  "settings_change", "privacy_question", "chat", "unclear",
+];
+
+const ROUTER = `You sort messages sent to Pronto, a Telegram bot that reads supermarket receipts into a fridge list and suggests meals.
+Pick one category:
+- leave_or_stop: the person may want to stop, pause, leave the pilot or have their data deleted, in any wording.
+- fridge_update: they say they finished, threw away, ran out of or are low on foods (list each food, with "gone" or "low").
+- show_fridge: they ask what is in their fridge or what they have.
+- receipt_correction: they say something on their latest receipt or fridge list was read wrong.
+- meal_request: they ask for meal ideas or something to cook.
+- settings_change: they want to change servings, cooking time, when ideas arrive, their time zone, or their diet or allergies. Fill setting: "servings" (value: the number of people), "cook_time" (value: minutes), "meal_times" (value: "dinner_only" or "lunch_and_dinner"), "time_zone" (value: the place they name), or "diet_or_allergy" (value: empty). For any other category, setting is "none" and value is empty.
+- privacy_question: they ask about their data, privacy or deletion.
+- chat: greetings, thanks or small talk.
+- unclear: anything else.
+When in doubt between leave_or_stop and anything else, choose leave_or_stop.`;
+
+const ROUTER_SCHEMA = {
+  type: "object",
+  properties: {
+    category: { type: "string", enum: CATEGORIES },
+    foods: {
+      type: "array",
+      items: {
+        type: "object",
+        properties: { name: { type: "string" }, change: { type: "string", enum: ["gone", "low"] } },
+        required: ["name", "change"],
+        additionalProperties: false,
+      },
+    },
+    setting: { type: "string", enum: ["servings", "cook_time", "meal_times", "time_zone", "diet_or_allergy", "none"] },
+    value: { type: "string" },
+  },
+  required: ["category", "foods", "setting", "value"],
+  additionalProperties: false,
+};
+
+type Participant = {
+  id: string; code: string; status: string; telegram_chat_id: number; created_at: string; time_zone?: string | null;
+};
+
+export async function handleFreeText(p: Participant, chatId: number, text: string) {
+  const { small } = await models();
+  const routed = await askJson<{
+    category: string; foods: { name: string; change: string }[]; setting: string; value: string;
+  }>({
+    purpose: "classify",
+    model: small,
+    system: ROUTER,
+    user: text,
+    schema: ROUTER_SCHEMA,
+    effort: "low",
+    maxTokens: 1000,
+    participantId: p.id,
+  }).catch(() => null);
+  const category = routed?.category ?? "unclear";
+  await logEvent(p.id, "free_text_request", { category });
+
+  // Leaving is open to everyone who has a sign-up, approved or not.
+  if (category === "leave_or_stop") return leaveRequest(p, chatId, text);
+
+  // A paused person switches messages back on by writing anything else.
+  if (p.status === "paused") {
+    await sql`update participants set status = 'approved' where id = ${p.id}`;
+    await logEvent(p.id, "unpaused");
+    await sendMessage(chatId, T.welcomeBack);
+    p = { ...p, status: "approved" };
+  }
+  if (p.status !== "approved") return;
+
+  if (category === "fridge_update") return fridgeUpdate(p, chatId, routed?.foods ?? []);
+  if (category === "show_fridge") return showFridge(p, chatId);
+  if (category === "receipt_correction") return receiptCorrection(p, chatId, text);
+  if (category === "privacy_question") return sendMessage(chatId, T.privacy);
+  if (category === "meal_request") {
+    // Before 15:00 local time it's lunch, after that dinner. The request
+    // goes to Claude for this one call and is not saved.
+    const minutes = localMinutes(p.time_zone ?? "Europe/Rome");
+    return sendIdeas(p as any, minutes < 15 * 60 ? "lunch" : "dinner", { request: text });
+  }
+  if (category === "settings_change") return settingsChange(p, chatId, routed?.setting ?? "none", routed?.value ?? "", text);
+  return sendMessage(chatId, T.unrelated);
+}
+
+// ---------------------------------------------------------------------------
+// Leaving (scripts section 10, privacy notice): a clear request is carried
+// out at once; one question with buttons only when it is unclear.
+
+async function leaveRequest(p: Participant, chatId: number, text: string) {
+  await logEvent(p.id, "withdrawal_detected");
+  const { main } = await models();
+  const check = await askJson<{ decision: string }>({
+    purpose: "classify",
+    model: main,
+    system:
+      'A participant in a small food pilot wrote to the bot. Decide what they want. "leave": a clear request to leave the pilot or delete their data. "pause": a clear request to pause or stop messages for now. "unclear": it could mean either, or something else. Only answer "leave" when it is clearly a request to leave or delete; "stop" on its own is unclear.',
+    user: text,
+    schema: {
+      type: "object",
+      properties: { decision: { type: "string", enum: ["leave", "pause", "unclear"] } },
+      required: ["decision"],
+      additionalProperties: false,
+    },
+    effort: "medium",
+    maxTokens: 2000,
+    participantId: p.id,
+  }).catch(() => null);
+  const decision = check?.decision ?? "unclear";
+
+  if (decision === "leave") return leaveNow(p, chatId);
+  if (decision === "pause" && p.status === "approved") return pauseNow(p, chatId);
+  return sendMessage(chatId, T.leaveAsk, [
+    [{ text: T.pauseMessages, callback_data: "l:pause" }],
+    [{ text: T.leaveAndDelete, callback_data: "l:leave" }],
+    [{ text: T.keepGoing, callback_data: "l:keep" }],
+  ]);
+}
+
+export async function pauseNow(p: Participant, chatId: number) {
+  await sql`update participants set status = 'paused' where id = ${p.id}`;
+  await logEvent(p.id, "withdrawal_choice", { choice: "pause" });
+  return sendMessage(chatId, T.paused);
+}
+
+// Deletes everything about the person. Only anonymous counts survive: the
+// daily event counts and one leaver row (weeks active and receipts sent).
+export async function leaveNow(p: Participant, chatId: number) {
+  const [r] = await sql`select count(*)::int as n from receipts where participant_id = ${p.id}`;
+  const weeks = Math.max(1, Math.ceil((Date.now() - new Date(p.created_at).getTime()) / (7 * 86400000)));
+  await logEvent(p.id, "withdrawal_choice", { choice: "leave" });
+  await sql`insert into metrics_leavers (weeks_active, receipts_sent) values (${weeks}, ${r.n})`;
+  await sql`delete from participants where id = ${p.id}`;
+  await sendMessage(chatId, T.leaveDone);
+  await sendMessage(Number(OWNER_ID), T.ownerLeft(p.code));
+}
+
+// ---------------------------------------------------------------------------
+// Settings changes (scripts 5b): the request applies to this message, and is
+// saved only after [From now on]. Allergies and diet need the form's consent
+// wording, so they are not changed by message.
+
+const SETTING_COLUMNS: Record<string, string> = {
+  servings: "default_servings",
+  cook_time: "weekday_cook_minutes",
+  meal_times: "meal_slots",
+  time_zone: "time_zone",
+};
+
+function describe(setting: string, value: string): string {
+  if (setting === "servings") return `${value} servings`;
+  if (setting === "cook_time") return `up to ${value} minutes of cooking`;
+  if (setting === "meal_times") return value === "lunch_and_dinner" ? "lunch and dinner ideas" : "dinner ideas only";
+  return `${value} time`;
+}
+
+async function settingsChange(p: Participant, chatId: number, setting: string, raw: string, text: string) {
+  if (setting === "diet_or_allergy") return sendMessage(chatId, T.dietByEmail);
+
+  let value: string | null = null;
+  const n = parseInt(raw, 10);
+  if (setting === "servings" && n >= 1 && n <= 12) value = String(n);
+  if (setting === "cook_time" && n >= 5 && n <= 240) value = String(n);
+  if (setting === "meal_times" && ["dinner_only", "lunch_and_dinner"].includes(raw)) value = raw;
+  if (setting === "time_zone" && raw.trim()) value = await zoneForPlace(p.id, raw);
+  if (!value) return sendMessage(chatId, T.unrelated);
+
+  // Servings and cooking time shape tonight's ideas straight away.
+  if (setting === "servings" || setting === "cook_time") {
+    const minutes = localMinutes(p.time_zone ?? "Europe/Rome");
+    await sendIdeas(p as any, minutes < 15 * 60 ? "lunch" : "dinner", {
+      request: text,
+      ...(setting === "servings" ? { servings: Number(value) } : { minutes: Number(value) }),
+    });
+  }
+  return sendMessage(chatId, T.scopeAsk, [[
+    { text: T.justOnce, callback_data: `c:${setting}:${value}:once` },
+    { text: T.fromNowOn, callback_data: `c:${setting}:${value}:now` },
+  ]]);
+}
+
+// [Just this once] / [From now on]. Returns the reply to send.
+export async function applySetting(pid: string, data: string): Promise<string | null> {
+  const parts = data.split(":");
+  const setting = parts[1];
+  const scope = parts[parts.length - 1];
+  const value = parts.slice(2, -1).join(":");
+  const column = SETTING_COLUMNS[setting];
+  if (!column) return null;
+  if (scope !== "now") {
+    await logEvent(pid, "scope_once", { setting });
+    return T.onceOk;
+  }
+  const v = setting === "servings" || setting === "cook_time" ? Number(value) : value;
+  await sql`update participants set ${sql(column)} = ${v} where id = ${pid}`;
+  await logEvent(pid, "scope_from_now_on", { setting });
+  return T.settingSaved(describe(setting, value));
+}
+
+// ---------------------------------------------------------------------------
+// Fridge
+
+async function fridgeUpdate(p: Participant, chatId: number, foods: { name: string; change: string }[]) {
+  const gone: string[] = [];
+  const low: string[] = [];
+  const missing: string[] = [];
+  for (const f of foods.slice(0, 10)) {
+    const name = f.name.trim().toLowerCase();
+    if (!name) continue;
+    // Whole words in the item name only, so "egg" doesn't touch "eggplant".
+    // The reply names exactly which items changed, so a too-wide match shows.
+    const word = `\\m${name.replace(/[^\p{L}\p{N} ]/gu, "").replace(/s$/, "")}s?\\M`;
+    const rows = await sql`
+      update items set status = ${f.change === "low" ? "low" : "gone"},
+        used_at = case when ${f.change} = 'gone' then now() else used_at end
+      where participant_id = ${p.id} and status <> 'gone' and name ~* ${word}
+      returning name`;
+    if (!rows.length) missing.push(name);
+    else (f.change === "low" ? low : gone).push(...[...new Set(rows.map((r) => shortName(r.name).toLowerCase()))]);
+  }
+  const lines = [];
+  if (gone.length) lines.push(T.fridgeMarked(gone.join(", ")));
+  if (low.length) lines.push(T.fridgeLow(low.join(", ")));
+  if (missing.length) lines.push(T.fridgeNotFound(missing.join(", ")));
+  await logEvent(p.id, "fridge_updated", { gone: gone.length, low: low.length, missing: missing.length });
+  return sendMessage(chatId, lines.join("\n") || T.unrelated);
+}
+
+// The full fridge, only when asked (scripts section 9).
+async function showFridge(p: Participant, chatId: number) {
+  const text = await fridgeMessage(p.id, p.time_zone ?? "Europe/Rome");
+  if (!text) return sendMessage(chatId, T.fridgeEmpty);
+  await logEvent(p.id, "fridge_viewed");
+  return sendMessage(chatId, text, undefined, true);
+}
+
+// A correction typed without tapping "Something's off": applied to the
+// latest receipt if its photo is still available, otherwise sent to Martin.
+async function receiptCorrection(p: Participant, chatId: number, text: string) {
+  const [r] = await sql`
+    select id, telegram_file_id from receipts
+    where participant_id = ${p.id} order by received_at desc limit 1`;
+  if (r?.telegram_file_id) return processReceipt(p, r.id, { correction: text });
+  await sql`
+    insert into review_queue (kind, participant_id, receipt_id, note)
+    values ('correction', ${p.id}, ${r?.id ?? null}, 'typed correction, photo no longer available')`;
+  return sendMessage(chatId, T.totalMismatch);
+}
