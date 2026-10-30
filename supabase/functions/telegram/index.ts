@@ -5,7 +5,9 @@
 import "../_shared/edge-runtime.ts";
 import { sql } from "../_shared/db.ts";
 import { answerCallback, editKeyboard, editMessage, Keyboard, sendMessage } from "../_shared/telegram.ts";
-import { confirmCooked, ideasTap, recipeButtons, sendRecipe, showIdeasAgain } from "../_shared/meals.ts";
+import {
+  confirmCooked, ideasTap, moreIdeas, recipeButtons, sendRecipe, showIdeasAgain, thinkWiderButtons,
+} from "../_shared/meals.ts";
 import { zoneForPlace } from "../_shared/time.ts";
 import { logError } from "../_shared/log.ts";
 import { logEvent } from "../_shared/events.ts";
@@ -362,6 +364,11 @@ async function handleCallback(cb: any) {
   // Buttons under the meal ideas.
   if (data.startsWith("s:")) {
     const [, suggestionId, choice] = data.split(":");
+    // [More ideas]: ask whether to stay with the fridge or buy a few things.
+    if (choice === "more") {
+      await logEvent(p.id, "more_ideas_tapped");
+      return sendMessage(chatId, T.thinkWider, thinkWiderButtons(suggestionId));
+    }
     const result = await ideasTap(p.id, suggestionId, choice);
     if (!result.ok) return;
     const label = result.title ?? (choice === "out" ? T.ateOut : choice === "skip" ? T.skipped : T.cookedOther);
@@ -371,6 +378,14 @@ async function handleCallback(cb: any) {
     if (result.option && !(await sendRecipe(p, result.option, result.servings ?? 1, suggestionId))) {
       return sendMessage(chatId, T.recipeFailed, recipeButtons(suggestionId));
     }
+    return;
+  }
+
+  // [Stay with what I have] / [I'm open to buying a few things].
+  if (data.startsWith("x:")) {
+    const [, suggestionId, choice] = data.split(":");
+    await editMessage(chatId, messageId, `${T.thinkWider} ✓ ${choice === "buy" ? T.openToBuying : T.stayWithFridge}`);
+    await moreIdeas(p, suggestionId, choice === "buy");
     return;
   }
 

@@ -7,7 +7,7 @@ import { askJson, models } from "./claude.ts";
 import { sendMessage } from "./telegram.ts";
 import { fridgeMessage, shortName } from "./fridge-view.ts";
 import { localMinutes, zoneForPlace } from "./time.ts";
-import { sendIdeas } from "./meals.ts";
+import { latestSuggestionToday, sendIdeas, thinkWiderButtons } from "./meals.ts";
 import { logEvent } from "./events.ts";
 import { T } from "./texts.ts";
 import { processReceipt } from "./receipt-flow.ts";
@@ -15,7 +15,7 @@ import { processReceipt } from "./receipt-flow.ts";
 const OWNER_ID = Deno.env.get("OWNER_TELEGRAM_ID") ?? "";
 
 const CATEGORIES = [
-  "leave_or_stop", "fridge_update", "show_fridge", "receipt_correction", "meal_request",
+  "leave_or_stop", "fridge_update", "show_fridge", "receipt_correction", "meal_request", "more_ideas",
   "settings_change", "privacy_question", "chat", "unclear",
 ];
 
@@ -26,6 +26,7 @@ Pick one category:
 - show_fridge: they ask what is in their fridge or what they have.
 - receipt_correction: they say something on their latest receipt or fridge list was read wrong.
 - meal_request: they ask for meal ideas or something to cook.
+- more_ideas: they want other or more options than the ideas they were just given, or say they don't like them.
 - settings_change: they want to change servings, cooking time, when ideas arrive, their time zone, or their diet or allergies. Fill setting: "servings" (value: the number of people), "cook_time" (value: minutes), "meal_times" (value: "dinner_only" or "lunch_and_dinner"), "time_zone" (value: the place they name), or "diet_or_allergy" (value: empty). For any other category, setting is "none" and value is empty.
 - privacy_question: they ask about their data, privacy or deletion.
 - chat: greetings, thanks or small talk.
@@ -101,6 +102,13 @@ export async function handleFreeText(p: Participant, chatId: number, text: strin
     // Before 15:00 local time it's lunch, after that dinner. The request
     // goes to Claude for this one call and is not saved.
     return sendIdeas(p as any, slotFor(p, routed?.meal), { request: text });
+  }
+  if (category === "more_ideas") {
+    // "Want me to think wider?" about today's latest ideas, or fresh ideas if none.
+    const latest = await latestSuggestionToday(p.id, p.time_zone ?? "Europe/Rome");
+    if (!latest) return sendIdeas(p as any, slotFor(p, routed?.meal), { request: text });
+    await logEvent(p.id, "more_ideas_tapped");
+    return sendMessage(chatId, T.thinkWider, thinkWiderButtons(latest));
   }
   if (category === "settings_change") return settingsChange(p, chatId, routed?.setting ?? "none", routed?.value ?? "", text, routed?.meal);
   return sendMessage(chatId, T.unrelated);

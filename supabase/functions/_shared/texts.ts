@@ -133,6 +133,12 @@ export const T = {
   ideasDisclaimer: "Ideas can be wrong: always check use-by dates and allergens on the pack.",
   mealNoted: "Good choice! Here's the recipe:",
   cookedButton: "✅ Cooked",
+  // More ideas (scripts section 5a).
+  moreIdeas: "🔄 More ideas",
+  thinkWider: "Want me to think wider?",
+  stayWithFridge: "Stay with what I have",
+  openToBuying: "I'm open to buying a few things",
+  buyLine: (items: string) => `Buy: ${items}`,
   backButton: "↩️ Back",
   cookedNoted: "Great, enjoy! I've noted it and updated your fridge.",
   recipeFailed: "I couldn't write a safe recipe for this one, sorry. The idea above still stands.",

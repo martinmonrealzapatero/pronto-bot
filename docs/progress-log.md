@@ -2,7 +2,17 @@
 
 Newest entry on top. Plain language, no secrets.
 
-## 30 October 2026 – Recipes: Cooked / Back, reserved ingredients, new layout (built, checked, not deployed)
+## 30 October 2026 – More ideas, and cooking times as estimates (built, checked, not deployed)
+
+- **More ideas** (scripts 5a, from Martin's test "other options"): every set of ideas now also has [🔄 More ideas], and typing "other options" or "I don't like these" does the same (new free-text category `more_ideas`). The bot asks "Want me to think wider?" [Stay with what I have] [I'm open to buying a few things].
+  - Stay: three different ideas from the fridge, never repeating the ones just shown.
+  - Buying: up to 3 ideas needing at most 3 extra items, each shown as "🛒 Buy: lemon (why…)". The recipe then lists them under "You need to buy".
+  - Items to buy go through the same allergen and diet check, and are only allowed after the person chose buying. Logged as more_ideas_tapped, stay_with_fridge, open_to_buying.
+- **Cooking times are estimates** (Martin, for pasta, then "in general"): recipe steps now say so. Packaged foods (pasta, rice, couscous, ready meals, sauces, pre-cooked or frozen veg): "follow the packet", with our time only as a guide. Fresh food: an approximate time, with the doneness check deciding.
+- Type-check clean; 21 tests pass.
+- **New wording to approve:** "🔄 More ideas", and "Buy: …". The other lines are from the scripts.
+
+## 30 October 2026 – Recipes: Cooked / Back, reserved ingredients, new layout (deployed)
 
 From Martin's test of "something for after work today" and the recipe:
 - **Grammar:** a reason without a full stop ran into the "may have" note ("…expiring soon Needs piadina…"). Each reason now always ends as a full sentence (tested).

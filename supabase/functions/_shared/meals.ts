@@ -24,13 +24,14 @@ type Item = {
 type Option = {
   title: string; emoji: string; minutes: number; reason: string; item_ids: string[];
   uses_urgent: boolean; may_have: string[]; note?: string;
+  to_buy?: { item: string; why: string }[];
 };
 
 const SYSTEM = `You suggest home meals from what is already in someone's kitchen.
 You get a numbered list of the foods they have, with days left before each should be used, and which are only "may have" (they may have run out).
 Suggest up to 3 different meals for the given meal and servings, each within the cooking time.
 Rules:
-- Use only foods from the list, by number, plus salt, pepper, oil and water. Never anything else.
+- Use only foods from the list, by number, plus salt, pepper, oil and water. Never anything else, unless buying is allowed below; then put each extra food in to_buy. Otherwise to_buy is empty.
 - At least one meal must use the most urgent food (fewest days left).
 - Meat and eggs are always fully cooked. Never suggest raw meat or beef tartare served raw.
 - Avoid the recent dishes listed.
@@ -51,8 +52,17 @@ const SCHEMA = {
           minutes: { type: "integer" },
           reason: { type: "string" },
           ingredients: { type: "array", items: { type: "integer" } },
+          to_buy: {
+            type: "array",
+            items: {
+              type: "object",
+              properties: { item: { type: "string" }, why: { type: "string" } },
+              required: ["item", "why"],
+              additionalProperties: false,
+            },
+          },
         },
-        required: ["title", "emoji", "minutes", "reason", "ingredients"],
+        required: ["title", "emoji", "minutes", "reason", "ingredients", "to_buy"],
         additionalProperties: false,
       },
     },
@@ -74,7 +84,10 @@ function daysLeft(d: Date | null): number | null {
 export async function sendIdeas(
   p: P,
   slot: "lunch" | "dinner",
-  opts: { request?: string; scheduled?: boolean; servings?: number; minutes?: number } = {},
+  opts: {
+    request?: string; scheduled?: boolean; servings?: number; minutes?: number;
+    avoid?: string[]; allowBuying?: boolean;
+  } = {},
 ): Promise<boolean> {
   const chatId = p.telegram_chat_id;
   const tz = p.time_zone ?? "Europe/Rome";
@@ -119,12 +132,16 @@ export async function sendIdeas(
     urgent ? `Most urgent food: ${safe.indexOf(urgent)}.` : "",
     recent.length ? `Recent dishes: ${recent.map((r) => r.dish_name).join(", ")}.` : "",
     opts.request ? `Request: ${opts.request}` : "",
+    opts.avoid?.length ? `Do not suggest these dishes again: ${opts.avoid.join(", ")}.` : "",
+    opts.allowBuying
+      ? "Buying is allowed: each meal may add up to 3 foods to buy (to_buy), each with one short line on why it makes the meal better. The main ingredients still come from the list."
+      : "",
     `Foods:\n${list}`,
   ].filter(Boolean).join("\n");
 
   const { main } = await models();
   const ask = (extra: string) =>
-    askJson<{ options: { title: string; emoji: string; minutes: number; reason: string; ingredients: number[] }[] }>({
+    askJson<{ options: { title: string; emoji: string; minutes: number; reason: string; ingredients: number[]; to_buy: { item: string; why: string }[] }[] }>({
       purpose: opts.request ? "free_text" : "daily_ideas",
       model: main,
       system: SYSTEM,
@@ -140,11 +157,11 @@ export async function sendIdeas(
 
   // Ideas never stop because the fridge is low (scripts 5c): if no idea
   // passes the checks, ask once more for the simplest possible meal.
-  let options = checkOptions((await ask(""))?.options ?? [], safe, blocked, urgent);
+  let options = checkOptions((await ask(""))?.options ?? [], safe, blocked, urgent, !!opts.allowBuying);
   if (!options.length) {
     options = checkOptions(
       (await ask("\nSuggest the single simplest meal possible from these foods, even just one or two of them (for example toast with ham)."))?.options ?? [],
-      safe, blocked, urgent,
+      safe, blocked, urgent, !!opts.allowBuying,
     );
   }
   options.sort((a, b) => Number(b.uses_urgent) - Number(a.uses_urgent));
@@ -158,16 +175,21 @@ export async function sendIdeas(
 
 // Checks every option in code and drops any that fails.
 function checkOptions(
-  raw: { title: string; emoji: string; minutes: number; reason: string; ingredients: number[] }[],
+  raw: { title: string; emoji: string; minutes: number; reason: string; ingredients: number[]; to_buy?: { item: string; why: string }[] }[],
   safe: Item[],
   blocked: string[],
   urgent: Item | null,
+  allowBuying = false,
 ): Option[] {
   const options: Option[] = [];
   for (const o of raw) {
     const used = [...new Set(o.ingredients)].map((n) => safe[n]);
     if (!used.length || used.some((u) => !u)) continue; // something not on the list
-    if (isBlocked(`${o.title} ${o.reason}`, blocked)) continue;
+    // Items to buy only when the person chose that, at most 3, and checked
+    // against the allergen and diet list like everything else.
+    const toBuy = (o.to_buy ?? []).filter((b) => b.item?.trim());
+    if (toBuy.length && (!allowBuying || toBuy.length > 3)) continue;
+    if (isBlocked(`${o.title} ${o.reason} ${toBuy.map((b) => `${b.item} ${b.why}`).join(" ")}`, blocked)) continue;
     if (used.some((u) => u.food_group === "raw_meat") && RAW_WORDS.test(`${o.title} ${o.reason}`)) continue;
     options.push({
       title: o.title.trim(),
@@ -178,6 +200,7 @@ function checkOptions(
       item_ids: used.map((u) => u.id),
       uses_urgent: !!urgent && used.includes(urgent),
       may_have: used.filter((u) => u.is_staple).map((u) => shortName(u.name).toLowerCase()),
+      to_buy: toBuy.map((b) => ({ item: b.item.trim(), why: b.why.trim() })),
     });
   }
   return options;
@@ -209,9 +232,12 @@ export function sentence(text: string): string {
 }
 
 function ideasText(slot: "lunch" | "dinner", servings: number, options: Option[]): string {
-  const lines = options.map((o, n) =>
-    `${n + 1}. ${o.emoji} <b>${escapeHtml(o.title)}</b>, about ${o.minutes} min.\n<i>${escapeHtml(o.note ?? sentence(o.reason))}</i>`
-  );
+  const lines = options.map((o, n) => {
+    const buy = o.to_buy?.length
+      ? `\n🛒 ${T.buyLine(o.to_buy.map((b) => `${escapeHtml(b.item)} (${escapeHtml(b.why)})`).join(", "))}`
+      : "";
+    return `${n + 1}. ${o.emoji} <b>${escapeHtml(o.title)}</b>, about ${o.minutes} min.\n<i>${escapeHtml(o.note ?? sentence(o.reason))}</i>${buy}`;
+  });
   return `<b>${T.ideasHeader(slot, servings)}</b>\n\n${lines.join("\n\n")}\n\n${T.ideasDisclaimer}`;
 }
 
@@ -220,7 +246,39 @@ function ideasButtons(suggestionId: string, count: number) {
     Array.from({ length: count }, (_, n) => ({ text: String(n + 1), callback_data: `s:${suggestionId}:${n + 1}` })),
     [{ text: T.ateOut, callback_data: `s:${suggestionId}:out` }, { text: T.skipped, callback_data: `s:${suggestionId}:skip` }],
     [{ text: T.cookedOther, callback_data: `s:${suggestionId}:other` }],
+    [{ text: T.moreIdeas, callback_data: `s:${suggestionId}:more` }],
   ];
+}
+
+// "Want me to think wider?" (scripts 5a), after [More ideas] or "other options".
+export function thinkWiderButtons(suggestionId: string) {
+  return [
+    [{ text: T.stayWithFridge, callback_data: `x:${suggestionId}:stay` }],
+    [{ text: T.openToBuying, callback_data: `x:${suggestionId}:buy` }],
+  ];
+}
+
+// New ideas after "think wider": never the dishes already shown; with
+// buying allowed, up to 3 extra items per meal.
+export async function moreIdeas(p: P, suggestionId: string, buy: boolean): Promise<boolean> {
+  const [s] = await sql`select slot, servings, options from suggestions where id = ${suggestionId} and participant_id = ${p.id}`;
+  if (!s) return false;
+  await logEvent(p.id, buy ? "open_to_buying" : "stay_with_fridge");
+  return sendIdeas(p, s.slot, {
+    servings: s.servings,
+    avoid: (s.options as Option[]).map((o) => o.title),
+    allowBuying: buy,
+  });
+}
+
+// The most recent ideas sent today, for a typed "other options".
+export async function latestSuggestionToday(pid: string, tz: string): Promise<string | null> {
+  const [s] = await sql`
+    select id from suggestions
+    where participant_id = ${pid}
+      and (sent_at at time zone ${tz})::date = (now() at time zone ${tz})::date
+    order by sent_at desc limit 1`;
+  return s?.id ?? null;
 }
 
 // Item ids reserved by planned meals that aren't confirmed yet.
@@ -293,6 +351,9 @@ export async function ideasTap(
 const RECIPE_SYSTEM = `You write short, clear home recipes.
 Use only the listed foods, plus salt, pepper, oil and water. Scale the amounts to the servings, in metric units.
 Meat, poultry, fish and eggs are always fully cooked: give a simple doneness check (for example "until no longer pink inside"). Never raw meat.
+All cooking times and temperatures are estimates, and the steps should say so:
+- For anything that comes in a package with its own instructions (pasta, rice, couscous, ready meals, sauces, pre-cooked or frozen vegetables), tell the person to follow the packet and give your time only as a guide, for example "Cook for about 9–10 minutes (check the packet, times vary)."
+- For fresh food (meat, fish, eggs, vegetables), give an approximate time and let the doneness check decide, for example "about 4 minutes per side, until no longer pink inside".
 At most 8 short steps. Do not give medical or nutrition advice.`;
 
 const RECIPE_SCHEMA = {
@@ -324,7 +385,9 @@ export async function sendRecipe(
   if (!items.length) return false;
   const { main } = await models();
   const blocked = await blocklist(p.id);
-  const foods = items.map((i) => `- ${shortName(i.name)}`).join("\n");
+  // Items to buy (only after "I'm open to buying a few things") are part of the recipe.
+  const toBuy = o.to_buy ?? [];
+  const foods = [...items.map((i) => `- ${shortName(i.name)}`), ...toBuy.map((b) => `- ${b.item} (to buy)`)].join("\n");
   const write = (extra: string) =>
     askJson<{ ingredients: { name: string; amount: string }[]; steps: string[]; doneness: string }>({
       purpose: "daily_ideas",
@@ -369,7 +432,9 @@ export async function sendRecipe(
   const text = [
     `${o.emoji} <b>${escapeHtml(o.title)}</b>\n⏱️ ${o.minutes} min · 👤 ${servings} serving${servings === 1 ? "" : "s"}`,
     `🧺 <b>${T.youHave}</b>\n${have}`,
-    `🛒 <b>${T.youNeedToBuy}</b> ${T.nothing}`,
+    toBuy.length
+      ? `🛒 <b>${T.youNeedToBuy}</b>\n${toBuy.map((b) => `▫️ ${escapeHtml(b.item)}`).join("\n")}`
+      : `🛒 <b>${T.youNeedToBuy}</b> ${T.nothing}`,
     `👩‍🍳 <b>${T.steps}</b>\n\n${steps}`,
     recipe.doneness ? `✅ <i>${escapeHtml(recipe.doneness)}</i>` : "",
     T.ideasDisclaimer,
