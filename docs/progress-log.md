@@ -10,7 +10,7 @@ From Martin's test ("pasta with cheese and spinach"): Pronto asked which pasta, 
 - **Matching general words:** "cheese" doesn't appear in "Mozzarella". The name is matched in code first; only if nothing matches is the small model asked, once, to match the word to the numbered fridge list. The same now applies to use-by questions ("when does the cheese expire?").
 - Food names Pronto couldn't find are now safely escaped in these replies.
 - The piadina and the blueberry skyr were moved to the fridge (see the entry below). 29 tests pass.
-- **New wording to approve:** "unopened", "2 packs, unopened", "opened, some left", "running low", and "I only know whether a pack is opened, not exactly how much is left."
+- Wording approved by Martin: "unopened", "2 packs, unopened", "opened, some left", "running low", and "I only know whether a pack is opened, not exactly how much is left."
 
 ## 1 November 2026 – Fridge if in doubt; always three ideas (deployed)
 

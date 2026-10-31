@@ -83,7 +83,7 @@ export const T = {
   useByMayHave: "may have, no date",
   useByKeeps: "keeps for months",
   useByFrozen: "frozen, keeps for months",
-  // How much is left. New wording, waiting for Martin's approval:
+  // How much is left (approved by Martin).
   amountUnopened: (packs: number) => (packs > 1 ? `${packs} packs, unopened` : "unopened"),
   amountOpened: "opened, some left",
   amountLow: "running low",
