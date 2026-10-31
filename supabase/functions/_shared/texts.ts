@@ -167,6 +167,8 @@ export const T = {
   // New wording, waiting for Martin's approval:
   fridgeFixed: "Thanks, I've corrected your fridge.",
   cookedOtherNoMatch: "Thanks, noted. I didn't find those foods in your fridge list, so nothing changed.",
+  whichOne: (food: string) => `Which ${food} did you use?`,
+  noneOfThese: "None of these",
   // More ideas (scripts section 5a).
   moreIdeas: "🔄 More ideas",
   thinkWider: "Want me to think wider?",

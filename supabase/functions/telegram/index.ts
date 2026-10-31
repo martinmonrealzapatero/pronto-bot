@@ -9,7 +9,7 @@ import {
   confirmCooked, ideasTap, moreIdeas, recipeButtons, sendRecipe, showIdeasAgain, thinkWiderButtons,
 } from "../_shared/meals.ts";
 import { zoneForPlace } from "../_shared/time.ts";
-import { cookedOtherAnswer, cookedOtherConfirmed, cookedOtherCorrection } from "../_shared/cooked-other.ts";
+import { cookedOtherAnswer, cookedOtherConfirmed, cookedOtherCorrection, cookedOtherPicked } from "../_shared/cooked-other.ts";
 import { logError } from "../_shared/log.ts";
 import { logEvent } from "../_shared/events.ts";
 import { newCode, sendWelcome } from "../_shared/participants.ts";
@@ -413,6 +413,13 @@ async function handleCallback(cb: any) {
     await editMessage(chatId, messageId, `${T.thinkWider} ✓ ${choice === "buy" ? T.openToBuying : T.stayWithFridge}`);
     await moreIdeas(p, suggestionId, choice === "buy");
     return;
+  }
+
+  // A pack tapped under "Which pasta did you use?".
+  if (data.startsWith("cp:")) {
+    const [, mealId, choice] = data.split(":");
+    await editKeyboard(chatId, messageId, []);
+    return cookedOtherPicked(p.id, chatId, mealId, choice);
   }
 
   // [Sounds right] / [Not quite] after "I took off …".

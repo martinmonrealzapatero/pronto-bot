@@ -1,7 +1,8 @@
 // "Cooked something else" (scripts section 7). The person says what they
 // made; the small model matches it to their fridge and estimates what was
 // used; Pronto deducts it and says what it assumed, with [Sounds right]
-// [Not quite]. One correction at most. The person's words are used for
+// [Not quite]. If one food matches several packs ("pasta"), it first asks
+// which one, with a button per pack. One correction at most. The person's words are used for
 // that one call only; just a short dish name goes into the meal log.
 import { sql } from "./db.ts";
 import { askJson, models } from "./claude.ts";
@@ -12,9 +13,19 @@ import { shortName } from "./fridge-view.ts";
 import { T } from "./texts.ts";
 
 type Deduction = { id: string; name: string; amount: "all" | "some"; prev: string };
+// One food they named that matches several packs ("pasta" with four kinds in
+// the fridge). Kept in the meal log until they tap which one.
+type Pick = { food: string; amount: "all" | "some"; options: { id: string; name: string }[] };
+type Entry = Deduction | Pick;
+const isPick = (e: Entry): e is Pick => "options" in e;
+
+const MAX_OPTIONS = 6;
 
 const SYSTEM = `Someone cooked a meal at home and says what they made. Match it to the numbered list of foods in their kitchen.
-Return the foods they most likely used, by number, with "all" if the meal probably used up the whole pack and "some" if part of it.
+Return one entry for each food they most likely used, with "all" if the meal probably used up the whole pack and "some" if part of it.
+One food they used is one pack. If several foods on the list could be that one food (for example "pasta" and the list has penne, fusilli and farfalle), put all of those numbers in options for that one entry. Never split one food across several packs.
+If only one food on the list fits, options has just that number.
+food: a short plain word for that food, for example "pasta" or "cheese".
 Only use numbers from the list. If they made something that uses nothing on the list, return an empty list.
 dish: a short plain name for the dish, at most 4 words (for example "spinach omelette"). Never repeat their sentence.`;
 
@@ -26,8 +37,12 @@ const SCHEMA = {
       type: "array",
       items: {
         type: "object",
-        properties: { index: { type: "integer" }, amount: { type: "string", enum: ["all", "some"] } },
-        required: ["index", "amount"],
+        properties: {
+          food: { type: "string" },
+          options: { type: "array", items: { type: "integer" } },
+          amount: { type: "string", enum: ["all", "some"] },
+        },
+        required: ["food", "options", "amount"],
         additionalProperties: false,
       },
     },
@@ -35,6 +50,37 @@ const SCHEMA = {
   required: ["dish", "used"],
   additionalProperties: false,
 };
+
+type Answer = { dish: string; used: { food: string; options: number[]; amount: "all" | "some" }[] };
+
+// Turns the model's answer into deductions. A food with one pack is taken off
+// straight away. The first food with several packs becomes a question (when
+// asking is allowed); any others take the pack that goes off soonest (the list
+// is sorted by use-by), which "Not quite" can still fix.
+export function sortAnswer(
+  answer: Answer,
+  items: { id: string; name: string; status: string }[],
+  ask: boolean,
+): { used: Deduction[]; pick: Pick | null } {
+  const used: Deduction[] = [];
+  let pick: Pick | null = null;
+  const taken = new Set<string>();
+  for (const u of answer.used) {
+    const options = [...new Set(u.options)].map((n) => items[n]).filter((it) => it && !taken.has(it.id));
+    if (!options.length) continue;
+    if (options.length > 1 && ask && !pick) {
+      const shown = options.slice(0, MAX_OPTIONS);
+      for (const it of shown) taken.add(it.id);
+      const food = u.food.trim().toLowerCase().replace(/[^\p{L}\p{N} '-]/gu, "").slice(0, 30) || "one";
+      pick = { food, amount: u.amount, options: shown.map((it) => ({ id: it.id, name: shortName(it.name) })) };
+      continue;
+    }
+    const it = options[0];
+    taken.add(it.id);
+    used.push({ id: it.id, name: shortName(it.name).toLowerCase(), amount: u.amount, prev: it.status });
+  }
+  return { used, pick };
+}
 
 async function estimate(pid: string, text: string, previous?: string) {
   const items = await sql`
@@ -44,7 +90,7 @@ async function estimate(pid: string, text: string, previous?: string) {
   if (!items.length) return null;
   const list = items.map((i, n) => `${n}: ${shortName(i.name)}`).join("\n");
   const { small } = await models();
-  const answer = await askJson<{ dish: string; used: { index: number; amount: "all" | "some" }[] }>({
+  const answer = await askJson<Answer>({
     purpose: "classify",
     model: small,
     system: SYSTEM,
@@ -60,15 +106,8 @@ async function estimate(pid: string, text: string, previous?: string) {
     return null;
   });
   if (!answer) return null;
-  const used: Deduction[] = [];
-  for (const u of answer.used) {
-    const it = items[u.index];
-    if (it && !used.some((d) => d.id === it.id)) {
-      used.push({ id: it.id, name: shortName(it.name).toLowerCase(), amount: u.amount, prev: it.status });
-    }
-  }
   const dish = answer.dish.trim().slice(0, 40).replace(/[^\p{L}\p{N} '-]/gu, "") || null;
-  return { dish, used };
+  return { dish, answer, items: items as unknown as { id: string; name: string; status: string }[] };
 }
 
 async function apply(used: Deduction[]) {
@@ -82,7 +121,7 @@ async function apply(used: Deduction[]) {
 }
 
 // "I took off the eggs and some of the spinach."
-function describe(used: Deduction[]): string {
+export function describe(used: Deduction[]): string {
   const parts = used.map((d) => (d.amount === "all" ? `the ${d.name}` : `some of the ${d.name}`));
   if (parts.length <= 1) return parts[0] ?? "";
   return `${parts.slice(0, -1).join(", ")} and ${parts[parts.length - 1]}`;
@@ -95,33 +134,77 @@ function confirmButtons(mealId: string) {
   ]];
 }
 
+// "Which pasta did you use?" with one button per pack, and [None of these].
+function pickButtons(mealId: string, pick: Pick) {
+  return [
+    ...pick.options.map((o, n) => [{ text: o.name.slice(0, 40), callback_data: `cp:${mealId}:${n}` }]),
+    [{ text: T.noneOfThese, callback_data: `cp:${mealId}:none` }],
+  ];
+}
+
+async function tellWhatWasTaken(chatId: number, mealId: string, used: Deduction[]) {
+  if (!used.length) return sendMessage(chatId, T.cookedOtherNoMatch);
+  return sendMessage(chatId, T.tookOff(describe(used)), confirmButtons(mealId));
+}
+
 // The answer to "What did you make?".
 export async function cookedOtherAnswer(pid: string, chatId: number, text: string, servings: number) {
   await logEvent(pid, "cooked_other_text"); // a yes/no flag, never the words
   const est = await estimate(pid, text);
-  if (!est || !est.used.length) {
+  const { used, pick } = est ? sortAnswer(est.answer, est.items, true) : { used: [], pick: null };
+  if (!used.length && !pick) {
     await sql`
       insert into meal_log (participant_id, dish_name, servings, ingredients_deducted, assumed, confirmed)
       values (${pid}, ${est?.dish ?? null}, ${servings}, '[]', true, 'not_asked')`;
     return sendMessage(chatId, T.cookedOtherNoMatch);
   }
-  await apply(est.used);
+  await apply(used);
+  const entries: Entry[] = pick ? [...used, pick] : used;
   const [m] = await sql`
     insert into meal_log (participant_id, dish_name, servings, ingredients_deducted, assumed, confirmed)
-    values (${pid}, ${est.dish}, ${servings}, ${sql.json(est.used)}, true, 'not_asked')
+    values (${pid}, ${est!.dish}, ${servings}, ${sql.json(entries)}, true, 'not_asked')
     returning id`;
-  return sendMessage(chatId, T.tookOff(describe(est.used)), confirmButtons(m.id));
+  if (pick) {
+    await logEvent(pid, "cooked_other_pick_asked", { options: pick.options.length });
+    return sendMessage(chatId, T.whichOne(pick.food), pickButtons(m.id, pick));
+  }
+  return tellWhatWasTaken(chatId, m.id, used);
+}
+
+// A tap on "Which pasta did you use?". Takes that pack off, then shows the
+// usual "I took off …" with [Sounds right] [Not quite]. Only the first tap
+// counts.
+export async function cookedOtherPicked(pid: string, chatId: number, mealId: string, choice: string) {
+  const [m] = await sql`select ingredients_deducted from meal_log where id = ${mealId} and participant_id = ${pid}`;
+  if (!m) return;
+  const entries: Entry[] = m.ingredients_deducted ?? [];
+  const pick = entries.find(isPick);
+  if (!pick) return;
+  const used = entries.filter((e): e is Deduction => !isPick(e));
+  const chosen = choice === "none" ? null : pick.options[Number(choice)];
+  if (chosen) {
+    const [it] = await sql`select status from items where id = ${chosen.id} and participant_id = ${pid} and status <> 'gone'`;
+    if (it) {
+      const d: Deduction = { id: chosen.id, name: chosen.name.toLowerCase(), amount: pick.amount, prev: it.status };
+      await apply([d]);
+      used.push(d);
+    }
+  }
+  await sql`update meal_log set ingredients_deducted = ${sql.json(used)} where id = ${mealId}`;
+  await logEvent(pid, "cooked_other_picked", { none: !chosen });
+  return tellWhatWasTaken(chatId, mealId, used);
 }
 
 // The answer to "What should I change?": undo the first guess, apply the
-// corrected one. No further questions.
+// corrected one. No further questions: a food with several packs takes the
+// one that goes off soonest.
 export async function cookedOtherCorrection(pid: string, chatId: number, mealId: string, text: string) {
   const [m] = await sql`select ingredients_deducted from meal_log where id = ${mealId} and participant_id = ${pid}`;
   if (!m) return;
-  const before: Deduction[] = m.ingredients_deducted ?? [];
+  const before = ((m.ingredients_deducted ?? []) as Entry[]).filter((e): e is Deduction => !isPick(e));
   for (const d of before) await sql`update items set status = ${d.prev} where id = ${d.id}`;
   const est = await estimate(pid, text, describe(before) || "nothing");
-  const used = est?.used ?? [];
+  const used = est ? sortAnswer(est.answer, est.items, false).used : [];
   await apply(used);
   await sql`
     update meal_log set ingredients_deducted = ${sql.json(used)}, confirmed = 'corrected',

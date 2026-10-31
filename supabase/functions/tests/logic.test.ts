@@ -225,3 +225,33 @@ Deno.test("end of sign-up: one short message, with the helper lines on their own
   assertEquals(message.length <= 400, true); // short enough to read in one go
   assertEquals(T.help.includes('tonight"\n⏱️'), true); // "cooking for 3" and "15 minutes" on separate lines
 });
+
+Deno.test("cooked something else: one food with several packs becomes one question", async () => {
+  const { sortAnswer } = await import("../_shared/cooked-other.ts");
+  const items = [
+    { id: "a", name: "Chicken slices", status: "unopened" },
+    { id: "b", name: "Farfalle", status: "unopened" },
+    { id: "c", name: "Penne", status: "partly" },
+    { id: "d", name: "Tomato passata", status: "unopened" },
+    { id: "e", name: "Mozzarella", status: "unopened" },
+    { id: "f", name: "Parmesan", status: "unopened" },
+  ];
+  const answer = {
+    dish: "chicken pasta",
+    used: [
+      { food: "chicken", options: [0], amount: "all" as const },
+      { food: "pasta", options: [1, 2], amount: "some" as const },
+      { food: "tomato sauce", options: [3], amount: "some" as const },
+      { food: "cheese", options: [4, 5], amount: "some" as const },
+    ],
+  };
+  const asked = sortAnswer(answer, items, true);
+  assertEquals(asked.pick?.food, "pasta");
+  assertEquals(asked.pick?.options.map((o) => o.id), ["b", "c"]);
+  // Nothing is taken off the pastas until they tap; the second food with
+  // several packs takes the one that goes off soonest.
+  assertEquals(asked.used.map((d) => d.id), ["a", "d", "e"]);
+  // In a correction there are no questions.
+  assertEquals(sortAnswer(answer, items, false).pick, null);
+  assertEquals(sortAnswer(answer, items, false).used.map((d) => d.id), ["a", "b", "d", "e"]);
+});

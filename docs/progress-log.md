@@ -2,6 +2,16 @@
 
 Newest entry on top. Plain language, no secrets.
 
+## 1 November 2026 – "Which pasta did you use?" (deployed)
+
+From Martin's test: "chicken with pasta and tomato sauce" took some off every pasta in the fridge (farfalle, tortiglioni, fusilli, penne).
+- The small model is now told that one food they name is one pack. If several packs could be it, it lists them as options instead of spreading the amount across all of them.
+- Pronto then asks **one** question with a button per pack: "Which pasta did you use?" [Farfalle] [Tortiglioni] [Fusilli] [Penne] [None of these]. Nothing is taken off that food until they tap. Then the usual "I took off …" with [Sounds right] [Not quite].
+- Only the first food with several packs is asked about. Any other (say "cheese" with two cheeses) takes the pack that goes off soonest, and Not quite can still fix it. A correction never asks this question.
+- No extra AI call: the same single Haiku call, just a clearer answer format.
+- New test for this; 27 tests pass. Scripts section 7 updated.
+- **New wording to approve:** "Which pasta did you use?" (the food word changes) and "None of these".
+
 ## 1 November 2026 – Less text at the end of sign-up (deployed)
 
 From Martin's test:
