@@ -28,12 +28,22 @@ export function byWhen(date: Date | string, timeZone: string): string {
   return new Intl.DateTimeFormat("en-GB", { weekday: "long", timeZone: "UTC" }).format(d);
 }
 
-type Row = { name: string; storage: string; est_use_by: Date | null; is_staple: boolean; status: string; pack_count: number };
+type Row = {
+  name: string; storage: string; est_use_by: Date | null; is_staple: boolean; status: string; pack_count: number;
+  pack_size: string | null;
+};
+
+// How many pieces are in unopened packs with a printed count ("x6"): two
+// boxes of six eggs are 12 eggs, not "×2". Null when the pack has no count.
+export function pieces(packCount: number, packSize: string | null): number | null {
+  const n = packSize?.match(/^x(\d+)$/i);
+  return n ? Math.max(1, packCount || 1) * Number(n[1]) : null;
+}
 
 export async function fridgeMessage(participantId: string, timeZone: string): Promise<string | null> {
   // Items of a receipt waiting for "Same receipt?" are left out.
   const items: Row[] = await sql`
-    select i.name, i.storage, i.est_use_by, i.is_staple, i.status, i.pack_count from items i
+    select i.name, i.storage, i.est_use_by, i.is_staple, i.status, i.pack_count, i.pack_size from items i
     join receipts r on r.id = i.receipt_id
     where i.participant_id = ${participantId} and i.status <> 'gone' and r.status <> 'needs_review'
     order by i.est_use_by nulls last, i.name`;
@@ -58,8 +68,9 @@ export async function fridgeMessage(participantId: string, timeZone: string): Pr
       for (const i of list) {
         const key = shortName(i.name).toLowerCase();
         const m = merged.get(key);
-        if (m) m.count += i.pack_count || 1;
-        else merged.set(key, { row: i, count: i.pack_count || 1 });
+        const count = (i.status === "full" ? pieces(i.pack_count, i.pack_size) : null) ?? (i.pack_count || 1);
+        if (m) m.count += count;
+        else merged.set(key, { row: i, count });
       }
       const lines = [...merged.values()].map(({ row, count }) => {
         let line = escapeHtml(shortName(row.name));

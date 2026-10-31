@@ -278,3 +278,11 @@ Deno.test("opened jars and tins go in the fridge, dry goods stay", async () => {
   assertEquals(fridgeOnceOpen("Penne pasta", "pantry", "pantry"), false);
   assertEquals(fridgeOnceOpen("Tomato passata", "pantry", "fridge"), false); // already there
 });
+
+Deno.test("eggs: two boxes of six are 12", async () => {
+  const { pieces } = await import("../_shared/fridge-view.ts");
+  assertEquals(pieces(2, "x6"), 12);
+  assertEquals(pieces(1, "x6"), 6);
+  assertEquals(pieces(2, "150 g"), null);
+  assertEquals(pieces(1, null), null);
+});

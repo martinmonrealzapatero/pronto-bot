@@ -2,6 +2,14 @@
 
 Newest entry on top. Plain language, no secrets.
 
+## 1 November 2026 – Eggs counted as eggs (deployed)
+
+From Martin's test: the fridge list said "Organic eggs ×2" and "how many eggs" said "2 packs, unopened", but there were 12 eggs (two boxes of six).
+- When the receipt prints a count on the pack (like "x6"), unopened packs are now shown as pieces: "Organic eggs ×12" in the fridge list, and "Organic eggs · 12, unopened" when asked. An opened box still says "opened, some left", because Pronto doesn't know how many were used.
+- Also checked: Martin's tomato passata moved to the fridge when it was first used, as built in the entry below.
+- New test; 31 tests pass.
+- **New wording to approve:** "12, unopened".
+
 ## 1 November 2026 – Opened jars go in the fridge (deployed)
 
 Martin: once a jar of tomato passata is opened, it belongs in the fridge.

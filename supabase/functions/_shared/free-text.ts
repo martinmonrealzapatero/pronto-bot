@@ -5,7 +5,7 @@
 import { sql } from "./db.ts";
 import { askJson, models } from "./claude.ts";
 import { escapeHtml, pinMessage, sendMessage, sendWithMenu } from "./telegram.ts";
-import { byWhen, fridgeMessage, shortName } from "./fridge-view.ts";
+import { byWhen, fridgeMessage, pieces, shortName } from "./fridge-view.ts";
 import { logError } from "./log.ts";
 import { localMinutes, zoneForPlace } from "./time.ts";
 import { latestSuggestionToday, sendIdeas, thinkWiderButtons } from "./meals.ts";
@@ -376,10 +376,12 @@ async function amountAnswer(p: Participant, chatId: number, foods: string[]) {
   const { rows, missing } = await findItems(p.id, foods);
   const lines = rows.map((i) => {
     const name = escapeHtml(shortName(i.name));
-    const size = i.pack_size ? ` (${escapeHtml(i.pack_size)})` : "";
+    const count = pieces(i.pack_count, i.pack_size);
+    const size = i.pack_size && !count ? ` (${escapeHtml(i.pack_size)})` : "";
     const left = i.status === "partly" ? T.amountOpened
       : i.status === "low" ? T.amountLow
       : i.status === "may_have" || i.is_staple ? T.useByMayHave
+      : count ? T.amountPieces(count)
       : T.amountUnopened(i.pack_count ?? 1);
     return `• ${name}${size} · ${left}`;
   });
