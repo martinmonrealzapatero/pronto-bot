@@ -1,8 +1,8 @@
 // "Cooked something else" (scripts section 7). The person says what they
 // made; the small model matches it to their fridge and estimates what was
 // used; Pronto deducts it and says what it assumed, with [Sounds right]
-// [Not quite]. If one food matches several packs ("pasta"), it first asks
-// which one, with a button per pack. One correction at most. The person's words are used for
+// [Not quite]. If a food matches several packs ("pasta"), it first asks
+// which one, with a button per pack, one food at a time. One correction at most. The person's words are used for
 // that one call only; just a short dish name goes into the meal log.
 import { sql } from "./db.ts";
 import { askJson, models } from "./claude.ts";
@@ -15,11 +15,12 @@ import { T } from "./texts.ts";
 type Deduction = { id: string; name: string; amount: "all" | "some"; prev: string };
 // One food they named that matches several packs ("pasta" with four kinds in
 // the fridge). Kept in the meal log until they tap which one.
-type Pick = { food: string; amount: "all" | "some"; options: { id: string; name: string }[] };
+type Pick = { no: number; food: string; amount: "all" | "some"; options: { id: string; name: string }[] };
 type Entry = Deduction | Pick;
 const isPick = (e: Entry): e is Pick => "options" in e;
 
 const MAX_OPTIONS = 6;
+const MAX_PICKS = 3;
 
 const SYSTEM = `Someone cooked a meal at home and says what they made. Match it to the numbered list of foods in their kitchen.
 Return one entry for each food they most likely used, with "all" if the meal probably used up the whole pack and "some" if part of it.
@@ -54,32 +55,33 @@ const SCHEMA = {
 type Answer = { dish: string; used: { food: string; options: number[]; amount: "all" | "some" }[] };
 
 // Turns the model's answer into deductions. A food with one pack is taken off
-// straight away. The first food with several packs becomes a question (when
-// asking is allowed); any others take the pack that goes off soonest (the list
-// is sorted by use-by), which "Not quite" can still fix.
+// straight away. Each food with several packs becomes a question, asked one
+// after the other (up to 3; when asking is allowed). Otherwise it takes the
+// pack that goes off soonest (the list is sorted by use-by), which "Not quite"
+// can still fix.
 export function sortAnswer(
   answer: Answer,
   items: { id: string; name: string; status: string }[],
   ask: boolean,
-): { used: Deduction[]; pick: Pick | null } {
+): { used: Deduction[]; picks: Pick[] } {
   const used: Deduction[] = [];
-  let pick: Pick | null = null;
+  const picks: Pick[] = [];
   const taken = new Set<string>();
   for (const u of answer.used) {
     const options = [...new Set(u.options)].map((n) => items[n]).filter((it) => it && !taken.has(it.id));
     if (!options.length) continue;
-    if (options.length > 1 && ask && !pick) {
+    if (options.length > 1 && ask && picks.length < MAX_PICKS) {
       const shown = options.slice(0, MAX_OPTIONS);
       for (const it of shown) taken.add(it.id);
       const food = u.food.trim().toLowerCase().replace(/[^\p{L}\p{N} '-]/gu, "").slice(0, 30) || "one";
-      pick = { food, amount: u.amount, options: shown.map((it) => ({ id: it.id, name: shortName(it.name) })) };
+      picks.push({ no: picks.length, food, amount: u.amount, options: shown.map((it) => ({ id: it.id, name: shortName(it.name) })) });
       continue;
     }
     const it = options[0];
     taken.add(it.id);
     used.push({ id: it.id, name: shortName(it.name).toLowerCase(), amount: u.amount, prev: it.status });
   }
-  return { used, pick };
+  return { used, picks };
 }
 
 async function estimate(pid: string, text: string, previous?: string) {
@@ -137,8 +139,8 @@ function confirmButtons(mealId: string) {
 // "Which pasta did you use?" with one button per pack, and [None of these].
 function pickButtons(mealId: string, pick: Pick) {
   return [
-    ...pick.options.map((o, n) => [{ text: o.name.slice(0, 40), callback_data: `cp:${mealId}:${n}` }]),
-    [{ text: T.noneOfThese, callback_data: `cp:${mealId}:none` }],
+    ...pick.options.map((o, n) => [{ text: o.name.slice(0, 40), callback_data: `cp:${mealId}:${pick.no}:${n}` }]),
+    [{ text: T.noneOfThese, callback_data: `cp:${mealId}:${pick.no}:none` }],
   ];
 }
 
@@ -151,36 +153,37 @@ async function tellWhatWasTaken(chatId: number, mealId: string, used: Deduction[
 export async function cookedOtherAnswer(pid: string, chatId: number, text: string, servings: number) {
   await logEvent(pid, "cooked_other_text"); // a yes/no flag, never the words
   const est = await estimate(pid, text);
-  const { used, pick } = est ? sortAnswer(est.answer, est.items, true) : { used: [], pick: null };
-  if (!used.length && !pick) {
+  const { used, picks } = est ? sortAnswer(est.answer, est.items, true) : { used: [], picks: [] };
+  if (!used.length && !picks.length) {
     await sql`
       insert into meal_log (participant_id, dish_name, servings, ingredients_deducted, assumed, confirmed)
       values (${pid}, ${est?.dish ?? null}, ${servings}, '[]', true, 'not_asked')`;
     return sendMessage(chatId, T.cookedOtherNoMatch);
   }
   await apply(used);
-  const entries: Entry[] = pick ? [...used, pick] : used;
+  const entries: Entry[] = [...used, ...picks];
   const [m] = await sql`
     insert into meal_log (participant_id, dish_name, servings, ingredients_deducted, assumed, confirmed)
     values (${pid}, ${est!.dish}, ${servings}, ${sql.json(entries)}, true, 'not_asked')
     returning id`;
-  if (pick) {
-    await logEvent(pid, "cooked_other_pick_asked", { options: pick.options.length });
-    return sendMessage(chatId, T.whichOne(pick.food), pickButtons(m.id, pick));
+  if (picks.length) {
+    await logEvent(pid, "cooked_other_pick_asked", { foods: picks.length });
+    return sendMessage(chatId, T.whichOne(picks[0].food), pickButtons(m.id, picks[0]));
   }
   return tellWhatWasTaken(chatId, m.id, used);
 }
 
-// A tap on "Which pasta did you use?". Takes that pack off, then shows the
-// usual "I took off …" with [Sounds right] [Not quite]. Only the first tap
-// counts.
-export async function cookedOtherPicked(pid: string, chatId: number, mealId: string, choice: string) {
+// A tap on "Which pasta did you use?". Takes that pack off, then asks about
+// the next food with several packs, or shows the usual "I took off …" with
+// [Sounds right] [Not quite]. Only the first tap on each question counts.
+export async function cookedOtherPicked(pid: string, chatId: number, mealId: string, no: number, choice: string) {
   const [m] = await sql`select ingredients_deducted from meal_log where id = ${mealId} and participant_id = ${pid}`;
   if (!m) return;
   const entries: Entry[] = m.ingredients_deducted ?? [];
   const pick = entries.find(isPick);
-  if (!pick) return;
+  if (!pick || pick.no !== no) return;
   const used = entries.filter((e): e is Deduction => !isPick(e));
+  const rest = entries.filter(isPick).slice(1);
   const chosen = choice === "none" ? null : pick.options[Number(choice)];
   if (chosen) {
     const [it] = await sql`select status from items where id = ${chosen.id} and participant_id = ${pid} and status <> 'gone'`;
@@ -190,8 +193,9 @@ export async function cookedOtherPicked(pid: string, chatId: number, mealId: str
       used.push(d);
     }
   }
-  await sql`update meal_log set ingredients_deducted = ${sql.json(used)} where id = ${mealId}`;
+  await sql`update meal_log set ingredients_deducted = ${sql.json([...used, ...rest])} where id = ${mealId}`;
   await logEvent(pid, "cooked_other_picked", { none: !chosen });
+  if (rest.length) return sendMessage(chatId, T.whichOne(rest[0].food), pickButtons(mealId, rest[0]));
   return tellWhatWasTaken(chatId, mealId, used);
 }
 

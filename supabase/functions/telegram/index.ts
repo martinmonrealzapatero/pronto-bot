@@ -417,9 +417,10 @@ async function handleCallback(cb: any) {
 
   // A pack tapped under "Which pasta did you use?".
   if (data.startsWith("cp:")) {
-    const [, mealId, choice] = data.split(":");
+    const [, mealId, no, choice] = data.split(":");
     await editKeyboard(chatId, messageId, []);
-    return cookedOtherPicked(p.id, chatId, mealId, choice);
+    if (choice === undefined) return; // a button from before this change
+    return cookedOtherPicked(p.id, chatId, mealId, Number(no), choice);
   }
 
   // [Sounds right] / [Not quite] after "I took off …".

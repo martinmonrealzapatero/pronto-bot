@@ -2,6 +2,16 @@
 
 Newest entry on top. Plain language, no secrets.
 
+## 1 November 2026 – A question for each food; "how much is left?" (deployed)
+
+From Martin's test ("pasta with cheese and spinach"): Pronto asked which pasta, but guessed the cheese, and it guessed wrong.
+- **Each food with several packs now gets its own buttons**, one question after the other, up to 3: "Which pasta did you use?", then "Which cheese did you use?". Nothing is taken off a food until its button is tapped. Then the usual "I took off …" with [Sounds right] [Not quite]. Old buttons from before this change do nothing.
+- **"How much cheese do I have left?"** used to show the whole fridge list, because the bot had no category for that question and treated it as "show my fridge". There's now an amount_question category. The answer lists each matching pack: "unopened", "2 packs, unopened", "opened, some left" or "running low", with the pack size if it was printed, plus a note that Pronto only knows whether a pack is opened, not exactly how much is left.
+- **Matching general words:** "cheese" doesn't appear in "Mozzarella". The name is matched in code first; only if nothing matches is the small model asked, once, to match the word to the numbered fridge list. The same now applies to use-by questions ("when does the cheese expire?").
+- Food names Pronto couldn't find are now safely escaped in these replies.
+- The piadina and the blueberry skyr were moved to the fridge (see the entry below). 29 tests pass.
+- **New wording to approve:** "unopened", "2 packs, unopened", "opened, some left", "running low", and "I only know whether a pack is opened, not exactly how much is left."
+
 ## 1 November 2026 – Fridge if in doubt; always three ideas (deployed)
 
 **Fridge or pantry.** From Martin's test: the piadina, the tomatoes and the blueberry skyr were put in the pantry, but they belong in the fridge.

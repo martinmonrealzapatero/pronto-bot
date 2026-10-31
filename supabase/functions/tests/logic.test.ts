@@ -226,7 +226,7 @@ Deno.test("end of sign-up: one short message, with the helper lines on their own
   assertEquals(T.help.includes('tonight"\n⏱️'), true); // "cooking for 3" and "15 minutes" on separate lines
 });
 
-Deno.test("cooked something else: one food with several packs becomes one question", async () => {
+Deno.test("cooked something else: each food with several packs gets its own question", async () => {
   const { sortAnswer } = await import("../_shared/cooked-other.ts");
   const items = [
     { id: "a", name: "Chicken slices", status: "unopened" },
@@ -246,13 +246,13 @@ Deno.test("cooked something else: one food with several packs becomes one questi
     ],
   };
   const asked = sortAnswer(answer, items, true);
-  assertEquals(asked.pick?.food, "pasta");
-  assertEquals(asked.pick?.options.map((o) => o.id), ["b", "c"]);
-  // Nothing is taken off the pastas until they tap; the second food with
-  // several packs takes the one that goes off soonest.
-  assertEquals(asked.used.map((d) => d.id), ["a", "d", "e"]);
-  // In a correction there are no questions.
-  assertEquals(sortAnswer(answer, items, false).pick, null);
+  // One question for the pasta, then one for the cheese; nothing is taken
+  // off either until they tap.
+  assertEquals(asked.picks.map((k) => [k.no, k.food]), [[0, "pasta"], [1, "cheese"]]);
+  assertEquals(asked.picks[0].options.map((o) => o.id), ["b", "c"]);
+  assertEquals(asked.used.map((d) => d.id), ["a", "d"]);
+  // In a correction there are no questions: the pack that goes off soonest.
+  assertEquals(sortAnswer(answer, items, false).picks, []);
   assertEquals(sortAnswer(answer, items, false).used.map((d) => d.id), ["a", "b", "d", "e"]);
 });
 
@@ -263,4 +263,10 @@ Deno.test("storage: if in doubt, the fridge", async () => {
   assertEquals(storageFor("fruit_veg_hardy", "somewhere", 0.9), "fridge"); // unknown place
   assertEquals(storageFor("pantry", "pantry", 0.95), "pantry"); // dry pasta stays
   assertEquals(storageFor("dairy", "freezer", 0.95), "freezer");
+});
+
+Deno.test("how much is left: plain words for each pack", async () => {
+  const { T } = await import("../_shared/texts.ts");
+  assertEquals(T.amountUnopened(1), "unopened");
+  assertEquals(T.amountUnopened(2), "2 packs, unopened");
 });

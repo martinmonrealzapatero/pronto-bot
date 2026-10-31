@@ -17,7 +17,7 @@ const OWNER_ID = Deno.env.get("OWNER_TELEGRAM_ID") ?? "";
 
 const CATEGORIES = [
   "leave_or_stop", "fridge_update", "show_fridge", "receipt_correction", "meal_request", "more_ideas",
-  "settings_change", "privacy_question", "use_by_question", "help", "chat", "unclear",
+  "settings_change", "privacy_question", "use_by_question", "amount_question", "help", "chat", "unclear",
 ];
 
 const ROUTER = `You sort messages sent to Pronto, a Telegram bot that reads supermarket receipts into a fridge list and suggests meals.
@@ -26,6 +26,7 @@ Pick one category:
 - fridge_update: they say they finished, threw away, ran out of or are low on foods (list each food, with "gone" or "low").
 - show_fridge: they ask what is in their fridge or what they have.
 - use_by_question: they ask when a food expires, goes off or should be used by, or what is expiring soon. Put each food they name in ask_foods (empty if they ask in general).
+- amount_question: they ask how much of a food they have left, or whether they still have a food. Put each food they name in ask_foods.
 - help: they ask what Pronto can do, how it works, or what they can ask.
 - receipt_correction: they say something on their latest receipt or fridge list was read wrong.
 - meal_request: they ask for meal ideas or something to cook.
@@ -102,6 +103,10 @@ export async function handleFreeText(p: Participant, chatId: number, text: strin
   if (category === "fridge_update") return fridgeUpdate(p, chatId, routed?.foods ?? []);
   if (category === "show_fridge") return showFridge(p, chatId);
   if (category === "use_by_question") return useByAnswer(p, chatId, routed?.ask_foods ?? []);
+  if (category === "amount_question") {
+    const foods = routed?.ask_foods ?? [];
+    return foods.length ? amountAnswer(p, chatId, foods) : showFridge(p, chatId);
+  }
   if (category === "help") return sendHelp(p.id, chatId);
   if (category === "receipt_correction") return receiptCorrection(p, chatId, text);
   if (category === "privacy_question") return sendMessage(chatId, T.privacy);
@@ -289,20 +294,96 @@ async function useByAnswer(p: Participant, chatId: number, foods: string[]) {
       order by est_use_by`;
     if (!rows.length) return sendMessage(chatId, T.nothingDueSoon);
   } else {
-    for (const f of foods.slice(0, 5)) {
-      const word = `\\m${f.toLowerCase().replace(/[^\p{L}\p{N} ]/gu, "").replace(/s$/, "")}s?\\M`;
-      const found = await sql`
-        select name, storage, food_group, est_use_by, is_staple, shelf_life_source from items
-        where participant_id = ${p.id} and status <> 'gone' and name ~* ${word}
-        order by est_use_by nulls last`;
-      if (!found.length) missing.push(f);
-      rows.push(...found);
-    }
+    const found = await findItems(p.id, foods);
+    rows = found.rows;
+    missing.push(...found.missing);
   }
   const seen = new Set<string>();
   const lines = rows.filter((r) => !seen.has(shortName(r.name)) && seen.add(shortName(r.name))).map(line);
-  if (missing.length) lines.push(T.fridgeNotFound(missing.join(", ")));
+  if (missing.length) lines.push(T.fridgeNotFound(escapeHtml(missing.join(", "))));
   await logEvent(p.id, "use_by_asked", { general: !foods.length });
+  return sendMessage(chatId, lines.join("\n"), undefined, true);
+}
+
+// The foods someone asks about, matched to their fridge list. A name match
+// in code first ("chicken" -> "Chicken slices"); for words that match no name
+// ("cheese" -> mozzarella, parmesan), one small-model call on the numbered list.
+const MATCH = `Match each food word to the numbered list of foods in someone's kitchen. Include every food on the list that the word could mean (for example "cheese" matches mozzarella and parmesan). Only use numbers from the list; an empty list if nothing fits.`;
+const MATCH_SCHEMA = {
+  type: "object",
+  properties: {
+    matches: {
+      type: "array",
+      items: {
+        type: "object",
+        properties: { word: { type: "string" }, items: { type: "array", items: { type: "integer" } } },
+        required: ["word", "items"],
+        additionalProperties: false,
+      },
+    },
+  },
+  required: ["matches"],
+  additionalProperties: false,
+};
+
+async function findItems(pid: string, foods: string[]) {
+  const all = await sql`
+    select id, name, storage, food_group, est_use_by, is_staple, shelf_life_source, status, pack_count, pack_size
+    from items where participant_id = ${pid} and status <> 'gone'
+    order by est_use_by nulls last`;
+  const rows: any[] = [];
+  const unmatched: string[] = [];
+  for (const f of foods.slice(0, 5)) {
+    const stem = f.toLowerCase().replace(/[^\p{L}\p{N} ]/gu, "").trim().replace(/s$/, "");
+    if (!stem) continue;
+    const word = new RegExp(`(?<![\\p{L}\\p{N}])${stem}s?(?![\\p{L}\\p{N}])`, "iu");
+    const found = all.filter((i) => word.test(i.name));
+    if (found.length) rows.push(...found);
+    else unmatched.push(f);
+  }
+  const missing: string[] = [];
+  if (unmatched.length && all.length) {
+    const { small } = await models();
+    const answer = await askJson<{ matches: { word: string; items: number[] }[] }>({
+      purpose: "classify",
+      model: small,
+      system: MATCH,
+      user: `Words: ${unmatched.join(", ")}\nFoods:\n${all.map((i, n) => `${n}: ${shortName(i.name)}`).join("\n")}`,
+      schema: MATCH_SCHEMA,
+      effort: "low",
+      maxTokens: 500,
+      participantId: pid,
+    }).catch((e) => {
+      logError("find items", e);
+      return null;
+    });
+    for (const f of unmatched) {
+      const m = answer?.matches.find((x) => x.word.toLowerCase() === f.toLowerCase());
+      const found = (m?.items ?? []).map((n) => all[n]).filter(Boolean);
+      if (found.length) rows.push(...found);
+      else missing.push(f);
+    }
+  } else missing.push(...unmatched);
+  const seen = new Set<string>();
+  return { rows: rows.filter((r) => !seen.has(r.id) && seen.add(r.id)), missing };
+}
+
+// "How much cheese do I have left?", answered in code. Pronto knows whether
+// a pack is unopened, opened or low, not the exact amount, and says so.
+async function amountAnswer(p: Participant, chatId: number, foods: string[]) {
+  const { rows, missing } = await findItems(p.id, foods);
+  const lines = rows.map((i) => {
+    const name = escapeHtml(shortName(i.name));
+    const size = i.pack_size ? ` (${escapeHtml(i.pack_size)})` : "";
+    const left = i.status === "partly" ? T.amountOpened
+      : i.status === "low" ? T.amountLow
+      : i.status === "may_have" || i.is_staple ? T.useByMayHave
+      : T.amountUnopened(i.pack_count ?? 1);
+    return `• ${name}${size} · ${left}`;
+  });
+  if (missing.length) lines.push(T.fridgeNotFound(escapeHtml(missing.join(", "))));
+  if (rows.length) lines.push("", `<i>${T.amountNote}</i>`);
+  await logEvent(p.id, "amount_asked", { foods: foods.length, found: rows.length });
   return sendMessage(chatId, lines.join("\n"), undefined, true);
 }
 
