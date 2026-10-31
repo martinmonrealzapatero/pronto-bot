@@ -127,8 +127,9 @@ async function handleMessage(msg: any) {
     return;
   }
 
-  // Menu shortcuts (/help, /fridge, /ideas): handled in code, no AI call.
-  if (text.startsWith("/") && (await handleCommand(p, chatId, text))) return;
+  // Shortcuts (/help, /fridge, /ideas, or just "help", "fridge", "ideas"):
+  // handled in code, no AI call. Only short messages can be a shortcut.
+  if (text && text.length <= 20 && (await handleCommand(p, chatId, text))) return;
 
   // Typed messages are understood only from people who have consented on
   // the form; someone with just a code is never sent to the AI.

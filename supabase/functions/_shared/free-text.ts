@@ -306,19 +306,20 @@ async function useByAnswer(p: Participant, chatId: number, foods: string[]) {
   return sendMessage(chatId, lines.join("\n"), undefined, true);
 }
 
-// The shortcuts in Telegram's menu. Returns false for anything else.
+// The shortcuts: the menu's /help, /fridge, /ideas, or just the word on its
+// own ("help", "Fridge", "ideas!"). Returns false for anything else.
 export async function handleCommand(p: Participant, chatId: number, text: string): Promise<boolean> {
-  const command = text.split(/[\s@]/)[0].toLowerCase();
-  if (command === "/help") {
+  const command = text.trim().toLowerCase().replace(/@\S+$/, "").replace(/^\//, "").replace(/[^a-z]/g, "");
+  if (command === "help") {
     await sendMessage(chatId, T.help, undefined, true);
     return true;
   }
   if (p.status !== "approved") return false;
-  if (command === "/fridge") {
+  if (command === "fridge") {
     await showFridge(p, chatId);
     return true;
   }
-  if (command === "/ideas") {
+  if (command === "ideas") {
     await sendIdeas(p as any, slotFor(p, undefined));
     return true;
   }

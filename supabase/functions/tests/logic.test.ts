@@ -200,3 +200,14 @@ Deno.test("help: mentions every menu shortcut, with balanced formatting", async 
   for (const c of ["/ideas", "/fridge", "/help"]) assertEquals(T.help.includes(c), true);
   assertEquals((T.help.match(/<b>/g) ?? []).length, (T.help.match(/<\/b>/g) ?? []).length);
 });
+
+Deno.test("shortcuts: the word alone works, with or without /", async () => {
+  const src = await Deno.readTextFile(new URL("../_shared/free-text.ts", import.meta.url));
+  // The same normalising as handleCommand.
+  const norm = (t: string) => t.trim().toLowerCase().replace(/@\S+$/, "").replace(/^\//, "").replace(/[^a-z]/g, "");
+  assertEquals(src.includes('command === "help"'), true);
+  for (const t of ["help", "Help!", "/help", "/help@pronto_test_tavola_bot", " HELP "]) assertEquals(norm(t), "help");
+  assertEquals(norm("Fridge?"), "fridge");
+  assertEquals(norm("ideas"), "ideas");
+  assertEquals(norm("help me with the chicken") === "help", false);
+});
