@@ -381,7 +381,7 @@ async function amountAnswer(p: Participant, chatId: number, foods: string[]) {
     const left = i.status === "partly" ? T.amountOpened
       : i.status === "low" ? T.amountLow
       : i.status === "may_have" || i.is_staple ? T.useByMayHave
-      : count ? T.amountPieces(count)
+      : count ? T.amountPieces(count, i.name)
       : T.amountUnopened(i.pack_count ?? 1);
     return `• ${name}${size} · ${left}`;
   });

@@ -3,6 +3,7 @@
 // (tap to expand). Breakfast staples are shown as "may have".
 import { sql } from "./db.ts";
 import { escapeHtml } from "./telegram.ts";
+import { T } from "./texts.ts";
 
 const FOLD_AFTER = 6; // groups longer than this are folded
 
@@ -64,17 +65,19 @@ export async function fridgeMessage(participantId: string, timeZone: string): Pr
     .filter(([, list]) => list.length)
     .map(([title, list, withDate]) => {
       // Merge the same product bought more than once.
-      const merged = new Map<string, { row: Row; count: number }>();
+      const merged = new Map<string, { row: Row; count: number; counted: boolean }>();
       for (const i of list) {
         const key = shortName(i.name).toLowerCase();
         const m = merged.get(key);
-        const count = (i.status === "full" ? pieces(i.pack_count, i.pack_size) : null) ?? (i.pack_count || 1);
+        const counted = i.status === "full" ? pieces(i.pack_count, i.pack_size) : null;
+        const count = counted ?? (i.pack_count || 1);
         if (m) m.count += count;
-        else merged.set(key, { row: i, count });
+        else merged.set(key, { row: i, count, counted: counted !== null });
       }
-      const lines = [...merged.values()].map(({ row, count }) => {
+      const lines = [...merged.values()].map(({ row, count, counted }) => {
         let line = escapeHtml(shortName(row.name));
-        if (count > 1) line += ` ×${count}`;
+        if (counted) line += ` · ${T.piecesOf(count, row.name)}`;
+        else if (count > 1) line += ` ×${count}`;
         if (withDate && row.est_use_by) line += ` · by ${byWhen(row.est_use_by, timeZone)}`;
         if (row.is_staple) line += " · may have";
         else if (row.status === "low") line += " · low";

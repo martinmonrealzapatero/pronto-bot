@@ -86,8 +86,9 @@ export const T = {
   // How much is left (approved by Martin).
   amountUnopened: (packs: number) => (packs > 1 ? `${packs} packs, unopened` : "unopened"),
   amountOpened: "opened, some left",
-  // New wording, waiting for Martin's approval:
-  amountPieces: (n: number) => `${n}, unopened`,
+  // Approved by Martin: "12 individual eggs".
+  piecesOf: (n: number, name: string) => `${n} individual ${/\begg/i.test(name) ? "eggs" : "pieces"}`,
+  amountPieces: (n: number, name: string) => `${T.piecesOf(n, name)}, unopened`,
   amountLow: "running low",
   amountNote: "I only know whether a pack is opened, not exactly how much is left.",
   nothingDueSoon: "Nothing in your fridge needs using in the next 3 days.",

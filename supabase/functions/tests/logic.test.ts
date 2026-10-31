@@ -286,3 +286,9 @@ Deno.test("eggs: two boxes of six are 12", async () => {
   assertEquals(pieces(2, "150 g"), null);
   assertEquals(pieces(1, null), null);
 });
+
+Deno.test("eggs: said as individual eggs", async () => {
+  const { T } = await import("../_shared/texts.ts");
+  assertEquals(T.amountPieces(12, "Organic eggs"), "12 individual eggs, unopened");
+  assertEquals(T.piecesOf(4, "Yoghurt"), "4 individual pieces");
+});
