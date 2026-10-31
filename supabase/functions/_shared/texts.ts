@@ -64,7 +64,7 @@ export const T = {
   // New wording, waiting for Martin's approval:
   help: [
     "<b>Here's what you can ask me</b>",
-    "🧾 Send a receipt as a photo or PDF, and I'll add it to your fridge",
+    "🧾 Send a receipt: tap 📎, then a photo or PDF, and I'll add it to your fridge",
     "🍽️ \"Ideas for tonight\" or \"something quick for lunch\"",
     "👥 \"Cooking for 3 tonight\" · ⏱️ \"Only 15 minutes today\"",
     "🔄 \"Other options\", for more ideas",
@@ -74,9 +74,8 @@ export const T = {
     "⏸️ \"Pause\" or \"I want to leave\", any time",
     "🔒 \"What do you do with my data?\"",
     "",
-    "Shortcuts: just type ideas, fridge or help (or tap them in the Menu: /ideas · /fridge · /help)",
+    "Use the buttons below any time, or just type ideas, fridge or help.",
   ].join("\n"),
-  helpHint: "Type help any time to see what I can do.",
   useByFromLabel: "from the label",
   useByEstimated: "estimated, check the pack",
   useByMayHave: "may have, no date",

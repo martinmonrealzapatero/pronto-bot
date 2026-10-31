@@ -2,6 +2,17 @@
 
 Newest entry on top. Plain language, no secrets.
 
+## 1 November 2026 – Making Pronto's features visible (deployed)
+
+Martin: the Menu button isn't visible enough. Options weighed (bottom buttons, pinned message, bot description, tips in replies, a message after each conversation); chosen with Martin: the first three now, light tips later.
+- **Bottom buttons:** 🍽️ Ideas · 🧊 Fridge · ❓ Help stay at the bottom of the chat, where the phone keyboard normally is. They go through the shortcuts, so they're instant with no AI call. Set at the end of sign-up.
+- **Pinned help:** the help message is pinned at the top of the chat the first time it's sent. The help list now also explains how to send a receipt (tap 📎).
+- **People already signed up** (Martin and his friend) get the buttons and the pinned help once, with their next message.
+- **Description:** the text shown on the empty chat before Start, and a short description for the bot's profile.
+- **Later:** at most one tip a day, added to a reply the bot already sends, each tip shown once. Not built yet; to decide after seeing how testers use the buttons.
+- Type-check clean; 25 tests pass (new: each bottom button is a working shortcut).
+- **New wording to approve:** the description ("Hi, I'm Pronto 🥗 Send me photos or PDFs of your supermarket receipts…"), the short description ("Receipts in, meal ideas out…"), and the button labels.
+
 ## 1 November 2026 – Use-by questions, help, and the command menu (deployed)
 
 At Martin's request:

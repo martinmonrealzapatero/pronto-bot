@@ -4,9 +4,9 @@
 // request to leave is checked again by the main model before acting.
 import { sql } from "./db.ts";
 import { askJson, models } from "./claude.ts";
-import { sendMessage } from "./telegram.ts";
+import { escapeHtml, pinMessage, sendMessage, sendWithMenu } from "./telegram.ts";
 import { byWhen, fridgeMessage, shortName } from "./fridge-view.ts";
-import { escapeHtml } from "./telegram.ts";
+import { logError } from "./log.ts";
 import { localMinutes, zoneForPlace } from "./time.ts";
 import { latestSuggestionToday, sendIdeas, thinkWiderButtons } from "./meals.ts";
 import { logEvent } from "./events.ts";
@@ -102,7 +102,7 @@ export async function handleFreeText(p: Participant, chatId: number, text: strin
   if (category === "fridge_update") return fridgeUpdate(p, chatId, routed?.foods ?? []);
   if (category === "show_fridge") return showFridge(p, chatId);
   if (category === "use_by_question") return useByAnswer(p, chatId, routed?.ask_foods ?? []);
-  if (category === "help") return sendMessage(chatId, T.help, undefined, true);
+  if (category === "help") return sendHelp(p.id, chatId);
   if (category === "receipt_correction") return receiptCorrection(p, chatId, text);
   if (category === "privacy_question") return sendMessage(chatId, T.privacy);
   if (category === "meal_request") {
@@ -119,7 +119,7 @@ export async function handleFreeText(p: Participant, chatId: number, text: strin
   }
   if (category === "settings_change") return settingsChange(p, chatId, routed?.setting ?? "none", routed?.value ?? "", text, routed?.meal);
   // Not understood: show what Pronto can do, rather than a dead end.
-  return sendMessage(chatId, T.help, undefined, true);
+  return sendHelp(p.id, chatId);
 }
 
 // ---------------------------------------------------------------------------
@@ -306,12 +306,24 @@ async function useByAnswer(p: Participant, chatId: number, foods: string[]) {
   return sendMessage(chatId, lines.join("\n"), undefined, true);
 }
 
-// The shortcuts: the menu's /help, /fridge, /ideas, or just the word on its
-// own ("help", "Fridge", "ideas!"). Returns false for anything else.
+// The help message, also setting the bottom buttons; pinned the first time,
+// so "what I can do" stays at the top of the chat.
+export async function sendHelp(pid: string, chatId: number) {
+  const msg = await sendWithMenu(chatId, T.help, true);
+  const [seen] = await sql`select 1 from events where participant_id = ${pid} and event = 'help_pinned'`;
+  if (!seen && msg?.message_id) {
+    await pinMessage(chatId, msg.message_id).catch((e) => logError("pin help", e));
+    await logEvent(pid, "help_pinned");
+  }
+}
+
+// The shortcuts: the bottom buttons ("🍽️ Ideas"), the menu's /help, /fridge,
+// /ideas, or just the word on its own ("help", "Fridge", "ideas!").
+// Returns false for anything else.
 export async function handleCommand(p: Participant, chatId: number, text: string): Promise<boolean> {
   const command = text.trim().toLowerCase().replace(/@\S+$/, "").replace(/^\//, "").replace(/[^a-z]/g, "");
   if (command === "help") {
-    await sendMessage(chatId, T.help, undefined, true);
+    await sendHelp(p.id, chatId);
     return true;
   }
   if (p.status !== "approved") return false;

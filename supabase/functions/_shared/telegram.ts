@@ -32,6 +32,29 @@ export function sendMessage(chatId: number, text: string, keyboard?: Keyboard, h
   });
 }
 
+// The buttons that stay at the bottom of the chat, where the phone keyboard
+// normally is. Their text goes through the shortcuts ("🍽️ Ideas" -> ideas).
+export const MENU_BUTTONS = ["🍽️ Ideas", "🧊 Fridge", "❓ Help"];
+
+// Sends a message that also sets the bottom buttons. Returns the message.
+export function sendWithMenu(chatId: number, text: string, html = false) {
+  return telegram("sendMessage", {
+    chat_id: chatId,
+    text,
+    ...(html ? { parse_mode: "HTML" } : {}),
+    reply_markup: {
+      keyboard: [MENU_BUTTONS.map((t) => ({ text: t }))],
+      resize_keyboard: true,
+      is_persistent: true,
+    },
+  });
+}
+
+// Pins a message at the top of the chat, without a notification.
+export function pinMessage(chatId: number, messageId: number) {
+  return telegram("pinChatMessage", { chat_id: chatId, message_id: messageId, disable_notification: true });
+}
+
 // For text inserted into an HTML message (names from receipts).
 export function escapeHtml(s: string) {
   return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");

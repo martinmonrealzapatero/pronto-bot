@@ -21,7 +21,7 @@ import {
   SHELF_DAYS as SHELF_DAYS_BY_GROUP,
 } from "../_shared/receipts.ts";
 import { clearState, continueSaved, keepOneCopy, processReceipt, setState } from "../_shared/receipt-flow.ts";
-import { applySetting, handleCommand, handleFreeText, leaveNow, pauseNow } from "../_shared/free-text.ts";
+import { applySetting, handleCommand, handleFreeText, leaveNow, pauseNow, sendHelp } from "../_shared/free-text.ts";
 
 const WEBHOOK_SECRET = Deno.env.get("TELEGRAM_WEBHOOK_SECRET") ?? "";
 const OWNER_ID = Deno.env.get("OWNER_TELEGRAM_ID") ?? "";
@@ -125,6 +125,13 @@ async function handleMessage(msg: any) {
   if (ref) {
     if (p.status === "approved") return receiveFile(p, chatId, ref, state);
     return;
+  }
+
+  // People approved before the bottom buttons existed get them, with the
+  // pinned help message, once.
+  if (p.status === "approved" && !(await hasEvent(p.id, "help_pinned"))) {
+    await sendHelp(p.id, chatId);
+    if (/^[^a-z]*\/?help[^a-z]*$/i.test(text)) return; // they asked for help: already sent
   }
 
   // Shortcuts (/help, /fridge, /ideas, or just "help", "fridge", "ideas"):
@@ -654,7 +661,8 @@ async function nextSetupStep(pid: string, chatId: number) {
     return sendMessage(chatId, T.exclusionsFollowUp);
   }
   await sendMessage(chatId, T.youreIn);
-  await sendMessage(chatId, `${T.photoTip}\n\n${T.helpHint}`);
+  await sendMessage(chatId, T.photoTip);
+  await sendHelp(pid, chatId);
 }
 
 // Which questions ("allergy", "diet") have event `has` but not yet event `without`.
@@ -844,6 +852,11 @@ async function participantByTelegram(telegramUserId: number): Promise<any | null
 async function removeParticipant(p: any, event: string) {
   await logEvent(p.id, event);
   await sql`delete from participants where id = ${p.id}`;
+}
+
+async function hasEvent(pid: string, event: string): Promise<boolean> {
+  const [r] = await sql`select 1 from events where participant_id = ${pid} and event = ${event} limit 1`;
+  return !!r;
 }
 
 // In a private chat, the chat ID is the user's Telegram ID.

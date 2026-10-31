@@ -25,7 +25,16 @@ Deno.serve(async () => {
         { command: "help", description: "What you can ask Pronto" },
       ],
     });
-    return new Response("Webhook and menu set. Now send a message to the test bot.");
+    // The text on the empty chat before someone presses Start, and on the
+    // bot's profile.
+    await telegram("setMyDescription", {
+      description:
+        "Hi, I'm Pronto 🥗 Send me photos or PDFs of your supermarket receipts and I'll keep a list of what's in your fridge, suggest meals from what you already have, and tell you what to use first. Part of Project Tavola, a small food pilot. Press Start to join.",
+    });
+    await telegram("setMyShortDescription", {
+      short_description: "Receipts in, meal ideas out: meals from what's already in your fridge. Part of Project Tavola.",
+    });
+    return new Response("Webhook, menu and description set. Now send a message to the test bot.");
   } catch (e) {
     logError("set-webhook", e);
     return new Response("Telegram refused the webhook. Check the bot token in Supabase secrets.", { status: 502 });

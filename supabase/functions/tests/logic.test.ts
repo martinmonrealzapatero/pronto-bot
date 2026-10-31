@@ -195,9 +195,9 @@ Deno.test("button codes: no two files use the same start", async () => {
 
 // --- Help ------------------------------------------------------------------------------
 
-Deno.test("help: mentions every menu shortcut, with balanced formatting", async () => {
+Deno.test("help: mentions every shortcut, with balanced formatting", async () => {
   const { T } = await import("../_shared/texts.ts");
-  for (const c of ["/ideas", "/fridge", "/help"]) assertEquals(T.help.includes(c), true);
+  for (const c of ["ideas", "fridge", "help", "buttons below"]) assertEquals(T.help.includes(c), true);
   assertEquals((T.help.match(/<b>/g) ?? []).length, (T.help.match(/<\/b>/g) ?? []).length);
 });
 
@@ -210,4 +210,11 @@ Deno.test("shortcuts: the word alone works, with or without /", async () => {
   assertEquals(norm("Fridge?"), "fridge");
   assertEquals(norm("ideas"), "ideas");
   assertEquals(norm("help me with the chicken") === "help", false);
+});
+
+Deno.test("bottom buttons: each one is a working shortcut", async () => {
+  const { MENU_BUTTONS } = await import("../_shared/telegram.ts");
+  const norm = (t: string) => t.trim().toLowerCase().replace(/@\S+$/, "").replace(/^\//, "").replace(/[^a-z]/g, "");
+  assertEquals(MENU_BUTTONS.map(norm), ["ideas", "fridge", "help"]);
+  for (const b of MENU_BUTTONS) assertEquals(b.length <= 20, true); // only short messages count as shortcuts
 });
