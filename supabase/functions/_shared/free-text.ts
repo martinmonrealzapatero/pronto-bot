@@ -204,8 +204,8 @@ async function settingsChange(p: Participant, chatId: number, setting: string, r
     });
   }
   return sendMessage(chatId, T.scopeAsk, [[
-    { text: T.justOnce, callback_data: `c:${setting}:${value}:once` },
-    { text: T.fromNowOn, callback_data: `c:${setting}:${value}:now` },
+    { text: T.justOnce, callback_data: `st:${setting}:${value}:once` },
+    { text: T.fromNowOn, callback_data: `st:${setting}:${value}:now` },
   ]]);
 }
 

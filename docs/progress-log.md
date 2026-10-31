@@ -2,7 +2,14 @@
 
 Newest entry on top. Plain language, no secrets.
 
-## 30 October 2026 – Cooked something else (built, checked, not deployed)
+## 1 November 2026 – Fix: cooking-time buttons stuck at sign-up
+
+- **What happened:** a friend of Martin's signed up and couldn't tap any cooking-time option. The setup buttons send codes starting with "c:" ("c:15"). On 30 October the new "Just this once / From now on" buttons also used "c:", so every cooking-time tap was sent to the settings code, which ignored it. **Every new sign-up would have got stuck there.**
+- **Fix:** the settings buttons now use "st:". Buttons already in a chat keep working, so Martin's friend can tap the same message again once the fix is deployed.
+- **Guard:** a new automatic test reads the code and fails if two files create button codes with the same start (22 tests, all pass).
+- **Also found:** the "Cooked something else" change from 30 October was committed but never deployed (the bot was deployed about 4 minutes before it was finished), which is why it still just said "Thanks, noted".
+
+## 30 October 2026 – Cooked something else (built, checked; deployed 1 November)
 
 From Martin's test: [Cooked something else] only said "Thanks, noted." It now follows scripts section 7:
 - "What did you make? A few words is fine." The reply goes to Haiku for one call, together with the numbered fridge list. Haiku returns which foods were used (all or some) and a short dish name.
@@ -55,7 +62,7 @@ From Martin's tests ("cooking for 3 tonight", fridge view, tapping an idea):
 - **Type-check:** all four functions are clean. The 11 type messages were all about types, not real bugs, and were fixed so real problems can't hide among them.
 - **Automatic tests** (`supabase/functions/tests/logic.test.ts`, 20 tests, made-up data only): masking, printed sizes, the total check, dates, file references, corrections, the dictionary key, the allergen filter, short names and "Other" phrases. All pass.
 - **The tests found a real bug:** printed sizes in the Italian style ("GR700", "UOVAX6") were never read, so every size counted as unknown. Fixed.
-- To run them again (from `supabase/functions`): `ANTHROPIC_API_KEY=test ~/.deno/bin/deno test --allow-env tests/`
+- To run them again (from `supabase/functions`): `ANTHROPIC_API_KEY=test ~/.deno/bin/deno test --allow-env --allow-read tests/`
 
 **Code review** (built-in review tool, high effort): 9 findings, all fixed:
 1. Expired food could be suggested in meal ideas. Now food past its use-by date is left out (pantry food and drinks keep).

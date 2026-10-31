@@ -363,8 +363,9 @@ async function handleCallback(cb: any) {
   if (p.status !== "approved") return;
 
   if (data.startsWith("r:")) return receiptButton(p, data, chatId, messageId, cb.message.text ?? "");
-  // [Just this once] / [From now on] after a settings change.
-  if (data.startsWith("c:")) {
+  // [Just this once] / [From now on] after a settings change. ("st:", not
+  // "c:", which the cooking-time buttons at setup use.)
+  if (data.startsWith("st:")) {
     const reply = await applySetting(p.id, data);
     if (!reply) return;
     await editKeyboard(chatId, messageId, []);

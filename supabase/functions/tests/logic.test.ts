@@ -1,6 +1,6 @@
 // Automatic tests for the logic that needs no Telegram, database or AI call.
 // Run from supabase/functions:
-//   ANTHROPIC_API_KEY=test deno test --allow-env --allow-net=none tests/
+//   ANTHROPIC_API_KEY=test deno test --allow-env --allow-read tests/
 // Test data is made up; no real receipts or personal data.
 import { assertEquals } from "jsr:@std/assert@1.0.13";
 import {
@@ -168,4 +168,27 @@ Deno.test("sentence: a reason always ends with a full stop", async () => {
   assertEquals(sentence("Uses chicken and rocket, both expiring soon"), "Uses chicken and rocket, both expiring soon.");
   assertEquals(sentence("Quick and easy!"), "Quick and easy!");
   assertEquals(sentence("Uses the chicken (cook by tomorrow)"), "Uses the chicken (cook by tomorrow)");
+});
+
+// --- Button codes -------------------------------------------------------------------
+
+// Every button sends a short code ("c:15", "s:<id>:1"). The bot routes taps
+// by the start of that code, so two features must never use the same start:
+// on 1 November the settings buttons reused "c:", and the cooking-time
+// buttons at setup stopped working. Each start may be created in one file only.
+Deno.test("button codes: no two files use the same start", async () => {
+  const files = [
+    "_shared/cooked-other.ts", "_shared/free-text.ts", "_shared/meals.ts", "_shared/receipt-flow.ts",
+    "_shared/participants.ts", "telegram/index.ts", "tally-webhook/index.ts", "jobs/index.ts",
+  ];
+  const owners = new Map<string, Set<string>>();
+  for (const f of files) {
+    const text = await Deno.readTextFile(new URL(`../${f}`, import.meta.url));
+    for (const m of text.matchAll(/callback_data: [`"]([a-z]+)[:`"]/g)) {
+      if (!owners.has(m[1])) owners.set(m[1], new Set());
+      owners.get(m[1])!.add(f);
+    }
+  }
+  const clashes = [...owners].filter(([, set]) => set.size > 1).map(([code, set]) => `${code}: ${[...set].join(", ")}`);
+  assertEquals(clashes, []);
 });
