@@ -7,7 +7,7 @@ Newest entry on top. Plain language, no secrets.
 **Fridge or pantry.** From Martin's test: the piadina, the tomatoes and the blueberry skyr were put in the pantry, but they belong in the fridge.
 - The receipt reader is now told: if in doubt, the fridge. Anything from the chilled aisle (piadina, wraps, fresh pasta, skyr, yoghurt, cheese, ham), tomatoes, berries and most fresh fruit and veg go in the fridge. Pantry is only for dry, tinned, jarred or bottled goods; the counter only for bakery loaves, bananas, potatoes, onions and garlic.
 - A check in code, which the AI can't override: meat, cured meat, fresh pasta, ready meals, salad and veg, and dairy always go in the fridge, and so does anything the reader wasn't sure about. The freezer is left as read.
-- This applies to new receipts. Items already saved keep their place.
+- This applies to new receipts. Martin then asked to move the items already saved: the piadina went from counter to fridge. The "Blueberry Skipper" (a misread of blueberry skyr, read with low confidence as a pantry item that keeps 180 days) became "Blueberry skyr", dairy, in the fridge, use by 7 November. No fresh tomatoes were saved; the tomato passata (a jar) was left in the pantry. Bananas, avocado, mandarins, bread and dry pasta also stayed where they were.
 
 **Only two ideas.** Martin asked for ideas tonight and got two. The log shows the AI itself wrote only two (it had been told "up to 3"); none were removed by the safety checks. It's now asked for 4 every time, and the best 3 are sent, so one can fail a check and three still go out. Costs a fraction of a cent more per request. When any idea is removed by a check, that's now logged (as a count, nothing else).
 
