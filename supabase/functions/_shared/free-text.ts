@@ -5,7 +5,8 @@
 import { sql } from "./db.ts";
 import { askJson, models } from "./claude.ts";
 import { sendMessage } from "./telegram.ts";
-import { fridgeMessage, shortName } from "./fridge-view.ts";
+import { byWhen, fridgeMessage, shortName } from "./fridge-view.ts";
+import { escapeHtml } from "./telegram.ts";
 import { localMinutes, zoneForPlace } from "./time.ts";
 import { latestSuggestionToday, sendIdeas, thinkWiderButtons } from "./meals.ts";
 import { logEvent } from "./events.ts";
@@ -16,7 +17,7 @@ const OWNER_ID = Deno.env.get("OWNER_TELEGRAM_ID") ?? "";
 
 const CATEGORIES = [
   "leave_or_stop", "fridge_update", "show_fridge", "receipt_correction", "meal_request", "more_ideas",
-  "settings_change", "privacy_question", "chat", "unclear",
+  "settings_change", "privacy_question", "use_by_question", "help", "chat", "unclear",
 ];
 
 const ROUTER = `You sort messages sent to Pronto, a Telegram bot that reads supermarket receipts into a fridge list and suggests meals.
@@ -24,6 +25,8 @@ Pick one category:
 - leave_or_stop: the person may want to stop, pause, leave the pilot or have their data deleted, in any wording.
 - fridge_update: they say they finished, threw away, ran out of or are low on foods (list each food, with "gone" or "low").
 - show_fridge: they ask what is in their fridge or what they have.
+- use_by_question: they ask when a food expires, goes off or should be used by, or what is expiring soon. Put each food they name in ask_foods (empty if they ask in general).
+- help: they ask what Pronto can do, how it works, or what they can ask.
 - receipt_correction: they say something on their latest receipt or fridge list was read wrong.
 - meal_request: they ask for meal ideas or something to cook.
 - more_ideas: they want other or more options than the ideas they were just given, or say they don't like them.
@@ -56,8 +59,9 @@ const ROUTER_SCHEMA = {
     setting: { type: "string", enum: ["servings", "cook_time", "meal_times", "time_zone", "diet_or_allergy", "none"] },
     value: { type: "string" },
     meal: { type: "string", enum: ["lunch", "dinner", "any"] },
+    ask_foods: { type: "array", items: { type: "string" } },
   },
-  required: ["category", "foods", "setting", "value", "meal"],
+  required: ["category", "foods", "setting", "value", "meal", "ask_foods"],
   additionalProperties: false,
 };
 
@@ -69,6 +73,7 @@ export async function handleFreeText(p: Participant, chatId: number, text: strin
   const { small } = await models();
   const routed = await askJson<{
     category: string; foods: { name: string; change: string }[]; setting: string; value: string; meal: string;
+    ask_foods: string[];
   }>({
     purpose: "classify",
     model: small,
@@ -96,6 +101,8 @@ export async function handleFreeText(p: Participant, chatId: number, text: strin
 
   if (category === "fridge_update") return fridgeUpdate(p, chatId, routed?.foods ?? []);
   if (category === "show_fridge") return showFridge(p, chatId);
+  if (category === "use_by_question") return useByAnswer(p, chatId, routed?.ask_foods ?? []);
+  if (category === "help") return sendMessage(chatId, T.help, undefined, true);
   if (category === "receipt_correction") return receiptCorrection(p, chatId, text);
   if (category === "privacy_question") return sendMessage(chatId, T.privacy);
   if (category === "meal_request") {
@@ -111,7 +118,8 @@ export async function handleFreeText(p: Participant, chatId: number, text: strin
     return sendMessage(chatId, T.thinkWider, thinkWiderButtons(latest));
   }
   if (category === "settings_change") return settingsChange(p, chatId, routed?.setting ?? "none", routed?.value ?? "", text, routed?.meal);
-  return sendMessage(chatId, T.unrelated);
+  // Not understood: show what Pronto can do, rather than a dead end.
+  return sendMessage(chatId, T.help, undefined, true);
 }
 
 // ---------------------------------------------------------------------------
@@ -254,6 +262,67 @@ async function fridgeUpdate(p: Participant, chatId: number, foods: { name: strin
   if (missing.length) lines.push(T.fridgeNotFound(missing.join(", ")));
   await logEvent(p.id, "fridge_updated", { gone: gone.length, low: low.length, missing: missing.length });
   return sendMessage(chatId, lines.join("\n") || T.unrelated);
+}
+
+// "When does the chicken expire?" or "what's expiring soon?", answered in
+// code from the fridge list. Dates are labelled as read from the label or
+// estimated, so nobody relies on an estimate as if it were printed.
+async function useByAnswer(p: Participant, chatId: number, foods: string[]) {
+  const tz = p.time_zone ?? "Europe/Rome";
+  const line = (i: any) => {
+    const name = escapeHtml(shortName(i.name));
+    if (i.storage === "freezer") return `❄️ ${name} · ${T.useByFrozen}`;
+    if (i.is_staple) return `🥣 ${name} · ${T.useByMayHave}`;
+    if (!i.est_use_by || ["pantry", "drink"].includes(i.food_group)) return `🥫 ${name} · ${T.useByKeeps}`;
+    const source = i.shelf_life_source === "pack_date" ? T.useByFromLabel : T.useByEstimated;
+    return `📅 ${name} · by ${byWhen(i.est_use_by, tz)} <i>(${source})</i>`;
+  };
+
+  let rows: any[] = [];
+  const missing: string[] = [];
+  if (!foods.length) {
+    // In general: everything due in the next 3 days.
+    rows = await sql`
+      select name, storage, food_group, est_use_by, is_staple, shelf_life_source from items
+      where participant_id = ${p.id} and status <> 'gone' and storage = 'fridge' and not is_staple
+        and est_use_by <= (now() at time zone ${tz})::date + 3
+      order by est_use_by`;
+    if (!rows.length) return sendMessage(chatId, T.nothingDueSoon);
+  } else {
+    for (const f of foods.slice(0, 5)) {
+      const word = `\\m${f.toLowerCase().replace(/[^\p{L}\p{N} ]/gu, "").replace(/s$/, "")}s?\\M`;
+      const found = await sql`
+        select name, storage, food_group, est_use_by, is_staple, shelf_life_source from items
+        where participant_id = ${p.id} and status <> 'gone' and name ~* ${word}
+        order by est_use_by nulls last`;
+      if (!found.length) missing.push(f);
+      rows.push(...found);
+    }
+  }
+  const seen = new Set<string>();
+  const lines = rows.filter((r) => !seen.has(shortName(r.name)) && seen.add(shortName(r.name))).map(line);
+  if (missing.length) lines.push(T.fridgeNotFound(missing.join(", ")));
+  await logEvent(p.id, "use_by_asked", { general: !foods.length });
+  return sendMessage(chatId, lines.join("\n"), undefined, true);
+}
+
+// The shortcuts in Telegram's menu. Returns false for anything else.
+export async function handleCommand(p: Participant, chatId: number, text: string): Promise<boolean> {
+  const command = text.split(/[\s@]/)[0].toLowerCase();
+  if (command === "/help") {
+    await sendMessage(chatId, T.help, undefined, true);
+    return true;
+  }
+  if (p.status !== "approved") return false;
+  if (command === "/fridge") {
+    await showFridge(p, chatId);
+    return true;
+  }
+  if (command === "/ideas") {
+    await sendIdeas(p as any, slotFor(p, undefined));
+    return true;
+  }
+  return false;
 }
 
 // The full fridge, only when asked (scripts section 9).

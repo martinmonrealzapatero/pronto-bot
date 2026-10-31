@@ -192,3 +192,11 @@ Deno.test("button codes: no two files use the same start", async () => {
   const clashes = [...owners].filter(([, set]) => set.size > 1).map(([code, set]) => `${code}: ${[...set].join(", ")}`);
   assertEquals(clashes, []);
 });
+
+// --- Help ------------------------------------------------------------------------------
+
+Deno.test("help: mentions every menu shortcut, with balanced formatting", async () => {
+  const { T } = await import("../_shared/texts.ts");
+  for (const c of ["/ideas", "/fridge", "/help"]) assertEquals(T.help.includes(c), true);
+  assertEquals((T.help.match(/<b>/g) ?? []).length, (T.help.match(/<\/b>/g) ?? []).length);
+});

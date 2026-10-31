@@ -60,6 +60,30 @@ export const T = {
     "Tip for photos: close up, flat, in good light, with the receipt filling the frame. Long receipts work best as a file or PDF.",
   unrelated: "I can help with receipts, tonight's ideas and your fridge. What do you need?",
 
+  // What Pronto can do (/help, and when a message isn't understood).
+  // New wording, waiting for Martin's approval:
+  help: [
+    "<b>Here's what you can ask me</b>",
+    "🧾 Send a receipt as a photo or PDF, and I'll add it to your fridge",
+    "🍽️ \"Ideas for tonight\" or \"something quick for lunch\"",
+    "👥 \"Cooking for 3 tonight\" · ⏱️ \"Only 15 minutes today\"",
+    "🔄 \"Other options\", for more ideas",
+    "🧊 \"What's in my fridge?\" · /fridge",
+    "📅 \"When does the chicken expire?\" or \"What's expiring soon?\"",
+    "✅ \"We're out of milk\", and I'll update your list",
+    "⏸️ \"Pause\" or \"I want to leave\", any time",
+    "🔒 \"What do you do with my data?\"",
+    "",
+    "Shortcuts: /ideas · /fridge · /help",
+  ].join("\n"),
+  helpHint: "Type /help any time to see what I can do.",
+  useByFromLabel: "from the label",
+  useByEstimated: "estimated, check the pack",
+  useByMayHave: "may have, no date",
+  useByKeeps: "keeps for months",
+  useByFrozen: "frozen, keeps for months",
+  nothingDueSoon: "Nothing in your fridge needs using in the next 3 days.",
+
   // Receipts (scripts sections 2, 3, 4 and 12).
   gotIt: "Got it. Reading your receipt now.",
   looksRight: "Looks right",

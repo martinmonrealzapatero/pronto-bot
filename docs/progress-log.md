@@ -7,6 +7,7 @@ Newest entry on top. Plain language, no secrets.
 - **What happened:** a friend of Martin's signed up and couldn't tap any cooking-time option. The setup buttons send codes starting with "c:" ("c:15"). On 30 October the new "Just this once / From now on" buttons also used "c:", so every cooking-time tap was sent to the settings code, which ignored it. **Every new sign-up would have got stuck there.**
 - **Fix:** the settings buttons now use "st:". Buttons already in a chat keep working, so Martin's friend can tap the same message again once the fix is deployed.
 - **Guard:** a new automatic test reads the code and fails if two files create button codes with the same start (22 tests, all pass).
+- **Deployed** by Claude on 1 November (telegram version 28), after Martin's own deploy hadn't reached the project. The fix and "Cooked something else" are now live; Martin and his friend still need to try them.
 - **Also found:** the "Cooked something else" change from 30 October was committed but never deployed (the bot was deployed about 4 minutes before it was finished), which is why it still just said "Thanks, noted".
 
 ## 30 October 2026 – Cooked something else (built, checked; deployed 1 November)

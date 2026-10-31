@@ -21,7 +21,7 @@ import {
   SHELF_DAYS as SHELF_DAYS_BY_GROUP,
 } from "../_shared/receipts.ts";
 import { clearState, continueSaved, keepOneCopy, processReceipt, setState } from "../_shared/receipt-flow.ts";
-import { applySetting, handleFreeText, leaveNow, pauseNow } from "../_shared/free-text.ts";
+import { applySetting, handleCommand, handleFreeText, leaveNow, pauseNow } from "../_shared/free-text.ts";
 
 const WEBHOOK_SECRET = Deno.env.get("TELEGRAM_WEBHOOK_SECRET") ?? "";
 const OWNER_ID = Deno.env.get("OWNER_TELEGRAM_ID") ?? "";
@@ -126,6 +126,9 @@ async function handleMessage(msg: any) {
     if (p.status === "approved") return receiveFile(p, chatId, ref, state);
     return;
   }
+
+  // Menu shortcuts (/help, /fridge, /ideas): handled in code, no AI call.
+  if (text.startsWith("/") && (await handleCommand(p, chatId, text))) return;
 
   // Typed messages are understood only from people who have consented on
   // the form; someone with just a code is never sent to the AI.
@@ -650,7 +653,7 @@ async function nextSetupStep(pid: string, chatId: number) {
     return sendMessage(chatId, T.exclusionsFollowUp);
   }
   await sendMessage(chatId, T.youreIn);
-  await sendMessage(chatId, T.photoTip);
+  await sendMessage(chatId, `${T.photoTip}\n\n${T.helpHint}`);
 }
 
 // Which questions ("allergy", "diet") have event `has` but not yet event `without`.
