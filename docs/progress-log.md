@@ -10,7 +10,7 @@ From Martin's test: "chicken with pasta and tomato sauce" took some off every pa
 - Only the first food with several packs is asked about. Any other (say "cheese" with two cheeses) takes the pack that goes off soonest, and Not quite can still fix it. A correction never asks this question.
 - No extra AI call: the same single Haiku call, just a clearer answer format.
 - New test for this; 27 tests pass. Scripts section 7 updated.
-- **New wording to approve:** "Which pasta did you use?" (the food word changes) and "None of these".
+- Wording approved by Martin: "Which pasta did you use?" (the food word changes) and "None of these".
 
 ## 1 November 2026 – Less text at the end of sign-up (deployed)
 
