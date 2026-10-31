@@ -4,7 +4,7 @@
 // turned into a category or setting, and dropped.
 import "../_shared/edge-runtime.ts";
 import { sql } from "../_shared/db.ts";
-import { answerCallback, editKeyboard, editMessage, Keyboard, sendMessage } from "../_shared/telegram.ts";
+import { answerCallback, editKeyboard, editMessage, Keyboard, sendMessage, sendWithMenu } from "../_shared/telegram.ts";
 import {
   confirmCooked, ideasTap, moreIdeas, recipeButtons, sendRecipe, showIdeasAgain, thinkWiderButtons,
 } from "../_shared/meals.ts";
@@ -129,7 +129,7 @@ async function handleMessage(msg: any) {
 
   // People approved before the bottom buttons existed get them, with the
   // pinned help message, once.
-  if (p.status === "approved" && !(await hasEvent(p.id, "help_pinned"))) {
+  if (p.status === "approved" && !(await hasEvent(p.id, "menu_set")) && !(await hasEvent(p.id, "help_pinned"))) {
     await sendHelp(p.id, chatId);
     if (/^[^a-z]*\/?help[^a-z]*$/i.test(text)) return; // they asked for help: already sent
   }
@@ -660,9 +660,10 @@ async function nextSetupStep(pid: string, chatId: number) {
     await logEvent(pid, "exclusions_followup_asked", { kind: unclear[0] });
     return sendMessage(chatId, T.exclusionsFollowUp);
   }
-  await sendMessage(chatId, T.youreIn);
-  await sendMessage(chatId, T.photoTip);
-  await sendHelp(pid, chatId);
+  // One message, not three: welcome, photo tip and the bottom buttons.
+  // The full help list comes later, when they tap Help.
+  await sendWithMenu(chatId, `${T.youreIn}\n\n${T.photoTip}\n\n${T.buttonsHint}`);
+  await logEvent(pid, "menu_set");
 }
 
 // Which questions ("allergy", "diet") have event `has` but not yet event `without`.

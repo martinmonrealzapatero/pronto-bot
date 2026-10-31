@@ -218,3 +218,10 @@ Deno.test("bottom buttons: each one is a working shortcut", async () => {
   assertEquals(MENU_BUTTONS.map(norm), ["ideas", "fridge", "help"]);
   for (const b of MENU_BUTTONS) assertEquals(b.length <= 20, true); // only short messages count as shortcuts
 });
+
+Deno.test("end of sign-up: one short message, with the helper lines on their own", async () => {
+  const { T } = await import("../_shared/texts.ts");
+  const message = `${T.youreIn}\n\n${T.photoTip}\n\n${T.buttonsHint}`;
+  assertEquals(message.length <= 400, true); // short enough to read in one go
+  assertEquals(T.help.includes('tonight"\n⏱️'), true); // "cooking for 3" and "15 minutes" on separate lines
+});

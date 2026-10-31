@@ -55,9 +55,10 @@ export const T = {
   exclusionsFollowUp: "To keep your meal ideas safe, which foods should I always leave out? A few words is fine.",
 
   youreIn:
-    "You're in! Send me a photo or PDF of your latest supermarket receipt whenever you're ready. No need to hide anything: I remove card digits and loyalty numbers from what I keep. You can still cover them if you'd rather.",
-  photoTip:
-    "Tip for photos: close up, flat, in good light, with the receipt filling the frame. Long receipts work best as a file or PDF.",
+    "You're in! 🎉 Send me a photo or PDF of your latest supermarket receipt whenever you're ready. No need to hide anything: I remove card digits and loyalty numbers from what I keep. You can still cover them if you'd rather.",
+  // Sent together with "You're in!", so sign-up ends with one message.
+  photoTip: "📸 Tip: close up, flat, in good light. Long receipts work best as a file.",
+  buttonsHint: "👇 Use the buttons below for meal ideas, your fridge, or help.",
   unrelated: "I can help with receipts, tonight's ideas and your fridge. What do you need?",
 
   // What Pronto can do (/help, and when a message isn't understood).
@@ -66,7 +67,8 @@ export const T = {
     "<b>Here's what you can ask me</b>",
     "🧾 Send a receipt: tap 📎, then a photo or PDF, and I'll add it to your fridge",
     "🍽️ \"Ideas for tonight\" or \"something quick for lunch\"",
-    "👥 \"Cooking for 3 tonight\" · ⏱️ \"Only 15 minutes today\"",
+    "👥 \"Cooking for 3 tonight\"",
+    "⏱️ \"Only 15 minutes today\"",
     "🔄 \"Other options\", for more ideas",
     "🧊 \"What's in my fridge?\" · /fridge",
     "📅 \"When does the chicken expire?\" or \"What's expiring soon?\"",

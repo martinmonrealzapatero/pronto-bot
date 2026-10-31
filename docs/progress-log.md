@@ -2,6 +2,14 @@
 
 Newest entry on top. Plain language, no secrets.
 
+## 1 November 2026 – Less text at the end of sign-up (deployed)
+
+From Martin's test:
+- In the help list, "Cooking for 3 tonight" and "Only 15 minutes today" were on one line. They're now on separate lines.
+- Sign-up ended with three messages at once ("You're in!", the photo tip, the full help list), which felt like too much text. It now ends with **one short message**: the welcome (with 🎉), a one-line photo tip, and "👇 Use the buttons below for meal ideas, your fridge, or help", with the bottom buttons attached. The full help list comes, and is pinned, the first time the person taps Help or types something the bot doesn't understand.
+- A new test keeps that final message under 400 characters, and checks the two help lines stay separate (26 tests pass).
+- **New wording to approve:** "📸 Tip: close up, flat, in good light. Long receipts work best as a file." and "👇 Use the buttons below for meal ideas, your fridge, or help."
+
 ## 1 November 2026 – Making Pronto's features visible (deployed)
 
 Martin: the Menu button isn't visible enough. Options weighed (bottom buttons, pinned message, bot description, tips in replies, a message after each conversation); chosen with Martin: the first three now, light tips later.
