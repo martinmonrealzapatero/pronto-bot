@@ -255,3 +255,12 @@ Deno.test("cooked something else: one food with several packs becomes one questi
   assertEquals(sortAnswer(answer, items, false).pick, null);
   assertEquals(sortAnswer(answer, items, false).used.map((d) => d.id), ["a", "b", "d", "e"]);
 });
+
+Deno.test("storage: if in doubt, the fridge", async () => {
+  const { storageFor } = await import("../_shared/receipts.ts");
+  assertEquals(storageFor("dairy", "pantry", 0.95), "fridge"); // blueberry skyr
+  assertEquals(storageFor("bread", "pantry", 0.6), "fridge"); // piadina, unsure
+  assertEquals(storageFor("fruit_veg_hardy", "somewhere", 0.9), "fridge"); // unknown place
+  assertEquals(storageFor("pantry", "pantry", 0.95), "pantry"); // dry pasta stays
+  assertEquals(storageFor("dairy", "freezer", 0.95), "freezer");
+});

@@ -29,7 +29,7 @@ type Option = {
 
 const SYSTEM = `You suggest home meals from what is already in someone's kitchen.
 You get a numbered list of the foods they have, with days left before each should be used, and which are only "may have" (they may have run out).
-Suggest up to 3 different meals for the given meal and servings, each within the cooking time.
+Always suggest 4 different meals for the given meal and servings, each within the cooking time. If the list is short, simple meals are fine (for example toast with ham, or an omelette).
 Rules:
 - Use only foods from the list, by number, plus salt, pepper, oil and water. Never anything else, unless buying is allowed below; then put each extra food in to_buy. Otherwise to_buy is empty.
 - At least one meal must use the most urgent food (fewest days left).
@@ -157,7 +157,10 @@ export async function sendIdeas(
 
   // Ideas never stop because the fridge is low (scripts 5c): if no idea
   // passes the checks, ask once more for the simplest possible meal.
-  let options = checkOptions((await ask(""))?.options ?? [], safe, blocked, urgent, !!opts.allowBuying);
+  // Four are asked for so one can fail a check and three still go out.
+  const first = (await ask(""))?.options ?? [];
+  let options = checkOptions(first, safe, blocked, urgent, !!opts.allowBuying);
+  if (first.length !== options.length) await logEvent(p.id, "ideas_dropped", { returned: first.length, kept: options.length });
   if (!options.length) {
     options = checkOptions(
       (await ask("\nSuggest the single simplest meal possible from these foods, even just one or two of them (for example toast with ham)."))?.options ?? [],

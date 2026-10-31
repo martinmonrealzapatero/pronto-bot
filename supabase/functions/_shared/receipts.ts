@@ -26,6 +26,18 @@ export const SHELF_DAYS: Record<string, number> = {
   fruit_veg_hardy: 7, dairy: 7, eggs: 21, bread: 3, pantry: 180, drink: 180,
 };
 const USE_FIRST_DAYS = 2;
+
+// Foods that always go in the fridge, whatever the reading says.
+const ALWAYS_CHILLED = ["raw_meat", "cured_meat", "fresh_pasta", "chilled_ready", "steam_veg", "leafy", "dairy"];
+
+// Where an item is kept. If in doubt, the fridge (Martin, November 2026): a
+// chilled food, a place we don't know, or an item the reading wasn't sure
+// about never ends up in the pantry. The freezer is kept as read.
+export function storageFor(foodGroup: string, storage: string, confidence: number): string {
+  if (storage === "freezer") return "freezer";
+  if (!STORAGE.includes(storage) || ALWAYS_CHILLED.includes(foodGroup) || confidence < 0.8) return "fridge";
+  return storage;
+}
 const HIGH_RISK = ["raw_meat", "fresh_pasta"];
 
 export type Line = {
@@ -56,7 +68,7 @@ Rules:
 - Return every line that has a price, including non-food lines such as bags (food_group "non_food"). Drop loyalty-point lines that have no price.
 - Attach each discount line to the item above it, as discount_eur (a positive number). Merge repeated items into one line with pack_count, and price_eur as the sum of their prices.
 - raw_text is the line as printed. name is a short, plain English name without the brand or store name, at most 4 words (for example "Pumpkin ravioli", "Minced beef", "Coconut skyr"). Never invent sizes or weights.
-- Assign one food_group and a storage place.
+- Assign one food_group and a storage place. If in doubt, choose fridge: better safe than sorry. Anything sold in the chilled aisle goes in the fridge (for example piadina, wraps, fresh pasta, skyr, yoghurt, cheese, ham), and so do tomatoes, berries and most fresh fruit and vegetables. Use pantry only for dry, tinned, jarred or bottled goods that keep closed at room temperature, and counter only for loaves from the bakery, bananas, potatoes, onions and garlic.
 - staple_kind: if the item is a typical breakfast or snack food, say which (for example skyr or yoghurt is yoghurt_or_skyr, milk is milk); otherwise an empty string.
 - total_eur is the total printed on the receipt. purchased_on is the purchase date printed on the receipt (usually near the top or bottom, for example 22/10/2026), written as YYYY-MM-DD, or an empty string only if no date is printed.
 - Read prices digit by digit; the sum of line prices minus discounts should equal the total. If it does not, look again at unclear prices before answering.
@@ -387,7 +399,7 @@ export async function saveReading(participantId: string, receiptId: string, x: E
       ) values (
         ${receiptId}, ${participantId}, ${raw}, ${mask(l.name)}, ${l.food_group}, ${Math.max(1, l.pack_count || 1)},
         ${size}, ${size ? "printed" : "unknown"},
-        ${STORAGE.includes(l.storage) ? l.storage : "fridge"}, ${useBy}, 'category_default',
+        ${storageFor(l.food_group, l.storage, confidence)}, ${useBy}, 'category_default',
         ${l.price_eur}, ${l.discount_eur || 0}, 'full', 'known',
         ${!!staple}, ${l.staple_kind || null}, ${confidence}
       ) returning id`;

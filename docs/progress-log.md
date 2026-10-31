@@ -2,6 +2,17 @@
 
 Newest entry on top. Plain language, no secrets.
 
+## 1 November 2026 – Fridge if in doubt; always three ideas (deployed)
+
+**Fridge or pantry.** From Martin's test: the piadina, the tomatoes and the blueberry skyr were put in the pantry, but they belong in the fridge.
+- The receipt reader is now told: if in doubt, the fridge. Anything from the chilled aisle (piadina, wraps, fresh pasta, skyr, yoghurt, cheese, ham), tomatoes, berries and most fresh fruit and veg go in the fridge. Pantry is only for dry, tinned, jarred or bottled goods; the counter only for bakery loaves, bananas, potatoes, onions and garlic.
+- A check in code, which the AI can't override: meat, cured meat, fresh pasta, ready meals, salad and veg, and dairy always go in the fridge, and so does anything the reader wasn't sure about. The freezer is left as read.
+- This applies to new receipts. Items already saved keep their place.
+
+**Only two ideas.** Martin asked for ideas tonight and got two. The log shows the AI itself wrote only two (it had been told "up to 3"); none were removed by the safety checks. It's now asked for 4 every time, and the best 3 are sent, so one can fail a check and three still go out. Costs a fraction of a cent more per request. When any idea is removed by a check, that's now logged (as a count, nothing else).
+
+- New test for the fridge rule; 28 tests pass.
+
 ## 1 November 2026 – "Which pasta did you use?" (deployed)
 
 From Martin's test: "chicken with pasta and tomato sauce" took some off every pasta in the fridge (farfalle, tortiglioni, fusilli, penne).
