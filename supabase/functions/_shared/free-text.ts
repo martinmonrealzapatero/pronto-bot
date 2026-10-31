@@ -12,6 +12,7 @@ import { latestSuggestionToday, sendIdeas, thinkWiderButtons } from "./meals.ts"
 import { logEvent } from "./events.ts";
 import { T } from "./texts.ts";
 import { processReceipt } from "./receipt-flow.ts";
+import { moveOpenedToFridge } from "./opened.ts";
 
 const OWNER_ID = Deno.env.get("OWNER_TELEGRAM_ID") ?? "";
 
@@ -257,7 +258,8 @@ async function fridgeUpdate(p: Participant, chatId: number, foods: { name: strin
       update items set status = ${f.change === "low" ? "low" : "gone"},
         used_at = case when ${f.change} = 'gone' then now() else used_at end
       where participant_id = ${p.id} and status <> 'gone' and name ~* ${word}
-      returning name`;
+      returning id, name`;
+    if (f.change === "low") await moveOpenedToFridge(rows.map((r) => r.id));
     if (!rows.length) missing.push(name);
     else (f.change === "low" ? low : gone).push(...[...new Set(rows.map((r) => shortName(r.name).toLowerCase()))]);
   }

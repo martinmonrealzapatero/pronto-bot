@@ -2,6 +2,14 @@
 
 Newest entry on top. Plain language, no secrets.
 
+## 1 November 2026 – Opened jars go in the fridge (deployed)
+
+Martin: once a jar of tomato passata is opened, it belongs in the fridge.
+- When a pantry jar, tin or carton is marked opened (Cooked something else, Cooked under a recipe, or "I'm low on …"), it now moves to the fridge, with a use-by of 3 days from then (sooner if its date was already sooner). So it shows under "Use first" and gets used in meal ideas.
+- Which items: names with passata, sauce, pesto, ragù, tinned/canned, tuna, beans, chickpeas, lentils, coconut milk, cream, milk, juice, jam, mayonnaise, olives, pickles, capers, anchovies, stock, broth or hummus. Dry goods (pasta, rice, flour) stay in the pantry. This is a word list in code, with no AI call.
+- Martin's passata is still unopened in the list, so it stays in the pantry until it's first used.
+- New test; 30 tests pass.
+
 ## 1 November 2026 – A question for each food; "how much is left?" (deployed)
 
 From Martin's test ("pasta with cheese and spinach"): Pronto asked which pasta, but guessed the cheese, and it guessed wrong.

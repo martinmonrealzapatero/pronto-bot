@@ -11,6 +11,7 @@ import { logEvent } from "./events.ts";
 import { logError } from "./log.ts";
 import { shortName } from "./fridge-view.ts";
 import { T } from "./texts.ts";
+import { moveOpenedToFridge } from "./opened.ts";
 
 type Deduction = { id: string; name: string; amount: "all" | "some"; prev: string };
 // One food they named that matches several packs ("pasta" with four kinds in
@@ -120,6 +121,7 @@ async function apply(used: Deduction[]) {
         opened_at = coalesce(opened_at, now())
       where id = ${d.id}`;
   }
+  await moveOpenedToFridge(used.map((d) => d.id));
 }
 
 // "I took off the eggs and some of the spinach."

@@ -8,6 +8,7 @@ import { sql } from "./db.ts";
 import { askJson, models } from "./claude.ts";
 import { escapeHtml, sendMessage } from "./telegram.ts";
 import { logEvent } from "./events.ts";
+import { moveOpenedToFridge } from "./opened.ts";
 import { T } from "./texts.ts";
 import { blocklist, isBlocked } from "./safety.ts";
 import { byWhen, shortName } from "./fridge-view.ts";
@@ -322,6 +323,7 @@ export async function confirmCooked(pid: string, suggestionId: string, assumed: 
   await sql`
     update items set status = 'partly', opened_at = coalesce(opened_at, now())
     where id = any(${o.item_ids}::uuid[]) and not is_staple and status = 'full'`;
+  await moveOpenedToFridge(o.item_ids);
   await logEvent(pid, assumed ? "cooked_assumed" : "cooked_confirmed");
   return o.title;
 }
