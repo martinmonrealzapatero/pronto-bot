@@ -2,6 +2,17 @@
 
 Newest entry on top. Plain language, no secrets.
 
+## 1 November 2026 – Use-by questions, help, and the command menu (deployed)
+
+At Martin's request:
+- **"When does the chicken expire?"** is understood (new free-text category `use_by_question`) and answered in code from the fridge list. Each date says whether it was read **from the label** or is **estimated (check the pack)**. Staples show "may have, no date", pantry food "keeps for months", frozen food "frozen, keeps for months". **"What's expiring soon?"** lists everything due in the next 3 days.
+- **Help:** /help, or asking "what can you do?", shows a list of what Pronto understands, with examples. It's also the reply when a message isn't understood, instead of "I can help with receipts…".
+- **Telegram menu:** /ideas, /fridge and /help appear in the Menu button next to the message box (set through the set-webhook helper). The shortcuts are handled in code, with no AI call.
+- **At sign-up:** the photo tip now ends with "Type /help any time to see what I can do."
+- Type-check clean; 23 tests pass (new: the help message mentions every shortcut).
+- Deployed by Claude (telegram and set-webhook), and the menu is set.
+- **New wording to approve:** the help message, the date labels, "Nothing in your fridge needs using in the next 3 days.", and "Type /help any time to see what I can do."
+
 ## 1 November 2026 – Fix: cooking-time buttons stuck at sign-up
 
 - **What happened:** a friend of Martin's signed up and couldn't tap any cooking-time option. The setup buttons send codes starting with "c:" ("c:15"). On 30 October the new "Just this once / From now on" buttons also used "c:", so every cooking-time tap was sent to the settings code, which ignored it. **Every new sign-up would have got stuck there.**
