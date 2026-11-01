@@ -10,7 +10,7 @@ The last two freezer pieces from scripts section 8.
 - **Simulated:** a meat-heavy receipt (salmon and pork chops offered, chicken and mince kept for the next dinners; tapping froze the salmon only); an evening with an empty fridge (the heads-up appeared; Done moved the wings to the fridge; the next evening's ideas put the wings first, with no new heads-up); Not tomorrow (no heads-up the next evening). The simulator got two test actions for this: "receipt just saved" and "evening ideas time".
 - **Meta prompt for testing:** docs/interaction-generator-prompt.md describes Pronto in full and asks a Claude chat to write 200+ test interactions as JSON lines, which Claude Code can run through the simulator.
 - New test; 37 tests pass.
-- The offer's wording is from the scripts (already approved). **New wording to approve:** the heads-up line and the "Great. … defrosting overnight" reply above.
+- The offer's wording is from the scripts (already approved). The heads-up line and the "Great. … defrosting overnight" reply were approved by Martin.
 
 ## 1 November 2026 – Freezer, health messages, and a chat simulator (deployed)
 

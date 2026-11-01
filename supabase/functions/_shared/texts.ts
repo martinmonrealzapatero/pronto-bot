@@ -271,7 +271,7 @@ export const T = {
   notNow: "Not now",
   notTomorrow: "Not tomorrow",
   defrostDoneButton: "Done",
-  // New wording, waiting for Martin's approval:
+  // Approved by Martin, 1 November 2026.
   defrostHeadsUp: (name: string, plural = false) =>
     `❄️ For tomorrow: take the frozen ${name} out tonight, so ${plural ? "they defrost" : "it defrosts"} in the fridge overnight?`,
   defrostTonight: (name: string, by: string, plural = false) =>
