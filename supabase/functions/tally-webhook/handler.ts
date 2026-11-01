@@ -31,6 +31,15 @@ export async function handleSubmission(data: any) {
 
   if (!p) return reportBadCode(code || "(none)", "unknown", null);
   if (p.status !== "code_issued") return reportBadCode(code, "already linked to another account", p.id);
+  // Codes last 7 days (build brief): an old link's answers are not saved,
+  // and the person is told how to get a new one.
+  if (p.code_expires_at && new Date(p.code_expires_at) < new Date()) {
+    await logEvent(p.id, "code_expired", { at: "form" });
+    if (p.telegram_chat_id) await sendMessage(p.telegram_chat_id, T.formCodeExpired);
+    // The answers are still in Tally: Martin deletes that submission.
+    await sendMessage(Number(OWNER_ID), T.ownerExpiredForm(code));
+    return;
+  }
 
   const a = answers(fields);
   const allergiesOther = a.consentAllergy ? a.allergiesOther : null;
