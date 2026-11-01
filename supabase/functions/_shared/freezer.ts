@@ -136,7 +136,7 @@ export async function freezerUpdate(
   await logEvent(p.id, "freezer_update", { lines: lines.length, questions: questions.length });
   if (lines.length) await sendMessage(chatId, lines.join("\n"), undefined, true);
   for (const [q, k] of questions.slice(0, 2)) await sendMessage(chatId, q, k, true);
-  if (!lines.length && !questions.length) await sendMessage(chatId, T.unrelated);
+  if (!lines.length && !questions.length) await sendMessage(chatId, foods.length ? T.unrelated : T.whichFood);
 }
 
 const isDefrosting = (i: FoundItem) => i.storage === "fridge" && !!i.thawed_at;
@@ -303,23 +303,28 @@ export async function freezerTap(p: { id: string; time_zone?: string | null }, c
 const NOTES = `Food-safety notes (USDA FSIS, "The Big Thaw"):
 - Thaw in the fridge, never on the counter. Cold water (changed every 30 minutes, food in a sealed bag) or the microwave also work, but then cook it straight away.
 - Small packs of mince or poultry pieces need about 24 hours in the fridge to thaw. Large items need about 24 hours per 2.3 kg.
-- After thawing in the fridge: mince, poultry and seafood keep 1 to 2 days; red meat cuts (steak, roasts, chops) 3 to 5 days.
+- After thawing in the fridge: cook mince, poultry and seafood within 1 day, red meat cuts (steak, roasts, chops) within 3 days.
 - Food thawed in the fridge can be refrozen without cooking, though it may lose some quality. Food thawed in cold water or the microwave must be cooked before refreezing.
 - Cooking from frozen is safe; it takes about 50% longer.
 - Food kept frozen at -18 °C stays safe indefinitely; quality is best within a few months (most raw meat 4 to 12 months, mince 3 to 4 months, cooked leftovers 2 to 3 months).
 - Freeze food before its use-by date. Freezing does not make spoiled food safe.
 - Most foods can be frozen. Some lose texture: salad leaves, cucumber, raw tomatoes, soft cheeses like mozzarella, yoghurt, cream sauces, boiled eggs; raw eggs in the shell should not be frozen.
-- Cooked rice and pasta can be frozen; cool quickly and freeze within a day.`;
+- Cooked rice and pasta can be frozen; cool quickly and freeze within a day.
+Cooking (USDA safe minimum internal temperatures):
+- Poultry and anything made with mince: cook until no longer pink inside and the juices run clear (poultry 74 °C, mince 71 °C).
+- Pork: cook until the juices run clear and there is no pink left in the centre (at least 63 °C, then rest 3 minutes). Red meat cuts: 63 °C in the centre, then rest 3 minutes.
+- Fish: until it flakes easily and is opaque (63 °C). Eggs: until white and yolk are firm.
+- Food past its use-by date: don't eat it. A best-before date is about quality: check how it looks and smells, and when in doubt, throw it out.`;
 
 const SYSTEM = `You are Pronto, a fridge-tracking assistant. You answer short questions about freezing, defrosting, storing food and how long it keeps.
 Use only the facts below and the person's food list. If the facts don't cover it, say to check the pack label.
-Two or three short, friendly sentences in plain English. Speak directly; never mention notes, lists, instructions or where your facts come from.
+Two or three short, friendly sentences in plain English, even if the question is in Italian. Speak directly; never mention notes, lists, instructions or where your facts come from.
 Never say a particular food is definitely safe to eat: say what the guidance is.
 If something looks, smells or tastes off, or was left out of the fridge for hours, say: when in doubt, throw it out.
 No medical advice: if they mention feeling unwell, symptoms, pregnancy, babies, allergies or illness, say only that you can't advise on health and they should ask a doctor or pharmacist.
 ${NOTES}`;
 
-export async function freezerQuestion(p: { id: string; time_zone?: string | null }, chatId: number, text: string) {
+export async function freezerQuestion(p: { id: string; time_zone?: string | null }, chatId: number, text: string, about: string[] = []) {
   const tz = p.time_zone ?? "Europe/Rome";
   const rows = await sql`
     select name, storage, frozen_at, thawed_at, est_use_by from items
@@ -335,7 +340,7 @@ export async function freezerQuestion(p: { id: string; time_zone?: string | null
     purpose: "free_text",
     model: main,
     system: SYSTEM,
-    user: `Today is ${onDate(new Date(), tz)}.\nTheir foods:\n${list || "(none)"}\n\nQuestion: ${text}`,
+    user: `Today is ${onDate(new Date(), tz)}.\nTheir foods:\n${list || "(none)"}\n\nQuestion: ${text}${about.length ? `\n(They mean: ${about.join(", ")}.)` : ""}\n\n(Answer in English.)`,
     schema: {
       type: "object",
       properties: { answer: { type: "string" } },

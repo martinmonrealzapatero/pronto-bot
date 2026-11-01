@@ -32,7 +32,20 @@ export type FoundItem = {
 
 // Whole-word match on the item name: "chicken" matches "Chicken wings",
 // "egg" doesn't match "eggplant".
+// Common Italian food words, so "latte" finds "Milk" without the model.
+const ITALIAN: Record<string, string> = {
+  latte: "milk", uova: "egg", uovo: "egg", pollo: "chicken", formaggio: "cheese", pane: "bread", burro: "butter",
+  pesce: "fish", salmone: "salmon", tonno: "tuna", pomodori: "tomato", pomodoro: "tomato", insalata: "salad",
+  prosciutto: "ham", panna: "cream", carne: "meat", macinato: "mince", macinata: "mince", spinaci: "spinach",
+  zucchine: "courgette", patate: "potato", cipolla: "onion", mele: "apple", banane: "banana", riso: "rice",
+};
+
 export function nameMatches(word: string, name: string): boolean {
+  const w = word.toLowerCase().trim();
+  return wordMatches(w, name) || (!!ITALIAN[w] && wordMatches(ITALIAN[w], name));
+}
+
+function wordMatches(word: string, name: string): boolean {
   const stem = word.toLowerCase().replace(/[^\p{L}\p{N} ]/gu, "").trim().replace(/s$/, "");
   if (!stem) return false;
   return new RegExp(`(?<![\\p{L}\\p{N}])${stem}s?(?![\\p{L}\\p{N}])`, "iu").test(name);
