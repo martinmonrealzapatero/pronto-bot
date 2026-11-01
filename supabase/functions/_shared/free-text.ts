@@ -15,7 +15,7 @@ import { processReceipt } from "./receipt-flow.ts";
 import { moveOpenedToFridge } from "./opened.ts";
 import { dietChange } from "./diet-change.ts";
 import { findItems } from "./find-items.ts";
-import { freezerQuestion, freezerUpdate } from "./freezer.ts";
+import { defrostTap, freezerQuestion, freezerUpdate, pendingHeadsUp } from "./freezer.ts";
 
 const OWNER_ID = Deno.env.get("OWNER_TELEGRAM_ID") ?? "";
 
@@ -30,8 +30,8 @@ Pick one category:
 - health_concern: they mention feeling unwell, symptoms, an allergic reaction, food poisoning or any illness, even if the message is also about food. This comes before every other category except leave_or_stop.
 - leave_or_stop: the person may want to stop, pause, leave the pilot or have their data deleted, in any wording.
 - fridge_update: they say they finished, threw away, ran out of or are low on foods (list each food, with "gone" or "low").
-- freezer_update: they say they froze or put foods in the freezer (change "frozen"), or took foods out of the freezer, are defrosting or thawing them, or say they have defrosted (change "thawing"). List each food in foods.
-- freezer_question: they ask whether a food can be frozen, how long food keeps in the freezer or after defrosting, how to defrost, whether they can refreeze, how long something has been in their freezer, or whether food that looks, smells or tastes off, or was left out, is still OK.
+- freezer_update: they tell you about freezing or defrosting foods. List each food in foods, with change: "frozen" (they froze it or put it in the freezer, also "back in the freezer"); "thawing" (they took it out of the freezer or are defrosting it); "thawed" (it is now fully defrosted or ready); "thawed_quick" (they defrosted it in the microwave or in cold water); "still_thawing" (it is out of the freezer but not fully defrosted yet); "not_taken_out" (they forgot or didn't take it out, or it is still in the freezer).
+- freezer_question: they ask whether a food can be frozen, how long food keeps in the freezer or after defrosting, how to defrost, whether they can refreeze, how long something has been in their freezer, or whether food that looks, smells or tastes off is still OK, or they say they left food out of the fridge (for example on the counter or overnight).
 - show_fridge: they ask what is in their fridge, freezer or pantry, or what they have.
 - use_by_question: they ask when a food expires, goes off or should be used by, or what is expiring soon. Put each food they name in ask_foods (empty if they ask in general).
 - amount_question: they ask how much of a food they have left, or whether they still have a food. Put each food they name in ask_foods.
@@ -60,7 +60,13 @@ const ROUTER_SCHEMA = {
       type: "array",
       items: {
         type: "object",
-        properties: { name: { type: "string" }, change: { type: "string", enum: ["gone", "low", "frozen", "thawing"] } },
+        properties: {
+          name: { type: "string" },
+          change: {
+            type: "string",
+            enum: ["gone", "low", "frozen", "thawing", "thawed", "thawed_quick", "still_thawing", "not_taken_out"],
+          },
+        },
         required: ["name", "change"],
         additionalProperties: false,
       },
@@ -391,6 +397,14 @@ export async function handleCommand(p: Participant, chatId: number, text: string
     return true;
   }
   if (p.status !== "approved") return false;
+  // "done" / "not tomorrow" typed after a "take it out tonight" heads-up.
+  if (["done", "fatto", "tookitout", "takenout", "nottomorrow", "nondomani"].includes(command)) {
+    const item = await pendingHeadsUp(p.id);
+    if (item) {
+      await defrostTap(p, chatId, item, !["nottomorrow", "nondomani"].includes(command));
+      return true;
+    }
+  }
   if (command === "fridge") {
     await showFridge(p, chatId);
     return true;

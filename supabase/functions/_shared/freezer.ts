@@ -15,6 +15,9 @@ import { T } from "./texts.ts";
 import { blocklist, isBlocked } from "./safety.ts";
 
 export type Change = "frozen" | "thawing";
+// How someone describes where a defrost stands, after or without taking it out.
+type ThawNews = "thawed" | "thawed_quick" | "still_thawing" | "not_taken_out";
+const THAW_NEWS: ThawNews[] = ["thawed", "thawed_quick", "still_thawing", "not_taken_out"];
 
 // Days to cook something after it has thawed in the fridge, the short end of
 // each window: mince, poultry and seafood 1 to 2 days, red meat cuts 3 to 5.
@@ -116,11 +119,74 @@ export async function freezerUpdate(
       }
     }
   }
+  // "It's defrosted now", "I used the microwave", "not fully defrosted yet",
+  // "I forgot to take it out": about something frozen or defrosting.
+  for (const news of THAW_NEWS) {
+    const names = foods.filter((f) => f.change === news).map((f) => f.name.trim()).filter(Boolean);
+    if (!names.length) continue;
+    const { byWord, missing } = await findItems(p.id, names, (i) => canThaw(i) || isDefrosting(i));
+    for (const [, hits] of byWord) {
+      // Something already defrosting is the likeliest meaning.
+      const item = hits.find(isDefrosting) ?? hits[0];
+      lines.push(await thawNews(p.id, item, news, tz));
+    }
+    for (const word of missing) lines.push(T.notInFreezer(escapeHtml(word.toLowerCase())));
+  }
   if (toFreeze.length) lines.unshift(await freeze(p.id, toFreeze, tz));
   await logEvent(p.id, "freezer_update", { lines: lines.length, questions: questions.length });
   if (lines.length) await sendMessage(chatId, lines.join("\n"), undefined, true);
   for (const [q, k] of questions.slice(0, 2)) await sendMessage(chatId, q, k, true);
   if (!lines.length && !questions.length) await sendMessage(chatId, T.unrelated);
+}
+
+const isDefrosting = (i: FoundItem) => i.storage === "fridge" && !!i.thawed_at;
+
+// The cook-by window starts when it's fully defrosted, so it can move later
+// but never earlier.
+function laterOf(a: Date | null, b: Date): Date {
+  return a && a > b ? a : b;
+}
+
+async function thawNews(pid: string, item: FoundItem, news: ThawNews, tz: string): Promise<string> {
+  const name = shortName(item.name).toLowerCase();
+  const n = escapeHtml(name);
+  const plural = isPlural(name);
+  if (news === "not_taken_out" || (news === "still_thawing" && item.storage === "freezer")) {
+    // Back to (or still in) the freezer; the original freezing date stays.
+    await sql`
+      update items set storage = 'freezer', thawed_at = null, est_use_by = null
+      where id = ${item.id} and participant_id = ${pid}`;
+    await logEvent(pid, "defrost_undone");
+    return T.staysFrozen(n, plural);
+  }
+  if (news === "thawed_quick") {
+    // Microwave or cold water: cook it straight away (USDA).
+    const by = addDays(today(tz), 0);
+    await sql`
+      update items set storage = 'fridge', thawed_at = coalesce(thawed_at, now()), est_use_by = ${by},
+        shelf_life_source = 'category_default'
+      where id = ${item.id} and participant_id = ${pid}`;
+    await logEvent(pid, "defrost_done", { quick: true });
+    return T.thawedQuick(n, plural);
+  }
+  if (item.storage === "freezer") return thaw(pid, item, tz); // "thawed" or about to be
+  const by = laterOf(item.est_use_by, addDays(today(tz), thawDays(item.name, item.food_group)));
+  await sql`update items set est_use_by = ${by} where id = ${item.id} and participant_id = ${pid}`;
+  return news === "thawed" ? T.defrosted(n, byWhen(by, tz), plural) : T.stillThawing(n, byWhen(by, tz), plural);
+}
+
+// Typing "done" or "not tomorrow" instead of tapping, after a heads-up in
+// the last 14 hours that hasn't been answered.
+export async function pendingHeadsUp(pid: string): Promise<string | null> {
+  const [e] = await sql`
+    select props->>'item' as item, at from events
+    where participant_id = ${pid} and event = 'defrost_reminder_sent' and at > now() - interval '14 hours'
+    order by at desc limit 1`;
+  if (!e?.item) return null;
+  const [answered] = await sql`
+    select 1 from events where participant_id = ${pid} and event in ('defrost_done', 'defrost_declined')
+      and at > ${e.at}`;
+  return answered ? null : e.item;
 }
 
 // "Freeze it" (scripts section 8): after a receipt, if there's more fresh
@@ -198,11 +264,15 @@ export async function defrostCandidate(pid: string, tz: string) {
 // [Done] / [Not tomorrow] under the heads-up. Done: it goes to the fridge
 // tonight, and is ready to cook tomorrow, with the usual window after that.
 export async function defrostTap(p: { id: string; time_zone?: string | null }, chatId: number, itemId: string, yes: boolean) {
-  if (!yes) return logEvent(p.id, "defrost_declined", { item: itemId });
   const [row] = await sql`
     select id, name, food_group from items
     where id = ${itemId} and participant_id = ${p.id} and storage = 'freezer' and status <> 'gone'`;
   if (!row) return;
+  if (!yes) {
+    await logEvent(p.id, "defrost_declined", { item: itemId });
+    const n = shortName(row.name).toLowerCase();
+    return sendMessage(chatId, T.staysFrozen(escapeHtml(n), isPlural(n)), undefined, true);
+  }
   const tz = p.time_zone ?? "Europe/Rome";
   const by = addDays(today(tz), 1 + thawDays(row.name, row.food_group));
   await sql`

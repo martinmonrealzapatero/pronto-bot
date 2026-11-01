@@ -237,7 +237,7 @@ async function sendOptions(
       { text: T.defrostDoneButton, callback_data: `dh:${thaw.id}:y` },
       { text: T.notTomorrow, callback_data: `dh:${thaw.id}:n` },
     ]);
-    await logEvent(p.id, "defrost_reminder_sent");
+    await logEvent(p.id, "defrost_reminder_sent", { item: thaw.id });
   }
   await sendMessage(chatId, text, buttons, true);
   await logEvent(p.id, "daily_sent", { slot, on_request: onRequest, options: chosen.length });

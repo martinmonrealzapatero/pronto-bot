@@ -270,6 +270,15 @@ export const T = {
   freezeButton: (name: string) => `Freeze the ${name}`,
   notNow: "Not now",
   notTomorrow: "Not tomorrow",
+  // Defrost news. New wording, waiting for Martin's approval:
+  defrosted: (name: string, by: string, plural = false) =>
+    `👍 Great, the ${name} ${plural ? "are" : "is"} ready. Keep ${plural ? "them" : "it"} in the fridge and cook ${plural ? "them" : "it"} by ${by}.`,
+  stillThawing: (name: string, by: string, plural = false) =>
+    `No problem: leave the ${name} in the fridge until ${plural ? "they're" : "it's"} soft all the way through. Cook ${plural ? "them" : "it"} by ${by}.`,
+  staysFrozen: (name: string, plural = false) =>
+    `No problem, the ${name} ${plural ? "stay" : "stays"} in your freezer. I'll leave ${plural ? "them" : "it"} out of ideas for now.`,
+  thawedQuick: (name: string, plural = false) =>
+    `🧊 Got it. Food defrosted in the microwave or cold water should be cooked straight away, so cook the ${name} today.`,
   defrostDoneButton: "Done",
   // Approved by Martin, 1 November 2026.
   defrostHeadsUp: (name: string, plural = false) =>

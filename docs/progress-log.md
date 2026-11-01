@@ -2,6 +2,19 @@
 
 Newest entry on top. Plain language, no secrets.
 
+## 1 November 2026 – Understanding how a defrost is going (deployed)
+
+Martin: make sure Pronto understands people saying something has, or hasn't, defrosted. Simulated first; 7 of 12 messages were handled badly, now all are sensible:
+- "The wings are defrosted now" → "👍 Great, the chicken wings are ready. Keep them in the fridge and cook them by Tuesday." (was "already defrosting")
+- "I forgot to take the wings out / the mince is still frozen" → "No problem, the chicken wings stay in your freezer. I'll leave them out of ideas for now." The original freezing date is kept (it used to re-freeze them as new).
+- "Not fully defrosted yet" → "No problem: leave the chicken wings in the fridge until they're soft all the way through. Cook them by Tuesday." The cook-by date can move later, never earlier.
+- "I defrosted the mince in the microwave / in cold water" → "🧊 Got it. Food defrosted in the microwave or cold water should be cooked straight away, so cook the minced beef today." (USDA rule; was tomorrow)
+- Typing "done" or "not tomorrow" (also "fatto", "non domani") right after the heads-up works like the buttons. "Not tomorrow" now confirms the item stays frozen.
+- "I left the wings on the counter" → the food-safety answer ("when in doubt, throw it out"), not the help list.
+- Mixed: "took the wings out, but the mince is still in the freezer" → both handled.
+- 37 tests pass.
+- **New wording to approve:** the four replies in quotes above.
+
 ## 1 November 2026 – "Freeze any of it?" and "take it out tonight" (deployed)
 
 The last two freezer pieces from scripts section 8.
