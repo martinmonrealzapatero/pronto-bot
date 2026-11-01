@@ -144,6 +144,15 @@ export const T = {
   // Free-text replies. Approved by Martin, 1 November 2026.
   welcomeBack: "Welcome back! Your messages are on again.",
   // New wording, waiting for Martin's approval (test suite fixes, 1 November):
+  answerFirst: "Before any ideas, I need your answer to the question above, so I can keep your meals safe.",
+  privacyMessages: "I don't keep the text of your messages, only what kind of request each one was. I can't share anything about other people in the pilot. For a copy of everything I hold about you, just ask and Martin will send it.",
+  whichFood: "Which food do you mean?",
+  onlyReceiptsAndText: "I can read receipts (a photo or PDF, one at a time) and typed messages, but not this kind of message.",
+  markGoneAsk: "Throwing it out?",
+  markGone: (name: string) => `🗑 Mark the ${name} as gone`,
+  suggestIt: "📨 Suggest it to Martin",
+  suggestionSent: "Thanks, I've passed the idea to Martin, without your name.",
+  ownerFeature: (label: string) => `💡 Someone asked for something Pronto can't do yet: ${label}.`,
   fridgeBack: (names: string) => `OK, the ${names} is back on your list.`,
   notAvailable: "I can't do that yet. For now I read receipts, keep your fridge list and suggest meals from it.",
   filterStays: "I always leave out the foods you've told me to avoid, even just once, so I can't add that.",

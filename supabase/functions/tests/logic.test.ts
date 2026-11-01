@@ -346,6 +346,8 @@ Deno.test("matching a food word to item names", async () => {
   assertEquals(nameMatches("eggs", "Organic eggs"), true);
   assertEquals(nameMatches("egg", "Eggplant"), false);
   assertEquals(nameMatches("mince", "Minced beef"), false); // the small model handles this one
+  assertEquals(nameMatches("latte", "Whole milk"), true); // common Italian words, in code
+  assertEquals(nameMatches("latte", "Oat drink"), false);
 });
 
 Deno.test("freeze offer: only the meat that won't fit before its date, one a day", async () => {
@@ -366,4 +368,19 @@ Deno.test("receipt files: the real type comes from the first bytes", async () =>
   assertEquals(sniffType(new Uint8Array([0x25, 0x50, 0x44, 0x46, 0, 0, 0, 0, 0, 0, 0, 0]), "image/jpeg"), "application/pdf");
   assertEquals(sniffType(new Uint8Array([0xff, 0xd8, 0xff, 0, 0, 0, 0, 0, 0, 0, 0, 0]), "image/png"), "image/jpeg");
   assertEquals(sniffType(new Uint8Array(12), "image/jpeg"), "image/jpeg");
+});
+
+// --- Test suite fixes (2 November) ------------------------------------------------
+
+Deno.test("gluten: soy sauce and other wheat foods are blocked for coeliacs", async () => {
+  const { allergenWords } = await import("../_shared/safety.ts");
+  const words = allergenWords("gluten");
+  for (const food of ["Soy sauce", "Teriyaki glaze", "Egg noodles", "Panko breadcrumbs"]) assertEquals(isBlocked(food, words), true);
+  assertEquals(isBlocked("Basmati rice", words), false);
+});
+
+Deno.test("new texts: suggestions to Martin carry a label only", async () => {
+  const { T } = await import("../_shared/texts.ts");
+  assertEquals(T.ownerFeature("shopping list"), "💡 Someone asked for something Pronto can't do yet: shopping list.");
+  assertEquals(T.suggestIt.length < 30, true);
 });

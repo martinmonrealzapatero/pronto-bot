@@ -81,6 +81,8 @@ export function allergenKey(ticked: string): string | null {
   return ALLERGY_OPTIONS[t] ?? (ALLERGENS[t] ? t : null);
 }
 
+export const allergenWords = (key: string): string[] => ALLERGENS[key] ?? [];
+
 // Everything this person must not be offered, as lower-case words.
 export async function blocklist(participantId: string): Promise<Blocklist> {
   const [s] = await sql`

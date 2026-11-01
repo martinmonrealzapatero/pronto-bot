@@ -24,7 +24,7 @@ import {
   SHELF_DAYS as SHELF_DAYS_BY_GROUP,
 } from "../_shared/receipts.ts";
 import { clearState, continueSaved, halfButtons, keepOneCopy, processReceipt, setState } from "../_shared/receipt-flow.ts";
-import { applySetting, fridgeTap, handleCommand, handleFreeText, leaveNow, pauseNow, sendHelp } from "../_shared/free-text.ts";
+import { applySetting, feedbackTap, fridgeTap, handleCommand, handleFreeText, otherRequest, leaveNow, pauseNow, sendHelp } from "../_shared/free-text.ts";
 
 const OWNER_ID = Deno.env.get("OWNER_TELEGRAM_ID") ?? "";
 const CODE_DAYS = 7;
@@ -77,9 +77,20 @@ async function handleMessage(msg: any) {
   if (state && text) {
     if (state.waiting_for === "city") return answerCity(p, chatId, text);
     if (state.waiting_for === "breakfast_other") return answerBreakfastOther(p, chatId, text);
+    // Setup's allergy question must be answered before any ideas.
+    if (state.waiting_for.startsWith("exclusions:") && /\b(ideas?|recipes?|cook|dinner|lunch|tonight|idee|cena|pranzo)\b/i.test(text) && text.length < 60) {
+      return sendMessage(chatId, T.answerFirst);
+    }
     if (state.waiting_for === "exclusions:allergy") return answerExclusions(p, chatId, "allergy", text);
     if (state.waiting_for === "exclusions:diet") return answerExclusions(p, chatId, "diet", text);
     // The correction is passed to Claude for one re-read and never saved.
+    // A message that is clearly another request is handled as that request.
+    const asked = { correction: T.offPrompt, cooked_other: T.whatDidYouMake }[state.waiting_for as string]
+      ?? (state.waiting_for.startsWith("cooked_fix:") ? T.whatToChange : null);
+    if (asked && p.status === "approved" && await otherRequest(p, chatId, asked, text)) {
+      await clearState(p.id);
+      return;
+    }
     if (state.waiting_for === "correction" && p.status === "approved") {
       await clearState(p.id);
       return processReceipt(p, state.related_receipt_id, { correction: text });
@@ -102,6 +113,12 @@ async function handleMessage(msg: any) {
   const ref = fileRefOf(msg);
   if (ref) {
     if (p.status === "approved") return receiveFile(p, chatId, ref, state);
+    return;
+  }
+  // Voice notes, stickers, locations, contacts, other files: say what works.
+  // Nothing from them is read or kept.
+  if (!text) {
+    if (p.status === "approved") return sendMessage(chatId, T.onlyReceiptsAndText);
     return;
   }
 
@@ -330,6 +347,7 @@ async function handleCallback(cb: any) {
   await sql`update participants set last_seen_at = now() where id = ${p.id}`;
 
   if (data === "nm" && p.status === "form_received") return notMe(p, chatId, messageId);
+  if (data.startsWith("fb:") && p.status === "approved") return feedbackTap(p, chatId, messageId, data);
 
   // Leaving (scripts section 10), open to anyone with a sign-up.
   if (data.startsWith("l:")) {
