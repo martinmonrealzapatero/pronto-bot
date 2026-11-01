@@ -493,10 +493,10 @@ export async function readLabelDates(
     purpose: "receipt_read",
     model: main,
     system:
-      "You read use-by dates (da consumarsi entro, scadenza) from photos of food labels. Match each label to one item in the list by its index. Only give dates you can clearly read, as YYYY-MM-DD. Skip anything unclear. If the photo is a supermarket receipt rather than food labels, set is_receipt to true and return no dates.",
+      "You read use-by dates (da consumarsi entro, scadenza) from photos of food labels. Match each label to one item in the list by its index; if the list has only one item, a single date on the photo belongs to it. Only give dates you can clearly read, as YYYY-MM-DD. If no year is printed (\"06/11\"), use the year that puts the date closest to today. Skip anything unclear. If the photo is a supermarket receipt rather than food labels, set is_receipt to true and return no dates.",
     user: [
       ...blocks,
-      { type: "text", text: `Items:\n${items.map((it, i) => `${i}: ${it.name}`).join("\n")}` },
+      { type: "text", text: `Today is ${new Date().toISOString().slice(0, 10)}.\nItems:\n${items.map((it, i) => `${i}: ${it.name}`).join("\n")}` },
     ],
     schema: {
       type: "object",
