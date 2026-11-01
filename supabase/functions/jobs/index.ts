@@ -16,6 +16,17 @@ import { confirmCooked, sendIdeas } from "../_shared/meals.ts";
 import { checkSpending, isPaused } from "../_shared/owner.ts";
 
 
+// Runs one person's task. A failure (for example someone who blocked the
+// bot) is logged and skipped, so it never stops the job for everyone else.
+async function each<R>(where: string, task: () => Promise<R>): Promise<R | null> {
+  try {
+    return await task();
+  } catch (e) {
+    logError(`jobs: ${where}`, e);
+    return null;
+  }
+}
+
 Deno.serve(async () => {
   const done = { nudged: 0, expired: 0, fileRefsCleared: 0, retried: 0, ideasSent: 0, assumedCooked: 0 };
   try {
@@ -33,9 +44,11 @@ Deno.serve(async () => {
         and not exists (select 1 from events e where e.participant_id = p.id and e.event = 'nudge_sent')`;
     for (const p of paused ? [] : due) {
       if (inQuietHours(p.tz)) continue;
-      await sendMessage(p.telegram_chat_id, T.nudge, [[{ text: T.openForm, url: formLink(p.code) }]]);
+      // Tried once: if it fails (for example they blocked the bot), it isn't retried.
       await logEvent(p.id, "nudge_sent");
-      done.nudged++;
+      if (await each("nudge", () => sendMessage(p.telegram_chat_id, T.nudge, [[{ text: T.openForm, url: formLink(p.code) }]]))) {
+        done.nudged++;
+      }
     }
 
     const expired = await sql`
@@ -69,8 +82,7 @@ Deno.serve(async () => {
         and cs.expires_at < now() + interval '1 hour 45 minutes'`;
     for (const l of paused ? [] : lone) {
       await sql`delete from conversation_state where participant_id = ${l.id}`;
-      await processReceipt(l, l.receipt_id, { secondTry: true });
-      done.retried++;
+      if (await each("lone half", () => processReceipt(l, l.receipt_id, { secondTry: true }))) done.retried++;
     }
 
     // A receipt that couldn't be read because the AI service was down is
@@ -86,8 +98,7 @@ Deno.serve(async () => {
           where e.participant_id = p.id and e.event = 'receipt_retry' and e.props->>'receipt' = r.id::text)`;
     for (const s of paused ? [] : stuck) {
       await logEvent(s.id, "receipt_retry", { receipt: s.receipt_id });
-      await processReceipt(s, s.receipt_id);
-      done.retried++;
+      if (await each("receipt retry", () => processReceipt(s, s.receipt_id))) done.retried++;
     }
 
     // A planned meal with no [Cooked] or [Back] after 12 hours counts as cooked.
@@ -95,13 +106,13 @@ Deno.serve(async () => {
       select id, participant_id from suggestions
       where outcome = 'planned' and tapped_at < now() - interval '12 hours'`;
     for (const m of planned) {
-      if (await confirmCooked(m.participant_id, m.id, true)) done.assumedCooked++;
+      if (await each("assume cooked", () => confirmCooked(m.participant_id, m.id, true))) done.assumedCooked++;
     }
 
     // A "Same receipt?" question unanswered for a day: keep the best copy.
     const unanswered = await sql`
       select id from receipts where status = 'needs_review' and received_at < now() - interval '24 hours'`;
-    for (const u of unanswered) await keepOneCopy(u.id);
+    for (const u of unanswered) await each("keep one copy", () => keepOneCopy(u.id));
 
     // Daily meal ideas: dinner from 17:30, lunch from 11:30 (if chosen), in
     // each person's time zone, once per meal per day, never in quiet hours.
@@ -126,7 +137,7 @@ Deno.serve(async () => {
                and (at at time zone ${p.time_zone})::date = (now() at time zone ${p.time_zone})::date) as attempts`;
         if (today.sent || today.attempts >= 2) continue;
         await logEvent(p.id, "daily_attempt", { slot });
-        if (await sendIdeas(p, slot, { scheduled: true })) done.ideasSent++;
+        if (await each("daily ideas", () => sendIdeas(p, slot, { scheduled: true }))) done.ideasSent++;
       }
     }
 

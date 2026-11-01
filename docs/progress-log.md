@@ -2,6 +2,17 @@
 
 Newest entry on top. Plain language, no secrets.
 
+## 1 November 2026 – Pre-launch tests, part 1 (deployed)
+
+Tested by Claude against the test database, with temporary test rows (removed afterwards):
+- **7-day code expiry:** a test person whose code had expired was deleted by the background job. ✓
+- **24-hour reminder:** a test person who started 25 hours ago without sending the form got the reminder attempt, recorded once, and not repeated on the next run. ✓
+- **Full deletion:** every table that holds something about a person is set to delete those rows when the person is deleted (checked in the database). The cost log keeps the cost with no link to the person, as intended. ✓
+- **Consent box unticked after answering (the reviewer's form check):** the code saves allergy and diet answers, including the typed "Other", only when the matching consent box is ticked. ✓ (checked in the code; a real form submission is planned for switch-over day)
+- **Found and fixed:** if one message failed to send in the background job (for example someone who blocked the bot), the whole job stopped for everyone, including deletions and other people's ideas. Each person's task now runs on its own: a failure is logged and skipped. The test above confirmed it (the reminder went to a fake chat, failed, and the job carried on).
+
+Still to test: time-zone change and allergy change (Martin, a few taps); a fresh sign-up with a consent unticked, and a full "I want to leave" deletion, on switch-over day with Martin's test account.
+
 ## 1 November 2026 – Wording approved; recipes never a dead end (deployed)
 
 - **All waiting wording approved** by Martin in one list (49 items: sign-up tip and button hint, help list, bot description, receipt halves and duplicates, fridge and use-by replies, meal ideas and recipe buttons, More ideas and Buy, cooked-something-else replies, settings, allergies and diet, pause and data export, and his own tool messages). Every "waiting for approval" note in the code is now marked approved, except the three new lines below.
