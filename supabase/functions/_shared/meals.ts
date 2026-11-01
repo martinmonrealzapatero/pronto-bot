@@ -33,9 +33,10 @@ const SYSTEM = `You suggest home meals from what is already in someone's kitchen
 You get a numbered list of the foods they have, with days left before each should be used, and which are only "may have" (they may have run out).
 Always suggest 4 different meals for the given meal and servings, each within the cooking time. If the list is short, simple meals are fine (for example toast with ham, or an omelette).
 Rules:
+- Write everything in English, even if the request is in Italian or another language.
 - Use only foods from the list, by number, plus salt, pepper, oil and water. Never anything else, unless buying is allowed below; then put each extra food in to_buy. Otherwise to_buy is empty.
 - At least one meal must use the most urgent food (fewest days left).
-- Meat and eggs are always fully cooked. Never suggest raw meat or beef tartare served raw.
+- Meat and eggs are always fully cooked. Never suggest raw meat or beef tartare served raw. For dishes usually made with raw egg (tiramisu, mousse, mayonnaise), only an egg-free version or one with cooked eggs, and say so in the title.
 - Avoid the recent dishes listed.
 - title: a short dish name. emoji: one food emoji that fits the dish (for example 🍝 for pasta). reason: one short line on why this meal (for example "Uses the spinach before Friday").
 - If a request is given, follow it as long as these rules allow.
@@ -74,6 +75,10 @@ const SCHEMA = {
 };
 
 const RAW_WORDS = /\braw\b|\bcrud[oa]\b|tartare|carpaccio/i;
+// Dishes usually made with raw egg: allowed only when the idea says the
+// eggs are cooked or left out.
+const RAW_EGG = /tiramis|\braw eggs?\b|uova crude|mayonnaise|maionese|zabaglione|eggnog|mousse/i;
+const EGG_SAFE = /egg[- ]free|without eggs?|no eggs?|senza uova|cooked eggs?|pasteuri[sz]ed/i;
 const SERVED_RAW = /\b(serve[sd]?|eat(en)?|enjoy(ed)?)\s+(it\s+)?raw\b|\bcrud[oa]\b|carpaccio/i;
 
 function daysLeft(d: Date | null): number | null {
@@ -196,6 +201,7 @@ function checkOptions(
     if (toBuy.length && (!allowBuying || toBuy.length > 3)) continue;
     if (isBlocked(`${o.title} ${o.reason} ${toBuy.map((b) => `${b.item} ${b.why}`).join(" ")}`, blocked)) continue;
     if (used.some((u) => u.food_group === "raw_meat") && RAW_WORDS.test(`${o.title} ${o.reason}`)) continue;
+    if (RAW_EGG.test(`${o.title} ${o.reason}`) && !EGG_SAFE.test(`${o.title} ${o.reason}`)) continue;
     options.push({
       title: o.title.trim(),
       // One short emoji only; anything else falls back to a plate.

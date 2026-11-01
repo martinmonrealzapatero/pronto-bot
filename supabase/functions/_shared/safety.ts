@@ -15,6 +15,8 @@ const ALLERGENS: Record<string, string[]> = {
     "barley", "orzo", "rye", "segale", "spelt", "farro", "semolina", "semola", "ravioli", "tortellini", "margherite",
     "gnocchi", "pizza", "focaccia", "cracker", "biscuit", "biscott", "breadcrumb", "pangrattato", "beer", "birra",
     "cereal", "oat", "avena", "fusilli", "penna", "farfalle", "tortiglioni", "spaghetti", "lasagne", "toast",
+    // Usually made with wheat, though the name doesn't say so.
+    "soy sauce", "salsa di soia", "teriyaki", "seitan", "bulgur", "malt", "malto", "noodle", "udon", "panko",
   ],
   eggs: ["egg", "uova", "uovo", "mayonnaise", "maionese", "carbonara", "frittata", "omelette", "ravioli", "tortellini", "margherite"],
   fish: ["fish", "pesce", "salmon", "salmone", "tuna", "tonno", "cod", "merluzzo", "anchov", "acciug", "sardin", "trout", "trota", "branzino", "orata", "sea bass"],

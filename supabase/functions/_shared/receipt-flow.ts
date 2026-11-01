@@ -87,6 +87,8 @@ export async function processReceipt(
   if (!x.is_receipt) {
     await logEvent(p.id, "error_not_receipt");
     await sql`delete from receipts where id = ${receiptId}`;
+    // A photo of a rash or of medicine: the fixed health reply, never a guess.
+    if (x.health_photo) return sendMessage(chatId, T.healthConcern);
     return sendMessage(chatId, T.notReceipt);
   }
 

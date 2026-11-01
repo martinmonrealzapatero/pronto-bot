@@ -55,6 +55,7 @@ export type Line = {
 };
 export type Extraction = {
   is_receipt: boolean;
+  health_photo?: boolean;
   store: string;
   purchased_on: string;
   total_eur: number;
@@ -74,13 +75,14 @@ Rules:
 - Read prices digit by digit; the sum of line prices minus discounts should equal the total. If it does not, look again at unclear prices before answering.
 - Set confidence below 0.8 when an item's meaning is a guess.
 - Only when an item is ambiguous and the answer changes how long it keeps (for example couscous: a dry packet or a chilled ready dish), add a short question and 2 options, each with the food_group it would mean. Otherwise leave question empty and options empty. At most one item per receipt.
-- If the image is not a supermarket receipt, set is_receipt to false.
+- If the image is not a supermarket receipt, set is_receipt to false. Set health_photo to true if it shows a person's skin, body, an injury, a symptom or medicine; otherwise false.
 - Do not give medical or nutrition advice.`;
 
 const SCHEMA = {
   type: "object",
   properties: {
     is_receipt: { type: "boolean" },
+    health_photo: { type: "boolean" },
     store: { type: "string" },
     purchased_on: { type: "string" },
     total_eur: { type: "number" },
@@ -120,7 +122,7 @@ const SCHEMA = {
       },
     },
   },
-  required: ["is_receipt", "store", "purchased_on", "total_eur", "lines"],
+  required: ["is_receipt", "health_photo", "store", "purchased_on", "total_eur", "lines"],
   additionalProperties: false,
 };
 
