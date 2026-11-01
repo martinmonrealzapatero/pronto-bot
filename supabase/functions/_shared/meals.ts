@@ -9,6 +9,7 @@ import { askJson, models } from "./claude.ts";
 import { escapeHtml, sendMessage } from "./telegram.ts";
 import { logEvent } from "./events.ts";
 import { moveOpenedToFridge } from "./opened.ts";
+import { defrostCandidate } from "./freezer.ts";
 import { T } from "./texts.ts";
 import { blocklist, isBlocked } from "./safety.ts";
 import { byWhen, shortName } from "./fridge-view.ts";
@@ -174,7 +175,7 @@ export async function sendIdeas(
     if (!opts.scheduled) await sendMessage(chatId, T.noIdeas);
     return false;
   }
-  return sendOptions(p, slot, servings, tz, chosen, urgent, !!opts.request);
+  return sendOptions(p, slot, servings, tz, chosen, urgent, !!opts.request, !!opts.scheduled);
 }
 
 // Checks every option in code and drops any that fails.
@@ -212,6 +213,7 @@ function checkOptions(
 
 async function sendOptions(
   p: P, slot: "lunch" | "dinner", servings: number, tz: string, chosen: Option[], urgent: Item | null, onRequest: boolean,
+  scheduled = false,
 ): Promise<boolean> {
   const chatId = p.telegram_chat_id;
   chosen.forEach((o, n) => {
@@ -224,7 +226,20 @@ async function sendOptions(
     insert into suggestions (participant_id, slot, servings, options)
     values (${p.id}, ${slot}, ${servings}, ${sql.json(chosen)})
     returning id`;
-  await sendMessage(chatId, ideasText(slot, servings, chosen), ideasButtons(s.id, chosen.length), true);
+  let text = ideasText(slot, servings, chosen);
+  const buttons = ideasButtons(s.id, chosen.length);
+  // The evening message may carry one "take it out tonight" heads-up
+  // (scripts section 8), so there is still only one scheduled message.
+  const thaw = scheduled && slot === "dinner" ? await defrostCandidate(p.id, tz) : null;
+  if (thaw) {
+    text += `\n\n${T.defrostHeadsUp(escapeHtml(thaw.label), thaw.plural)}`;
+    buttons.push([
+      { text: T.defrostDoneButton, callback_data: `dh:${thaw.id}:y` },
+      { text: T.notTomorrow, callback_data: `dh:${thaw.id}:n` },
+    ]);
+    await logEvent(p.id, "defrost_reminder_sent");
+  }
+  await sendMessage(chatId, text, buttons, true);
   await logEvent(p.id, "daily_sent", { slot, on_request: onRequest, options: chosen.length });
   return true;
 }

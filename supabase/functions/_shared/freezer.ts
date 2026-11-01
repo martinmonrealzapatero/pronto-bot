@@ -12,6 +12,7 @@ import { findItems, FoundItem } from "./find-items.ts";
 import { logEvent } from "./events.ts";
 import { logError } from "./log.ts";
 import { T } from "./texts.ts";
+import { blocklist, isBlocked } from "./safety.ts";
 
 export type Change = "frozen" | "thawing";
 
@@ -120,6 +121,96 @@ export async function freezerUpdate(
   if (lines.length) await sendMessage(chatId, lines.join("\n"), undefined, true);
   for (const [q, k] of questions.slice(0, 2)) await sendMessage(chatId, q, k, true);
   if (!lines.length && !questions.length) await sendMessage(chatId, T.unrelated);
+}
+
+// "Freeze it" (scripts section 8): after a receipt, if there's more fresh
+// meat or fish due in the next 3 days than one a day, offer to freeze the
+// rest. The one due soonest is left for tonight. Buttons: one per item and
+// [Not now]; each tap freezes that item and removes its button.
+export function freezeCandidates<I extends { est_use_by: Date | null }>(meat: I[], todayStr: string): I[] {
+  const due = meat
+    .filter((m) => m.est_use_by)
+    .sort((a, b) => a.est_use_by!.getTime() - b.est_use_by!.getTime());
+  const last = (d: Date) => Math.round((d.getTime() - new Date(`${todayStr}T00:00:00Z`).getTime()) / 86400000);
+  // One a day from tonight: whatever doesn't fit before its date is extra.
+  return due.filter((m, n) => n > last(m.est_use_by!)).slice(0, 3);
+}
+
+export async function offerFreeze(pid: string, chatId: number) {
+  const [p] = await sql`select time_zone from participants where id = ${pid}`;
+  const tz = p?.time_zone ?? "Europe/Rome";
+  const meat = await sql`
+    select id, name, est_use_by from items
+    where participant_id = ${pid} and food_group = 'raw_meat' and storage = 'fridge' and status = 'full'
+      and not is_staple and thawed_at is null
+      and est_use_by <= (now() at time zone ${tz})::date + 3
+    order by est_use_by`;
+  const extra = freezeCandidates(meat as unknown as { id: string; name: string; est_use_by: Date }[], today(tz));
+  if (!extra.length) return;
+  const latest = extra.reduce((a, b) => (a.est_use_by > b.est_use_by ? a : b)).est_use_by;
+  await logEvent(pid, "freeze_offered", { items: extra.length });
+  return sendMessage(chatId, T.freezeOffer(byWhen(latest, tz)), [
+    ...extra.map((m) => [{ text: T.freezeButton(shortName(m.name).toLowerCase()).slice(0, 60), callback_data: `fo:${m.id}` }]),
+    [{ text: T.notNow, callback_data: "fo:no" }],
+  ]);
+}
+
+// A tap under "Freeze any of it?". Returns true if something was frozen.
+export async function freezeOfferTap(p: { id: string; time_zone?: string | null }, chatId: number, itemId: string) {
+  const [row] = await sql`
+    select id, name, storage, food_group, est_use_by, is_staple, shelf_life_source, status, pack_count, pack_size,
+      frozen_at, thawed_at
+    from items where id = ${itemId} and participant_id = ${p.id} and status <> 'gone'`;
+  if (!row || !canFreeze(row as unknown as FoundItem)) return;
+  await logEvent(p.id, "freeze_tapped");
+  return sendMessage(chatId, await freeze(p.id, [row as unknown as FoundItem], p.time_zone ?? "Europe/Rome"), undefined, true);
+}
+
+// "Take it out tonight" (scripts section 8): one frozen meat or fish to
+// suggest in the evening message, or none. Only when the fridge has fewer
+// than two fresh meat or fish items left (one for tonight, one for
+// tomorrow), nothing is defrosting already, no heads-up went out in the last
+// 2 days, and the person didn't say "Not tomorrow" to it in the last 3 days.
+// The allergen and diet filter applies here too.
+export async function defrostCandidate(pid: string, tz: string) {
+  const [state] = await sql`
+    select
+      (select count(*)::int from items where participant_id = ${pid} and food_group = 'raw_meat'
+         and storage = 'fridge' and status <> 'gone' and est_use_by >= (now() at time zone ${tz})::date) as fresh,
+      (select count(*)::int from items where participant_id = ${pid} and storage = 'fridge' and status <> 'gone'
+         and thawed_at > now() - interval '3 days') as defrosting,
+      exists(select 1 from events where participant_id = ${pid} and event = 'defrost_reminder_sent'
+         and at > now() - interval '2 days') as recent`;
+  if (state.fresh >= 2 || state.defrosting > 0 || state.recent) return null;
+  const frozen = await sql`
+    select i.id, i.name from items i
+    where i.participant_id = ${pid} and i.storage = 'freezer' and i.food_group = 'raw_meat' and i.status <> 'gone'
+      and not exists (select 1 from events e where e.participant_id = ${pid} and e.event = 'defrost_declined'
+                      and e.props->>'item' = i.id::text and e.at > now() - interval '3 days')
+    order by i.frozen_at nulls first`;
+  const blocked = await blocklist(pid);
+  const pick = frozen.find((f) => !isBlocked(f.name, blocked));
+  if (!pick) return null;
+  const label = shortName(pick.name).toLowerCase();
+  return { id: pick.id as string, label, plural: isPlural(label) };
+}
+
+// [Done] / [Not tomorrow] under the heads-up. Done: it goes to the fridge
+// tonight, and is ready to cook tomorrow, with the usual window after that.
+export async function defrostTap(p: { id: string; time_zone?: string | null }, chatId: number, itemId: string, yes: boolean) {
+  if (!yes) return logEvent(p.id, "defrost_declined", { item: itemId });
+  const [row] = await sql`
+    select id, name, food_group from items
+    where id = ${itemId} and participant_id = ${p.id} and storage = 'freezer' and status <> 'gone'`;
+  if (!row) return;
+  const tz = p.time_zone ?? "Europe/Rome";
+  const by = addDays(today(tz), 1 + thawDays(row.name, row.food_group));
+  await sql`
+    update items set storage = 'fridge', thawed_at = now(), est_use_by = ${by}, shelf_life_source = 'category_default'
+    where id = ${itemId}`;
+  await logEvent(p.id, "defrost_done");
+  const name = shortName(row.name).toLowerCase();
+  return sendMessage(chatId, T.defrostTonight(escapeHtml(name), byWhen(by, tz), isPlural(name)), undefined, true);
 }
 
 // A tap under "Which chicken did you freeze?".

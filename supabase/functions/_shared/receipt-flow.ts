@@ -5,6 +5,7 @@ import { sql } from "./db.ts";
 import { sendMessage } from "./telegram.ts";
 import { logEvent } from "./events.ts";
 import { T } from "./texts.ts";
+import { offerFreeze } from "./freezer.ts";
 import {
   changedFields, confirmationText, decodeRefs, dictionaryKey, FileRef, Line, readReceipt, Saved, saveReading,
   SHELF_DAYS,
@@ -250,12 +251,17 @@ async function continueAfterReading(
 
   const text = confirmationText(saved);
   await sendMessage(chatId, opts.correction ? `${T.fixed}\n\n${text}` : text, confirmButtons(receiptId), true);
-  if (!opts.correction) await askQuestions(p.id, chatId, receiptId, saved);
+  if (!opts.correction) {
+    const asked = await askQuestions(p.id, chatId, receiptId, saved);
+    // "Freeze any of it?" only fits when fewer than 2 prompts went out.
+    if (asked < 2) await offerFreeze(p.id, chatId);
+  }
 }
 
 // At most 2 prompts per receipt, ranked by risk: the label photo first,
-// then one one-tap clarification.
-async function askQuestions(pid: string, chatId: number, receiptId: string, s: Saved) {
+// then one one-tap clarification. Returns how many were asked.
+async function askQuestions(pid: string, chatId: number, receiptId: string, s: Saved): Promise<number> {
+  let asked = 0;
   if (s.highRiskNeedingLabel) {
     await sql`
       insert into questions (participant_id, receipt_id, kind, reason)
@@ -263,6 +269,7 @@ async function askQuestions(pid: string, chatId: number, receiptId: string, s: S
     await setState(pid, "label_photo", receiptId);
     await logEvent(pid, "photo_requested");
     await sendMessage(chatId, T.labelPhoto, [[{ text: T.skip, callback_data: `r:skip:${receiptId}` }]]);
+    asked++;
   }
   if (s.oneTap) {
     const [q] = await sql`
@@ -273,5 +280,7 @@ async function askQuestions(pid: string, chatId: number, receiptId: string, s: S
     await sendMessage(chatId, s.oneTap.question, [
       s.oneTap.options.map((o) => ({ text: o.label, callback_data: `q:${q.id}:${o.food_group}` })),
     ]);
+    asked++;
   }
+  return asked;
 }

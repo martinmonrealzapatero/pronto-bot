@@ -347,3 +347,15 @@ Deno.test("matching a food word to item names", async () => {
   assertEquals(nameMatches("egg", "Eggplant"), false);
   assertEquals(nameMatches("mince", "Minced beef"), false); // the small model handles this one
 });
+
+Deno.test("freeze offer: only the meat that won't fit before its date, one a day", async () => {
+  const { freezeCandidates } = await import("../_shared/freezer.ts");
+  const today = "2026-11-01";
+  const d = (n: number) => ({ est_use_by: new Date(Date.parse(`${today}T00:00:00Z`) + n * 86400000), n });
+  // Due today, tomorrow, tomorrow, tomorrow: tonight and tomorrow are covered, two are extra.
+  assertEquals(freezeCandidates([d(0), d(1), d(1), d(1)], today).length, 2);
+  // Due today and in 3 days: both fit.
+  assertEquals(freezeCandidates([d(0), d(3)], today).length, 0);
+  // Two due today: one is extra.
+  assertEquals(freezeCandidates([d(0), d(0)], today).length, 1);
+});

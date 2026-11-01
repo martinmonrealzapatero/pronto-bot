@@ -265,6 +265,17 @@ export const T = {
   alreadyFrozen: (name: string, plural = false) => `The ${name} ${plural ? "are" : "is"} already in your freezer.`,
   alreadyThawing: (name: string, plural = false) => `The ${name} ${plural ? "are" : "is"} already defrosting in your fridge.`,
   notInFreezer: (name: string) => `I couldn't find ${name} in your freezer list.`,
+  // Freeze it (scripts section 8, wording from the scripts).
+  freezeOffer: (by: string) => `You have more meat than you'll probably cook by ${by}. Freeze any of it?`,
+  freezeButton: (name: string) => `Freeze the ${name}`,
+  notNow: "Not now",
+  notTomorrow: "Not tomorrow",
+  defrostDoneButton: "Done",
+  // New wording, waiting for Martin's approval:
+  defrostHeadsUp: (name: string, plural = false) =>
+    `❄️ For tomorrow: take the frozen ${name} out tonight, so ${plural ? "they defrost" : "it defrosts"} in the fridge overnight?`,
+  defrostTonight: (name: string, by: string, plural = false) =>
+    `🧊 Great. The ${name} ${plural ? "are" : "is"} defrosting in the fridge overnight. I'll suggest ${plural ? "them" : "it"} tomorrow; cook ${plural ? "them" : "it"} by ${by}.`,
   goneWhich: (food: string) => `Which ${food} is finished?`,
   lowWhich: (food: string) => `Which ${food} is running low?`,
   healthConcern:

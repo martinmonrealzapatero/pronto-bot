@@ -7,9 +7,13 @@
 // event is written straight into the database (which needs database access),
 // and the function itself needs the project's key (verify JWT on).
 //
-// POST { action: "setup" | "say" | "tap" | "state" | "teardown", text?, data? }
+// POST { action: "setup" | "say" | "tap" | "state" | "teardown" | "after_receipt" | "evening", text?, data?, kitchen? }
+// after_receipt: what follows a saved receipt (the freeze offer); evening:
+// the scheduled dinner message, as the background job sends it.
 import { sql } from "../_shared/db.ts";
 import { handleUpdate } from "../telegram/handler.ts";
+import { offerFreeze } from "../_shared/freezer.ts";
+import { sendIdeas } from "../_shared/meals.ts";
 
 const SIM_ID = 990000001; // a Telegram ID no real account uses
 const SIM_CODE = "SIMU";
@@ -55,7 +59,7 @@ async function simPerson() {
 const DAY = 86400000;
 const inDays = (n: number) => new Date(Date.now() + n * DAY).toISOString().slice(0, 10);
 
-async function setup() {
+async function setup(kitchen = "default") {
   await sql`delete from participants where telegram_user_id = ${SIM_ID} and is_test`;
   const [p] = await sql`
     insert into participants (code, status, telegram_user_id, telegram_chat_id, time_zone, meal_slots,
@@ -69,7 +73,21 @@ async function setup() {
   const [r] = await sql`
     insert into receipts (participant_id, store, purchased_at, total_eur, status)
     values (${p.id}, 'Esselunga', now() - interval '1 day', 40, 'confirmed') returning id`;
-  const items: [string, string, string, string | null][] = [
+  const items: [string, string, string, string | null][] = kitchen === "meat" ? [
+    ["Chicken breast", "raw_meat", "fridge", inDays(1)],
+    ["Minced beef", "raw_meat", "fridge", inDays(1)],
+    ["Pork chops", "raw_meat", "fridge", inDays(2)],
+    ["Salmon fillet", "raw_meat", "fridge", inDays(1)],
+    ["Spinach", "leafy", "fridge", inDays(2)],
+    ["Penne pasta", "pantry", "pantry", inDays(180)],
+  ] : kitchen === "low" ? [
+    ["Chicken wings", "raw_meat", "freezer", null],
+    ["Minced beef", "raw_meat", "freezer", null],
+    ["Spinach", "leafy", "fridge", inDays(2)],
+    ["Mozzarella", "dairy", "fridge", inDays(5)],
+    ["Penne pasta", "pantry", "pantry", inDays(180)],
+    ["Tomato passata", "pantry", "pantry", inDays(180)],
+  ] : [
     ["Chicken breast", "raw_meat", "fridge", inDays(1)],
     ["Minced beef", "raw_meat", "fridge", inDays(1)],
     ["Beef steak", "raw_meat", "fridge", inDays(2)],
@@ -110,7 +128,17 @@ Deno.serve(async (req) => {
   captured = [];
   let out: unknown;
   try {
-    if (body.action === "setup") out = await setup();
+    if (body.action === "setup") out = await setup(body.kitchen);
+    else if (body.action === "after_receipt" || body.action === "evening") {
+      const pid = await simPerson();
+      if (!pid) return Response.json({ error: "no sim person; run setup" });
+      if (body.action === "after_receipt") await offerFreeze(pid, SIM_ID);
+      else {
+        const [p] = await sql`select * from participants where id = ${pid}`;
+        await sendIdeas(p as any, "dinner", { scheduled: true });
+      }
+      out = { bot: captured.filter((c) => c.method !== "answerCallbackQuery") };
+    }
     else if (body.action === "state") out = await state();
     else if (body.action === "teardown") {
       await sql`delete from participants where telegram_user_id = ${SIM_ID} and is_test`;

@@ -10,7 +10,7 @@ import {
 } from "../_shared/meals.ts";
 import { zoneForPlace } from "../_shared/time.ts";
 import { dietConfirm } from "../_shared/diet-change.ts";
-import { freezerTap } from "../_shared/freezer.ts";
+import { defrostTap, freezeOfferTap, freezerTap } from "../_shared/freezer.ts";
 import { isOwner, isPaused, ownerCommand } from "../_shared/owner.ts";
 import { cookedOtherAnswer, cookedOtherConfirmed, cookedOtherCorrection, cookedOtherPicked } from "../_shared/cooked-other.ts";
 import { logError } from "../_shared/log.ts";
@@ -354,6 +354,21 @@ async function handleCallback(cb: any) {
   if (p.status !== "approved") return;
 
   if (data.startsWith("r:")) return receiptButton(p, data, chatId, messageId, cb.message.text ?? "");
+  // [Done] / [Not tomorrow] under the "take it out tonight" line.
+  if (data.startsWith("dh:")) {
+    const [, itemId, yes] = data.split(":");
+    const rows: Keyboard = cb.message?.reply_markup?.inline_keyboard ?? [];
+    await editKeyboard(chatId, messageId, rows.filter((row) => !row.some((b) => b.callback_data?.startsWith("dh:"))));
+    return defrostTap(p, chatId, itemId, yes === "y");
+  }
+  // [Freeze the mince] / [Not now] after a receipt. A tap removes only that
+  // button, so more than one item can be frozen.
+  if (data.startsWith("fo:")) {
+    const rest = data === "fo:no" ? [] : withoutButton(cb, data);
+    await editKeyboard(chatId, messageId, rest.length === 1 ? [] : rest);
+    if (data === "fo:no") return logEvent(p.id, "freeze_declined");
+    return freezeOfferTap(p, chatId, data.slice(3));
+  }
   // A tap under "Which chicken is finished / running low?".
   if (data.startsWith("fu:")) {
     await editKeyboard(chatId, messageId, []);
@@ -867,6 +882,12 @@ async function hasEvent(pid: string, event: string): Promise<boolean> {
 }
 
 // In a private chat, the chat ID is the user's Telegram ID.
+// The message's buttons without the one just tapped.
+function withoutButton(cb: any, data: string): Keyboard {
+  const rows: Keyboard = cb.message?.reply_markup?.inline_keyboard ?? [];
+  return rows.map((row) => row.filter((b) => b.callback_data !== data)).filter((row) => row.length);
+}
+
 // While Pronto is paused: one short reply every 6 hours at most per person.
 async function pausedReply(telegramId: number, chatId: number) {
   const p = await participantByTelegram(telegramId);

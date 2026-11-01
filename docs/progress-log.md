@@ -2,6 +2,16 @@
 
 Newest entry on top. Plain language, no secrets.
 
+## 1 November 2026 – "Freeze any of it?" and "take it out tonight" (deployed)
+
+The last two freezer pieces from scripts section 8.
+- **After a receipt:** if there's more fresh meat or fish due in the next 3 days than one a day from tonight, Pronto asks "You have more meat than you'll probably cook by Tuesday. Freeze any of it?" with [Freeze the salmon fillet] [Freeze the pork chops] [Not now]. The ones due soonest are left for the next dinners. Each tap freezes that item and removes its button. It only comes when the receipt hasn't already asked two questions.
+- **Evening ideas:** when the fridge has almost no fresh meat or fish left and there's some in the freezer, the dinner message ends with "❄️ For tomorrow: take the frozen chicken wings out tonight, so they defrost in the fridge overnight?" [Done] [Not tomorrow]. Done: "🧊 Great. The chicken wings are defrosting in the fridge overnight. I'll suggest them tomorrow; cook them by Tuesday." At most one every 2 days, never while something is already defrosting, never for an item turned down in the last 3 days, and never for something blocked by allergies or diet.
+- **Simulated:** a meat-heavy receipt (salmon and pork chops offered, chicken and mince kept for the next dinners; tapping froze the salmon only); an evening with an empty fridge (the heads-up appeared; Done moved the wings to the fridge; the next evening's ideas put the wings first, with no new heads-up); Not tomorrow (no heads-up the next evening). The simulator got two test actions for this: "receipt just saved" and "evening ideas time".
+- **Meta prompt for testing:** docs/interaction-generator-prompt.md describes Pronto in full and asks a Claude chat to write 200+ test interactions as JSON lines, which Claude Code can run through the simulator.
+- New test; 37 tests pass.
+- The offer's wording is from the scripts (already approved). **New wording to approve:** the heads-up line and the "Great. … defrosting overnight" reply above.
+
 ## 1 November 2026 – Freezer, health messages, and a chat simulator (deployed)
 
 **Martin's bug:** "I froze the chicken" got the help message and nothing changed. The bot had no idea what freezing meant.
