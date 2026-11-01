@@ -15,7 +15,13 @@ export const isOwner = (telegramId: number | string) => !!OWNER_ID && String(tel
 
 // The test simulator sets this to fake a paused bot for its own fake
 // participants, so the real bot is never paused by a test.
-export const pauseOverride: { get?: () => boolean | undefined; simulating?: () => boolean } = {};
+// `outside` runs a step outside the simulator's capture, so an alert about the
+// real Anthropic account (limit reached, credit) still reaches Martin.
+export const pauseOverride: {
+  get?: () => boolean | undefined;
+  simulating?: () => boolean;
+  outside?: <R>(fn: () => R) => R;
+} = {};
 
 export async function isPaused(): Promise<boolean> {
   const fake = pauseOverride.get?.();
@@ -26,9 +32,13 @@ export async function isPaused(): Promise<boolean> {
 
 // A message to Martin, at most once per kind in the given hours, so an
 // outage doesn't flood his chat. Recorded as a system event (no participant).
-export async function alertOwner(kind: string, text: string, hours = 3) {
-  // Inside the test simulator: no alert, and nothing that would hold back a real one.
-  if (!OWNER_ID || pauseOverride.simulating?.()) return;
+export async function alertOwner(kind: string, text: string, hours = 3): Promise<void> {
+  if (!OWNER_ID) return;
+  // Inside the test simulator, send it for real, outside the capture.
+  if (pauseOverride.simulating?.()) {
+    if (pauseOverride.outside) await pauseOverride.outside(() => alertOwner(kind, text, hours));
+    return;
+  }
   try {
     const [recent] = await sql`
       select 1 from events
@@ -42,16 +52,23 @@ export async function alertOwner(kind: string, text: string, hours = 3) {
   }
 }
 
-// Claude spending this month, and a message to Martin each time it passes
-// another $5, so the Anthropic spending cap is never a surprise.
+// Claude spending this month. When Martin has told Pronto his Anthropic
+// spending limit (/limit), he gets a message at 50% and 80% of it, before
+// it is reached; without one, a message each time spending passes another $5.
 export const SPEND_STEP_USD = 5;
+export const LIMIT_WARNINGS = [50, 80];
 export async function checkSpending() {
   const [m] = await sql`
-    select coalesce(sum(cost_usd), 0)::float as spent from llm_calls
-    where at >= date_trunc('month', now())`;
+    select coalesce(sum(cost_usd), 0)::float as spent, (select spend_limit_usd::float from settings) as cap
+    from llm_calls where at >= date_trunc('month', now())`;
+  const month = new Date().toISOString().slice(0, 7);
+  if (m.cap > 0) {
+    const pct = [...LIMIT_WARNINGS].reverse().find((p) => m.spent >= (m.cap * p) / 100);
+    if (pct) await alertOwner(`spend:${month}:${m.cap}:${pct}`, T.ownerNearLimit(pct, m.spent, m.cap), 24 * 40);
+    return;
+  }
   const step = Math.floor(m.spent / SPEND_STEP_USD) * SPEND_STEP_USD;
   if (step < SPEND_STEP_USD) return;
-  const month = new Date().toISOString().slice(0, 7);
   await alertOwner(`spend:${month}:${step}`, T.ownerSpend(step, m.spent), 24 * 40);
 }
 
@@ -108,9 +125,21 @@ export async function ownerCommand(text: string, chatId: number): Promise<boolea
     case "/spend": {
       const [m] = await sql`
         select coalesce(sum(cost_usd), 0)::float as month,
-          coalesce(sum(cost_usd) filter (where at >= date_trunc('day', now())), 0)::float as today
+          coalesce(sum(cost_usd) filter (where at >= date_trunc('day', now())), 0)::float as today,
+          (select spend_limit_usd::float from settings) as cap
         from llm_calls where at >= date_trunc('month', now())`;
-      await sendMessage(chatId, T.ownerSpendNow(m.today, m.month));
+      await sendMessage(chatId, T.ownerSpendNow(m.today, m.month, m.cap));
+      return true;
+    }
+    case "/limit": {
+      const usd = Number((arg ?? "").replace(/[$,]/g, (c) => (c === "," ? "." : "")));
+      if (!(usd > 0)) {
+        await sendMessage(chatId, T.ownerLimitHow);
+        return true;
+      }
+      await sql`update settings set spend_limit_usd = ${usd}`;
+      await sendMessage(chatId, T.ownerLimitSet(usd));
+      await checkSpending();
       return true;
     }
     case "/waitlist": {

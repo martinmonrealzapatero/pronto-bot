@@ -41,6 +41,7 @@ type Ctx = { captured: Sent[]; paused?: boolean };
 const als = new AsyncLocalStorage<Ctx>();
 pauseOverride.get = () => als.getStore()?.paused;
 pauseOverride.simulating = () => !!als.getStore();
+pauseOverride.outside = (fn) => als.exit(fn);
 
 let nextMessageId = 1000;
 

@@ -52,6 +52,12 @@ export async function itemsAsLines(receiptId: string): Promise<Line[]> {
   }));
 }
 
+// [Whole receipt] [One of two halves]; only the first while the other half is awaited.
+export function halfButtons(receiptId: string, wholeOnly = false) {
+  const whole = { text: T.wholeReceipt, callback_data: `h:whole:${receiptId}` };
+  return wholeOnly ? [whole] : [whole, { text: T.oneOfTwo, callback_data: `h:half:${receiptId}` }];
+}
+
 export async function processReceipt(
   p: { id: string; code: string; telegram_chat_id: number },
   receiptId: string,
@@ -103,10 +109,7 @@ export async function processReceipt(
   if (!(x.total_eur > 0) && singlePhoto && !opts.secondTry && !opts.correction) {
     await setState(p.id, "half_or_whole", receiptId);
     await logEvent(p.id, "half_asked", { reason: "no_total" });
-    return sendMessage(chatId, T.halfOrWhole, [[
-      { text: T.wholeReceipt, callback_data: `h:whole:${receiptId}` },
-      { text: T.oneOfTwo, callback_data: `h:half:${receiptId}` },
-    ]]);
+    return sendMessage(chatId, T.halfOrWhole, [halfButtons(receiptId)]);
   }
 
   const saved = await saveReading(p.id, receiptId, x);

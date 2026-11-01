@@ -245,8 +245,12 @@ export const T = {
   ownerResumed: "▶️ Pronto is back on.",
   ownerSpend: (step: number, spent: number) =>
     `💶 Claude spending this month has passed $${step} (now $${spent.toFixed(2)}). Check it against the spending cap in the Anthropic console.`,
-  ownerSpendNow: (today: number, month: number) =>
-    `💶 Claude spending: today $${today.toFixed(2)}, this month $${month.toFixed(2)}.`,
+  ownerSpendNow: (today: number, month: number, cap: number | null) =>
+    `💶 Claude spending: today $${today.toFixed(2)}, this month $${month.toFixed(2)}${cap ? ` of your $${cap} limit` : ""}.`,
+  ownerNearLimit: (pct: number, spent: number, cap: number) =>
+    `💶 Claude spending this month is $${spent.toFixed(2)}, ${pct}% of your $${cap} limit. When it reaches the limit, receipts and ideas stop working until you raise it in the Anthropic console (Tavola test workspace). Then tell me the new limit with /limit.`,
+  ownerLimitSet: (usd: number) => `👍 Got it: your limit is $${usd} a month. I'll message you at 50% and 80% of it.`,
+  ownerLimitHow: "Send /limit and the monthly spending limit you set in the Anthropic console, for example: /limit 5",
   ownerCredit: "⚠️ Claude refused a request: the credit balance looks too low. Receipts and ideas will fail until you top up in the Anthropic console (Tavola workspace).",
   ownerLimit: "⚠️ Claude refused a request: the spending limit has been reached. Receipts and ideas will fail until you raise the limit in the Anthropic console (Tavola workspace).",
   ownerKeyRefused: "⚠️ Claude refused the API key. Check ANTHROPIC_API_KEY in Supabase secrets.",
@@ -255,7 +259,7 @@ export const T = {
   ownerExportNotFound: (code: string) => `I couldn't find a participant with code ${code} who has started the bot.`,
   ownerExported: (code: string) => `Sent ${code} a file with all their data.`,
   ownerHelp:
-    "Your tools:\n/pausebot – pause Pronto for everyone\n/resumebot – switch it back on\n/spend – Claude spending today and this month\n/waitlist – approve or decline people on the waiting list\n/export CODE – send that participant a file with all their data",
+    "Your tools:\n/pausebot – pause Pronto for everyone\n/resumebot – switch it back on\n/spend – Claude spending today and this month\n/limit 5 – tell me your monthly spending limit, so I warn you at 50% and 80%\n/waitlist – approve or decline people on the waiting list\n/export CODE – send that participant a file with all their data",
   // Freezer (scripts section 8). Approved by Martin, 1 November 2026.
   frozen: (name: string, plural = false) =>
     `❄️ Got it, the ${name} ${plural ? "are" : "is"} in your freezer now. I'll leave ${plural ? "them" : "it"} out of meal ideas until you take ${plural ? "them" : "it"} out.`,

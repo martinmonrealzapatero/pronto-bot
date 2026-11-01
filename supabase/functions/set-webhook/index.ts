@@ -36,6 +36,7 @@ Deno.serve(async () => {
           { command: "help", description: "What you can ask Pronto" },
           { command: "owner", description: "Your tools (Martin only)" },
           { command: "spend", description: "Claude spending today and this month" },
+          { command: "limit", description: "Your monthly limit, e.g. /limit 5" },
           { command: "waitlist", description: "People on the waiting list" },
           { command: "pausebot", description: "Pause Pronto for everyone" },
           { command: "resumebot", description: "Switch Pronto back on" },

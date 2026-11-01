@@ -23,7 +23,7 @@ import {
   decodeRefs, dictionaryKey, encodeRefs, FileRef, FOOD_GROUPS, readLabelDates,
   SHELF_DAYS as SHELF_DAYS_BY_GROUP,
 } from "../_shared/receipts.ts";
-import { clearState, continueSaved, keepOneCopy, processReceipt, setState } from "../_shared/receipt-flow.ts";
+import { clearState, continueSaved, halfButtons, keepOneCopy, processReceipt, setState } from "../_shared/receipt-flow.ts";
 import { applySetting, fridgeTap, handleCommand, handleFreeText, leaveNow, pauseNow, sendHelp } from "../_shared/free-text.ts";
 
 const OWNER_ID = Deno.env.get("OWNER_TELEGRAM_ID") ?? "";
@@ -181,10 +181,7 @@ async function receiveFile(p: any, chatId: number, ref: FileRef, state: any) {
     await sql`delete from receipts where id = ${related}`;
     if (isPhoto && n > 0) {
       await setState(p.id, "half_or_whole", receiptId);
-      return sendMessage(chatId, T.halfOrWhole, [[
-        { text: T.wholeReceipt, callback_data: `h:whole:${receiptId}` },
-        { text: T.oneOfTwo, callback_data: `h:half:${receiptId}` },
-      ]]);
+      return sendMessage(chatId, T.halfOrWhole, [halfButtons(receiptId)]);
     }
     await sendMessage(chatId, T.gotIt);
     return processReceipt(p, receiptId, { secondTry: true });
@@ -239,10 +236,9 @@ async function answerHalfText(p: any, chatId: number, waiting: string, receiptId
     await sql`delete from receipts where id = ${receiptId}`;
     return sendMessage(chatId, T.receiptDropped);
   }
-  const whole = { text: T.wholeReceipt, callback_data: `h:whole:${receiptId}` };
   return waiting === "half"
-    ? sendMessage(chatId, T.waitingOtherHalf, [[whole]])
-    : sendMessage(chatId, T.halfOrWhole, [[whole, { text: T.oneOfTwo, callback_data: `h:half:${receiptId}` }]]);
+    ? sendMessage(chatId, T.waitingOtherHalf, [halfButtons(receiptId, true)])
+    : sendMessage(chatId, T.halfOrWhole, [halfButtons(receiptId)]);
 }
 
 async function newReceipt(pid: string, ref: FileRef): Promise<string> {

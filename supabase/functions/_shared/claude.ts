@@ -56,6 +56,8 @@ export async function askJson<T>(opts: {
   }
 
   await logCall(opts.purpose, res.model ?? opts.model, res.usage, opts.participantId);
+  // Spending warnings straight away, not only at the next background run.
+  await import("./owner.ts").then((o) => o.checkSpending()).catch(() => {});
 
   if (res.stop_reason === "refusal" || res.stop_reason === "max_tokens") return null;
   const text = (res.content ?? []).filter((b: any) => b.type === "text").map((b: any) => b.text).join("");
