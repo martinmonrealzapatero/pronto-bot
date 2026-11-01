@@ -70,7 +70,7 @@ Rules:
 - raw_text is the line as printed. name is a short, plain English name without the brand or store name, at most 4 words (for example "Pumpkin ravioli", "Minced beef", "Coconut skyr"). Never invent sizes or weights.
 - Assign one food_group and a storage place. If in doubt, choose fridge: better safe than sorry. Anything sold in the chilled aisle goes in the fridge (for example piadina, wraps, fresh pasta, skyr, yoghurt, cheese, ham), and so do tomatoes, berries and most fresh fruit and vegetables. Use pantry only for dry, tinned, jarred or bottled goods that keep closed at room temperature, and counter only for loaves from the bakery, bananas, potatoes, onions and garlic.
 - staple_kind: if the item is a typical breakfast or snack food, say which (for example skyr or yoghurt is yoghurt_or_skyr, milk is milk); otherwise an empty string.
-- total_eur is the total printed on the receipt. purchased_on is the purchase date printed on the receipt (usually near the top or bottom, for example 22/10/2026), written as YYYY-MM-DD, or an empty string only if no date is printed.
+- total_eur is the total printed on the receipt (TOTALE). If no total line is printed (for example the top half of a long receipt), total_eur is 0. Never add up the lines yourself. purchased_on is the purchase date printed on the receipt (usually near the top or bottom, for example 22/10/2026), written as YYYY-MM-DD, or an empty string only if no date is printed.
 - Read prices digit by digit; the sum of line prices minus discounts should equal the total. If it does not, look again at unclear prices before answering.
 - Set confidence below 0.8 when an item's meaning is a guess.
 - Only when an item is ambiguous and the answer changes how long it keeps (for example couscous: a dry packet or a chilled ready dish), add a short question and 2 options, each with the food_group it would mean. Otherwise leave question empty and options empty. At most one item per receipt.
@@ -210,6 +210,18 @@ export function decodeRefs(s: string | null): FileRef[] {
   });
 }
 
+// The real type of a file, from its first bytes: a label from the phone can
+// be wrong (a PNG sent as a "JPEG", a PDF named .jpg). Falls back to the label.
+export function sniffType(bytes: Uint8Array, label: string): string {
+  const b = bytes;
+  if (b[0] === 0x25 && b[1] === 0x50 && b[2] === 0x44 && b[3] === 0x46) return "application/pdf";
+  if (b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47) return "image/png";
+  if (b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return "image/jpeg";
+  if (b[0] === 0x47 && b[1] === 0x49 && b[2] === 0x46) return "image/gif";
+  if (b[8] === 0x57 && b[9] === 0x45 && b[10] === 0x42 && b[11] === 0x50) return "image/webp";
+  return label;
+}
+
 // Returns null if a file is no longer available from Telegram.
 async function contentBlocks(refs: FileRef[]): Promise<unknown[] | null> {
   const blocks: unknown[] = [];
@@ -217,10 +229,11 @@ async function contentBlocks(refs: FileRef[]): Promise<unknown[] | null> {
     const bytes = await downloadFile(r.fileId);
     if (!bytes) return null;
     const data = Buffer.from(bytes).toString("base64");
+    const type = sniffType(bytes, r.mime);
     blocks.push(
-      r.mime === "application/pdf"
+      type === "application/pdf"
         ? { type: "document", source: { type: "base64", media_type: "application/pdf", data } }
-        : { type: "image", source: { type: "base64", media_type: r.mime, data } },
+        : { type: "image", source: { type: "base64", media_type: type, data } },
     );
   }
   return blocks;

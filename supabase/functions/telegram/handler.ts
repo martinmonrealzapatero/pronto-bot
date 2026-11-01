@@ -173,11 +173,13 @@ async function receiveFile(p: any, chatId: number, ref: FileRef, state: any) {
   await logEvent(p.id, "receipt_received", { kind: isPhoto ? "photo" : "file" });
 
   // After "hard to read": a file replaces the earlier reading; for a photo,
-  // ask whether it is the whole receipt or one of two halves.
+  // ask whether it is the whole receipt or one of two halves. When nothing
+  // at all could be read before, the new photo is simply read (second try).
   if (waiting === "resend") {
     await clearState(p.id);
+    const [{ n }] = await sql`select count(*)::int as n from items where receipt_id = ${related}`;
     await sql`delete from receipts where id = ${related}`;
-    if (isPhoto) {
+    if (isPhoto && n > 0) {
       await setState(p.id, "half_or_whole", receiptId);
       return sendMessage(chatId, T.halfOrWhole, [[
         { text: T.wholeReceipt, callback_data: `h:whole:${receiptId}` },

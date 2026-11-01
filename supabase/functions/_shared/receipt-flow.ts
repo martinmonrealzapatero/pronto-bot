@@ -84,6 +84,31 @@ export async function processReceipt(
     return sendMessage(chatId, T.notReceipt);
   }
 
+  // Nothing readable on it: never "Done. I found 0 items". A photo gets one
+  // request for a sharper copy (as for a total that doesn't add up); after
+  // that, or for a file, Pronto says it can't read it and adds nothing.
+  const singlePhoto = refs.length === 1 && refs[0].kind === "photo";
+  if (!x.lines.some((l) => (l.price_eur ?? 0) > 0)) {
+    await logEvent(p.id, "error_unreadable", { reason: "nothing_read" });
+    if (singlePhoto && !opts.secondTry && !opts.correction) {
+      await setState(p.id, "resend", receiptId);
+      return sendMessage(chatId, T.uncertain);
+    }
+    await sql`delete from receipts where id = ${receiptId}`;
+    return sendMessage(chatId, T.cantRead);
+  }
+
+  // Items but no total: probably the top half of a long receipt. Ask before
+  // saving anything; the other half is then read together with it.
+  if (!(x.total_eur > 0) && singlePhoto && !opts.secondTry && !opts.correction) {
+    await setState(p.id, "half_or_whole", receiptId);
+    await logEvent(p.id, "half_asked", { reason: "no_total" });
+    return sendMessage(chatId, T.halfOrWhole, [[
+      { text: T.wholeReceipt, callback_data: `h:whole:${receiptId}` },
+      { text: T.oneOfTwo, callback_data: `h:half:${receiptId}` },
+    ]]);
+  }
+
   const saved = await saveReading(p.id, receiptId, x);
   await logEvent(p.id, "extraction_done", { lines: x.lines.length });
   await logEvent(p.id, saved.totalOk ? "total_check_pass" : "total_check_fail");
@@ -130,7 +155,7 @@ async function findDuplicates(receiptId: string): Promise<string[]> {
   const rows = await sql`
     select r2.id from receipts r1
     join receipts r2 on r2.participant_id = r1.participant_id and r2.id <> r1.id
-    where r1.id = ${receiptId}
+    where r1.id = ${receiptId} and r1.total_eur > 0
       and lower(r2.store) = lower(r1.store) and r2.total_eur = r1.total_eur
       and r2.status in ('read', 'tentative', 'needs_review', 'confirmed')
       and (

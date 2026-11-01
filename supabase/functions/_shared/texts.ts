@@ -106,6 +106,8 @@ export const T = {
   labelThanks: "Thanks, that helps. I've updated the dates.",
   notReceipt: "That doesn't look like a receipt. Try a clearer photo of the whole receipt, or a PDF.",
   totalMismatch: "I might have missed something. Martin will check it and I'll confirm shortly.",
+  // New wording, waiting for Martin's approval:
+  cantRead: "I still can't read this receipt, so I haven't added anything. A PDF or e-receipt works best, if your supermarket offers one.",
   serviceProblem: "I'm having trouble right now. I'll try again soon, so no need to resend.",
   uncertain:
     "Some lines were hard to read. Could you send the receipt as a file or PDF instead, or as two photos, one of each half? That keeps more detail.",
