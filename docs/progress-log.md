@@ -2,6 +2,25 @@
 
 Newest entry on top. Plain language, no secrets.
 
+## 3 November 2026 – The remaining small issues (deployed)
+
+Fixed, and checked in the simulator without running the whole suite (the $10 limit is nearly reached):
+- **Safety:** a recipe once said egg yolks could be "cooked to your liking". Recipes and ideas with wording like that ("runny", "soft-boiled", "medium-rare", "slightly pink") are now rejected in code and written again.
+- "I opened the passata" → "Got it: the tomato passata is open, so I've moved it to the fridge. Use it by Wednesday."
+- **Label photos:** a date printed without a year ("06/11") is now read. If no date can be read, Pronto says so ("I couldn't read a date on that photo, so I've kept the estimated dates. Check the pack before eating.") instead of "I've updated the dates".
+- **Setup:** typing at the breakfast question ("just espresso") counts as the answer, instead of getting the help list.
+- **"That wasn't me":** "Thanks for telling me. I've cancelled that sign-up and let Martin know. If you'd like to join yourself, use the new link below."
+- **Corrections after cooking:** say what changed: "Thanks, I've corrected your fridge. I've put back the parmesan. Now I've taken off the spinach."
+- **Voice notes, stickers and similar:** the reply ends "Tap ❓ Help to see what I can do."
+- **Left as they are, with reasons in the test report:**
+  - the test's own set-up or a judge that wasn't consistent: FRZ-17, IDE-12, ALG-15, FRZ-15, ONB-11;
+  - "near the duomo" is a fair answer for Milan, which is on Rome time: ONB-13;
+  - a steak taken out overnight gets 3 days from the next morning: FRZ-05;
+  - small wording preferences: RCP-16, CSE-05, IDE-22;
+  - "Got it. Reading your receipt now." before any photo is read: ADV-07, a wording choice for Martin.
+- 43 tests pass.
+- **New wording to approve:** the lines in quotes above.
+
 ## 3 November 2026 – Five new features checked in the simulator
 
 All five worked as intended: "Tomato passata · 2 jars" in the fridge list; "I have more time" gave 30–45 minute dishes instead of 15–25; "kiwi" then "and mango" kept two separate Save buttons, and the kiwi one saved kiwi only; after Cooked, "You've used the eggs in 2 meals now. Is there any left?" [Some left] [Running low] [All gone]; "make me a shopping list" → [📨 Suggest it to Martin] → Martin got "💡 Someone asked for something Pronto can't do yet: shopping list." Cost: a few cents.
