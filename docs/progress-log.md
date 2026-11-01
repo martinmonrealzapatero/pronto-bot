@@ -5,7 +5,7 @@ Newest entry on top. Plain language, no secrets.
 ## 1 November 2026 – Wording approved; recipes never a dead end (deployed)
 
 - **All waiting wording approved** by Martin in one list (49 items: sign-up tip and button hint, help list, bot description, receipt halves and duplicates, fridge and use-by replies, meal ideas and recipe buttons, More ideas and Buy, cooked-something-else replies, settings, allergies and diet, pause and data export, and his own tool messages). Every "waiting for approval" note in the code is now marked approved, except the three new lines below.
-- **Bot description** now says Pronto will "remind you to use food before it goes off, so less ends up in the bin" instead of "tell you what to use first", to show the value of less waste. (Live after re-running set-webhook.)
+- **Bot description** now says Pronto will "remind you to use food before it goes off, so less ends up in your bin" instead of "tell you what to use first", to show the value of less waste. (Live after re-running set-webhook.)
 - **Allergy change failing** (the AI service didn't answer) now says "Sorry, I couldn't save that change right now. Please send it again in a few minutes."
 - **Recipes:** "I couldn't write a safe recipe for this one" is gone. It had never happened (3 recipes sent, none blocked), but it was a dead end. Now there's a third, simplest-possible try. If the AI service doesn't answer, the person gets "I couldn't get the recipe just now. Tap to try again." with [🔁 Try again]. If no safe version exists, they get "Sorry, I couldn't make that one fit your list safely. Here are the ideas again, pick another:" and the other ideas, with the ingredients released. The safety check itself is unchanged.
 - 34 tests pass.

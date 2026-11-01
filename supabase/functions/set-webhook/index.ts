@@ -46,7 +46,7 @@ Deno.serve(async () => {
     // bot's profile.
     await telegram("setMyDescription", {
       description:
-        "Hi, I'm Pronto 🥗 Send me photos or PDFs of your supermarket receipts and I'll keep a list of what's in your fridge, suggest meals from what you already have, and remind you to use food before it goes off, so less ends up in the bin. Part of Project Tavola, a small food pilot. Press Start to join.",
+        "Hi, I'm Pronto 🥗 Send me photos or PDFs of your supermarket receipts and I'll keep a list of what's in your fridge, suggest meals from what you already have, and remind you to use food before it goes off, so less ends up in your bin. Part of Project Tavola, a small food pilot. Press Start to join.",
     });
     await telegram("setMyShortDescription", {
       short_description: "Receipts in, meal ideas out: meals from what's already in your fridge. Part of Project Tavola.",
