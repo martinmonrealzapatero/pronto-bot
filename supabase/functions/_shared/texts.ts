@@ -243,6 +243,7 @@ export const T = {
   ownerSpendNow: (today: number, month: number) =>
     `💶 Claude spending: today $${today.toFixed(2)}, this month $${month.toFixed(2)}.`,
   ownerCredit: "⚠️ Claude refused a request: the credit balance looks too low. Receipts and ideas will fail until you top up in the Anthropic console (Tavola workspace).",
+  ownerLimit: "⚠️ Claude refused a request: the spending limit has been reached. Receipts and ideas will fail until you raise the limit in the Anthropic console (Tavola workspace).",
   ownerKeyRefused: "⚠️ Claude refused the API key. Check ANTHROPIC_API_KEY in Supabase secrets.",
   ownerWaitlistEmpty: "Nobody is on the waiting list.",
   ownerWaitlistItem: (code: string) => `${code} is on the waiting list.`,

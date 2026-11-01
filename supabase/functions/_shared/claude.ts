@@ -73,6 +73,7 @@ async function warnOwner(e: unknown) {
   const { alertOwner } = await import("./owner.ts");
   const { T } = await import("./texts.ts");
   if (/credit balance/i.test(detail)) await alertOwner("credit", T.ownerCredit);
+  else if (/usage limit|spend(ing)? limit/i.test(detail)) await alertOwner("limit", T.ownerLimit);
   else if (err?.status === 401 || err?.status === 403) await alertOwner("api_key", T.ownerKeyRefused);
 }
 
