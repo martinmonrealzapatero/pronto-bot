@@ -2,6 +2,28 @@
 
 Newest entry on top. Plain language, no secrets.
 
+## 2 November 2026 – The 232-interaction test suite: 47 → 157 passing (deployed)
+
+All 232 test conversations from the fix prompt were run through the simulator. Full write-up: `supabase/functions/tests/sim/test_report.md`. Run again with one command, from `supabase/functions`: `python3 -I tests/sim/run_suite.py`.
+- **First full run: 47 of 232.** The biggest cause wasn't the bot's answers but the database: copies of the bot kept idle connections open and used up all 60 slots, so about 90 tests got a server error. Real participants could have hit this. Fixed: idle connections close after 5 seconds.
+- **Serious, fixed:** a *forwarded* "delete all your data" deleted everything. Forwarded messages now never delete or change anything.
+- **Safety, fixed:** soy sauce was suggested to a coeliac (now counts as gluten); raw-egg tiramisu blocked in code; babies, pregnancy and photos of a rash get the health reply; food-safety answers always in English, with cooking temperatures and "past its date" covered; "smells off" answers offer [🗑 Mark the salmon as gone].
+- **Understanding, fixed:** Pronto remembers which foods it just talked about (item references only, never words), so "I froze it", "actually I finished it" and "no wait, not the milk, the cream" work. "Recipe for the second one" shows it. Several requests in one message are all handled. A waiting question no longer swallows a different request. "Latte" finds milk.
+- **New, as Martin asked:** when Pronto can't do something it says so and offers [📨 Suggest it to Martin]. Martin gets "💡 Someone asked for something Pronto can't do yet: shopping list." Only a short label is sent: never the person's words, name or code, and nothing is stored.
+- **After fixes: 157 of 232.** Of the 75 left, about 30 are the simulator not setting up the starting point, 9 are fixed but not re-run, and 11 are questions for Martin. The rest is listed in the report.
+- Spending stopped at $4.14 of the $5 limit. Running every high-priority test 3 times, as the fix prompt asks, needs about $3 more.
+- 40 tests pass. Wording approved by Martin (2 November), except the newest lines in the report's fix list (forwarded message, "suggest it to Martin", "before any ideas…", privacy line about messages, voice notes and stickers, "Throwing it out?").
+
+## 1 November 2026 – Warning before the Claude spending limit (deployed)
+
+Martin: "I never received a message saying we were edging the spend limit."
+- **Why:** Pronto only messaged at every $5 spent and didn't know the limit set in the Anthropic console. The "limit reached" message did fire, but inside the test simulator, so it was swallowed.
+- **Now:** Pronto knows the limit ($5, set today). It messages Martin at 50% and 80% of it: "💶 Claude spending this month is $4.02, 80% of your $5 limit. When it reaches the limit, receipts and ideas stop working until you raise it in the Anthropic console (Tavola test workspace). Then tell me the new limit with /limit." It checks after every Claude call, not only every 15 minutes.
+- **New command:** "/limit 10" tells Pronto a new limit ("👍 Got it: your limit is $10 a month. I'll message you at 50% and 80% of it."). /spend now shows "…this month $2.12 of your $5 limit." It's in /owner and the menu.
+- **Simulator:** alerts about the real account (limit reached, credit, spending) now reach Martin even during test runs. The simulator's own planner and judge use the smaller model, and a run stops starting tests when less than $0.75 is left under the limit, high-priority tests first.
+- 38 tests pass.
+- Wording approved by Martin, 2 November.
+
 ## 1 November 2026 – Understanding how a defrost is going (deployed)
 
 Martin: make sure Pronto understands people saying something has, or hasn't, defrosted. Simulated first; 7 of 12 messages were handled badly, now all are sensible:
@@ -13,7 +35,7 @@ Martin: make sure Pronto understands people saying something has, or hasn't, def
 - "I left the wings on the counter" → the food-safety answer ("when in doubt, throw it out"), not the help list.
 - Mixed: "took the wings out, but the mince is still in the freezer" → both handled.
 - 37 tests pass.
-- **New wording to approve:** the four replies in quotes above.
+- Wording approved by Martin, 2 November.
 
 ## 1 November 2026 – "Freeze any of it?" and "take it out tonight" (deployed)
 

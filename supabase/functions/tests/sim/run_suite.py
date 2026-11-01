@@ -325,7 +325,7 @@ def main():
             saved = {**r, "transcript": [
                 {"step": i, "bot": e.get("bot", e)} for i, e in enumerate(r.get("transcript", []))]}
             f.write(json.dumps(saved, ensure_ascii=False) + "\n")
-    write_report(final, os.path.join(HERE, "test_report.md"))
+    write_report(final, os.path.join(HERE, "last_run.md"))  # test_report.md is the written-up report
     print(f"\n{sum(r['pass'] for r in final)}/{len(final)} passed; flaky: {[r['id'] for r in final if r['flaky']]}")
 
 

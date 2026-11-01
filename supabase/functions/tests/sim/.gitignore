@@ -1,3 +1,4 @@
 results*.jsonl
 debug.jsonl
 run*.log
+last_run.md
