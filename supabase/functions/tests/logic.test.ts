@@ -384,3 +384,12 @@ Deno.test("new texts: suggestions to Martin carry a label only", async () => {
   assertEquals(T.ownerFeature("shopping list"), "💡 Someone asked for something Pronto can't do yet: shopping list.");
   assertEquals(T.suggestIt.length < 30, true);
 });
+
+Deno.test("think wider: more time and something quicker", async () => {
+  const { widerMinutes } = await import("../_shared/meals.ts");
+  assertEquals(widerMinutes(30, "more"), 60);
+  assertEquals(widerMinutes(60, "more"), 90);
+  assertEquals(widerMinutes(30, "less"), 15);
+  assertEquals(widerMinutes(15, "less"), 10);
+  assertEquals(widerMinutes(30, "stay"), undefined);
+});

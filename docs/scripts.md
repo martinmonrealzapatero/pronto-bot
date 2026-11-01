@@ -145,9 +145,11 @@ For households of 2 or more, add \[Cooking for 3 ▾\] so the headcount can be c
 
 **Trigger:** the person taps \[More ideas\] under the daily message, or says they don't like the options.
 
-> Want me to think wider? \[Stay with what I have\] \[I'm open to buying a few things\]
+> Want me to think wider? \[Stay with what I have\] \[I'm open to buying a few things\] \[⏱️ I have more time\] \[⚡ Something quicker\]
 
 - **Stay with what I have:** three different options that use only what is already in the fridge.
+- **⏱️ I have more time** (Martin, 2 November): new ideas with at least 30 minutes more than their usual cooking time (double it, up to 90 minutes); slower dishes (oven, slow-cooked, homemade) are welcome.
+- **⚡ Something quicker:** new ideas within 15 minutes (10 if their usual time is 15 or less).
 - **I'm open to buying a few things:** up to 3 options that need at most 3 new items. Each shows what to buy and why it makes the meal better (for example, "Add a lemon and this chicken becomes a proper dinner"). In the first weeks the items are simply listed in the message; the shopping list comes in week 3 (section 13).
 
 **Rules:** the default message never asks the person to buy anything. Any shopping need is opt-in. Track how often the second path is chosen, since it shows demand for recipe-driven shopping.

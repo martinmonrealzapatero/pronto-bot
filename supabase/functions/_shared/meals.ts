@@ -92,7 +92,7 @@ export async function sendIdeas(
   p: P,
   slot: "lunch" | "dinner",
   opts: {
-    request?: string; scheduled?: boolean; servings?: number; minutes?: number;
+    request?: string; scheduled?: boolean; servings?: number; minutes?: number; longer?: boolean;
     avoid?: string[]; allowBuying?: boolean;
   } = {},
 ): Promise<boolean> {
@@ -139,6 +139,7 @@ export async function sendIdeas(
     urgent ? `Most urgent food: ${safe.indexOf(urgent)}.` : "",
     recent.length ? `Recent dishes: ${recent.map((r) => r.dish_name).join(", ")}.` : "",
     opts.request ? `Request: ${opts.request}` : "",
+    opts.longer ? "They have more time today: dishes that take longer (oven, slow-cooked, homemade) are welcome." : "",
     opts.avoid?.length ? `Do not suggest these dishes again: ${opts.avoid.join(", ")}.` : "",
     opts.allowBuying
       ? "Buying is allowed: each meal may add up to 3 foods to buy (to_buy), each with one short line on why it makes the meal better. The main ingredients still come from the list."
@@ -280,19 +281,34 @@ export function thinkWiderButtons(suggestionId: string) {
   return [
     [{ text: T.stayWithFridge, callback_data: `x:${suggestionId}:stay` }],
     [{ text: T.openToBuying, callback_data: `x:${suggestionId}:buy` }],
+    [
+      { text: T.moreTime, callback_data: `x:${suggestionId}:more` },
+      { text: T.lessTime, callback_data: `x:${suggestionId}:less` },
+    ],
   ];
+}
+
+// Cooking time for "I have more time" / "Something quicker", from the
+// person's usual time: at least 30 minutes more (up to 90), or 15 minutes.
+export function widerMinutes(usual: number, choice: string): number | undefined {
+  if (choice === "more") return Math.min(90, Math.max(usual + 30, usual * 2));
+  if (choice === "less") return usual <= 15 ? 10 : 15;
+  return undefined;
 }
 
 // New ideas after "think wider": never the dishes already shown; with
 // buying allowed, up to 3 extra items per meal.
-export async function moreIdeas(p: P, suggestionId: string, buy: boolean): Promise<boolean> {
+export async function moreIdeas(p: P, suggestionId: string, choice: string): Promise<boolean> {
   const [s] = await sql`select slot, servings, options from suggestions where id = ${suggestionId} and participant_id = ${p.id}`;
   if (!s) return false;
-  await logEvent(p.id, buy ? "open_to_buying" : "stay_with_fridge");
+  const event = { buy: "open_to_buying", more: "more_time", less: "less_time" }[choice] ?? "stay_with_fridge";
+  await logEvent(p.id, event);
   return sendIdeas(p, s.slot, {
     servings: s.servings,
     avoid: (s.options as Option[]).map((o) => o.title),
-    allowBuying: buy,
+    allowBuying: choice === "buy",
+    minutes: widerMinutes(p.weekday_cook_minutes ?? 30, choice),
+    longer: choice === "more",
   });
 }
 

@@ -229,6 +229,8 @@ export const T = {
   thinkWider: "Want me to think wider?",
   stayWithFridge: "Stay with what I have",
   openToBuying: "I'm open to buying a few things",
+  moreTime: "⏱️ I have more time",
+  lessTime: "⚡ Something quicker",
   buyLine: (items: string) => `Buy: ${items}`,
   backButton: "↩️ Back",
   cookedNoted: "Great, enjoy! I've noted it and updated your fridge.",

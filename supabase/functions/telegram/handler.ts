@@ -439,11 +439,13 @@ async function handleCallback(cb: any) {
     return;
   }
 
-  // [Stay with what I have] / [I'm open to buying a few things].
+  // [Stay with what I have] / [I'm open to buying a few things] /
+  // [I have more time] / [Something quicker].
   if (data.startsWith("x:")) {
     const [, suggestionId, choice] = data.split(":");
-    await editMessage(chatId, messageId, `${T.thinkWider} ✓ ${choice === "buy" ? T.openToBuying : T.stayWithFridge}`);
-    await moreIdeas(p, suggestionId, choice === "buy");
+    const label = { buy: T.openToBuying, more: T.moreTime, less: T.lessTime }[choice] ?? T.stayWithFridge;
+    await editMessage(chatId, messageId, `${T.thinkWider} ✓ ${label}`);
+    await moreIdeas(p, suggestionId, choice);
     return;
   }
 

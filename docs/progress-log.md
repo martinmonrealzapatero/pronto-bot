@@ -2,6 +2,15 @@
 
 Newest entry on top. Plain language, no secrets.
 
+## 2 November 2026 – "More time" and "something quicker" (deployed)
+
+Martin: when someone wants other options, let them ask for more or less cooking time too.
+- "Want me to think wider?" now has four buttons: [Stay with what I have] [I'm open to buying a few things] [⏱️ I have more time] [⚡ Something quicker].
+- **More time:** new ideas with at least 30 minutes more than their usual time (double it, up to 90 minutes), and slower dishes welcome. Simulated: a 50-minute crustless quiche and 30-minute baked eggs, instead of 12–25 minute omelettes.
+- **Something quicker:** within 15 minutes (10 if they usually cook for 15 or less). Simulated: dishes of 10, 12 and 15 minutes.
+- The dishes already shown are never repeated, and allergies and diet are filtered in code as always. 41 tests pass.
+- **New wording to approve:** the two button labels.
+
 ## 2 November 2026 – Spending warnings really sent; Martin's decisions built (deployed)
 
 - **Spending warnings didn't arrive.** Both (50% and 80%) fired during test runs. The test simulator fakes every Telegram message, so they were recorded as sent but never went out. Fixed: real alerts now go out even mid-test, and a failed send is tried again instead of being marked as done. The 80% warning was sent again for real, and Martin confirmed it arrived.
