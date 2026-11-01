@@ -371,7 +371,10 @@ export async function ideasTap(
   pid: string, suggestionId: string, choice: string,
 ): Promise<{ ok: boolean; title?: string; option?: Option; servings?: number }> {
   const [s] = await sql`select * from suggestions where id = ${suggestionId} and participant_id = ${pid}`;
-  if (!s || s.tapped_at) return { ok: false };
+  // A different idea tapped while one is planned (not cooked yet): switch to
+  // it. Only one recipe is planned at a time, so the first one's foods are freed.
+  const switching = s?.outcome === "planned" && ["1", "2", "3"].includes(choice) && Number(choice) !== s.tapped_option;
+  if (!s || (s.tapped_at && !switching)) return { ok: false };
 
   if (["1", "2", "3"].includes(choice)) {
     const o: Option | undefined = s.options[Number(choice) - 1];
