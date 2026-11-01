@@ -139,7 +139,8 @@ export async function freezerUpdate(
         const known = other.byWord.get(word)?.[0];
         if (known) {
           const name = shortName(known.name).toLowerCase();
-          lines.push((change === "frozen" ? T.alreadyFrozen : T.alreadyThawing)(escapeHtml(name), isPlural(name)));
+          lines.push(change === "frozen" ? T.alreadyFrozen(escapeHtml(name), isPlural(name))
+            : T.alreadyThawing(escapeHtml(name), isPlural(name), known.est_use_by ? byWhen(known.est_use_by, tz) : ""));
         } else lines.push(change === "frozen" ? T.fridgeNotFound(w) : T.notInFreezer(w));
       }
     }

@@ -171,6 +171,7 @@ export const T = {
   setupLeaveOut: (foods: string) => `Got it, I'll always leave out: ${foods}.`,
   dataCopyAsked: "I've asked Martin to send you a file with everything I hold about you. It will come here in this chat.",
   ownerDataCopy: (code: string) => `${code} asked for a copy of their data. Send it with /export ${code}`,
+  loneHalf: "The other half didn't come, so I've read this half on its own. I couldn't check the total, because part of the receipt is missing.",
   suggestIt: "📨 Suggest it to Martin",
   suggestionSent: "Thanks, I've passed the idea to Martin, without your name.",
   ownerFeature: (label: string) => `💡 Someone asked for something Pronto can't do yet: ${label}.`,
@@ -307,7 +308,8 @@ export const T = {
   freezeWhich: (food: string) => `Which ${food} did you freeze?`,
   thawWhich: (food: string) => `Which ${food} did you take out?`,
   alreadyFrozen: (name: string, plural = false) => `The ${name} ${plural ? "are" : "is"} already in your freezer.`,
-  alreadyThawing: (name: string, plural = false) => `The ${name} ${plural ? "are" : "is"} already defrosting in your fridge.`,
+  alreadyThawing: (name: string, plural = false, by = "") =>
+    `The ${name} ${plural ? "are" : "is"} already defrosting in your fridge.${by ? ` Cook ${plural ? "them" : "it"} by ${by}.` : ""}`,
   notInFreezer: (name: string) => `I couldn't find ${name} in your freezer list.`,
   // Freeze it (scripts section 8, wording from the scripts).
   freezeOffer: (by: string) => `You have more meat than you'll probably cook by ${by}. Freeze any of it?`,

@@ -75,6 +75,10 @@ async function handleMessage(msg: any) {
     where participant_id = ${p.id} and expires_at > now()`;
 
   if (state && text) {
+    // "Cancel" typed while an allergy or diet change waits for [Save].
+    if (state.waiting_for.startsWith("diet_confirm:") && /^(no,? )?(cancel|annulla)( that| it| this)?[.!]*$/i.test(text)) {
+      return sendMessage(chatId, await dietConfirm(p.id, "no:latest"), undefined, true);
+    }
     if (state.waiting_for === "city") return answerCity(p, chatId, text);
     if (state.waiting_for === "breakfast_other") return answerBreakfastOther(p, chatId, text);
     // Setup's allergy question must be answered before any ideas.
@@ -89,7 +93,8 @@ async function handleMessage(msg: any) {
     // A message that is clearly another request is handled as that request.
     const asked = { correction: T.offPrompt, cooked_other: T.whatDidYouMake }[state.waiting_for as string]
       ?? (state.waiting_for.startsWith("cooked_fix:") ? T.whatToChange : null);
-    if (asked && p.status === "approved" && await otherRequest(p, chatId, asked, text)) {
+    const foodsAreAnswers = state.waiting_for.startsWith("cooked_fix:") || state.waiting_for === "correction";
+    if (asked && p.status === "approved" && await otherRequest(p, chatId, asked, text, foodsAreAnswers)) {
       await clearState(p.id);
       return;
     }
@@ -364,6 +369,8 @@ async function handleCallback(cb: any) {
   }
   if (data === "w:y" && p.status === "waitlisted") {
     await editMessage(chatId, messageId, T.full);
+    if (await hasEvent(p.id, "waitlist_kept")) return; // a second tap: already confirmed
+    await logEvent(p.id, "waitlist_kept");
     return sendMessage(chatId, T.onWaitlist);
   }
   if (data === "w:n" && p.status === "waitlisted") {
@@ -674,7 +681,7 @@ async function notMe(p: any, chatId: number, messageId: number) {
 // Setup, asked once after approval, in this order. Each step is skipped
 // once it has an answer; the welcome message comes last.
 
-async function nextSetupStep(pid: string, chatId: number) {
+export async function nextSetupStep(pid: string, chatId: number) {
   const [p] = await sql`
     select p.*, h.participant_id as has_habits, h.breakfast_items, h.breakfast_days_per_week
     from participants p left join habits h on h.participant_id = p.id

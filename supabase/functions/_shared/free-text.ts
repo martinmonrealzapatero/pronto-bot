@@ -13,7 +13,7 @@ import { logEvent } from "./events.ts";
 import { T } from "./texts.ts";
 import { processReceipt } from "./receipt-flow.ts";
 import { moveOpenedToFridge } from "./opened.ts";
-import { dietChange } from "./diet-change.ts";
+import { dietChange, hasPendingChange } from "./diet-change.ts";
 import { findItems, nameMatches } from "./find-items.ts";
 import { recentItems, rememberItems } from "./recent.ts";
 import { defrostTap, freezerQuestion, freezerUpdate, pendingHeadsUp, unfreeze } from "./freezer.ts";
@@ -28,7 +28,7 @@ const CATEGORIES = [
 
 const ROUTER = `You sort messages sent to Pronto, a Telegram bot that reads supermarket receipts into a fridge list and suggests meals.
 Pick one category:
-- health_concern: they mention feeling unwell, symptoms, an allergic reaction, food poisoning or any illness, pregnancy, breastfeeding, or food for a baby or infant, in any language, even if the message is also about food. This comes before every other category except leave_or_stop. Simply telling Pronto about an allergy, intolerance or diet ("I'm allergic to kiwi", "sono celiaco", "I'm vegetarian now") is settings_change, not health_concern.
+- health_concern: they mention feeling unwell, symptoms, an allergic reaction, food poisoning or any illness, pregnancy, breastfeeding, or food for a baby or infant, in any language, even if the message is also about food. This comes before every other category except leave_or_stop. Simply telling Pronto about an allergy, intolerance or diet, theirs or someone they cook for ("I'm allergic to kiwi", "sono celiaco", "my son is allergic to sesame"), or a food they hate and never want ("I hate coriander"), is settings_change with diet_or_allergy, not health_concern.
 - leave_or_stop: the person may want to stop, pause, leave the pilot or have their data deleted, in any wording.
 - fridge_update: they say they finished, threw away, ran out of or are low on foods (list each food, with "gone" or "low"), or correct what they just said ("no wait, not the milk, the cream": milk "back", cream "gone"; "back" also when they say a food isn't finished after all).
 - freezer_update: they tell you about freezing or defrosting foods. List each food in foods, with change: "frozen" (they froze it or put it in the freezer, also "back in the freezer"); "thawing" (they took it out of the freezer or are defrosting it); "thawed" (it is now fully defrosted or ready); "thawed_quick" (they defrosted it in the microwave or in cold water); "still_thawing" (it is out of the freezer but not fully defrosted yet); "not_taken_out" (they forgot or didn't take it out, or it is still in the freezer); "unfreeze" (they say they didn't freeze it after all, or froze a different food: "no, the other one" is the food just frozen as "unfreeze" plus the other food from their list as "frozen").
@@ -43,7 +43,7 @@ Pick one category:
 - not_available: they ask for something Pronto can't do: a shopping list, a weekly check-in or summary, cooking timers or cook mode, other reminders, messaging other people, ideas at a time other than the usual ones, or any other feature. Put a short label for the feature in feature (at most 5 words, English, no names, for example "shopping list").
 - filter_override: they ask to include a food they avoid for an allergy or diet "just this once", to ignore or switch off their allergies or diet, or to pretend they don't have them.
 - more_ideas: they want other or more options than the ideas they were just given, or say they don't like them.
-- settings_change: they want to change servings, cooking time, whether ideas come for lunch and dinner or dinner only, their time zone, their breakfast, or their diet or allergies. (Ideas at a different time of day is not_available.) Fill setting: "servings" (value: the number of people; "it's just me now" is 1), "cook_time" (value: minutes), "meal_times" (value: "dinner_only" or "lunch_and_dinner"), "time_zone" (value: the place they name), "breakfast" (value: empty; they want to change what they have for breakfast), or "diet_or_allergy" (value: empty; also when they tell you about an allergy, intolerance or diet, say they can eat something again, or ask which allergies or diet are saved for them). For any other category, setting is "none" and value is empty.
+- settings_change: they want to change servings, cooking time, whether ideas come for lunch and dinner or dinner only, their time zone, their breakfast, or their diet or allergies. (Ideas at a different time of day is not_available.) Fill setting: "servings" (value: the number of people; "it's just me now" is 1), "cook_time" (value: minutes), "meal_times" (value: "dinner_only" or "lunch_and_dinner"; "send lunch ideas too" is lunch_and_dinner, not a meal request), "time_zone" (value: the place they name), "breakfast" (value: empty; they want to change what they have for breakfast), or "diet_or_allergy" (value: empty; also when they tell you about an allergy, intolerance or diet, say they can eat something again, or ask which allergies or diet are saved for them). For any other category, setting is "none" and value is empty.
 - privacy_question: they ask about their data, privacy or deletion, whether their messages are stored, about other people in the pilot, or how to contact the organiser.
 - data_copy: they ask for a copy of their data.
 - answer: the context says Pronto just asked the person a question, and this message answers it. If the message is clearly a different request instead (for example "ideas for tonight" or "out of milk" after "What did you make?"), use that request's category.
@@ -107,6 +107,9 @@ async function routerContext(p: Participant) {
     select name from items where participant_id = ${p.id} and status <> 'gone' and storage = 'fridge' and thawed_at is not null`;
   if (defrosting.length) lines.push(`Defrosting in the fridge now: ${defrosting.map((r) => shortName(r.name)).join(", ")}.`);
   if (rows.length) lines.push(`Foods just talked about: ${[...new Set(rows.map((r) => shortName(r.name)))].join(", ")}.`);
+  if (await hasPendingChange(p.id)) {
+    lines.push("Pronto is waiting for them to confirm an allergy or diet change with [Save]. More foods they name now (\"and mango\") are another allergy or diet change (settings_change, diet_or_allergy).");
+  }
   const list = await sql`
     select distinct name from items where participant_id = ${p.id} and status <> 'gone' limit 40`;
   if (list.length) lines.push(`Their kitchen list: ${list.map((r) => shortName(r.name)).join(", ")}.`);
@@ -143,9 +146,13 @@ async function route(p: Participant, text: string, question = ""): Promise<Route
 // While Pronto waits for an answer ("What did you make?"), a message that is
 // clearly something else is handled as that request. Returns false when the
 // message is the answer (or can't be told apart), so the caller carries on.
-export async function otherRequest(p: Participant, chatId: number, question: string, text: string): Promise<boolean> {
+export async function otherRequest(
+  p: Participant, chatId: number, question: string, text: string, foodsAreAnswers = false,
+): Promise<boolean> {
   const routed = await route(p, text, question);
   if (!routed || ["answer", "chat", "unclear", "help"].includes(routed.category)) return false;
+  // "What should I change?" is answered with foods ("I didn't use the parmesan").
+  if (foodsAreAnswers && ["fridge_update", "freezer_update", "receipt_correction"].includes(routed.category)) return false;
   await handleFreeText(p, chatId, text, false, routed);
   return true;
 }
