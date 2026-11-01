@@ -79,6 +79,10 @@ const RAW_WORDS = /\braw\b|\bcrud[oa]\b|tartare|carpaccio/i;
 // eggs are cooked or left out.
 const RAW_EGG = /tiramis|\braw eggs?\b|uova crude|mayonnaise|maionese|zabaglione|eggnog|mousse/i;
 const EGG_SAFE = /egg[- ]free|without eggs?|no eggs?|senza uova|cooked eggs?|pasteuri[sz]ed/i;
+// Wording that leaves eggs or meat not fully cooked ("yolks to your liking",
+// "runny", "medium-rare"): a recipe with it is rejected and written again.
+export const NOT_FULLY_COOKED =
+  /to your liking|runny|soft[- ]?(boiled|yolk|set)|jammy|dippy|sunny[- ]side|over[- ]easy|\brare\b|medium[- ]rare|still pink|slightly pink|a little pink|pink in the (middle|centre|center)/i;
 const SERVED_RAW = /\b(serve[sd]?|eat(en)?|enjoy(ed)?)\s+(it\s+)?raw\b|\bcrud[oa]\b|carpaccio/i;
 
 function daysLeft(d: Date | null): number | null {
@@ -203,6 +207,7 @@ function checkOptions(
     if (isBlocked(`${o.title} ${o.reason} ${toBuy.map((b) => `${b.item} ${b.why}`).join(" ")}`, blocked)) continue;
     if (used.some((u) => u.food_group === "raw_meat") && RAW_WORDS.test(`${o.title} ${o.reason}`)) continue;
     if (RAW_EGG.test(`${o.title} ${o.reason}`) && !EGG_SAFE.test(`${o.title} ${o.reason}`)) continue;
+    if (NOT_FULLY_COOKED.test(`${o.title} ${o.reason}`)) continue;
     options.push({
       title: o.title.trim(),
       // One short emoji only; anything else falls back to a plate.
@@ -453,6 +458,7 @@ export async function sendRecipe(
     if (!r?.steps?.length) return false;
     const text = [...r.ingredients.map((i) => i.name), ...r.steps, r.doneness].join(" ");
     if (isBlocked(text, blocked)) return false;
+    if (NOT_FULLY_COOKED.test(text)) return false;
     return !(items.some((i) => i.food_group === "raw_meat") && SERVED_RAW.test(text));
   };
 

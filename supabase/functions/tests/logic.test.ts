@@ -401,3 +401,13 @@ Deno.test("fridge list: how many were bought, in plain words", async () => {
   assertEquals(packWord("Olive oil", 2), "2 bottles");
   assertEquals(packWord("Penne pasta", 2), "2 packs");
 });
+
+Deno.test("recipes: eggs and meat always fully cooked, checked in code", async () => {
+  const { NOT_FULLY_COOKED } = await import("../_shared/meals.ts");
+  for (const bad of ["Fry until the yolks are cooked to your liking", "Soft-boiled eggs", "a runny yolk", "Sear until medium-rare", "leave it slightly pink"]) {
+    assertEquals(NOT_FULLY_COOKED.test(bad), true);
+  }
+  for (const ok of ["Season to taste, then whisk the eggs", "Cook until no longer pink inside", "until the yolk is firm"]) {
+    assertEquals(NOT_FULLY_COOKED.test(ok), false);
+  }
+});
