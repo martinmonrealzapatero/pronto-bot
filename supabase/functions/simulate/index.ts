@@ -24,15 +24,17 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { Buffer } from "node:buffer";
 import { sql } from "../_shared/db.ts";
-import { handleUpdate } from "../telegram/handler.ts";
+import { handleUpdate, nextSetupStep } from "../telegram/handler.ts";
 import { handleSubmission } from "../tally-webhook/handler.ts";
 import { runJobs } from "../jobs/run.ts";
 import { offerFreeze } from "../_shared/freezer.ts";
-import { sendIdeas } from "../_shared/meals.ts";
+import { ideasTap, recipeButtons, sendIdeas } from "../_shared/meals.ts";
+import { sendMessage } from "../_shared/telegram.ts";
+import { T } from "../_shared/texts.ts";
 import { pauseOverride } from "../_shared/owner.ts";
 import { encrypt } from "../_shared/crypto.ts";
 import { toEntries } from "../_shared/exclusions.ts";
-import { setState } from "../_shared/receipt-flow.ts";
+import { confirmButtons, setState } from "../_shared/receipt-flow.ts";
 import { askJson, models } from "../_shared/claude.ts";
 import { textToPdf, textToPng } from "./render.ts";
 
@@ -117,7 +119,7 @@ type Spec = {
   allergies: string[]; diets: string[]; other_avoid: { kind: string; label: string; words: string[] }[]; dislikes: string;
   time_zone: string; meal_slots: string; servings: number; cook_minutes: number; items: ItemSpec[];
   receipt_days_ago: number; pending: string; ideas_sent: boolean; ideas_days_ago: number; recipe_planned: number;
-  bot_paused: boolean; setup_done: boolean;
+  bot_paused: boolean; setup_done: boolean; screen: string; presay: string;
 };
 
 const FOOD_GROUPS = [
@@ -234,6 +236,9 @@ Given one test (its set-up text and steps), return:
 - exists false only for someone who has never contacted the bot (or was declined, so has no data). Otherwise status as described; "active", "any", "approved" mean approved with setup_done true. "brand new"/"just pressed Start" means code_issued with setup_done false.
 - Items: realistic short English names ("Chicken breast", "Penne pasta"), with food_group and storage. use_by_days is relative to today (0 = today, 1 = tomorrow, negative = already past; null for frozen or long-keeping pantry food). frozen_days_ago for freezer items. thawed_days_ago only for items defrosting in the fridge. pack_size "" unless stated (e.g. "x6", "500 g"). If the set-up says "list with items" or similar, add 8 to 12 typical Italian-supermarket items with a mix of dates. If it says nothing about food, add 6 typical items. Empty list only if it says empty, nothing, or first day.
 - Allergies and diets only when stated; consent_allergy/consent_diet true when they have them (unless it says no consent). Household allergies count too.
+- pending "exclusions_allergy" only when setup is still asking "which foods should I always leave out?"; an allergy change waiting for [Save] is not pending (it is made by a message before the test).
+- bot_paused only when Martin paused Pronto for everyone; one person who paused their own messages is status "paused".
+- If a recipe was shown: ideas_sent true and recipe_planned its number (1 if not said). Mid-setup (a setup question still to answer): setup_done false, with only the answers already given filled in. A "cooked something else" proposal or "What did you make?" pending: pending cooked_other.
 - ideas_sent true if the set-up says ideas were sent (ideas_days_ago 1 for "yesterday"), and ALSO whenever the first steps tap a button that only exists under a meal-ideas message ([1] [2] [3], [Ate out], [Skipped], [Cooked something else], [More ideas]); then also include the foods those steps need. recipe_planned = the option number if a recipe was chosen and not yet cooked.
 - pending: what the bot is waiting for, if the set-up says so. Never invent a waiting state the steps create themselves (for example a first receipt half the test sends).
 - Defaults: time_zone Europe/Rome unless stated, dinner_only, servings 2, cook_minutes 30, receipt_days_ago 1.
@@ -247,6 +252,29 @@ Given one test (its set-up text and steps), return:
 async function harnessModel(which: unknown) {
   const { main, small } = await models();
   return which === "main" ? main : small;
+}
+
+// A second, small plan: the earlier message the first tap needs, and what the
+// person wrote before the test. Kept apart so the main plan's format stays small.
+const SCREEN = `You prepare one detail of a test fixture for Pronto, a Telegram bot that keeps a fridge list from receipts and suggests meals. Given the test's set-up and steps, return:
+- screen: the message with buttons that must already be on screen for the first step, when it isn't meal ideas: "recipe" (a recipe was shown: also set ideas_sent and recipe_planned), "signup_thanks" (the form was just submitted: [That wasn't me]), "waitlist_offer" ("do you want to stay on the list?"), "setup_next" (mid-setup: the next setup question; set setup_done false and fill only the answers already given), "receipt_confirm" (a receipt was just read: [Looks right] [Something's off]; include its items). Otherwise "none".
+- presay: what the person wrote before the test to reach its starting point, when the set-up describes something pending that a message creates (for example "kiwi pending" → "I'm allergic to kiwi"; "three buttons shown" → "maybe I should stop"; "proposal took off spinach and parmesan" → pending cooked_other and "I made pasta with spinach and parmesan"). Several messages separated by " || ". Otherwise "".
+`;
+
+async function planScreen(test: unknown) {
+  const { small } = await models();
+  return await askJson<{ screen: string; presay: string }>({
+    purpose: "classify", model: small, system: SCREEN, user: JSON.stringify(test),
+    schema: {
+      type: "object",
+      properties: {
+        screen: { type: "string", enum: ["none", "recipe", "signup_thanks", "waitlist_offer", "setup_next", "receipt_confirm"] },
+        presay: { type: "string" },
+      },
+      required: ["screen", "presay"], additionalProperties: false,
+    },
+    effort: "low", maxTokens: 1000, participantId: null,
+  });
 }
 
 async function plan(test: unknown, which: unknown) {
@@ -284,8 +312,10 @@ async function setup(n: number, spec: Spec) {
         ${spec.dislikes ? await encrypt(spec.dislikes) : null},
         ${anyConsent && entries.length ? await encrypt(JSON.stringify({ entries })) : null})`;
   }
-  if (spec.setup_done || approved) {
+  if (spec.setup_done) {
     await sql`insert into events (participant_id, event) values (${p.id}, 'menu_set'), (${p.id}, 'help_pinned')`;
+    // A finished setup has its breakfast answer too, or Pronto would ask it again.
+    await sql`insert into habits (participant_id, breakfast_items) values (${p.id}, ${["coffee_only"]}) on conflict do nothing`;
   }
   if (spec.items.length) {
     const [r] = await sql`
@@ -312,7 +342,24 @@ async function setup(n: number, spec: Spec) {
   if (spec.ideas_sent) {
     const [pp] = await sql`select * from participants where id = ${p.id}`;
     await sendIdeas(pp as any, "dinner", { scheduled: true });
+    // A recipe already chosen: planned in the database, and its [Cooked] [Back]
+    // message on screen (the recipe text itself isn't needed for the buttons).
+    if (spec.recipe_planned > 0) {
+      const [s] = await sql`select id from suggestions where participant_id = ${p.id} order by sent_at desc limit 1`;
+      const r = s ? await ideasTap(p.id, s.id, String(spec.recipe_planned)) : null;
+      if (r?.ok) await sendMessage(tg, `(Recipe ${spec.recipe_planned} shown earlier: ${r.title})`, recipeButtons(s.id));
+    }
     if (spec.ideas_days_ago > 0) await age(p.id, spec.ideas_days_ago * 1440);
+  }
+  // The earlier message the test's first tap needs, made with the bot's own texts.
+  if (spec.screen === "signup_thanks") await sendMessage(tg, T.formReceived, [[{ text: T.notMe, callback_data: "nm" }]]);
+  if (spec.screen === "waitlist_offer") {
+    await sendMessage(tg, T.full, [[{ text: T.yes, callback_data: "w:y" }, { text: T.no, callback_data: "w:n" }]]);
+  }
+  if (spec.screen === "setup_next") await nextSetupStep(p.id, tg);
+  if (spec.screen === "receipt_confirm") {
+    const [r] = await sql`select id from receipts where participant_id = ${p.id} order by received_at desc limit 1`;
+    if (r) await sendMessage(tg, `(The confirmation for the receipt just read.)`, confirmButtons(r.id));
   }
   return { ok: true, exists: true };
 }
@@ -464,7 +511,7 @@ async function state(n: number) {
   };
 }
 
-const PICK = `A test step says which button to tap. Given the description and the buttons now on screen (newest last), return the index of the button meant, or -1 if none fits.`;
+const PICK = `A test step says which button to tap. Given the description and the buttons now on screen (newest last, each with the start of the message it is under), return the index of the button meant, or -1 if none fits.`;
 async function pick(description: string, buttons: string[]) {
   const { small } = await models();
   const r = await askJson<{ index: number }>({
@@ -515,6 +562,7 @@ Deno.serve(async (req) => {
       const update_id = 2_000_000_000 + Math.floor(Math.random() * 100_000_000);
       switch (body.action) {
         case "plan": out = await plan(body.test, body.model); break;
+        case "plan_screen": out = await planScreen(body.test); break;
         case "spend": {
           const [m] = await sql`select coalesce(sum(cost_usd), 0)::float as spent,
               (select spend_limit_usd::float from settings) as cap

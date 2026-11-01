@@ -65,21 +65,26 @@ def parse_buttons(msgs):
         rows = m.get("buttons") or []
         markup = [[{"text": b.rsplit(" [", 1)[0], "callback_data": b.rsplit(" [", 1)[1].rstrip("]")} for b in row]
                   for row in rows]
+        text = (m.get("text") or "")[:400]
         for row in markup:
             for b in row:
                 if not b["callback_data"].startswith("http"):
-                    out.append((b["text"], b["callback_data"], markup))
+                    out.append((b["text"], b["callback_data"], markup, text))
     return out
+
+MENU = ["🍽️ Ideas", "🧊 Fridge", "❓ Help"]  # the bottom buttons send their label as text
 
 
 def find_button(desc, buttons, sim):
     clean = re.sub(r"[\[\]]", "", desc).strip().lower()
-    for label, data, markup in reversed(buttons):
+    for label, data, markup, _ in reversed(buttons):
         if label.strip().lower() == clean:
             return data, markup
     if not buttons:
         return None, None
-    r = call({"action": "pick", "sim": sim, "description": desc, "buttons": [b[0] for b in buttons]})
+    # Each button with the start of its message, so "the number of a chicken idea" can be found.
+    r = call({"action": "pick", "sim": sim, "description": desc,
+              "buttons": [f"{b[0]}   (under: {b[3][:250]})" for b in buttons]})
     i = r.get("index", -1)
     if isinstance(i, int) and 0 <= i < len(buttons):
         return buttons[i][1], buttons[i][2]
@@ -146,6 +151,13 @@ def run_test(t, specs, sim):
         with LOCK:
             specs[tid] = plan
             json.dump(specs, open(os.path.join(HERE, "specs.json"), "w"), indent=1, ensure_ascii=False)
+    if "screen" not in plan:  # older cached plans: add the small second plan
+        extra = call({"action": "plan_screen", "sim": sim, "test": t})
+        if "screen" in extra:
+            plan = {**plan, "spec": {**plan["spec"], "screen": extra["screen"], "presay": extra.get("presay", "")}, "screen": True}
+            with LOCK:
+                specs[tid] = plan
+                json.dump(specs, open(os.path.join(HERE, "specs.json"), "w"), indent=1, ensure_ascii=False)
     spec, sends = plan["spec"], list(plan.get("sends", []))
     paused = bool(spec.get("bot_paused"))
     base = {"sim": sim, "paused": paused}
@@ -156,6 +168,13 @@ def run_test(t, specs, sim):
     buttons = parse_buttons(r.get("bot", []))
     if r.get("bot"):
         transcript.append({"set-up (bot messages before the test)": r["bot"]})
+    # Messages sent before the test to reach its starting point ("kiwi pending").
+    presay = spec.get("presay") or ""
+    for text in (presay if isinstance(presay, list) else [x.strip() for x in presay.split("||") if x.strip()]):
+        said.append(text)  # checked by the no-stored-text scan too
+        pre = call({**base, "action": "say", "text": text})
+        buttons += parse_buttons(pre.get("bot", []))
+        transcript.append({"set-up (an earlier message from the person)": pre.get("bot", [])})
     # "The same receipt was sent an hour ago" / "a near-identical receipt from
     # 3 days ago": the simulator sends that earlier copy for real first.
     if sends and sends[0].get("receipt", {}).get("is_receipt") and re.search(
@@ -191,6 +210,9 @@ def run_test(t, specs, sim):
         if "say" in step:
             said.append(step["say"])
             acts.append({"action": "say", "text": step["say"]})
+        elif "tap" in step and any(m.split(" ", 1)[1].lower() in step["tap"].lower() and m.split(" ", 1)[0] in step["tap"] for m in MENU):
+            label = next(m for m in MENU if m.split(" ", 1)[0] in step["tap"])
+            acts.append({"action": "say", "text": label})  # a bottom button is a typed message
         elif "tap" in step:
             data, markup = find_button(step["tap"], buttons, sim)
             if not data:
