@@ -16,7 +16,7 @@ import { cookedOtherAnswer, cookedOtherConfirmed, cookedOtherCorrection, cookedO
 import { logError } from "../_shared/log.ts";
 import { logEvent } from "../_shared/events.ts";
 import { newCode, sendWelcome } from "../_shared/participants.ts";
-import { addExclusions, Kind, typedAnswers } from "../_shared/exclusions.ts";
+import { addExclusions, Kind, shownByKind, typedAnswers } from "../_shared/exclusions.ts";
 import { askJson, models } from "../_shared/claude.ts";
 import { T } from "../_shared/texts.ts";
 import {
@@ -115,7 +115,7 @@ async function handleMessage(msg: any) {
   const ref = fileRefOf(msg);
   if (ref) {
     if (p.status === "approved") return receiveFile(p, chatId, ref, state);
-    if (p.status === "form_received") return sendMessage(chatId, T.waitingApproval);
+    if (p.status === "form_received") return sendMessage(chatId, T.waitingApprovalReceipt);
     return;
   }
   // Voice notes, stickers, locations, contacts, other files: say what works.
@@ -852,6 +852,9 @@ async function answerExclusions(p: any, chatId: number, kind: Kind, text: string
   }
   if (group && result !== "ok") result = await addExclusions(p.id, kind, group);
   await logEvent(p.id, "exclusions_followup_answered", { kind, result });
+  // Say what was saved, so a misreading can be spotted.
+  const shown = (await shownByKind(p.id))[kind];
+  if (result === "ok" && shown.length) await sendMessage(chatId, T.setupLeaveOut(shown.slice(0, 12).join(", ")));
   return nextSetupStep(p.id, chatId);
 }
 
