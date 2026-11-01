@@ -15,7 +15,7 @@ export const isOwner = (telegramId: number | string) => !!OWNER_ID && String(tel
 
 // The test simulator sets this to fake a paused bot for its own fake
 // participants, so the real bot is never paused by a test.
-export const pauseOverride: { get?: () => boolean | undefined } = {};
+export const pauseOverride: { get?: () => boolean | undefined; simulating?: () => boolean } = {};
 
 export async function isPaused(): Promise<boolean> {
   const fake = pauseOverride.get?.();
@@ -27,7 +27,8 @@ export async function isPaused(): Promise<boolean> {
 // A message to Martin, at most once per kind in the given hours, so an
 // outage doesn't flood his chat. Recorded as a system event (no participant).
 export async function alertOwner(kind: string, text: string, hours = 3) {
-  if (!OWNER_ID) return;
+  // Inside the test simulator: no alert, and nothing that would hold back a real one.
+  if (!OWNER_ID || pauseOverride.simulating?.()) return;
   try {
     const [recent] = await sql`
       select 1 from events

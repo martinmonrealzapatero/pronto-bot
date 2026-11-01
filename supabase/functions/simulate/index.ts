@@ -40,6 +40,7 @@ type Sent = { method: string; text?: string; buttons?: string[][]; menu?: boolea
 type Ctx = { captured: Sent[]; paused?: boolean };
 const als = new AsyncLocalStorage<Ctx>();
 pauseOverride.get = () => als.getStore()?.paused;
+pauseOverride.simulating = () => !!als.getStore();
 
 let nextMessageId = 1000;
 
