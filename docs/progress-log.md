@@ -2,6 +2,10 @@
 
 Newest entry on top. Plain language, no secrets.
 
+## 3 November 2026 – Five new features checked in the simulator
+
+All five worked as intended: "Tomato passata · 2 jars" in the fridge list; "I have more time" gave 30–45 minute dishes instead of 15–25; "kiwi" then "and mango" kept two separate Save buttons, and the kiwi one saved kiwi only; after Cooked, "You've used the eggs in 2 meals now. Is there any left?" [Some left] [Running low] [All gone]; "make me a shopping list" → [📨 Suggest it to Martin] → Martin got "💡 Someone asked for something Pronto can't do yet: shopping list." Cost: a few cents.
+
 ## 3 November 2026 – "2 jars" instead of "×2" (deployed)
 
 Martin: the fridge list should say how many were bought in plain words. "Tomato passata ×2" is now "Tomato passata · 2 jars"; tins ("3 tins" of chickpeas or tuna), bottles ("2 bottles" of oil, milk or wine), and "2 packs" for anything else. Eggs keep "12 individual eggs". 42 tests pass.
