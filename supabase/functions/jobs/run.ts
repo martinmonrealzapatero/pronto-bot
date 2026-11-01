@@ -87,7 +87,7 @@ export async function runJobs(only: string | null = null) {
         and (${only}::uuid is null or p.id = ${only})`;
     for (const l of paused ? [] : lone) {
       await sql`delete from conversation_state where participant_id = ${l.id}`;
-      if (await each("lone half", () => processReceipt(l, l.receipt_id, { secondTry: true }))) done.retried++;
+      if (await each("lone half", () => processReceipt(l, l.receipt_id, { secondTry: true, loneHalf: true }))) done.retried++;
     }
 
     // A receipt that couldn't be read because the AI service was down is

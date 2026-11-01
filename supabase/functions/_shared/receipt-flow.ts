@@ -32,7 +32,7 @@ export async function clearState(pid: string) {
   await sql`delete from conversation_state where participant_id = ${pid}`;
 }
 
-function confirmButtons(receiptId: string) {
+export function confirmButtons(receiptId: string) {
   return [[
     { text: T.looksRight, callback_data: `r:ok:${receiptId}` },
     { text: T.somethingsOff, callback_data: `r:off:${receiptId}` },
@@ -61,7 +61,7 @@ export function halfButtons(receiptId: string, wholeOnly = false) {
 export async function processReceipt(
   p: { id: string; code: string; telegram_chat_id: number },
   receiptId: string,
-  opts: { replaces?: string; correction?: string; secondTry?: boolean } = {},
+  opts: { replaces?: string; correction?: string; secondTry?: boolean; loneHalf?: boolean } = {},
 ) {
   const chatId = p.telegram_chat_id;
   const [r] = await sql`select telegram_file_id from receipts where id = ${receiptId}`;
@@ -238,9 +238,19 @@ async function continueAfterReading(
   receiptId: string,
   refs: FileRef[],
   saved: Saved,
-  opts: { correction?: string; secondTry?: boolean },
+  opts: { correction?: string; secondTry?: boolean; loneHalf?: boolean },
 ) {
   const chatId = p.telegram_chat_id;
+
+  // Half a receipt read on its own (the other half never came): there is no
+  // total to check against, so no "doesn't add up" and nothing for Martin.
+  if (opts.loneHalf && !(saved.total > 0)) {
+    await logEvent(p.id, "lone_half_read");
+    await sendMessage(chatId, T.loneHalf);
+    await sendMessage(chatId, confirmationText(saved), confirmButtons(receiptId), true);
+    await askQuestions(p.id, chatId, receiptId, saved);
+    return;
+  }
 
   // A single photo that doesn't add up, or is hard to read: ask once for a
   // file or two photos. On the second try the reading goes to Martin instead.
