@@ -8,7 +8,8 @@ import { sql } from "./db.ts";
 import { askJson, models } from "./claude.ts";
 import { escapeHtml, Keyboard, sendMessage } from "./telegram.ts";
 import { byWhen, onDate, shortName } from "./fridge-view.ts";
-import { findItems, FoundItem } from "./find-items.ts";
+import { findItems, FoundItem, nameMatches } from "./find-items.ts";
+import { recentItems, rememberItems } from "./recent.ts";
 import { logEvent } from "./events.ts";
 import { logError } from "./log.ts";
 import { T } from "./texts.ts";
@@ -58,6 +59,7 @@ function joinNames(names: string[]): string {
 // Moves the items to the freezer and says so in one line.
 async function freeze(pid: string, items: FoundItem[], tz: string): Promise<string> {
   if (!items.length) return "";
+  await rememberItems(pid, items.map((i) => i.id), Object.fromEntries(items.map((i) => [i.id, i.storage])));
   for (const item of items) {
     await sql`
       update items set storage = 'freezer', frozen_at = now(), thawed_at = null
@@ -68,6 +70,25 @@ async function freeze(pid: string, items: FoundItem[], tz: string): Promise<stri
   const late = items.some((i) => i.est_use_by && i.est_use_by.toISOString().slice(0, 10) < today(tz));
   const msg = T.frozen(escapeHtml(joinNames(names)), names.length > 1 || isPlural(names[0]));
   return late ? `${msg} ${T.frozenLate}` : msg;
+}
+
+// Puts back what was frozen in the last 2 hours by mistake, with its date as
+// it was (freezing never changes the date). With no name, the foods just frozen.
+export async function unfreeze(pid: string, names: string[]): Promise<string[]> {
+  const { rows, prev } = await recentItems(pid);
+  const recent = await sql`
+    select id, name from items
+    where participant_id = ${pid} and storage = 'freezer' and frozen_at > now() - interval '2 hours'`;
+  const named = names.filter((n) => n.trim());
+  const back = recent.filter((r) => named.length
+    ? named.some((n) => nameMatches(n, r.name))
+    : rows.some((x) => x.id === r.id));
+  for (const r of back) {
+    await sql`update items set storage = ${prev[r.id] && prev[r.id] !== "freezer" ? prev[r.id] : "fridge"}, frozen_at = null
+      where id = ${r.id} and participant_id = ${pid}`;
+  }
+  if (back.length) await logEvent(pid, "freeze_undone", { items: back.length });
+  return back.length ? [T.unfrozen(escapeHtml(joinNames(back.map((r) => shortName(r.name).toLowerCase()))))] : [];
 }
 
 async function thaw(pid: string, item: FoundItem, tz: string): Promise<string> {
@@ -93,6 +114,10 @@ export async function freezerUpdate(
   const lines: string[] = [];
   const toFreeze: FoundItem[] = [];
   const questions: [string, Keyboard][] = [];
+  // "Actually no, I didn't freeze it": undone first, so "no, the other one"
+  // puts the mince back and then freezes the sausages.
+  const undo = foods.filter((f) => f.change === "unfreeze").map((f) => f.name);
+  if (undo.length) lines.push(...await unfreeze(p.id, undo));
   for (const change of ["frozen", "thawing"] as Change[]) {
     const names = foods.filter((f) => f.change === change).map((f) => f.name.trim()).filter(Boolean);
     if (!names.length) continue;
