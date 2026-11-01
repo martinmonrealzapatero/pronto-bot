@@ -45,8 +45,13 @@ export async function alertOwner(kind: string, text: string, hours = 3): Promise
       where participant_id is null and event = 'owner_alert' and props->>'kind' = ${kind}
         and at > now() - ${`${hours} hours`}::interval`;
     if (recent) return;
-    await sql`insert into events (event, props) values ('owner_alert', ${sql.json({ kind })})`;
-    await sendMessage(Number(OWNER_ID), text);
+    const [row] = await sql`insert into events (event, props) values ('owner_alert', ${sql.json({ kind })}) returning id`;
+    // Recorded first so two calls at once don't both send; removed again
+    // if the message didn't go out, so the next check tries again.
+    await sendMessage(Number(OWNER_ID), text).catch(async (e) => {
+      await sql`delete from events where id = ${row.id}`;
+      throw e;
+    });
   } catch (e) {
     logError("owner alert", e);
   }

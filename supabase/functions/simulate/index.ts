@@ -50,7 +50,8 @@ let nextMessageId = 1000;
 const realFetch = globalThis.fetch;
 globalThis.fetch = (async (input: Request | URL | string, init?: RequestInit) => {
   const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
-  if (!url.startsWith("https://api.telegram.org/")) return realFetch(input, init);
+  // Outside a simulated conversation (a real alert to Martin), send for real.
+  if (!url.startsWith("https://api.telegram.org/") || !als.getStore()) return realFetch(input, init);
   const ok = (result: unknown) => new Response(JSON.stringify({ ok: true, result }), { headers: { "content-type": "application/json" } });
   if (url.includes("/file/bot")) {
     const fileId = url.split("/sim/").pop() ?? "";
