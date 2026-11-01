@@ -67,7 +67,8 @@ export async function handleSubmission(data: any) {
   const results: [Kind, Result][] = [];
   for (const [kind, text] of typed) {
     if (!text) continue;
-    const result = await addExclusions(p.id, kind, text);
+    // Without ask, never "vague": a vague answer comes back "unclear" and is asked again at setup.
+    const result = (await addExclusions(p.id, kind, text)) as Result;
     results.push([kind, result]);
     if (result !== "ok") await logEvent(p.id, `exclusions_${result}`, { kind });
   }

@@ -2,6 +2,14 @@
 
 Newest entry on top. Plain language, no secrets.
 
+## 2 November 2026 – Symptoms at setup: ask which foods (deployed)
+
+Martin chose option B for ONB-15: at setup, "some fruits make my mouth itch" answers the question "which foods should I leave out?", so it gets no health reply.
+- Pronto asks once: "Which fruits should I always leave out? A few words is fine." The answer ("kiwi and peach") is saved as usual. If the second answer still doesn't say which, the whole group (all fruit) is left out, to be safe.
+- Before this, a vague answer like "some fruits" could have left out every fruit without asking.
+- Martin raised the test workspace limit to $7; Pronto's limit is set to $7 too, so its warnings come at $3.50 and $5.60.
+- **New wording to approve:** "Which fruits should I always leave out? A few words is fine." (the group changes: nuts, vegetables…)
+
 ## 2 November 2026 – "More time" and "something quicker" (deployed)
 
 Martin: when someone wants other options, let them ask for more or less cooking time too.

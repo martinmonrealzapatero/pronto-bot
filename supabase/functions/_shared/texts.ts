@@ -160,6 +160,7 @@ export const T = {
   leftLow: "Running low",
   leftGone: "All gone",
   leftKept: (name: string) => `Thanks, the ${name} stays on your list.`,
+  whichOfGroup: (group: string) => `Which ${group} should I always leave out? A few words is fine.`,
   suggestIt: "📨 Suggest it to Martin",
   suggestionSent: "Thanks, I've passed the idea to Martin, without your name.",
   ownerFeature: (label: string) => `💡 Someone asked for something Pronto can't do yet: ${label}.`,

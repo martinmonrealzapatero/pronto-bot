@@ -25,6 +25,7 @@ List only what the person named:
 - for a dietary pattern, the ingredients that pattern excludes (for example "no pork": pork, ham, bacon, prosciutto, guanciale, pancetta, salami, lard).
 Never add foods the person did not name, such as cross-reactions or foods that are "often related". That is a medical judgement and not your job.
 Give each item once, with its plain English name and its Italian name (an empty string if the same), and in named the short thing the person named that it comes from (for example "kiwi" or "stone fruit").
+If they name only part of a broad group without saying which ("some fruits make my mouth itch", "certain nuts"), set vague_group to that group in plural ("fruits", "nuts"), understood to false and return an empty list. Otherwise vague_group is an empty string.
 If the text is not about food, or you cannot tell what to avoid, set understood to false and return an empty list.`;
 
 export const INGREDIENT = {
@@ -38,9 +39,10 @@ const SCHEMA = {
   type: "object",
   properties: {
     understood: { type: "boolean" },
+    vague_group: { type: "string" },
     ingredients: { type: "array", items: INGREDIENT },
   },
-  required: ["understood", "ingredients"],
+  required: ["understood", "vague_group", "ingredients"],
   additionalProperties: false,
 };
 
@@ -85,12 +87,17 @@ export function toEntries(kind: Kind, ingredients: Ingredient[], phrases: string
   return entries;
 }
 
-export async function addExclusions(participantId: string, kind: Kind, typed: string): Promise<Result> {
+// With ask: an answer naming only part of a group ("some fruits") saves
+// nothing and returns "vague", with the group in ask.group, so Pronto can ask
+// which ones (Martin, 2 November: no health reply for this at setup).
+export async function addExclusions(
+  participantId: string, kind: Kind, typed: string, ask?: { group?: string },
+): Promise<Result | "vague"> {
   let result: Result = "failed";
   let ingredients: Ingredient[] = [];
   try {
     const { main } = await models();
-    const answer = await askJson<{ understood: boolean; ingredients: Ingredient[] }>({
+    const answer = await askJson<{ understood: boolean; vague_group: string; ingredients: Ingredient[] }>({
       purpose: "exclusions",
       model: main,
       system: SYSTEM,
@@ -100,6 +107,11 @@ export async function addExclusions(participantId: string, kind: Kind, typed: st
       maxTokens: 4000,
       participantId,
     });
+    const group = (answer?.vague_group ?? "").toLowerCase().replace(/[^\p{L} ]/gu, "").trim().slice(0, 30);
+    if (ask && group && !answer?.ingredients.length) {
+      ask.group = group;
+      return "vague";
+    }
     if (answer?.understood && answer.ingredients.length > 0) {
       result = "ok";
       ingredients = answer.ingredients;

@@ -81,8 +81,10 @@ async function handleMessage(msg: any) {
     if (state.waiting_for.startsWith("exclusions:") && /\b(ideas?|recipes?|cook|dinner|lunch|tonight|idee|cena|pranzo)\b/i.test(text) && text.length < 60) {
       return sendMessage(chatId, T.answerFirst);
     }
-    if (state.waiting_for === "exclusions:allergy") return answerExclusions(p, chatId, "allergy", text);
-    if (state.waiting_for === "exclusions:diet") return answerExclusions(p, chatId, "diet", text);
+    if (state.waiting_for.startsWith("exclusions:")) {
+      const [, kind, group] = state.waiting_for.split(":");
+      if (kind === "allergy" || kind === "diet") return answerExclusions(p, chatId, kind, text, group);
+    }
     // The correction is passed to Claude for one re-read and never saved.
     // A message that is clearly another request is handled as that request.
     const asked = { correction: T.offPrompt, cooked_other: T.whatDidYouMake }[state.waiting_for as string]
@@ -836,9 +838,19 @@ async function answerBreakfastOther(p: any, chatId: number, text: string) {
   return nextSetupStep(p.id, chatId);
 }
 
-async function answerExclusions(p: any, chatId: number, kind: Kind, text: string) {
+// The answer to "which foods should I always leave out?". "Some fruits make
+// my mouth itch" names a group, not which ones: Pronto asks "Which fruits…?"
+// once. If that still doesn't say which, the whole group is left out.
+async function answerExclusions(p: any, chatId: number, kind: Kind, text: string, group?: string) {
   await clearState(p.id);
-  const result = await addExclusions(p.id, kind, text);
+  const ask: { group?: string } = {};
+  let result = await addExclusions(p.id, kind, text, group ? undefined : ask);
+  if (result === "vague" && ask.group) {
+    await setState(p.id, `exclusions:${kind}:${ask.group}`);
+    await logEvent(p.id, "exclusions_which_asked", { kind });
+    return sendMessage(chatId, T.whichOfGroup(ask.group));
+  }
+  if (group && result !== "ok") result = await addExclusions(p.id, kind, group);
   await logEvent(p.id, "exclusions_followup_answered", { kind, result });
   return nextSetupStep(p.id, chatId);
 }
