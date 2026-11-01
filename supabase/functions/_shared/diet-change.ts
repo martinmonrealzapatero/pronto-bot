@@ -23,6 +23,8 @@ const SYSTEM = `Someone using a meal-suggestion app tells us about their food al
   label: a short plain English name for it (for example "kiwi", "vegetarian").
   ingredients: only when group is empty, the food itself and the ingredients made from it, or the members of a group they named (for example "stone fruit": peach, apricot, plum, cherry, nectarine), each with its English and Italian name (an empty string if the same) and named set to the label. Never add cross-reactions or "often related" foods: that is a medical judgement and not your job.
 - remove: each thing they no longer need left out, with group and label as above.
+- A change of diet is both: "I eat fish again" while vegetarian is remove vegetarian and add pescatarian; "I'm vegan now" while vegetarian is remove vegetarian and add vegan.
+- Foods they dislike or never want ("I hate coriander") are diet with an empty group.
 - remove_all: true only if they want all their allergy and diet information removed or deleted.
 - show_only: true if they only ask what is saved.
 - understood: false if you cannot tell what they want.`;
@@ -114,28 +116,42 @@ export function matchRemovals(s: Saved, remove: Item[]) {
 }
 
 type Pending = {
+  id: string; // ties the [Save] button to this change, so a tap saves only it
   add: Item[];
   remove: { allergens: string[]; diets: string[]; entries: number[] };
+  entryLabels?: string[]; // the entries to remove, by label (indexes can shift)
   removeAll: boolean;
   consent: Kind[]; // kinds the tap gives consent for
 };
 
-async function savePending(pid: string, pending: Pending) {
-  const box = await encrypt(JSON.stringify(pending));
+// Up to 3 changes can wait at once ("allergic to kiwi", then "and mango"),
+// each with its own buttons. Kept encrypted in the conversation state.
+async function savePending(pid: string, pending: Omit<Pending, "id">): Promise<string> {
+  const id = crypto.randomUUID().slice(0, 8);
+  const list = [...(await readPending(pid)), { ...pending, id }].slice(-3);
+  const box = await encrypt(JSON.stringify(list));
   await setState(pid, `diet_confirm:${Buffer.from(box!).toString("base64")}`);
+  return id;
 }
 
-async function readPending(pid: string): Promise<Pending | null> {
+async function readPending(pid: string): Promise<Pending[]> {
   const [st] = await sql`
     select waiting_for from conversation_state where participant_id = ${pid} and expires_at > now()`;
-  if (!st?.waiting_for?.startsWith("diet_confirm:")) return null;
+  if (!st?.waiting_for?.startsWith("diet_confirm:")) return [];
   const plain = await decrypt(Buffer.from(st.waiting_for.slice("diet_confirm:".length), "base64")).catch(() => null);
-  return plain ? JSON.parse(plain) : null;
+  if (!plain) return [];
+  const parsed = JSON.parse(plain);
+  return Array.isArray(parsed) ? parsed : [{ ...parsed, id: "" }]; // one change saved before this version
 }
 
-function confirmButtons(consent: boolean, removeAll = false): Keyboard {
+function confirmButtons(id: string, consent: boolean, removeAll = false): Keyboard {
   const ok = removeAll ? T.dietRemoveAll : consent ? T.dietAgree : T.dietSave;
-  return [[{ text: ok, callback_data: "al:ok" }, { text: T.dietCancel, callback_data: "al:no" }]];
+  return [[{ text: ok, callback_data: `al:ok:${id}` }, { text: T.dietCancel, callback_data: `al:no:${id}` }]];
+}
+
+// Is a change waiting for [Save]? (For the message router's context.)
+export async function hasPendingChange(pid: string): Promise<boolean> {
+  return (await readPending(pid)).length > 0;
 }
 
 // A message the router sorted as an allergy or diet change.
@@ -170,8 +186,8 @@ export async function dietChange(pid: string, chatId: number, text: string) {
 
   if (parsed.remove_all) {
     if (!lines.length) return sendMessage(chatId, T.dietNone);
-    await savePending(pid, { add: [], remove: { allergens: [], diets: [], entries: [] }, removeAll: true, consent: [] });
-    return sendMessage(chatId, `${T.dietRemoveAllAsk}\n\n${lines.join("\n")}`, confirmButtons(false, true), true);
+    const id = await savePending(pid, { add: [], remove: { allergens: [], diets: [], entries: [] }, removeAll: true, consent: [] });
+    return sendMessage(chatId, `${T.dietRemoveAllAsk}\n\n${lines.join("\n")}`, confirmButtons(id, false, true), true);
   }
 
   const removal = matchRemovals(saved, parsed.remove);
@@ -187,17 +203,27 @@ export async function dietChange(pid: string, chatId: number, text: string) {
   if (removal.missing.length) parts.push(T.dietNotOnList(escapeHtml(removal.missing.join(", "))));
   if (!add.length && !removedNames.length) return sendMessage(chatId, parts.join("\n"), undefined, true);
   if (consent.length) parts.push("", T.dietConsent);
-  await savePending(pid, {
-    add, remove: { allergens: removal.allergens, diets: removal.diets, entries: removal.entries }, removeAll: false, consent,
+  const id = await savePending(pid, {
+    add, remove: { allergens: removal.allergens, diets: removal.diets, entries: removal.entries },
+    entryLabels: removal.entries.map((n) => `${saved.entries[n].kind}:${saved.entries[n].label}`), removeAll: false, consent,
   });
-  return sendMessage(chatId, parts.join("\n"), confirmButtons(consent.length > 0), true);
+  return sendMessage(chatId, parts.join("\n"), confirmButtons(id, consent.length > 0), true);
 }
 
 // [Save] / [I agree, save it] / [Remove all] or [Cancel].
-export async function dietConfirm(pid: string, choice: string): Promise<string> {
-  const pending = await readPending(pid);
+export async function dietConfirm(pid: string, data: string): Promise<string> {
+  const [choice, id = ""] = data.split(":");
+  const list = await readPending(pid);
+  // An old button without an id stands for the only change waiting.
+  // "latest": a typed "cancel that" means the most recent change.
+  const pending = id === "latest" ? list[list.length - 1]
+    : list.find((x) => x.id === id) ?? (!id && list.length === 1 ? list[0] : undefined);
   if (!pending) return T.dietExpired;
-  await clearState(pid);
+  const rest = list.filter((x) => x !== pending);
+  if (rest.length) {
+    const box = await encrypt(JSON.stringify(rest));
+    await setState(pid, `diet_confirm:${Buffer.from(box!).toString("base64")}`);
+  } else await clearState(pid);
   if (choice !== "ok") {
     await logEvent(pid, "diet_change_cancelled");
     return T.dietCancelled;
@@ -222,8 +248,10 @@ export async function dietConfirm(pid: string, choice: string): Promise<string> 
   }
   let allergens = saved.allergens.filter((a) => !pending.remove.allergens.includes(a));
   let diets = saved.diets.filter((d) => !pending.remove.diets.includes(d));
-  const removedKinds = new Set(pending.remove.entries.map((n) => saved.entries[n]?.kind).filter(Boolean));
-  let entries = saved.entries.filter((_, n) => !pending.remove.entries.includes(n));
+  const gone = (e: { kind: string; label: string }, n: number) =>
+    pending.entryLabels ? pending.entryLabels.includes(`${e.kind}:${e.label}`) : pending.remove.entries.includes(n);
+  let entries = saved.entries.filter((e, n) => !gone(e, n));
+  const removedKinds = new Set(saved.entries.filter((e, n) => gone(e, n)).map((e) => e.kind));
   for (const a of pending.add) {
     if (ALLERGEN_KEYS.includes(a.group)) {
       if (!allergens.some((x) => allergenKey(x) === a.group)) allergens = [...allergens, a.group];
