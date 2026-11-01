@@ -125,6 +125,7 @@ export const T = {
   keptOneCopy: "OK, I've kept just one copy.",
 
   // Leaving the pilot (scripts section 10).
+  forwardedNoAction: "That's a forwarded message, so I haven't changed anything. If you want me to, write it to me yourself.",
   leaveAsk: "It sounds like you'd like to leave the pilot. What would you like to do?",
   pauseMessages: "Pause messages",
   leaveAndDelete: "Leave and delete my data",
@@ -142,6 +143,11 @@ export const T = {
 
   // Free-text replies. Approved by Martin, 1 November 2026.
   welcomeBack: "Welcome back! Your messages are on again.",
+  // New wording, waiting for Martin's approval (test suite fixes, 1 November):
+  fridgeBack: (names: string) => `OK, the ${names} is back on your list.`,
+  notAvailable: "I can't do that yet. For now I read receipts, keep your fridge list and suggest meals from it.",
+  filterStays: "I always leave out the foods you've told me to avoid, even just once, so I can't add that.",
+  ideaAlreadyChosen: "You've already picked one of today's ideas. Ask me for new ideas any time.",
   fridgeMarked: (names: string) => `Got it. I've marked ${names} as gone.`,
   fridgeLow: (names: string) => `Got it. I've marked ${names} as running low.`,
   fridgeNotFound: (names: string) => `I couldn't find ${names} in your fridge list.`,
