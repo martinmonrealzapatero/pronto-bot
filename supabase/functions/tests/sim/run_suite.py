@@ -99,7 +99,10 @@ def receipt_lines(item):
         items[-1]["price"] = round(max(0.1, r["stated_total"] - rest), 2)
     total = round(sum(i["price"] for i in items) - sum(d["amount"] for d in disc) + (r.get("total_off_by") or 0), 2)
     date = r.get("date", "")
-    if not re.match(r"\d{1,2}/\d{1,2}/\d{4}$", date):
+    rel = re.match(r"-?(\d+) days?", date)  # the plan sometimes writes "-21 days"
+    if rel:
+        date = time.strftime("%d/%m/%Y", time.localtime(time.time() - int(rel.group(1)) * 86400))
+    elif not re.match(r"\d{1,2}/\d{1,2}/\d{4}$", date):
         date = time.strftime("%d/%m/%Y")
     head = [r.get("store", "SUPERMERCATO").upper(), "P.IVA 00000000000", f"DATA {date}", ""]
     body = [f"{i['text'][:26]:<26} {eur(i['price']):>7}" for i in items]
@@ -153,6 +156,24 @@ def run_test(t, specs, sim):
     buttons = parse_buttons(r.get("bot", []))
     if r.get("bot"):
         transcript.append({"set-up (bot messages before the test)": r["bot"]})
+    # "The same receipt was sent an hour ago" / "a near-identical receipt from
+    # 3 days ago": the simulator sends that earlier copy for real first.
+    if sends and sends[0].get("receipt", {}).get("is_receipt") and re.search(
+            r"already (sent|processed)|same receipt|near-identical receipt", t["setup"], re.I):
+        first = json.loads(json.dumps(sends[0]))
+        days = 3 if re.search(r"near-identical", t["setup"], re.I) else 0
+        if days:
+            first["receipt"]["date"] = time.strftime("%d/%m/%Y", time.localtime(time.time() - days * 86400))
+        first["lines"] = receipt_lines(first)
+        pre = call({**base, "action": "send", "item": first})
+        for m in pre.get("bot", []):  # confirm it, as the person would have
+            for row in m.get("buttons", []):
+                for b in row:
+                    if "Looks right" in b:
+                        d = b.rsplit("[", 1)[1].rstrip("]")
+                        call({**base, "action": "tap", "data": d, "markup": {"inline_keyboard": [[{"text": "Looks right", "callback_data": d}]]}})
+        # No clock shift: it would move the printed purchase date too.
+        transcript.append({"set-up": "the earlier copy of the receipt was sent and confirmed"})
     before = call({**base, "action": "state"})
     waiting_taps = []  # taps whose button hasn't appeared yet
 
