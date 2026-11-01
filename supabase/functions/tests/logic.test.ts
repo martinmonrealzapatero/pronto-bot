@@ -178,8 +178,8 @@ Deno.test("sentence: a reason always ends with a full stop", async () => {
 // buttons at setup stopped working. Each start may be created in one file only.
 Deno.test("button codes: no two files use the same start", async () => {
   const files = [
-    "_shared/cooked-other.ts", "_shared/diet-change.ts", "_shared/free-text.ts", "_shared/meals.ts", "_shared/receipt-flow.ts",
-    "_shared/participants.ts", "telegram/index.ts", "tally-webhook/index.ts", "jobs/index.ts",
+    "_shared/cooked-other.ts", "_shared/diet-change.ts", "_shared/freezer.ts", "_shared/free-text.ts", "_shared/meals.ts", "_shared/receipt-flow.ts",
+    "_shared/participants.ts", "telegram/handler.ts", "tally-webhook/index.ts", "jobs/index.ts",
   ];
   const owners = new Map<string, Set<string>>();
   for (const f of files) {
@@ -328,4 +328,22 @@ Deno.test("owner tools: every command is listed in /owner", async () => {
   const code = await Deno.readTextFile(new URL("../_shared/owner.ts", import.meta.url));
   const commands = [...code.matchAll(/case "(\/[a-z]+)"/g)].map((m) => m[1]).filter((c) => c !== "/owner");
   for (const c of commands) assertEquals(T.ownerHelp.includes(c), true, c);
+});
+
+Deno.test("freezer: days to cook after defrosting, the safe end of each window", async () => {
+  const { thawDays } = await import("../_shared/freezer.ts");
+  assertEquals(thawDays("Chicken breast", "raw_meat"), 1);
+  assertEquals(thawDays("Minced beef", "raw_meat"), 1);
+  assertEquals(thawDays("Salmon fillet", "raw_meat"), 1);
+  assertEquals(thawDays("Beef steak", "raw_meat"), 3);
+  assertEquals(thawDays("Lamb chops", "raw_meat"), 3);
+  assertEquals(thawDays("Frozen peas", "steam_veg"), 2);
+});
+
+Deno.test("matching a food word to item names", async () => {
+  const { nameMatches } = await import("../_shared/find-items.ts");
+  assertEquals(nameMatches("chicken", "Chicken wings"), true);
+  assertEquals(nameMatches("eggs", "Organic eggs"), true);
+  assertEquals(nameMatches("egg", "Eggplant"), false);
+  assertEquals(nameMatches("mince", "Minced beef"), false); // the small model handles this one
 });

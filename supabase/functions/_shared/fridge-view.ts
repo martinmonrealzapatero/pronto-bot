@@ -29,9 +29,14 @@ export function byWhen(date: Date | string, timeZone: string): string {
   return new Intl.DateTimeFormat("en-GB", { weekday: "long", timeZone: "UTC" }).format(d);
 }
 
+// A past date as "22 Oct" (for "frozen 22 Oct").
+export function onDate(date: Date, timeZone: string): string {
+  return new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone }).format(date);
+}
+
 type Row = {
   name: string; storage: string; est_use_by: Date | null; is_staple: boolean; status: string; pack_count: number;
-  pack_size: string | null;
+  pack_size: string | null; frozen_at: Date | null; thawed_at: Date | null;
 };
 
 // How many pieces are in unopened packs with a printed count ("x6"): two
@@ -44,7 +49,8 @@ export function pieces(packCount: number, packSize: string | null): number | nul
 export async function fridgeMessage(participantId: string, timeZone: string): Promise<string | null> {
   // Items of a receipt waiting for "Same receipt?" are left out.
   const items: Row[] = await sql`
-    select i.name, i.storage, i.est_use_by, i.is_staple, i.status, i.pack_count, i.pack_size from items i
+    select i.name, i.storage, i.est_use_by, i.is_staple, i.status, i.pack_count, i.pack_size, i.frozen_at, i.thawed_at
+    from items i
     join receipts r on r.id = i.receipt_id
     where i.participant_id = ${participantId} and i.status <> 'gone' and r.status <> 'needs_review'
     order by i.est_use_by nulls last, i.name`;
@@ -79,6 +85,8 @@ export async function fridgeMessage(participantId: string, timeZone: string): Pr
         if (counted) line += ` · ${T.piecesOf(count, row.name)}`;
         else if (count > 1) line += ` ×${count}`;
         if (withDate && row.est_use_by) line += ` · by ${byWhen(row.est_use_by, timeZone)}`;
+        if (row.storage === "freezer" && row.frozen_at) line += ` · ${T.frozenSince(onDate(row.frozen_at, timeZone))}`;
+        else if (row.thawed_at && row.storage === "fridge") line += ` · ${T.defrostingMark}`;
         if (row.is_staple) line += " · may have";
         else if (row.status === "low") line += " · low";
         return line;

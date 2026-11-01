@@ -254,6 +254,24 @@ export const T = {
   ownerExported: (code: string) => `Sent ${code} a file with all their data.`,
   ownerHelp:
     "Your tools:\n/pausebot – pause Pronto for everyone\n/resumebot – switch it back on\n/spend – Claude spending today and this month\n/waitlist – approve or decline people on the waiting list\n/export CODE – send that participant a file with all their data",
+  // Freezer (scripts section 8). New wording, waiting for Martin's approval:
+  frozen: (name: string, plural = false) =>
+    `❄️ Got it, the ${name} ${plural ? "are" : "is"} in your freezer now. I'll leave ${plural ? "them" : "it"} out of meal ideas until you take ${plural ? "them" : "it"} out.`,
+  frozenLate: "It was past its use-by date: only freeze food before that date.",
+  thawing: (name: string, by: string, plural = false) =>
+    `🧊 Got it, the ${name} ${plural ? "are" : "is"} defrosting. Keep ${plural ? "them" : "it"} in the fridge, not on the counter, and cook ${plural ? "them" : "it"} by ${by}. I'll put ${plural ? "them" : "it"} first in your ideas.`,
+  freezeWhich: (food: string) => `Which ${food} did you freeze?`,
+  thawWhich: (food: string) => `Which ${food} did you take out?`,
+  alreadyFrozen: (name: string, plural = false) => `The ${name} ${plural ? "are" : "is"} already in your freezer.`,
+  alreadyThawing: (name: string, plural = false) => `The ${name} ${plural ? "are" : "is"} already defrosting in your fridge.`,
+  notInFreezer: (name: string) => `I couldn't find ${name} in your freezer list.`,
+  goneWhich: (food: string) => `Which ${food} is finished?`,
+  lowWhich: (food: string) => `Which ${food} is running low?`,
+  healthConcern:
+    "I'm sorry you're not feeling well. I can't give health advice: please contact a doctor or pharmacist, or call 112 in an emergency.",
+  frozenSince: (when: string) => `frozen ${when}`,
+  defrostingMark: "defrosting",
+  freezerQuestionFailed: "I couldn't answer that just now. Please try again in a moment, or check the pack.",
   // To participants. Approved by Martin, 1 November 2026.
   botPaused: "Pronto is paused for a short while. I'll be back soon, and nothing you've saved is lost.",
   exportCaption: "Here's all the data Pronto holds about you, as a file.",

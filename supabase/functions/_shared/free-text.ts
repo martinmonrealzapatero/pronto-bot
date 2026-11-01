@@ -4,7 +4,7 @@
 // request to leave is checked again by the main model before acting.
 import { sql } from "./db.ts";
 import { askJson, models } from "./claude.ts";
-import { escapeHtml, pinMessage, sendMessage, sendWithMenu } from "./telegram.ts";
+import { escapeHtml, Keyboard, pinMessage, sendMessage, sendWithMenu } from "./telegram.ts";
 import { byWhen, fridgeMessage, pieces, shortName } from "./fridge-view.ts";
 import { logError } from "./log.ts";
 import { localMinutes, zoneForPlace } from "./time.ts";
@@ -14,19 +14,25 @@ import { T } from "./texts.ts";
 import { processReceipt } from "./receipt-flow.ts";
 import { moveOpenedToFridge } from "./opened.ts";
 import { dietChange } from "./diet-change.ts";
+import { findItems } from "./find-items.ts";
+import { freezerQuestion, freezerUpdate } from "./freezer.ts";
 
 const OWNER_ID = Deno.env.get("OWNER_TELEGRAM_ID") ?? "";
 
 const CATEGORIES = [
   "leave_or_stop", "fridge_update", "show_fridge", "receipt_correction", "meal_request", "more_ideas",
-  "settings_change", "privacy_question", "use_by_question", "amount_question", "help", "chat", "unclear",
+  "settings_change", "privacy_question", "use_by_question", "amount_question", "freezer_update", "freezer_question",
+  "health_concern", "help", "chat", "unclear",
 ];
 
 const ROUTER = `You sort messages sent to Pronto, a Telegram bot that reads supermarket receipts into a fridge list and suggests meals.
 Pick one category:
+- health_concern: they mention feeling unwell, symptoms, an allergic reaction, food poisoning or any illness, even if the message is also about food. This comes before every other category except leave_or_stop.
 - leave_or_stop: the person may want to stop, pause, leave the pilot or have their data deleted, in any wording.
 - fridge_update: they say they finished, threw away, ran out of or are low on foods (list each food, with "gone" or "low").
-- show_fridge: they ask what is in their fridge or what they have.
+- freezer_update: they say they froze or put foods in the freezer (change "frozen"), or took foods out of the freezer, are defrosting or thawing them, or say they have defrosted (change "thawing"). List each food in foods.
+- freezer_question: they ask whether a food can be frozen, how long food keeps in the freezer or after defrosting, how to defrost, whether they can refreeze, how long something has been in their freezer, or whether food that looks, smells or tastes off, or was left out, is still OK.
+- show_fridge: they ask what is in their fridge, freezer or pantry, or what they have.
 - use_by_question: they ask when a food expires, goes off or should be used by, or what is expiring soon. Put each food they name in ask_foods (empty if they ask in general).
 - amount_question: they ask how much of a food they have left, or whether they still have a food. Put each food they name in ask_foods.
 - help: they ask what Pronto can do, how it works, or what they can ask.
@@ -54,7 +60,7 @@ const ROUTER_SCHEMA = {
       type: "array",
       items: {
         type: "object",
-        properties: { name: { type: "string" }, change: { type: "string", enum: ["gone", "low"] } },
+        properties: { name: { type: "string" }, change: { type: "string", enum: ["gone", "low", "frozen", "thawing"] } },
         required: ["name", "change"],
         additionalProperties: false,
       },
@@ -102,7 +108,12 @@ export async function handleFreeText(p: Participant, chatId: number, text: strin
   }
   if (p.status !== "approved") return;
 
-  if (category === "fridge_update") return fridgeUpdate(p, chatId, routed?.foods ?? []);
+  if (category === "fridge_update") {
+    return fridgeUpdate(p, chatId, (routed?.foods ?? []).filter((f) => f.change === "gone" || f.change === "low"));
+  }
+  if (category === "health_concern") return sendMessage(chatId, T.healthConcern);
+  if (category === "freezer_update") return freezerUpdate(p, chatId, routed?.foods ?? []);
+  if (category === "freezer_question") return freezerQuestion(p, chatId, text);
   if (category === "show_fridge") return showFridge(p, chatId);
   if (category === "use_by_question") return useByAnswer(p, chatId, routed?.ask_foods ?? []);
   if (category === "amount_question") {
@@ -245,31 +256,61 @@ export async function applySetting(pid: string, data: string): Promise<string | 
 // ---------------------------------------------------------------------------
 // Fridge
 
+async function markItems(pid: string, ids: string[], change: string) {
+  await sql`
+    update items set status = ${change === "low" ? "low" : "gone"},
+      used_at = case when ${change} = 'gone' then now() else used_at end
+    where participant_id = ${pid} and id = any(${ids}::uuid[])`;
+  if (change === "low") await moveOpenedToFridge(ids);
+}
+
+// "We're out of milk", "low on eggs". A word that matches one product is
+// marked at once (several packs of the same product count as one); a word
+// that matches different products ("chicken": breast, wings, slices) gets one
+// question with a button per item, so nothing is marked by mistake.
 async function fridgeUpdate(p: Participant, chatId: number, foods: { name: string; change: string }[]) {
   const gone: string[] = [];
   const low: string[] = [];
+  const questions: [string, Keyboard][] = [];
   const missing: string[] = [];
-  for (const f of foods.slice(0, 10)) {
-    const name = f.name.trim().toLowerCase();
-    if (!name) continue;
-    // Whole words in the item name only, so "egg" doesn't touch "eggplant".
-    // The reply names exactly which items changed, so a too-wide match shows.
-    const word = `\\m${name.replace(/[^\p{L}\p{N} ]/gu, "").replace(/s$/, "")}s?\\M`;
-    const rows = await sql`
-      update items set status = ${f.change === "low" ? "low" : "gone"},
-        used_at = case when ${f.change} = 'gone' then now() else used_at end
-      where participant_id = ${p.id} and status <> 'gone' and name ~* ${word}
-      returning id, name`;
-    if (f.change === "low") await moveOpenedToFridge(rows.map((r) => r.id));
-    if (!rows.length) missing.push(name);
-    else (f.change === "low" ? low : gone).push(...[...new Set(rows.map((r) => shortName(r.name).toLowerCase()))]);
+  for (const change of ["gone", "low"]) {
+    const names = foods.filter((f) => f.change === change).map((f) => f.name.trim()).filter(Boolean).slice(0, 5);
+    if (!names.length) continue;
+    const found = await findItems(p.id, names);
+    missing.push(...found.missing);
+    for (const [word, hits] of found.byWord) {
+      const products = [...new Set(hits.map((h) => shortName(h.name).toLowerCase()))];
+      if (products.length === 1) {
+        await markItems(p.id, hits.map((h) => h.id), change);
+        (change === "low" ? low : gone).push(products[0]);
+      } else {
+        const code = change === "low" ? "l" : "g";
+        questions.push([
+          (change === "low" ? T.lowWhich : T.goneWhich)(word.toLowerCase()),
+          hits.slice(0, 6).map((h) => [{ text: shortName(h.name).slice(0, 40), callback_data: `fu:${code}:${h.id}` }]),
+        ]);
+      }
+    }
   }
   const lines = [];
   if (gone.length) lines.push(T.fridgeMarked(gone.join(", ")));
   if (low.length) lines.push(T.fridgeLow(low.join(", ")));
   if (missing.length) lines.push(T.fridgeNotFound(missing.join(", ")));
-  await logEvent(p.id, "fridge_updated", { gone: gone.length, low: low.length, missing: missing.length });
-  return sendMessage(chatId, lines.join("\n") || T.unrelated);
+  await logEvent(p.id, "fridge_updated", { gone: gone.length, low: low.length, missing: missing.length, asked: questions.length });
+  if (lines.length) await sendMessage(chatId, lines.join("\n"));
+  for (const [q, k] of questions.slice(0, 2)) await sendMessage(chatId, q, k);
+  if (!lines.length && !questions.length) await sendMessage(chatId, T.unrelated);
+}
+
+// A tap under "Which chicken is finished?".
+export async function fridgeTap(p: Participant, chatId: number, data: string) {
+  const [, code, itemId] = data.split(":");
+  const [it] = await sql`select id, name from items where id = ${itemId} and participant_id = ${p.id} and status <> 'gone'`;
+  if (!it) return;
+  await markItems(p.id, [it.id], code === "l" ? "low" : "gone");
+  await logEvent(p.id, "fridge_updated", { gone: code === "g" ? 1 : 0, low: code === "l" ? 1 : 0, missing: 0, asked: 0 });
+  const name = shortName(it.name).toLowerCase();
+  return sendMessage(chatId, code === "l" ? T.fridgeLow(name) : T.fridgeMarked(name));
 }
 
 // "When does the chicken expire?" or "what's expiring soon?", answered in
@@ -306,69 +347,6 @@ async function useByAnswer(p: Participant, chatId: number, foods: string[]) {
   if (missing.length) lines.push(T.fridgeNotFound(escapeHtml(missing.join(", "))));
   await logEvent(p.id, "use_by_asked", { general: !foods.length });
   return sendMessage(chatId, lines.join("\n"), undefined, true);
-}
-
-// The foods someone asks about, matched to their fridge list. A name match
-// in code first ("chicken" -> "Chicken slices"); for words that match no name
-// ("cheese" -> mozzarella, parmesan), one small-model call on the numbered list.
-const MATCH = `Match each food word to the numbered list of foods in someone's kitchen. Include every food on the list that the word could mean (for example "cheese" matches mozzarella and parmesan). Only use numbers from the list; an empty list if nothing fits.`;
-const MATCH_SCHEMA = {
-  type: "object",
-  properties: {
-    matches: {
-      type: "array",
-      items: {
-        type: "object",
-        properties: { word: { type: "string" }, items: { type: "array", items: { type: "integer" } } },
-        required: ["word", "items"],
-        additionalProperties: false,
-      },
-    },
-  },
-  required: ["matches"],
-  additionalProperties: false,
-};
-
-async function findItems(pid: string, foods: string[]) {
-  const all = await sql`
-    select id, name, storage, food_group, est_use_by, is_staple, shelf_life_source, status, pack_count, pack_size
-    from items where participant_id = ${pid} and status <> 'gone'
-    order by est_use_by nulls last`;
-  const rows: any[] = [];
-  const unmatched: string[] = [];
-  for (const f of foods.slice(0, 5)) {
-    const stem = f.toLowerCase().replace(/[^\p{L}\p{N} ]/gu, "").trim().replace(/s$/, "");
-    if (!stem) continue;
-    const word = new RegExp(`(?<![\\p{L}\\p{N}])${stem}s?(?![\\p{L}\\p{N}])`, "iu");
-    const found = all.filter((i) => word.test(i.name));
-    if (found.length) rows.push(...found);
-    else unmatched.push(f);
-  }
-  const missing: string[] = [];
-  if (unmatched.length && all.length) {
-    const { small } = await models();
-    const answer = await askJson<{ matches: { word: string; items: number[] }[] }>({
-      purpose: "classify",
-      model: small,
-      system: MATCH,
-      user: `Words: ${unmatched.join(", ")}\nFoods:\n${all.map((i, n) => `${n}: ${shortName(i.name)}`).join("\n")}`,
-      schema: MATCH_SCHEMA,
-      effort: "low",
-      maxTokens: 500,
-      participantId: pid,
-    }).catch((e) => {
-      logError("find items", e);
-      return null;
-    });
-    for (const f of unmatched) {
-      const m = answer?.matches.find((x) => x.word.toLowerCase() === f.toLowerCase());
-      const found = (m?.items ?? []).map((n) => all[n]).filter(Boolean);
-      if (found.length) rows.push(...found);
-      else missing.push(f);
-    }
-  } else missing.push(...unmatched);
-  const seen = new Set<string>();
-  return { rows: rows.filter((r) => !seen.has(r.id) && seen.add(r.id)), missing };
 }
 
 // "How much cheese do I have left?", answered in code. Pronto knows whether

@@ -2,6 +2,31 @@
 
 Newest entry on top. Plain language, no secrets.
 
+## 1 November 2026 – Freezer, health messages, and a chat simulator (deployed)
+
+**Martin's bug:** "I froze the chicken" got the help message and nothing changed. The bot had no idea what freezing meant.
+
+**Chat simulator (new, test project only):** a separate function, `simulate`, runs Pronto's real message handling for a fake test person (code SIMU) with every Telegram message recorded instead of sent. Nothing reaches Telegram or Martin. Claude calls are real, so the answers are real. It is locked by default: it only works for 2 hours after Claude unlocks it from the database, and it needs the project's key. The Telegram code was split so the real bot and the simulator share it (no change in behaviour). **Before launch: delete the `simulate` function.**
+
+**Built, then tested in about 40 simulated messages:**
+- "I froze the chicken / the salmon and the mince / ho congelato il salmone" → moved to the freezer, out of ideas and use-first; the fridge list shows "frozen 1 Nov".
+- "I took the wings out / defrosting the mince" → back in the fridge, marked "defrosting", with a cook-by date (mince, poultry, fish: 1 day; red meat cuts: 3 days; other: 2 days), and first in the next ideas. Checked: the ideas put the wings first and left the frozen items out.
+- Several matches ("chicken": breast and slices) → "Which chicken did you freeze?" with a button each.
+- Already frozen, already out, or not on the list → said plainly.
+- Questions answered from the defrosting notes only (refreeze, how long in the freezer, quick defrosting, freezing mozzarella or eggs, cooking from frozen, how long the peas have been frozen). Left on the counter overnight or smells funny → "when in doubt, throw it out". Pregnancy → no health advice.
+
+**Problems the simulator found, all fixed:** grammar for plurals ("the wings are"); the AI matching a dish to its ingredients ("lasagne" offered pasta and mince) or a different food ("steak" offered salmon); echoing the Italian word; two separate sentences for two foods; the answers mentioning "the notes" and not knowing today's date; "smells funny" treated as a use-by question.
+
+**Two older problems also found and fixed:**
+- "I ate the chicken and now my stomach hurts" marked every chicken as finished and ignored the health part. Messages about feeling unwell now get a fixed reply (doctor, pharmacist or 112), before anything else.
+- "We finished the chicken" marked all three chickens gone. Now, if a word matches different products, Pronto asks which one (several packs of the same product still count as one).
+
+Regression check in the simulator: help, fridge, use-by, how much is left, ideas, cooked something else all still work. 36 tests pass.
+
+**New wording to approve:** "❄️ Got it, the chicken breast is in your freezer now. I'll leave it out of meal ideas until you take it out." / "It was past its use-by date: only freeze food before that date." / "🧊 Got it, the chicken wings are defrosting. Keep them in the fridge, not on the counter, and cook them by tomorrow. I'll put them first in your ideas." / "Which chicken did you freeze?" / "Which chicken did you take out?" / "The steak is already in your freezer." / "The salmon is already defrosting in your fridge." / "I couldn't find … in your freezer list." / "frozen 1 Nov", "defrosting" / "Which chicken is finished?" / "Which spinach is running low?" / the health reply above / "I couldn't answer that just now. Please try again in a moment, or check the pack."
+
+**Not built yet (scripts section 8):** offering "Freeze any of it?" after a receipt with lots of meat, and the evening "take it out tonight" heads-up.
+
 ## 1 November 2026 – Pre-launch tests, part 1 (deployed)
 
 Tested by Claude against the test database, with temporary test rows (removed afterwards):
