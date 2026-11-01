@@ -13,7 +13,13 @@ const OWNER_ID = Deno.env.get("OWNER_TELEGRAM_ID") ?? "";
 
 export const isOwner = (telegramId: number | string) => !!OWNER_ID && String(telegramId) === OWNER_ID;
 
+// The test simulator sets this to fake a paused bot for its own fake
+// participants, so the real bot is never paused by a test.
+export const pauseOverride: { get?: () => boolean | undefined } = {};
+
 export async function isPaused(): Promise<boolean> {
+  const fake = pauseOverride.get?.();
+  if (fake !== undefined) return fake;
   const [s] = await sql`select paused from settings`;
   return !!s?.paused;
 }

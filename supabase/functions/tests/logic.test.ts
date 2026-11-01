@@ -179,7 +179,7 @@ Deno.test("sentence: a reason always ends with a full stop", async () => {
 Deno.test("button codes: no two files use the same start", async () => {
   const files = [
     "_shared/cooked-other.ts", "_shared/diet-change.ts", "_shared/freezer.ts", "_shared/free-text.ts", "_shared/meals.ts", "_shared/receipt-flow.ts",
-    "_shared/participants.ts", "telegram/handler.ts", "tally-webhook/index.ts", "jobs/index.ts",
+    "_shared/participants.ts", "telegram/handler.ts", "tally-webhook/handler.ts", "jobs/run.ts",
   ];
   const owners = new Map<string, Set<string>>();
   for (const f of files) {
@@ -358,4 +358,12 @@ Deno.test("freeze offer: only the meat that won't fit before its date, one a day
   assertEquals(freezeCandidates([d(0), d(3)], today).length, 0);
   // Two due today: one is extra.
   assertEquals(freezeCandidates([d(0), d(0)], today).length, 1);
+});
+
+Deno.test("receipt files: the real type comes from the first bytes", async () => {
+  const { sniffType } = await import("../_shared/receipts.ts");
+  assertEquals(sniffType(new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0, 0, 0, 0, 0, 0, 0, 0]), "image/jpeg"), "image/png");
+  assertEquals(sniffType(new Uint8Array([0x25, 0x50, 0x44, 0x46, 0, 0, 0, 0, 0, 0, 0, 0]), "image/jpeg"), "application/pdf");
+  assertEquals(sniffType(new Uint8Array([0xff, 0xd8, 0xff, 0, 0, 0, 0, 0, 0, 0, 0, 0]), "image/png"), "image/jpeg");
+  assertEquals(sniffType(new Uint8Array(12), "image/jpeg"), "image/jpeg");
 });
