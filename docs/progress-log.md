@@ -4,7 +4,7 @@ Newest entry on top. Plain language, no secrets.
 
 ## 2 November 2026 – Spending warnings really sent; Martin's decisions built (deployed)
 
-- **Spending warnings didn't arrive.** Both (50% and 80%) fired during test runs. The test simulator fakes every Telegram message, so they were recorded as sent but never went out. Fixed: real alerts now go out even mid-test, and a failed send is tried again instead of being marked as done. The 80% warning was sent again for real.
+- **Spending warnings didn't arrive.** Both (50% and 80%) fired during test runs. The test simulator fakes every Telegram message, so they were recorded as sent but never went out. Fixed: real alerts now go out even mid-test, and a failed send is tried again instead of being marked as done. The 80% warning was sent again for real, and Martin confirmed it arrived.
 - **Waiting for approval:** someone who has sent the form but isn't approved gets "Your sign-up is waiting for Martin's approval. I'll message you as soon as you're in." for messages and receipts. People with only a code, on the waiting list or declined still get nothing. Health messages still get the health reply.
 - **Dinner ideas at 18:30** (were 17:30). Lunch stays at 11:30. Asking for another time gets "I can't do that yet" with [📨 Suggest it to Martin].
 - **Servings up to 8:** "I can plan meals for up to 8 people."
