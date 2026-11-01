@@ -64,6 +64,21 @@ const DIETS: Record<string, string[]> = {
 
 export type Blocklist = string[];
 
+// The groups the person can add or remove in chat, by key.
+export const ALLERGEN_KEYS = Object.keys(ALLERGENS);
+export const DIET_KEYS = Object.keys(DIETS);
+export const ALLERGEN_LABEL: Record<string, string> = {
+  gluten: "gluten", eggs: "eggs", fish: "fish", crustaceans: "crustaceans (shellfish)", peanuts: "peanuts",
+  tree_nuts: "tree nuts", soy: "soy", milk: "milk or lactose", sesame: "sesame", celery: "celery", mustard: "mustard",
+  sulphites: "sulphites", lupin: "lupin", molluscs: "molluscs",
+};
+
+// A ticked form option ("Milk or lactose") or a key added in chat ("milk").
+export function allergenKey(ticked: string): string | null {
+  const t = ticked.toLowerCase().trim();
+  return ALLERGY_OPTIONS[t] ?? (ALLERGENS[t] ? t : null);
+}
+
 // Everything this person must not be offered, as lower-case words.
 export async function blocklist(participantId: string): Promise<Blocklist> {
   const [s] = await sql`
@@ -74,7 +89,7 @@ export async function blocklist(participantId: string): Promise<Blocklist> {
 
   if (s.consent_allergy) {
     const ticked: string[] = JSON.parse((await decrypt(s.allergies)) ?? "[]");
-    for (const t of ticked) words.push(...(ALLERGENS[ALLERGY_OPTIONS[t.toLowerCase()]] ?? []));
+    for (const t of ticked) words.push(...(ALLERGENS[allergenKey(t) ?? ""] ?? []));
   }
   if (s.consent_diet) {
     const ticked: string[] = JSON.parse((await decrypt(s.diet_pattern)) ?? "[]");

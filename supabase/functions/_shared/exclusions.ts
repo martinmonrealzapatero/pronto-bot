@@ -24,26 +24,32 @@ List only what the person named:
 - if they named a group, its members (for example "stone fruit": peach, apricot, plum, cherry, nectarine; "shellfish": shrimp, prawn, crab, lobster);
 - for a dietary pattern, the ingredients that pattern excludes (for example "no pork": pork, ham, bacon, prosciutto, guanciale, pancetta, salami, lard).
 Never add foods the person did not name, such as cross-reactions or foods that are "often related". That is a medical judgement and not your job.
-Give each item once, with its plain English name and its Italian name (an empty string if the same).
+Give each item once, with its plain English name and its Italian name (an empty string if the same), and in named the short thing the person named that it comes from (for example "kiwi" or "stone fruit").
 If the text is not about food, or you cannot tell what to avoid, set understood to false and return an empty list.`;
+
+export const INGREDIENT = {
+  type: "object",
+  properties: { named: { type: "string" }, english: { type: "string" }, italian: { type: "string" } },
+  required: ["named", "english", "italian"],
+  additionalProperties: false,
+};
 
 const SCHEMA = {
   type: "object",
   properties: {
     understood: { type: "boolean" },
-    ingredients: {
-      type: "array",
-      items: {
-        type: "object",
-        properties: { english: { type: "string" }, italian: { type: "string" } },
-        required: ["english", "italian"],
-        additionalProperties: false,
-      },
-    },
+    ingredients: { type: "array", items: INGREDIENT },
   },
   required: ["understood", "ingredients"],
   additionalProperties: false,
 };
+
+export type Ingredient = { named: string; english: string; italian: string };
+
+// One thing the person named ("kiwi", "stone fruit"), with every word the
+// filter matches for it and the English names shown to people. Kept per
+// thing, so it can be removed on its own later.
+export type Entry = { kind: Kind; label: string; shown: string[]; words: string[] };
 
 // Splits "kiwi and stone fruit, mango" into ["kiwi", "stone fruit", "mango"].
 export function typedPhrases(text: string): string[] {
@@ -54,13 +60,37 @@ export function typedPhrases(text: string): string[] {
     .filter((s) => s.length > 1 && s.length <= 40);
 }
 
+// Groups the model's ingredients by what the person named. Each typed
+// phrase is kept as a word too, in case the model missed it.
+export function toEntries(kind: Kind, ingredients: Ingredient[], phrases: string[]): Entry[] {
+  const clean = (x: string) => x.toLowerCase().trim();
+  const entries: Entry[] = [];
+  const entryFor = (label: string) => {
+    let e = entries.find((x) => x.label === label);
+    if (!e) entries.push(e = { kind, label, shown: [], words: [] });
+    return e;
+  };
+  for (const ph of phrases) entryFor(clean(ph)).words.push(clean(ph));
+  for (const i of ingredients) {
+    const named = clean(i.named || i.english);
+    if (!named) continue;
+    // Attach to the typed phrase it came from when they overlap.
+    const label = entries.find((e) => e.label.includes(named) || named.includes(e.label))?.label ?? named;
+    const e = entryFor(label);
+    for (const w of [i.english, i.italian].map(clean).filter(Boolean)) if (!e.words.includes(w)) e.words.push(w);
+    const en = clean(i.english);
+    if (en && !e.shown.includes(en)) e.shown.push(en);
+  }
+  for (const e of entries) if (!e.shown.length) e.shown.push(e.label);
+  return entries;
+}
+
 export async function addExclusions(participantId: string, kind: Kind, typed: string): Promise<Result> {
   let result: Result = "failed";
-  let found: string[] = [];
-  let english: string[] = [];
+  let ingredients: Ingredient[] = [];
   try {
     const { main } = await models();
-    const answer = await askJson<{ understood: boolean; ingredients: { english: string; italian: string }[] }>({
+    const answer = await askJson<{ understood: boolean; ingredients: Ingredient[] }>({
       purpose: "exclusions",
       model: main,
       system: SYSTEM,
@@ -72,52 +102,65 @@ export async function addExclusions(participantId: string, kind: Kind, typed: st
     });
     if (answer?.understood && answer.ingredients.length > 0) {
       result = "ok";
-      found = answer.ingredients
-        .flatMap((i) => [i.english, i.italian])
-        .filter((s): s is string => !!s && s.trim().length > 0)
-        .map((s) => s.toLowerCase().trim());
-      english = answer.ingredients.map((i) => i.english.toLowerCase().trim()).filter((s) => s.length > 0);
+      ingredients = answer.ingredients;
     } else {
       result = "unclear";
     }
   } catch (e) {
     logError(`exclusions ${kind}`, e);
   }
-
-  // Two lists per question: everything to match (English, Italian and the
-  // typed phrases) and a shorter English-only list to show Martin.
-  const stored = await readStored(participantId);
-  const typedList = typedPhrases(typed);
-  stored.match[kind] = [...new Set([...stored.match[kind], ...typedList, ...found])];
-  stored.shown[kind] = [...new Set([...stored.shown[kind], ...typedList, ...english])];
-  await sql`
-    update signups set exclusions_other = ${await encrypt(JSON.stringify(stored))}
-    where participant_id = ${participantId}`;
+  await saveEntries(participantId, [...(await readEntries(participantId)), ...toEntries(kind, ingredients, typedPhrases(typed))]);
   return result;
 }
 
-async function readStored(participantId: string): Promise<{ match: Lists; shown: Lists }> {
+// Merges entries with the same kind and label.
+function merge(entries: Entry[]): Entry[] {
+  const out: Entry[] = [];
+  for (const e of entries) {
+    const m = out.find((x) => x.kind === e.kind && x.label === e.label);
+    if (!m) out.push({ ...e, shown: [...new Set(e.shown)], words: [...new Set(e.words)] });
+    else {
+      m.shown = [...new Set([...m.shown, ...e.shown])];
+      m.words = [...new Set([...m.words, ...e.words])];
+    }
+  }
+  return out;
+}
+
+export async function saveEntries(participantId: string, entries: Entry[]) {
+  const merged = merge(entries);
+  await sql`
+    update signups set exclusions_other = ${merged.length ? await encrypt(JSON.stringify({ entries: merged })) : null}
+    where participant_id = ${participantId}`;
+}
+
+export async function readEntries(participantId: string): Promise<Entry[]> {
   const [row] = await sql`select exclusions_other from signups where participant_id = ${participantId}`;
   const s = JSON.parse((await decrypt(row?.exclusions_other)) ?? "{}");
-  // Earlier format (29 October, first tests): one list per question, no shown list.
-  if (Array.isArray(s.allergy) || Array.isArray(s.diet)) {
-    const old = { allergy: s.allergy ?? [], diet: s.diet ?? [] };
-    return { match: old, shown: { allergy: [...old.allergy], diet: [...old.diet] } };
+  if (Array.isArray(s.entries)) return s.entries;
+  // Earlier formats (29–31 October, test accounts only): one entry per
+  // question, so it can still be removed as a whole.
+  const old: Entry[] = [];
+  for (const kind of ["allergy", "diet"] as Kind[]) {
+    const match: string[] = s.match?.[kind] ?? s[kind] ?? [];
+    const shown: string[] = s.shown?.[kind] ?? match;
+    if (match.length) old.push({ kind, label: shown.slice(0, 3).join(", "), shown, words: match });
   }
-  return {
-    match: { allergy: s.match?.allergy ?? [], diet: s.match?.diet ?? [] },
-    shown: { allergy: s.shown?.allergy ?? [], diet: s.shown?.diet ?? [] },
-  };
+  return old;
 }
 
 // What the filter matches against, per question.
 export async function exclusionsByKind(participantId: string): Promise<Lists> {
-  return (await readStored(participantId)).match;
+  const entries = await readEntries(participantId);
+  const by = (k: Kind) => [...new Set(entries.filter((e) => e.kind === k).flatMap((e) => e.words))];
+  return { allergy: by("allergy"), diet: by("diet") };
 }
 
 // The English-only list shown in Martin's approval message.
 export async function shownByKind(participantId: string): Promise<Lists> {
-  return (await readStored(participantId)).shown;
+  const entries = await readEntries(participantId);
+  const by = (k: Kind) => [...new Set(entries.filter((e) => e.kind === k).flatMap((e) => e.shown))];
+  return { allergy: by("allergy"), diet: by("diet") };
 }
 
 // Everything the filter must avoid, from both questions.

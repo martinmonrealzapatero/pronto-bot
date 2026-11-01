@@ -2,6 +2,18 @@
 
 Newest entry on top. Plain language, no secrets.
 
+## 1 November 2026 – Change allergies or diet in chat (deployed)
+
+Martin asked for this before launch (cook-mode timers dropped for now). Decided with Martin: consent can be given in chat with a button.
+- **Add:** "I'm allergic to kiwi" or "I'm vegetarian now". Pronto shows "➕ Always leave out: kiwi" with [Save] [Cancel]. Nothing is saved until the tap. One of the 14 EU allergens or a listed diet goes to the long word lists in code; anything else is turned into ingredients by the main model (English and Italian, only what was named, never cross-reactions), like the form's "Other" answers.
+- **Consent:** someone who didn't tick the allergy or diet consent box on the form sees "🔒 This is health information…" and the button [I agree, save it]. The tap is recorded with its time (event consent_given, via chat).
+- **Remove:** "I eat fish again" shows "➖ Stop leaving out: …". Each thing named is now stored as its own entry, so it can be removed on its own. "Remove all my allergy information" asks once, then deletes the answers and the ingredient list (a withdrawal of consent, as the notice promises).
+- **See the list:** "what allergies do you have for me?" shows what's saved.
+- **Privacy:** only the message goes to the AI, never the saved list, name or code. A pending change waits encrypted, for 2 hours at most. The filter still runs in code.
+- **Privacy notice updated** (Last updated: 1 November 2026): consent can also be given in Pronto with "I agree, save it"; answers can be changed by telling Pronto; Anthropic receives the text of such a message the same way as the "Other" field. **Martin: copy the updated notice to the public Google Doc.**
+- Scripts (section 5b) and data model updated. New tests; 33 pass.
+- **New wording to approve:** all the lines above in quotes, plus "Saved. Your meal ideas follow this from now on.", "OK, nothing changed.", "Done. I've deleted your allergy and diet information.", "That change has expired. Please tell me again.", the "I didn't catch the change…" and "I couldn't check that just now…" replies, and "To change it, just tell me, for example…".
+
 ## 1 November 2026 – Eggs counted as eggs (deployed)
 
 From Martin's test: the fridge list said "Organic eggs ×2" and "how many eggs" said "2 packs, unopened", but there were 12 eggs (two boxes of six).

@@ -13,6 +13,7 @@ import { logEvent } from "./events.ts";
 import { T } from "./texts.ts";
 import { processReceipt } from "./receipt-flow.ts";
 import { moveOpenedToFridge } from "./opened.ts";
+import { dietChange } from "./diet-change.ts";
 
 const OWNER_ID = Deno.env.get("OWNER_TELEGRAM_ID") ?? "";
 
@@ -32,7 +33,7 @@ Pick one category:
 - receipt_correction: they say something on their latest receipt or fridge list was read wrong.
 - meal_request: they ask for meal ideas or something to cook.
 - more_ideas: they want other or more options than the ideas they were just given, or say they don't like them.
-- settings_change: they want to change servings, cooking time, when ideas arrive, their time zone, or their diet or allergies. Fill setting: "servings" (value: the number of people), "cook_time" (value: minutes), "meal_times" (value: "dinner_only" or "lunch_and_dinner"), "time_zone" (value: the place they name), or "diet_or_allergy" (value: empty). For any other category, setting is "none" and value is empty.
+- settings_change: they want to change servings, cooking time, when ideas arrive, their time zone, or their diet or allergies. Fill setting: "servings" (value: the number of people), "cook_time" (value: minutes), "meal_times" (value: "dinner_only" or "lunch_and_dinner"), "time_zone" (value: the place they name), or "diet_or_allergy" (value: empty; also when they tell you about an allergy, intolerance or diet, say they can eat something again, or ask which allergies or diet are saved for them). For any other category, setting is "none" and value is empty.
 - privacy_question: they ask about their data, privacy or deletion.
 - chat: greetings, thanks or small talk.
 - unclear: anything else.
@@ -200,7 +201,7 @@ function describe(setting: string, value: string): string {
 }
 
 async function settingsChange(p: Participant, chatId: number, setting: string, raw: string, text: string, meal?: string) {
-  if (setting === "diet_or_allergy") return sendMessage(chatId, T.dietByEmail);
+  if (setting === "diet_or_allergy") return dietChange(p.id, chatId, text);
 
   let value: string | null = null;
   const n = parseInt(raw, 10);

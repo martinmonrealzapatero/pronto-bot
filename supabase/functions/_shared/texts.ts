@@ -151,8 +151,28 @@ export const T = {
   scopeAsk: "Just this once, or from now on?",
   onceOk: "OK, just this once.",
   settingSaved: (what: string) => `Done. From now on: ${what}.`,
-  dietByEmail:
-    "To change allergies or your diet, please email Martin at mmonrealzapatero@gmail.com, so your consent is recorded properly.",
+  // Allergies and diet in chat. New wording, waiting for Martin's approval:
+  dietListTitle: "<b>Your allergies and diet</b> (I always leave these out):",
+  dietAllergyLine: (s: string) => `🚫 Allergies and intolerances: ${s}`,
+  dietDietLine: (s: string) => `🥗 Diet: ${s}`,
+  dietNone: "You haven't told me about any allergies or a diet.",
+  dietHowTo: 'To change it, just tell me, for example "I\'m allergic to kiwi" or "I eat fish again".',
+  dietConfirmAdd: (s: string) => `➕ Always leave out: ${s}`,
+  dietConfirmRemove: (s: string) => `➖ Stop leaving out: ${s}`,
+  dietNotOnList: (s: string) => `${s}: not on your list.`,
+  dietConsent:
+    "🔒 This is health information. I keep it encrypted, use it only to leave these foods out of your ideas, and you can remove it any time.",
+  dietAgree: "I agree, save it",
+  dietSave: "Save",
+  dietCancel: "Cancel",
+  dietRemoveAllAsk: "Remove all your allergy and diet information? I'll delete it and stop filtering for it.",
+  dietRemoveAll: "Remove all",
+  dietSaved: "Saved. Your meal ideas follow this from now on.",
+  dietCancelled: "OK, nothing changed.",
+  dietRemovedAll: "Done. I've deleted your allergy and diet information.",
+  dietUnclear: 'I didn\'t catch the change. Tell me which food to add or remove, for example "I\'m allergic to kiwi".',
+  dietExpired: "That change has expired. Please tell me again.",
+  dietFailed: "I couldn't check that just now, so nothing changed. Please try again in a moment.",
 
   // Daily meal ideas (scripts section 5, basic version for Release 1).
   ideasHeader: (slot: "lunch" | "dinner", servings: number) =>

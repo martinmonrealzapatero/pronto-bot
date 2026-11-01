@@ -1,6 +1,6 @@
 # Project Tavola – Privacy Notice
 
-Last updated: 29 October 2026
+Last updated: 1 November 2026
 
 This notice explains what happens to your information in Project Tavola, a small pilot run by Martin Monreal Zapatero. It takes a few minutes to read. If anything is unclear, email mmonrealzapatero@gmail.com.
 
@@ -26,7 +26,7 @@ You send photos or PDFs of your supermarket receipts to a Telegram bot called Pr
 
 ## Why we use it, and on what basis
 
-To run and evaluate this pilot: to build your fridge list, make suggestions, and measure whether the idea is useful, including by grouping participants into types (for example, solo or family households) so results are reported by group, never about an individual. The basis is your consent, which you give by ticking the consent boxes on the sign-up form. For allergies and dietary pattern, the basis is your explicit consent, which you give by ticking a separate optional consent box on the sign-up form before each of those questions. Those questions are optional, and you can withdraw that consent at any time by telling Pronto or emailing Martin.
+To run and evaluate this pilot: to build your fridge list, make suggestions, and measure whether the idea is useful, including by grouping participants into types (for example, solo or family households) so results are reported by group, never about an individual. The basis is your consent, which you give by ticking the consent boxes on the sign-up form. For allergies and dietary pattern, the basis is your explicit consent, which you give by ticking a separate optional consent box on the sign-up form before each of those questions, or later by telling Pronto about an allergy or diet and tapping "I agree, save it" (we record the time of that tap). Those questions are optional. You can change your answers at any time by telling Pronto, and withdraw that consent at any time by telling Pronto or emailing Martin.
 
 ## Receipts and your privacy
 
@@ -34,7 +34,7 @@ You don't need to hide anything on your receipts, but you can cover or crop your
 
 ## Who can see it
 
-Martin Monreal Zapatero only, plus the services that make the pilot work: Telegram (messaging), Tally (our sign-up form), Supabase (our database) and Anthropic (the Claude AI service), which reads your receipts and your messages to the bot, writes the suggestions, and, if you describe an allergy, intolerance or dietary pattern in the "Other" field on the sign-up form, receives only the text you enter in that field (we do not add your name, participant code, ticked selections or other answers) to turn it into a list of ingredients to avoid. We store that list and use it to filter your meal suggestions. Anthropic deletes that text within 30 days and cannot delete it sooner on request. The list is generated automatically and can be wrong or incomplete: if a suggestion includes something you must avoid, tell Pronto or email Martin so we can correct it. Anthropic's contract with us forbids using your data to train its models.
+Martin Monreal Zapatero only, plus the services that make the pilot work: Telegram (messaging), Tally (our sign-up form), Supabase (our database) and Anthropic (the Claude AI service), which reads your receipts and your messages to the bot, writes the suggestions, and, if you describe an allergy, intolerance or dietary pattern in the "Other" field on the sign-up form, or tell Pronto about one, receives only the text you enter in that field or that message (we do not add your name, participant code, ticked selections, saved list or other answers) to turn it into a list of ingredients to avoid. We store that list and use it to filter your meal suggestions. Anthropic deletes that text within 30 days and cannot delete it sooner on request. The list is generated automatically and can be wrong or incomplete: if a suggestion includes something you must avoid, tell Pronto or email Martin so we can correct it. Anthropic's contract with us forbids using your data to train its models.
 
 We do not sell your data. We do not disclose participant-level data to supermarkets or potential partners. We may share anonymised, combined results (for example, the average number of meals logged per week by type of household). Results are only ever reported for groups of at least 5 people; smaller groups are merged or left out.
 

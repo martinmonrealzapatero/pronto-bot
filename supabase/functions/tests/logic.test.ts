@@ -178,7 +178,7 @@ Deno.test("sentence: a reason always ends with a full stop", async () => {
 // buttons at setup stopped working. Each start may be created in one file only.
 Deno.test("button codes: no two files use the same start", async () => {
   const files = [
-    "_shared/cooked-other.ts", "_shared/free-text.ts", "_shared/meals.ts", "_shared/receipt-flow.ts",
+    "_shared/cooked-other.ts", "_shared/diet-change.ts", "_shared/free-text.ts", "_shared/meals.ts", "_shared/receipt-flow.ts",
     "_shared/participants.ts", "telegram/index.ts", "tally-webhook/index.ts", "jobs/index.ts",
   ];
   const owners = new Map<string, Set<string>>();
@@ -291,4 +291,34 @@ Deno.test("eggs: said as individual eggs", async () => {
   const { T } = await import("../_shared/texts.ts");
   assertEquals(T.amountPieces(12, "Organic eggs"), "12 individual eggs, unopened");
   assertEquals(T.piecesOf(4, "Yoghurt"), "4 individual pieces");
+});
+
+Deno.test("allergies in chat: one entry per thing named, removable on its own", async () => {
+  const { toEntries } = await import("../_shared/exclusions.ts");
+  const { matchRemovals, savedLines } = await import("../_shared/diet-change.ts");
+  const entries = toEntries("allergy", [
+    { named: "kiwi", english: "kiwi", italian: "" },
+    { named: "kiwi", english: "kiwi juice", italian: "succo di kiwi" },
+    { named: "stone fruit", english: "peach", italian: "pesca" },
+  ], ["kiwi", "stone fruit"]);
+  assertEquals(entries.map((e) => e.label), ["kiwi", "stone fruit"]);
+  assertEquals(entries[0].words, ["kiwi", "kiwi juice", "succo di kiwi"]);
+  assertEquals(entries[1].shown, ["peach"]);
+
+  const saved = {
+    consent: { allergy: true, diet: true },
+    allergens: ["Milk or lactose", "peanuts"],
+    diets: ["Vegetarian"],
+    entries,
+  };
+  const item = (group: string, label: string) => ({ kind: "allergy" as const, group, label, ingredients: [] });
+  const r = matchRemovals(saved, [item("milk", "dairy"), item("", "kiwi"), item("", "mango")]);
+  assertEquals(r.allergens, ["Milk or lactose"]);
+  assertEquals(r.entries, [0]);
+  assertEquals(r.missing, ["mango"]);
+  assertEquals(matchRemovals(saved, [{ ...item("vegetarian", "vegetarian"), kind: "diet" }]).diets, ["Vegetarian"]);
+  assertEquals(savedLines(saved), [
+    "🚫 Allergies and intolerances: milk or lactose, peanuts, kiwi, stone fruit",
+    "🥗 Diet: vegetarian",
+  ]);
 });

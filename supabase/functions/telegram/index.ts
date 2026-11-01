@@ -9,6 +9,7 @@ import {
   confirmCooked, ideasTap, moreIdeas, recipeButtons, sendRecipe, showIdeasAgain, thinkWiderButtons,
 } from "../_shared/meals.ts";
 import { zoneForPlace } from "../_shared/time.ts";
+import { dietConfirm } from "../_shared/diet-change.ts";
 import { cookedOtherAnswer, cookedOtherConfirmed, cookedOtherCorrection, cookedOtherPicked } from "../_shared/cooked-other.ts";
 import { logError } from "../_shared/log.ts";
 import { logEvent } from "../_shared/events.ts";
@@ -374,6 +375,12 @@ async function handleCallback(cb: any) {
   if (p.status !== "approved") return;
 
   if (data.startsWith("r:")) return receiptButton(p, data, chatId, messageId, cb.message.text ?? "");
+  // [Save] / [I agree, save it] / [Remove all] / [Cancel] for allergies and diet.
+  if (data.startsWith("al:")) {
+    await editKeyboard(chatId, messageId, []);
+    return sendMessage(chatId, await dietConfirm(p.id, data.slice(3)), undefined, true);
+  }
+
   // [Just this once] / [From now on] after a settings change. ("st:", not
   // "c:", which the cooking-time buttons at setup use.)
   if (data.startsWith("st:")) {
