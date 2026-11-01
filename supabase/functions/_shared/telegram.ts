@@ -23,6 +23,23 @@ export async function telegram(method: string, body: Record<string, unknown>) {
   return data.result;
 }
 
+// Sends a text file (for example a data export), built in memory.
+export async function sendDocument(chatId: number, filename: string, content: string, caption?: string) {
+  const form = new FormData();
+  form.append("chat_id", String(chatId));
+  form.append("document", new Blob([content], { type: "application/json" }), filename);
+  if (caption) form.append("caption", caption);
+  let res: Response;
+  try {
+    res = await fetch(`https://api.telegram.org/bot${TOKEN}/sendDocument`, { method: "POST", body: form });
+  } catch {
+    throw new Error("Telegram sendDocument: network error");
+  }
+  const data = await res.json().catch(() => ({}));
+  if (!data.ok) throw new Error(`Telegram sendDocument: failed with status ${res.status}`);
+  return data.result;
+}
+
 export function sendMessage(chatId: number, text: string, keyboard?: Keyboard, html = false) {
   return telegram("sendMessage", {
     chat_id: chatId,

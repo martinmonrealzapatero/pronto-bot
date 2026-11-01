@@ -235,6 +235,24 @@ export const T = {
     `${code} says that sign-up wasn't them. I deleted those answers and gave them a new code. Please delete that Tally submission and empty Tally's Trash.`,
   ownerWaitlistNo: (code: string) => `${code} said no to the waiting list, so I deleted their answers. Please delete their Tally submission and empty Tally's Trash.`,
   approve: "Approve",
+  // Martin's tools. To Martin only:
+  ownerPaused: "⏸️ Pronto is paused. Participants get a short \"paused\" reply, and no scheduled messages go out. You can still use the bot. Send /resumebot to switch it back on.",
+  ownerResumed: "▶️ Pronto is back on.",
+  ownerSpend: (step: number, spent: number) =>
+    `💶 Claude spending this month has passed $${step} (now $${spent.toFixed(2)}). Check it against the spending cap in the Anthropic console.`,
+  ownerSpendNow: (today: number, month: number) =>
+    `💶 Claude spending: today $${today.toFixed(2)}, this month $${month.toFixed(2)}.`,
+  ownerCredit: "⚠️ Claude refused a request: the credit balance looks too low. Receipts and ideas will fail until you top up in the Anthropic console (Tavola workspace).",
+  ownerKeyRefused: "⚠️ Claude refused the API key. Check ANTHROPIC_API_KEY in Supabase secrets.",
+  ownerWaitlistEmpty: "Nobody is on the waiting list.",
+  ownerWaitlistItem: (code: string) => `${code} is on the waiting list.`,
+  ownerExportNotFound: (code: string) => `I couldn't find a participant with code ${code} who has started the bot.`,
+  ownerExported: (code: string) => `Sent ${code} a file with all their data.`,
+  ownerHelp:
+    "Your tools:\n/pausebot – pause Pronto for everyone\n/resumebot – switch it back on\n/spend – Claude spending today and this month\n/waitlist – approve or decline people on the waiting list\n/export CODE – send that participant a file with all their data",
+  // To participants. New wording, waiting for Martin's approval:
+  botPaused: "Pronto is paused for a short while. I'll be back soon, and nothing you've saved is lost.",
+  exportCaption: "Here's all the data Pronto holds about you, as a file.",
   decline: "Decline",
   waitlist: "Waitlist",
 };

@@ -2,6 +2,17 @@
 
 Newest entry on top. Plain language, no secrets.
 
+## 1 November 2026 – Martin's safety tools (deployed)
+
+Build brief step 8. All of these work only from Martin's own Telegram account. Send /owner to see the list; they're also in his own Menu button (participants don't see them).
+- **/pausebot and /resumebot:** pauses Pronto for everyone. Participants get one short reply ("Pronto is paused for a short while…", at most every 6 hours) and nothing else is processed. No scheduled messages go out (ideas, nudges, receipt retries). Deletions and clean-up keep running, as the privacy notice promises. Sign-up forms are still received. Martin can still use the bot normally while it's paused, to test a fix.
+- **Low-credit alert:** if Claude refuses a request because the credit is too low, Martin gets a message at once (at most every 3 hours). Same if the API key is refused.
+- **Spending alerts:** each time this month's Claude spending passes another $5, Martin gets a message. /spend shows today's and this month's spending at any time.
+- **/waitlist:** lists people on the waiting list, each with [Approve] [Decline]. This is the "undo" for a waitlist decision. Approve and Decline can't be undone (Decline deletes the person's data straight away, as promised).
+- **/export CODE:** sends that participant a file with everything Pronto holds about them, readable (allergy and diet answers decrypted, photo references left out). It goes to the participant, not to Martin, so there's one copy fewer. It covers every table with personal data automatically, so a table added later can't be missed.
+- New test; 34 tests pass.
+- **New wording to approve (participants see these):** "Pronto is paused for a short while. I'll be back soon, and nothing you've saved is lost." and "Here's all the data Pronto holds about you, as a file."
+
 ## 1 November 2026 – Change allergies or diet in chat (deployed)
 
 Martin asked for this before launch (cook-mode timers dropped for now). Decided with Martin: consent can be given in chat with a button.

@@ -322,3 +322,10 @@ Deno.test("allergies in chat: one entry per thing named, removable on its own", 
     "🥗 Diet: vegetarian",
   ]);
 });
+
+Deno.test("owner tools: every command is listed in /owner", async () => {
+  const { T } = await import("../_shared/texts.ts");
+  const code = await Deno.readTextFile(new URL("../_shared/owner.ts", import.meta.url));
+  const commands = [...code.matchAll(/case "(\/[a-z]+)"/g)].map((m) => m[1]).filter((c) => c !== "/owner");
+  for (const c of commands) assertEquals(T.ownerHelp.includes(c), true, c);
+});

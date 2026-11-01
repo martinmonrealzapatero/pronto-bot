@@ -13,11 +13,17 @@ import { T } from "../_shared/texts.ts";
 import { keepOneCopy, processReceipt } from "../_shared/receipt-flow.ts";
 import { inQuietHours, localMinutes } from "../_shared/time.ts";
 import { confirmCooked, sendIdeas } from "../_shared/meals.ts";
+import { checkSpending, isPaused } from "../_shared/owner.ts";
 
 
 Deno.serve(async () => {
   const done = { nudged: 0, expired: 0, fileRefsCleared: 0, retried: 0, ideasSent: 0, assumedCooked: 0 };
   try {
+    // While Pronto is paused, nothing goes out to participants; deletions
+    // and clean-up still run.
+    const paused = await isPaused();
+    await checkSpending();
+
     const due = await sql`
       select p.id, p.code, p.telegram_chat_id, coalesce(p.time_zone, 'Europe/Rome') as tz
       from participants p
@@ -25,7 +31,7 @@ Deno.serve(async () => {
         and p.created_at < now() - interval '24 hours'
         and p.code_expires_at > now()
         and not exists (select 1 from events e where e.participant_id = p.id and e.event = 'nudge_sent')`;
-    for (const p of due) {
+    for (const p of paused ? [] : due) {
       if (inQuietHours(p.tz)) continue;
       await sendMessage(p.telegram_chat_id, T.nudge, [[{ text: T.openForm, url: formLink(p.code) }]]);
       await logEvent(p.id, "nudge_sent");
@@ -61,7 +67,7 @@ Deno.serve(async () => {
       from conversation_state cs join participants p on p.id = cs.participant_id
       where cs.waiting_for in ('half', 'half_or_whole')
         and cs.expires_at < now() + interval '1 hour 45 minutes'`;
-    for (const l of lone) {
+    for (const l of paused ? [] : lone) {
       await sql`delete from conversation_state where participant_id = ${l.id}`;
       await processReceipt(l, l.receipt_id, { secondTry: true });
       done.retried++;
@@ -78,7 +84,7 @@ Deno.serve(async () => {
         and not exists (
           select 1 from events e
           where e.participant_id = p.id and e.event = 'receipt_retry' and e.props->>'receipt' = r.id::text)`;
-    for (const s of stuck) {
+    for (const s of paused ? [] : stuck) {
       await logEvent(s.id, "receipt_retry", { receipt: s.receipt_id });
       await processReceipt(s, s.receipt_id);
       done.retried++;
@@ -102,7 +108,7 @@ Deno.serve(async () => {
     const people: any[] = await sql`
       select * from participants
       where status = 'approved' and meal_slots is not null and time_zone is not null`;
-    for (const p of people) {
+    for (const p of paused ? [] : people) {
       const now = localMinutes(p.time_zone);
       const slots: ("lunch" | "dinner")[] = [];
       if (now >= 17 * 60 + 30 && now < 18 * 60 + 30) slots.push("dinner");

@@ -10,6 +10,7 @@ import {
 } from "../_shared/meals.ts";
 import { zoneForPlace } from "../_shared/time.ts";
 import { dietConfirm } from "../_shared/diet-change.ts";
+import { isOwner, isPaused, ownerCommand } from "../_shared/owner.ts";
 import { cookedOtherAnswer, cookedOtherConfirmed, cookedOtherCorrection, cookedOtherPicked } from "../_shared/cooked-other.ts";
 import { logError } from "../_shared/log.ts";
 import { logEvent } from "../_shared/events.ts";
@@ -85,6 +86,10 @@ async function handleMessage(msg: any) {
     if (text === "/myid") await sendMessage(chatId, `Your Telegram ID is ${fromId}`);
     return;
   }
+
+  // Martin's own tools (/pausebot, /export CODE, …), then the pause switch.
+  if (isOwner(fromId) && text.startsWith("/") && await ownerCommand(text, chatId)) return;
+  if (!isOwner(fromId) && await isPaused()) return pausedReply(msg.from.id, chatId);
 
   if (text.startsWith("/start")) return handleStart(msg.from, chatId);
 
@@ -346,6 +351,8 @@ async function handleCallback(cb: any) {
     if (String(cb.from.id) !== OWNER_ID) return;
     return ownerDecision(data, chatId, messageId, cb.message.text ?? "");
   }
+
+  if (!isOwner(cb.from.id) && await isPaused()) return pausedReply(cb.from.id, chatId);
 
   const p = await participantByTelegram(cb.from.id);
   if (!p) return;
@@ -876,6 +883,23 @@ async function hasEvent(pid: string, event: string): Promise<boolean> {
 }
 
 // In a private chat, the chat ID is the user's Telegram ID.
+// While Pronto is paused: one short reply every 6 hours at most per person.
+async function pausedReply(telegramId: number, chatId: number) {
+  const p = await participantByTelegram(telegramId);
+  if (p) {
+    if (await hasEventSince(p.id, "paused_reply", 6)) return;
+    await logEvent(p.id, "paused_reply");
+  }
+  await sendMessage(chatId, T.botPaused);
+}
+
+async function hasEventSince(pid: string, event: string, hours: number) {
+  const [e] = await sql`
+    select 1 from events where participant_id = ${pid} and event = ${event}
+      and at > now() - ${`${hours} hours`}::interval`;
+  return !!e;
+}
+
 async function ownerMessage(text: string) {
   await sendMessage(Number(OWNER_ID), text);
 }

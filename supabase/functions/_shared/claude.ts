@@ -41,13 +41,19 @@ export async function askJson<T>(opts: {
     output_config: { effort: opts.effort, format: { type: "json_schema", schema: opts.schema } },
   };
   // On Sonnet, a declined request is retried server-side on a fallback model.
-  const res: any = isSonnet
-    ? await client.beta.messages.create({
-        ...params,
-        betas: ["server-side-fallback-2026-07-01"],
-        fallbacks: "default",
-      } as any)
-    : await client.messages.create(params as any);
+  let res: any;
+  try {
+    res = isSonnet
+      ? await client.beta.messages.create({
+          ...params,
+          betas: ["server-side-fallback-2026-07-01"],
+          fallbacks: "default",
+        } as any)
+      : await client.messages.create(params as any);
+  } catch (e) {
+    await warnOwner(e);
+    throw e;
+  }
 
   await logCall(opts.purpose, res.model ?? opts.model, res.usage, opts.participantId);
 
@@ -58,6 +64,16 @@ export async function askJson<T>(opts: {
   } catch {
     return null;
   }
+}
+
+// Tells Martin when Claude refuses for lack of credit or a wrong key.
+async function warnOwner(e: unknown) {
+  const err = e as { status?: number; error?: any; message?: string };
+  const detail = `${err?.error?.error?.message ?? ""} ${err?.message ?? ""}`;
+  const { alertOwner } = await import("./owner.ts");
+  const { T } = await import("./texts.ts");
+  if (/credit balance/i.test(detail)) await alertOwner("credit", T.ownerCredit);
+  else if (err?.status === 401 || err?.status === 403) await alertOwner("api_key", T.ownerKeyRefused);
 }
 
 async function logCall(purpose: Purpose, model: string, usage: any, participantId: string | null) {

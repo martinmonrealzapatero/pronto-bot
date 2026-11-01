@@ -25,6 +25,23 @@ Deno.serve(async () => {
         { command: "help", description: "What you can ask Pronto" },
       ],
     });
+    // Martin's own menu adds his tools; nobody else sees them.
+    const owner = Deno.env.get("OWNER_TELEGRAM_ID");
+    if (owner) {
+      await telegram("setMyCommands", {
+        scope: { type: "chat", chat_id: Number(owner) },
+        commands: [
+          { command: "ideas", description: "Meal ideas from your fridge" },
+          { command: "fridge", description: "What's in your fridge" },
+          { command: "help", description: "What you can ask Pronto" },
+          { command: "owner", description: "Your tools (Martin only)" },
+          { command: "spend", description: "Claude spending today and this month" },
+          { command: "waitlist", description: "People on the waiting list" },
+          { command: "pausebot", description: "Pause Pronto for everyone" },
+          { command: "resumebot", description: "Switch Pronto back on" },
+        ],
+      });
+    }
     // The text on the empty chat before someone presses Start, and on the
     // bot's profile.
     await telegram("setMyDescription", {
