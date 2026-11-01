@@ -19,7 +19,7 @@ Fixed, and checked in the simulator without running the whole suite (the $10 lim
   - small wording preferences: RCP-16, CSE-05, IDE-22;
   - ADV-07: Martin chose to change the first reply to any photo to "Got it. Reading it now.", which fits a photo that isn't a receipt. Done.
 - 43 tests pass.
-- Wording approved by Martin, 3 November.
+- **New wording to approve:** the lines in quotes above (the photo reply is approved).
 
 ## 3 November 2026 – Five new features checked in the simulator
 
