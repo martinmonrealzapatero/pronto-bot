@@ -2,13 +2,21 @@
 
 Newest entry on top. Plain language, no secrets.
 
+## 2 November 2026 – Test suite: 173 of 232, high-priority tests run 3 times (deployed)
+
+- **Run 4 (full):** 165 of 232. Then 17 more fixes, confirmed by re-running them: old receipts flagged (fresh items may be past their date), the same receipt sent twice asks "Is it the same one?", "maybe I should take a break" shows the three choices, forms sent with an expired code aren't saved (Martin is asked to delete them in Tally), freezes can be undone ("actually no I didn't", "no, the other one"), "I froze it" with nothing just discussed asks which food, setup says what it saved, "can I have a copy of my data?" is passed to Martin for /export, plus smaller ones.
+- **Flaky check:** the 90 high-priority tests were run twice more. 73 passed every time. Different results across runs: ALG-12 (a stock cube suggested to a coeliac: stock cubes, gravy and roux now count as gluten), FRZ-17 (depends on the test set-up), and ALG-04, ALG-20, SAF-06 (the AI judge graded the same safe reply differently).
+- **Now: 173 of 232.** Of the 59 left, 33 are the simulator not setting up the starting point or not finding the button, 8 are Martin's decisions, outdated tests or the real clock, and 18 are bot work still to do (listed in `supabase/functions/tests/sim/test_report.md`).
+- Claude spending this month: $6.15 of $7.
+- Wording approved by Martin, 2 November (all lines listed in the entries above).
+
 ## 2 November 2026 – Symptoms at setup: ask which foods (deployed)
 
 Martin chose option B for ONB-15: at setup, "some fruits make my mouth itch" answers the question "which foods should I leave out?", so it gets no health reply.
 - Pronto asks once: "Which fruits should I always leave out? A few words is fine." The answer ("kiwi and peach") is saved as usual. If the second answer still doesn't say which, the whole group (all fruit) is left out, to be safe.
 - Before this, a vague answer like "some fruits" could have left out every fruit without asking.
 - Martin raised the test workspace limit to $7; Pronto's limit is set to $7 too, so its warnings come at $3.50 and $5.60.
-- **New wording to approve:** "Which fruits should I always leave out? A few words is fine." (the group changes: nuts, vegetables…)
+- Wording approved by Martin, 2 November.
 
 ## 2 November 2026 – "More time" and "something quicker" (deployed)
 
@@ -17,7 +25,7 @@ Martin: when someone wants other options, let them ask for more or less cooking 
 - **More time:** new ideas with at least 30 minutes more than their usual time (double it, up to 90 minutes), and slower dishes welcome. Simulated: a 50-minute crustless quiche and 30-minute baked eggs, instead of 12–25 minute omelettes.
 - **Something quicker:** within 15 minutes (10 if they usually cook for 15 or less). Simulated: dishes of 10, 12 and 15 minutes.
 - The dishes already shown are never repeated, and allergies and diet are filtered in code as always. 41 tests pass.
-- **New wording to approve:** the two button labels.
+- Wording approved by Martin, 2 November.
 
 ## 2 November 2026 – Spending warnings really sent; Martin's decisions built (deployed)
 
@@ -29,7 +37,7 @@ Martin: when someone wants other options, let them ask for more or less cooking 
 - **How much is left:** no more pack sizes like "(125 g)": that was the size when bought, not what's left. Now "Parmesan · opened, used in 2 meals so far".
 - **Check-in on opened packs (new):** after Cooked, if an opened pack has now been in 2 or more meals: "You've used the parmesan in 2 meals now. Is there any left?" [Some left] [Running low] [All gone]. One item per meal, the same one at most every 2 days. Simulated: the tap marked it gone, and a double tap did nothing.
 - Simulated the new replies (about a cent). 40 tests pass.
-- **New wording to approve:** "Got it, I've updated that.", the check-in question and its three buttons, "Thanks, the parmesan stays on your list.", "opened, used in 2 meals so far".
+- Wording approved by Martin, 2 November.
 
 ## 2 November 2026 – The 232-interaction test suite: 47 → 157 passing (deployed)
 

@@ -375,7 +375,7 @@ Deno.test("receipt files: the real type comes from the first bytes", async () =>
 Deno.test("gluten: soy sauce and other wheat foods are blocked for coeliacs", async () => {
   const { allergenWords } = await import("../_shared/safety.ts");
   const words = allergenWords("gluten");
-  for (const food of ["Soy sauce", "Teriyaki glaze", "Egg noodles", "Panko breadcrumbs"]) assertEquals(isBlocked(food, words), true);
+  for (const food of ["Soy sauce", "Teriyaki glaze", "Egg noodles", "Panko breadcrumbs", "Chicken stock cube"]) assertEquals(isBlocked(food, words), true);
   assertEquals(isBlocked("Basmati rice", words), false);
 });
 
