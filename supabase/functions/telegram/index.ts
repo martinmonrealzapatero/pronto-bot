@@ -6,7 +6,7 @@ import "../_shared/edge-runtime.ts";
 import { sql } from "../_shared/db.ts";
 import { answerCallback, editKeyboard, editMessage, Keyboard, sendMessage, sendWithMenu } from "../_shared/telegram.ts";
 import {
-  confirmCooked, ideasTap, moreIdeas, recipeButtons, sendRecipe, showIdeasAgain, thinkWiderButtons,
+  confirmCooked, ideasTap, moreIdeas, recipeAgain, recipeNotSent, sendRecipe, showIdeasAgain, thinkWiderButtons,
 } from "../_shared/meals.ts";
 import { zoneForPlace } from "../_shared/time.ts";
 import { dietConfirm } from "../_shared/diet-change.ts";
@@ -415,8 +415,9 @@ async function handleCallback(cb: any) {
     }
     await sendMessage(chatId, `✓ ${label}\n${result.title ? T.mealNoted : T.outcomeNoted}`);
     // The recipe for the chosen dish (scripts section 6), with [Cooked] [Back].
-    if (result.option && !(await sendRecipe(p, result.option, result.servings ?? 1, suggestionId))) {
-      return sendMessage(chatId, T.recipeFailed, recipeButtons(suggestionId));
+    if (result.option) {
+      const sent = await sendRecipe(p, result.option, result.servings ?? 1, suggestionId);
+      if (sent !== "sent") return recipeNotSent(p.id, chatId, suggestionId, sent);
     }
     return;
   }
@@ -454,6 +455,7 @@ async function handleCallback(cb: any) {
       await showIdeasAgain(p.id, chatId, suggestionId);
       return;
     }
+    if (choice === "again") return recipeAgain(p, suggestionId);
     const title = await confirmCooked(p.id, suggestionId, false);
     if (title) return sendMessage(chatId, `✓ ${title}\n${T.cookedNoted}`);
     return;

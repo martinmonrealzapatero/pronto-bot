@@ -383,11 +383,11 @@ const RECIPE_SCHEMA = {
 // Returns false if no recipe could be written safely.
 export async function sendRecipe(
   p: { id: string; telegram_chat_id: number }, o: Option, servings: number, suggestionId: string,
-): Promise<boolean> {
+): Promise<"sent" | "unavailable" | "blocked"> {
   const items: Item[] = await sql`
     select id, name, raw_text, food_group, storage, est_use_by, is_staple from items
     where id = any(${o.item_ids}::uuid[])`;
-  if (!items.length) return false;
+  if (!items.length) return "blocked";
   const { main } = await models();
   const blocked = await blocklist(p.id);
   // Items to buy (only after "I'm open to buying a few things") are part of the recipe.
@@ -419,16 +419,22 @@ export async function sendRecipe(
   // If the recipe fails, it almost always added something that isn't in the
   // idea (butter, cream, a garnish). Ask once more, strictly. Claude is never
   // told which word failed, so no one's allergies are revealed.
+  const STRICT =
+    "\nUse strictly only the foods listed above, plus salt, pepper, oil and water. Do not mention any other food at all, not even as an option, a swap or a garnish.";
   let recipe = await write("");
   if (!passes(recipe)) {
     await logEvent(p.id, "recipe_rewritten");
-    recipe = await write(
-      "\nUse strictly only the foods listed above, plus salt, pepper, oil and water. Do not mention any other food at all, not even as an option, a swap or a garnish.",
-    );
+    recipe = await write(STRICT);
   }
-  if (!recipe || !passes(recipe)) {
+  // Last try: the plainest possible version.
+  if (!passes(recipe)) recipe = await write(`${STRICT} Keep it very simple: at most 4 short steps.`);
+  if (!recipe) {
+    await logEvent(p.id, "recipe_unavailable"); // the AI service didn't answer
+    return "unavailable";
+  }
+  if (!passes(recipe)) {
     await logEvent(p.id, "recipe_blocked");
-    return false;
+    return "blocked";
   }
 
   const KEYCAPS = ["1️⃣", "2️⃣", "3️⃣", "4️⃣", "5️⃣", "6️⃣", "7️⃣", "8️⃣"];
@@ -446,7 +452,30 @@ export async function sendRecipe(
   ].filter(Boolean).join("\n\n");
   await sendMessage(p.telegram_chat_id, text, recipeButtons(suggestionId), true);
   await logEvent(p.id, "recipe_sent");
-  return true;
+  return "sent";
+}
+
+// After a recipe couldn't be sent: a [Try again] button if the AI service
+// didn't answer, or straight back to the other ideas if no safe version
+// exists (the person never gets a dead end).
+export async function recipeNotSent(
+  pid: string, chatId: number, suggestionId: string, result: "unavailable" | "blocked",
+) {
+  if (result === "unavailable") {
+    return sendMessage(chatId, T.recipeRetry, [[{ text: T.tryAgain, callback_data: `k:${suggestionId}:again` }]]);
+  }
+  await sendMessage(chatId, T.recipeSwap);
+  return showIdeasAgain(pid, chatId, suggestionId);
+}
+
+// [Try again] after the AI service didn't answer.
+export async function recipeAgain(p: { id: string; telegram_chat_id: number }, suggestionId: string) {
+  const [s] = await sql`
+    select options, tapped_option, servings from suggestions
+    where id = ${suggestionId} and participant_id = ${p.id} and outcome = 'planned'`;
+  if (!s) return;
+  const result = await sendRecipe(p, s.options[s.tapped_option - 1], s.servings ?? 1, suggestionId);
+  if (result !== "sent") await recipeNotSent(p.id, p.telegram_chat_id, suggestionId, result);
 }
 
 // Under a recipe: confirm it was cooked, or go back to the other ideas.

@@ -62,7 +62,7 @@ export const T = {
   unrelated: "I can help with receipts, tonight's ideas and your fridge. What do you need?",
 
   // What Pronto can do (/help, and when a message isn't understood).
-  // New wording, waiting for Martin's approval:
+  // Approved by Martin, 1 November 2026.
   help: [
     "<b>Here's what you can ask me</b>",
     "🧾 Send a receipt: tap 📎, then a photo or PDF, and I'll add it to your fridge",
@@ -109,7 +109,7 @@ export const T = {
   serviceProblem: "I'm having trouble right now. I'll try again soon, so no need to resend.",
   uncertain:
     "Some lines were hard to read. Could you send the receipt as a file or PDF instead, or as two photos, one of each half? That keeps more detail.",
-  // New wording, waiting for Martin's approval:
+  // Approved by Martin, 1 November 2026.
   firstHalf: "Got the first half. Now send the other half.",
   halfOrWhole: "Got it. Is this the whole receipt, or one of two halves?",
   wholeReceipt: "Whole receipt",
@@ -138,7 +138,7 @@ export const T = {
   privacy:
     "Short version: we read your receipts with an AI service, keep the extracted items until 60 days after the pilot ends, and we don't store the receipt image. Full notice: https://docs.google.com/document/d/17C6XPpp8Dcy_BtVXnA43Zf122FfDXGzcKK2NIJejsbw/edit?usp=sharing. To leave and delete everything, just tell me.",
 
-  // Free-text replies. New wording, waiting for Martin's approval:
+  // Free-text replies. Approved by Martin, 1 November 2026.
   welcomeBack: "Welcome back! Your messages are on again.",
   fridgeMarked: (names: string) => `Got it. I've marked ${names} as gone.`,
   fridgeLow: (names: string) => `Got it. I've marked ${names} as running low.`,
@@ -147,11 +147,11 @@ export const T = {
   // Settings changes (scripts section 5b).
   justOnce: "Just this once",
   fromNowOn: "From now on",
-  // New wording, waiting for Martin's approval:
+  // Approved by Martin, 1 November 2026.
   scopeAsk: "Just this once, or from now on?",
   onceOk: "OK, just this once.",
   settingSaved: (what: string) => `Done. From now on: ${what}.`,
-  // Allergies and diet in chat. New wording, waiting for Martin's approval:
+  // Allergies and diet in chat. Approved by Martin, 1 November 2026.
   dietListTitle: "<b>Your allergies and diet</b> (I always leave these out):",
   dietAllergyLine: (s: string) => `🚫 Allergies and intolerances: ${s}`,
   dietDietLine: (s: string) => `🥗 Diet: ${s}`,
@@ -172,7 +172,7 @@ export const T = {
   dietRemovedAll: "Done. I've deleted your allergy and diet information.",
   dietUnclear: 'I didn\'t catch the change. Tell me which food to add or remove, for example "I\'m allergic to kiwi".',
   dietExpired: "That change has expired. Please tell me again.",
-  dietFailed: "I couldn't check that just now, so nothing changed. Please try again in a moment.",
+  dietFailed: "Sorry, I couldn't save that change right now. Please send it again in a few minutes.",
 
   // Daily meal ideas (scripts section 5, basic version for Release 1).
   ideasHeader: (slot: "lunch" | "dinner", servings: number) =>
@@ -181,7 +181,7 @@ export const T = {
   ateOut: "Ate out",
   skipped: "Skipped",
   cookedOther: "Cooked something else",
-  // New wording, waiting for Martin's approval:
+  // Approved by Martin, 1 November 2026.
   mayHaveNote: (names: string) => `Needs ${names}, which I think you may have.`,
   ideasDisclaimer: "Ideas can be wrong: always check use-by dates and allergens on the pack.",
   mealNoted: "Good choice! Here's the recipe:",
@@ -194,7 +194,7 @@ export const T = {
   whatToChange: "What should I change?",
   whichOne: (food: string) => `Which ${food} did you use?`,
   noneOfThese: "None of these",
-  // New wording, waiting for Martin's approval:
+  // Approved by Martin, 1 November 2026.
   fridgeFixed: "Thanks, I've corrected your fridge.",
   cookedOtherNoMatch: "Thanks, noted. I didn't find those foods in your fridge list, so nothing changed.",
   // More ideas (scripts section 5a).
@@ -205,7 +205,10 @@ export const T = {
   buyLine: (items: string) => `Buy: ${items}`,
   backButton: "↩️ Back",
   cookedNoted: "Great, enjoy! I've noted it and updated your fridge.",
-  recipeFailed: "I couldn't write a safe recipe for this one, sorry. The idea above still stands.",
+  // New wording, waiting for Martin's approval:
+  recipeRetry: "I couldn't get the recipe just now. Tap to try again.",
+  tryAgain: "🔁 Try again",
+  recipeSwap: "Sorry, I couldn't make that one fit your list safely. Here are the ideas again, pick another:",
   // Recipe headings (scripts section 6).
   youHave: "You have:",
   youNeedToBuy: "You need to buy:",
@@ -251,7 +254,7 @@ export const T = {
   ownerExported: (code: string) => `Sent ${code} a file with all their data.`,
   ownerHelp:
     "Your tools:\n/pausebot – pause Pronto for everyone\n/resumebot – switch it back on\n/spend – Claude spending today and this month\n/waitlist – approve or decline people on the waiting list\n/export CODE – send that participant a file with all their data",
-  // To participants. New wording, waiting for Martin's approval:
+  // To participants. Approved by Martin, 1 November 2026.
   botPaused: "Pronto is paused for a short while. I'll be back soon, and nothing you've saved is lost.",
   exportCaption: "Here's all the data Pronto holds about you, as a file.",
   decline: "Decline",
