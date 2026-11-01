@@ -131,6 +131,19 @@ async function handleMessage(msg: any) {
     return;
   }
 
+  // Mid-setup, a typed message answers the setup: at the breakfast question
+  // it is the "Something else" answer; otherwise the current question comes again.
+  if (p.status === "approved" && !text.startsWith("/") && !(await hasEvent(p.id, "menu_set")) && !(await hasEvent(p.id, "help_pinned"))) {
+    const [s] = await sql`
+      select p.time_zone, p.meal_slots, p.weekday_cook_minutes, h.participant_id as has_habits
+      from participants p left join habits h on h.participant_id = p.id where p.id = ${p.id}`;
+    if (s.time_zone && s.meal_slots && s.weekday_cook_minutes && !s.has_habits) {
+      await sql`insert into habits (participant_id, breakfast_items) values (${p.id}, ${["other"]}) on conflict do nothing`;
+      return answerBreakfastOther(p, chatId, text);
+    }
+    if (!s.time_zone || !s.meal_slots || !s.weekday_cook_minutes) return nextSetupStep(p.id, chatId);
+  }
+
   // People approved before the bottom buttons existed get them, with the
   // pinned help message, once.
   if (p.status === "approved" && !(await hasEvent(p.id, "menu_set")) && !(await hasEvent(p.id, "help_pinned"))) {
@@ -279,9 +292,14 @@ async function newReceipt(pid: string, ref: FileRef): Promise<string> {
 // Returns false if the photo is a receipt, not labels.
 async function answerLabelPhoto(p: any, chatId: number, receiptId: string, ref: FileRef): Promise<boolean> {
   await clearState(p.id);
-  const items = await sql`
+  // The meat and fresh pasta it asked about; failing that, the receipt's fresh foods.
+  let items = await sql`
     select id, name from items
     where receipt_id = ${receiptId} and food_group in ('raw_meat', 'fresh_pasta')`;
+  if (!items.length) {
+    items = await sql`
+      select id, name from items where receipt_id = ${receiptId} and food_group not in ('pantry', 'drink')`;
+  }
   const result = await readLabelDates(p.id, ref, items.map((i) => ({ id: i.id, name: i.name })));
   if (result?.isReceipt) {
     await sql`
@@ -298,7 +316,8 @@ async function answerLabelPhoto(p: any, chatId: number, receiptId: string, ref: 
     update questions set answered_at = now(), answer = ${`${dates?.length ?? 0} dates`}
     where receipt_id = ${receiptId} and kind = 'label_photo' and answered_at is null`;
   await logEvent(p.id, "photo_received", { dates: dates?.length ?? 0 });
-  await sendMessage(chatId, T.labelThanks);
+  // Only say the dates changed when one did.
+  await sendMessage(chatId, dates?.length ? T.labelThanks : T.labelNoDate);
   return true;
 }
 
@@ -673,6 +692,7 @@ async function notMe(p: any, chatId: number, messageId: number) {
         code_expires_at = now() + ${`${CODE_DAYS} days`}::interval
     where id = ${p.id}`;
   await logEvent(p.id, "not_me");
+  await sendMessage(chatId, T.notMeDone);
   await sendWelcome(chatId, p.id, code);
   await ownerMessage(T.ownerNotMe(p.code));
 }

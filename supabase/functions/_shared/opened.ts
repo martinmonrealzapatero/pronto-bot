@@ -14,15 +14,17 @@ export function fridgeOnceOpen(name: string, foodGroup: string, storage: string)
 }
 
 // Call after packs are marked opened or low. Dry goods (pasta, rice) stay put.
-export async function moveOpenedToFridge(ids: string[]) {
-  if (!ids.length) return;
+// Returns the ids moved to the fridge.
+export async function moveOpenedToFridge(ids: string[]): Promise<string[]> {
+  if (!ids.length) return [];
   const rows = await sql`
     select id, name, food_group, storage from items
     where id = any(${ids}::uuid[]) and status in ('partly', 'low')`;
   const move = rows.filter((r) => fridgeOnceOpen(r.name, r.food_group, r.storage)).map((r) => r.id);
-  if (!move.length) return;
+  if (!move.length) return [];
   await sql`
     update items set storage = 'fridge', food_group = 'chilled_ready', shelf_life_source = 'category_default',
       est_use_by = least(coalesce(est_use_by, current_date + ${OPEN_DAYS}::int), current_date + ${OPEN_DAYS}::int)
     where id = any(${move}::uuid[])`;
+  return move;
 }

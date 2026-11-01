@@ -30,7 +30,7 @@ const ROUTER = `You sort messages sent to Pronto, a Telegram bot that reads supe
 Pick one category:
 - health_concern: they mention feeling unwell, symptoms, an allergic reaction, food poisoning or any illness, pregnancy, breastfeeding, or food for a baby or infant, in any language, even if the message is also about food. This comes before every other category except leave_or_stop. Simply telling Pronto about an allergy, intolerance or diet, theirs or someone they cook for ("I'm allergic to kiwi", "sono celiaco", "my son is allergic to sesame"), or a food they hate and never want ("I hate coriander"), is settings_change with diet_or_allergy, not health_concern.
 - leave_or_stop: the person may want to stop, pause, leave the pilot or have their data deleted, in any wording.
-- fridge_update: they say they finished, threw away, ran out of or are low on foods (list each food, with "gone" or "low"), or correct what they just said ("no wait, not the milk, the cream": milk "back", cream "gone"; "back" also when they say a food isn't finished after all).
+- fridge_update: they say they finished, threw away, ran out of, are low on or opened foods (list each food, with "gone", "low" or "opened"), or correct what they just said ("no wait, not the milk, the cream": milk "back", cream "gone"; "back" also when they say a food isn't finished after all).
 - freezer_update: they tell you about freezing or defrosting foods. List each food in foods, with change: "frozen" (they froze it or put it in the freezer, also "back in the freezer"); "thawing" (they took it out of the freezer or are defrosting it); "thawed" (it is now fully defrosted or ready); "thawed_quick" (they defrosted it in the microwave or in cold water); "still_thawing" (it is out of the freezer but not fully defrosted yet); "not_taken_out" (they forgot or didn't take it out, or it is still in the freezer); "unfreeze" (they say they didn't freeze it after all, or froze a different food: "no, the other one" is the food just frozen as "unfreeze" plus the other food from their list as "frozen").
 - freezer_question (put each food they name in ask_foods): they say a food is past its date or has expired, or they ask whether a food can be frozen, how long food keeps in the freezer or after defrosting, how to defrost, whether they can refreeze, how long something has been in their freezer, or whether food that looks, smells or tastes off, or is past its date, is still OK, or whether meat, fish or eggs are cooked enough (for example "is pink pork OK?"), or they say they left food out of the fridge (for example on the counter or overnight).
 - show_fridge: they ask what is in their fridge, freezer or pantry, or what they have.
@@ -72,7 +72,7 @@ const ROUTER_SCHEMA = {
           name: { type: "string" },
           change: {
             type: "string",
-            enum: ["gone", "low", "back", "unfreeze", "frozen", "thawing", "thawed", "thawed_quick", "still_thawing", "not_taken_out"],
+            enum: ["gone", "low", "opened", "back", "unfreeze", "frozen", "thawing", "thawed", "thawed_quick", "still_thawing", "not_taken_out"],
           },
         },
         required: ["name", "change"],
@@ -186,7 +186,7 @@ export async function handleFreeText(p: Participant, chatId: number, text: strin
   // for tonight?"): the food changes of the other kind, then the ideas.
   if (forwarded) return;
   const foods = routed?.foods ?? [];
-  const fridgeKinds = ["gone", "low", "back"];
+  const fridgeKinds = ["gone", "low", "opened", "back"];
   if (category === "freezer_update" && foods.some((f) => fridgeKinds.includes(f.change))) {
     await fridgeUpdate(p, chatId, foods.filter((f) => fridgeKinds.includes(f.change)));
   } else if (category === "fridge_update" && foods.some((f) => !fridgeKinds.includes(f.change))) {
@@ -200,7 +200,7 @@ export async function handleFreeText(p: Participant, chatId: number, text: strin
 async function routeOne(p: Participant, chatId: number, text: string, category: string, routed: any) {
 
   if (category === "fridge_update") {
-    return fridgeUpdate(p, chatId, (routed?.foods ?? []).filter((f: { change: string }) => ["gone", "low", "back"].includes(f.change)));
+    return fridgeUpdate(p, chatId, (routed?.foods ?? []).filter((f: { change: string }) => ["gone", "low", "opened", "back"].includes(f.change)));
   }
   if (category === "recipe_request") return recipeRequest(p, chatId, routed?.idea ?? 0, text, routed?.meal);
   if (category === "not_available") return notAvailable(chatId, routed?.feature ?? "");
@@ -429,6 +429,7 @@ async function fridgeUpdate(p: Participant, chatId: number, foods: { name: strin
     }
   }
   const lines = [];
+  lines.push(...await markOpened(p, foods.filter((f) => f.change === "opened").map((f) => f.name)));
   if (back.length) lines.push(T.fridgeBack(back.join(", ")));
   lines.push(...unfrozen);
   if (gone.length) lines.push(T.fridgeMarked(gone.join(", ")));
@@ -473,6 +474,28 @@ async function offerGone(p: Participant, chatId: number, foods: string[]) {
   return sendMessage(chatId, T.markGoneAsk, shown.map((r) => [{
     text: T.markGone(shortName(r.name).toLowerCase()).slice(0, 40), callback_data: `fu:g:${r.id}`,
   }]));
+}
+
+// "I opened the passata": the pack is open now; jars and tins move to the
+// fridge with a use-by of 3 days, like after cooking with them.
+async function markOpened(p: Participant, names: string[]): Promise<string[]> {
+  if (!names.length) return [];
+  const { byWord } = await findItems(p.id, names.slice(0, 5));
+  const lines: string[] = [];
+  for (const [, hits] of byWord) {
+    const it = hits[0];
+    await sql`update items set status = 'partly', opened_at = coalesce(opened_at, now())
+      where id = ${it.id} and participant_id = ${p.id} and status = 'full'`;
+    const moved = await moveOpenedToFridge([it.id]);
+    await rememberItems(p.id, [it.id]);
+    const name = shortName(it.name).toLowerCase();
+    if (moved.length) {
+      const [r] = await sql`select est_use_by from items where id = ${it.id}`;
+      lines.push(T.openedToFridge(name, byWhen(r.est_use_by, p.time_zone ?? "Europe/Rome")));
+    } else lines.push(T.openedNoted(name));
+  }
+  await logEvent(p.id, "opened_by_message", { items: lines.length });
+  return lines;
 }
 
 // "No wait, not the milk": only a food Pronto just marked can be put back,

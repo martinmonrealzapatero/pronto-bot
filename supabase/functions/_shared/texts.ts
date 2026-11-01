@@ -106,6 +106,7 @@ export const T = {
   skip: "Skip",
   labelSkipped: "No problem. I'll use cautious dates, so some alerts may come earlier than needed.",
   labelThanks: "Thanks, that helps. I've updated the dates.",
+  labelNoDate: "I couldn't read a date on that photo, so I've kept the estimated dates. Check the pack before eating.",
   notReceipt: "That doesn't look like a receipt. Try a clearer photo of the whole receipt, or a PDF.",
   totalMismatch: "I might have missed something. Martin will check it and I'll confirm shortly.",
   // New wording, waiting for Martin's approval:
@@ -149,7 +150,7 @@ export const T = {
   answerFirst: "Before any ideas, I need your answer to the question above, so I can keep your meals safe.",
   privacyMessages: "I don't keep the text of your messages, only what kind of request each one was. I can't share anything about other people in the pilot. For a copy of everything I hold about you, just ask and Martin will send it. To contact Martin, see the privacy notice.",
   whichFood: "Which food do you mean?",
-  onlyReceiptsAndText: "I can read receipts (a photo or PDF, one at a time) and typed messages, but not this kind of message.",
+  onlyReceiptsAndText: "I can read receipts (a photo or PDF, one at a time) and typed messages, but not this kind of message. Tap ❓ Help to see what I can do.",
   markGoneAsk: "Throwing it out?",
   markGone: (name: string) => `🗑 Mark the ${name} as gone`,
   waitingApproval: "Your sign-up is waiting for Martin's approval. I'll message you as soon as you're in.",
@@ -172,6 +173,9 @@ export const T = {
   dataCopyAsked: "I've asked Martin to send you a file with everything I hold about you. It will come here in this chat.",
   ownerDataCopy: (code: string) => `${code} asked for a copy of their data. Send it with /export ${code}`,
   loneHalf: "The other half didn't come, so I've read this half on its own. I couldn't check the total, because part of the receipt is missing.",
+  notMeDone: "Thanks for telling me. I've cancelled that sign-up and let Martin know. If you'd like to join yourself, use the new link below.",
+  openedToFridge: (name: string, by: string) => `Got it: the ${name} is open, so I've moved it to the fridge. Use it by ${by}.`,
+  openedNoted: (name: string) => `Got it: the ${name} is open.`,
   suggestIt: "📨 Suggest it to Martin",
   suggestionSent: "Thanks, I've passed the idea to Martin, without your name.",
   ownerFeature: (label: string) => `💡 Someone asked for something Pronto can't do yet: ${label}.`,
@@ -235,6 +239,8 @@ export const T = {
   noneOfThese: "None of these",
   // Approved by Martin, 1 November 2026.
   fridgeFixed: "Thanks, I've corrected your fridge.",
+  putBack: (names: string) => `I've put back the ${names}.`,
+  nowTakenOff: (what: string) => `Now I've taken off ${what}.`,
   cookedOtherNoMatch: "Thanks, noted. I didn't find those foods in your fridge list, so nothing changed.",
   // More ideas (scripts section 5a).
   moreIdeas: "🔄 More ideas",

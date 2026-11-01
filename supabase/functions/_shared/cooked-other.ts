@@ -217,7 +217,12 @@ export async function cookedOtherCorrection(pid: string, chatId: number, mealId:
       dish_name = coalesce(${est?.dish ?? null}, dish_name)
     where id = ${mealId}`;
   await logEvent(pid, "cooked_other_corrected");
-  return sendMessage(chatId, T.fridgeFixed);
+  // Say exactly what changed: what went back, and what is taken off now.
+  const back = before.filter((b) => !used.some((u) => u.id === b.id)).map((b) => b.name);
+  const parts = [T.fridgeFixed];
+  if (back.length) parts.push(T.putBack([...new Set(back)].join(", ")));
+  if (used.length) parts.push(T.nowTakenOff(describe(used)));
+  return sendMessage(chatId, parts.join(" "));
 }
 
 // [Sounds right]: the guess stands.
