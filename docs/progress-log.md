@@ -2,6 +2,18 @@
 
 Newest entry on top. Plain language, no secrets.
 
+## 2 November 2026 – Spending warnings really sent; Martin's decisions built (deployed)
+
+- **Spending warnings didn't arrive.** Both (50% and 80%) fired during test runs. The test simulator fakes every Telegram message, so they were recorded as sent but never went out. Fixed: real alerts now go out even mid-test, and a failed send is tried again instead of being marked as done. The 80% warning was sent again for real.
+- **Waiting for approval:** someone who has sent the form but isn't approved gets "Your sign-up is waiting for Martin's approval. I'll message you as soon as you're in." for messages and receipts. People with only a code, on the waiting list or declined still get nothing. Health messages still get the health reply.
+- **Dinner ideas at 18:30** (were 17:30). Lunch stays at 11:30. Asking for another time gets "I can't do that yet" with [📨 Suggest it to Martin].
+- **Servings up to 8:** "I can plan meals for up to 8 people."
+- **Breakfast by message:** "change my breakfast" sends the setup breakfast question again, then "Got it, I've updated that."
+- **How much is left:** no more pack sizes like "(125 g)": that was the size when bought, not what's left. Now "Parmesan · opened, used in 2 meals so far".
+- **Check-in on opened packs (new):** after Cooked, if an opened pack has now been in 2 or more meals: "You've used the parmesan in 2 meals now. Is there any left?" [Some left] [Running low] [All gone]. One item per meal, the same one at most every 2 days. Simulated: the tap marked it gone, and a double tap did nothing.
+- Simulated the new replies (about a cent). 40 tests pass.
+- **New wording to approve:** "Got it, I've updated that.", the check-in question and its three buttons, "Thanks, the parmesan stays on your list.", "opened, used in 2 meals so far".
+
 ## 2 November 2026 – The 232-interaction test suite: 47 → 157 passing (deployed)
 
 All 232 test conversations from the fix prompt were run through the simulator. Full write-up: `supabase/functions/tests/sim/test_report.md`. Run again with one command, from `supabase/functions`: `python3 -I tests/sim/run_suite.py`.

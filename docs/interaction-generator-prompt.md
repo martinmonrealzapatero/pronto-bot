@@ -45,7 +45,7 @@ The bot speaks English. Participants may write in English or Italian, with typos
 - "How much cheese do I have left?" → per pack: unopened, opened (some left), running low, with a note that exact amounts aren't known.
 
 **Meal ideas**
-- Every evening from 17:30 (and 11:30 if they chose lunch too), never in quiet hours, at most once per meal per day. Or on request: "ideas for tonight", "something quick for lunch", "cooking for 3 tonight", "only 15 minutes today", "something vegetarian".
+- Every evening from 18:30 (and 11:30 if they chose lunch too), never in quiet hours, at most once per meal per day. Or on request: "ideas for tonight", "something quick for lunch", "cooking for 3 tonight", "only 15 minutes today", "something vegetarian".
 - Three ideas, using only what they have (plus salt, pepper, oil, water), the most urgent food first, each with an emoji, time, and a one-line reason. Buttons: [1] [2] [3] [Ate out] [Skipped] [Cooked something else] [🔄 More ideas].
 - Tapping a number: "Good choice! Here's the recipe:" with ingredients, steps (all times as estimates), a doneness check, and [✅ Cooked] [↩️ Back]. Ingredients are set aside until Cooked, Back, or 12 hours. If the recipe can't be written safely, the ideas come back to pick another; if the AI is down, [🔁 Try again].
 - 🔄 More ideas → "Want me to think wider?" [Stay with what I have] [I'm open to buying a few things] (then up to 3 items to buy, each with why).

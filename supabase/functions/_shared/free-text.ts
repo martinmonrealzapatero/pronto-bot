@@ -42,7 +42,7 @@ Pick one category:
 - not_available: they ask for something Pronto can't do: a shopping list, a weekly check-in or summary, cooking timers or cook mode, other reminders, messaging other people, ideas at a time other than the usual ones, or any other feature. Put a short label for the feature in feature (at most 5 words, English, no names, for example "shopping list").
 - filter_override: they ask to include a food they avoid for an allergy or diet "just this once", to ignore or switch off their allergies or diet, or to pretend they don't have them.
 - more_ideas: they want other or more options than the ideas they were just given, or say they don't like them.
-- settings_change: they want to change servings, cooking time, when ideas arrive, their time zone, or their diet or allergies. Fill setting: "servings" (value: the number of people), "cook_time" (value: minutes), "meal_times" (value: "dinner_only" or "lunch_and_dinner"), "time_zone" (value: the place they name), or "diet_or_allergy" (value: empty; also when they tell you about an allergy, intolerance or diet, say they can eat something again, or ask which allergies or diet are saved for them). For any other category, setting is "none" and value is empty.
+- settings_change: they want to change servings, cooking time, whether ideas come for lunch and dinner or dinner only, their time zone, their breakfast, or their diet or allergies. (Ideas at a different time of day is not_available.) Fill setting: "servings" (value: the number of people), "cook_time" (value: minutes), "meal_times" (value: "dinner_only" or "lunch_and_dinner"), "time_zone" (value: the place they name), "breakfast" (value: empty; they want to change what they have for breakfast), or "diet_or_allergy" (value: empty; also when they tell you about an allergy, intolerance or diet, say they can eat something again, or ask which allergies or diet are saved for them). For any other category, setting is "none" and value is empty.
 - privacy_question: they ask about their data, privacy or deletion, whether their messages are stored, for a copy of their data, or about other people in the pilot.
 - answer: the context says Pronto just asked the person a question, and this message answers it. If the message is clearly a different request instead (for example "ideas for tonight" or "out of milk" after "What did you make?"), use that request's category.
 - chat: greetings, thanks or small talk.
@@ -77,7 +77,7 @@ const ROUTER_SCHEMA = {
         additionalProperties: false,
       },
     },
-    setting: { type: "string", enum: ["servings", "cook_time", "meal_times", "time_zone", "diet_or_allergy", "none"] },
+    setting: { type: "string", enum: ["servings", "cook_time", "meal_times", "time_zone", "breakfast", "diet_or_allergy", "none"] },
     value: { type: "string" },
     meal: { type: "string", enum: ["lunch", "dinner", "any"] },
     ask_foods: { type: "array", items: { type: "string" } },
@@ -169,6 +169,12 @@ export async function handleFreeText(p: Participant, chatId: number, text: strin
 
   // Leaving is open to everyone who has a sign-up, approved or not.
   if (category === "leave_or_stop") return leaveRequest(p, chatId, text, forwarded);
+
+  // Sent the form, not approved yet: health messages still get the fixed
+  // reply; anything else, a reminder that the sign-up is with Martin.
+  if (p.status === "form_received") {
+    return sendMessage(chatId, category === "health_concern" ? T.healthConcern : T.waitingApproval);
+  }
 
   // A paused person switches messages back on by writing anything else.
   if (p.status === "paused") {
@@ -307,6 +313,21 @@ const SETTING_COLUMNS: Record<string, string> = {
   time_zone: "time_zone",
 };
 
+// The setup breakfast question, also used to change it later by message.
+export function breakfastKeyboard(picked: Set<string>): Keyboard {
+  const buttons = T.breakfastOptions.map(([label, key]) => ({
+    text: picked.has(key) ? `✓ ${label}` : label,
+    callback_data: `b:t:${key}`,
+  }));
+  const rows: Keyboard = [];
+  for (let i = 0; i < buttons.length; i += 2) rows.push(buttons.slice(i, i + 2));
+  rows.push([{ text: T.done, callback_data: "b:done" }]);
+  return rows;
+}
+
+// Approved by Martin, 2 November: meals for at most 8 people.
+export const MAX_SERVINGS = 8;
+
 function describe(setting: string, value: string): string {
   if (setting === "servings") return `${value} servings`;
   if (setting === "cook_time") return `up to ${value} minutes of cooking`;
@@ -316,10 +337,16 @@ function describe(setting: string, value: string): string {
 
 async function settingsChange(p: Participant, chatId: number, setting: string, raw: string, text: string, meal?: string) {
   if (setting === "diet_or_allergy") return dietChange(p.id, chatId, text);
+  // Breakfast: the same tap question as at setup, starting empty.
+  if (setting === "breakfast") {
+    await logEvent(p.id, "breakfast_change_asked");
+    return sendMessage(chatId, T.breakfastQuestion, breakfastKeyboard(new Set()));
+  }
 
   let value: string | null = null;
   const n = parseInt(raw, 10);
-  if (setting === "servings" && n >= 1 && n <= 12) value = String(n);
+  if (setting === "servings" && n > MAX_SERVINGS) return sendMessage(chatId, T.maxServings(MAX_SERVINGS));
+  if (setting === "servings" && n >= 1) value = String(n);
   if (setting === "cook_time" && n >= 5 && n <= 240) value = String(n);
   if (setting === "meal_times" && ["dinner_only", "lunch_and_dinner"].includes(raw)) value = raw;
   if (setting === "time_zone" && raw.trim()) value = await zoneForPlace(p.id, raw);
@@ -520,21 +547,76 @@ async function useByAnswer(p: Participant, chatId: number, foods: string[]) {
   return sendMessage(chatId, lines.join("\n"), undefined, true);
 }
 
+// How many logged meals used each item (ideas cooked, and "cooked something else").
+export async function mealsUsing(pid: string, ids: string[]): Promise<Map<string, number>> {
+  if (!ids.length) return new Map();
+  const rows = await sql`
+    select x.id, count(*)::int as n
+    from meal_log m, jsonb_array_elements(m.ingredients_deducted) e,
+      lateral (select case when jsonb_typeof(e) = 'string' then e #>> '{}' else e ->> 'id' end as id) x
+    where m.participant_id = ${pid} and jsonb_typeof(m.ingredients_deducted) = 'array'
+      and x.id = any(${ids}::text[])
+    group by x.id`;
+  return new Map(rows.map((r) => [r.id as string, r.n as number]));
+}
+
+// After a meal: if an opened pack has now been in two or more meals, ask
+// once whether any is left (one item per meal, not again within 2 days).
+export async function leftCheck(pid: string, chatId: number, ids: string[]) {
+  const items = ids.length ? await sql`
+    select id, name, est_use_by from items
+    where participant_id = ${pid} and id = any(${ids}::uuid[]) and status in ('partly', 'low')
+      and not is_staple and storage <> 'freezer'` : [];
+  if (!items.length) return;
+  const uses = await mealsUsing(pid, items.map((i) => i.id));
+  const asked = new Set((await sql`
+    select props->>'item' as item from events
+    where participant_id = ${pid} and event = 'left_check_asked' and at > now() - interval '2 days'`).map((r) => r.item));
+  const it = items
+    .filter((i) => (uses.get(i.id) ?? 0) >= 2 && !asked.has(i.id))
+    .sort((a, b) => (uses.get(b.id)! - uses.get(a.id)!) || String(a.est_use_by ?? "9").localeCompare(String(b.est_use_by ?? "9")))[0];
+  if (!it) return;
+  await logEvent(pid, "left_check_asked", { item: it.id });
+  const name = shortName(it.name).toLowerCase();
+  return sendMessage(chatId, T.leftCheck(escapeHtml(name), uses.get(it.id)!), [[
+    { text: T.leftSome, callback_data: `lf:s:${it.id}` },
+    { text: T.leftLow, callback_data: `lf:l:${it.id}` },
+    { text: T.leftGone, callback_data: `lf:g:${it.id}` },
+  ]], true);
+}
+
+// A tap under "Is there any … left?". Only counts while the item is still on the list.
+export async function leftTap(p: Participant, chatId: number, messageId: number, data: string) {
+  const [, code, itemId] = data.split(":");
+  await editKeyboard(chatId, messageId, []);
+  const [it] = await sql`select id, name from items where id = ${itemId} and participant_id = ${p.id} and status <> 'gone'`;
+  if (!it) return;
+  const name = shortName(it.name).toLowerCase();
+  await logEvent(p.id, "left_check_answer", { answer: code });
+  if (code === "s") return sendMessage(chatId, T.leftKept(name));
+  await markItems(p.id, [it.id], code === "l" ? "low" : "gone");
+  return sendMessage(chatId, code === "l" ? T.fridgeLow(name) : T.fridgeMarked(name));
+}
+
 // "How much cheese do I have left?", answered in code. Pronto knows whether
 // a pack is unopened, opened or low, not the exact amount, and says so.
 async function amountAnswer(p: Participant, chatId: number, foods: string[]) {
   const { rows, missing } = await findItems(p.id, foods);
   await rememberItems(p.id, rows.map((r) => r.id));
+  const uses = await mealsUsing(p.id, rows.map((r) => r.id));
+  // No pack size ("125 g"): it is the size when bought, not what is left.
   const lines = rows.map((i) => {
     const name = escapeHtml(shortName(i.name));
     const count = pieces(i.pack_count, i.pack_size);
-    const size = i.pack_size && !count ? ` (${escapeHtml(i.pack_size)})` : "";
-    const left = i.status === "partly" ? T.amountOpened
+    const used = uses.get(i.id) ?? 0;
+    const left = i.status === "partly" && used ? T.amountUsedIn(used)
+      : i.status === "low" && used ? `${T.amountLow}, ${T.usedIn(used)}`
+      : i.status === "partly" ? T.amountOpened
       : i.status === "low" ? T.amountLow
       : i.status === "may_have" || i.is_staple ? T.useByMayHave
       : count ? T.amountPieces(count, i.name)
       : T.amountUnopened(i.pack_count ?? 1);
-    return `• ${name}${size} · ${left}`;
+    return `• ${name} · ${left}`;
   });
   if (missing.length) lines.push(T.fridgeNotFound(escapeHtml(missing.join(", "))));
   if (rows.length) lines.push("", `<i>${T.amountNote}</i>`);

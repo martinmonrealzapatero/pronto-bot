@@ -120,7 +120,7 @@ Within about a minute:
 
 ## 5. Daily suggestion
 
-**Trigger:** every day at 17:30 in the person's time zone, and at 11:30 as well if they chose lunch and dinner, if the fridge has enough for at least one meal.
+**Trigger:** every day at 18:30 (moved from 17:30 by Martin, 2 November) in the person's time zone, and at 11:30 as well if they chose lunch and dinner, if the fridge has enough for at least one meal.
 
 > Tonight (1 serving)
 >
@@ -311,7 +311,10 @@ Then the shopping suggestions, each with a reason:
 - **Something unrelated:** "I can help with receipts, tonight's ideas and your fridge. What do you need?"
 - **Reading uncertain** (low confidence, or the total check fails on a photo): "Some lines were hard to read. Could you send the receipt as a file or PDF instead, or as two photos, one of each half? That keeps more detail." Two photos sent within a few minutes of each other are read together as one receipt.
 - **After a correction:** "Thanks, I've fixed it. Here's the updated list:" followed by the confirmation message.
-- **Receipt from someone not yet approved:** no reply.
+- **Message or receipt from someone who has sent the form but isn't approved yet:** "Your sign-up is waiting for Martin's approval. I'll message you as soon as you're in." (Martin, 2 November.) A health message still gets the fixed health reply. People with only a code, on the waiting list or declined get no reply.
+- **Opened packs:** "how much is left" says "opened, used in 2 meals so far", never the pack size. After a meal, if an opened pack has now been in 2 or more meals: "You've used the parmesan in 2 meals now. Is there any left?" \[Some left\] \[Running low\] \[All gone\]. One item per meal, the same item at most every 2 days.
+- **Settings by message:** servings up to 8 ("I can plan meals for up to 8 people."); breakfast by message sends the setup breakfast question again, then "Got it, I've updated that." Idea times are fixed: dinner 18:30, lunch 11:30.
+- **Something Pronto can't do:** "I can't do that yet. For now I read receipts, keep your fridge list and suggest meals from it." \[📨 Suggest it to Martin\]. Martin gets a short label only ("💡 Someone asked for something Pronto can't do yet: shopping list."), never the person's words, name or code.
 - **Same receipt sent twice** (same shop and total, and the same printed date, or arriving within 7 days when no date could be read): "This looks like a receipt you've already sent me (Esselunga, €101.21). Is it the same one?" \[Same receipt\] \[It's a new one\]. Same receipt: "OK, I've kept just one copy." The better reading is kept (one that adds up beats one that doesn't). It's a new one: the normal confirmation follows.
 - **To Martin, if the "Other" check can't reach the AI** (for example an outage, a wrong API key or no credit left): "I couldn't check their 'Other' \[allergy or intolerance / dietary pattern\] answer with the AI just now, so for now I'm avoiding only what they typed. I'll try again when you approve." This affects only that sign-up check; later meal ideas are filtered in code.
 

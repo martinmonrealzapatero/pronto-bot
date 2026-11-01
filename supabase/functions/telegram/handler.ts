@@ -24,7 +24,7 @@ import {
   SHELF_DAYS as SHELF_DAYS_BY_GROUP,
 } from "../_shared/receipts.ts";
 import { clearState, continueSaved, halfButtons, keepOneCopy, processReceipt, setState } from "../_shared/receipt-flow.ts";
-import { applySetting, feedbackTap, fridgeTap, handleCommand, handleFreeText, otherRequest, leaveNow, pauseNow, sendHelp } from "../_shared/free-text.ts";
+import { applySetting, breakfastKeyboard, feedbackTap, leftCheck, leftTap, fridgeTap, handleCommand, handleFreeText, otherRequest, leaveNow, pauseNow, sendHelp } from "../_shared/free-text.ts";
 
 const OWNER_ID = Deno.env.get("OWNER_TELEGRAM_ID") ?? "";
 const CODE_DAYS = 7;
@@ -113,12 +113,14 @@ async function handleMessage(msg: any) {
   const ref = fileRefOf(msg);
   if (ref) {
     if (p.status === "approved") return receiveFile(p, chatId, ref, state);
+    if (p.status === "form_received") return sendMessage(chatId, T.waitingApproval);
     return;
   }
   // Voice notes, stickers, locations, contacts, other files: say what works.
   // Nothing from them is read or kept.
   if (!text) {
     if (p.status === "approved") return sendMessage(chatId, T.onlyReceiptsAndText);
+    if (p.status === "form_received") return sendMessage(chatId, T.waitingApproval);
     return;
   }
 
@@ -348,6 +350,7 @@ async function handleCallback(cb: any) {
 
   if (data === "nm" && p.status === "form_received") return notMe(p, chatId, messageId);
   if (data.startsWith("fb:") && p.status === "approved") return feedbackTap(p, chatId, messageId, data);
+  if (data.startsWith("lf:") && p.status === "approved") return leftTap(p, chatId, messageId, data);
 
   // Leaving (scripts section 10), open to anyone with a sign-up.
   if (data.startsWith("l:")) {
@@ -456,7 +459,11 @@ async function handleCallback(cb: any) {
   if (data.startsWith("co:")) {
     const [, mealId, choice] = data.split(":");
     await editKeyboard(chatId, messageId, []);
-    if (choice === "ok") return cookedOtherConfirmed(p.id, mealId);
+    if (choice === "ok") {
+      await cookedOtherConfirmed(p.id, mealId);
+      const [m] = await sql`select ingredients_deducted as d from meal_log where id = ${mealId} and participant_id = ${p.id}`;
+      return leftCheck(p.id, chatId, (m?.d ?? []).map((e: any) => e?.id).filter(Boolean));
+    }
     await setState(p.id, `cooked_fix:${mealId}`);
     return sendMessage(chatId, T.whatToChange);
   }
@@ -471,8 +478,10 @@ async function handleCallback(cb: any) {
     }
     if (choice === "again") return recipeAgain(p, suggestionId);
     const title = await confirmCooked(p.id, suggestionId, false);
-    if (title) return sendMessage(chatId, `✓ ${title}\n${T.cookedNoted}`);
-    return;
+    if (!title) return;
+    await sendMessage(chatId, `✓ ${title}\n${T.cookedNoted}`);
+    const [s] = await sql`select options, tapped_option from suggestions where id = ${suggestionId}`;
+    return leftCheck(p.id, chatId, s?.options?.[s.tapped_option - 1]?.item_ids ?? []);
   }
 
   // A receipt that looks like one already sent.
@@ -698,6 +707,11 @@ async function nextSetupStep(pid: string, chatId: number) {
     await logEvent(pid, "exclusions_followup_asked", { kind: unclear[0] });
     return sendMessage(chatId, T.exclusionsFollowUp);
   }
+  // Setup was finished before: this was a change (for example breakfast by message).
+  if (await hasEvent(pid, "menu_set") || await hasEvent(pid, "help_pinned")) {
+    await updateBreakfastEstimates(pid);
+    return sendMessage(chatId, T.preferencesUpdated);
+  }
   // One message, not three: welcome, photo tip and the bottom buttons.
   // The full help list comes later, when they tap Help.
   await sendWithMenu(chatId, `${T.youreIn}\n\n${T.photoTip}\n\n${T.buttonsHint}`);
@@ -726,17 +740,6 @@ async function retryFailedExclusions(pid: string) {
     await logEvent(pid, "exclusions_retried", { kind, result });
     if (result === "unclear") await logEvent(pid, "exclusions_unclear", { kind });
   }
-}
-
-function breakfastKeyboard(picked: Set<string>): Keyboard {
-  const buttons = T.breakfastOptions.map(([label, key]) => ({
-    text: picked.has(key) ? `✓ ${label}` : label,
-    callback_data: `b:t:${key}`,
-  }));
-  const rows: Keyboard = [];
-  for (let i = 0; i < buttons.length; i += 2) rows.push(buttons.slice(i, i + 2));
-  rows.push([{ text: T.done, callback_data: "b:done" }]);
-  return rows;
 }
 
 function pickedBreakfast(markup: any): Set<string> {

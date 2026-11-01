@@ -122,7 +122,7 @@ export async function runJobs(only: string | null = null) {
         and (${only}::uuid is null or participant_id = ${only})`;
     for (const u of unanswered) await each("keep one copy", () => keepOneCopy(u.id));
 
-    // Daily meal ideas: dinner from 17:30, lunch from 11:30 (if chosen), in
+    // Daily meal ideas: dinner from 18:30 (moved from 17:30 by Martin, 2 November), lunch from 11:30 (if chosen), in
     // each person's time zone, once per meal per day, never in quiet hours.
     const people: any[] = await sql`
       select * from participants
@@ -131,7 +131,7 @@ export async function runJobs(only: string | null = null) {
     for (const p of paused ? [] : people) {
       const now = localMinutes(p.time_zone);
       const slots: ("lunch" | "dinner")[] = [];
-      if (now >= 17 * 60 + 30 && now < 18 * 60 + 30) slots.push("dinner");
+      if (now >= 18 * 60 + 30 && now < 19 * 60 + 30) slots.push("dinner");
       if (p.meal_slots === "lunch_and_dinner" && now >= 11 * 60 + 30 && now < 12 * 60 + 30) slots.push("lunch");
       for (const slot of slots) {
         if (inQuietHours(p.time_zone)) continue;

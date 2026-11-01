@@ -66,7 +66,7 @@ Build in this order so each piece is usable as soon as it exists:
 
 ## Daily message design
 
-Around 17:30, each household gets 2–3 meal options scaled to their servings, each with a reason (for example, "uses the spinach that expires tomorrow").
+Around 18:30, each household gets 2–3 meal options scaled to their servings, each with a reason (for example, "uses the spinach that expires tomorrow").
 
 - Buttons: the options, plus **Ate out**, **Skipped**, **Cooked something else**, and **Change headcount**.
 - "Cooked something else" is essential, otherwise people tap a wrong option and the fridge data drifts.
