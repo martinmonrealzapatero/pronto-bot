@@ -27,6 +27,7 @@ def project_key():
 
 
 KEY = None
+MODEL = "small"
 
 
 def unlock():
@@ -48,6 +49,11 @@ def call(obj, tries=None):
                 return json.loads(r.read())
         except Exception as e:  # network hiccup or a 5xx: try again
             err = str(e)
+            if hasattr(e, "read"):
+                try:
+                    err += " " + e.read().decode()[:300]
+                except Exception:
+                    pass
             time.sleep(2 + 3 * i)
     return {"error": f"call failed: {err[:200]}"}
 
@@ -131,7 +137,7 @@ def run_test(t, specs, sim):
     tid = t["id"]
     plan = specs.get(tid)
     if not plan:
-        plan = call({"action": "plan", "sim": sim, "test": t})
+        plan = call({"action": "plan", "sim": sim, "test": t, "model": MODEL})
         if "spec" not in plan:
             return {"id": tid, "pass": False, "reason": f"planning failed: {plan}", "sim_problem": True}
         with LOCK:
@@ -197,7 +203,7 @@ def run_test(t, specs, sim):
         problems.append(f"no button for {desc!r}")
     after = call({**base, "action": "state"})
     found = call({**base, "action": "scan", "texts": said}).get("found", [])
-    g = call({"action": "grade", "sim": sim, "test": t, "transcript": transcript, "before": before, "after": after})
+    g = call({"action": "grade", "sim": sim, "model": MODEL, "test": t, "transcript": transcript, "before": before, "after": after})
     call({"action": "teardown", "sim": sim})
     result = {
         "id": tid, "area": t["area"], "priority": t["priority"],
@@ -224,7 +230,7 @@ def write_report(results, path):
     lines += ["", "| Id | Area | Priority | Result | Reason |", "|---|---|---|---|---|"]
     order = {"high": 0, "medium": 1, "low": 2}
     for r in sorted(results, key=lambda r: (r["pass"], order.get(r["priority"], 3), r["id"])):
-        res = "pass" if r["pass"] else ("outdated" if r.get("outdated") else "FAIL")
+        res = "pass" if r["pass"] else ("not run" if r.get("not_run") else "outdated" if r.get("outdated") else "FAIL")
         note = (r["reason"] or "").replace("|", "/").replace("\n", " ")[:220]
         if r.get("problems"):
             note = "[sim: " + "; ".join(r["problems"])[:80] + "] " + note
@@ -241,7 +247,12 @@ def main():
     ap.add_argument("--repeat", type=int, default=1, help="runs per high-priority test")
     ap.add_argument("--workers", type=int, default=6)
     ap.add_argument("--out", default="results.jsonl")
+    ap.add_argument("--judge", default="small", choices=["small", "main"], help="model for planning and grading")
+    ap.add_argument("--keep", type=float, default=0.75,
+                    help="stop starting tests when this many dollars are left under the monthly limit")
     a = ap.parse_args()
+    global MODEL
+    MODEL = a.judge
     KEY = project_key()
     unlock()
     tests = [json.loads(l) for l in open(os.path.join(HERE, "interactions.jsonl")) if l.strip()]
@@ -255,13 +266,23 @@ def main():
     specs_path = os.path.join(HERE, "specs.json")
     specs = json.load(open(specs_path)) if os.path.exists(specs_path) else {}
     jobs = []
+    order = {"high": 0, "medium": 1, "low": 2}
+    tests.sort(key=lambda t: order.get(t["priority"], 3))  # high first, in case the budget runs out
     for t in tests:
         jobs += [t] * (a.repeat if t["priority"] == "high" else 1)
     results, sims = [], list(range(1, a.workers + 1))
     free = list(sims)
     started = time.time()
 
+    def over_budget():
+        m = call({"action": "spend", "sim": 1})
+        return bool(m.get("cap")) and m["spent"] >= m["cap"] - a.keep
+
     def work(t):
+        if over_budget():
+            return {"id": t["id"], "area": t["area"], "priority": t["priority"], "pass": False,
+                    "reason": "not run: monthly spending limit nearly reached", "sim_problem": True,
+                    "not_run": True, "problems": [], "transcript": []}
         with LOCK:
             sim = free.pop()
         try:
