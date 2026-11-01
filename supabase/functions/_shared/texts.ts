@@ -205,7 +205,7 @@ export const T = {
   buyLine: (items: string) => `Buy: ${items}`,
   backButton: "↩️ Back",
   cookedNoted: "Great, enjoy! I've noted it and updated your fridge.",
-  // New wording, waiting for Martin's approval:
+  // Approved by Martin, 1 November 2026.
   recipeRetry: "I couldn't get the recipe just now. Tap to try again.",
   tryAgain: "🔁 Try again",
   recipeSwap: "Sorry, I couldn't make that one fit your list safely. Here are the ideas again, pick another:",

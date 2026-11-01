@@ -9,7 +9,7 @@ Newest entry on top. Plain language, no secrets.
 - **Allergy change failing** (the AI service didn't answer) now says "Sorry, I couldn't save that change right now. Please send it again in a few minutes."
 - **Recipes:** "I couldn't write a safe recipe for this one" is gone. It had never happened (3 recipes sent, none blocked), but it was a dead end. Now there's a third, simplest-possible try. If the AI service doesn't answer, the person gets "I couldn't get the recipe just now. Tap to try again." with [🔁 Try again]. If no safe version exists, they get "Sorry, I couldn't make that one fit your list safely. Here are the ideas again, pick another:" and the other ideas, with the ingredients released. The safety check itself is unchanged.
 - 34 tests pass.
-- **New wording to approve:** the three recipe lines above, and "🔁 Try again".
+- Approved by Martin: the three recipe lines above, "🔁 Try again", and "your bin" in the description.
 
 ## 1 November 2026 – Martin's safety tools (deployed)
 
