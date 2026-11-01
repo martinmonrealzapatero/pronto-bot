@@ -8,6 +8,8 @@ import { sql } from "./db.ts";
 import { askJson, models } from "./claude.ts";
 import { downloadFile, escapeHtml } from "./telegram.ts";
 import { logError } from "./log.ts";
+import { T } from "./texts.ts";
+import { onDate } from "./fridge-view.ts";
 
 export const FOOD_GROUPS = [
   "raw_meat", "cured_meat", "fresh_pasta", "chilled_ready", "steam_veg", "leafy",
@@ -26,6 +28,8 @@ export const SHELF_DAYS: Record<string, number> = {
   fruit_veg_hardy: 7, dairy: 7, eggs: 21, bread: 3, pantry: 180, drink: 180,
 };
 const USE_FIRST_DAYS = 2;
+// Foods that go off within days or weeks (not tins, dry goods or drinks).
+const FRESH_GROUPS = FOOD_GROUPS.filter((g) => !["pantry", "drink"].includes(g));
 
 // Foods that always go in the fridge, whatever the reading says.
 const ALWAYS_CHILLED = ["raw_meat", "cured_meat", "fresh_pasta", "chilled_ready", "steam_veg", "leafy", "dairy"];
@@ -357,6 +361,8 @@ export type Saved = {
   difference: number;
   lowConfidence: number;
   useFirst: string[];
+  // An old receipt: fresh items whose date, counted from the purchase date, has passed.
+  pastDate?: { on: string; names: string[] };
   hasFresh: boolean;
   hasPantry: boolean;
   highRiskNeedingLabel: boolean;
@@ -425,7 +431,10 @@ export async function saveReading(participantId: string, receiptId: string, x: E
     }
   }
 
+  const todayIso = new Date().toISOString().slice(0, 10);
+  const past = food.filter((l) => FRESH_GROUPS.includes(l.food_group) && addDays(purchased, SHELF_DAYS[l.food_group] ?? 3) < todayIso);
   return {
+    pastDate: past.length ? { on: purchased, names: [...new Set(past.map((l) => mask(l.name)))] } : undefined,
     foodCount: food.reduce((s, l) => s + Math.max(1, l.pack_count || 1), 0),
     store,
     total: x.total_eur,
@@ -447,6 +456,7 @@ export function confirmationText(s: Saved): string {
   if (s.useFirst.length) parts.push(`<b>Use first:</b> ${s.useFirst.map(escapeHtml).join(", ")}.`);
   if (s.hasFresh) parts.push("<b>Fresh pasta, veg and dairy</b> are fine for several days.");
   if (s.hasPantry) parts.push("<b>Pantry</b> items are noted too.");
+  if (s.pastDate) parts.push(`\n\n${T.oldReceipt(onDate(new Date(`${s.pastDate.on}T12:00:00Z`), "Europe/Rome"), s.pastDate.names.slice(0, 5).map(escapeHtml).join(", "))}`);
   return parts.join(" ");
 }
 
