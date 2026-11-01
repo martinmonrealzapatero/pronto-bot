@@ -17,9 +17,9 @@ Fixed, and checked in the simulator without running the whole suite (the $10 lim
   - "near the duomo" is a fair answer for Milan, which is on Rome time: ONB-13;
   - a steak taken out overnight gets 3 days from the next morning: FRZ-05;
   - small wording preferences: RCP-16, CSE-05, IDE-22;
-  - "Got it. Reading your receipt now." before any photo is read: ADV-07, a wording choice for Martin.
+  - ADV-07: Martin chose to change the first reply to any photo to "Got it. Reading it now.", which fits a photo that isn't a receipt. Done.
 - 43 tests pass.
-- **New wording to approve:** the lines in quotes above.
+- Wording approved by Martin, 3 November.
 
 ## 3 November 2026 – Five new features checked in the simulator
 

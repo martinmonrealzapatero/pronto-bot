@@ -74,7 +74,7 @@ The link opens the sign-up form with the person's code already filled in. The bo
 
 Immediately:
 
-> Got it. Reading your receipt now.
+> Got it. Reading it now. (Martin, 3 November: also fits a photo that turns out not to be a receipt.)
 
 Within about a minute:
 

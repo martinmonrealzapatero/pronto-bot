@@ -96,7 +96,7 @@ export const T = {
   nothingDueSoon: "Nothing in your fridge needs using in the next 3 days.",
 
   // Receipts (scripts sections 2, 3, 4 and 12).
-  gotIt: "Got it. Reading your receipt now.",
+  gotIt: "Got it. Reading it now.",
   looksRight: "Looks right",
   somethingsOff: "Something's off",
   offPrompt: "Thanks for catching that. Tell me which item and what it should be, and I'll fix it.",
