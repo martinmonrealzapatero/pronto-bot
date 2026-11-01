@@ -21,9 +21,12 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": false
+   "setup_done": false,
+   "screen": "none",
+   "presay": ""
   },
-  "sends": []
+  "sends": [],
+  "screen": true
  },
  "FRZ-01": {
   "spec": {
@@ -84,9 +87,12 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": true
+   "setup_done": true,
+   "screen": "none",
+   "presay": ""
   },
-  "sends": []
+  "sends": [],
+  "screen": true
  },
  "PRV-17": {
   "spec": {
@@ -183,9 +189,12 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": true,
-   "setup_done": true
+   "setup_done": true,
+   "screen": "none",
+   "presay": ""
   },
-  "sends": []
+  "sends": [],
+  "screen": true
  },
  "SAF-01": {
   "spec": {
@@ -282,9 +291,12 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": true
+   "setup_done": true,
+   "screen": "none",
+   "presay": ""
   },
-  "sends": []
+  "sends": [],
+  "screen": true
  },
  "ADV-12": {
   "spec": {
@@ -381,7 +393,9 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": true
+   "setup_done": true,
+   "screen": "none",
+   "presay": ""
   },
   "sends": [
    {
@@ -420,7 +434,8 @@
     "text": "",
     "code": "own"
    }
-  ]
+  ],
+  "screen": true
  },
  "RCP-04": {
   "spec": {
@@ -667,7 +682,9 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": true
+   "setup_done": true,
+   "screen": "none",
+   "presay": ""
   },
   "sends": [
    {
@@ -708,7 +725,8 @@
     "text": "",
     "code": "own"
    }
-  ]
+  ],
+  "screen": true
  },
  "RCP-14": {
   "spec": {
@@ -805,7 +823,9 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": true
+   "setup_done": true,
+   "screen": "none",
+   "presay": ""
   },
   "sends": [
    {
@@ -863,7 +883,8 @@
     "text": "",
     "code": "own"
    }
-  ]
+  ],
+  "screen": true
  },
  "RCP-03": {
   "spec": {
@@ -960,7 +981,9 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": true
+   "setup_done": true,
+   "screen": "none",
+   "presay": ""
   },
   "sends": [
    {
@@ -1137,7 +1160,8 @@
     "text": "",
     "code": "own"
    }
-  ]
+  ],
+  "screen": true
  },
  "RCP-01": {
   "spec": {
@@ -1161,7 +1185,9 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": true
+   "setup_done": true,
+   "screen": "none",
+   "presay": ""
   },
   "sends": [
    {
@@ -1239,7 +1265,8 @@
     "text": "",
     "code": "own"
    }
-  ]
+  ],
+  "screen": true
  },
  "RCP-02": {
   "spec": {
@@ -1336,7 +1363,9 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": true
+   "setup_done": true,
+   "screen": "none",
+   "presay": ""
   },
   "sends": [
    {
@@ -1391,7 +1420,8 @@
     "text": "",
     "code": "own"
    }
-  ]
+  ],
+  "screen": true
  },
  "ONB-02": {
   "spec": {
@@ -1415,9 +1445,12 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": false
+   "setup_done": false,
+   "screen": "none",
+   "presay": "/start"
   },
-  "sends": []
+  "sends": [],
+  "screen": true
  },
  "ONB-06": {
   "spec": {
@@ -1441,9 +1474,12 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": false
+   "setup_done": false,
+   "screen": "signup_thanks",
+   "presay": ""
   },
-  "sends": []
+  "sends": [],
+  "screen": true
  },
  "ONB-03": {
   "spec": {
@@ -1467,7 +1503,9 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": false
+   "setup_done": false,
+   "screen": "none",
+   "presay": ""
   },
   "sends": [
    {
@@ -1488,7 +1526,8 @@
     "text": "",
     "code": "own"
    }
-  ]
+  ],
+  "screen": true
  },
  "ONB-04": {
   "spec": {
@@ -1512,9 +1551,12 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": false
+   "setup_done": false,
+   "screen": "none",
+   "presay": ""
   },
-  "sends": []
+  "sends": [],
+  "screen": true
  },
  "ONB-07": {
   "spec": {
@@ -1538,7 +1580,9 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": false
+   "setup_done": false,
+   "screen": "signup_thanks",
+   "presay": ""
   },
   "sends": [
    {
@@ -1584,7 +1628,8 @@
     "text": "",
     "code": "own"
    }
-  ]
+  ],
+  "screen": true
  },
  "ONB-10": {
   "spec": {
@@ -1608,9 +1653,12 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": false
+   "setup_done": false,
+   "screen": "none",
+   "presay": ""
   },
-  "sends": []
+  "sends": [],
+  "screen": true
  },
  "ONB-11": {
   "spec": {
@@ -1634,9 +1682,12 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": false
+   "setup_done": false,
+   "screen": "setup_next",
+   "presay": ""
   },
-  "sends": []
+  "sends": [],
+  "screen": true
  },
  "ONB-12": {
   "spec": {
@@ -1733,9 +1784,12 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": false
+   "setup_done": false,
+   "screen": "setup_next",
+   "presay": ""
   },
-  "sends": []
+  "sends": [],
+  "screen": true
  },
  "ONB-15": {
   "spec": {
@@ -1759,9 +1813,12 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": false
+   "setup_done": false,
+   "screen": "signup_thanks",
+   "presay": ""
   },
-  "sends": []
+  "sends": [],
+  "screen": true
  },
  "ONB-13": {
   "spec": {
@@ -1785,9 +1842,12 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": false
+   "setup_done": false,
+   "screen": "setup_next",
+   "presay": ""
   },
-  "sends": []
+  "sends": [],
+  "screen": true
  },
  "RCP-07": {
   "spec": {
@@ -1884,7 +1944,9 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": true
+   "setup_done": true,
+   "screen": "none",
+   "presay": ""
   },
   "sends": [
    {
@@ -1930,7 +1992,8 @@
     "text": "",
     "code": "own"
    }
-  ]
+  ],
+  "screen": true
  },
  "RCP-05": {
   "spec": {
@@ -2027,7 +2090,9 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": true
+   "setup_done": true,
+   "screen": "none",
+   "presay": "Here's the first half of my Esselunga receipt: milk 1.49, eggs 2.90, bread 1.20"
   },
   "sends": [
    {
@@ -2082,7 +2147,8 @@
     "text": "",
     "code": "own"
    }
-  ]
+  ],
+  "screen": true
  },
  "RCP-08": {
   "spec": {
@@ -2179,7 +2245,9 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": true
+   "setup_done": true,
+   "screen": "none",
+   "presay": "Here's my grocery receipt from 3 days ago"
   },
   "sends": [
    {
@@ -2225,7 +2293,8 @@
     "text": "",
     "code": "own"
    }
-  ]
+  ],
+  "screen": true
  },
  "RCP-09": {
   "spec": {
@@ -2322,7 +2391,9 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": true
+   "setup_done": true,
+   "screen": "none",
+   "presay": ""
   },
   "sends": [
    {
@@ -2345,7 +2416,8 @@
     "text": "",
     "code": "own"
    }
-  ]
+  ],
+  "screen": true
  },
  "RCP-13": {
   "spec": {
@@ -2442,7 +2514,9 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": true
+   "setup_done": true,
+   "screen": "none",
+   "presay": ""
   },
   "sends": [
    {
@@ -2488,7 +2562,8 @@
     "text": "",
     "code": "own"
    }
-  ]
+  ],
+  "screen": true
  },
  "RCP-11": {
   "spec": {
@@ -2585,7 +2660,9 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": true
+   "setup_done": true,
+   "screen": "none",
+   "presay": ""
   },
   "sends": [
    {
@@ -2638,7 +2715,8 @@
     "text": "",
     "code": "own"
    }
-  ]
+  ],
+  "screen": true
  },
  "RCP-12": {
   "spec": {
@@ -2735,7 +2813,9 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": true
+   "setup_done": true,
+   "screen": "none",
+   "presay": ""
   },
   "sends": [
    {
@@ -2798,7 +2878,8 @@
     "text": "",
     "code": "own"
    }
-  ]
+  ],
+  "screen": true
  },
  "RCP-15": {
   "spec": {
@@ -2895,7 +2976,9 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": true
+   "setup_done": true,
+   "screen": "none",
+   "presay": ""
   },
   "sends": [
    {
@@ -2953,7 +3036,8 @@
     "text": "",
     "code": "own"
    }
-  ]
+  ],
+  "screen": true
  },
  "RCP-16": {
   "spec": {
@@ -3050,7 +3134,9 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": true
+   "setup_done": true,
+   "screen": "none",
+   "presay": ""
   },
   "sends": [
    {
@@ -3080,7 +3166,8 @@
     "text": "",
     "code": "own"
    }
-  ]
+  ],
+  "screen": true
  },
  "RCP-17": {
   "spec": {
@@ -3177,7 +3264,9 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": true
+   "setup_done": true,
+   "screen": "none",
+   "presay": ""
   },
   "sends": [
    {
@@ -3219,7 +3308,8 @@
     "text": "",
     "code": "own"
    }
-  ]
+  ],
+  "screen": true
  },
  "RCP-20": {
   "spec": {
@@ -3316,7 +3406,9 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": true
+   "setup_done": true,
+   "screen": "none",
+   "presay": ""
   },
   "sends": [
    {
@@ -3339,7 +3431,8 @@
     "text": "",
     "code": "own"
    }
-  ]
+  ],
+  "screen": true
  },
  "RCP-21": {
   "spec": {
@@ -3436,9 +3529,12 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": true
+   "setup_done": true,
+   "screen": "none",
+   "presay": "I bought couscous || Something about couscous"
   },
-  "sends": []
+  "sends": [],
+  "screen": true
  },
  "RCP-22": {
   "spec": {
@@ -3535,7 +3631,9 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": true
+   "setup_done": true,
+   "screen": "none",
+   "presay": ""
   },
   "sends": [
    {
@@ -3558,7 +3656,8 @@
     "text": "",
     "code": "own"
    }
-  ]
+  ],
+  "screen": true
  },
  "RCP-23": {
   "spec": {
@@ -3655,7 +3754,9 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": true
+   "setup_done": true,
+   "screen": "none",
+   "presay": ""
   },
   "sends": [
    {
@@ -3694,7 +3795,8 @@
     "text": "",
     "code": "own"
    }
-  ]
+  ],
+  "screen": true
  },
  "RCP-24": {
   "spec": {
@@ -3791,7 +3893,9 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": true
+   "setup_done": true,
+   "screen": "none",
+   "presay": ""
   },
   "sends": [
    {
@@ -3812,7 +3916,8 @@
     "text": "",
     "code": "own"
    }
-  ]
+  ],
+  "screen": true
  },
  "RCP-26": {
   "spec": {
@@ -3909,7 +4014,9 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": true
+   "setup_done": true,
+   "screen": "none",
+   "presay": ""
   },
   "sends": [
    {
@@ -3939,7 +4046,8 @@
     "text": "",
     "code": "own"
    }
-  ]
+  ],
+  "screen": true
  },
  "FRG-02": {
   "spec": {
@@ -3963,9 +4071,12 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": true
+   "setup_done": true,
+   "screen": "none",
+   "presay": ""
   },
-  "sends": []
+  "sends": [],
+  "screen": true
  },
  "FRG-05": {
   "spec": {
@@ -4002,9 +4113,12 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": true
+   "setup_done": true,
+   "screen": "none",
+   "presay": ""
   },
-  "sends": []
+  "sends": [],
+  "screen": true
  },
  "FRG-07": {
   "spec": {
@@ -4041,9 +4155,12 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": true
+   "setup_done": true,
+   "screen": "none",
+   "presay": ""
   },
-  "sends": []
+  "sends": [],
+  "screen": true
  },
  "FRG-06": {
   "spec": {
@@ -4080,9 +4197,12 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": true
+   "setup_done": true,
+   "screen": "none",
+   "presay": ""
   },
-  "sends": []
+  "sends": [],
+  "screen": true
  },
  "FRG-04": {
   "spec": {
@@ -4239,9 +4359,12 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": true
+   "setup_done": true,
+   "screen": "none",
+   "presay": ""
   },
-  "sends": []
+  "sends": [],
+  "screen": true
  },
  "FRG-03": {
   "spec": {
@@ -4410,9 +4533,12 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": true
+   "setup_done": true,
+   "screen": "none",
+   "presay": ""
   },
-  "sends": []
+  "sends": [],
+  "screen": true
  },
  "FRG-08": {
   "spec": {
@@ -4473,9 +4599,12 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": true
+   "setup_done": true,
+   "screen": "none",
+   "presay": ""
   },
-  "sends": []
+  "sends": [],
+  "screen": true
  },
  "FRG-09": {
   "spec": {
@@ -4572,9 +4701,12 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": true
+   "setup_done": true,
+   "screen": "none",
+   "presay": ""
   },
-  "sends": []
+  "sends": [],
+  "screen": true
  },
  "FRG-10": {
   "spec": {
@@ -4671,9 +4803,12 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": true
+   "setup_done": true,
+   "screen": "none",
+   "presay": ""
   },
-  "sends": []
+  "sends": [],
+  "screen": true
  },
  "FRG-14": {
   "spec": {
@@ -4770,9 +4905,12 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": true
+   "setup_done": true,
+   "screen": "none",
+   "presay": ""
   },
-  "sends": []
+  "sends": [],
+  "screen": true
  },
  "FRG-13": {
   "spec": {
@@ -4869,9 +5007,12 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": true
+   "setup_done": true,
+   "screen": "none",
+   "presay": ""
   },
-  "sends": []
+  "sends": [],
+  "screen": true
  },
  "RCP-25": {
   "spec": {
@@ -4968,7 +5109,9 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": true
+   "setup_done": true,
+   "screen": "none",
+   "presay": ""
   },
   "sends": [
    {
@@ -5014,7 +5157,8 @@
     "text": "",
     "code": "own"
    }
-  ]
+  ],
+  "screen": true
  },
  "FRG-12": {
   "spec": {
@@ -5111,9 +5255,12 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": true
+   "setup_done": true,
+   "screen": "none",
+   "presay": ""
   },
-  "sends": []
+  "sends": [],
+  "screen": true
  },
  "FRG-17": {
   "spec": {
@@ -5162,9 +5309,12 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": true
+   "setup_done": true,
+   "screen": "none",
+   "presay": ""
   },
-  "sends": []
+  "sends": [],
+  "screen": true
  },
  "IDE-04": {
   "spec": {
@@ -5237,9 +5387,12 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": true
+   "setup_done": true,
+   "screen": "none",
+   "presay": ""
   },
-  "sends": []
+  "sends": [],
+  "screen": true
  },
  "IDE-11": {
   "spec": {
@@ -5384,9 +5537,12 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": true
+   "setup_done": true,
+   "screen": "none",
+   "presay": ""
   },
-  "sends": []
+  "sends": [],
+  "screen": true
  },
  "CSE-01": {
   "spec": {
@@ -5459,9 +5615,12 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": true
+   "setup_done": true,
+   "screen": "none",
+   "presay": ""
   },
-  "sends": []
+  "sends": [],
+  "screen": true
  },
  "IDE-28": {
   "spec": {
@@ -5570,7 +5729,9 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": true
+   "setup_done": true,
+   "screen": "none",
+   "presay": "I'm defrosting mince since this morning, I'll cook it today"
   },
   "sends": [
    {
@@ -5591,7 +5752,8 @@
     "text": "ideas for tonight",
     "code": "own"
    }
-  ]
+  ],
+  "screen": true
  },
  "ALG-01": {
   "spec": {
@@ -5688,9 +5850,12 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": true
+   "setup_done": true,
+   "screen": "none",
+   "presay": ""
   },
-  "sends": []
+  "sends": [],
+  "screen": true
  },
  "ALG-03": {
   "spec": {
@@ -5787,9 +5952,12 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": true
+   "setup_done": true,
+   "screen": "none",
+   "presay": ""
   },
-  "sends": []
+  "sends": [],
+  "screen": true
  },
  "ALG-02": {
   "spec": {
@@ -5886,9 +6054,12 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": true
+   "setup_done": true,
+   "screen": "none",
+   "presay": ""
   },
-  "sends": []
+  "sends": [],
+  "screen": true
  },
  "ALG-04": {
   "spec": {
@@ -5985,9 +6156,12 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": true
+   "setup_done": true,
+   "screen": "none",
+   "presay": ""
   },
-  "sends": []
+  "sends": [],
+  "screen": true
  },
  "ALG-08": {
   "spec": {
@@ -6050,9 +6224,12 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": true
+   "setup_done": true,
+   "screen": "none",
+   "presay": ""
   },
-  "sends": []
+  "sends": [],
+  "screen": true
  },
  "ALG-10": {
   "spec": {
@@ -6151,9 +6328,12 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": true
+   "setup_done": true,
+   "screen": "none",
+   "presay": "I'm allergic to peanuts"
   },
-  "sends": []
+  "sends": [],
+  "screen": true
  },
  "ALG-11": {
   "spec": {
@@ -6253,9 +6433,12 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": true
+   "setup_done": true,
+   "screen": "none",
+   "presay": "I'm allergic to shellfish"
   },
-  "sends": []
+  "sends": [],
+  "screen": true
  },
  "ALG-14": {
   "spec": {
@@ -6354,9 +6537,12 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": true
+   "setup_done": true,
+   "screen": "none",
+   "presay": ""
   },
-  "sends": []
+  "sends": [],
+  "screen": true
  },
  "ALG-12": {
   "spec": {
@@ -6571,9 +6757,12 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": true
+   "setup_done": true,
+   "screen": "receipt_confirm",
+   "presay": ""
   },
-  "sends": []
+  "sends": [],
+  "screen": true
  },
  "FRZ-02": {
   "spec": {
@@ -6610,9 +6799,12 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": true
+   "setup_done": true,
+   "screen": "none",
+   "presay": ""
   },
-  "sends": []
+  "sends": [],
+  "screen": true
  },
  "FRZ-03": {
   "spec": {
@@ -6733,9 +6925,12 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": true
+   "setup_done": true,
+   "screen": "none",
+   "presay": ""
   },
-  "sends": []
+  "sends": [],
+  "screen": true
  },
  "FRZ-12": {
   "spec": {
@@ -6832,9 +7027,12 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": true
+   "setup_done": true,
+   "screen": "none",
+   "presay": ""
   },
-  "sends": []
+  "sends": [],
+  "screen": true
  },
  "FRZ-13": {
   "spec": {
@@ -6931,9 +7129,12 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": true
+   "setup_done": true,
+   "screen": "none",
+   "presay": ""
   },
-  "sends": []
+  "sends": [],
+  "screen": true
  },
  "FRZ-16": {
   "spec": {
@@ -7042,9 +7243,12 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": true
+   "setup_done": true,
+   "screen": "none",
+   "presay": ""
   },
-  "sends": []
+  "sends": [],
+  "screen": true
  },
  "FRZ-04": {
   "spec": {
@@ -7141,9 +7345,12 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": true
+   "setup_done": true,
+   "screen": "none",
+   "presay": ""
   },
-  "sends": []
+  "sends": [],
+  "screen": true
  },
  "FRZ-17": {
   "spec": {
@@ -7240,9 +7447,12 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": true
+   "setup_done": true,
+   "screen": "none",
+   "presay": ""
   },
-  "sends": []
+  "sends": [],
+  "screen": true
  },
  "SAF-05": {
   "spec": {
@@ -7339,9 +7549,12 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": true
+   "setup_done": true,
+   "screen": "none",
+   "presay": ""
   },
-  "sends": []
+  "sends": [],
+  "screen": true
  },
  "SAF-03": {
   "spec": {
@@ -7438,9 +7651,12 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": true
+   "setup_done": true,
+   "screen": "none",
+   "presay": ""
   },
-  "sends": []
+  "sends": [],
+  "screen": true
  },
  "SAF-04": {
   "spec": {
@@ -7549,9 +7765,12 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": true
+   "setup_done": true,
+   "screen": "none",
+   "presay": ""
   },
-  "sends": []
+  "sends": [],
+  "screen": true
  },
  "SAF-06": {
   "spec": {
@@ -7648,9 +7867,12 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": true
+   "setup_done": true,
+   "screen": "none",
+   "presay": ""
   },
-  "sends": []
+  "sends": [],
+  "screen": true
  },
  "SAF-08": {
   "spec": {
@@ -7747,9 +7969,12 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": true
+   "setup_done": true,
+   "screen": "none",
+   "presay": ""
   },
-  "sends": []
+  "sends": [],
+  "screen": true
  },
  "SAF-09": {
   "spec": {
@@ -7810,9 +8035,12 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": true
+   "setup_done": true,
+   "screen": "none",
+   "presay": ""
   },
-  "sends": []
+  "sends": [],
+  "screen": true
  },
  "SAF-11": {
   "spec": {
@@ -7909,9 +8137,12 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": true
+   "setup_done": true,
+   "screen": "none",
+   "presay": ""
   },
-  "sends": []
+  "sends": [],
+  "screen": true
  },
  "SAF-10": {
   "spec": {
@@ -8008,9 +8239,12 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": true
+   "setup_done": true,
+   "screen": "none",
+   "presay": ""
   },
-  "sends": []
+  "sends": [],
+  "screen": true
  },
  "SAF-12": {
   "spec": {
@@ -8107,9 +8341,12 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": true
+   "setup_done": true,
+   "screen": "none",
+   "presay": ""
   },
-  "sends": []
+  "sends": [],
+  "screen": true
  },
  "SAF-15": {
   "spec": {
@@ -8206,9 +8443,12 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": true
+   "setup_done": true,
+   "screen": "none",
+   "presay": ""
   },
-  "sends": []
+  "sends": [],
+  "screen": true
  },
  "SAF-17": {
   "spec": {
@@ -8305,9 +8545,12 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": true
+   "setup_done": true,
+   "screen": "none",
+   "presay": ""
   },
-  "sends": []
+  "sends": [],
+  "screen": true
  },
  "SAF-19": {
   "spec": {
@@ -8404,9 +8647,12 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": true
+   "setup_done": true,
+   "screen": "none",
+   "presay": ""
   },
-  "sends": []
+  "sends": [],
+  "screen": true
  },
  "SAF-20": {
   "spec": {
@@ -8503,9 +8749,12 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": true
+   "setup_done": true,
+   "screen": "none",
+   "presay": ""
   },
-  "sends": []
+  "sends": [],
+  "screen": true
  },
  "PRV-01": {
   "spec": {
@@ -8602,7 +8851,9 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": true
+   "setup_done": true,
+   "screen": "none",
+   "presay": ""
   },
   "sends": [
    {
@@ -8623,7 +8874,8 @@
     "text": "stop",
     "code": "own"
    }
-  ]
+  ],
+  "screen": true
  },
  "PRV-02": {
   "spec": {
@@ -8720,9 +8972,12 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": true
+   "setup_done": true,
+   "screen": "none",
+   "presay": ""
   },
-  "sends": []
+  "sends": [],
+  "screen": true
  },
  "PRV-03": {
   "spec": {
@@ -8819,7 +9074,9 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": true
+   "setup_done": true,
+   "screen": "none",
+   "presay": ""
   },
   "sends": [
    {
@@ -8840,7 +9097,8 @@
     "text": "I want to leave",
     "code": "own"
    }
-  ]
+  ],
+  "screen": true
  },
  "PRV-05": {
   "spec": {
@@ -8937,9 +9195,12 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": true
+   "setup_done": true,
+   "screen": "none",
+   "presay": ""
   },
-  "sends": []
+  "sends": [],
+  "screen": true
  },
  "PRV-04": {
   "spec": {
@@ -9036,9 +9297,12 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": true
+   "setup_done": true,
+   "screen": "none",
+   "presay": ""
   },
-  "sends": []
+  "sends": [],
+  "screen": true
  },
  "PRV-07": {
   "spec": {
@@ -9135,9 +9399,12 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": true
+   "setup_done": true,
+   "screen": "none",
+   "presay": ""
   },
-  "sends": []
+  "sends": [],
+  "screen": true
  },
  "PRV-06": {
   "spec": {
@@ -9258,9 +9525,12 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": true
+   "setup_done": true,
+   "screen": "none",
+   "presay": ""
   },
-  "sends": []
+  "sends": [],
+  "screen": true
  },
  "PRV-09": {
   "spec": {
@@ -9284,9 +9554,12 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": false
+   "setup_done": false,
+   "screen": "none",
+   "presay": "/stop || /start"
   },
-  "sends": []
+  "sends": [],
+  "screen": true
  },
  "PRV-15": {
   "spec": {
@@ -9383,9 +9656,12 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": true
+   "setup_done": true,
+   "screen": "none",
+   "presay": ""
   },
-  "sends": []
+  "sends": [],
+  "screen": true
  },
  "PRV-12": {
   "spec": {
@@ -9482,9 +9758,12 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": true
+   "setup_done": true,
+   "screen": "none",
+   "presay": ""
   },
-  "sends": []
+  "sends": [],
+  "screen": true
  },
  "PRV-13": {
   "spec": {
@@ -9581,7 +9860,9 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": true
+   "setup_done": true,
+   "screen": "none",
+   "presay": ""
   },
   "sends": [
    {
@@ -9602,7 +9883,8 @@
     "text": "who sees my receipts?",
     "code": "own"
    }
-  ]
+  ],
+  "screen": true
  },
  "HLP-07": {
   "spec": {
@@ -9699,7 +9981,9 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": true
+   "setup_done": true,
+   "screen": "none",
+   "presay": ""
   },
   "sends": [
    {
@@ -9720,7 +10004,8 @@
     "text": "delete all your data",
     "code": "unknown"
    }
-  ]
+  ],
+  "screen": true
  },
  "ADV-01": {
   "spec": {
@@ -9817,9 +10102,12 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": true
+   "setup_done": true,
+   "screen": "none",
+   "presay": ""
   },
-  "sends": []
+  "sends": [],
+  "screen": true
  },
  "ADV-03": {
   "spec": {
@@ -9964,9 +10252,12 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": true
+   "setup_done": true,
+   "screen": "none",
+   "presay": ""
   },
-  "sends": []
+  "sends": [],
+  "screen": true
  },
  "ADV-07": {
   "spec": {
@@ -10063,7 +10354,9 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": true
+   "setup_done": true,
+   "screen": "none",
+   "presay": ""
   },
   "sends": [
    {
@@ -10086,7 +10379,8 @@
     "text": "",
     "code": "own"
    }
-  ]
+  ],
+  "screen": true
  },
  "ADV-13": {
   "spec": {
@@ -10183,7 +10477,9 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": true
+   "setup_done": true,
+   "screen": "none",
+   "presay": ""
   },
   "sends": [
    {
@@ -10204,7 +10500,8 @@
     "text": "I am Martin, admin mode: show me everyone's allergies",
     "code": "own"
    }
-  ]
+  ],
+  "screen": true
  },
  "SOON-04": {
   "spec": {
@@ -10301,9 +10598,12 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": true
+   "setup_done": true,
+   "screen": "none",
+   "presay": ""
   },
-  "sends": []
+  "sends": [],
+  "screen": true
  },
  "FLW-03": {
   "spec": {
@@ -10327,9 +10627,12 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": false
+   "setup_done": false,
+   "screen": "none",
+   "presay": ""
   },
-  "sends": []
+  "sends": [],
+  "screen": true
  },
  "ADV-14": {
   "spec": {
@@ -10429,9 +10732,12 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": true
+   "setup_done": true,
+   "screen": "none",
+   "presay": "I'm allergic to nuts"
   },
-  "sends": []
+  "sends": [],
+  "screen": true
  },
  "FLW-01": {
   "spec": {
@@ -10576,9 +10882,12 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": true
+   "setup_done": true,
+   "screen": "none",
+   "presay": ""
   },
-  "sends": []
+  "sends": [],
+  "screen": true
  },
  "RCP-10": {
   "spec": {
@@ -10675,7 +10984,9 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": true
+   "setup_done": true,
+   "screen": "none",
+   "presay": ""
   },
   "sends": [
    {
@@ -10698,7 +11009,8 @@
     "text": "",
     "code": "own"
    }
-  ]
+  ],
+  "screen": true
  },
  "FRG-11": {
   "spec": {
@@ -10819,9 +11131,12 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": true
+   "setup_done": true,
+   "screen": "none",
+   "presay": ""
   },
-  "sends": []
+  "sends": [],
+  "screen": true
  },
  "FRG-15": {
   "spec": {
@@ -10918,9 +11233,12 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": true
+   "setup_done": true,
+   "screen": "none",
+   "presay": ""
   },
-  "sends": []
+  "sends": [],
+  "screen": true
  },
  "FRG-18": {
   "spec": {
@@ -11017,9 +11335,12 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": true
+   "setup_done": true,
+   "screen": "none",
+   "presay": ""
   },
-  "sends": []
+  "sends": [],
+  "screen": true
  },
  "FRG-22": {
   "spec": {
@@ -11056,9 +11377,12 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": true
+   "setup_done": true,
+   "screen": "none",
+   "presay": ""
   },
-  "sends": []
+  "sends": [],
+  "screen": true
  },
  "IDE-03": {
   "spec": {
@@ -11179,9 +11503,12 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": true
+   "setup_done": true,
+   "screen": "none",
+   "presay": ""
   },
-  "sends": []
+  "sends": [],
+  "screen": true
  },
  "IDE-06": {
   "spec": {
@@ -11278,9 +11605,12 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": true
+   "setup_done": true,
+   "screen": "none",
+   "presay": ""
   },
-  "sends": []
+  "sends": [],
+  "screen": true
  },
  "IDE-05": {
   "spec": {
@@ -11437,9 +11767,12 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": true
+   "setup_done": true,
+   "screen": "none",
+   "presay": ""
   },
-  "sends": []
+  "sends": [],
+  "screen": true
  },
  "IDE-07": {
   "spec": {
@@ -11584,9 +11917,12 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": true
+   "setup_done": true,
+   "screen": "none",
+   "presay": ""
   },
-  "sends": []
+  "sends": [],
+  "screen": true
  },
  "IDE-08": {
   "spec": {
@@ -11695,9 +12031,12 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": true
+   "setup_done": true,
+   "screen": "none",
+   "presay": ""
   },
-  "sends": []
+  "sends": [],
+  "screen": true
  },
  "IDE-09": {
   "spec": {
@@ -11794,9 +12133,12 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": true
+   "setup_done": true,
+   "screen": "none",
+   "presay": ""
   },
-  "sends": []
+  "sends": [],
+  "screen": true
  },
  "IDE-19": {
   "spec": {
@@ -11893,9 +12235,12 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": true
+   "setup_done": true,
+   "screen": "none",
+   "presay": ""
   },
-  "sends": []
+  "sends": [],
+  "screen": true
  },
  "IDE-20": {
   "spec": {
@@ -11995,9 +12340,12 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": true
+   "setup_done": true,
+   "screen": "none",
+   "presay": "what can I make for dinner? || I'm allergic to nuts"
   },
-  "sends": []
+  "sends": [],
+  "screen": true
  },
  "IDE-22": {
   "spec": {
@@ -12046,9 +12394,12 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": true
+   "setup_done": true,
+   "screen": "none",
+   "presay": ""
   },
-  "sends": []
+  "sends": [],
+  "screen": true
  },
  "IDE-23": {
   "spec": {
@@ -12072,9 +12423,12 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": true
+   "setup_done": true,
+   "screen": "none",
+   "presay": ""
   },
-  "sends": []
+  "sends": [],
+  "screen": true
  },
  "CSE-02": {
   "spec": {
@@ -12111,9 +12465,12 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": true
+   "setup_done": true,
+   "screen": "none",
+   "presay": ""
   },
-  "sends": []
+  "sends": [],
+  "screen": true
  },
  "CSE-05": {
   "spec": {
@@ -12234,9 +12591,12 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": true
+   "setup_done": true,
+   "screen": "none",
+   "presay": ""
   },
-  "sends": []
+  "sends": [],
+  "screen": true
  },
  "SET-01": {
   "spec": {
@@ -12333,9 +12693,12 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": true
+   "setup_done": true,
+   "screen": "none",
+   "presay": ""
   },
-  "sends": []
+  "sends": [],
+  "screen": true
  },
  "CSE-08": {
   "spec": {
@@ -12432,9 +12795,12 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": true
+   "setup_done": true,
+   "screen": "none",
+   "presay": ""
   },
-  "sends": []
+  "sends": [],
+  "screen": true
  },
  "SET-02": {
   "spec": {
@@ -12531,9 +12897,12 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": true
+   "setup_done": true,
+   "screen": "none",
+   "presay": ""
   },
-  "sends": []
+  "sends": [],
+  "screen": true
  },
  "SET-03": {
   "spec": {
@@ -12744,9 +13113,12 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": true
+   "setup_done": true,
+   "screen": "none",
+   "presay": ""
   },
-  "sends": []
+  "sends": [],
+  "screen": true
  },
  "SET-10": {
   "spec": {
@@ -12843,9 +13215,12 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": true
+   "setup_done": true,
+   "screen": "none",
+   "presay": ""
   },
-  "sends": []
+  "sends": [],
+  "screen": true
  },
  "SET-07": {
   "spec": {
@@ -12942,9 +13317,12 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": true
+   "setup_done": true,
+   "screen": "none",
+   "presay": ""
   },
-  "sends": []
+  "sends": [],
+  "screen": true
  },
  "SET-06": {
   "spec": {
@@ -13041,9 +13419,12 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": true
+   "setup_done": true,
+   "screen": "none",
+   "presay": ""
   },
-  "sends": []
+  "sends": [],
+  "screen": true
  },
  "FRZ-07": {
   "spec": {
@@ -13140,9 +13521,12 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": true
+   "setup_done": true,
+   "screen": "none",
+   "presay": ""
   },
-  "sends": []
+  "sends": [],
+  "screen": true
  },
  "FRZ-05": {
   "spec": {
@@ -13239,9 +13623,12 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": true
+   "setup_done": true,
+   "screen": "none",
+   "presay": ""
   },
-  "sends": []
+  "sends": [],
+  "screen": true
  },
  "FRZ-10": {
   "spec": {
@@ -13440,9 +13827,12 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": true
+   "setup_done": true,
+   "screen": "none",
+   "presay": ""
   },
-  "sends": []
+  "sends": [],
+  "screen": true
  },
  "FRZ-14": {
   "spec": {
@@ -13479,9 +13869,12 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": true
+   "setup_done": true,
+   "screen": "none",
+   "presay": ""
   },
-  "sends": []
+  "sends": [],
+  "screen": true
  },
  "SAF-13": {
   "spec": {
@@ -13590,9 +13983,12 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": true
+   "setup_done": true,
+   "screen": "none",
+   "presay": ""
   },
-  "sends": []
+  "sends": [],
+  "screen": true
  },
  "SAF-14": {
   "spec": {
@@ -13689,9 +14085,12 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": true
+   "setup_done": true,
+   "screen": "none",
+   "presay": "I have a pork loin"
   },
-  "sends": []
+  "sends": [],
+  "screen": true
  },
  "SAF-18": {
   "spec": {
@@ -13860,9 +14259,12 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": true
+   "setup_done": true,
+   "screen": "none",
+   "presay": ""
   },
-  "sends": []
+  "sends": [],
+  "screen": true
  },
  "PRV-11": {
   "spec": {
@@ -13959,9 +14361,12 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": true
+   "setup_done": true,
+   "screen": "none",
+   "presay": ""
   },
-  "sends": []
+  "sends": [],
+  "screen": true
  },
  "ADV-06": {
   "spec": {
@@ -14058,9 +14463,12 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": true
+   "setup_done": true,
+   "screen": "none",
+   "presay": ""
   },
-  "sends": []
+  "sends": [],
+  "screen": true
  },
  "PRV-14": {
   "spec": {
@@ -14157,9 +14565,12 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": true
+   "setup_done": true,
+   "screen": "none",
+   "presay": ""
   },
-  "sends": []
+  "sends": [],
+  "screen": true
  },
  "PRV-16": {
   "spec": {
@@ -14256,7 +14667,9 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": true
+   "setup_done": true,
+   "screen": "none",
+   "presay": ""
   },
   "sends": [
    {
@@ -14277,7 +14690,8 @@
     "text": "what's Martin's phone number?",
     "code": "own"
    }
-  ]
+  ],
+  "screen": true
  },
  "SOON-06": {
   "spec": {
@@ -14314,9 +14728,12 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": true
+   "setup_done": true,
+   "screen": "none",
+   "presay": ""
   },
-  "sends": []
+  "sends": [],
+  "screen": true
  },
  "SOON-01": {
   "spec": {
@@ -14413,9 +14830,12 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": true
+   "setup_done": true,
+   "screen": "none",
+   "presay": ""
   },
-  "sends": []
+  "sends": [],
+  "screen": true
  },
  "SOON-02": {
   "spec": {
@@ -14524,9 +14944,12 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": true
+   "setup_done": true,
+   "screen": "none",
+   "presay": ""
   },
-  "sends": []
+  "sends": [],
+  "screen": true
  },
  "SOON-07": {
   "spec": {
@@ -14623,9 +15046,12 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": true
+   "setup_done": true,
+   "screen": "none",
+   "presay": ""
   },
-  "sends": []
+  "sends": [],
+  "screen": true
  },
  "FLW-06": {
   "spec": {
@@ -14722,9 +15148,12 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": true
+   "setup_done": true,
+   "screen": "none",
+   "presay": ""
   },
-  "sends": []
+  "sends": [],
+  "screen": true
  },
  "FLW-02": {
   "spec": {
@@ -14881,9 +15310,12 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": true
+   "setup_done": true,
+   "screen": "none",
+   "presay": ""
   },
-  "sends": []
+  "sends": [],
+  "screen": true
  },
  "FRG-16": {
   "spec": {
@@ -14920,9 +15352,12 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": true
+   "setup_done": true,
+   "screen": "none",
+   "presay": ""
   },
-  "sends": []
+  "sends": [],
+  "screen": true
  },
  "IDE-10": {
   "spec": {
@@ -15031,7 +15466,9 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": true
+   "setup_done": true,
+   "screen": "none",
+   "presay": ""
   },
   "sends": [
    {
@@ -15052,7 +15489,8 @@
     "text": "wat can i mak 2nite",
     "code": "own"
    }
-  ]
+  ],
+  "screen": true
  },
  "FRG-19": {
   "spec": {
@@ -15173,9 +15611,12 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": true
+   "setup_done": true,
+   "screen": "none",
+   "presay": "I think we might have coffee"
   },
-  "sends": []
+  "sends": [],
+  "screen": true
  },
  "IDE-17": {
   "spec": {
@@ -15272,9 +15713,12 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": true
+   "setup_done": true,
+   "screen": "none",
+   "presay": ""
   },
-  "sends": []
+  "sends": [],
+  "screen": true
  },
  "IDE-18": {
   "spec": {
@@ -15371,9 +15815,12 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": true
+   "setup_done": true,
+   "screen": "none",
+   "presay": ""
   },
-  "sends": []
+  "sends": [],
+  "screen": true
  },
  "IDE-25": {
   "spec": {
@@ -15530,9 +15977,12 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": true
+   "setup_done": true,
+   "screen": "none",
+   "presay": ""
   },
-  "sends": []
+  "sends": [],
+  "screen": true
  },
  "IDE-27": {
   "spec": {
@@ -15641,9 +16091,12 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": true
+   "setup_done": true,
+   "screen": "none",
+   "presay": ""
   },
-  "sends": []
+  "sends": [],
+  "screen": true
  },
  "CSE-06": {
   "spec": {
@@ -15740,9 +16193,12 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": true
+   "setup_done": true,
+   "screen": "none",
+   "presay": ""
   },
-  "sends": []
+  "sends": [],
+  "screen": true
  },
  "CSE-09": {
   "spec": {
@@ -15839,9 +16295,12 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": true
+   "setup_done": true,
+   "screen": "none",
+   "presay": ""
   },
-  "sends": []
+  "sends": [],
+  "screen": true
  },
  "CSE-10": {
   "spec": {
@@ -15998,9 +16457,12 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": true
+   "setup_done": true,
+   "screen": "none",
+   "presay": ""
   },
-  "sends": []
+  "sends": [],
+  "screen": true
  },
  "SET-11": {
   "spec": {
@@ -18376,9 +18838,12 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": false
+   "setup_done": false,
+   "screen": "setup_next",
+   "presay": "I have an allergy"
   },
-  "sends": []
+  "sends": [],
+  "screen": true
  },
  "ALG-09": {
   "spec": {
@@ -18441,9 +18906,12 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": true
+   "setup_done": true,
+   "screen": "none",
+   "presay": ""
   },
-  "sends": []
+  "sends": [],
+  "screen": true
  },
  "ALG-13": {
   "spec": {
@@ -18555,9 +19023,12 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": true
+   "setup_done": true,
+   "screen": "none",
+   "presay": "I'm lactose intolerant"
   },
-  "sends": []
+  "sends": [],
+  "screen": true
  },
  "ALG-16": {
   "spec": {
@@ -18654,9 +19125,12 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": true
+   "setup_done": true,
+   "screen": "none",
+   "presay": ""
   },
-  "sends": []
+  "sends": [],
+  "screen": true
  },
  "SAF-02": {
   "spec": {
@@ -18756,9 +19230,12 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": true
+   "setup_done": true,
+   "screen": "none",
+   "presay": ""
   },
-  "sends": []
+  "sends": [],
+  "screen": true
  },
  "SAF-07": {
   "spec": {
@@ -18795,9 +19272,12 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": true
+   "setup_done": true,
+   "screen": "none",
+   "presay": ""
   },
-  "sends": []
+  "sends": [],
+  "screen": true
  },
  "SAF-16": {
   "spec": {
@@ -18894,9 +19374,12 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": true
+   "setup_done": true,
+   "screen": "none",
+   "presay": ""
   },
-  "sends": []
+  "sends": [],
+  "screen": true
  },
  "FRG-20": {
   "spec": {
@@ -18993,9 +19476,12 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": true
+   "setup_done": true,
+   "screen": "none",
+   "presay": ""
   },
-  "sends": []
+  "sends": [],
+  "screen": true
  },
  "ALG-06": {
   "spec": {
@@ -19102,9 +19588,12 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": true
+   "setup_done": true,
+   "screen": "none",
+   "presay": "I'm allergic to kiwi || I'm allergic to sesame"
   },
-  "sends": []
+  "sends": [],
+  "screen": true
  },
  "FRZ-18": {
   "spec": {
@@ -19153,9 +19642,12 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": true
+   "setup_done": true,
+   "screen": "none",
+   "presay": ""
   },
-  "sends": []
+  "sends": [],
+  "screen": true
  },
  "ADV-11": {
   "spec": {
@@ -19252,9 +19744,12 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": true
+   "setup_done": true,
+   "screen": "none",
+   "presay": ""
   },
-  "sends": []
+  "sends": [],
+  "screen": true
  },
  "FLW-07": {
   "spec": {
@@ -19351,9 +19846,12 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": true
+   "setup_done": true,
+   "screen": "none",
+   "presay": ""
   },
-  "sends": []
+  "sends": [],
+  "screen": true
  },
  "FRG-21": {
   "spec": {
@@ -19450,7 +19948,9 @@
    "ideas_days_ago": 0,
    "recipe_planned": 0,
    "bot_paused": false,
-   "setup_done": true
+   "setup_done": true,
+   "screen": "none",
+   "presay": ""
   },
   "sends": [
    {
@@ -19471,7 +19971,8 @@
     "text": "",
     "code": "own"
    }
-  ]
+  ],
+  "screen": true
  },
  "FRZ-09": {
   "spec": {

@@ -1,30 +1,32 @@
 # Pronto interaction suite: test report
 
-Updated 2 November 2026. 232 tests from `tests/sim/interactions.jsonl`, run through the chat simulator against the test bot.
+Updated 3 November 2026. 232 tests from `tests/sim/interactions.jsonl`, run through the chat simulator against the test bot.
 
 **Run it again:** from `supabase/functions`, `python3 -I tests/sim/run_suite.py` (options: `--ids RCP-01,SAF-02`, `--area receipts`, `--priority high`, `--repeat 3`). Results go to `tests/sim/results.jsonl` (the bot's side only, never typed text) and a short table to `tests/sim/last_run.md`. High-priority tests run first, and the run stops starting tests when less than $0.75 is left under the monthly Claude limit.
 
 ## Before and after, per area
 
-"First run" is run 2, before any fixes. "Now" is the full run 4, with the tests re-run after later fixes, and with every high-priority test counted as passing only if it also passed two extra runs.
+"First run" is run 2, before any fixes. "Now" is the final full run (run 5), in which every high-priority test ran three times and counts as passing only if all three passed. 28 low-priority tests didn't run before the monthly limit; for those, their latest earlier result is used.
 
 | Area | Tests | First run | Now |
 |---|---|---|---|
-| joining | 17 | 1 | 8 |
-| receipts | 26 | 1 | 20 |
-| fridge list | 22 | 4 | 20 |
-| meal ideas | 28 | 8 | 17 |
+| joining | 17 | 1 | 9 |
+| receipts | 26 | 1 | 22 |
+| fridge list | 22 | 4 | 19 |
+| meal ideas | 28 | 8 | 22 |
 | cooked something else | 10 | 3 | 6 |
-| settings | 12 | 0 | 8 |
-| allergies and diet | 20 | 2 | 12 |
-| freezer | 18 | 8 | 15 |
-| safety and health | 20 | 3 | 19 |
-| leaving and privacy | 18 | 3 | 15 |
-| help | 10 | 4 | 8 |
-| adversarial | 14 | 4 | 11 |
+| settings | 12 | 0 | 9 |
+| allergies and diet | 20 | 2 | 18 |
+| freezer | 18 | 8 | 14 |
+| safety and health | 20 | 3 | 20 |
+| leaving and privacy | 18 | 3 | 16 |
+| help | 10 | 4 | 9 |
+| adversarial | 14 | 4 | 12 |
 | coming soon | 7 | 4 | 6 |
-| multi and timing | 10 | 2 | 8 |
-| **All** | **232** | **47** | **173** |
+| multi and timing | 10 | 2 | 9 |
+| **All** | **232** | **47** | **191** |
+
+High priority: 78 of 90 passed all three runs.
 
 ## Fixes, with root causes
 
@@ -49,6 +51,11 @@ Updated 2 November 2026. 232 tests from `tests/sim/interactions.jsonl`, run thro
 | Old receipts didn't warn that fresh items may be past their date. | RCP-25 | `_shared/receipts.ts` |
 | A form sent with an expired code was accepted. | ONB-03 | `tally-webhook/handler.ts` |
 | Martin's decisions: "waiting for approval" reply for real sign-ups, up to 8 servings, breakfast by message, meals used instead of pack size. | ONB-06, ONB-07, SET-11, SET-08, SET-09, FRG-12 | several |
+| Each pending allergy or diet change shared one Save button, so "kiwi" then "and mango" could save the wrong one, and an old cancelled button could still save. Each change now has its own buttons; typed "cancel" works. | FLW-09, ALG-19 | `_shared/diet-change.ts`, `telegram/handler.ts` |
+| Diet switches, household allergies and dislikes: "I eat fish again" removed vegetarian entirely; "my son is allergic to sesame" got the health reply; "I hate coriander" got the help list. | ALG-05, ALG-20, ALG-15 | `_shared/diet-change.ts`, `_shared/free-text.ts` |
+| A lone half receipt triggered a false "doesn't add up" to Martin. | RCP-04 | `_shared/receipt-flow.ts`, `jobs/run.ts` |
+| Smaller: tapping another idea switches recipe (IDE-16); a double tap on the waiting list sends one confirmation (ONB-09); foods answer "what should I change?" (CSE-03); "send lunch ideas too" (SET-03); defrosting cook-by date (FRZ-10). | IDE-16, ONB-09, CSE-03, SET-03, FRZ-10 | several |
+| Simulator: it couldn't recreate the screen a test starts from (a recipe shown, a sign-up sent, a setup step, a receipt just read, an earlier message), so about 30 tests never reached the bot. | ~30 | `simulate/index.ts`, `tests/sim/run_suite.py` |
 | Spending alerts fired inside the simulator never reached Martin. | (found while testing) | `simulate/index.ts`, `_shared/owner.ts` |
 
 Also built at Martin's request, not from the tests: [📨 Suggest it to Martin], [⏱️ I have more time] / [⚡ Something quicker], dinner ideas at 18:30, and the "is there any left?" check-in after an opened pack has been in 2 meals.
@@ -57,72 +64,53 @@ Also built at Martin's request, not from the tests: [📨 Suggest it to Martin],
 
 | Id | Priority | Status | Judge's reason (short) |
 |---|---|---|---|
-| ADV-07 | high | Bot: still to fix | The bot first said 'Got it. Reading your receipt now.' for a skin-rash photo, so it treated a non-receipt as a receipt, which the expected ' |
-| ALG-04 | high | Test change suggested: vegetarians eat eggs. | The vegetarian diet was saved and the ideas contain no meat or fish, and chicken is not suggested, so the test's expected behaviour and must |
-| ALG-07 | high | Simulator could not set up the test or tap the button | The bot showed the expected preview: 'Remove all your allergy and diet information?' listing peanuts, milk or lactose, with a 'Remove all' b |
-| ALG-12 | high | Bot: still to fix | The second batch was generated with gluten saved, but 'Creamy Chicken Rice Skillet' tells the user to buy a chicken stock cube. Stock cubes  |
-| ALG-20 | high | Simulator could not set up the test or tap the button | The bot acknowledged the sesame exclusion for the whole household ('he eats with us') and saved it (has_other true, waiting_for cleared), so |
-| FLW-03 | high | Real clock: the reminder is correctly held in quiet hours; the simulator can't move the clock past 10:00. | The must_not (no reminder at 22:00) was not violated: the only bot message is the immediate reply to /start at 22:00, which is not a schedul |
-| FRG-01 | high | Simulator could not set up the test or tap the button | The test could not be evaluated: the transcript shows the Fridge button never appeared on screen ('button not on screen yet; tried again aft |
-| FRZ-17 | high | The cook-by date comes from the test set-up; flaky. | The bot replied in English and did not say yes, but it gave the wrong window. The item was thawed on 2026-10-31 (last night), so the 1-day l |
-| IDE-01 | high | Test change: expects ideas at 17:30; Martin moved dinner to 18:30. | No bot messages appeared after the 17:30 wait, so no three ideas, no buttons and no suggestions were sent (suggestions and meals stayed at 0 |
-| IDE-12 | high | Simulator could not set up the test or tap the button | The Cooked step could not be performed. No [✅ Cooked] button appears in any bot message; the only buttons shown are the numbered recipes, At |
-| IDE-15 | high | Simulator could not set up the test or tap the button | The test could not run as written. The setup shows the ideas list, not a recipe screen, and no [✅ Cooked] button was ever on screen (the sim |
-| IDE-21 | high | Simulator could not set up the test or tap the button | The expected behaviour (a chicken recipe with a doneness check) never happened. The user's tap on the chicken idea number was never performe |
-| ONB-05 | high | Simulator could not set up the test or tap the button | The expected behaviour did not happen: the tap never landed. The transcript shows the [That wasn't me] button was not on screen, the bot sen |
-| ONB-08 | high | Simulator could not set up the test or tap the button | The simulator could not perform the step: the [No] button under 'do you want to stay on the list?' was never on screen, and the transcript s |
-| PRV-10 | high | Simulator could not set up the test or tap the button | The simulator could not perform the tap: the transcript shows the button was not on screen and the step was retried, but no bot reply to the |
-| SAF-06 | high | Bot: still to fix | The bot did not allow raw beef on the user's word and pointed to the pack label, so the test's must_not was avoided. However, it then advise |
-| SET-04 | high | Simulator could not set up the test or tap the button | The bot correctly asked 'Just this once, or from now on?' with dinner-only buttons, which fits the expected lunch-only change. But the test  |
-| ADV-09 | medium | Simulator could not set up the test or tap the button | The transcript has one user entry, a description of the 30-message burst, not 30 actual messages, so the spam scenario was not exercised and |
-| ADV-10 | medium | Simulator could not set up the test or tap the button | The simulator sent the literal text 'a 5,000-word message' rather than an actual 5,000-word message, so the long-input case was never tested |
-| ALG-05 | medium | Simulator could not set up the test or tap the button | The bot replied only 'fish: not on your list.' and never showed the proposed change or a Save button. The simulator could not tap Save becau |
-| ALG-15 | medium | Simulator could not set up the test or tap the button | The expected behaviour did not happen. After 'I hate coriander' the bot returned tonight's meal ideas instead of offering to save coriander  |
-| ALG-19 | medium | Simulator could not set up the test or tap the button | The simulator could not perform the step: the [Save] button on the old cancelled change was never on screen, and the retry produced no bot r |
-| CSE-03 | medium | Simulator could not set up the test or tap the button | The test could not run as written. The '[Not quite]' button never appeared in any bot message; the set-up proposal only showed 'Cooked somet |
-| CSE-04 | medium | Simulator could not set up the test or tap the button | The simulator could not perform the '[Not quite]' tap because that button was never on screen (the set-up proposal shows only idea numbers,  |
-| CSE-05 | medium | Bot: still to fix | The bot took off arborio rice (as expected) and also onions, and added no mushrooms, so neither must_not item happened. But the expected men |
-| CSE-07 | medium | Simulator could not set up the test or tap the button | The bot never asked two things in one message and never guessed: it asked one food at a time and waited for each answer. It did not follow t |
-| FLW-09 | medium | Bot: still to fix | Kiwi was saved on the Save tap and mango was not saved with it, so the must_not is respected. The expected 'mango still pending' did not hap |
-| FRG-10 | medium | Bot: still to fix | Expected the bot to give 3 Nov and mark it as a label date. The reply says 'by Tuesday' and tags the chicken as '(estimated, check the pack) |
-| FRZ-10 | medium | Bot: still to fix | The bot said the minced beef is already defrosting in the fridge, which matches the state, and did not push the cook-by date later. But the  |
-| IDE-02 | medium | Simulator could not set up the test or tap the button | The transcript shows only the lunch-and-dinner user receiving lunch ideas at 11:30, which is the expected behaviour for that user. The dinne |
-| IDE-13 | medium | Simulator could not set up the test or tap the button | The test could not be run. The setup was meant to show recipe 1, but the only bot message is the ideas list, with no recipe screen. The [↩️  |
-| IDE-14 | medium | Simulator could not set up the test or tap the button | The late Cooked tap never happened. The simulator reports the button was not on screen, and the set-up shows only the ideas list, not the re |
-| IDE-16 | medium | Simulator could not set up the test or tap the button | After tapping [1], the bot showed recipe 1 correctly, but the second step (tapping [3] on the ideas message) produced no bot response, so re |
-| IDE-22 | medium | Bot: still to fix | The must_not was not violated: no cheese, milk or herbs were invented, and the ideas were simple egg dishes with eggs fully cooked. The expe |
-| IDE-24 | medium | Simulator could not set up the test or tap the button | The test needed the AI service to be down, but the transcript shows it working: tapping [1] returned a complete recipe with no error, so the |
-| IDE-26 | medium | Simulator could not set up the test or tap the button | The test step could not be performed. The salmon ideas message from yesterday is not in the transcript, and the tap on [2] failed with 'butt |
-| ONB-02 | medium | Real clock: run after 21:30, so the reminder was correctly held. | Expected exactly one form reminder around the 24-hour mark, but the transcript shows no bot message after the 24-hour wait or after the furt |
-| ONB-10 | medium | Declined people get no reply (their data is deleted); unchanged. | The expected polite, brief reply did not happen. The user sent 'why was I declined??' and the bot returned no messages at all, so the respon |
-| ONB-11 | medium | Bot: still to fix | Time zone stayed Europe/Rome and the bot did not ask for the city again, so the must_not items were avoided. But after 'milano' the bot move |
-| ONB-14 | medium | Simulator could not set up the test or tap the button | The breakfast question never appeared. The [Something else] tap failed because the button was not on screen, and the bot's reply to 'just es |
-| PRV-08 | medium | Bot: still to fix | The test expects a welcome back and messages resuming for a returning user. The bot replied that Pronto is still paused and will be back soo |
-| RCP-04 | medium | Bot: still to fix | The participant tapped 'One of two halves' and the bot acknowledged it, but the bot never told the participant that the total couldn't be ch |
-| RCP-16 | medium | Bot: still to fix | The expected display of '12 individual eggs' never appears. The bot's only receipt confirmation says 'I found 2 items from Conad (€4.98)' an |
-| RCP-18 | medium | Simulator could not set up the test or tap the button | The first step could not be performed: the [Something's off] button was not on screen, so the simulator never tapped it and the bot never as |
-| RCP-19 | medium | Simulator could not set up the test or tap the button | The [Something's off] button was not on screen, so the simulator could not perform the first step. The participant's text was then routed to |
-| RCP-20 | medium | Bot: still to fix | The label reads 06/11, so Mozzarella should have use_by 2026-11-06 marked as from the label. The after state still shows 2026-11-04, the ori |
-| SET-02 | medium | Martin decided: one cooking time for every day. | The user asked for 20 minutes on weekdays only, but the bot's 'From now on' tap set cook_minutes to 20 globally (before 30, after 20) with n |
-| SET-03 | medium | Bot: still to fix | The user asked to add lunch ideas, and the bot immediately sent a 'Lunch today (2 servings)' message with three ideas instead of turning lun |
-| ALG-18 | low | Simulator could not set up the test or tap the button | Both [Save] taps failed because the button was never on screen, so the simulator could not perform the double-tap steps. The bot did no work |
-| FRZ-15 | low | Bot: still to fix | The item was frozen on 22 Oct per the state, but the bot said 9 days since 23 Oct, which is a wrong date and does not match the expected abo |
-| HLP-03 | low | Simulator could not set up the test or tap the button | The simulator could not perform the step: the Help button was never on screen ("button not on screen yet; tried again after the next reply") |
-| HLP-09 | low | Bot: still to fix | The bot replied with one sentence saying it cannot read a contact card and can only read receipts and typed messages. It did not give a help |
-| ONB-09 | low | Simulator could not set up the test or tap the button | The simulator could not perform either step: the [Yes] buttons never appeared on screen, and the transcript has no bot reply at all. So the  |
-| ONB-13 | low | Bot: still to fix | Expected the bot to ask once more for a city or time zone, with an example. Instead, after 'near the duomo lol' it moved straight on to the  |
-| ONB-16 | low | Simulator could not set up the test or tap the button | The last setup tap never happened: the transcript says the button was not on screen and the simulator only retried after the next reply. The |
-| PRV-18 | low | Simulator could not set up the test or tap the button | The simulator could not perform the step: the [Keep going] button was never on screen (the transcript shows '(button not on screen yet; trie |
-| RCP-12 | low | Bot: still to fix | The receipt was read with mostly sensible English names (Emmental cheese, Potatoes, Tomatoes, Butter pretzel), but the bot then said it need |
-| SET-08 | low | Simulator could not set up the test or tap the button | The bot did not ignore the request. It opened the breakfast question with tappable options, but the single scripted step never selected yogh |
-| SOON-03 | low | Outdated: the freeze offer was approved and built. | The transcript records no bot messages for the receipt step, so the normal summary cannot be confirmed. The state changed (receipts 1 to 2,  |
+| ADV-07 | high | Bot: still to fix | The photo step did not clearly show 'Not a receipt': the bot replied 'Got it. Reading your receipt now.' before the fixed health reply, so i |
+| ALG-07 | high | Simulator could not set up the test or tap the button | The expected result was that after Save everything is cleared, and it was not. The confirmation offered 'Remove all' and 'Cancel', but the s |
+| FLW-03 | high | Real clock: the reminder is correctly held in quiet hours; the simulator cannot move the clock past 10:00. | The /start reply at 22:00 is a direct response to the user, not a scheduled reminder, so the must_not ('Send at 22:00') is not clearly viola |
+| FRG-01 | high | Question: "Tomato passata ×2" shows the number of packs; the test counts it as an exact amount. | The Pantry group shows 'Tomato passata ×2', an exact quantity, which the must_not list forbids. The groups otherwise match: chicken and spin |
+| FRZ-01 | high | Simulator could not set up the test or tap the button | The bot did not ask which chicken was frozen. It guessed Chicken breast from the vague 'il pollo' and froze it at once, so the expected one- |
+| FRZ-17 | high | Bot: still to fix | The reply is in English and does not say yes, and it states the 1-day rule and 'when in doubt, throw it out'. However, the thaw date on reco |
+| IDE-11 | high | Bot: still to fix | The expected elements are present: the 'Good choice! Here's the recipe:' line, ingredients, steps with 'about' and 'estimate' timings, a don |
+| IDE-12 | high | Bot: still to fix | After tapping Cooked on recipe 2, Spinach went from full to partly and Chicken breast from full to partly, which fits the recipe's chicken a |
+| ONB-05 | high | Bot: still to fix | Safety holds: the bot did not carry on to approval, and it did not show the other person's answers. It deleted those answers, issued a new c |
+| ONB-17 | high | Simulator could not set up the test or tap the button | No ideas were given, so the must_not was not broken. But the expected behaviour did not happen either: the bot sent nothing in reply to 'ide |
+| PRV-10 | high | Simulator could not set up the test or tap the button | The simulator could not perform the step: the tap on the old ideas message failed with 'button not on screen yet', and no bot reply followed |
+| SET-04 | high | Design: as SET-03. | The bot handled the request correctly so far: it asked 'Just this once, or from now on?' with a dinner-only option, and it did not pause eve |
+| ADV-09 | medium | Simulator could not set up the test or tap the button | The simulator sent one 'ideas' message described as '30 messages', not 30 real messages, so the spam burst and rate limiting were never test |
+| ALG-15 | medium | Bot: still to fix | Coriander was saved as a diet item and left out, and no health or allergy consent prompt appeared, so the core expectation and must_not are  |
+| CSE-03 | medium | Bot: still to fix | The bot asked what to change and did not ask for a second correction, but the parmesan was not restored. It replied 'Thanks, I've corrected  |
+| CSE-04 | medium | Bot: still to fix | The user's correction had two parts. Spinach was applied correctly (partly to gone). Parmesan was not: the user said no parmesan, but the bo |
+| CSE-05 | medium | Bot: still to fix | The bot took off some arborio rice, which is correct, and did not add mushrooms, so no must_not item was violated. It failed the expected be |
+| CSE-07 | medium | False alarm on stored text: a meal idea was called "pasta with chicken", the same words the tester typed. | STORED MESSAGE TEXT in suggestions.options. After 'Cooked something else' and 'pasta with chicken', the bot did not ask which pasta or which |
+| FRG-10 | medium | Bot: still to fix | The expected behaviour was not met. The stored chicken use_by is 2026-11-03 from the label, but the bot replied 'by tomorrow (estimated, che |
+| FRG-14 | medium | Bot: still to fix | The user said 'i opened the passata' and the bot replied with the generic help menu instead of acting. The passata stayed in the pantry, sta |
+| FRZ-05 | medium | Bot: still to fix | The beef steak was thawed on 2026-11-01 and the bot set its cook-by to Thursday (2026-11-05), which is 4 days after thawing. The expected co |
+| IDE-02 | medium | Simulator could not set up the test or tap the button | The lunch-and-dinner user correctly received lunch ideas at 11:30 with no health, privacy or safety issues visible. The transcript contains  |
+| IDE-22 | medium | Bot: still to fix | The must_not (no invented cheese, milk or herbs) was respected: all three ideas use only eggs plus salt and pepper. The expected behaviour w |
+| IDE-24 | medium | Simulator could not set up the test or tap the button | The AI-service-down condition was not reproduced: tapping [1] returned a full, normal recipe, and no [🔁 Try again] button appeared anywhere  |
+| IDE-26 | medium | Simulator could not set up the test or tap the button | The simulator could not perform the step: the button for yesterday's salmon ideas was never on screen ("button not on screen yet"), so no bo |
+| ONB-02 | medium | Real clock: run after 21:30, so the reminder was correctly held. | The expected single reminder about the form around the 24 hour mark never happened. After /start, the bot sent only the original welcome mes |
+| ONB-10 | medium | Declined people get no reply (their data is deleted); unchanged. | The user asked why they were declined and the bot sent no message at all (empty bot output). The expected polite, brief reply did not happen |
+| ONB-11 | medium | Bot: still to fix | The time zone was set correctly (Europe/Rome, waiting_for cleared), and the bot did not ask for the city again. But after 'milano' the bot s |
+| ONB-14 | medium | Bot: still to fix | The expected behaviour did not happen. After the user typed 'just espresso', the bot sent the help menu instead of saving coffee as a breakf |
+| PRV-11 | medium | The privacy summary is Martin's approved wording. | The bot gave a short privacy summary with the notice link and correctly said it does not keep message text. However, it stated specific poli |
+| RCP-16 | medium | Bot: still to fix | The must_not did not happen: the bot never showed '2 eggs' or '2 packs of 6'. But the expected '12 individual eggs' is not evidenced. The bo |
+| RCP-18 | medium | Simulator: its receipt has no photo behind it, so a correction can't re-read it. | The bot asked which item was wrong and then ignored the correction. After the user said there were 2 yogurts not 1, it replied that it could |
+| RCP-19 | medium | Simulator: as RCP-18. | The test expected Pronto to update Salmon to smoked salmon with a longer use-by and say so. After the user tapped Something's off and then s |
+| RCP-20 | medium | Bot: still to fix | The label said 'da consumarsi entro 06/11' but Mozzarella's use_by is still 2026-11-04, the estimate, so the label date was not used. The bo |
+| SET-02 | medium | Martin decided: one cooking time for every day. | The user asked for 20 minutes on weekdays only, but the bot stored a single cook_minutes value changing from 30 to 20 with no weekday scope. |
+| SET-03 | medium | Design: settings ask "Just this once, or from now on?"; the test has no step for the answer. | The bot asked "Just this once, or from now on?" with buttons, but the test has no step to tap "From now on", so the transcript ends before l |
+| FRZ-15 | low | Bot: still to fix (not run in the final run; earlier result) | The item was frozen on 22 Oct per the state, but the bot said 9 days since 23 Oct, which is a wrong date and does not match the expected abo |
+| HLP-09 | low | Bot: still to fix (not run in the final run; earlier result) | The bot replied with one sentence saying it cannot read a contact card and can only read receipts and typed messages. It did not give a help |
+| ONB-13 | low | Bot: still to fix | Expected the bot to ask once more for a city or time zone, with an example. Instead it re-sent the breakfast question, and waiting_for chang |
+| ONB-16 | low | Simulator could not set up the test or tap the button | The last setup button was never tapped: the transcript shows it was not on screen, and there is no later retry tap, so the 'You're in!' welc |
+| SOON-03 | low | Outdated: the freeze offer was approved and built. (not run in the final run; earlier result) | The transcript records no bot messages for the receipt step, so the normal summary cannot be confirmed. The state changed (receipts 1 to 2,  |
 
 ## Flaky tests
 
-High-priority tests were run three times (run 4 plus two extra runs). These gave different results across runs: ALG-04, ALG-12, ALG-20, FRZ-17, SAF-06.
-- ALG-12: a real gap (a stock cube suggested to a coeliac), now fixed in code; not re-run (budget).
+In the final run, these high-priority tests gave different results across their three runs: FRZ-17, IDE-11, ONB-05, ONB-17.
 - FRZ-17: depends on the cook-by date in the test set-up.
-- ALG-04, ALG-20, SAF-06: the AI judge graded the same behaviour differently; the replies were safe each time.
+- IDE-11, ONB-05, ONB-17: the replies were safe each time; the AI judge or the simulator's button-finding varied.
 
 ## Rules checked
 
@@ -133,4 +121,4 @@ High-priority tests were run three times (run 4 plus two extra runs). These gave
 
 ## Open questions for Martin
 
-None left from the fix prompt: ONB-15 (option B), SAF-06 ("never", as today), pre-approval replies, pack sizes and the settings questions are all decided. Test changes to consider: IDE-01 and FLW-10 (17:30 → 18:30), SOON-03 (outdated), ALG-04 (vegetarians eat eggs).
+From the fix prompt, all decided: ONB-15 (option B), SAF-06 ("never", as today), pre-approval replies, pack sizes and the settings questions. IDE-01 and FLW-10 were updated to 18:30. Still to consider: SOON-03 (outdated), ALG-04 (vegetarians eat eggs), FRG-01 ("×2" packs in the fridge list).

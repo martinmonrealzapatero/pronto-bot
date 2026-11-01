@@ -2,6 +2,18 @@
 
 Newest entry on top. Plain language, no secrets.
 
+## 3 November 2026 – Test suite: final run, 191 of 232 (deployed)
+
+- **Simulator:** it can now recreate the screen a test starts from (a recipe already shown, a sign-up just sent, a setup step, a receipt just read, or an earlier message such as "I'm allergic to kiwi"), and tap the bottom buttons. About 30 tests that never reached the bot now test it.
+- **That found 12 real issues, all fixed:**
+  - **Allergy changes (safety):** each pending allergy or diet change has its own Save button. "Kiwi" then "and mango" can't save the wrong one, old or cancelled buttons can't save, and typing "cancel" works.
+  - **Diets and dislikes:** "I eat fish again" switches vegetarian to pescatarian; "my son is allergic to sesame" and "I hate coriander" go to the allergy confirmation.
+  - **Smaller ones:** a lone half receipt no longer sends Martin a false "doesn't add up"; tapping another idea switches recipe; a double tap on the waiting list confirms once; "I didn't use the parmesan" answers "what should I change?"; "send lunch ideas too" is a setting; "already defrosting" adds the cook-by date.
+- **Final run:** every high-priority test ran 3 times; 78 of 90 passed all three. 28 low-priority tests didn't run before the $10 limit (their earlier results are used). **Overall: 191 of 232.** Of the 41 left, 20 are bot work still to do, and the rest are simulator limits, real-clock timing, or Martin's decisions (listed in the test report).
+- The tests that expected ideas at 17:30 now use 18:30, as Martin decided.
+- Claude spending this month: $9.28 of $10. No more test runs this month unless the limit goes up.
+- Wording approved by Martin, 3 November: the lone-half message and "Cook it by Tuesday".
+
 ## 2 November 2026 – Test suite: 173 of 232, high-priority tests run 3 times (deployed)
 
 - **Run 4 (full):** 165 of 232. Then 17 more fixes, confirmed by re-running them: old receipts flagged (fresh items may be past their date), the same receipt sent twice asks "Is it the same one?", "maybe I should take a break" shows the three choices, forms sent with an expired code aren't saved (Martin is asked to delete them in Tally), freezes can be undone ("actually no I didn't", "no, the other one"), "I froze it" with nothing just discussed asks which food, setup says what it saved, "can I have a copy of my data?" is passed to Martin for /export, plus smaller ones.
