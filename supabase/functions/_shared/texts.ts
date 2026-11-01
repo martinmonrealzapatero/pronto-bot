@@ -254,7 +254,7 @@ export const T = {
   ownerExported: (code: string) => `Sent ${code} a file with all their data.`,
   ownerHelp:
     "Your tools:\n/pausebot – pause Pronto for everyone\n/resumebot – switch it back on\n/spend – Claude spending today and this month\n/waitlist – approve or decline people on the waiting list\n/export CODE – send that participant a file with all their data",
-  // Freezer (scripts section 8). New wording, waiting for Martin's approval:
+  // Freezer (scripts section 8). Approved by Martin, 1 November 2026.
   frozen: (name: string, plural = false) =>
     `❄️ Got it, the ${name} ${plural ? "are" : "is"} in your freezer now. I'll leave ${plural ? "them" : "it"} out of meal ideas until you take ${plural ? "them" : "it"} out.`,
   frozenLate: "It was past its use-by date: only freeze food before that date.",
