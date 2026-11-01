@@ -119,7 +119,8 @@ async function handleMessage(msg: any) {
   // Typed messages are understood only from people who have consented on
   // the form; someone with just a code is never sent to the AI.
   if (text && ["approved", "paused", "form_received", "waitlisted"].includes(p.status)) {
-    return handleFreeText(p, chatId, text);
+    const forwarded = !!(msg.forward_origin || msg.forward_from || msg.forward_sender_name || msg.forward_date);
+    return handleFreeText(p, chatId, text, forwarded);
   }
 }
 

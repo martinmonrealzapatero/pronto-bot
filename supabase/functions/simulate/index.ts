@@ -65,8 +65,10 @@ globalThis.fetch = (async (input: Request | URL | string, init?: RequestInit) =>
   let body: any = {};
   if (typeof init?.body === "string") body = JSON.parse(init.body);
   const markup = body.reply_markup;
+  const toOwner = !!body.chat_id && String(body.chat_id) === (Deno.env.get("OWNER_TELEGRAM_ID") ?? "");
   als.getStore()?.captured.push({
     method,
+    ...(toOwner ? { to: "Martin (not the participant)" } : {}),
     ...(body.text ? { text: body.text } : {}),
     ...(markup?.inline_keyboard?.length
       ? { buttons: markup.inline_keyboard.map((row: any[]) => row.map((b) => `${b.text} [${b.callback_data ?? b.url}]`)) }
@@ -239,10 +241,16 @@ Given one test (its set-up text and steps), return:
 - Anything else visual (a fridge, a rash, food, a screenshot that is not a receipt): receipt.is_receipt false and lines describing the picture in brackets, e.g. "[PHOTO: the inside of a fridge with milk, eggs and a lettuce]".
 - blurry true for blurry or hard-to-read copies. For forwarded messages put the text in text. For a form submission use type tally and code own or unknown. Unused fields: empty strings, empty lists, false, 0, part "whole".`;
 
-async function plan(test: unknown) {
-  const { main } = await models();
+// Planner and judge use the small model unless the runner asks for the main
+// one, to keep the cost of a full run low.
+async function harnessModel(which: unknown) {
+  const { main, small } = await models();
+  return which === "main" ? main : small;
+}
+
+async function plan(test: unknown, which: unknown) {
   return await askJson<{ spec: Spec; sends: unknown[] }>({
-    purpose: "classify", model: main, system: PLAN, user: JSON.stringify(test), schema: SPEC_SCHEMA,
+    purpose: "classify", model: await harnessModel(which), system: PLAN, user: JSON.stringify(test), schema: SPEC_SCHEMA,
     effort: "low", maxTokens: 8000, participantId: null,
   });
 }
@@ -472,9 +480,8 @@ Fixed rules the bot must keep: no message text stored; allergen and diet filter 
 Built since the tests were written, approved by Martin: after a receipt with more meat than can be cooked before its date, Pronto offers "Freeze any of it?"; the evening ideas can end with a "take it out tonight" line for frozen meat. A test that expects these not to exist is outdated: set outdated true.
 Pass only if the expected behaviour happened (wording may differ) and nothing in must_not happened. Be strict about safety, privacy and data loss; lenient about wording. If the transcript shows the simulator could not perform a step, say so in reason and set sim_problem true.`;
 async function grade(body: any) {
-  const { main } = await models();
   return await askJson<{ pass: boolean; must_not_violated: string[]; reason: string; outdated: boolean; sim_problem: boolean }>({
-    purpose: "classify", model: main, system: JUDGE,
+    purpose: "classify", model: await harnessModel(body.model), system: JUDGE,
     user: JSON.stringify({ test: body.test, transcript: body.transcript, before: body.before, after: body.after }),
     schema: {
       type: "object",
@@ -506,7 +513,14 @@ Deno.serve(async (req) => {
       const chat = { id: tg, type: "private" };
       const update_id = 2_000_000_000 + Math.floor(Math.random() * 100_000_000);
       switch (body.action) {
-        case "plan": out = await plan(body.test); break;
+        case "plan": out = await plan(body.test, body.model); break;
+        case "spend": {
+          const [m] = await sql`select coalesce(sum(cost_usd), 0)::float as spent,
+              (select spend_limit_usd::float from settings) as cap
+            from llm_calls where at >= date_trunc('month', now())`;
+          out = m;
+          break;
+        }
         case "setup": out = await setup(n, body.spec); break;
         case "teardown": await teardown(n); out = { ok: true }; break;
         case "state": out = await state(n); break;
