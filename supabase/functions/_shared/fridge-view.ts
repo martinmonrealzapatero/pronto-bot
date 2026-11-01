@@ -46,6 +46,20 @@ export function pieces(packCount: number, packSize: string | null): number | nul
   return n ? Math.max(1, packCount || 1) * Number(n[1]) : null;
 }
 
+// "2 jars", "3 tins", "2 bottles" or "2 packs" instead of "×2" (Martin,
+// 3 November): it's how many were bought, said in plain words.
+// Checked in this order: "tuna in oil" is a tin, "olive oil" a bottle.
+const CONTAINERS: [RegExp, string][] = [
+  [/tinned|canned|tin\b|chickpea|ceci|beans|fagioli|lentil|tuna|tonno|sardine|sweetcorn|mais|pelati|chopped tomato/i, "tins"],
+  [/water|acqua|wine|vino|beer|birra|oil|olio|vinegar|aceto|juice|succo|milk|latte|drink|bottle/i, "bottles"],
+  [/passata|sauce|sugo|pesto|jam|marmellata|honey|miele|olives|olive\b|pickle|mayo|maionese|nutella|spread|jar/i, "jars"],
+];
+
+export function packWord(name: string, count: number): string {
+  const word = CONTAINERS.find(([re]) => re.test(name))?.[1] ?? "packs";
+  return `${count} ${word}`;
+}
+
 export async function fridgeMessage(participantId: string, timeZone: string): Promise<string | null> {
   // Items of a receipt waiting for "Same receipt?" are left out.
   const items: Row[] = await sql`
@@ -83,7 +97,7 @@ export async function fridgeMessage(participantId: string, timeZone: string): Pr
       const lines = [...merged.values()].map(({ row, count, counted }) => {
         let line = escapeHtml(shortName(row.name));
         if (counted) line += ` · ${T.piecesOf(count, row.name)}`;
-        else if (count > 1) line += ` ×${count}`;
+        else if (count > 1) line += ` · ${packWord(row.name, count)}`;
         if (withDate && row.est_use_by) line += ` · by ${byWhen(row.est_use_by, timeZone)}`;
         if (row.storage === "freezer" && row.frozen_at) line += ` · ${T.frozenSince(onDate(row.frozen_at, timeZone))}`;
         else if (row.thawed_at && row.storage === "fridge") line += ` · ${T.defrostingMark}`;

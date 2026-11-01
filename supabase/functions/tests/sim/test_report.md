@@ -121,4 +121,4 @@ In the final run, these high-priority tests gave different results across their 
 
 ## Open questions for Martin
 
-From the fix prompt, all decided: ONB-15 (option B), SAF-06 ("never", as today), pre-approval replies, pack sizes and the settings questions. IDE-01 and FLW-10 were updated to 18:30. Still to consider: SOON-03 (outdated), ALG-04 (vegetarians eat eggs), FRG-01 ("×2" packs in the fridge list).
+From the fix prompt, all decided: ONB-15 (option B), SAF-06 ("never", as today), pre-approval replies, pack sizes and the settings questions. IDE-01 and FLW-10 were updated to 18:30. Still to consider: SOON-03 (outdated), ALG-04 (vegetarians eat eggs). FRG-01: Martin chose "2 jars" instead of "×2" (built 3 November, not re-run yet).

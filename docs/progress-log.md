@@ -2,6 +2,10 @@
 
 Newest entry on top. Plain language, no secrets.
 
+## 3 November 2026 – "2 jars" instead of "×2" (deployed)
+
+Martin: the fridge list should say how many were bought in plain words. "Tomato passata ×2" is now "Tomato passata · 2 jars"; tins ("3 tins" of chickpeas or tuna), bottles ("2 bottles" of oil, milk or wine), and "2 packs" for anything else. Eggs keep "12 individual eggs". 42 tests pass.
+
 ## 3 November 2026 – Test suite: final run, 191 of 232 (deployed)
 
 - **Simulator:** it can now recreate the screen a test starts from (a recipe already shown, a sign-up just sent, a setup step, a receipt just read, or an earlier message such as "I'm allergic to kiwi"), and tap the bottom buttons. About 30 tests that never reached the bot now test it.

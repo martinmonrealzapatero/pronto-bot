@@ -393,3 +393,11 @@ Deno.test("think wider: more time and something quicker", async () => {
   assertEquals(widerMinutes(15, "less"), 10);
   assertEquals(widerMinutes(30, "stay"), undefined);
 });
+
+Deno.test("fridge list: how many were bought, in plain words", async () => {
+  const { packWord } = await import("../_shared/fridge-view.ts");
+  assertEquals(packWord("Tomato passata", 2), "2 jars");
+  assertEquals(packWord("Chickpeas", 3), "3 tins");
+  assertEquals(packWord("Olive oil", 2), "2 bottles");
+  assertEquals(packWord("Penne pasta", 2), "2 packs");
+});
