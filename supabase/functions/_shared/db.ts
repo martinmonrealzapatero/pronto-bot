@@ -11,3 +11,7 @@ export const sql = postgres(Deno.env.get("SUPABASE_DB_URL") ?? "", {
   // up the database's 60 connection slots (seen in tests, 2 November).
   idle_timeout: 5,
 });
+
+// A second, separate connection only for per-person locks (handler.ts), so
+// waiting for a lock never blocks the queries of the message being handled.
+export const lockSql = postgres(Deno.env.get("SUPABASE_DB_URL") ?? "", { prepare: false, max: 1, idle_timeout: 5 });

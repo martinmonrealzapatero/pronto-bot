@@ -3,7 +3,8 @@
 // (index.ts) and by the test simulator (simulate/index.ts).
 // Message text is never stored or logged: typed answers are read in memory,
 // turned into a category or setting, and dropped.
-import { sql } from "../_shared/db.ts";
+import { lockSql, sql } from "../_shared/db.ts";
+import { lunchCheckTap } from "../_shared/lunch-check.ts";
 import { answerCallback, editKeyboard, editMessage, escapeHtml, Keyboard, sendMessage, sendWithMenu } from "../_shared/telegram.ts";
 import {
   confirmCooked, ideasTap, moreIdeas, recipeAgain, recipeNotSent, sendRecipe, showIdeasAgain, thinkWiderButtons,
@@ -32,7 +33,32 @@ import { applySetting, breakfastKeyboard, feedbackTap, leftCheck, leftTap, fridg
 const OWNER_ID = Deno.env.get("OWNER_TELEGRAM_ID") ?? "";
 const CODE_DAYS = 7;
 
-export async function handleUpdate(update: any) {
+// One person's messages and taps are handled in the order they arrive. Two
+// quick messages ("finished the rocket", "and the clementines too") were
+// handled side by side, so the second couldn't see the first. Within one
+// running copy a chain per person keeps the order; across copies a database
+// lock per person does (released when the work ends, or if the copy stops).
+const chains = new Map<number, Promise<unknown>>();
+
+export function handleUpdate(update: any): Promise<unknown> {
+  const uid = Number(update?.message?.from?.id ?? update?.callback_query?.from?.id ?? 0);
+  if (!uid) return handleOne(update);
+  const next = (chains.get(uid) ?? Promise.resolve()).catch(() => {}).then(() => inTurn(uid, () => handleOne(update)));
+  chains.set(uid, next);
+  next.finally(() => chains.get(uid) === next && chains.delete(uid)).catch(() => {});
+  return next;
+}
+
+async function inTurn<T>(uid: number, work: () => Promise<T>): Promise<T> {
+  await lockSql`select pg_advisory_lock(${uid}::bigint)`;
+  try {
+    return await work();
+  } finally {
+    await lockSql`select pg_advisory_unlock(${uid}::bigint)`.catch(() => {});
+  }
+}
+
+async function handleOne(update: any) {
   if (typeof update?.update_id !== "number") return;
 
   // Telegram may send the same update twice; handle each one only once.
@@ -94,7 +120,7 @@ async function handleMessage(msg: any) {
     }
     // The correction is passed to Claude for one re-read and never saved.
     // A message that is clearly another request is handled as that request.
-    const asked = { correction: T.offPrompt, cooked_other: T.whatDidYouMake }[state.waiting_for as string]
+    const asked = { correction: T.offPrompt, cooked_other: T.whatDidYouMake, lunch_check: T.lunchCheck }[state.waiting_for as string]
       ?? (state.waiting_for.startsWith("cooked_fix:") ? T.whatToChange : null);
     const foodsAreAnswers = state.waiting_for.startsWith("cooked_fix:") || state.waiting_for === "correction";
     if (asked && p.status === "approved" && await otherRequest(p, chatId, asked, text, foodsAreAnswers)) {
@@ -104,6 +130,11 @@ async function handleMessage(msg: any) {
     if (state.waiting_for === "correction" && p.status === "approved") {
       await clearState(p.id);
       return processReceipt(p, state.related_receipt_id, { correction: text });
+    }
+    // The answer to "Did you have lunch at home today?": a meal, as above.
+    if (state.waiting_for === "lunch_check" && p.status === "approved") {
+      await clearState(p.id);
+      return cookedOtherAnswer(p.id, chatId, `Lunch: ${text}`, 1);
     }
     // "What did you make?" and "What should I change?" (scripts 7).
     if (state.waiting_for === "cooked_other" && p.status === "approved") {
@@ -382,6 +413,7 @@ async function handleCallback(cb: any) {
   if (data === "nm" && p.status === "form_received") return notMe(p, chatId, messageId);
   if (data.startsWith("fb:") && p.status === "approved") return feedbackTap(p, chatId, messageId, data);
   if (data.startsWith("lf:") && p.status === "approved") return leftTap(p, chatId, messageId, data);
+  if (data.startsWith("lc:") && p.status === "approved") return lunchCheckTap(p.id, chatId, messageId, data);
 
   // Leaving (scripts section 10), open to anyone with a sign-up.
   if (data.startsWith("l:")) {
