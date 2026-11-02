@@ -11,7 +11,7 @@ import { logEvent } from "./events.ts";
 import { moveOpenedToFridge } from "./opened.ts";
 import { defrostCandidate } from "./freezer.ts";
 import { T } from "./texts.ts";
-import { blocklist, isBlocked } from "./safety.ts";
+import { allergenWords, blocklist, isBlocked } from "./safety.ts";
 import { byWhen, shortName } from "./fridge-view.ts";
 import { logError } from "./log.ts";
 
@@ -38,6 +38,7 @@ Rules:
 - At least one meal must use the most urgent food (fewest days left).
 - Meat and eggs are always fully cooked. Never suggest raw meat or beef tartare served raw. For dishes usually made with raw egg (tiramisu, mousse, mayonnaise), only an egg-free version or one with cooked eggs, and say so in the title.
 - Avoid the recent dishes listed.
+- Dish names are said plainly: never name what isn't in it ("garlic-free", "dairy-free", "without onion"), except for the raw-egg dishes above.
 - title: a short dish name. emoji: one food emoji that fits the dish (for example 🍝 for pasta). reason: one short line on why this meal (for example "Uses the spinach before Friday").
 - If a request is given, follow it as long as these rules allow.
 - Do not give medical or nutrition advice.`;
@@ -188,6 +189,20 @@ export async function sendIdeas(
   return sendOptions(p, slot, servings, tz, chosen, urgent, !!opts.request, !!opts.scheduled);
 }
 
+// "Garlic-free Prawn Pesto Trofie" → "Prawn Pesto Trofie": a dish name says
+// what's in it. "X-free" stays only for something they avoid, or eggs (for
+// dishes normally made with raw egg).
+export function plainTitle(title: string, blocked: string[]): string {
+  const out = title.replace(/\b([A-Za-z]+)-free\s+/gi, (m, w: string) => {
+    const word = w.toLowerCase();
+    // "Gluten-free" for a coeliac: their list holds "wheat", "pasta"…, not "gluten".
+    const group = allergenWords({ dairy: "milk", lactose: "milk", nut: "tree_nuts" }[word] ?? word);
+    const avoided = blocked.some((b) => b.includes(word)) || group.some((g) => blocked.includes(g));
+    return word === "egg" || avoided ? m : "";
+  }).trim();
+  return out ? out[0].toUpperCase() + out.slice(1) : title;
+}
+
 // Checks every option in code and drops any that fails.
 function checkOptions(
   raw: { title: string; emoji: string; minutes: number; reason: string; ingredients: number[]; to_buy?: { item: string; why: string }[] }[],
@@ -209,7 +224,7 @@ function checkOptions(
     if (RAW_EGG.test(`${o.title} ${o.reason}`) && !EGG_SAFE.test(`${o.title} ${o.reason}`)) continue;
     if (NOT_FULLY_COOKED.test(`${o.title} ${o.reason}`)) continue;
     options.push({
-      title: o.title.trim(),
+      title: plainTitle(o.title.trim(), blocked),
       // One short emoji only; anything else falls back to a plate.
       emoji: o.emoji && [...o.emoji.trim()].length <= 3 && !/[\p{L}\p{N}]/u.test(o.emoji) ? o.emoji.trim() : "🍽️",
       minutes: o.minutes,
