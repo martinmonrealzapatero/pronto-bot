@@ -17,6 +17,7 @@ Martin: a page in the chat, organised by expiry date.
   - a header with the item count and a thin divider;
   - 🏷️ for dates from a label;
   - a footer with what's in the freezer and pantry.
+- **Grouped by kind of food** (Martin: less overwhelming). The Fridge, Freezer and Pantry tabs show 🥩 Meat & fish, 🥓 Cold cuts, 🥟 Fresh pasta, 🧀 Dairy & eggs, 🥬 Fruit & veg, 🍱 Ready meals & sauces, 🍞 Bread & carbs, 🥫 Tins & jars, 🧃 Drinks, with the soonest date first in each. By date stays grouped by day.
 - Wording approved by Martin.
 
 ## 3 November 2026 – "Use today" warning; egg counts (deployed)

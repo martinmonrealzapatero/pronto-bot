@@ -141,6 +141,31 @@ function productLines(list: Row[], timeZone: string, withDate: boolean, withSour
   });
 }
 
+// Kinds of food for the Fridge, Freezer and Pantry tabs, in this order.
+const KINDS: [string, string[]][] = [
+  ["🥩 Meat & fish", ["raw_meat"]], ["🥓 Cold cuts", ["cured_meat"]], ["🥟 Fresh pasta", ["fresh_pasta"]],
+  ["🧀 Dairy & eggs", ["dairy", "eggs"]], ["🥬 Fruit & veg", ["leafy", "fruit_veg_hardy", "steam_veg"]],
+  ["🍱 Ready meals & sauces", ["chilled_ready"]], ["🍞 Bread & carbs", ["bread", "carbs"]],
+  ["🥫 Tins & jars", ["pantry"]], ["🧃 Drinks", ["drink"]],
+];
+// Shelf food that is a carb (pasta, rice, flour, crackers) rather than a tin or jar.
+const CARB = /pasta|penne|fusilli|spaghetti|trofie|zitone|rigatoni|riso|rice|couscous|farro|orzo|flour|farina|cracker|taralli|grissin|biscott|bread|pane|oat|avena|cereal|polenta|gnocchi/i;
+
+// A tab's items grouped by kind of food, soonest date first in each group.
+function byKind(list: Row[], timeZone: string, withDate: boolean): string[] {
+  const placed = new Set<Row>();
+  const blocks: string[] = [];
+  for (const [title, groups] of KINDS) {
+    const kind = (i: Row) => (i.food_group === "pantry" && CARB.test(i.name) ? "carbs" : i.food_group ?? "");
+    const rows = list.filter((i) => groups.includes(kind(i)));
+    rows.forEach((r) => placed.add(r));
+    if (rows.length) blocks.push(`<b>${title}</b>\n${fold(productLines(rows, timeZone, withDate, false, true))}`);
+  }
+  const other = list.filter((i) => !placed.has(i));
+  if (other.length) blocks.push(`<b>▫️ Other</b>\n${fold(productLines(other, timeZone, withDate, false, true))}`);
+  return blocks;
+}
+
 const fold = (lines: string[]) => {
   const body = lines.join("\n");
   return lines.length > FOLD_AFTER ? `<blockquote expandable>${body}</blockquote>` : body;
@@ -189,7 +214,7 @@ export async function fridgePage(participantId: string, timeZone: string, tab: T
   } else {
     const list = tab === "fridge" ? fridge : tab === "freezer" ? freezer : pantry;
     const title = { fridge: "🧊 Fridge", freezer: "❄️ Freezer", pantry: "🥫 Pantry" }[tab];
-    const body = list.length ? fold(productLines(list, timeZone, tab === "fridge", false, true)) : T.fridgeEmptyHere;
+    const body = list.length ? byKind(list, timeZone, tab === "fridge").join("\n\n") : T.fridgeEmptyHere;
     text = `<b>${title}</b>  ·  ${T.itemsCount(list.length)}\n${LINE}\n\n${body}`;
   }
   return { text, keyboard: fridgeTabs(tab) };
