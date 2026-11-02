@@ -26,7 +26,11 @@ export function byWhen(date: Date | string, timeZone: string): string {
   const day = d.toISOString().slice(0, 10);
   if (day <= today) return "today";
   if (day === tomorrow) return "tomorrow";
-  return new Intl.DateTimeFormat("en-GB", { weekday: "long", timeZone: "UTC" }).format(d);
+  // A weekday only within the next 6 days; further away, the date, so
+  // "Wednesday" can't mean next week's Wednesday.
+  const inSix = local(new Date(Date.now() + 6 * 86400000));
+  if (day <= inSix) return new Intl.DateTimeFormat("en-GB", { weekday: "long", timeZone: "UTC" }).format(d);
+  return new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: "UTC" }).format(d);
 }
 
 // A past date as "22 Oct" (for "frozen 22 Oct").
@@ -57,7 +61,7 @@ const CONTAINERS: [RegExp, string][] = [
 
 export function packWord(name: string, count: number): string {
   const word = CONTAINERS.find(([re]) => re.test(name))?.[1] ?? "packs";
-  return `${count} ${word}`;
+  return `${count} ${count === 1 ? word.slice(0, -1) : word}`;
 }
 
 export async function fridgeMessage(participantId: string, timeZone: string): Promise<string | null> {

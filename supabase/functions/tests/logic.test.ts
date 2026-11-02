@@ -97,7 +97,7 @@ Deno.test("byWhen: today and tomorrow", () => {
   assertEquals(byWhen(today, "Europe/Rome"), "today");
   assertEquals(byWhen(tomorrow, "Europe/Rome"), "tomorrow");
   assertEquals(byWhen("2020-01-01", "Europe/Rome"), "today"); // past dates read as today
-  assertEquals(byWhen("2030-01-06", "Europe/Rome"), "Sunday"); // full day name, not "Sun"
+  assertEquals(byWhen("2030-01-06", "Europe/Rome"), "6 Jan"); // more than 6 days away: the date, not a weekday
 });
 
 // --- File references -------------------------------------------------------------
@@ -410,4 +410,12 @@ Deno.test("recipes: eggs and meat always fully cooked, checked in code", async (
   for (const ok of ["Season to taste, then whisk the eggs", "Cook until no longer pink inside", "until the yolk is firm"]) {
     assertEquals(NOT_FULLY_COOKED.test(ok), false);
   }
+});
+
+Deno.test("dates: a weekday only within 6 days, the date after that", async () => {
+  const { byWhen } = await import("../_shared/fridge-view.ts");
+  const iso = (days: number) => new Date(Date.now() + days * 86400000).toISOString().slice(0, 10);
+  assertEquals(byWhen(iso(1), "UTC"), "tomorrow");
+  assertEquals(/^[A-Z][a-z]+day$/.test(byWhen(iso(4), "UTC")), true);
+  assertEquals(/^\d{1,2} [A-Z][a-z]{2}$/.test(byWhen(iso(10), "UTC")), true);
 });

@@ -5,7 +5,7 @@
 import { sql } from "./db.ts";
 import { askJson, models } from "./claude.ts";
 import { editKeyboard, escapeHtml, Keyboard, pinMessage, sendMessage, sendWithMenu } from "./telegram.ts";
-import { byWhen, fridgeMessage, pieces, shortName } from "./fridge-view.ts";
+import { byWhen, fridgeMessage, packWord, pieces, shortName } from "./fridge-view.ts";
 import { logError } from "./log.ts";
 import { localMinutes, zoneForPlace } from "./time.ts";
 import { ideasTap, latestSuggestionToday, recipeNotSent, sendIdeas, sendRecipe, thinkWiderButtons } from "./meals.ts";
@@ -30,7 +30,7 @@ const ROUTER = `You sort messages sent to Pronto, a Telegram bot that reads supe
 Pick one category:
 - health_concern: they mention feeling unwell, symptoms, an allergic reaction, food poisoning or any illness, pregnancy, breastfeeding, or food for a baby or infant, in any language, even if the message is also about food. This comes before every other category except leave_or_stop. Simply telling Pronto about an allergy, intolerance or diet, theirs or someone they cook for ("I'm allergic to kiwi", "sono celiaco", "my son is allergic to sesame"), or a food they hate and never want ("I hate coriander"), is settings_change with diet_or_allergy, not health_concern.
 - leave_or_stop: the person may want to stop, pause, leave the pilot or have their data deleted, in any wording.
-- fridge_update: they say they finished, threw away, ran out of, are low on or opened foods (list each food, with "gone", "low" or "opened"), or correct what they just said ("no wait, not the milk, the cream": milk "back", cream "gone"; "back" also when they say a food isn't finished after all).
+- fridge_update: they say they finished, threw away, ran out of, are low on or opened foods (list each food, with "gone", "low" or "opened"), or how many packs, jars, tins or bottles of a food they have, often correcting the fridge list ("I have 4 packs of Parma ham": change "count", count 4), or correct what they just said ("no wait, not the milk, the cream": milk "back", cream "gone"; "back" also when they say a food isn't finished after all).
 - freezer_update: they tell you about freezing or defrosting foods. List each food in foods, with change: "frozen" (they froze it or put it in the freezer, also "back in the freezer"); "thawing" (they took it out of the freezer or are defrosting it); "thawed" (it is now fully defrosted or ready); "thawed_quick" (they defrosted it in the microwave or in cold water); "still_thawing" (it is out of the freezer but not fully defrosted yet); "not_taken_out" (they forgot or didn't take it out, or it is still in the freezer); "unfreeze" (they say they didn't freeze it after all, or froze a different food: "no, the other one" is the food just frozen as "unfreeze" plus the other food from their list as "frozen").
 - freezer_question (put each food they name in ask_foods): they say a food is past its date or has expired, or they ask whether a food can be frozen, how long food keeps in the freezer or after defrosting, how to defrost, whether they can refreeze, how long something has been in their freezer, or whether food that looks, smells or tastes off, or is past its date, is still OK, or whether meat, fish or eggs are cooked enough (for example "is pink pork OK?"), or they say they left food out of the fridge (for example on the counter or overnight).
 - show_fridge: they ask what is in their fridge, freezer or pantry, or what they have.
@@ -72,10 +72,11 @@ const ROUTER_SCHEMA = {
           name: { type: "string" },
           change: {
             type: "string",
-            enum: ["gone", "low", "opened", "back", "unfreeze", "frozen", "thawing", "thawed", "thawed_quick", "still_thawing", "not_taken_out"],
+            enum: ["gone", "low", "opened", "count", "back", "unfreeze", "frozen", "thawing", "thawed", "thawed_quick", "still_thawing", "not_taken_out"],
           },
+          count: { type: "integer" },
         },
-        required: ["name", "change"],
+        required: ["name", "change", "count"],
         additionalProperties: false,
       },
     },
@@ -186,7 +187,7 @@ export async function handleFreeText(p: Participant, chatId: number, text: strin
   // for tonight?"): the food changes of the other kind, then the ideas.
   if (forwarded) return;
   const foods = routed?.foods ?? [];
-  const fridgeKinds = ["gone", "low", "opened", "back"];
+  const fridgeKinds = ["gone", "low", "opened", "count", "back"];
   if (category === "freezer_update" && foods.some((f) => fridgeKinds.includes(f.change))) {
     await fridgeUpdate(p, chatId, foods.filter((f) => fridgeKinds.includes(f.change)));
   } else if (category === "fridge_update" && foods.some((f) => !fridgeKinds.includes(f.change))) {
@@ -200,7 +201,7 @@ export async function handleFreeText(p: Participant, chatId: number, text: strin
 async function routeOne(p: Participant, chatId: number, text: string, category: string, routed: any) {
 
   if (category === "fridge_update") {
-    return fridgeUpdate(p, chatId, (routed?.foods ?? []).filter((f: { change: string }) => ["gone", "low", "opened", "back"].includes(f.change)));
+    return fridgeUpdate(p, chatId, (routed?.foods ?? []).filter((f: { change: string }) => ["gone", "low", "opened", "count", "back"].includes(f.change)));
   }
   if (category === "recipe_request") return recipeRequest(p, chatId, routed?.idea ?? 0, text, routed?.meal);
   if (category === "not_available") return notAvailable(chatId, routed?.feature ?? "");
@@ -399,7 +400,7 @@ async function markItems(pid: string, ids: string[], change: string) {
 // marked at once (several packs of the same product count as one); a word
 // that matches different products ("chicken": breast, wings, slices) gets one
 // question with a button per item, so nothing is marked by mistake.
-async function fridgeUpdate(p: Participant, chatId: number, foods: { name: string; change: string }[]) {
+async function fridgeUpdate(p: Participant, chatId: number, foods: { name: string; change: string; count?: number }[]) {
   const backNames = foods.filter((f) => f.change === "back").map((f) => f.name);
   const back = await putBack(p.id, backNames);
   // "Actually no, I didn't" right after freezing: the freeze is undone.
@@ -430,6 +431,7 @@ async function fridgeUpdate(p: Participant, chatId: number, foods: { name: strin
   }
   const lines = [];
   lines.push(...await markOpened(p, foods.filter((f) => f.change === "opened").map((f) => f.name)));
+  lines.push(...await setCounts(p, foods.filter((f) => f.change === "count" && (f.count ?? 0) > 0)));
   if (back.length) lines.push(T.fridgeBack(back.join(", ")));
   lines.push(...unfrozen);
   if (gone.length) lines.push(T.fridgeMarked(gone.join(", ")));
@@ -474,6 +476,32 @@ async function offerGone(p: Participant, chatId: number, foods: string[]) {
   return sendMessage(chatId, T.markGoneAsk, shown.map((r) => [{
     text: T.markGone(shortName(r.name).toLowerCase()).slice(0, 40), callback_data: `fu:g:${r.id}`,
   }]));
+}
+
+// "I have 4 packs of Parma ham": the fridge list said 2. The same product
+// bought on different receipts shows as one line, so one row keeps the
+// count and the others leave the list (not marked as used).
+async function setCounts(p: Participant, foods: { name: string; count?: number }[]): Promise<string[]> {
+  if (!foods.length) return [];
+  const lines: string[] = [];
+  for (const f of foods.slice(0, 5)) {
+    const n = Math.min(50, Math.round(f.count ?? 0));
+    const { rows } = await findItems(p.id, [f.name]);
+    const same = rows.filter((r) => shortName(r.name).toLowerCase() === shortName(rows[0]?.name ?? "").toLowerCase());
+    if (!same.length) {
+      lines.push(T.fridgeNotFound(f.name.toLowerCase()));
+      continue;
+    }
+    const [keep, ...rest] = same;
+    await sql`update items set pack_count = ${n} where id = ${keep.id} and participant_id = ${p.id}`;
+    if (rest.length) {
+      await sql`update items set status = 'gone' where id = any(${rest.map((r) => r.id)}::uuid[]) and participant_id = ${p.id}`;
+    }
+    await rememberItems(p.id, [keep.id]);
+    lines.push(T.countFixed(shortName(keep.name), packWord(keep.name, n)));
+  }
+  await logEvent(p.id, "count_corrected", { items: lines.length });
+  return lines;
 }
 
 // "I opened the passata": the pack is open now; jars and tins move to the

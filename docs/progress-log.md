@@ -2,6 +2,18 @@
 
 Newest entry on top. Plain language, no secrets.
 
+## 3 November 2026 – Label photos, photo types, pack counts, far-off dates (deployed)
+
+Martin tested a real receipt:
+- **Label photos.** After the first label photo (chicken), Pronto stopped waiting, so the mince and fresh pasta labels were read as receipts ("That doesn't look like a receipt").
+  - Now Pronto keeps waiting until every food it asked about has a date from its label, and each reply names the food and date: "📅 Chicken breast · use by Thursday (from the label). Still to check: minced beef, fresh tortellini. Send those labels too, or tap Skip."
+  - The request now says "photos of the labels… (one photo or several)".
+- **Every photo is sorted first:** a receipt, a food label with a date, a symptom or medicine, or something else. A label sent at any time, without being asked, updates that food's date. Simulated with three separate label photos and one later label: all four matched the right food.
+- **Pack counts.** After the fridge list showed "Parma ham · 2 packs", "I have 4 packs of Parma ham" got the help list. Now it gets "Got it: Parma ham · 4 packs." and the list shows 4 (also for jars, tins and bottles).
+- **Far-off dates.** "Use by Wednesday" was used for any date, even next week's. Now dates within 6 days show the weekday, and later ones the date ("11 Nov"). One older test expected the weekday and was updated.
+- 44 tests pass.
+- **New wording to approve:** the label request, the label replies, "Got it: Parma ham · 4 packs.", and "I can see a food label, but I couldn't match its date to anything on your list. Send a receipt first, then the label."
+
 ## 3 November 2026 – The remaining small issues (deployed)
 
 Fixed, and checked in the simulator without running the whole suite (the $10 limit is nearly reached):
