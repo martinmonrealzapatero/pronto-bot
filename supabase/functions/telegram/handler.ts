@@ -300,7 +300,7 @@ async function answerLabelPhoto(p: any, chatId: number, receiptId: string, ref: 
   const askedFor = async () => await sql`
     select id, name from items
     where receipt_id = ${receiptId} and food_group in ('raw_meat', 'fresh_pasta') and status <> 'gone'
-      and shelf_life_source <> 'pack_date'`;
+      and shelf_life_source not in ('pack_date', 'similar_label')`;
   const before = await askedFor();
   const result = await applyLabelDates(p, ref, before.map((i) => i.id));
   if (result?.isReceipt) {

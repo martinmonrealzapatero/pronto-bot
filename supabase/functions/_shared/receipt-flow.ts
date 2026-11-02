@@ -60,8 +60,57 @@ export async function applyLabelDates(
     const name = items.find((i) => i.id === d.id)?.name ?? "";
     lines.push(T.labelDate(escapeHtml(shortName(name)), byWhen(d.use_by, tz)));
   }
-  await logEvent(p.id, "label_read", { dates: lines.length });
+  const estimated = await estimateFromLabels(p.id, result.dates.map((d) => d.id), tz);
+  if (estimated.length) lines.push(...estimated, T.labelEstimatedNote);
+  await logEvent(p.id, "label_read", { dates: result.dates.length, estimated: estimated.length });
   return { isReceipt: false, lines };
+}
+
+// Which animal a raw meat comes from, for estimating one label from another.
+// Fish and seafood are never estimated from another label.
+export function meatKind(text: string): string | null {
+  const t = text.toLowerCase();
+  if (/fish|pesce|salmon|salmone|tuna|tonno|cod|merluzz|prawn|shrimp|gamber|mazzancoll|code sg|seafood|squid|calamar|mussel|cozz/.test(t)) return null;
+  if (/beef|manzo|bovin|scotton|vitell|veal|burger|hamb/.test(t)) return "beef";
+  if (/chicken|pollo|turkey|tacchino|poultry/.test(t)) return "poultry";
+  if (/pork|maiale|suin|salsicc|sausage/.test(t)) return "pork";
+  if (/lamb|agnello/.test(t)) return "lamb";
+  return null;
+}
+
+// Similar foods from the same receipt get a cautious estimate from the label
+// that was read (Martin, 3 November): fresh pasta from fresh pasta, meat only
+// from the same animal. The estimate is the earliest label date in that
+// group, a day earlier for meat, and never replaces a food's own label.
+async function estimateFromLabels(pid: string, labelledIds: string[], tz: string): Promise<string[]> {
+  if (!labelledIds.length) return [];
+  const labelled = await sql`
+    select id, receipt_id, name, raw_text, food_group from items
+    where id = any(${labelledIds}::uuid[]) and food_group in ('raw_meat', 'fresh_pasta') and receipt_id is not null`;
+  const lines: string[] = [];
+  const done = new Set<string>();
+  for (const l of labelled) {
+    const kind = l.food_group === "raw_meat" ? meatKind(`${l.name} ${l.raw_text ?? ""}`) : "pasta";
+    if (!kind) continue;
+    const group = (await sql`
+      select id, name, raw_text, est_use_by, shelf_life_source from items
+      where participant_id = ${pid} and receipt_id = ${l.receipt_id} and food_group = ${l.food_group}
+        and status <> 'gone'`)
+      .filter((r) => l.food_group !== "raw_meat" || meatKind(`${r.name} ${r.raw_text ?? ""}`) === kind);
+    const labels = group.filter((r) => r.shelf_life_source === "pack_date" && r.est_use_by);
+    if (!labels.length) continue;
+    const earliest = labels.reduce((a, b) => (a.est_use_by <= b.est_use_by ? a : b));
+    const base = new Date(earliest.est_use_by);
+    if (l.food_group === "raw_meat") base.setUTCDate(base.getUTCDate() - 1);
+    const by = base.toISOString().slice(0, 10);
+    for (const r of group) {
+      if (r.shelf_life_source === "pack_date" || done.has(r.id)) continue;
+      done.add(r.id);
+      await sql`update items set est_use_by = ${by}, shelf_life_source = 'similar_label' where id = ${r.id}`;
+      lines.push(T.labelEstimated(escapeHtml(shortName(r.name)), byWhen(by, tz), escapeHtml(shortName(earliest.name).toLowerCase())));
+    }
+  }
+  return lines;
 }
 
 export const labelSkipButton = (receiptId: string) => [[{ text: T.skip, callback_data: `r:skip:${receiptId}` }]];

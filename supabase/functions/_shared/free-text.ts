@@ -576,7 +576,8 @@ async function useByAnswer(p: Participant, chatId: number, foods: string[]) {
     if (i.storage === "freezer") return `❄️ ${name} · ${T.useByFrozen}`;
     if (i.is_staple) return `🥣 ${name} · ${T.useByMayHave}`;
     if (!i.est_use_by || ["pantry", "drink"].includes(i.food_group)) return `🥫 ${name} · ${T.useByKeeps}`;
-    const source = i.shelf_life_source === "pack_date" ? T.useByFromLabel : T.useByEstimated;
+    const source = i.shelf_life_source === "pack_date" ? T.useByFromLabel
+      : i.shelf_life_source === "similar_label" ? T.useBySimilarLabel : T.useByEstimated;
     return `📅 ${name} · by ${byWhen(i.est_use_by, tz)} <i>(${source})</i>`;
   };
 

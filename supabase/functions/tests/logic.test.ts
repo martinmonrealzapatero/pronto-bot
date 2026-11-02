@@ -419,3 +419,12 @@ Deno.test("dates: a weekday only within 6 days, the date after that", async () =
   assertEquals(/^[A-Z][a-z]+day$/.test(byWhen(iso(4), "UTC")), true);
   assertEquals(/^\d{1,2} [A-Z][a-z]{2}$/.test(byWhen(iso(10), "UTC")), true);
 });
+
+Deno.test("label estimates: meat only from the same animal, never fish", async () => {
+  const { meatKind } = await import("../_shared/receipt-flow.ts");
+  assertEquals(meatKind("Minced beef NAT.POLPA TRITA"), "beef");
+  assertEquals(meatKind("Beef burgers NATUR.HAMB.SCOTT."), "beef");
+  assertEquals(meatKind("Chicken slices FETTINE SOTT.POLLO"), "poultry");
+  assertEquals(meatKind("Prawn tails CODE SG. MAZZANCOLLA"), null);
+  assertEquals(meatKind("Salmon fillet"), null);
+});

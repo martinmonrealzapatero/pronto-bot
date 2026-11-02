@@ -2,6 +2,22 @@
 
 Newest entry on top. Plain language, no secrets.
 
+## 3 November 2026 – Dates estimated from a similar label (deployed)
+
+Martin's idea: one label can give a cautious estimate for similar foods on the same receipt.
+- **Rules:**
+  - Only foods from the same receipt: fresh pasta from fresh pasta, and meat only from the same animal (beef from beef, chicken from chicken). Fish and seafood are never estimated.
+  - The estimate is the earliest label date in that group, a day earlier for meat.
+  - A food's own label always replaces the estimate.
+  - Martin confirmed the mince label and the artichoke pasta label both work on his real photos.
+- **Simulated:**
+  - The mince label (Friday) → "📅 Beef burgers · use by Thursday (estimated from the minced beef label)". Chicken and prawns were left alone.
+  - The artichoke ravioli label (14 Nov) → trofie and cappelletti 14 Nov, estimated.
+  - The reply ends: "Estimates are kept on the early side, to be safe. Send their own labels if you'd like exact dates." Asked later, it says "(estimated from a similar label, check the pack)".
+- **Database:** a new allowed date source, "similar_label" (migration 20261103120000).
+- 45 tests pass.
+- **New wording to approve:** the lines in quotes above.
+
 ## 3 November 2026 – Label for the mince not matched (deployed)
 
 Martin's mince label ("polpa trita scelta, scottona, bovino adulto") got "I couldn't match its date to anything on your list", although "Minced beef" was on it.
