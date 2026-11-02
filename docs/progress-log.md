@@ -25,7 +25,7 @@ Martin's idea: one label can give a cautious estimate for similar foods on the s
   - The reply ends: "Estimates are kept on the early side, to be safe. Send their own labels if you'd like exact dates." Asked later, it says "(estimated from a similar label, check the pack)".
 - **Database:** a new allowed date source, "similar_label" (migration 20261103120000).
 - 45 tests pass.
-- **New wording to approve:** the lines in quotes above.
+- Wording approved by Martin, 3 November. Fresh pasta keeps the label date with no day taken off (Martin agreed).
 
 ## 3 November 2026 – Label for the mince not matched (deployed)
 
