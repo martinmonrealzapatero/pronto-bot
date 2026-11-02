@@ -255,9 +255,73 @@ def lunch_stop(r):
     r.expect(reply, r"won't ask about lunch", "turned off")
 
 
+def _planned_meal(r, uses, servings=2):
+    """A Pronto recipe already chosen, with its saved amounts (no AI needed)."""
+    names = {i["name"]: i for i in r.items()}
+    q = ("insert into suggestions (participant_id, slot, servings, options, tapped_option, tapped_at, outcome) "
+         "select p.id, 'dinner', %d, jsonb_build_array(jsonb_build_object('title','Test dish','emoji','x','minutes',20,'reason','r',"
+         "'item_ids',(select jsonb_agg(i.id) from items i where i.participant_id = p.id and i.name in (%s)),"
+         "'recipe',jsonb_build_object('ingredients',jsonb_build_array(%s),'steps',jsonb_build_array('cook'),'doneness','done'),"
+         "'recipe_servings',%d)), 1, now(), 'planned' from participants p where p.telegram_user_id = %d returning id") % (
+        servings, ",".join("'%s'" % n for n in uses), ",".join("jsonb_build_object('name','%s','amount','%s')" % (n, a) for n, a in uses.items()),
+        servings, 990000000 + r.sim)
+    out = R.subprocess.run(["supabase", "db", "query", "--linked", q], capture_output=True, text=True).stdout
+    sid = re.search(r'"id": "([0-9a-f-]{36})"', out)
+    r.check(bool(sid), f"test set-up: planned meal ({out[-200:]})")
+    del names
+    return sid.group(1) if sid else ""
+
+
+def _cook(r, sid):
+    return r._do("tap", data=f"k:{sid}:cooked", markup={"inline_keyboard": [[{"text": "Cooked", "callback_data": f"k:{sid}:cooked"}]]})
+
+
+def two_burgers_one_meal(r):
+    sid = _planned_meal(r, {"Beef burgers": "2 burgers"})
+    _cook(r, sid)
+    b = r.item("burger")
+    r.check(b and b["status"] == "gone", f"a 2-pack used in one meal is gone: {b}")
+
+
+def mince_over_two_meals(r):
+    R.subprocess.run(["supabase", "db", "query", "--linked",
+                      "update items set pack_size = '500 g', pack_count = 1 where name = 'Minced beef' and "
+                      "participant_id = (select id from participants where telegram_user_id = %d)" % (990000000 + r.sim)],
+                     capture_output=True, text=True)
+    sid = _planned_meal(r, {"Minced beef": "250 g"})
+    _cook(r, sid)
+    m = r.item("mince")
+    r.check(m and m["status"] == "partly", f"half used, some left: {m}")
+    sid = _planned_meal(r, {"Minced beef": "300 g"})
+    _cook(r, sid)
+    m = r.item("mince")
+    r.check(m and m["status"] == "gone", f"needs more than is left: gone: {m}")
+
+
+def yoghurt_by_the_day(r):
+    q = ("insert into consumption_estimates (participant_id, food_group, product_key, units_per_day, source) "
+         "select id, 'dairy', 'yoghurt_or_skyr', 0.714, 'habits' from participants where telegram_user_id = %d returning id") % (990000000 + r.sim)
+    R.subprocess.run(["supabase", "db", "query", "--linked", q], capture_output=True, text=True)
+    R.subprocess.run(["supabase", "db", "query", "--linked",
+                      "update items set is_staple = true, staple_kind = 'yoghurt_or_skyr', pack_size = '500 g' "
+                      "where participant_id = (select id from participants where telegram_user_id = %d) and name ilike '%%apple greek yog%%'" % (990000000 + r.sim)],
+                     capture_output=True, text=True)
+    r._do("at", time="10:00")  # no meal ideas or lunch question while the days pass
+    seen = []
+    for day in range(8):
+        r._do("jobs")
+        y = r.item("apple greek yog")
+        seen.append(y["status"] if y else None)
+        r._do("wait", minutes=1440)
+    r.check("low" in seen, f"running low after a few days: {seen}")
+    r.check("gone" not in seen[:7], f"never gone by time alone within a week: {seen}")
+    asked = [x for _, _, replies in r.log for x in replies if "Still got the" in x and "yog" in x.lower()]
+    r.check(not asked, "never asked about yoghurt (a breakfast staple)")
+
+
 SCENARIOS = [reading, labels_one_by_one, label_request_then_photos, pack_count, ate_meal, breakfast, two_quick_messages,
              opened_passata, froze_it, not_on_list, which_yoghurt, italian, expiring_soon, how_much_ham, ideas,
-             allergy_then_ideas, lunch_check, lunch_stop]
+             allergy_then_ideas, lunch_check, lunch_stop, two_burgers_one_meal, mince_over_two_meals, yoghurt_by_the_day]
 FRESH = {"label_request_then_photos"}  # start with an empty list and send the receipt themselves
 
 

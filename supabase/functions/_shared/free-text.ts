@@ -17,6 +17,7 @@ import { moveOpenedToFridge } from "./opened.ts";
 import { dietChange, hasPendingChange } from "./diet-change.ts";
 import { cookedOtherAnswer } from "./cooked-other.ts";
 import { offerReport, startReport } from "./report.ts";
+import { UPDATE_BUTTON } from "./stock.ts";
 import { findItems, nameMatches } from "./find-items.ts";
 import { recentItems, rememberItems } from "./recent.ts";
 import { defrostTap, freezerQuestion, freezerUpdate, pendingHeadsUp, unfreeze } from "./freezer.ts";
@@ -900,7 +901,7 @@ async function showFridge(p: Participant, chatId: number) {
   const text = await fridgeMessage(p.id, p.time_zone ?? "Europe/Rome");
   if (!text) return sendMessage(chatId, T.fridgeEmpty);
   await logEvent(p.id, "fridge_viewed");
-  return sendMessage(chatId, text, undefined, true);
+  return sendMessage(chatId, text, UPDATE_BUTTON, true);
 }
 
 // A correction typed without tapping "Something's off": applied to the

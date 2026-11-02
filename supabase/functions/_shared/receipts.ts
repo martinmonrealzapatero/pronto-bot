@@ -149,6 +149,9 @@ export function mask(s: string): string {
 export function printedSize(raw: string): string | null {
   const unit = (u: string) => u.toLowerCase().replace("gr", "g").replace("lt", "l");
   const amount = (n: string) => n.replace(",", ".");
+  // A multipack: 4X125G is 500 g.
+  const multi = raw.match(/\b(\d{1,2})\s*X\s*(\d+(?:[.,]\d+)?)\s*(KG|GR|G|ML|CL|LT|L)\b/i);
+  if (multi) return `${Math.round(Number(multi[1]) * Number(amount(multi[2])) * 100) / 100} ${unit(multi[3])}`;
   // Number then unit: 150G, 650 G, 1,5L.
   const after = raw.match(/(\d+(?:[.,]\d+)?)\s*(KG|GR|G|ML|CL|LT|L)\b/i);
   if (after) return `${amount(after[1])} ${unit(after[2])}`;

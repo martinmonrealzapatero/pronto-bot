@@ -12,6 +12,7 @@ import { moveOpenedToFridge } from "./opened.ts";
 import { defrostCandidate } from "./freezer.ts";
 import { T } from "./texts.ts";
 import { allergenWords, blocklist, isBlocked } from "./safety.ts";
+import { recipeUses, stockQuestion, useUp } from "./stock.ts";
 import { byWhen, shortName } from "./fridge-view.ts";
 import { logError } from "./log.ts";
 
@@ -266,6 +267,13 @@ async function sendOptions(
     ]);
     await logEvent(p.id, "defrost_reminder_sent", { item: thaw.id });
   }
+  // At most one line: "Still got the mince?", only when Pronto is unsure about
+  // something these ideas (or the next days) depend on.
+  const q = thaw ? null : await stockQuestion(p.id, tz, chosen.flatMap((o) => o.item_ids));
+  if (q) {
+    text += `\n\n${escapeHtml(q.text)}`;
+    buttons.push(...(q.keyboard as typeof buttons));
+  }
   await sendMessage(chatId, text, buttons, true);
   await logEvent(p.id, "daily_sent", { slot, on_request: onRequest, options: chosen.length });
   return true;
@@ -377,9 +385,10 @@ export async function confirmCooked(pid: string, suggestionId: string, assumed: 
   await sql`
     insert into meal_log (participant_id, dish_name, servings, ingredients_deducted, assumed)
     values (${pid}, ${o.title}, ${s.servings}, ${sql.json(o.item_ids)}, ${assumed})`;
-  await sql`
-    update items set status = 'partly', opened_at = coalesce(opened_at, now())
-    where id = any(${o.item_ids}::uuid[]) and not is_staple and status = 'full'`;
+  // How much each pack lost: the recipe's amounts against the pack size (or
+  // standard portions). Less sure when the meal was only assumed.
+  const recipe = (o as Option & { recipe?: { ingredients: { name: string; amount: string }[] } }).recipe;
+  await useUp(pid, await recipeUses(o.item_ids, recipe, s.servings), assumed ? 0.5 : 0.9);
   await moveOpenedToFridge(o.item_ids);
   await logEvent(pid, assumed ? "cooked_assumed" : "cooked_confirmed");
   return o.title;

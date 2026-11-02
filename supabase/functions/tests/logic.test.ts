@@ -179,7 +179,7 @@ Deno.test("sentence: a reason always ends with a full stop", async () => {
 Deno.test("button codes: no two files use the same start", async () => {
   const files = [
     "_shared/cooked-other.ts", "_shared/diet-change.ts", "_shared/freezer.ts", "_shared/free-text.ts", "_shared/meals.ts", "_shared/receipt-flow.ts",
-    "_shared/participants.ts", "_shared/lunch-check.ts", "_shared/report.ts", "telegram/handler.ts", "tally-webhook/handler.ts", "jobs/run.ts",
+    "_shared/participants.ts", "_shared/lunch-check.ts", "_shared/report.ts", "_shared/stock.ts", "telegram/handler.ts", "tally-webhook/handler.ts", "jobs/run.ts",
   ];
   const owners = new Map<string, Set<string>>();
   for (const f of files) {
@@ -445,4 +445,27 @@ Deno.test("label dates: one that can't be right for the food is not used", async
   assertEquals(plausibleLabelDate("raw_meat", today, inDays(200)), false); // "18 Jul" on chicken bought today
   assertEquals(plausibleLabelDate("fresh_pasta", today, inDays(40)), true);
   assertEquals(plausibleLabelDate("dairy", today, inDays(-30)), false);
+});
+
+Deno.test("stock: pack sizes, recipe amounts and what people see", async () => {
+  const { packSize, readAmount, recipeAmount, stateFor, portion } = await import("../_shared/stock.ts");
+  assertEquals(packSize("raw_meat", "500 g", 1), { amount: 500, unit: "g" });
+  assertEquals(packSize("raw_meat", null, 2), { amount: 800, unit: "g" }); // default 400 g a pack
+  assertEquals(packSize("raw_meat", null, 1, "Beef burgers"), { amount: 2, unit: "count" }); // by the piece
+  assertEquals(packSize("eggs", "x6", 2), { amount: 12, unit: "count" });
+  assertEquals(packSize("dairy", "1 l", 1), { amount: 1000, unit: "ml" });
+  assertEquals(readAmount("250 g", "g"), 250);
+  assertEquals(readAmount("2 slices (about 70 g)", "g"), 70);
+  assertEquals(readAmount("2 burgers", "count"), 2);
+  assertEquals(recipeAmount("Minced beef", [{ name: "Minced beef", amount: "250 g" }, { name: "Onion", amount: "1" }], "g"), 250);
+  assertEquals(stateFor(0.5), "partly");
+  assertEquals(stateFor(0.2), "low");
+  assertEquals(stateFor(0.05), "gone");
+  assertEquals(portion("pantry", "Penne pasta"), { amount: 80, unit: "g" });
+  assertEquals(portion("raw_meat", "Salmon fillet"), { amount: 150, unit: "g" });
+});
+
+Deno.test("receipts: a multipack is the whole pack", () => {
+  assertEquals(printedSize("YOG.GRECO 4X125G"), "500 g");
+  assertEquals(printedSize("TONNO 3X80G"), "240 g");
 });

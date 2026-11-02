@@ -11,6 +11,8 @@ import {
   saveReading, SHELF_DAYS, storageFor, FOOD_GROUPS,
 } from "./receipts.ts";
 import { byWhen, onDate, shortName } from "./fridge-view.ts";
+import { rebought } from "./stock.ts";
+import { logError } from "./log.ts";
 
 const OWNER_ID = Deno.env.get("OWNER_TELEGRAM_ID") ?? "";
 // How long the bot waits for an answer. Receipt follow-ups (a sharper copy,
@@ -291,6 +293,9 @@ export async function processReceipt(
   }
 
   const saved = await saveReading(p.id, receiptId, x);
+  // A rebuy: how long the last pack lasted, and a nearly finished one leaves the list.
+  const newIds = (await sql`select id from items where receipt_id = ${receiptId}`).map((r) => r.id as string);
+  await rebought(p.id, newIds).catch((e) => logError("rebuy", e));
   await logEvent(p.id, "extraction_done", { lines: x.lines.length });
   await logEvent(p.id, saved.totalOk ? "total_check_pass" : "total_check_fail");
   if (opts.replaces) await sql`delete from receipts where id = ${opts.replaces}`;

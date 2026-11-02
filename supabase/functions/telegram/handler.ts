@@ -6,6 +6,7 @@
 import { lockSql, sql } from "../_shared/db.ts";
 import { lunchCheckTap } from "../_shared/lunch-check.ts";
 import { finishReport, reportTap } from "../_shared/report.ts";
+import { stockAnswer, stockButtons, stockQuestion, updateList } from "../_shared/stock.ts";
 import { answerCallback, editKeyboard, editMessage, escapeHtml, Keyboard, sendMessage, sendWithMenu } from "../_shared/telegram.ts";
 import {
   confirmCooked, ideasTap, moreIdeas, recipeAgain, recipeNotSent, sendRecipe, showIdeasAgain, thinkWiderButtons,
@@ -417,6 +418,23 @@ async function handleCallback(cb: any) {
   if (data === "nm" && p.status === "form_received") return notMe(p, chatId, messageId);
   if (data.startsWith("fb:") && p.status === "approved") return feedbackTap(p, chatId, messageId, data);
   if (data.startsWith("lf:") && p.status === "approved") return leftTap(p, chatId, messageId, data);
+  // "Still got the mince?" [Some left] [Low] [Gone], and the [✏️ Update] list.
+  if (data.startsWith("sk:") && p.status === "approved") {
+    await editKeyboard(chatId, messageId, []);
+    const r = await stockAnswer(p.id, data);
+    if (r) await sendMessage(chatId, r.answer === "gone" ? T.fridgeMarked(r.name) : r.answer === "low" ? T.fridgeLow(r.name) : T.leftKept(r.name));
+    return;
+  }
+  if (data === "su:list" && p.status === "approved") {
+    const list = await updateList(p.id);
+    return list.length ? sendMessage(chatId, T.updateWhich, list) : sendMessage(chatId, T.updateNothing);
+  }
+  if (data.startsWith("su:i:") && p.status === "approved") {
+    const [it] = await sql`select id, name from items where id = ${data.slice(5)} and participant_id = ${p.id} and status <> 'gone'`;
+    if (!it) return;
+    const name = shortName(it.name).toLowerCase();
+    return sendMessage(chatId, T.stillGot(name), stockButtons(it.id));
+  }
   if (data === "rp:start") return reportTap(p.id, chatId, messageId);
   if (data.startsWith("ld:") && p.status === "approved") return labelOddTap(p.id, chatId, messageId, data, p.time_zone ?? "Europe/Rome");
   if (data.startsWith("lc:") && p.status === "approved") return lunchCheckTap(p.id, chatId, messageId, data);
@@ -535,7 +553,7 @@ async function handleCallback(cb: any) {
     if (choice === "ok") {
       await cookedOtherConfirmed(p.id, mealId);
       const [m] = await sql`select ingredients_deducted as d from meal_log where id = ${mealId} and participant_id = ${p.id}`;
-      return leftCheck(p.id, chatId, (m?.d ?? []).map((e: any) => e?.id).filter(Boolean));
+      return askStock(p, chatId);
     }
     await setState(p.id, `cooked_fix:${mealId}`);
     return sendMessage(chatId, T.whatToChange);
@@ -554,7 +572,7 @@ async function handleCallback(cb: any) {
     if (!title) return;
     await sendMessage(chatId, `✓ ${title}\n${T.cookedNoted}`);
     const [s] = await sql`select options, tapped_option from suggestions where id = ${suggestionId}`;
-    return leftCheck(p.id, chatId, s?.options?.[s.tapped_option - 1]?.item_ids ?? []);
+    return askStock(p, chatId);
   }
 
   // A receipt that looks like one already sent.
@@ -705,6 +723,13 @@ async function oneTapAnswer(p: any, data: string, chatId: number, messageId: num
   const [, questionId, group] = data.split(":");
   if (!(await applyOneTap(p.id, questionId, group))) return;
   return editMessage(chatId, messageId, `${original} ✓`);
+}
+
+// After Cooked: one "Still got the …?" question, if Pronto is unsure about
+// something that matters soon (stock.ts decides, within a weekly budget).
+async function askStock(p: any, chatId: number) {
+  const q = await stockQuestion(p.id, p.time_zone ?? "Europe/Rome");
+  if (q) return sendMessage(chatId, q.text, q.keyboard);
 }
 
 // A friend used this person's link first: drop those answers, start again.

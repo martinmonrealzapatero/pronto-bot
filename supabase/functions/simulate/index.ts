@@ -384,7 +384,8 @@ async function age(pid: string, minutes: number) {
   await sql`update meal_log set logged_at = logged_at - ${iv}::interval where participant_id = ${pid}`;
   await sql`update items set frozen_at = frozen_at - ${iv}::interval, thawed_at = thawed_at - ${iv}::interval,
       opened_at = opened_at - ${iv}::interval, used_at = used_at - ${iv}::interval,
-      est_use_by = est_use_by - ${days}::int
+      est_use_by = est_use_by - ${days}::int, decayed_on = decayed_on - ${days}::int,
+      created_at = created_at - ${iv}::interval
     where participant_id = ${pid}`;
 }
 

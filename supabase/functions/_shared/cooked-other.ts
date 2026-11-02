@@ -12,8 +12,10 @@ import { logError } from "./log.ts";
 import { shortName } from "./fridge-view.ts";
 import { T } from "./texts.ts";
 import { moveOpenedToFridge } from "./opened.ts";
+import { useUp } from "./stock.ts";
 
-type Deduction = { id: string; name: string; amount: "all" | "some"; prev: string };
+// prev and prevLeft: the pack as it was, so a correction can put it back.
+type Deduction = { id: string; name: string; amount: "all" | "some"; prev: string; prevLeft?: number | null };
 // One food they named that matches several packs ("pasta" with four kinds in
 // the fridge). Kept in the meal log until they tap which one.
 type Pick = { no: number; food: string; amount: "all" | "some"; options: { id: string; name: string }[] };
@@ -113,14 +115,14 @@ async function estimate(pid: string, text: string, previous?: string) {
   return { dish, answer, items: items as unknown as { id: string; name: string; status: string }[] };
 }
 
-async function apply(used: Deduction[]) {
+// A meal they typed: "all" uses the whole pack, "some" a standard portion per
+// person (LARN) against the pack size. Less sure than a tapped recipe.
+async function apply(pid: string, used: Deduction[], servings = 1) {
   for (const d of used) {
-    await sql`
-      update items set status = ${d.amount === "all" ? "gone" : "partly"},
-        used_at = case when ${d.amount} = 'all' then now() else used_at end,
-        opened_at = coalesce(opened_at, now())
-      where id = ${d.id}`;
+    const [it] = await sql`select est_left from items where id = ${d.id}`;
+    d.prevLeft = it?.est_left ?? null;
   }
+  await useUp(pid, used.map((d) => ({ itemId: d.id, all: d.amount === "all", servings })), 0.75);
   await moveOpenedToFridge(used.map((d) => d.id));
 }
 
@@ -162,7 +164,7 @@ export async function cookedOtherAnswer(pid: string, chatId: number, text: strin
       values (${pid}, ${est?.dish ?? null}, ${servings}, '[]', true, 'not_asked')`;
     return sendMessage(chatId, T.cookedOtherNoMatch);
   }
-  await apply(used);
+  await apply(pid, used, servings);
   const entries: Entry[] = [...used, ...picks];
   const [m] = await sql`
     insert into meal_log (participant_id, dish_name, servings, ingredients_deducted, assumed, confirmed)
@@ -191,7 +193,7 @@ export async function cookedOtherPicked(pid: string, chatId: number, mealId: str
     const [it] = await sql`select status from items where id = ${chosen.id} and participant_id = ${pid} and status <> 'gone'`;
     if (it) {
       const d: Deduction = { id: chosen.id, name: chosen.name.toLowerCase(), amount: pick.amount, prev: it.status };
-      await apply([d]);
+      await apply(pid, [d]);
       used.push(d);
     }
   }
@@ -208,10 +210,12 @@ export async function cookedOtherCorrection(pid: string, chatId: number, mealId:
   const [m] = await sql`select ingredients_deducted from meal_log where id = ${mealId} and participant_id = ${pid}`;
   if (!m) return;
   const before = ((m.ingredients_deducted ?? []) as Entry[]).filter((e): e is Deduction => !isPick(e));
-  for (const d of before) await sql`update items set status = ${d.prev} where id = ${d.id}`;
+  for (const d of before) {
+    await sql`update items set status = ${d.prev}, est_left = ${d.prevLeft ?? null} where id = ${d.id}`;
+  }
   const est = await estimate(pid, text, describe(before) || "nothing");
   const used = est ? sortAnswer(est.answer, est.items, false).used : [];
-  await apply(used);
+  await apply(pid, used);
   await sql`
     update meal_log set ingredients_deducted = ${sql.json(used)}, confirmed = 'corrected',
       dish_name = coalesce(${est?.dish ?? null}, dish_name)
