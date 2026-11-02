@@ -5,6 +5,7 @@
 // turned into a category or setting, and dropped.
 import { lockSql, sql } from "../_shared/db.ts";
 import { lunchCheckTap } from "../_shared/lunch-check.ts";
+import { finishReport, reportTap } from "../_shared/report.ts";
 import { answerCallback, editKeyboard, editMessage, escapeHtml, Keyboard, sendMessage, sendWithMenu } from "../_shared/telegram.ts";
 import {
   confirmCooked, ideasTap, moreIdeas, recipeAgain, recipeNotSent, sendRecipe, showIdeasAgain, thinkWiderButtons,
@@ -104,6 +105,8 @@ async function handleMessage(msg: any) {
     where participant_id = ${p.id} and expires_at > now()`;
 
   if (state && text) {
+    // What went wrong, after "⚠️ Report a problem": goes to Martin as it is.
+    if (state.waiting_for === "report") return finishReport(p, chatId, msg);
     // "Cancel" typed while an allergy or diet change waits for [Save].
     if (state.waiting_for.startsWith("diet_confirm:") && /^(no,? )?(cancel|annulla)( that| it| this)?[.!]*$/i.test(text)) {
       return sendMessage(chatId, await dietConfirm(p.id, "no:latest"), undefined, true);
@@ -413,6 +416,7 @@ async function handleCallback(cb: any) {
   if (data === "nm" && p.status === "form_received") return notMe(p, chatId, messageId);
   if (data.startsWith("fb:") && p.status === "approved") return feedbackTap(p, chatId, messageId, data);
   if (data.startsWith("lf:") && p.status === "approved") return leftTap(p, chatId, messageId, data);
+  if (data === "rp:start") return reportTap(p.id, chatId, messageId);
   if (data.startsWith("lc:") && p.status === "approved") return lunchCheckTap(p.id, chatId, messageId, data);
 
   // Leaving (scripts section 10), open to anyone with a sign-up.

@@ -632,7 +632,12 @@ Deno.serve(async (req) => {
         case "persona": out = await persona(body); break;
         case "review": out = await review(body); break;
         case "say":
-          await handleUpdate({ update_id, message: { message_id: ++nextMessageId, from, chat, date: 0, text: String(body.text ?? "") } });
+          await handleUpdate({ update_id, message: {
+            message_id: ++nextMessageId, from, chat, date: 0, text: String(body.text ?? ""),
+            // A Telegram Reply (swipe left): the quoted message comes with it.
+            ...(body.reply_to ? { reply_to_message: { message_id: 1, date: 0, chat, text: String(body.reply_to.text ?? ""),
+              from: body.reply_to.bot ? { id: 1, is_bot: true, first_name: "Pronto" } : from } } : {}),
+          } });
           break;
         case "tap":
           await handleUpdate({

@@ -179,7 +179,7 @@ Deno.test("sentence: a reason always ends with a full stop", async () => {
 Deno.test("button codes: no two files use the same start", async () => {
   const files = [
     "_shared/cooked-other.ts", "_shared/diet-change.ts", "_shared/freezer.ts", "_shared/free-text.ts", "_shared/meals.ts", "_shared/receipt-flow.ts",
-    "_shared/participants.ts", "_shared/lunch-check.ts", "telegram/handler.ts", "tally-webhook/handler.ts", "jobs/run.ts",
+    "_shared/participants.ts", "_shared/lunch-check.ts", "_shared/report.ts", "telegram/handler.ts", "tally-webhook/handler.ts", "jobs/run.ts",
   ];
   const owners = new Map<string, Set<string>>();
   for (const f of files) {
@@ -215,7 +215,7 @@ Deno.test("shortcuts: the word alone works, with or without /", async () => {
 Deno.test("bottom buttons: each one is a working shortcut", async () => {
   const { MENU_BUTTONS } = await import("../_shared/telegram.ts");
   const norm = (t: string) => t.trim().toLowerCase().replace(/@\S+$/, "").replace(/^\//, "").replace(/[^a-z]/g, "");
-  assertEquals(MENU_BUTTONS.map(norm), ["ideas", "fridge", "help"]);
+  assertEquals(MENU_BUTTONS.map(norm), ["ideas", "fridge", "help", "reportaproblem"]);
   for (const b of MENU_BUTTONS) assertEquals(b.length <= 20, true); // only short messages count as shortcuts
 });
 

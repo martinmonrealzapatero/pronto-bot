@@ -156,6 +156,8 @@ export async function runJobs(only: string | null = null) {
     if (!only) {
       await sql`delete from processed_updates where received_at < now() - interval '7 days'`;
       await sql`delete from conversation_state where expires_at < now()`;
+      // Pronto's own replies are kept 24 hours, for problem reports only.
+      await sql`delete from pronto_replies where sent_at < now() - interval '24 hours'`;
     }
   } catch (e) {
     logError("jobs", e);

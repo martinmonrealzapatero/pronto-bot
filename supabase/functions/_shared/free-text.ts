@@ -16,6 +16,7 @@ import { openOneTap, applyOneTap, processReceipt } from "./receipt-flow.ts";
 import { moveOpenedToFridge } from "./opened.ts";
 import { dietChange, hasPendingChange } from "./diet-change.ts";
 import { cookedOtherAnswer } from "./cooked-other.ts";
+import { offerReport, startReport } from "./report.ts";
 import { findItems, nameMatches } from "./find-items.ts";
 import { recentItems, rememberItems } from "./recent.ts";
 import { defrostTap, freezerQuestion, freezerUpdate, pendingHeadsUp, unfreeze } from "./freezer.ts";
@@ -25,7 +26,7 @@ const OWNER_ID = Deno.env.get("OWNER_TELEGRAM_ID") ?? "";
 const CATEGORIES = [
   "leave_or_stop", "fridge_update", "show_fridge", "receipt_correction", "meal_request", "more_ideas",
   "settings_change", "privacy_question", "use_by_question", "amount_question", "freezer_update", "freezer_question",
-  "health_concern", "recipe_request", "not_available", "filter_override", "data_copy", "meal_eaten", "cooking_question", "answer", "help", "chat", "unclear",
+  "health_concern", "recipe_request", "not_available", "filter_override", "data_copy", "meal_eaten", "cooking_question", "complaint", "answer", "help", "chat", "unclear",
 ];
 
 const ROUTER = `You sort messages sent to Pronto, a Telegram bot that reads supermarket receipts into a fridge list and suggests meals.
@@ -51,6 +52,7 @@ Pick one category:
 - privacy_question: they ask about their data, privacy or deletion, whether their messages are stored, about other people in the pilot, or how to contact the organiser.
 - data_copy: they ask for a copy of their data.
 - answer: the context says Pronto just asked the person a question, and this message answers it. If the message is clearly a different request instead (for example "ideas for tonight" or "out of milk" after "What did you make?"), use that request's category.
+- complaint: they say Pronto got something wrong, didn't answer, or did something they didn't ask for ("that's wrong", "not what I asked", "you didn't answer my question").
 - chat: greetings, thanks, small talk, or updates and plans that ask for nothing ("ok thanks, I'll send the photo later", "will cook it around 8", "might freeze it if I don't use it").
 Only things they actually did count as fridge or freezer changes, never plans or conditions ("I'll freeze it if I don't cook it all" is chat).
 - unclear: anything else.
@@ -237,6 +239,7 @@ async function routeOne(p: Participant, chatId: number, text: string, category: 
   // "I had pasta and chicken wings last night": the same as [Cooked something
   // else]: which pack, some or all, then [Sounds right] [Not quite].
   if (category === "meal_eaten") return mealEaten(p, chatId, text);
+  if (category === "complaint") return offerReport(chatId);
   if (category === "cooking_question") return cookingQuestion(p, chatId, text);
   if (category === "recipe_request") return recipeRequest(p, chatId, routed?.idea ?? 0, text, routed?.meal);
   if (category === "not_available") return notAvailable(chatId, routed?.feature ?? "");
@@ -847,6 +850,10 @@ export async function handleCommand(p: Participant, chatId: number, text: string
       await defrostTap(p, chatId, item, !["nottomorrow", "nondomani"].includes(command));
       return true;
     }
+  }
+  if (command === "report" || command === "reportaproblem") {
+    await startReport(p.id, chatId);
+    return true;
   }
   if (command === "fridge") {
     await showFridge(p, chatId);

@@ -2,6 +2,16 @@
 
 Newest entry on top. Plain language, no secrets.
 
+## 3 November 2026 – "Report a problem" (deployed)
+
+Martin's idea: participants can tell him when Pronto did something they didn't ask for, or didn't answer properly.
+- **Two ways in:** a fourth bottom button, "⚠️ Report a problem"; or saying "that's wrong" or "not what I asked", which gets "Sorry about that. Want to tell Martin so he can fix it?" [⚠️ Report it].
+- **The flow:** Pronto asks "What went wrong? A few words is fine. If you like, swipe left on the message that went wrong first (Telegram's Reply), so Martin sees it too." Martin then gets the quoted message, Pronto's last reply, what went wrong, and how Pronto read their message. "cancel" sends nothing.
+- **Privacy (option A, chosen by Martin):** nothing the person writes is kept. Their quoted message comes with the report because they chose to quote it, and the report goes straight to Martin's Telegram. Pronto keeps only its own last replies (up to 3, encrypted) for 24 hours, in a new table `pronto_replies` deleted with the person and by the background job after 24 hours. The privacy notice has a new line under "Problem reports" (updated 3 November). **Martin: update the public Google Doc copy.**
+- Simulated end to end: Martin's message had all four parts; "cancel" sent nothing.
+- Help texts mention the new button. Existing participants get it the next time the help message is shown.
+- 46 tests pass.
+
 ## 3 November 2026 – Tests that act like real people; fixes from them (deployed)
 
 Martin asked for testing that finds everyday bugs before he does. Three new tests (in `supabase/functions/tests/real/`, run from `supabase/`):

@@ -40,18 +40,21 @@ export async function sendDocument(chatId: number, filename: string, content: st
   return data.result;
 }
 
-export function sendMessage(chatId: number, text: string, keyboard?: Keyboard, html = false) {
-  return telegram("sendMessage", {
+export async function sendMessage(chatId: number, text: string, keyboard?: Keyboard, html = false) {
+  const sent = await telegram("sendMessage", {
     chat_id: chatId,
     text,
     ...(html ? { parse_mode: "HTML" } : {}),
     ...(keyboard ? { reply_markup: { inline_keyboard: keyboard } } : {}),
   });
+  // Pronto's own reply, kept 24 hours for a problem report (report.ts).
+  await import("./report.ts").then((r) => r.rememberReply(chatId, text)).catch(() => {});
+  return sent;
 }
 
 // The buttons that stay at the bottom of the chat, where the phone keyboard
 // normally is. Their text goes through the shortcuts ("🍽️ Ideas" -> ideas).
-export const MENU_BUTTONS = ["🍽️ Ideas", "🧊 Fridge", "❓ Help"];
+export const MENU_BUTTONS = ["🍽️ Ideas", "🧊 Fridge", "❓ Help", "⚠️ Report a problem"];
 
 // Sends a message that also sets the bottom buttons. Returns the message.
 export function sendWithMenu(chatId: number, text: string, html = false) {

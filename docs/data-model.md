@@ -92,6 +92,9 @@ Technical, holds no message text. telegram\_update\_id; received\_at. Lets the b
 
 Technical, holds no message text. participant\_id; waiting\_for (for example city, breakfast\_days, label\_photo); related\_receipt\_id; expires\_at. Remembers what the bot is waiting for. Deleted when answered or expired, and with the participant.
 
+### pronto\_replies
+Pronto's own last replies to each person (up to 3, encrypted), kept 24 hours only, so a problem report can show Martin what Pronto said. Never what the person wrote. One row per participant, deleted with them; the background job deletes rows older than 24 hours. (Martin, 3 November.)
+
 ## Deletion and retention jobs
 
 - **Receipt photo references:** clear telegram\_file\_id when the person confirms the list, or 48 hours after receipt. No image is ever stored.
