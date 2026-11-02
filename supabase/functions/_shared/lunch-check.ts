@@ -1,0 +1,50 @@
+// The lunch question (Martin, 3 November). People on dinner ideas only never
+// tell Pronto about lunch, so lunch cooked at home was never taken off the
+// fridge list. At 15:00 local time they get one short question; a typed
+// answer goes through the same steps as "I had pasta last night".
+import { sql } from "./db.ts";
+import { editKeyboard, sendMessage } from "./telegram.ts";
+import { logEvent } from "./events.ts";
+import { T } from "./texts.ts";
+import { clearState, setState } from "./receipt-flow.ts";
+import { inQuietHours, localMinutes } from "./time.ts";
+
+type P = { id: string; telegram_chat_id: number; time_zone: string; meal_slots: string; lunch_check: boolean };
+
+// From the background job, every 15 minutes. Once a day at most, only between
+// 15:00 and 16:00, and not on a day a meal was already logged.
+export async function lunchCheck(p: P): Promise<boolean> {
+  if (p.meal_slots !== "dinner_only" || !p.lunch_check || !p.telegram_chat_id) return false;
+  const now = localMinutes(p.time_zone);
+  if (now < 15 * 60 || now >= 16 * 60 || inQuietHours(p.time_zone)) return false;
+  const [today] = await sql`
+    select
+      exists(select 1 from events where participant_id = ${p.id} and event = 'lunch_check_sent'
+             and (at at time zone ${p.time_zone})::date = (now() at time zone ${p.time_zone})::date) as asked,
+      exists(select 1 from meal_log where participant_id = ${p.id}
+             and (logged_at at time zone ${p.time_zone})::date = (now() at time zone ${p.time_zone})::date) as logged,
+      exists(select 1 from conversation_state where participant_id = ${p.id} and expires_at > now()) as busy`;
+  // Waiting for another answer (label photos, a correction): try again at the next run.
+  if (today.asked || today.logged || today.busy) return false;
+  await logEvent(p.id, "lunch_check_sent");
+  await setState(p.id, "lunch_check");
+  await sendMessage(p.telegram_chat_id, T.lunchCheck, [[
+    { text: T.ateOut, callback_data: "lc:out" },
+    { text: T.skipped, callback_data: "lc:skip" },
+    { text: T.stopAsking, callback_data: "lc:stop" },
+  ]]);
+  return true;
+}
+
+// [Ate out] / [Skipped] / [Stop asking] under the lunch question.
+export async function lunchCheckTap(pid: string, chatId: number, messageId: number, data: string) {
+  await editKeyboard(chatId, messageId, []);
+  await clearState(pid);
+  const choice = data.slice(3);
+  await logEvent(pid, "lunch_check_answer", { answer: choice });
+  if (choice === "stop") {
+    await sql`update participants set lunch_check = false where id = ${pid}`;
+    return sendMessage(chatId, T.lunchStopped);
+  }
+  return sendMessage(chatId, T.outcomeNoted);
+}

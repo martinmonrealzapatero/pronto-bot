@@ -15,6 +15,7 @@ import { keepOneCopy, processReceipt } from "../_shared/receipt-flow.ts";
 import { inQuietHours, localMinutes } from "../_shared/time.ts";
 import { confirmCooked, sendIdeas } from "../_shared/meals.ts";
 import { checkSpending, isPaused } from "../_shared/owner.ts";
+import { lunchCheck } from "../_shared/lunch-check.ts";
 
 
 // Runs one person's task. A failure (for example someone who blocked the
@@ -148,6 +149,8 @@ export async function runJobs(only: string | null = null) {
         await logEvent(p.id, "daily_attempt", { slot });
         if (await each("daily ideas", () => sendIdeas(p, slot, { scheduled: true }))) done.ideasSent++;
       }
+      // 15:00, dinner-only people: "Did you have lunch at home today?"
+      await each("lunch check", () => lunchCheck(p));
     }
 
     if (!only) {
