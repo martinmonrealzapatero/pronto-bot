@@ -6,7 +6,7 @@ import { askJson, models } from "./claude.ts";
 import { logError } from "./log.ts";
 import { shortName } from "./fridge-view.ts";
 
-const MATCH = `Match each food word to the numbered list of foods in someone's kitchen. Include every food on the list that IS that food: the same food under another name or language, or a kind of it (for example "cheese" matches mozzarella and parmesan, "mince" matches minced beef). Never match the ingredients of a dish ("lasagne" does not match pasta or mince), and never a different food ("steak" does not match salmon). Only use numbers from the list; an empty list if nothing fits.`;
+const MATCH = `Match each food word to the numbered list of foods in someone's kitchen. Include every food on the list that IS that food: the same food under another name or language, or a kind of it (for example "cheese" matches mozzarella and parmesan, "mince" matches minced beef). Never match the ingredients of a dish ("lasagne" does not match pasta or mince), and never a different food ("steak" does not match salmon; cooked ham, prosciutto cotto, is not cured ham, prosciutto crudo). Only use numbers from the list; an empty list if nothing fits.`;
 const MATCH_SCHEMA = {
   type: "object",
   properties: {

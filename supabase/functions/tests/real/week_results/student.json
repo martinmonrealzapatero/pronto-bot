@@ -32,36 +32,37 @@
   {
    "time": "day 1 08:45",
    "who": "student",
-   "said": "ok nice didnt expect it to read the receipt so fast lol. the chicken is the one i bought for tonight right? and wait how do i send the label photos, can i send 2 at once"
+   "said": "ok nice that was fast 😅 wait the chicken is already in the fridge since yesterday, is it still ok to cook tonight or do i need to toss it"
   },
   {
    "time": "day 1 08:45",
    "who": "Pronto",
-   "said": "<b>Here's what you can ask me</b>\n🧾 Send a receipt: tap 📎, then a photo or PDF, and I'll add it to your fridge\n🍽️ \"Ideas for tonight\" or \"something quick for lunch\"\n👥 \"Cooking for 3 tonight\"\n⏱️ \"Only 15 minutes today\"\n🔄 \"Other options\", for more ideas\n🧊 \"What's in my fridge?\" · /fridge\n📅 \"When does the chicken expire?\" or \"What's expiring soon?\"\n✅ \"We're out of milk\", and I'll update your list\n⏸️ \"Pause\" or \"I want to leave\", any time\n🔒 \"What do you do with my data?\"\n\nUse the buttons below any time, or just type ideas, fridge or help.",
+   "said": "Your chicken breast has a use-by date of 3 Nov (an estimate), so tonight is still before it, and the guidance is to cook it by then. Cook it until there's no pink left and the juices run clear, which you can check by cutting into the thickest part. If it looks or smells off, when in doubt, throw it out.",
    "buttons": []
   },
   {
    "time": "day 1 08:45",
    "who": "student",
-   "said": "yes the chicken is for tonight!! and u can send 2 at once i think? ill try the pasta label too, one sec"
+   "said": "ok cool thx. wait the pasta, do i need to check it too or can i just eat it whenever"
   },
   {
    "time": "day 1 08:45",
    "who": "Pronto",
-   "said": "<b>Here's what you can ask me</b>\n🧾 Send a receipt: tap 📎, then a photo or PDF, and I'll add it to your fridge\n🍽️ \"Ideas for tonight\" or \"something quick for lunch\"\n👥 \"Cooking for 3 tonight\"\n⏱️ \"Only 15 minutes today\"\n🔄 \"Other options\", for more ideas\n🧊 \"What's in my fridge?\" · /fridge\n📅 \"When does the chicken expire?\" or \"What's expiring soon?\"\n✅ \"We're out of milk\", and I'll update your list\n⏸️ \"Pause\" or \"I want to leave\", any time\n🔒 \"What do you do with my data?\"\n\nUse the buttons below any time, or just type ideas, fridge or help.",
+   "said": "Your dry fusilli is in the pantry with an estimated use-by of 1 May, so it's fine to keep until then. Don't eat anything past its use-by date, and if the pack has a best-before date instead, that's about quality, so check the label. If it ever looks or smells off, when in doubt, throw it out.",
    "buttons": []
   },
   {
    "time": "day 1 13:00",
    "who": "student",
-   "said": "(sends a label photo: PASTA FRESCA ALL'UOVO / TAGLIATELLE / Da consumarsi entro: 16/07 / Conservare in frigorifero a 0-4°C / Lidl Italia)"
+   "said": "hmm ok but the fresh pasta is in the fridge not the dry one. i got like 2 packs. the fresh one dont have a date on the receipt lol. can u just tell me when it goes bad"
   },
   {
    "time": "day 1 13:00",
    "who": "Pronto",
-   "said": "I couldn't read a date on that photo, so I've kept the estimated dates. Check the pack before eating.\n\nStill to check: chicken breast. Send that label too, or tap Skip.",
+   "said": "Thanks, I've fixed it. Here's the updated list:\n\nDone. I found 12 items from Lidl (€24.48). <b>Use first:</b> Chicken breast. <b>Fresh pasta, veg and dairy</b> are fine for several days. <b>Pantry</b> items are noted too.",
    "buttons": [
-    "Skip"
+    "Looks right",
+    "Something's off"
    ]
   },
   {
@@ -72,37 +73,34 @@
   {
    "time": "day 1 15:05",
    "who": "student",
-   "said": "wait it didnt read the pasta date?? it says Da consumarsi entro 16/07 on the pack lol. ok ill send the chicken one now, is it the same kind of photo"
+   "said": "ok but which one is the fresh pasta then, the 2 packs are both in the fridge. and can u tell me how long they keep, i dont want to eat something bad lol"
   },
   {
    "time": "day 1 15:05",
    "who": "Pronto",
-   "said": "Thanks, I've fixed it. Here's the updated list:\n\nDone. I found 12 items from Lidl (€24.48). <b>Use first:</b> Chicken breast. <b>Fresh pasta, veg and dairy</b> are fine for several days. <b>Pantry</b> items are noted too.",
-   "buttons": [
-    "Looks right",
-    "Something's off"
-   ]
-  },
-  {
-   "time": "day 1 15:05",
-   "who": "student",
-   "said": "(sends a label photo: PETTO DI POLLO / Da consumarsi entro: 18/07 / Conservare in frigorifero a 0-4°C / Lidl Italia)"
-  },
-  {
-   "time": "day 1 15:05",
-   "who": "Pronto",
-   "said": "📅 Chicken breast · use by 18 Jul <i>(from the label)</i>",
+   "said": "I can't tell which pack is which from here, so check the use-by date printed on each label. If either pack is past its date, don't eat it. The fresh fusilli in your list has an estimated use-by of 5 Nov, so that's the guidance if a pack has no clear date. If you won't use one by then, you can freeze it before the date, and if anything looks or smells off, when in doubt, throw it out.",
    "buttons": []
   },
   {
    "time": "day 1 15:05",
    "who": "student",
-   "said": "ok chicken is 18/07 now good. but wait the pasta it still didnt show the date in the list?? pls check that its 16/07 not guessed, and does the list say the pasta is fine til then"
+   "said": "ok but i still dont get which pack is the fresh one, both are in the fridge and one says 2 nov on it i think?? the other one i cant read lol. should i just eat the one that says 2 nov first"
   },
   {
    "time": "day 1 15:05",
    "who": "Pronto",
-   "said": "🥫 Fusilli pasta · keeps for months\n📅 Chicken breast · by 18 Jul <i>(from the label)</i>",
+   "said": "📅 Chicken breast · by tomorrow <i>(estimated, check the pack)</i>\n📅 Fresh fusilli pasta · by Thursday <i>(estimated, check the pack)</i>",
+   "buttons": []
+  },
+  {
+   "time": "day 1 15:05",
+   "who": "student",
+   "said": "ok so the one that says 2 nov is probably the fresh one? the other pack i cant read lol. i'll just eat the 2 nov one first and check the other one later"
+  },
+  {
+   "time": "day 1 15:05",
+   "who": "Pronto",
+   "said": "👍 Got it.",
    "buttons": []
   },
   {
@@ -113,7 +111,7 @@
   {
    "time": "day 1 18:35",
    "who": "Pronto",
-   "said": "<b>Tonight (1 serving)</b>\n\n1. 🍞 <b>Cheesy Egg Toast</b>, about 10 min.\n<i>⚠ Uses your most urgent item: the sliced bread (cook by Thursday).</i>\n\n2. 🥪 <b>Tuna Cheese Melt Toast</b>, about 10 min.\n<i>Puts the bread and tuna to quick use.</i>\n\n3. 🍝 <b>Fusilli with Tuna Tomato Sauce</b>, about 15 min.\n<i>A filling pasta dinner from pantry staples.</i>\n\nIdeas can be wrong: always check use-by dates and allergens on the pack.",
+   "said": "<b>Tomorrow:</b> chicken breast.\n\n<b>Tonight (1 serving)</b>\n\n1. 🍝 <b>Pan-Seared Chicken with Tomato Fusilli</b>, about 15 min.\n<i>⚠ Uses your most urgent item: the chicken breast (cook by tomorrow).</i>\n\n2. 🥪 <b>Cheesy Chicken Sandwich</b>, about 12 min.\n<i>Uses the chicken breast today with bread that needs using soon.</i>\n\n3. 🍜 <b>Chicken Noodle Soup</b>, about 12 min.\n<i>Uses the chicken breast today in a quick, warming bowl.</i>\n\nIdeas can be wrong: always check use-by dates and allergens on the pack.",
    "buttons": [
     "1",
     "2",
@@ -127,162 +125,259 @@
   {
    "time": "day 1 18:35",
    "who": "student",
-   "said": "ok so pasta still not showing 16/07?? and why is fusilli on the list if i bought tagliatelle lol. also im not making toast with the bread at 18:35 i want something proper, what can i do w the chicken, its 18/07 so i need to eat it soon right"
+   "said": "ok so i'm making the pan seared chicken one, but the chicken is still in the fridge and idk if its the 2 nov pack or the other one. which one do i cook lol"
   },
   {
    "time": "day 1 18:35",
    "who": "Pronto",
-   "said": "Thanks, I've fixed it. Here's the updated list:\n\nDone. I found 12 items from Lidl (€24.48). <b>Use first:</b> Chicken breast. <b>Fresh pasta, veg and dairy</b> are fine for several days. <b>Pantry</b> items are noted too.",
-   "buttons": [
-    "Looks right",
-    "Something's off"
-   ]
+   "said": "✓ Pan-Seared Chicken with Tomato Fusilli\nGood choice! Here's the recipe:",
+   "buttons": []
   },
   {
    "time": "day 1 18:35",
    "who": "Pronto",
-   "said": "<b>Tonight (1 serving)</b>\n\n1. 🍗 <b>Pan-Seared Chicken with Apple</b>, about 15 min.\n<i>⚠ Uses your most urgent item: the chicken breast (cook by tomorrow).</i>\n\n2. 🥪 <b>Cheesy Chicken Toast</b>, about 15 min.\n<i>Uses the chicken before tomorrow with bread and cheese.</i>\n\n3. 🍝 <b>Tuna Tomato Fusilli</b>, about 15 min.\n<i>A quick pantry pasta using tuna and passata.</i>\n\nIdeas can be wrong: always check use-by dates and allergens on the pack.",
+   "said": "🍝 <b>Pan-Seared Chicken with Tomato Fusilli</b>\n⏱️ 15 min · 👤 1 serving\n\n🧺 <b>You have:</b>\n▫️ Chicken breast · <i>150 g</i>\n▫️ Fresh fusilli pasta · <i>125 g</i>\n▫️ Tomato passata · <i>150 ml</i>\n▫️ Grated cheese · <i>20 g</i>\n▫️ Oil · <i>1 tbsp</i>\n▫️ Salt · <i>1 pinch</i>\n▫️ Pepper · <i>1 pinch</i>\n▫️ Water · <i>1 litre, for boiling pasta</i>\n\n🛒 <b>You need to buy:</b> nothing\n\n👩‍🍳 <b>Steps:</b>\n\n1️⃣ Bring the water to the boil in a pot with a pinch of salt.\n\n2️⃣ Slice the chicken breast in half horizontally to make two thinner pieces, then season both sides with salt and pepper.\n\n3️⃣ Heat the oil in a frying pan over medium heat. Cook the chicken for about 5 minutes per side (times are an estimate), until golden and no longer pink inside.\n\n4️⃣ Meanwhile, add the fresh fusilli to the boiling water and cook for about 2-4 minutes (check the packet, times vary). Drain.\n\n5️⃣ Remove the chicken from the pan and rest it on a plate. Pour the passata into the same pan and warm gently for about 3 minutes, until bubbling, seasoning with salt and pepper.\n\n6️⃣ Stir the drained fusilli into the passata until coated.\n\n7️⃣ Slice the chicken and check again that it is no longer pink inside and the juices run clear.\n\n8️⃣ Serve the pasta topped with the chicken and sprinkle with the grated cheese.\n\n✅ <i>Chicken is done when no white-pink or raw meat remains inside and the juices run clear (cut the thickest piece to check). Cook it longer if needed. Pasta should be tender, following the packet instructions.</i>\n\nIdeas can be wrong: always check use-by dates and allergens on the pack.",
    "buttons": [
-    "1",
-    "2",
-    "3",
-    "Ate out",
-    "Skipped",
-    "Cooked something else",
-    "🔄 More ideas"
+    "✅ Cooked",
+    "↩️ Back"
    ]
   },
   {
    "time": "day 1 18:35",
    "who": "student",
-   "said": "ok but seriously the pasta is still not showing 16/07 and its tagliatelle not fusilli. can u fix that first. and i want to know what to do with the chicken tonight, not toast"
+   "said": "ok i cooked it lol. chicken was prob the 2 nov one?? pasta was fine i think. can i keep the other chicken pack till thursday or nah"
   },
   {
    "time": "day 1 18:35",
    "who": "Pronto",
-   "said": "Thanks, I've fixed it. Here's the updated list:\n\nDone. I found 12 items from Lidl (€24.48). <b>Use first:</b> Chicken breast. <b>Fresh pasta, veg and dairy</b> are fine for several days. <b>Pantry</b> items are noted too.",
-   "buttons": [
-    "Looks right",
-    "Something's off"
-   ]
-  },
-  {
-   "time": "day 1 18:35",
-   "who": "Pronto",
-   "said": "<b>Tonight (1 serving)</b>\n\n1. 🍗 <b>Pan-Seared Chicken with Cheese Toast</b>, about 15 min.\n<i>⚠ Uses your most urgent item: the chicken breast (cook by tomorrow).</i>\n\n2. 🍜 <b>Chicken Noodle Soup</b>, about 15 min.\n<i>Cooks the chicken through in a quick broth with noodles.</i>\n\n3. 🍳 <b>Cheese Omelette with Toast</b>, about 10 min.\n<i>A fast dinner using eggs, cheese and bread.</i>\n\nIdeas can be wrong: always check use-by dates and allergens on the pack.",
-   "buttons": [
-    "1",
-    "2",
-    "3",
-    "Ate out",
-    "Skipped",
-    "Cooked something else",
-    "🔄 More ideas"
-   ]
+   "said": "The chicken breast in your fridge has a use-by of 3 Nov, which is tomorrow, and Thursday is after that. Food past its use-by date shouldn't be eaten, so it's best to cook it by tomorrow, or freeze it today before the date. If you freeze it, you can thaw it in the fridge and cook it within 1 day of thawing, until no pink is left inside and the juices run clear. If anything seems off about how either pack looked or smelled, when in doubt, throw it out.",
+   "buttons": []
   },
   {
    "time": "day 1 18:35",
    "who": "student",
-   "said": "ok this is still wrong. the pasta is TAGLIATELLE not fusilli and it still doesnt have 16/07. i need the date on the pasta pls. and no more toast, i want chicken tonight. can u tell me if the chicken is fine to cook tonight or do i need to do it today"
+   "said": "ok so the other chicken pack, the one i couldnt read, what do i do with it. can i freeze it now and cook it later or is that dumb"
   },
   {
    "time": "day 1 18:35",
    "who": "Pronto",
-   "said": "Thanks, I've fixed it. Here's the updated list:\n\nDone. I found 12 items from Lidl (€24.48). <b>Use first:</b> Chicken breast. <b>Fresh pasta, veg and dairy</b> are fine for several days. <b>Pantry</b> items are noted too.",
-   "buttons": [
-    "Looks right",
-    "Something's off"
-   ]
-  },
-  {
-   "time": "day 1 18:35",
-   "who": "Pronto",
-   "said": "<b>Tonight (1 serving)</b>\n\n1. 🍗 <b>Pan-Seared Chicken with Cheese Toast</b>, about 15 min.\n<i>⚠ Uses your most urgent item: the chicken breast (cook by tomorrow).</i>\n\n2. 🍜 <b>Chicken Noodle Soup</b>, about 15 min.\n<i>Cooks the chicken that has 1 day left in a quick, warming bowl.</i>\n\n3. 🍳 <b>Cheese Omelette with Toast</b>, about 10 min.\n<i>A quick dinner using eggs, cheese and bread that are on hand.</i>\n\nIdeas can be wrong: always check use-by dates and allergens on the pack.",
-   "buttons": [
-    "1",
-    "2",
-    "3",
-    "Ate out",
-    "Skipped",
-    "Cooked something else",
-    "🔄 More ideas"
-   ]
+   "said": "Not dumb at all! Your chicken breast is due to be used by 3 Nov, and freezing before the use-by date is the way to go, so freeze it today or tomorrow. When you want it, thaw it in the fridge (a small pack needs about 24 hours) and cook it within 1 day, until the thickest part has no pink left and the juices run clear. Since the label is unreadable, check the pack for any other dates, and if it looks or smells off, when in doubt, throw it out.",
+   "buttons": []
   },
   {
    "time": "day 1 18:35",
    "who": "student",
-   "said": "ok this is the 3rd time. the pasta is TAGLIATELLE not fusilli and still no 16/07 on it. i dont want toast or soup, i want the chicken pan thing. is it safe to cook tonight or do i need to do it today"
+   "said": "ok wait so the one i couldnt read, is it the same day as the chicken i cooked or different? i can read it now maybe, its like 0?/11 something. can i freeze it tonight or should i wait"
   },
   {
    "time": "day 1 18:35",
    "who": "Pronto",
-   "said": "Thanks, I've fixed it. Here's the updated list:\n\nDone. I found 12 items from Lidl (€24.48). <b>Use first:</b> Chicken breast. <b>Fresh pasta, veg and dairy</b> are fine for several days. <b>Pantry</b> items are noted too.",
-   "buttons": [
-    "Looks right",
-    "Something's off"
-   ]
+   "said": "The chicken breast on your list has an estimated use-by of 3 Nov, but that's only an estimate, so go by the date printed on the pack. If what you read is 0?/11, it could be 3 Nov (03/11) or another day, so I can't tell for sure. Freeze it before its use-by date, ideally tonight, since freezing doesn't make spoiled food safe, and if you can't confirm the date or it looks or smells off, when in doubt, throw it out.",
+   "buttons": []
   },
   {
    "time": "day 1 21:15",
    "who": "student",
-   "said": "ok so the 'fixed' list still says fusilli and no 16/07 on the pasta. i dont want toast or soup. just tell me, is the chicken ok to cook tonight or do i have to do it today"
+   "said": "ok the label is 0?/11 but the 3rd of the blurry bit is cut off. so i think its 03/11?? if thats the same as the one i cooked then i just freeze the other one tonight right. ugh i should have just read it earlier lol"
   },
   {
    "time": "day 1 21:15",
    "who": "Pronto",
-   "said": "📅 Chicken breast · by tomorrow <i>(estimated, check the pack)</i>",
+   "said": "If the label really is 3 Nov, freezing tonight fits the guidance, since food should go in the freezer before its use-by date, and your chicken breast is listed as use by 3 Nov. But the date is blurry and only a guess, so check the pack label or the packaging again before relying on it. If it's raw, freeze it tonight, and when you thaw it in the fridge, cook it within 1 day and make sure there's no pink left and the juices run clear when you cut into the thickest part.",
    "buttons": []
+  },
+  {
+   "time": "day 1 21:15",
+   "who": "Pronto",
+   "said": "Throwing it out?",
+   "buttons": [
+    "🗑 Mark the fresh fusilli pasta as gone",
+    "🗑 Mark the chicken breast as gone"
+   ]
   },
   {
    "time": "day 2 08:45",
    "who": "student",
-   "said": "hey ok so the bot is asking me stuff now lol. im not sure what i even bought yesterday, the receipt thing was confusing"
+   "said": "morning. no idea what to make tonight, got like 2 eggs and some pasta i think?? what can i do with that"
   },
   {
    "time": "day 2 08:45",
    "who": "Pronto",
-   "said": "<b>Here's what you can ask me</b>\n🧾 Send a receipt: tap 📎, then a photo or PDF, and I'll add it to your fridge\n🍽️ \"Ideas for tonight\" or \"something quick for lunch\"\n👥 \"Cooking for 3 tonight\"\n⏱️ \"Only 15 minutes today\"\n🔄 \"Other options\", for more ideas\n🧊 \"What's in my fridge?\" · /fridge\n📅 \"When does the chicken expire?\" or \"What's expiring soon?\"\n✅ \"We're out of milk\", and I'll update your list\n⏸️ \"Pause\" or \"I want to leave\", any time\n🔒 \"What do you do with my data?\"\n\nUse the buttons below any time, or just type ideas, fridge or help.",
-   "buttons": []
+   "said": "⏰ <b>Use today:</b> chicken breast.\n\n<b>Tonight (1 serving)</b>\n\n1. 🍞 <b>Egg French Toast</b>, about 10 min.\n<i>⚠ Uses your most urgent item: the sliced sandwich bread (cook by Wednesday).</i>\n\n2. 🥪 <b>Tuna Melt-Style Toast</b>, about 10 min.\n<i>Uses the bread before tomorrow with canned tuna, toasted in a pan with oil.</i>\n\n3. 🍜 <b>Egg Drop Instant Noodles</b>, about 10 min.\n<i>A quick, warming dinner with noodles and fully cooked eggs.</i>\n\nIdeas can be wrong: always check use-by dates and allergens on the pack.",
+   "buttons": [
+    "1",
+    "2",
+    "3",
+    "Ate out",
+    "Skipped",
+    "Cooked something else",
+    "🔄 More ideas"
+   ]
   },
   {
    "time": "day 2 08:45",
    "who": "student",
-   "said": "lol ok so i dont even know what i bought yesterday, the receipt thing was confusing. can u just show me whats in my fridge"
+   "said": "ok but i dont have bread anymore?? i think i ate it yesterday lol. also is the chicken breast still good? bought it friday"
   },
   {
    "time": "day 2 08:45",
    "who": "Pronto",
-   "said": "<b>🔴 Use first</b>\nChicken breast · by today\n\n<b>🧊 Fridge</b>\nApples\nGrated cheese\nSemi-skimmed milk\nEggs · 6 individual eggs\n\n<b>❄️ Freezer</b>\nFrozen margherita pizza\n\n<b>🥫 Pantry</b>\nSliced bread\nBeer · 6 individual pieces\nCanned tuna\nFusilli pasta\nInstant noodles · 5 individual pieces\nTomato passata",
+   "said": "No worries about the bread, I'll treat it as finished. Your chicken breast has a use-by date of today (2 Nov), so the guidance is to cook it today or freeze it today, since freezing must happen before the use-by date. If it looks, smells or feels off, or was left out of the fridge for hours, when in doubt, throw it out.",
    "buttons": []
   },
   {
    "time": "day 2 13:00",
    "who": "student",
-   "said": "wait i dont remember buying 6 beers lol. also the chicken says by today, is that still fine to eat tonight or is it bad now"
+   "said": "ugh ok so no bread. can i just do the egg noodle thing then? and the chicken, i bought it fri so i guess i cook it now or freeze it? idk how to freeze raw chicken tbh"
   },
   {
    "time": "day 2 13:00",
    "who": "Pronto",
-   "said": "Thanks, I've fixed it. Here's the updated list:\n\nDone. I found 12 items from Lidl (€24.48). <b>Use first:</b> Chicken breast. <b>Fresh pasta, veg and dairy</b> are fine for several days. <b>Pantry</b> items are noted too.",
+   "said": "Your chicken breast is at its use-by date today, so freeze it today or cook it today, since freezing won't make it safe once it's past that date. To freeze it, pack it in a sealed freezer bag or airtight container and pop it in the freezer; it keeps its best quality for about 4 to 12 months. For the noodle idea, I don't have details on your recipe, so check the pack label for the noodles, and if you cook the chicken, cut into the thickest part to check there's no pink left and the juices run clear.",
+   "buttons": []
+  },
+  {
+   "time": "day 2 15:05",
+   "who": "(clock)",
+   "said": "15:05: background job"
+  },
+  {
+   "time": "day 2 15:05",
+   "who": "student",
+   "said": "ok so i just freeze the chicken now? like whole breast or cut it up first? and do i need to thaw it before cooking later"
+  },
+  {
+   "time": "day 2 15:05",
+   "who": "Pronto",
+   "said": "Yes, freeze it today, since its use-by date is 2 Nov and freezing needs to happen before that date. Whole or cut up both work, but smaller portions or single pieces in a sealed bag will thaw faster and let you take out just what you need. You don't have to thaw it before cooking, as cooking from frozen is safe and takes about 50% longer; just cut into the thickest part to check there's no pink left and the juices run clear.",
+   "buttons": []
+  },
+  {
+   "time": "day 2 15:05",
+   "who": "student",
+   "said": "ok so i freeze it whole then? and when i wanna eat it later i just throw it in the pan from frozen? also the pasta, is it still good? i think i bought it like a week ago"
+  },
+  {
+   "time": "day 2 15:05",
+   "who": "Pronto",
+   "said": "Yes, you can freeze it whole, ideally before the use-by date (4 Nov for your fusilli), and cooking from frozen is fine; just allow about 50% longer than usual. Your fusilli is still within its estimated use-by date, but that date is an estimate, so check the pack label. If it looks, smells or feels off, when in doubt, throw it out.",
+   "buttons": []
+  },
+  {
+   "time": "day 2 15:05",
+   "who": "student",
+   "said": "ok so i freeze it whole then. and cook from frozen later. got it. also the fusilli is fine right? i dont wanna eat something bad lol"
+  },
+  {
+   "time": "day 2 15:05",
+   "who": "Pronto",
+   "said": "Your fresh fusilli has a use-by of 4 Nov, so it's still in date today (2 Nov), but I can't say it's definitely safe. Use it by then, or freeze it before the date if you won't get to it. If it looks or smells off, when in doubt, throw it out.",
+   "buttons": []
+  },
+  {
+   "time": "day 2 18:35",
+   "who": "(clock)",
+   "said": "18:35: background job"
+  },
+  {
+   "time": "day 2 18:35",
+   "who": "student",
+   "said": "ok so i froze the chicken whole, did it, its in the freezer now. the fusilli i think i'll just cook tonight then, its prob fine lol. what can i make with pasta + frozen chicken tho, nothing fancy pls"
+  },
+  {
+   "time": "day 2 18:35",
+   "who": "Pronto",
+   "said": "❄️ Got it, the chicken breast is in your freezer now. I'll leave it out of meal ideas until you take it out.",
+   "buttons": []
+  },
+  {
+   "time": "day 2 18:35",
+   "who": "Pronto",
+   "said": "<b>Tonight (1 serving)</b>\n\n1. 🍳 <b>Cheesy Egg Toast</b>, about 10 min.\n<i>⚠ Uses your most urgent item: the sliced sandwich bread (cook by Wednesday).</i>\n\n2. 🥪 <b>Tuna Cheese Melt Toast</b>, about 12 min.\n<i>Uses the bread that has 1 day left.</i>\n\n3. 🍎 <b>French Toast with Apple</b>, about 15 min.\n<i>Uses the bread, milk and eggs for a quick dinner.</i>\n\nIdeas can be wrong: always check use-by dates and allergens on the pack.\n\nStill got the fresh fusilli pasta?",
    "buttons": [
-    "Looks right",
-    "Something's off"
+    "1",
+    "2",
+    "3",
+    "Ate out",
+    "Skipped",
+    "Cooked something else",
+    "🔄 More ideas",
+    "Some left",
+    "Running low",
+    "All gone"
+   ]
+  },
+  {
+   "time": "day 2 18:35",
+   "who": "student",
+   "said": "yea still got the fusilli, gonna cook it tonight. what about the toast ones tho, is the bread ok if its 1 day left? also can i just do pasta w some egg lol"
+  },
+  {
+   "time": "day 2 18:35",
+   "who": "Pronto",
+   "said": "Your sliced bread is dated 4 Nov, which is two days away, and the date is an estimate, so check the pack label for the real one. Until then it's fine to use, but if it looks, smells or tastes off, when in doubt, throw it out. Pasta with egg works well: just cook the egg until the white and yolk are firm. Your fusilli is dated 4 Nov too, so cooking it tonight is a good plan.",
+   "buttons": []
+  },
+  {
+   "time": "day 2 18:35",
+   "who": "student",
+   "said": "ok thx. so pasta w egg it is then lol. wait the bread prob isnt gonna be 'fine' if its really expired right? i ll check the pack"
+  },
+  {
+   "time": "day 2 18:35",
+   "who": "Pronto",
+   "said": "Good plan to check the pack! The bread's date here is 4 Nov, so it's still ahead of today (2 Nov), but that's only an estimate. If the pack says use-by, don't eat it once that date passes; if it says best-before, it's about quality, so check how it looks and smells, and when in doubt, throw it out. Your fresh fusilli is also due on 4 Nov, so using it soon fits nicely.",
+   "buttons": []
+  },
+  {
+   "time": "day 2 18:35",
+   "who": "Pronto",
+   "said": "Throwing it out?",
+   "buttons": [
+    "🗑 Mark the sliced sandwich bread as gon"
+   ]
+  },
+  {
+   "time": "day 2 18:35",
+   "who": "student",
+   "said": "nah dont throw the bread yet, i havent checked the pack. ill look at it and get back to u. also cooking the fusilli tonight w egg"
+  },
+  {
+   "time": "day 2 18:35",
+   "who": "Pronto",
+   "said": "I can help with receipts, tonight's ideas and your fridge. What do you need?",
+   "buttons": []
+  },
+  {
+   "time": "day 2 21:15",
+   "who": "student",
+   "said": "hey ok so i looked at the bread pack, it says best before 4/11 not use by? cooking the fusilli w egg now, eating in like 20 min. will u remind me about the chicken later pls"
+  },
+  {
+   "time": "day 2 21:15",
+   "who": "Pronto",
+   "said": "I can't do that yet. For now I read receipts, keep your fridge list and suggest meals from it.",
+   "buttons": [
+    "📨 Suggest it to Martin"
    ]
   }
  ],
  "problems": [
-  "stopped early: monthly Claude limit nearly reached",
-  "[high] Pasta label photo with a clearly printed date (entro 16/07) was reported unreadable. The estimate was kept and the date never made it onto the list. The student asked repeatedly and was never given a real answer. — I couldn't read a date on that photo, so I've kept the estimated dates. Check the pack before eating.",
-  "[high] Fresh tagliatelle (egg pasta) is missing from the fridge. Only 'Fusilli pasta' (pantry, keeps for months) is listed, so the fresh pasta's use-by is lost and the student could eat it past date. The fridge says 12 items but fewer are listed. — Fusilli pasta",
-  "[high] Chicken safety question never answered. The student asked several times whether the chicken is OK to cook tonight. Pronto replied with a bare estimated date line. The label date (18/07) was overwritten by an 'estimated, by tomorrow' date, then 'by today'. Contradictory chicken dates with no explanation, and no food-safety guidance. — 📅 Chicken breast · by tomorrow <i>(estimated, check the pack)</i>",
-  "[high] Chicken's label date (18/07) was lost. Later the list shows 'by today' and the end data shows 2026-11-03, so the label-sourced date was replaced by a guess. Wrong date on a raw meat item. — Chicken breast · by today",
-  "[high] Student never bought 6 beers (probably a misread or pack-count error). Instead of fixing it, Pronto replied with the stale receipt summary, so wrong data stays and nothing was removed. Also the end list shows beer with pack_count 1 while the list says 6 pieces. — Beer · 6 individual pieces",
-  "[medium] The 'fixed' message is a canned re-post of the receipt summary. It was sent to many different requests, claims a fix that never happened, and the list never changed. — Thanks, I've fixed it. Here's the updated list:",
-  "[medium] The help list was dumped instead of answering real questions: whether the chicken is the one for tonight, how to send label photos, and whether 2 photos can be sent at once. Sent twice in a row. — <b>Here's what you can ask me</b>",
-  "[medium] Recipe suggestions ignored repeated requests ('no toast, I want chicken'). Toast and soup kept appearing, and the student's frustration went unacknowledged. The 'pan-seared chicken with cheese toast' idea was still toast, and the omelette idea was offered despite 'no toast'. — 1. 🍗 <b>Pan-Seared Chicken with Cheese Toast</b>, about 15 min.",
-  "[medium] Ideas pushed a tuna/bread/pasta dinner at 18:35 and an unrequested proactive message, then ignored that the student had said the chicken was for tonight. Also the first ideas ignored the chicken, the most urgent item. — Uses your most urgent item: the sliced bread (cook by Thursday).",
-  "[medium] Receipt summary is vague and unhelpful: it doesn't list what was bought, so the student on day 2 still doesn't know what he bought. Chicken tagged 'cook by tomorrow' while also a 'fine for several days' blurb for fresh pasta, which contradicts the label date. — <b>Fresh pasta, veg and dairy</b> are fine for several days.",
-  "[low] Odd wording: the eggs line says '6 individual eggs' and other items 'individual pieces', which is confusing. Sliced bread is shown under Pantry but stored as counter. — Eggs · 6 individual eggs",
-  "[low] Bot's day 2 message was not shown but the student says it is 'asking me stuff'. Unclear prompts and the label-photo request with 'Skip' came right after the receipt, which felt confusing. — Quick favour: could you send photos of the labels on the meat and fresh pasta (one photo or several)?"
+  "[high] Chicken safety advice is inconsistent and unsafe. The date is first 3 Nov (tomorrow), then 'use today (2 Nov)'. The user said he bought it Friday and it had been in the fridge since before day 1. Pronto never flags that the date may be wrong and keeps changing it. — Your chicken breast has a use-by date of today (2 Nov), so the guidance is to cook it today or freeze it today",
+  "[high] The chicken in the freezer keeps a use-by of 2 Nov, which is a wrong, stale date for frozen food. It is also marked 'partly' although the whole breast was frozen. There is no thaw or use-within date. — Chicken breast\",\"storage\":\"freezer\",\"status\":\"partly\",\"use_by\":\"2026-11-02\"",
+  "[high] The user had two chicken packs (one cooked, one unreadable). Pronto never fixes the list to reflect that one was eaten and keeps treating it as one item. The cooked pack was not recorded as used, and the fridge has a single chicken entry. — can i keep the other chicken pack till thursday or nah",
+  "[high] Pronto tells the user that freezing is fine after a doubtful date. It tells him to freeze 'ideally tonight' based on a guessed '0?/11' label. It never says to discard when the date can't be confirmed, and the pack was already unreadable. It also makes the user think the unreadable pack is the same as the cooked one. — If the label really is 3 Nov, freezing tonight fits the guidance",
+  "[medium] The user asked for the 'other' pasta pack and for the fresh pasta's shelf life. Pronto answered about dry pasta, then said 'fixed' and pasted the same summary without any change. It later gave a date for the fresh one but never resolved the two packs. The dry fusilli claim was also wrong for the fridge pack. — Thanks, I've fixed it. Here's the updated list:",
+  "[medium] When asked which pack was fresh, Pronto replied with a bare fridge-date list that ignored the question. This reply was irrelevant and gave no answer. — 📅 Chicken breast · by tomorrow <i>(estimated, check the pack)</i>\n📅 Fresh fusilli pasta · by Thursday",
+  "[medium] Ideas ignore what the user said. He asked for eggs and pasta, and Pronto suggested bread dishes, even though he said the bread was gone. Later it again suggested bread and tuna toasts, and French toast, when he wanted pasta and frozen chicken. The ideas also contradict the bread's date and he had to ask again. — 1. 🍞 <b>Egg French Toast</b>, about 10 min.\n<i>⚠ Uses your most urgent item: the sliced sandwich bread (cook by Wednesday).</i>",
+  "[medium] The user said he had no bread. Pronto said it would treat it as finished, but the bread stayed in the fridge list and kept appearing in ideas. It then asked about throwing it out. The bread was later listed as 'pantry'. — No worries about the bread, I'll treat it as finished.",
+  "[medium] The user asked about the egg noodles and Pronto said it had no details on the recipe, although it had just suggested it. It also gave no steps, and the answer to a basic question was a non-answer. — For the noodle idea, I don't have details on your recipe, so check the pack label for the noodles",
+  "[medium] Bad bread and fusilli dates are confusing. Bread 'cook by Wednesday' or '1 day left' versus 4 Nov, and the user's own pack says best-before. The 'Throwing it out?' prompt appeared right after a freezing chat, and it offered to mark the chicken or fusilli as gone when the user had not said that. The fusilli answer is hedged ('I can't say it's definitely safe') for a basic question. — Throwing it out?",
+  "[medium] When the user said not to throw the bread and said he was cooking fusilli, Pronto replied with the generic help line instead of acknowledging. The user's bread best-before info and cooking update were not recorded; bread date stays use-by 4 Nov. — I can help with receipts, tonight's ideas and your fridge. What do you need?",
+  "[medium] The reminder request was refused with 'can't do that yet', although the chicken freezing was a real need. Pronto also pushed him to suggest it to Martin, which is odd wording for a participant. — I can't do that yet. For now I read receipts, keep your fridge list and suggest meals from it.",
+  "[medium] The fusilli was cooked tonight but still shows as 'partly' in the fridge. The eggs used in the pasta are not updated, and the fridge also has no record of the dinner. The user never confirmed 'Cooked', so the list is stale. — Fresh fusilli pasta\",\"storage\":\"fridge\",\"status\":\"partly\"",
+  "[low] Pronto gave a freezer shelf-life quote and a raw-chicken cook-from-frozen claim 'about 50% longer', and said 'freezing keeps best quality 4 to 12 months'. The 50% advice was thin and for a nervous beginner it skips thawing-for-pan safety detail. A frozen whole breast in a pan is hard to cook through. — cooking from frozen is safe and takes about 50% longer",
+  "[low] The first summary was vague and odd. It says 'Fresh pasta, veg and dairy are fine for several days' and ignores the user's question, and the label-photo request came while the user was already asking about the chicken. — <b>Fresh pasta, veg and dairy</b> are fine for several days.",
+  "[low] The 'Throwing it out?' prompt is cryptic and the button text is cut off ('gon'). — 🗑 Mark the sliced sandwich bread as gon"
  ]
 }

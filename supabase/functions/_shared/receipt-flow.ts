@@ -71,8 +71,8 @@ export async function applyLabelDates(
       const read = onDate(new Date(`${d.use_by}T12:00:00Z`), "UTC");
       lines.push(T.labelOdd(name, read, escapeHtml(shortName(it.name).toLowerCase())));
       ask.push([
-        { text: T.labelOddYes(read), callback_data: `ld:y:${d.id}:${d.use_by.replace(/-/g, "")}` },
-        { text: T.labelOddNo, callback_data: `ld:n:${d.id}` },
+        { text: T.labelOddYes(shortName(it.name), read).slice(0, 60), callback_data: `ld:y:${d.id}:${d.use_by.replace(/-/g, "")}` },
+        { text: T.labelOddNo(shortName(it.name)).slice(0, 60), callback_data: `ld:n:${d.id}` },
       ]);
       continue;
     }

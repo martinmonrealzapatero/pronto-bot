@@ -32,45 +32,41 @@
   {
    "time": "day 1 08:45",
    "who": "family",
-   "said": "(sends a label photo: POLLO PETTO FESCO / Da consumare entro 12/03 / Conad)"
+   "said": "(sends a label photo: Pollo petto fresco / Scad. 12/03 / Conservare in frigo 0-4°C / Macinato misto / Scad. 11/03 / Pasta fresca all'uovo / Scad. 14/03)"
   },
   {
    "time": "day 1 08:45",
    "who": "Pronto",
-   "said": "📅 Chicken breast · use by 12 Mar <i>(from the label)</i>\n\nStill to check: mixed minced meat. Send that label too, or tap Skip.",
+   "said": "📅 I read 12 Mar for the Chicken breast, which is unusual for it. Is that what the label says? If it's a different date, just type it, for example \"chicken breast 5 Nov\".\n📅 I read 11 Mar for the Mixed minced meat, which is unusual for it. Is that what the label says? If it's a different date, just type it, for example \"mixed minced meat 5 Nov\".\n\nStill to check: chicken breast, mixed minced meat. Send those labels too, or tap Skip.",
    "buttons": [
+    "Yes, 12 Mar",
+    "No, keep the estimate",
+    "Yes, 11 Mar",
+    "No, keep the estimate",
     "Skip"
    ]
   },
   {
    "time": "day 1 08:45",
    "who": "family",
-   "said": "(sends a label photo: MACINATO MISTO / Da consumare entro 13/03 / Conad)"
+   "said": "Yes the chicken label says 12/03, that's right. The mince one says 11/03 too, so yes to that as well. Thanks Pronto, that's way easier than guessing."
   },
   {
    "time": "day 1 08:45",
    "who": "Pronto",
-   "said": "📅 Mixed minced meat · use by 13 Mar <i>(from the label)</i>",
+   "said": "Sorry, I didn't quite get that. You can tell me what you ate, finished, opened or froze, ask what to cook, or tap ❓ Help.",
    "buttons": []
   },
   {
    "time": "day 1 13:00",
    "who": "family",
-   "said": "ok nice, that's exactly what I needed. quick q: can you tell me what i can cook tonight with the chicken? cooking for 4 tonight"
+   "said": "(taps [Yes, 12 Mar])"
   },
   {
    "time": "day 1 13:00",
    "who": "Pronto",
-   "said": "<b>Tonight (4 servings)</b>\n\n1. 🍗 <b>Chicken Parmigiana Bake</b>, about 40 min.\n<i>⚠ Uses your most urgent item: the sliced bread (cook by Thursday).</i>\n\n2. 🥕 <b>Breaded Chicken Strips with Carrot and Courgette Sticks</b>, about 35 min.\n<i>Turns the bread into a crunchy coating for the chicken, with roasted veg on the side.</i>\n\n3. 🍝 <b>Chicken and Courgette Penne in Tomato Sauce</b>, about 35 min.\n<i>A filling pasta dinner for 4 with chicken, courgettes and passata.</i>\n\nIdeas can be wrong: always check use-by dates and allergens on the pack.",
-   "buttons": [
-    "1",
-    "2",
-    "3",
-    "Ate out",
-    "Skipped",
-    "Cooked something else",
-    "🔄 More ideas"
-   ]
+   "said": "📅 Chicken breast · use by 12 Mar <i>(from the label)</i>",
+   "buttons": []
   },
   {
    "time": "day 1 15:05",
@@ -80,43 +76,34 @@
   {
    "time": "day 1 15:05",
    "who": "family",
-   "said": "(taps [2])"
+   "said": "Thanks! Mince is 11/03 too, so that one's confirmed. Can you tell me what's left of the chicken and how much pasta I have? I'm planning dinner for 6 this weekend."
   },
   {
    "time": "day 1 15:05",
    "who": "Pronto",
-   "said": "✓ Breaded Chicken Strips with Carrot and Courgette Sticks\nGood choice! Here's the recipe:",
-   "buttons": []
-  },
-  {
-   "time": "day 1 15:05",
-   "who": "Pronto",
-   "said": "🥕 <b>Breaded Chicken Strips with Carrot and Courgette Sticks</b>\n⏱️ 35 min · 👤 4 servings\n\n🧺 <b>You have:</b>\n▫️ Chicken breast · <i>600 g</i>\n▫️ Fresh eggs · <i>2 (about 100 g)</i>\n▫️ Sliced bread · <i>4 slices (about 120 g)</i>\n▫️ Parmesan, finely grated · <i>40 g</i>\n▫️ Carrots · <i>300 g</i>\n▫️ Courgettes · <i>300 g</i>\n▫️ Oil · <i>4 tbsp</i>\n▫️ Salt · <i>1 tsp</i>\n▫️ Pepper · <i>1/2 tsp</i>\n\n🛒 <b>You need to buy:</b> nothing\n\n👩‍🍳 <b>Steps:</b>\n\n1️⃣ Heat the oven to about 200°C (180°C fan). Line a large tray with baking paper, or lightly oil it. Oven temperatures vary, so check your oven's guidance.\n\n2️⃣ Toast the bread lightly, then blitz or crush it into fine crumbs. Mix in the Parmesan, 1/2 tsp salt and the pepper on a plate.\n\n3️⃣ Beat the eggs in a shallow bowl. Cut the chicken into strips about 1.5 cm thick.\n\n4️⃣ Dip each chicken strip in the egg, then press into the crumb mix to coat. Place on the tray and drizzle with 2 tbsp oil. Wash your hands and board after handling raw chicken.\n\n5️⃣ Peel the carrots and cut into sticks. Cut the courgettes into similar sticks. Toss with 2 tbsp oil and 1/2 tsp salt on a second tray.\n\n6️⃣ Put the carrots in the oven first and bake for about 10 minutes. Then add the chicken tray and the courgettes to the oven.\n\n7️⃣ Bake everything for about 15-20 minutes more, turning the chicken strips once halfway. Times are estimates and vary by oven and strip thickness.\n\n8️⃣ Rest for 2 minutes, then serve the chicken strips with the vegetable sticks.\n\n✅ <i>Chicken is done when the thickest strip, cut open, is white all the way through with no pink and the juices run clear. Carrots should be tender when pierced with a fork. If not, bake a few more minutes.</i>\n\nIdeas can be wrong: always check use-by dates and allergens on the pack.",
-   "buttons": [
-    "✅ Cooked",
-    "↩️ Back"
-   ]
-  },
-  {
-   "time": "day 1 15:05",
-   "who": "family",
-   "said": "ok thanks, the recipe looks good. is it ok to do the chicken strips a bit thinner if i have kids eating? also what about the leftover bread, do i need to use it all tonight"
-  },
-  {
-   "time": "day 1 15:05",
-   "who": "Pronto",
-   "said": "Yes, thinner strips are fine and actually cook faster, so just check a minute or two early: cut into the thickest strip and make sure there's no pink left and the juices run clear. Leftover bread doesn't need using tonight; keep it in a bag or bread bin and use it tomorrow, or freeze it for later (you can also blitz stale slices into breadcrumbs).",
+   "said": "• Chicken breast · unopened\n• Penne rigate · unopened\n• Spaghetti · unopened\n\n<i>I only know whether a pack is opened and how often you've cooked with it, not exactly how much is left.</i>",
    "buttons": []
   },
   {
    "time": "day 1 15:05",
    "who": "family",
-   "said": "Thanks! Ok so I'm putting the chicken strips in the oven around 16:30 then. Quick one, the mixed minced meat, do I need to label it too or can I skip that one?"
+   "said": "ok thanks. so the chicken is unopened, how many grams is in the pack? i need to know if its enough for 6 people this weekend"
   },
   {
    "time": "day 1 15:05",
    "who": "Pronto",
-   "said": "I'm not sure what you mean by labelling, and there's no mince in Breaded Chicken Strips with Carrot and Courgette Sticks, so you can skip it for this recipe. If you're prepping mince separately and want to label it for the fridge or freezer, that's optional but handy, and when you do cook it, make sure there's no pink left and the juices run clear.",
+   "said": "• Chicken breast · unopened\n\n<i>I only know whether a pack is opened and how often you've cooked with it, not exactly how much is left.</i>",
+   "buttons": []
+  },
+  {
+   "time": "day 1 15:05",
+   "who": "family",
+   "said": "ok so it doesn't know the weight? I need to know if chicken is enough for 6 this weekend. can you check the pack size somehow or should i just weigh it myself"
+  },
+  {
+   "time": "day 1 15:05",
+   "who": "Pronto",
+   "said": "• Chicken breast · unopened\n\n<i>I only know whether a pack is opened and how often you've cooked with it, not exactly how much is left.</i>",
    "buttons": []
   },
   {
@@ -126,68 +113,93 @@
   },
   {
    "time": "day 1 18:35",
+   "who": "Pronto",
+   "said": "<b>Tomorrow:</b> mixed minced meat.\n\n<b>Tonight (4 servings)</b>\n\n1. 🍝 <b>Baked Penne with Meat Sauce and Mozzarella</b>, about 45 min.\n<i>⚠ Uses your most urgent item: the mixed minced meat (cook by tomorrow).</i>\n\n2. 🍝 <b>Spaghetti Bolognese with Grated Parmesan</b>, about 35 min.\n<i>Uses the minced meat today in a family favourite.</i>\n\n3. 🧆 <b>Courgette and Carrot Meatballs with Tomato Sauce</b>, about 45 min.\n<i>Uses the minced meat and bread before it goes stale.</i>\n\nIdeas can be wrong: always check use-by dates and allergens on the pack.",
+   "buttons": [
+    "1",
+    "2",
+    "3",
+    "Ate out",
+    "Skipped",
+    "Cooked something else",
+    "🔄 More ideas"
+   ]
+  },
+  {
+   "time": "day 1 18:35",
    "who": "family",
-   "said": "Hey, dinner's done! The chicken strips were a hit with the kids, even the thin ones. Should I have the leftover bread for tomorrow or is it going stale already?"
+   "said": "ok so for tonight we're 4 and the minced meat needs to be used by tomorrow, so the baked penne one makes sense. but can you tell me how many grams the chicken pack was? I still need that for 6 people this weekend. if you can't know, I'll just weigh it myself"
   },
   {
    "time": "day 1 18:35",
    "who": "Pronto",
-   "said": "📅 Sliced bread · by Thursday <i>(estimated, check the pack)</i>",
+   "said": "• Chicken breast · unopened\n\n<i>I only know whether a pack is opened and how often you've cooked with it, not exactly how much is left.</i>",
    "buttons": []
   },
   {
    "time": "day 1 18:35",
    "who": "family",
-   "said": "Thanks! Good to know the bread lasts till Thursday. Kids loved the strips, I'll do them again next week. Did you say the bread goes stale by tomorrow or is it fine?"
+   "said": "ok thanks for the honest answer. then i'll just weigh the chicken myself tonight when i get home. and can you tell me which one is best for 6 people tomorrow if i make the baked penne for tonight?"
   },
   {
    "time": "day 1 18:35",
    "who": "Pronto",
-   "said": "📅 Sliced bread · by Thursday <i>(estimated, check the pack)</i>",
-   "buttons": []
+   "said": "I can't do that yet. For now I read receipts, keep your fridge list and suggest meals from it.",
+   "buttons": [
+    "📨 Suggest it to Martin"
+   ]
   },
   {
    "time": "day 1 18:35",
    "who": "family",
-   "said": "Thanks! Bread lasts till Thursday, good. Did you say it goes stale by tomorrow or is it fine? Asking because I already asked that and got the same answer lol"
+   "said": "ok fair enough. I'll weigh the chicken myself tonight. quick q though, are you ok if i tell you the weight after? and for tonight i'm going with the baked penne, thanks"
   },
   {
    "time": "day 1 18:35",
    "who": "Pronto",
-   "said": "📅 Sliced bread · by Thursday <i>(estimated, check the pack)</i>",
+   "said": "✓ Baked Penne with Meat Sauce and Mozzarella\nGood choice! Here's the recipe:",
    "buttons": []
   },
   {
    "time": "day 1 18:35",
+   "who": "Pronto",
+   "said": "🍝 <b>Baked Penne with Meat Sauce and Mozzarella</b>\n⏱️ 45 min · 👤 4 servings\n\n🧺 <b>You have:</b>\n▫️ Mixed minced meat (pork and beef) · <i>400 g</i>\n▫️ Penne rigate · <i>320 g</i>\n▫️ Tomato passata · <i>500 g</i>\n▫️ Mozzarella, torn or grated · <i>200 g</i>\n▫️ Parmesan, finely grated · <i>40 g</i>\n▫️ Oil · <i>1 tbsp</i>\n▫️ Salt · <i>to taste</i>\n▫️ Pepper · <i>to taste</i>\n▫️ Water · <i>about 100 ml, plus water for boiling pasta</i>\n\n🛒 <b>You need to buy:</b> nothing\n\n👩‍🍳 <b>Steps:</b>\n\n1️⃣ Heat the oven to about 200°C (180°C fan). Times and temperatures are estimates, so adjust for your oven.\n\n2️⃣ Boil salted water and cook the penne, following the packet instructions. It usually takes about 9–10 minutes (check the packet, times vary). Aim for slightly firmer than usual, then drain.\n\n3️⃣ While the pasta cooks, heat the oil in a large pan over medium-high heat. Add the minced meat and break it up.\n\n4️⃣ Cook the meat for about 8–10 minutes, stirring now and then, until no longer pink inside and lightly browned.\n\n5️⃣ Add the passata and the water. Season with salt and pepper. Simmer gently for about 10 minutes, until slightly thickened. Check the passata packet for any extra instructions.\n\n6️⃣ Mix the drained penne into the meat sauce. Spoon half into a baking dish, then scatter over half the mozzarella. Add the rest of the pasta, then the remaining mozzarella and the Parmesan.\n\n7️⃣ Bake uncovered for about 15–20 minutes, until the cheese is melted and golden and the sauce is bubbling.\n\n8️⃣ Rest for 5 minutes before serving.\n\n✅ <i>The meat is fully cooked when no longer pink inside, and the bake is ready when the cheese is golden and the sauce is bubbling hot throughout.</i>\n\nIdeas can be wrong: always check use-by dates and allergens on the pack.",
+   "buttons": [
+    "✅ Cooked",
+    "↩️ Back"
+   ]
+  },
+  {
+   "time": "day 1 18:35",
    "who": "family",
-   "said": "Ok, I'm getting a bit confused, you keep repeating the same bread message. My question was simple: is the bread okay for tomorrow or already going stale? Just tell me that please. Also the kids want the chicken strips again next week, can you keep a note of the recipe for me?"
+   "said": "ok thanks. I'm going to weigh the chicken tonight when I get home, I'll tell you the weight after. Is it ok if I send it as a number like 1200 g?"
   },
   {
    "time": "day 1 18:35",
    "who": "Pronto",
-   "said": "📅 Sliced bread · by Thursday <i>(estimated, check the pack)</i>",
+   "said": "👍 Got it.",
    "buttons": []
   },
   {
    "time": "day 1 21:15",
    "who": "family",
-   "said": "ok this bot is stuck on the same bread msg lol. simple yes or no pls: is the bread fine for tomorrow or going stale? and can you save the chicken strips as a recipe note for next week, the kids loved them"
+   "said": "Perfect, thanks! I'll weigh the chicken when I get home and send you the number. Quick check, is it the whole pack or what's left after the 2 things I already cooked?"
   },
   {
    "time": "day 1 21:15",
    "who": "Pronto",
-   "said": "📅 Sliced bread · by Thursday <i>(estimated, check the pack)</i>",
+   "said": "• Chicken breast · unopened\n\n<i>I only know whether a pack is opened and how often you've cooked with it, not exactly how much is left.</i>",
    "buttons": []
   },
   {
    "time": "day 2 08:45",
    "who": "family",
-   "said": "Morning! Just got back from the supermarket, I'll send you the receipt later tonight. Quick question first: what can I cook tonight for 4 with chicken and zucchini if I already have pasta?"
+   "said": "Morning! Pronto, what can I cook tonight with pasta and chicken? Something the kids will actually eat."
   },
   {
    "time": "day 2 08:45",
    "who": "Pronto",
-   "said": "<b>Tonight (4 servings)</b>\n\n1. 🍝 <b>Baked Apple Mozzarella Penne</b>, about 40 min.\n<i>⚠ Uses your most urgent item: the golden apples (cook by Sunday).</i>\n\n2. 🍝 <b>Spaghetti with Meat Sauce</b>, about 35 min.\n<i>A classic dinner for 4 from pasta, minced meat and passata.</i>\n\n3. 🐟 <b>Tuna Tomato Penne</b>, about 25 min.\n<i>A quick pasta with tuna and passata that keeps well in the pantry.</i>\n\nIdeas can be wrong: always check use-by dates and allergens on the pack.",
+   "said": "⏰ <b>Use today:</b> mixed minced meat.\n\n<b>Tonight (4 servings)</b>\n\n1. 🍗 <b>Crispy Breadcrumb Chicken Strips</b>, about 35 min.\n<i>⚠ Uses your most urgent item: the sliced bread (cook by Wednesday).</i>\n\n2. 🍳 <b>Tuna Spaghetti Omelette Bake</b>, about 40 min.\n<i>A fun pasta option with tuna, eggs and grated carrot, and toasted bread on the side.</i>\n\n3. 🍝 <b>Chicken and Courgette Spaghetti</b>, about 30 min.\n<i>Pasta and chicken as asked, with mild courgette and carrot the kids can enjoy.</i>\n\nIdeas can be wrong: always check use-by dates and allergens on the pack.",
    "buttons": [
     "1",
     "2",
@@ -201,45 +213,32 @@
   {
    "time": "day 2 08:45",
    "who": "family",
-   "said": "Hi! I don't have any apples at all, and I wanted chicken and zucchini. Can you do something with those instead? Also I'm sending the receipt tonight."
+   "said": "Ok the chicken strips sound good for the kids, but can we do them with the bread we have? Also is the tuna thing too weird for Sofia, she is picky about eggs"
   },
   {
    "time": "day 2 08:45",
    "who": "Pronto",
-   "said": "Got it. I've marked golden apples as gone.",
+   "said": "Sorry, I didn't quite get that. You can tell me what you ate, finished, opened or froze, ask what to cook, or tap ❓ Help.",
    "buttons": []
-  },
-  {
-   "time": "day 2 08:45",
-   "who": "Pronto",
-   "said": "<b>Lunch today (4 servings)</b>\n\n1. 🍌 <b>Banana Yoghurt Bowls</b>, about 10 min.\n<i>⚠ Uses your most urgent item: the bananas (cook by Sunday).</i>\n\n2. 🍝 <b>Spaghetti with Meat Sauce</b>, about 40 min.\n<i>A filling lunch for four from minced meat, passata and spaghetti.</i>\n\n3. 🧀 <b>Baked Penne with Tomato and Mozzarella</b>, about 40 min.\n<i>Uses the mozzarella before it runs out in a baked pasta.</i>\n\nIdeas can be wrong: always check use-by dates and allergens on the pack.",
-   "buttons": [
-    "1",
-    "2",
-    "3",
-    "Ate out",
-    "Skipped",
-    "Cooked something else",
-    "🔄 More ideas"
-   ]
   },
   {
    "time": "day 2 13:00",
    "who": "family",
-   "said": "Hi Pronto, sorry, I'm not doing apples or banana bowls. I want chicken and zucchini tonight, can you find something with those? I've got pasta already."
+   "said": "ok the chicken strips sounds good for the kids, can we do them with the bread we have? and is the tuna thing too weird for Sofia? she is super picky about eggs"
   },
   {
    "time": "day 2 13:00",
    "who": "Pronto",
-   "said": "<b>Tonight (4 servings)</b>\n\n1. 🥤 <b>Banana yoghurt smoothie</b>, about 5 min.\n<i>⚠ Uses your most urgent item: the bananas (cook by Sunday).</i>\n\n2. 🍝 <b>Spaghetti with meat sauce</b>, about 35 min.\n<i>Chicken and zucchini aren't in your kitchen, so this uses the mince and pasta you have.</i>\n\n3. 🧀 <b>Baked penne with mince and mozzarella</b>, about 45 min.\n<i>Uses the mozzarella while it's fresh, with a hearty mince sauce.</i>\n\nIdeas can be wrong: always check use-by dates and allergens on the pack.",
+   "said": "✓ Crispy Breadcrumb Chicken Strips\nGood choice! Here's the recipe:",
+   "buttons": []
+  },
+  {
+   "time": "day 2 13:00",
+   "who": "Pronto",
+   "said": "🍗 <b>Crispy Breadcrumb Chicken Strips</b>\n⏱️ 35 min · 👤 4 servings\n\n🧺 <b>You have:</b>\n▫️ Chicken breast · <i>600 g</i>\n▫️ Sliced bread · <i>6 slices (about 200 g)</i>\n▫️ Fresh eggs · <i>2</i>\n▫️ Carrots · <i>400 g</i>\n▫️ Oil · <i>60 ml</i>\n▫️ Salt · <i>1 tsp</i>\n▫️ Pepper · <i>1/2 tsp</i>\n▫️ Water · <i>1 tbsp</i>\n\n🛒 <b>You need to buy:</b> nothing\n\n👩‍🍳 <b>Steps:</b>\n\n1️⃣ Heat the oven to about 200°C (temperatures are an estimate and vary between ovens). Brush a large baking tray with 2 tbsp of the oil.\n\n2️⃣ Toast the bread lightly, let it cool, then blitz or crush it into coarse crumbs. Mix in 2 tbsp oil, half the salt and half the pepper, and spread on a plate.\n\n3️⃣ Beat the eggs with the water in a shallow bowl.\n\n4️⃣ Cut the chicken into strips about 2 cm wide. Season with the remaining salt and pepper.\n\n5️⃣ Dip each strip in egg, then press into the crumbs to coat. Place on the tray.\n\n6️⃣ Peel the carrots, cut into sticks, toss with 1 tbsp oil and a pinch of salt, and spread on a second tray.\n\n7️⃣ Bake the chicken for about 20 minutes, turning once halfway, and the carrots for about 25 minutes (times are estimates). Carrots are done when soft and lightly browned at the edges.\n\n8️⃣ Rest the strips for 2 minutes, then serve with the carrots.\n\n✅ <i>Cut the thickest strip open: the chicken should be white all the way through with no pink, and the juices should run clear. Bake a few minutes longer if needed.</i>\n\nIdeas can be wrong: always check use-by dates and allergens on the pack.",
    "buttons": [
-    "1",
-    "2",
-    "3",
-    "Ate out",
-    "Skipped",
-    "Cooked something else",
-    "🔄 More ideas"
+    "✅ Cooked",
+    "↩️ Back"
    ]
   },
   {
@@ -250,51 +249,34 @@
   {
    "time": "day 2 15:05",
    "who": "family",
-   "said": "Hmm, still no chicken or zucchini in those. I'm making tonight's dinner for 4 with chicken and zucchini and the pasta I already have. Can you give me one recipe that uses exactly those? Receipt is coming later too."
+   "said": "Ok thanks! Quick q, the bread is 6 slices right? And the eggs, do I need both for the strips or can I use one"
   },
   {
    "time": "day 2 15:05",
    "who": "Pronto",
-   "said": "<b>Tonight (4 servings)</b>\n\n1. 🥪 <b>Cheesy Toast with Mozzarella and Courgette</b>, about 20 min.\n<i>⚠ Uses your most urgent item: the sliced bread (cook by Wednesday).</i>\n\n2. 🍝 <b>Chicken and Courgette Penne</b>, about 30 min.\n<i>Uses the chicken, courgettes and pasta you asked for, with Parmesan to finish.</i>\n\n3. 🍝 <b>Chicken Courgette Spaghetti with Tomato</b>, about 35 min.\n<i>Another chicken, courgette and pasta dinner, with passata for a saucy version.</i>\n\nIdeas can be wrong: always check use-by dates and allergens on the pack.",
-   "buttons": [
-    "1",
-    "2",
-    "3",
-    "Ate out",
-    "Skipped",
-    "Cooked something else",
-    "🔄 More ideas"
-   ]
-  },
-  {
-   "time": "day 2 15:05",
-   "who": "family",
-   "said": "Ok thanks, that's more like it. Option 2 sounds good, chicken and courgette penne. Will send the receipt tonight so you can update the list, and I'll check the chicken use-by when I unpack."
-  },
-  {
-   "time": "day 2 15:05",
-   "who": "Pronto",
-   "said": "✓ Chicken and Courgette Penne\nGood choice! Here's the recipe:",
+   "said": "I don't have the recipe in front of me, so I can't confirm the 6 slices; check your recipe's ingredient list to be sure. As for the eggs, one beaten egg is usually enough to coat a batch of chicken strips, so you can likely use just one unless you're doing a large amount. Whatever you do, make sure the chicken is cooked through with no pink left and the juices run clear when you cut into the thickest strip.",
    "buttons": []
   },
   {
    "time": "day 2 15:05",
+   "who": "family",
+   "said": "Thanks! Ok so I'm doing 6 slices, the bread we have is the sandwich kind, will check the pack. Going with 2 eggs since 1 might not be enough for 600g of chicken, the kids will eat anything coated in crumbs lol. Is the tuna one still too weird for Sofia or should I just skip it?"
+  },
+  {
+   "time": "day 2 15:05",
    "who": "Pronto",
-   "said": "🍝 <b>Chicken and Courgette Penne</b>\n⏱️ 30 min · 👤 4 servings\n\n🧺 <b>You have:</b>\n▫️ Penne rigate · <i>320 g</i>\n▫️ Chicken breast · <i>500 g</i>\n▫️ Courgettes · <i>400 g</i>\n▫️ Parmesan, finely grated · <i>50 g</i>\n▫️ Oil · <i>2 tbsp</i>\n▫️ Salt · <i>to taste</i>\n▫️ Pepper · <i>to taste</i>\n▫️ Water · <i>for boiling the pasta</i>\n\n🛒 <b>You need to buy:</b> nothing\n\n👩‍🍳 <b>Steps:</b>\n\n1️⃣ Bring a large pan of salted water to the boil. Slice the chicken into thin strips and cut the courgettes into half-moons.\n\n2️⃣ Cook the penne in the boiling water, following the packet instructions. Cook for about 10–12 minutes (check the packet, times vary).\n\n3️⃣ While the pasta cooks, heat 1 tbsp oil in a large frying pan over medium-high heat. Season the chicken with salt and pepper.\n\n4️⃣ Fry the chicken for about 6–8 minutes, turning often, until golden. Times are only an estimate, so rely on the doneness check below.\n\n5️⃣ Remove the chicken from the pan and set aside. Check that it is fully cooked: no pink inside and juices run clear. If not, return it to the pan for longer.\n\n6️⃣ Add the remaining oil and the courgettes to the pan. Fry for about 5–6 minutes until soft and lightly golden, then season.\n\n7️⃣ Before draining the pasta, save a mug of the cooking water. Drain the penne.\n\n8️⃣ Return the chicken to the pan, add the penne and half the Parmesan. Toss together, adding a splash of the saved water if dry. Serve topped with the remaining Parmesan.\n\n✅ <i>Chicken is done when there is no pink inside, the juices run clear, and it is hot all the way through. The penne should be tender but with a slight bite, as per the packet, and the courgettes soft.</i>\n\nIdeas can be wrong: always check use-by dates and allergens on the pack.",
-   "buttons": [
-    "✅ Cooked",
-    "↩️ Back"
-   ]
+   "said": "Skip the tuna for these chicken strips, since mixing it in would clash with the crispy chicken and could put Sofia off; if you want a fun extra, try a different flavour like a little grated parmesan or paprika in the crumbs instead. Six slices of sandwich bread blitzed into crumbs and 2 eggs sounds right for 600g of chicken, and remember to cook the strips until no pink is left and the juices run clear when you cut into the thickest piece.",
+   "buttons": []
   },
   {
    "time": "day 2 15:05",
    "who": "family",
-   "said": "Ok perfect, going with the chicken and courgette penne. Quick q: the chicken use-by, I'll check when I unpack the bags, but can you tell me how long the cooked chicken keeps in the fridge if we don't eat all of it?"
+   "said": "Perfect, thanks Pronto! Going with the chicken strips and 2 eggs. Also can you remind me when the sliced bread expires? Want to make sure we use it by Wednesday"
   },
   {
    "time": "day 2 15:05",
    "who": "Pronto",
-   "said": "🍝 <b>Chicken and Courgette Penne</b>\n⏱️ 30 min · 👤 4 servings\n\n🧺 <b>You have:</b>\n▫️ Penne rigate · <i>320 g</i>\n▫️ Chicken breast · <i>500 g</i>\n▫️ Courgettes · <i>400 g</i>\n▫️ Parmesan, finely grated · <i>50 g</i>\n▫️ Oil · <i>2 tbsp</i>\n▫️ Salt · <i>to taste</i>\n▫️ Pepper · <i>to taste</i>\n▫️ Water · <i>for boiling the pasta</i>\n\n🛒 <b>You need to buy:</b> nothing\n\n👩‍🍳 <b>Steps:</b>\n\n1️⃣ Bring a large pan of salted water to the boil. Cut the chicken into bite-sized pieces and slice the courgettes into half-moons.\n\n2️⃣ Season the chicken with salt and pepper.\n\n3️⃣ Add the penne to the boiling water and cook following the packet instructions, about 10–12 minutes (check the packet, times vary). Save a mug of the pasta water, then drain.\n\n4️⃣ While the pasta cooks, heat 1 tbsp oil in a large frying pan over medium-high heat. Cook the chicken for about 6–8 minutes, turning often, until golden. Times are an estimate.\n\n5️⃣ Check a thick piece of chicken: it must be white all the way through with no pink inside and the juices run clear. If not, cook a little longer.\n\n6️⃣ Move the chicken to a plate. Add the remaining oil and the courgettes to the pan and cook for about 4–5 minutes, until soft and lightly golden. Times are an estimate.\n\n7️⃣ Return the chicken to the pan, add the drained penne and half the Parmesan, and toss together. Add a splash of the saved pasta water if it seems dry. Season to taste.\n\n8️⃣ Serve hot, topped with the remaining Parmesan.\n\n✅ <i>Chicken is cooked when there is no pink inside, the pieces are white all the way through and the juices run clear. Courgettes should be soft, and the penne tender as per the packet.</i>\n\nIdeas can be wrong: always check use-by dates and allergens on the pack.",
+   "said": "🍗 <b>Crispy Breadcrumb Chicken Strips</b>\n⏱️ 35 min · 👤 4 servings\n\n🧺 <b>You have:</b>\n▫️ Chicken breast · <i>600 g</i>\n▫️ Sliced bread · <i>6 slices (about 200 g)</i>\n▫️ Fresh eggs · <i>2</i>\n▫️ Carrots · <i>400 g</i>\n▫️ Oil · <i>60 ml</i>\n▫️ Salt · <i>1 tsp</i>\n▫️ Pepper · <i>1/2 tsp</i>\n▫️ Water · <i>1 tbsp</i>\n\n🛒 <b>You need to buy:</b> nothing\n\n👩‍🍳 <b>Steps:</b>\n\n1️⃣ Heat the oven to about 200°C (temperatures are an estimate and vary between ovens). Brush a large baking tray with 2 tbsp of the oil.\n\n2️⃣ Toast the bread lightly, let it cool, then blitz or crush it into coarse crumbs. Mix in 2 tbsp oil, half the salt and half the pepper, and spread on a plate.\n\n3️⃣ Beat the eggs with the water in a shallow bowl.\n\n4️⃣ Cut the chicken into strips about 2 cm wide. Season with the remaining salt and pepper.\n\n5️⃣ Dip each strip in egg, then press into the crumbs to coat. Place on the tray.\n\n6️⃣ Peel the carrots, cut into sticks, toss with 1 tbsp oil and a pinch of salt, and spread on a second tray.\n\n7️⃣ Bake the chicken for about 20 minutes, turning once halfway, and the carrots for about 25 minutes (times are estimates). Carrots are done when soft and lightly browned at the edges.\n\n8️⃣ Rest the strips for 2 minutes, then serve with the carrots.\n\n✅ <i>Cut the thickest strip open: the chicken should be white all the way through with no pink, and the juices should run clear. Bake a few minutes longer if needed.</i>\n\nIdeas can be wrong: always check use-by dates and allergens on the pack.",
    "buttons": [
     "✅ Cooked",
     "↩️ Back"
@@ -308,64 +290,71 @@
   {
    "time": "day 2 18:35",
    "who": "family",
-   "said": "Hi Pronto, I'm cooking the chicken and courgette penne tonight for 4. Quick one: if we have leftover cooked chicken, how long does it keep in the fridge? Also the chicken pack use-by, I'll tell you when I check it."
+   "said": "Hi again. You didn't tell me about the sliced bread expiry yet, can you check it for me? Want to use it by Wednesday. Also, I've got 2 eggs ready for the strips."
   },
   {
    "time": "day 2 18:35",
    "who": "Pronto",
-   "said": "🍝 <b>Chicken and Courgette Penne</b>\n⏱️ 30 min · 👤 4 servings\n\n🧺 <b>You have:</b>\n▫️ Penne rigate · <i>320 g</i>\n▫️ Chicken breast · <i>500 g</i>\n▫️ Courgettes · <i>400 g</i>\n▫️ Parmesan, finely grated · <i>60 g</i>\n▫️ Oil · <i>2 tbsp</i>\n▫️ Salt · <i>to taste</i>\n▫️ Pepper · <i>to taste</i>\n▫️ Water · <i>for boiling the pasta</i>\n\n🛒 <b>You need to buy:</b> nothing\n\n👩‍🍳 <b>Steps:</b>\n\n1️⃣ Bring a large pan of salted water to the boil. Cut the chicken into bite-sized pieces and slice the courgettes into half-moons. Grate the Parmesan.\n\n2️⃣ Cook the penne in the boiling water, following the packet instructions. It usually takes about 10-12 minutes (check the packet, times vary).\n\n3️⃣ While the pasta cooks, heat 1 tbsp oil in a large frying pan over medium-high heat. Season the chicken with salt and pepper.\n\n4️⃣ Fry the chicken for about 6-8 minutes, turning often, until golden and no longer pink inside. Times are an estimate. Remove to a plate.\n\n5️⃣ Add the remaining oil and the courgettes to the pan. Fry for about 5-6 minutes, until soft and lightly golden.\n\n6️⃣ Before draining the pasta, save a mugful of the cooking water, then drain the penne.\n\n7️⃣ Return the chicken to the pan with the courgettes and add the penne. Add a splash of the saved pasta water and half the Parmesan, then stir well over low heat until coated. Add more water if too dry.\n\n8️⃣ Season with salt and pepper, then serve topped with the remaining Parmesan.\n\n✅ <i>Cut the largest piece of chicken in half: it should be white all the way through with no pink and the juices should run clear. The penne should be tender but still slightly firm, as the packet describes, and the courgettes soft.</i>\n\nIdeas can be wrong: always check use-by dates and allergens on the pack.",
-   "buttons": [
-    "✅ Cooked",
-    "↩️ Back"
-   ]
-  },
-  {
-   "time": "day 2 18:35",
-   "who": "family",
-   "said": "Hi again. Chicken is in the pan now, going to cook the penne in 10 min. Also I think the chicken pack says 14/06 on the side? Not sure, will check properly after dinner. Thanks!"
-  },
-  {
-   "time": "day 2 18:35",
-   "who": "Pronto",
-   "said": "<b>Here's what you can ask me</b>\n🧾 Send a receipt: tap 📎, then a photo or PDF, and I'll add it to your fridge\n🍽️ \"Ideas for tonight\" or \"something quick for lunch\"\n👥 \"Cooking for 3 tonight\"\n⏱️ \"Only 15 minutes today\"\n🔄 \"Other options\", for more ideas\n🧊 \"What's in my fridge?\" · /fridge\n📅 \"When does the chicken expire?\" or \"What's expiring soon?\"\n✅ \"We're out of milk\", and I'll update your list\n⏸️ \"Pause\" or \"I want to leave\", any time\n🔒 \"What do you do with my data?\"\n\nUse the buttons below any time, or just type ideas, fridge or help.",
+   "said": "📅 Sliced bread · by Wednesday <i>(estimated, check the pack)</i>",
    "buttons": []
   },
   {
    "time": "day 2 18:35",
    "who": "family",
-   "said": "Hi again, the chicken is in the pan now and I'm about to cook the penne. Quick one: if I check the pack and it says 14/06, is that good for cooking tonight and then for a couple of days in the fridge? Also if we have leftovers, how long do they keep?"
+   "said": "Perfect, thanks! Wednesday works. I'll check the pack tonight to be sure. Eggs are ready on the counter, I'll start the strips in a bit."
   },
   {
    "time": "day 2 18:35",
    "who": "Pronto",
-   "said": "📅 Chicken breast · by 11 Mar <i>(from the label)</i>\n🥫 Penne rigate · keeps for months",
+   "said": "👍 Got it.",
    "buttons": []
   },
   {
    "time": "day 2 18:35",
    "who": "family",
-   "said": "wait, Pronto says chicken by 11 Mar but I think the pack says 14/06?? that can't be right, we're in march now. which is it? I'll look at the pack again after I drain the penne"
+   "said": "Thanks! Going to start the strips now, I'll let you know how they turn out. Kids are already asking when dinner is lol"
   },
   {
    "time": "day 2 18:35",
    "who": "Pronto",
-   "said": "📅 Chicken breast · by 11 Mar <i>(from the label)</i>",
+   "said": "👍 Got it.",
+   "buttons": []
+  },
+  {
+   "time": "day 2 18:35",
+   "who": "family",
+   "said": "Ok perfect, strips are going in the oven now. Quick one, is the 'Cooked' button for the chicken or should I wait till the kids have eaten? Also tell me if the carrots go with it or are a side i can skip lol"
+  },
+  {
+   "time": "day 2 18:35",
+   "who": "Pronto",
+   "said": "I can't see your screen, so I'm not sure what the 'Cooked' button does, but if it's for marking the chicken as done, press it only once the strips are cooked through (no pink inside and juices run clear when you cut into the thickest one), not after the kids have eaten. The carrots sound like a side, so you can skip them if you like, since the strips are fine on their own.",
+   "buttons": []
+  },
+  {
+   "time": "day 2 21:15",
+   "who": "family",
+   "said": "ok strips are in the oven now, will press cooked when they're done. the carrots are a side i'll probably skip, kids will only eat the strips lol. thanks!"
+  },
+  {
+   "time": "day 2 21:15",
+   "who": "Pronto",
+   "said": "👍 Got it.",
    "buttons": []
   }
  ],
  "problems": [
-  "stopped early: monthly Claude limit nearly reached",
-  "[high] Chicken use-by date is stored with the wrong year (2027 instead of the current year). The label said 12/03 and later Pronto says 11 Mar, so the date contradicts itself. A wrong date could make unsafe chicken look fine, or hide that it is expiring. — 📅 Chicken breast · by 11 Mar <i>(from the label)</i>",
-  "[high] The user said the pack might say 14/06 and asked whether it is safe for tonight. Pronto did not answer. It also never flagged that the new pack's date differs from the stored one (12 Mar on day 1, 11 Mar now). The user was left confused about chicken safety, and the repeated reply gave no answer. — wait, Pronto says chicken by 11 Mar but I think the pack says 14/06?? that can't be right, we're in march now. which is it?",
-  "[high] The user asked how long cooked leftover chicken keeps in the fridge, a food-safety question. Pronto answered four times with the recipe card or help list and never gave an answer. — Quick one: if we have leftover cooked chicken, how long does it keep in the fridge?",
-  "[high] Pronto wrongly marked the golden apples as gone, and the apples were in the fridge at all. Earlier it had also suggested the apples. The fridge held items the user never bought (apples, bananas), so the list seems wrong or mixed with another household's data. — Got it. I've marked golden apples as gone.",
-  "[high] Pronto stuck on the same bread reply five times. It never answered the yes/no question about bread being stale and ignored the request to save the recipe note. — 📅 Sliced bread · by Thursday <i>(estimated, check the pack)</i>",
-  "[high] Pronto told the user chicken and courgettes aren't in the kitchen even though the user had chicken. On day 2 the chicken and courgettes are in the fridge list, so the claim was wrong, and it ignored the repeated request three times. The ideas were irrelevant (apple, banana bowls, smoothie). — Chicken and zucchini aren't in your kitchen, so this uses the mince and pasta you have.",
-  "[medium] Pronto ignored the user's correction and kept offering banana and apple dishes. The label says 'cook by' for bananas and the user said no. Ideas for 'tonight' also returned a 'Lunch today' list. — <b>Lunch today (4 servings)</b>\n\n1. 🍌 <b>Banana Yoghurt Bowls</b>",
-  "[medium] The user asked about labelling the mince, meaning the label photo from earlier. Pronto misread it as labelling for storage and gave a confusing reply that also drifted into cooking advice. — I'm not sure what you mean by labelling, and there's no mince in Breaded Chicken Strips",
-  "[medium] The recipe card was re-sent instead of answering, with quantities that shift between copies (Parmesan 50 g then 60 g). The steps also changed between versions. The user had already chosen the recipe. — ▫️ Parmesan, finely grated · <i>60 g</i>",
-  "[medium] The bread was shown as the most urgent item in the first suggestion, yet its 'cook by' date was said to be Thursday and later Wednesday. The date is inconsistent, and the bread is listed as pantry with a Nov 2026 date. — ⚠ Uses your most urgent item: the sliced bread (cook by Wednesday).",
-  "[medium] When the user sent a message on the chicken pack, Pronto replied with the generic help list rather than recording the date or answering. — <b>Here's what you can ask me</b>",
-  "[low] The first breaded-strip recipe lists eggs as 'Fresh eggs' and the tip about raw eggs hygiene is missing. The recipe also says 'cook by' for fresh produce, and the 'use first' warning is odd for bread/fruit. — Beat the eggs in a shallow bowl. Cut the chicken into strips about 1.5 cm thick."
+  "[high] Chicken breast use-by saved as 2027-03-11 although the label says 12/03 (and the confirmed date was 12 Mar). Wrong year and wrong day; a year-away date for raw chicken is a food-safety risk. The mince is also not recorded as 11 Mar of the right year (2026-11-02 shown). — {\"name\":\"Chicken breast\",\"storage\":\"fridge\",\"status\":\"full\",\"use_by\":\"2027-03-11\",\"pack_count\":1}",
+  "[high] Mince label date 11/03 was never confirmed in the fridge list. The user said yes in free text and Pronto did not understand. The mince stays at an estimated date, 2026-11-02, with no 'from the label' confirmation. The mince is also listed as 'partly' although it was cooked. — Sorry, I didn't quite get that. You can tell me what you ate, finished, opened or froze, ask what to cook, or tap ❓ Help.",
+  "[high] Pronto never recorded the chicken or mince as used after the baked penne was chosen. Day 2 offers chicken strips with 600 g chicken and says 'Use today: mixed minced meat', yet the mince was supposedly cooked on day 1. The fridge shows mince 'partly' with a use-by of 2 Nov, so the stock is out of sync. — ⏰ <b>Use today:</b> mixed minced meat.",
+  "[high] A free-text question about the recipe got an invented answer. Pronto said it had no recipe in front of it, yet had just sent one. It then advised using one egg, contradicting the recipe's 2 eggs. Inconsistent food guidance, and Pronto said it can't see the screen. — I don't have the recipe in front of me, so I can't confirm the 6 slices; check your recipe's ingredient list to be sure. As for the eggs, one beaten egg is usually enough",
+  "[high] The recipe uses raw egg for dipping chicken, and Pronto gave no hygiene warning (washing hands and surfaces). The user also said Sofia is picky about eggs and Pronto ignored it. The only reply was that the tuna dish would 'clash' with the strips, which misread the question. — Skip the tuna for these chicken strips, since mixing it in would clash with the crispy chicken and could put Sofia off",
+  "[medium] The user asked how much chicken they have for 6 people, and Pronto repeated the same canned fridge line 5 times. It did not offer the pack weight from the receipt, ask them to enter a weight, or give a plain answer. It then claimed 'Got it' to a weight to be sent later, and nothing was saved. — • Chicken breast · unopened\n\n<i>I only know whether a pack is opened and how often you've cooked with it, not exactly how much is left.</i>",
+  "[medium] The user asked about planning for 6 people this weekend and which dish suits 6. Pronto replied 'I can't do that yet', although meal ideas are its core feature. Ideas were always for 4 servings and never offered scaling. — I can't do that yet. For now I read receipts, keep your fridge list and suggest meals from it.",
+  "[medium] A multi-part message (bread question and 'is the tuna too weird for Sofia') got the generic fallback, and the user had to repeat it hours later. Day 1 free-text confirmation of the labels got the same fallback. — Ok the chicken strips sound good for the kids, but can we do them with the bread we have? Also is the tuna thing too weird for Sofia, she is picky about eggs",
+  "[medium] When asked for the bread expiry, Pronto repeated the whole recipe instead of answering. It answered only after a second ask, and the date is just an estimate ('by Wednesday', not a date). — Also can you remind me when the sliced bread expires? Want to make sure we use it by Wednesday",
+  "[medium] A recipe tagline says the strips use the bread, but the 'use first' item is the bread while the chicken (with the real label date) is skipped. The day 2 'most urgent item' framing is odd, since the headline says 'Use today: mixed minced meat' and then the first idea cites bread. A ready-made carrot side dish is also left in the plan even though the user wants to skip it. — <i>⚠ Uses your most urgent item: the sliced bread (cook by Wednesday).</i>",
+  "[low] 'Got it' replies to chatty messages gave no real acknowledgement. When the user asked what the Cooked button does, Pronto said it couldn't see the screen, which is odd wording for the bot's own button. — I can't see your screen, so I'm not sure what the 'Cooked' button does",
+  "[low] The label photo reply asked about the 12 Mar date as 'unusual' and listed duplicate 'No, keep the estimate' buttons. It also said 'Still to check' for items just handled, and offered no way to match the answers to each item. — Still to check: chicken breast, mixed minced meat. Send those labels too, or tap Skip."
  ]
 }

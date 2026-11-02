@@ -32,46 +32,41 @@
   {
    "time": "day 1 08:45",
    "who": "Pronto",
-   "said": "Is this fresh chilled pasta or a dry packet?",
+   "said": "Is the ragù a jar or a chilled pack?",
    "buttons": [
-    "Fresh chilled pasta",
-    "Dry packet"
+    "Jar from the shelf",
+    "Chilled pack"
    ]
   },
   {
    "time": "day 1 08:45",
    "who": "italian",
-   "said": "ciao, la pasta è fresca quella delle tagliatelle, quella dal banco frigo. il salame e la salsiccia le ho prese dal banco salumi, non so se c'è la data sopra, ti mando la foto piu tardi quando torno a casa"
+   "said": "(taps [Chilled pack])"
+  },
+  {
+   "time": "day 1 08:45",
+   "who": "italian",
+   "said": "(sends a label photo: SALSICCIA FRESCA DI SUINO / Coop / Da consumarsi entro 18/03 / Conservare in frigorifero a 0-4 C)"
   },
   {
    "time": "day 1 08:45",
    "who": "Pronto",
-   "said": "Thanks, I've fixed it. Here's the updated list:\n\nDone. I found 13 items from Coop (€38.48). <b>Use first:</b> Pork sausage, Chard. <b>Fresh pasta, veg and dairy</b> are fine for several days. <b>Pantry</b> items are noted too.",
+   "said": "📅 I read 18 Mar for the Pork sausage, which is unusual for it. Is that what the label says? If it's a different date, just type it, for example \"pork sausage 5 Nov\".\n\nStill to check: fresh tortellini, egg tagliatelle, pork sausage. Send those labels too, or tap Skip.",
    "buttons": [
-    "Looks right",
-    "Something's off"
+    "Yes, 18 Mar",
+    "No, keep the estimate",
+    "Skip"
    ]
   },
   {
-   "time": "day 1 08:45",
-   "who": "italian",
-   "said": "ok grazie. ti mando la foto della data appena torno a casa, il salame e la salsiccia le ho prese stamattina"
-  },
-  {
-   "time": "day 1 08:45",
-   "who": "Pronto",
-   "said": "➕ Added Salame to your list (use by Thursday, estimated: check the pack).\n➕ Added Pork sausage to your list (use by tomorrow, estimated: check the pack).",
-   "buttons": []
-  },
-  {
    "time": "day 1 13:00",
    "who": "italian",
-   "said": "ok grazie. la salsiccia è 2 pezzi tipo 400g circa, ti mando la foto stasera che ora sono fuori"
+   "said": "si 18 mar è giusto, la salsiccia l ho presa venerdi. le tagliatelle e i tortellini te li mando dopo, adesso sto cucinando"
   },
   {
    "time": "day 1 13:00",
    "who": "Pronto",
-   "said": "Got it: Pork sausage · 2 packs.",
+   "said": "Sorry, I didn't quite get that. You can tell me what you ate, finished, opened or froze, ask what to cook, or tap ❓ Help.",
    "buttons": []
   },
   {
@@ -82,34 +77,34 @@
   {
    "time": "day 1 15:05",
    "who": "italian",
-   "said": "ok grazie! stasera ti mando le foto dell'etichetta della salsiccia e della pasta fresca appena sono a casa"
+   "said": "ok te li mando stasera quando finisco di cucinare, ora ho il sugo sul fuoco"
   },
   {
    "time": "day 1 15:05",
    "who": "Pronto",
-   "said": "<b>Here's what you can ask me</b>\n🧾 Send a receipt: tap 📎, then a photo or PDF, and I'll add it to your fridge\n🍽️ \"Ideas for tonight\" or \"something quick for lunch\"\n👥 \"Cooking for 3 tonight\"\n⏱️ \"Only 15 minutes today\"\n🔄 \"Other options\", for more ideas\n🧊 \"What's in my fridge?\" · /fridge\n📅 \"When does the chicken expire?\" or \"What's expiring soon?\"\n✅ \"We're out of milk\", and I'll update your list\n⏸️ \"Pause\" or \"I want to leave\", any time\n🔒 \"What do you do with my data?\"\n\nUse the buttons below any time, or just type ideas, fridge or help.",
+   "said": "👍 Got it.",
    "buttons": []
   },
   {
    "time": "day 1 15:05",
    "who": "italian",
-   "said": "scusa ho dimenticato, la foto della salsiccia e del salame la mando stasera. il salame penso scada gio ma non ne sono sicura"
+   "said": "ok grazie, stasera ti mando anche tagliatelle e tortellini. ho il sugo sul fuoco adesso"
   },
   {
    "time": "day 1 15:05",
    "who": "Pronto",
-   "said": "📅 Salame · by Thursday <i>(estimated, check the pack)</i>",
+   "said": "👍 Got it.",
    "buttons": []
   },
   {
    "time": "day 1 15:05",
    "who": "italian",
-   "said": "scusa ancora una cosa, la pasta fresca delle tagliatelle quanto dura in frigo una volta aperta? la metto stasera"
+   "said": "ok grazie, stasera ti mando le foto di tagliatelle e tortellini quando finisco"
   },
   {
    "time": "day 1 15:05",
    "who": "Pronto",
-   "said": "📅 Fresh egg tagliatelle · by Thursday <i>(estimated, check the pack)</i>",
+   "said": "👍 Got it.",
    "buttons": []
   },
   {
@@ -120,7 +115,7 @@
   {
    "time": "day 1 18:35",
    "who": "Pronto",
-   "said": "<b>Tonight (2 servings)</b>\n\n1. 🌭 <b>Sausage and Chard Sauté with Bread</b>, about 30 min.\n<i>⚠ Uses your most urgent item: the pork sausage (cook by tomorrow).</i>\n\n2. 🍝 <b>Tagliatelle with Sausage Ragù</b>, about 35 min.\n<i>Uses the sausage and ragù with tagliatelle before they expire.</i>\n\n3. 🥙 <b>Piadina with Mortadella, Ham and Squacquerone</b>, about 15 min.\n<i>Quick dinner using cured meats and fresh cheese on piadina.</i>\n\nIdeas can be wrong: always check use-by dates and allergens on the pack.",
+   "said": "<b>Tomorrow:</b> pork sausage.\n\n<b>Tonight (2 servings)</b>\n\n1. 🍝 <b>Sausage and Chard Tagliatelle</b>, about 30 min.\n<i>⚠ Uses your most urgent item: the pork sausage (cook by tomorrow).</i>\n\n2. 🌭 <b>Braised Sausage with Onions and Chard on Toast</b>, about 35 min.\n<i>Cooks the sausage and chard together and uses the bread.</i>\n\n3. 🥘 <b>Tortellini with Meat Sauce</b>, about 20 min.\n<i>Quick dinner that uses the meat sauce and tortellini before they expire.</i>\n\nIdeas can be wrong: always check use-by dates and allergens on the pack.",
    "buttons": [
     "1",
     "2",
@@ -134,18 +129,18 @@
   {
    "time": "day 1 18:35",
    "who": "italian",
-   "said": "ok grazie! ora sono a casa, la salsiccia la cucino stasera allora. la numero 2 mi sembra buona, le tagliatelle le ho appena aperte. ma la foto dell'etichetta te la mando dopo cena"
+   "said": "ok ho visto le ricette. io stasera faccio il sugo con la salsiccia e le tagliatelle, poi ti mando le foto di tagliatelle e tortellini quando finisco"
   },
   {
    "time": "day 1 18:35",
    "who": "Pronto",
-   "said": "✓ Tagliatelle with Sausage Ragù\nGood choice! Here's the recipe:",
+   "said": "✓ Sausage and Chard Tagliatelle\nGood choice! Here's the recipe:",
    "buttons": []
   },
   {
    "time": "day 1 18:35",
    "who": "Pronto",
-   "said": "🍝 <b>Tagliatelle with Sausage Ragù</b>\n⏱️ 35 min · 👤 2 servings\n\n🧺 <b>You have:</b>\n▫️ Pork sausage · <i>250 g</i>\n▫️ Golden onions · <i>1 medium (about 150 g), finely chopped</i>\n▫️ Ready meat ragù · <i>300 g</i>\n▫️ Fresh egg tagliatelle · <i>250 g</i>\n▫️ Parmigiano Reggiano · <i>30 g, finely grated</i>\n▫️ Oil · <i>1 tablespoon</i>\n▫️ Salt · <i>to taste</i>\n▫️ Pepper · <i>to taste</i>\n▫️ Water · <i>about 2 litres for the pasta, plus 50 ml for the sauce</i>\n\n🛒 <b>You need to buy:</b> nothing\n\n👩‍🍳 <b>Steps:</b>\n\n1️⃣ Heat the oil in a wide pan over medium heat. Add the chopped onions with a pinch of salt and cook for about 6–8 minutes, stirring, until soft and golden (time is an estimate).\n\n2️⃣ Slit the sausage skins and squeeze the meat out into the pan, discarding the skins. Break the meat into small pieces with a spoon.\n\n3️⃣ Cook the sausage meat for about 8–10 minutes, stirring now and then, until browned and no longer pink inside (time is an estimate).\n\n4️⃣ Stir in the ready ragù and 50 ml water. Follow the instructions on the ragù pack for heating, and simmer gently for about 10 minutes as a guide (times vary). Season with pepper and a little salt if needed.\n\n5️⃣ Meanwhile, bring a large pot of salted water to the boil.\n\n6️⃣ Cook the fresh tagliatelle following the packet instructions, usually about 2–4 minutes (check the packet, times vary). Save a small cup of the pasta water, then drain.\n\n7️⃣ Toss the pasta in the sauce, adding a splash of pasta water if it seems dry. Heat together for about 1 minute.\n\n8️⃣ Serve in two bowls topped with the grated Parmigiano Reggiano.\n\n✅ <i>The sausage meat must be browned all the way through with no pink inside and the sauce piping hot throughout. The pasta should be tender but still slightly firm to the bite, as per the packet.</i>\n\nIdeas can be wrong: always check use-by dates and allergens on the pack.",
+   "said": "🍝 <b>Sausage and Chard Tagliatelle</b>\n⏱️ 30 min · 👤 2 servings\n\n🧺 <b>You have:</b>\n▫️ Egg tagliatelle (dried) · <i>180 g</i>\n▫️ Pork sausage · <i>250 g</i>\n▫️ Chard · <i>200 g</i>\n▫️ Golden onions · <i>1 medium (about 120 g)</i>\n▫️ Lambrusco wine · <i>100 ml</i>\n▫️ Parmesan, finely grated · <i>30 g</i>\n▫️ Oil · <i>1 tbsp</i>\n▫️ Salt · <i>to taste</i>\n▫️ Pepper · <i>to taste</i>\n▫️ Water · <i>for boiling the pasta</i>\n\n🛒 <b>You need to buy:</b> nothing\n\n👩‍🍳 <b>Steps:</b>\n\n1️⃣ Peel and finely chop the onion. Wash the chard, slice the stems thinly and roughly chop the leaves, keeping them separate.\n\n2️⃣ Squeeze the sausage meat out of its skins and break it into small pieces.\n\n3️⃣ Heat the oil in a large pan over medium heat. Add the sausage and cook for about 8 minutes, breaking it up, until browned and no longer pink inside.\n\n4️⃣ Add the onion and chard stems and cook for about 5 minutes (estimate) until soft.\n\n5️⃣ Pour in the Lambrusco and simmer for about 4 minutes until reduced by half.\n\n6️⃣ Meanwhile, boil the tagliatelle in salted water. Cook for about 8-10 minutes (check the packet, times vary). Keep a mug of the cooking water, then drain.\n\n7️⃣ Add the chard leaves to the sausage pan and cook for about 3 minutes until wilted and tender. Season with salt and pepper.\n\n8️⃣ Toss the pasta into the pan with a splash of the cooking water to loosen. Serve topped with the Parmesan.\n\n✅ <i>Sausage pieces are browned throughout with no pink inside and the juices run clear; chard stems are tender; pasta is tender but still slightly firm to the bite, as per the packet.</i>\n\nIdeas can be wrong: always check use-by dates and allergens on the pack.",
    "buttons": [
     "✅ Cooked",
     "↩️ Back"
@@ -154,93 +149,79 @@
   {
    "time": "day 1 18:35",
    "who": "italian",
-   "said": "ok grazie! la salsiccia la cucino stasera, poi ti dico come è venuta. la foto dell'etichetta te la mando dopo cena"
+   "said": "ok grazie! io intanto ho il sugo sul fuoco, la salsiccia la metto gia nella padella, poi ti dico come viene. le tagliatelle le ho gia pronte di sfoglia fatta in casa quindi le tengo da parte"
   },
   {
    "time": "day 1 18:35",
    "who": "Pronto",
-   "said": "<b>Here's what you can ask me</b>\n🧾 Send a receipt: tap 📎, then a photo or PDF, and I'll add it to your fridge\n🍽️ \"Ideas for tonight\" or \"something quick for lunch\"\n👥 \"Cooking for 3 tonight\"\n⏱️ \"Only 15 minutes today\"\n🔄 \"Other options\", for more ideas\n🧊 \"What's in my fridge?\" · /fridge\n📅 \"When does the chicken expire?\" or \"What's expiring soon?\"\n✅ \"We're out of milk\", and I'll update your list\n⏸️ \"Pause\" or \"I want to leave\", any time\n🔒 \"What do you do with my data?\"\n\nUse the buttons below any time, or just type ideas, fridge or help.",
+   "said": "👍 Got it.",
    "buttons": []
   },
   {
    "time": "day 1 18:35",
    "who": "italian",
-   "said": "ok grazie, la ricetta la seguo. ma il ragù è quello in vaschetta da 300g vero? lo scaldo tutto insieme o devo tenere da parte?"
+   "said": "ok grazie! la salsiccia è nella padella adesso, le tagliatelle di sfoglia le tengo da parte. poi ti dico. tu intanto dimmi quanto tempo ci vuole per il sugo di salsiccia che lo faccio sul fuoco piccolo"
   },
   {
    "time": "day 1 18:35",
    "who": "Pronto",
-   "said": "I can't see the recipe or your packet, so I can't confirm it's the 300g tub, so check the ingredients list to be sure. If the tub is the full amount of ragù called for, heat it all together in the pan, and only set aside a few spoonfuls if the recipe says to save some for finishing. Whichever way, make sure any sausage in it is piping hot and cooked through, with no pink left, before you toss in the tagliatelle.",
+   "said": "On low heat, a sausage sauce usually takes about 20 to 30 minutes, stirring now and then. The sausage must be cooked through with no pink left, so cut into a thick piece to check. Keep the fresh tagliatelle aside, since they only need 2 to 3 minutes in boiling water at the end.",
    "buttons": []
   },
   {
    "time": "day 1 18:35",
    "who": "italian",
-   "said": "ok grazie. la salsiccia la cucino ora, poi ti dico. la foto dell'etichetta te la mando dopo cena, scusa"
+   "said": "ok grazie. sul fuoco piccolo quanto ci vuole circa? e le tagliatelle di sfoglia fatta in casa le devo buttare nell acqua adesso o dopo"
   },
   {
    "time": "day 1 18:35",
    "who": "Pronto",
-   "said": "<b>Here's what you can ask me</b>\n🧾 Send a receipt: tap 📎, then a photo or PDF, and I'll add it to your fridge\n🍽️ \"Ideas for tonight\" or \"something quick for lunch\"\n👥 \"Cooking for 3 tonight\"\n⏱️ \"Only 15 minutes today\"\n🔄 \"Other options\", for more ideas\n🧊 \"What's in my fridge?\" · /fridge\n📅 \"When does the chicken expire?\" or \"What's expiring soon?\"\n✅ \"We're out of milk\", and I'll update your list\n⏸️ \"Pause\" or \"I want to leave\", any time\n🔒 \"What do you do with my data?\"\n\nUse the buttons below any time, or just type ideas, fridge or help.",
+   "said": "Sul fuoco basso la salsa con salsiccia e bietole ha bisogno di circa 10-15 minuti, finché la salsiccia è cotta del tutto, senza più rosa dentro, e le bietole sono morbide. Le tagliatelle fresche fatte in casa buttale in acqua bollente salata solo quando la salsa è quasi pronta, perché cuociono in 2-4 minuti: scolale appena vengono a galla e sono tenere, poi finisci in padella con un po' della loro acqua di cottura.",
    "buttons": []
   },
   {
    "time": "day 1 21:15",
    "who": "italian",
-   "said": "ok grazie! la salsiccia è cotta, ora faccio la pasta. poi ti mando la foto dell'etichetta del ragù"
+   "said": "ok grazie. la salsiccia è quasi cotta, il sugo sta andando. ma le bietole le devo ancora lavare, sono nel frigo. tu dimmi dopo quanto ci vuole per le bietole se le butto adesso"
   },
   {
    "time": "day 1 21:15",
    "who": "Pronto",
-   "said": "<b>Here's what you can ask me</b>\n🧾 Send a receipt: tap 📎, then a photo or PDF, and I'll add it to your fridge\n🍽️ \"Ideas for tonight\" or \"something quick for lunch\"\n👥 \"Cooking for 3 tonight\"\n⏱️ \"Only 15 minutes today\"\n🔄 \"Other options\", for more ideas\n🧊 \"What's in my fridge?\" · /fridge\n📅 \"When does the chicken expire?\" or \"What's expiring soon?\"\n✅ \"We're out of milk\", and I'll update your list\n⏸️ \"Pause\" or \"I want to leave\", any time\n🔒 \"What do you do with my data?\"\n\nUse the buttons below any time, or just type ideas, fridge or help.",
+   "said": "Lavale subito in acqua fredda e scolale bene, poi tagliale a pezzi: le foglie ci mettono circa 3-5 minuti a cuocere nel sugo, mentre i gambi tagliati a pezzetti ne vogliono 8-10, quindi buttali prima. Intanto controlla che la salsiccia sia cotta del tutto, senza più rosa dentro, tagliando il pezzo più spesso.",
    "buttons": []
   },
   {
    "time": "day 2 08:45",
    "who": "italian",
-   "said": "buongiorno, ho preso la lasagna surgelata ieri sera ma non so se e ancora buona, la data sulla confezione e' sbiadita"
+   "said": "ciao pronto, stamattina ho preso il latte e le uova dal supermercato, me li mettiresti in lista? ah e il prosciutto cotto che ho gia in frigo e' ancora buono?"
   },
   {
    "time": "day 2 08:45",
    "who": "Pronto",
-   "said": "Buongiorno! Since the date on the pack has faded and I can't see it, I can't say how long it has been safe to keep, so please check the pack label or the store's info. If it stayed frozen at -18 °C the whole time, the guidance is that it stays safe indefinitely, with quality best within a few months. If it thawed or was left out for hours, or looks or smells off, when in doubt, throw it out.",
+   "said": "➕ Added Milk to your list (use by 9 Nov, estimated: check the pack).\n➕ Added Eggs to your list (use by 23 Nov, estimated: check the pack).",
    "buttons": []
   },
   {
    "time": "day 2 08:45",
    "who": "italian",
-   "said": "ok grazie. e' rimasta in freezer tutto il tempo, l'ho tirata fuori solo ieri sera per metterla nel forno. il fatto e' che la data non si legge proprio, e' tutta sbiadita. come faccio a sapere se e' ancora buona?"
+   "said": "grazie! ma il prosciutto cotto e ancora buono? l'ho aperto giovedi scorso, non so se si puo ancora mangiare"
   },
   {
    "time": "day 2 08:45",
    "who": "Pronto",
-   "said": "I'm not sure which food you mean, so I can't say for certain. If it stayed frozen at -18 °C the whole time, the guidance is that it stays safe indefinitely, though quality is best within a few months (most raw meat 4 to 12 months, mince 3 to 4 months, cooked leftovers 2 to 3 months). If it was thawed in the fridge from yesterday evening, cook mince, poultry and seafood within 1 day and red meat cuts within 3 days. If it looks or smells off, or was out of the fridge for hours, when in doubt, throw it out. Tell me which food it is and I can be more specific, and check the pack label for any other info.",
+   "said": "I don't have specific guidance for opened cooked ham, so please check the pack label for how long it keeps once opened. I can't say for sure it's fine, and your list only shows cured ham (use by 4 Nov), not cooked ham. If it looks, smells or feels off, when in doubt, throw it out.",
    "buttons": []
   },
   {
    "time": "day 2 13:00",
    "who": "italian",
-   "said": "si ma la lasagna l'ho cotta ieri sera e ne e' rimasta un po, la metto in frigo adesso? e poi volevo chiedere, che cosa mi consigli per stasera con la pasta fresca che ho in frigo"
+   "said": "ok grazie. il prosciutto cotto l'ho aperto giovedi, lo metto in lista tu intanto? e quanto dura ancora"
   },
   {
    "time": "day 2 13:00",
    "who": "Pronto",
-   "said": "I don't have a guideline for how long cooked lasagna can sit out, so please check the pack label or recipe. If it was left out for hours since last night, when in doubt, throw it out. For tonight, use your pork sausage first, since it's marked use by today, and cook it until there's no pink left and the juices run clear when you cut into the thickest part. It could go nicely with your fresh egg tagliatelle and ready meat ragù, or your fresh tortellini, which are all use by 4 Nov.",
+   "said": "Got it: the cured ham is open.",
    "buttons": []
-  },
-  {
-   "time": "day 2 13:00",
-   "who": "Pronto",
-   "said": "<b>Tonight (2 servings)</b>\n\n1. 🍝 <b>Tortellini with Sautéed Chard</b>, about 20 min.\n<i>⚠ Uses your most urgent item: the chard (cook by tomorrow).</i>\n\n2. 🌯 <b>Piadina with Squacquerone and Chard</b>, about 15 min.\n<i>Uses the chard and the creamy squacquerone in a classic Romagna-style wrap.</i>\n\n3. 🥪 <b>Mortadella and Squacquerone Toasts</b>, about 10 min.\n<i>Quick way to use the bread and mortadella before they expire.</i>\n\nIdeas can be wrong: always check use-by dates and allergens on the pack.",
-   "buttons": [
-    "1",
-    "2",
-    "3",
-    "Ate out",
-    "Skipped",
-    "Cooked something else",
-    "🔄 More ideas"
-   ]
   },
   {
    "time": "day 2 15:05",
@@ -250,52 +231,148 @@
   {
    "time": "day 2 15:05",
    "who": "italian",
-   "said": "scusa pronto la lasagna la metto in frigo adesso o e' gia troppo tardi? l'ho lasciata sul tavolo un paio d'ore stamattina"
+   "said": "il prosciutto cotto lo hai aperto giovedi quindi non so dirti quanto dura, sul pack di solito c'e scritto dopo aperto. se ha odore strano buttalo. ps il prosciutto crudo e' quello che hai gia in lista?"
   },
   {
    "time": "day 2 15:05",
    "who": "Pronto",
-   "said": "Since the lasagna has been sitting out on the table for a couple of hours, I can't say it's okay: when in doubt, throw it out. Food left out of the fridge for hours isn't something I can vouch for, and putting it in the fridge now won't undo that time. If you're unsure how long it was really out, it's safest to bin it.",
+   "said": "Yes, the cured ham on your list (fridge, use by 4 Nov, estimated) is the prosciutto crudo. I don't have a figure for how long opened cooked ham keeps, so please check the pack label for the 'after opening' time. And as you say, if it smells strange, when in doubt, throw it out.",
    "buttons": []
   },
   {
    "time": "day 2 15:05",
    "who": "italian",
-   "said": "ok grazie pronto, allora la butto. pero stasera voglio fare le tagliatelle fresche col ragu, quelle che ho, ci vuole altro?"
+   "said": "ok grazie. e il cotto aperto giovedi lo tengo o no? sul pack non trovo niente, c'e scritto solo 'da consumarsi entro' col giorno tipo 12/11. va bene?"
   },
   {
    "time": "day 2 15:05",
    "who": "Pronto",
-   "said": "Se hai le tagliatelle fresche e il ragù, ti serve solo una pentola grande con acqua abbondante e salata (circa 10 g di sale per litro). Le fresche cuociono in 2-3 minuti: scolale al dente, tenendo da parte un mestolo di acqua di cottura, e saltale un attimo nel ragù caldo. Se vuoi, aggiungi parmigiano grattugiato a fine piatto.",
+   "said": "Cooked ham isn't on your list and my facts don't cover how long it keeps once opened, so I can't give you a safe number of days. 'Da consumarsi entro' is a use-by date, which means don't eat it after that day, and it applies to an unopened pack, so check the pack label for any 'once opened' advice. If it looks or smells off, when in doubt, throw it out.",
    "buttons": []
   },
   {
    "time": "day 2 15:05",
    "who": "italian",
-   "said": "ok grazie pronto. allora tagliatelle col ragu e basta? niente di piu, le faccio cosi'"
+   "said": "ok allora non so, il cotto e' gia' aperto da giovedi e sul pack non c'e scritto dopo aperto. quindi lo butto per sicurezza? e il cotto non e' in lista, puoi aggiungerlo tu con scadenza 12/11?"
   },
   {
    "time": "day 2 15:05",
    "who": "Pronto",
-   "said": "Sì, tagliatelle al ragù va benissimo così: scola la pasta al dente tenendo da parte un mestolo di acqua di cottura, poi saltala un minuto in padella con un po' di ragù per far amalgamare. Se usi carne macinata, assicurati che nel ragù non resti rosa e che abbia cotto bene a fuoco lento.",
+   "said": "Since the pack doesn't say how long it keeps once opened and I don't have guidance for that, I can't give you a safe number of days, so please check the pack label or the maker's advice. If it looks, smells or tastes off, when in doubt, throw it out. I can't add items to your list myself, so you'd need to add the cooked ham in the app, and I'd suggest not relying on 12 Nov since it's been open since Thursday.",
+   "buttons": []
+  },
+  {
+   "time": "day 2 18:35",
+   "who": "(clock)",
+   "said": "18:35: background job"
+  },
+  {
+   "time": "day 2 18:35",
+   "who": "Pronto",
+   "said": "⏰ <b>Use today:</b> pork sausage.\n<b>Tomorrow:</b> chard.\n\n<b>Tonight (2 servings)</b>\n\n1. 🫓 <b>Sausage and Chard Piadina</b>, about 25 min.\n<i>⚠ Uses your most urgent item: the pork sausage (cook by today).</i>\n\n2. 🍷 <b>Sausage and Lambrusco Skillet with Bread</b>, about 30 min.\n<i>Cooks the sausage today with onions and wine.</i>\n\n3. 🍝 <b>Tortellini with Meat Sauce</b>, about 20 min.\n<i>Uses the tortellini and meat sauce before tomorrow.</i>\n\nIdeas can be wrong: always check use-by dates and allergens on the pack.\n\nStill got the egg tagliatelle?",
+   "buttons": [
+    "1",
+    "2",
+    "3",
+    "Ate out",
+    "Skipped",
+    "Cooked something else",
+    "🔄 More ideas",
+    "Some left",
+    "Running low",
+    "All gone"
+   ]
+  },
+  {
+   "time": "day 2 18:35",
+   "who": "italian",
+   "said": "si ce l'ho ancora le tagliatelle all'uovo. pero' il cotto lo butto, non mi fido. e per stasera che faccio con la salsiccia? quella la devo cucinare oggi vero"
+  },
+  {
+   "time": "day 2 18:35",
+   "who": "Pronto",
+   "said": "Got it. I've marked cured ham as gone.",
+   "buttons": []
+  },
+  {
+   "time": "day 2 18:35",
+   "who": "Pronto",
+   "said": "⏰ <b>Use today:</b> pork sausage.\n<b>Tomorrow:</b> chard.\n\n<b>Tonight (2 servings)</b>\n\n1. 🫓 <b>Sausage and Chard Piadina</b>, about 25 min.\n<i>⚠ Uses your most urgent item: the pork sausage (cook by today).</i>\n\n2. 🍷 <b>Sausage and Onion Braised in Lambrusco</b>, about 35 min.\n<i>Uses the sausage today, with bread to soak up the sauce.</i>\n\n3. 🍝 <b>Tortellini with Meat Sauce</b>, about 20 min.\n<i>Uses the tortellini and meat sauce before tomorrow.</i>\n\nIdeas can be wrong: always check use-by dates and allergens on the pack.",
+   "buttons": [
+    "1",
+    "2",
+    "3",
+    "Ate out",
+    "Skipped",
+    "Cooked something else",
+    "🔄 More ideas"
+   ]
+  },
+  {
+   "time": "day 2 18:35",
+   "who": "italian",
+   "said": "si ce l'ho ancora le tagliatelle. e la salsiccia la cucino oggi si? ok allora faccio la piadina con la salsiccia e bietola, quella e' la piu facile"
+  },
+  {
+   "time": "day 2 18:35",
+   "who": "Pronto",
+   "said": "✓ Sausage and Chard Piadina\nGood choice! Here's the recipe:",
+   "buttons": []
+  },
+  {
+   "time": "day 2 18:35",
+   "who": "Pronto",
+   "said": "🫓 <b>Sausage and Chard Piadina</b>\n⏱️ 25 min · 👤 2 servings\n\n🧺 <b>You have:</b>\n▫️ Piadina flatbreads · <i>2 (about 100 g each)</i>\n▫️ Squacquerone cheese · <i>100 g</i>\n▫️ Pork sausage · <i>200 g (about 3 sausages)</i>\n▫️ Chard · <i>250 g</i>\n▫️ Golden onions · <i>1 medium (about 120 g)</i>\n▫️ Oil · <i>2 tbsp</i>\n▫️ Salt · <i>1 pinch</i>\n▫️ Pepper · <i>1 pinch</i>\n▫️ Water · <i>2 tbsp</i>\n\n🛒 <b>You need to buy:</b> nothing\n\n👩‍🍳 <b>Steps:</b>\n\n1️⃣ Slice the onion thinly. Wash the chard, cut the stalks into small pieces and roughly chop the leaves.\n\n2️⃣ Heat 1 tbsp oil in a frying pan over medium heat. Squeeze the sausage meat out of its skins in small chunks and fry, breaking it up, for about 8–10 minutes (estimate), until browned and no longer pink inside. Remove to a plate.\n\n3️⃣ In the same pan, add 1 tbsp oil and the onion with a pinch of salt. Cook for about 5 minutes (estimate), until soft and golden.\n\n4️⃣ Add the chard stalks and 2 tbsp water and cook for about 3 minutes, then add the leaves and cook for about 3–4 minutes more (estimate), until tender and wilted.\n\n5️⃣ Return the sausage to the pan, season with salt and pepper, and stir for 1 minute to combine. Keep warm.\n\n6️⃣ Warm a clean dry pan over medium heat. Heat each piadina for about 30–60 seconds per side (check the packet, times vary), until warm and soft with light brown spots.\n\n7️⃣ Spread squacquerone over half of each warm piadina, top with the sausage and chard mixture, and fold over.\n\n8️⃣ Cut in half and serve straight away.\n\n✅ <i>The sausage is fully cooked when it is browned and no longer pink inside, with no pink juices. The chard should be tender and the piadina warm throughout.</i>\n\nIdeas can be wrong: always check use-by dates and allergens on the pack.",
+   "buttons": [
+    "✅ Cooked",
+    "↩️ Back"
+   ]
+  },
+  {
+   "time": "day 2 18:35",
+   "who": "italian",
+   "said": "ok grazie. e il cotto lo butto allora, nn mi fido. ora vado a fare la piadina, quando e' cotta la salsiccia ti scrivo"
+  },
+  {
+   "time": "day 2 18:35",
+   "who": "Pronto",
+   "said": "👍 Got it.",
+   "buttons": []
+  },
+  {
+   "time": "day 2 18:35",
+   "who": "italian",
+   "said": "ok grazie pronto. quando e' cotta la salsiccia ti scrivo, intanto sto tagliando la cipolla"
+  },
+  {
+   "time": "day 2 18:35",
+   "who": "Pronto",
+   "said": "👍 Got it.",
+   "buttons": []
+  },
+  {
+   "time": "day 2 21:15",
+   "who": "italian",
+   "said": "pronto sto tagliando la cipolla ora. la salsiccia la metto in padella adesso, quanto ci vuole di preciso?"
+  },
+  {
+   "time": "day 2 21:15",
+   "who": "Pronto",
+   "said": "Put the sausage in a medium-hot pan (crumbled, or sliced if in links) and cook it for about 8 to 10 minutes, turning now and then, until browned all over. It must be cooked through with no pink left in the middle, so cut into the thickest part to check. You can add the onion after the first 3 to 4 minutes so it softens in the fat.",
    "buttons": []
   }
  ],
  "problems": [
-  "stopped early: monthly Claude limit nearly reached",
-  "[high] Rosa asked how long the open fresh pasta lasts. Pronto only echoed a date as if it were a fridge change. It never answered, and the pasta is also marked 'partly'. — 📅 Fresh egg tagliatelle · by Thursday <i>(estimated, check the pack)</i>",
-  "[high] She sent an update message with no clear fridge request. Pronto then added Salame and Pork sausage as new items, creating a duplicate sausage entry. The fridge ends with two sausage rows, one 'gone', and the sausage count is wrong. Rosa also gave an approximate amount ('2 pezzi, 400g') and Pronto turned it into '2 packs', so the quantity data is wrong. — ➕ Added Pork sausage to your list (use by tomorrow, estimated: check the pack).",
-  "[high] Rosa's use-by date for the sausage is only a guess: 'by tomorrow' on day 1 and 'use by today' on day 2. Pronto stated 'use by today' as fact even though the sausage was already cooked the night before. The fridge still lists sausage as 'partly'. The ragù recipe also listed 250 g sausage while she said about 400 g. — use your pork sausage first, since it's marked use by today",
-  "[high] She said she cooked the sausage and made the pasta on day 1, but the fridge was never updated. The sausage, tagliatelle, ragù and onions are still listed, so the fridge no longer matches what she has. Pronto then suggested sausage again on day 2 although she had already cooked it. — ok grazie! la salsiccia è cotta, ora faccio la pasta. poi ti mando la foto dell'etichetta del ragù",
-  "[high] Rosa said she was cooking tonight, and she planned tagliatelle with ragù again on day 2. Pronto never noticed that the first dinner had already used the tagliatelle and ragù. It never confirmed or updated what was left. It also called the recipe's ready ragù safe 'if you use minced meat', which is irrelevant. — Se usi carne macinata, assicurati che nel ragù non resti rosa e che abbia cotto bene a fuoco lento.",
-  "[high] Rosa asked about the frozen lasagna with a faded date. Pronto gave generic freezer advice and said it did not know which food she meant. It then mixed up raw meat times with her cooked lasagna and wrongly claimed it was thawing in the fridge. It never asked a clear question. Her fridge has no lasagna. — I'm not sure which food you mean, so I can't say for certain.",
-  "[high] For cooked lasagna left out, Pronto first said it had no guideline and then told her to 'check the pack label or recipe' (she cooked it herself, no pack). It advised her to throw it out only after she asked twice, and on the first ask told her only to check the pack label. The first answer was unhelpful and contradictory. — I don't have a guideline for how long cooked lasagna can sit out, so please check the pack label or recipe.",
-  "[medium] Rosa said she writes only in Italian, but most replies were in English. Only two late replies were in Italian. Elderly, non-English-speaking user would not understand recipes or safety advice. — Got it. Reading it now.",
-  "[medium] The help list was sent in response to ordinary Italian messages, including promises to send photos and cooking updates, so it ignored her questions. It was repeated four times. — <b>Here's what you can ask me</b>",
-  "[medium] Pronto asked whether the pasta was fresh or dry and she answered in a sentence, but its reply repeated the identical receipt summary with no sign of what changed. It also still said 'Pork sausage, Chard' as use first and said nothing about the salame. — Thanks, I've fixed it. Here's the updated list:",
-  "[medium] Her question about whether the ragù is the 300g tub was answered with a confusing, hedged reply saying Pronto can't see the recipe, though it had just given it. It also did not confirm the sausage amount. — I can't see the recipe or your packet, so I can't confirm it's the 300g tub",
-  "[medium] After she chose tagliatelle with ragù, Pronto gave the full recipe and then offered a day 2 idea list of tortellini, piadina and toasts, ignoring her stated plan. It listed ragù 'You have' with the whole tub as if unopened, and the recipe called for onions and parmigiano without checking. — 1. 🍝 <b>Tortellini with Sautéed Chard</b>, about 20 min.",
-  "[low] Photo label requests were never resolved: Pronto asked for photos, she repeatedly said she would send them, and the bot ignored her promises instead of acknowledging them. The dates stay estimates. — Quick favour: could you send photos of the labels on the meat and fresh pasta (one photo or several)?",
-  "[low] Pronto treated her fresh pasta as use by 4 Nov but said earlier 'by Thursday', so the dates are inconsistent. The sausage is dated 2 Nov while the chard says 'cook by tomorrow'. — which are all use by 4 Nov."
+  "[high] Rosa said she would throw away the cooked ham. Pronto marked the cured ham (prosciutto crudo) as gone instead. The fridge now loses the wrong item, and cooked ham was never added or removed. — Got it. I've marked cured ham as gone.",
+  "[high] Earlier, Rosa asked to log the opened cooked ham. Pronto replied that the cured ham was open, which is the wrong item and a wrong state change, and it did not answer her question about how long it lasts. — Got it: the cured ham is open.",
+  "[high] Pronto's first answer on the opened cooked ham was non-committal. It said it had no guidance and sent her to the label. Later it implied the 'entro' date applies only to unopened packs, which is confusing. It gave no clear practical advice, even though Rosa had said it was open for days, and she was left unsure about food safety. — I don't have specific guidance for opened cooked ham, so please check the pack label for how long it keeps once opened.",
+  "[high] The sausage label said use by 18 Mar, which Rosa confirmed. Pronto then treated the sausage as urgent (use by 2 Nov in the fridge, 'cook by tomorrow'). The confirmed label date was ignored or overwritten, so the fridge date is wrong. Rosa's 'si 18 mar è giusto' was also not understood (generic 'didn't get that' reply). — Sorry, I didn't quite get that. You can tell me what you ate, finished, opened or froze, ask what to cook, or tap ❓ Help.",
+  "[medium] Pronto told Rosa to add cooked ham 'in the app', but this is a Telegram bot and no app has been mentioned. It also earlier agreed to add items (milk, eggs) and then refused to add the cooked ham, which is inconsistent. — I can't add items to your list myself, so you'd need to add the cooked ham in the app",
+  "[medium] Pronto replied in English to a participant who writes only in Italian. Only some of the cooking answers were in Italian. Recipes, menus and most replies stayed in English, and the language switch was inconsistent. — Put the sausage in a medium-hot pan (crumbled, or sliced if in links) and cook it for about 8 to 10 minutes",
+  "[medium] Rosa's messages about sending photos later, and her comments on cooking, got repeated 'Got it' replies. Pronto did not reply meaningfully to her. Several of her messages were ignored, and the fridge was not updated, e.g. no cooked or used items on day 1. — 👍 Got it.",
+  "[medium] Pronto got the pasta wrong. The recipe lists dried egg tagliatelle, while Rosa said she had homemade fresh sfoglia tagliatelle. The sauce time was also inconsistent, 20-30 min in one answer and 10-15 min in the next. Pronto never reconciled the two. — Egg tagliatelle (dried) · 180 g",
+  "[medium] Pronto kept suggesting sausage dishes and a tortellini dish, with the two menus nearly identical. Rosa's actual cooking was not recorded. After day 1 she cooked sausage, yet on day 2 it still said to cook the sausage today, with the fridge showing it only 'partly' used. — ⏰ <b>Use today:</b> pork sausage.",
+  "[medium] Pronto asked 'Is the ragù a jar or a chilled pack?' and 'Still got the egg tagliatelle?', and Rosa had already answered or said she'd send the photos later. The label requests for tagliatelle and tortellini were not followed up and were repeated. The fridge ends with the chilled ready meat sauce, which Rosa described as the sugo she was cooking, and the tortellini plan was not tracked. — Still to check: fresh tortellini, egg tagliatelle, pork sausage. Send those labels too, or tap Skip.",
+  "[low] The piadina recipe says 200 g sausage (about 3 sausages) and the first recipe says 250 g, which is inconsistent. Fridge quantities were not tracked consistently, and Rosa's 'sulla fuoco' timing questions had to be repeated because answers varied. — Pork sausage · <i>200 g (about 3 sausages)</i>"
  ]
 }

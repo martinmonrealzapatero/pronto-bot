@@ -16,7 +16,7 @@ import { openOneTap, applyOneTap, processReceipt } from "./receipt-flow.ts";
 import { moveOpenedToFridge } from "./opened.ts";
 import { dietChange, hasPendingChange } from "./diet-change.ts";
 import { cookedOtherAnswer } from "./cooked-other.ts";
-import { offerReport, startReport } from "./report.ts";
+import { lastReplies, offerReport, startReport } from "./report.ts";
 import { UPDATE_BUTTON } from "./stock.ts";
 import { findItems, nameMatches } from "./find-items.ts";
 import { recentItems, rememberItems } from "./recent.ts";
@@ -35,7 +35,7 @@ Pick one category:
 - health_concern: they mention feeling unwell, symptoms, an allergic reaction, food poisoning or any illness, pregnancy, breastfeeding, or food for a baby or infant, in any language, even if the message is also about food. This comes before every other category except leave_or_stop. Simply telling Pronto about an allergy, intolerance or diet, theirs or someone they cook for ("I'm allergic to kiwi", "sono celiaco", "my son is allergic to sesame"), or a food they hate and never want ("I hate coriander"), is settings_change with diet_or_allergy, not health_concern.
 - leave_or_stop: the person may want to stop, pause, leave the pilot or have their data deleted, in any wording.
 - meal_eaten: they say they ate or cooked a meal or dish from their own food, at any time ("I had pasta and chicken wings last night", "made an omelette", "had breakfast"). Eating some of a food is not finishing it: use fridge_update only when they say a food is finished, gone or used up.
-- fridge_update: they say they finished, threw away, ran out of, are low on or opened foods (list each food, with "gone", "low" or "opened"), or how many packs, jars, tins or bottles of a food they have, often correcting the fridge list ("I have 4 packs of Parma ham": change "count", count 4), or the use-by date of a food ("the chicken is 5 Nov", "mozzarella expires on the 12th": change "set_date", date as YYYY-MM-DD, using today's date from the context for the month and year), or that they also bought a food that isn't on their list ("also got fresh pasta", "forgot, I bought bread too": change "add", count the number of packs, 1 if not said), or correct what they just said ("no wait, not the milk, the cream": milk "back", cream "gone"; "back" also when they say a food isn't finished after all).
+- fridge_update: they say they finished, threw away, don't have (any more), ran out of, are low on or opened foods (list each food, with "gone", "low" or "opened"), or how many packs, jars, tins or bottles of a food they have, often correcting the fridge list ("I have 4 packs of Parma ham": change "count", count 4), or the use-by date of a food ("the chicken is 5 Nov", "mozzarella expires on the 12th": change "set_date", date as YYYY-MM-DD, using today's date from the context for the month and year), or that they also bought a food that isn't on their list ("also got fresh pasta", "forgot, I bought bread too": change "add", count the number of packs, 1 if not said), or correct what they just said ("no wait, not the milk, the cream": milk "back", cream "gone"; "back" also when they say a food isn't finished after all).
 - freezer_update: they tell you about freezing or defrosting foods. List each food in foods, with change: "frozen" (they froze it or put it in the freezer, also "back in the freezer"); "thawing" (they took it out of the freezer or are defrosting it); "thawed" (it is now fully defrosted or ready); "thawed_quick" (they defrosted it in the microwave or in cold water); "still_thawing" (it is out of the freezer but not fully defrosted yet); "not_taken_out" (they forgot or didn't take it out, or it is still in the freezer); "unfreeze" (they say they didn't freeze it after all, or froze a different food: "no, the other one" is the food just frozen as "unfreeze" plus the other food from their list as "frozen").
 - freezer_question (put each food they name in ask_foods): they say a food is past its date or has expired, or they ask whether a food can be frozen, how long food keeps in the freezer or after defrosting, how to defrost, whether they can refreeze, how long something has been in their freezer, or whether food that looks, smells or tastes off, or is past its date, is still OK, or whether meat, fish or eggs are cooked enough (for example "is pink pork OK?"), or they say they left food out of the fridge (for example on the counter or overnight).
 - show_fridge: they ask what is in their fridge, freezer or pantry, or what they have.
@@ -43,7 +43,7 @@ Pick one category:
 - amount_question: they ask how much of a food they have left, or whether they still have a food. Put each food they name in ask_foods.
 - help: they ask what Pronto can do, how it works, or what they can ask.
 - receipt_correction (not questions about what Pronto did, such as "did you freeze the mince or the burgers?": that's show_fridge or use_by_question): they say a food on their latest receipt was read wrong (a wrong name or kind of food, a missing or extra line). How many packs they have is fridge_update with "count" ("we have 2 mozzarellas not 1"). Not when they correct what they themselves just said ("no wait, not the milk"): that is fridge_update or freezer_update.
-- meal_request: they ask for meal ideas, something to eat or cook (also vague wishes like "something nice" or "something warm"), or a particular dish (even one usually made with raw meat or raw eggs).
+- meal_request (also for another day or number of people: "what can I make for 6 this weekend?"; put the number of people in value): they ask for meal ideas, something to eat or cook (also vague wishes like "something nice" or "something warm"), or a particular dish (even one usually made with raw meat or raw eggs).
 - recipe_request (not when they only say when they'll cook it): they ask to see the recipe of one of today's ideas, or say which one they'll cook ("the second one", "I'll do the omelette"). Put its number in idea.
 - cooking_question: while cooking, they ask how to do something ("do I need to slice it?", "toast the bread first?", "can I use butter instead of oil?", "it's still a bit pink, is that ok?").
 - not_available: they ask for something Pronto can't do: a shopping list, a weekly check-in or summary, cooking timers or cook mode, other reminders, messaging other people, ideas at a time other than the usual ones, or any other feature. Put a short label for the feature in feature (at most 5 words, English, no names, for example "shopping list").
@@ -60,7 +60,8 @@ Only things they actually did count as fridge or freezer changes, never plans or
 meal: which meal the message is about, using your judgement on the whole message, not just keywords. "dinner" for the evening (tonight, dinner, this evening, after work, when the kids are back); "lunch" for the middle of the day (lunch, midday, afternoon, before a 2pm meeting). Only "any" if the message gives no hint at all.
 wants_ideas: true if the message also asks for meal ideas while its category is something else (for example "out of milk, and ideas for tonight?"); otherwise false. foods may list changes of several kinds at once (gone, low, frozen and so on).
 When in doubt between leave_or_stop and anything else, choose leave_or_stop.
-The message may come with context from Pronto (never from the person): the foods just talked about and today's ideas. Use "Foods just talked about" for words like "it", "them" or "that one", and today's ideas for "the second one": put the food's name in foods or ask_foods. Never pick a food from the kitchen list for "it" or "them"; the kitchen list is only for foods they name or describe ("the other one" next to a food just talked about). "And the clementines too" or "also the milk" repeats the action just done (from the context) with the new food. If nothing fits, leave foods empty.`;
+The message may come with context from Pronto (never from the person): the foods just talked about and today's ideas. Use "Foods just talked about" for words like "it", "them" or "that one", and today's ideas for "the second one": put the food's name in foods or ask_foods. Never pick a food from the kitchen list for "it" or "them"; the kitchen list is only for foods they name or describe ("the other one" next to a food just talked about). If Pronto's last message asked them to confirm a food's date ("Is that what the label says?") and they say yes or give a date, that is fridge_update with change "set_date" for that food (a plain yes means the date Pronto read; a no is chat).
+"And the clementines too" or "also the milk" repeats the action just done (from the context) with the new food. If nothing fits, leave foods empty.`;
 
 // The meal the person named, or by the clock: before 15:00 lunch, after that dinner.
 function slotFor(p: Participant, meal: string | undefined): "lunch" | "dinner" {
@@ -112,6 +113,10 @@ const CHANGES = ["fridge_update", "freezer_update", "receipt_correction", "setti
 // Context for the router, built from the database, never from messages.
 async function routerContext(p: Participant) {
   const lines: string[] = [`Today is ${new Date().toISOString().slice(0, 10)}.`];
+  // What Pronto itself said last (its own words, kept 24 hours), so an answer
+  // to its question ("now or later?") is understood as one.
+  const said = (await lastReplies(p.id, "30 minutes")).slice(-1)[0];
+  if (said) lines.push(`Pronto's last message: "${said.replace(/<[^>]+>/g, "").slice(0, 300)}"`);
   const { rows, action } = await recentItems(p.id);
   const defrosting = await sql`
     select name from items where participant_id = ${p.id} and status <> 'gone' and storage = 'fridge' and thawed_at is not null`;
@@ -274,7 +279,10 @@ async function routeOne(p: Participant, chatId: number, text: string, category: 
   if (category === "meal_request") {
     // Before 15:00 local time it's lunch, after that dinner. The request
     // goes to Claude for this one call and is not saved.
-    return sendIdeas(p as any, slotFor(p, routed?.meal), { request: text });
+    const people = parseInt(routed?.value ?? "", 10);
+    return sendIdeas(p as any, slotFor(p, routed?.meal), {
+      request: text, ...(people >= 1 && people <= MAX_SERVINGS ? { servings: people } : {}),
+    });
   }
   if (category === "more_ideas") {
     // "Want me to think wider?" about today's latest ideas, or fresh ideas if none.
@@ -522,7 +530,7 @@ async function offerGone(p: Participant, chatId: number, foods: string[]) {
   if (!shown.length) return;
   await rememberItems(p.id, shown.map((r) => r.id));
   return sendMessage(chatId, T.markGoneAsk, shown.map((r) => [{
-    text: T.markGone(shortName(r.name).toLowerCase()).slice(0, 40), callback_data: `fu:g:${r.id}`,
+    text: T.markGone(shortName(r.name).toLowerCase()).slice(0, 64), callback_data: `fu:g:${r.id}`,
   }]));
 }
 
@@ -534,7 +542,7 @@ async function setDates(p: Participant, foods: { name: string; date?: string }[]
   for (const f of foods.slice(0, 5)) {
     const day = /^\d{4}-\d{2}-\d{2}$/.test(f.date ?? "") ? f.date! : null;
     const away = day ? (new Date(`${day}T12:00:00Z`).getTime() - Date.now()) / 86400000 : NaN;
-    if (!day || !(away > -30 && away < 400)) {
+    if (!day || !(away > -400 && away < 400)) {
       lines.push(T.dateNotUnderstood(f.name.toLowerCase()));
       continue;
     }
@@ -613,12 +621,17 @@ async function cookingQuestion(p: Participant, chatId: number, text: string) {
     select options, tapped_option from suggestions
     where participant_id = ${p.id} and tapped_option is not null and sent_at > now() - interval '1 day'
     order by sent_at desc limit 1`;
-  const dish = s ? s.options[s.tapped_option - 1]?.title : null;
+  const chosen = s ? s.options[s.tapped_option - 1] : null;
+  const dish = chosen?.title ?? null;
+  // The recipe Pronto sent (saved with the idea), so answers match it.
+  const recipe = chosen?.recipe
+    ? `\nThe recipe Pronto sent:\n${chosen.recipe.ingredients.map((i: any) => `- ${i.name}: ${i.amount}`).join("\n")}\n${chosen.recipe.steps.map((st: string, n: number) => `${n + 1}. ${st}`).join("\n")}`
+    : "";
   const { main } = await models();
   const answer = await askJson<{ answer: string }>({
     purpose: "free_text", model: main,
-    system: `You help someone while they cook at home. Answer their question in one to three short, practical sentences in plain English, even if they write in Italian. Meat, poultry, fish and eggs are always cooked through: for chicken and mince, no pink left and the juices run clear (cut into the thickest part to check). Never give health or nutrition advice. Don't repeat the whole recipe.`,
-    user: `${dish ? `They are cooking: ${dish}.\n` : ""}Question: ${text}`,
+    system: `You help someone while they cook at home. Answer their question in one to three short, practical sentences in plain English, even if they write in Italian. Meat, poultry, fish and eggs are always cooked through: for chicken and mince, no pink left and the juices run clear (cut into the thickest part to check). Never give health or nutrition advice. Don't repeat the whole recipe. Never say you changed their list or can't see something: just answer. There is no app, only this chat.`,
+    user: `${dish ? `They are cooking: ${dish}.${recipe}\n` : ""}Question: ${text}`,
     schema: { type: "object", properties: { answer: { type: "string" } }, required: ["answer"], additionalProperties: false },
     effort: "low", maxTokens: 800, participantId: p.id,
   }).catch(() => null);

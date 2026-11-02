@@ -200,8 +200,8 @@ export const T = {
   reportCancelled: "OK, nothing sent.",
   labelOdd: (name: string, read: string, short: string) =>
     `📅 I read ${read} for the ${name}, which is unusual for it. Is that what the label says? If it's a different date, just type it, for example "${short} 5 Nov".`,
-  labelOddYes: (read: string) => `Yes, ${read}`,
-  labelOddNo: "No, keep the estimate",
+  labelOddYes: (name: string, read: string) => `${name}: yes, ${read}`,
+  labelOddNo: (name: string) => `${name}: keep the estimate`,
   labelOddKept: (name: string) => `OK, I've kept the cautious estimate for the ${name}.`,
   dateSet: (name: string, by: string) => `📅 Got it: ${name} · use by ${by} (from you).`,
   dateNotUnderstood: (name: string) => `I couldn't tell which date you mean for the ${name}. Try for example "${name} 5 Nov".`,

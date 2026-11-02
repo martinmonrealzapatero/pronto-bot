@@ -1348,5 +1348,47 @@
   ],
   "foods": [],
   "setting": null
+ },
+ {
+  "text": "I don't have potatoes",
+  "cat": [
+   "fridge_update"
+  ],
+  "foods": [
+   {
+    "name": "potato",
+    "change": "gone"
+   }
+  ],
+  "setting": null
+ },
+ {
+  "text": "there's no rocket anymore",
+  "cat": [
+   "fridge_update"
+  ],
+  "foods": [
+   {
+    "name": "rocket",
+    "change": "gone"
+   }
+  ],
+  "setting": null
+ },
+ {
+  "text": "what can I make for 6 people this weekend?",
+  "cat": [
+   "meal_request"
+  ],
+  "foods": [],
+  "setting": null
+ },
+ {
+  "text": "which dish works for 6 on Saturday?",
+  "cat": [
+   "meal_request"
+  ],
+  "foods": [],
+  "setting": null
  }
 ]

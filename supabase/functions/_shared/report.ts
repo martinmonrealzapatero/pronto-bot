@@ -29,7 +29,7 @@ export async function rememberReply(chatId: number, text: string) {
     on conflict (participant_id) do update set texts = excluded.texts, sent_at = now()`;
 }
 
-async function lastReplies(pid: string, within = "24 hours"): Promise<string[]> {
+export async function lastReplies(pid: string, within = "24 hours"): Promise<string[]> {
   const [r] = await sql`
     select texts from pronto_replies where participant_id = ${pid} and sent_at > now() - ${within}::interval`;
   const plain = r ? await decrypt(r.texts).catch(() => null) : null;

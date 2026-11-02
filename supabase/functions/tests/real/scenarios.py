@@ -332,9 +332,18 @@ def use_today_warning(r):
     r.never(again, r"Use today", "only once a day")
 
 
+def odd_label_typed_yes(r):
+    reply = r.photo(label("POLPA TRITA SCELTA", "DA CONSUMARSI ENTRO", "18/07"))
+    r.expect(reply, r"unusual for it.*Is that what the label says", "asks to confirm the unusual date")
+    reply = r.say("yes 18 jul is right")
+    r.expect(reply, r"Minced beef.*from you|mince", "typed yes understood")
+    m = r.item("mince")
+    r.check(m and m["source"] == "pack_date" and m["use_by"].endswith("-07-18"), f"date saved from the typed answer: {m}")
+
+
 SCENARIOS = [reading, labels_one_by_one, label_request_then_photos, pack_count, ate_meal, breakfast, two_quick_messages,
              opened_passata, froze_it, not_on_list, which_yoghurt, italian, expiring_soon, how_much_ham, ideas,
-             allergy_then_ideas, lunch_check, lunch_stop, two_burgers_one_meal, mince_over_two_meals, yoghurt_by_the_day, use_today_warning]
+             allergy_then_ideas, lunch_check, lunch_stop, two_burgers_one_meal, mince_over_two_meals, yoghurt_by_the_day, use_today_warning, odd_label_typed_yes]
 FRESH = {"label_request_then_photos"}  # start with an empty list and send the receipt themselves
 
 
