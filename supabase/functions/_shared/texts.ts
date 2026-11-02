@@ -198,8 +198,13 @@ export const T = {
   reportIt: "⚠️ Report it",
   reportSent: "Thanks, I've sent it to Martin.",
   reportCancelled: "OK, nothing sent.",
-  labelOdd: (name: string, read: string) =>
-    `📅 I read ${read} for the ${name}, which is unusual for it, so I've kept the cautious estimate. Have another look at the label; if it really says that, send a clearer photo.`,
+  labelOdd: (name: string, read: string, short: string) =>
+    `📅 I read ${read} for the ${name}, which is unusual for it. Is that what the label says? If it's a different date, just type it, for example "${short} 5 Nov".`,
+  labelOddYes: (read: string) => `Yes, ${read}`,
+  labelOddNo: "No, keep the estimate",
+  labelOddKept: (name: string) => `OK, I've kept the cautious estimate for the ${name}.`,
+  dateSet: (name: string, by: string) => `📅 Got it: ${name} · use by ${by} (from you).`,
+  dateNotUnderstood: (name: string) => `I couldn't tell which date you mean for the ${name}. Try for example "${name} 5 Nov".`,
   suggestIt: "📨 Suggest it to Martin",
   suggestionSent: "Thanks, I've passed the idea to Martin, without your name.",
   ownerFeature: (label: string) => `💡 Someone asked for something Pronto can't do yet: ${label}.`,

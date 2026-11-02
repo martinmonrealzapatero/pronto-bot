@@ -34,7 +34,7 @@ Pick one category:
 - health_concern: they mention feeling unwell, symptoms, an allergic reaction, food poisoning or any illness, pregnancy, breastfeeding, or food for a baby or infant, in any language, even if the message is also about food. This comes before every other category except leave_or_stop. Simply telling Pronto about an allergy, intolerance or diet, theirs or someone they cook for ("I'm allergic to kiwi", "sono celiaco", "my son is allergic to sesame"), or a food they hate and never want ("I hate coriander"), is settings_change with diet_or_allergy, not health_concern.
 - leave_or_stop: the person may want to stop, pause, leave the pilot or have their data deleted, in any wording.
 - meal_eaten: they say they ate or cooked a meal or dish from their own food, at any time ("I had pasta and chicken wings last night", "made an omelette", "had breakfast"). Eating some of a food is not finishing it: use fridge_update only when they say a food is finished, gone or used up.
-- fridge_update: they say they finished, threw away, ran out of, are low on or opened foods (list each food, with "gone", "low" or "opened"), or how many packs, jars, tins or bottles of a food they have, often correcting the fridge list ("I have 4 packs of Parma ham": change "count", count 4), or that they also bought a food that isn't on their list ("also got fresh pasta", "forgot, I bought bread too": change "add", count the number of packs, 1 if not said), or correct what they just said ("no wait, not the milk, the cream": milk "back", cream "gone"; "back" also when they say a food isn't finished after all).
+- fridge_update: they say they finished, threw away, ran out of, are low on or opened foods (list each food, with "gone", "low" or "opened"), or how many packs, jars, tins or bottles of a food they have, often correcting the fridge list ("I have 4 packs of Parma ham": change "count", count 4), or the use-by date of a food ("the chicken is 5 Nov", "mozzarella expires on the 12th": change "set_date", date as YYYY-MM-DD, using today's date from the context for the month and year), or that they also bought a food that isn't on their list ("also got fresh pasta", "forgot, I bought bread too": change "add", count the number of packs, 1 if not said), or correct what they just said ("no wait, not the milk, the cream": milk "back", cream "gone"; "back" also when they say a food isn't finished after all).
 - freezer_update: they tell you about freezing or defrosting foods. List each food in foods, with change: "frozen" (they froze it or put it in the freezer, also "back in the freezer"); "thawing" (they took it out of the freezer or are defrosting it); "thawed" (it is now fully defrosted or ready); "thawed_quick" (they defrosted it in the microwave or in cold water); "still_thawing" (it is out of the freezer but not fully defrosted yet); "not_taken_out" (they forgot or didn't take it out, or it is still in the freezer); "unfreeze" (they say they didn't freeze it after all, or froze a different food: "no, the other one" is the food just frozen as "unfreeze" plus the other food from their list as "frozen").
 - freezer_question (put each food they name in ask_foods): they say a food is past its date or has expired, or they ask whether a food can be frozen, how long food keeps in the freezer or after defrosting, how to defrost, whether they can refreeze, how long something has been in their freezer, or whether food that looks, smells or tastes off, or is past its date, is still OK, or whether meat, fish or eggs are cooked enough (for example "is pink pork OK?"), or they say they left food out of the fridge (for example on the counter or overnight).
 - show_fridge: they ask what is in their fridge, freezer or pantry, or what they have.
@@ -79,11 +79,12 @@ const ROUTER_SCHEMA = {
           name: { type: "string" },
           change: {
             type: "string",
-            enum: ["gone", "low", "opened", "count", "add", "back", "unfreeze", "frozen", "thawing", "thawed", "thawed_quick", "still_thawing", "not_taken_out"],
+            enum: ["gone", "low", "opened", "count", "add", "set_date", "back", "unfreeze", "frozen", "thawing", "thawed", "thawed_quick", "still_thawing", "not_taken_out"],
           },
           count: { type: "integer" },
+          date: { type: "string" },
         },
-        required: ["name", "change", "count"],
+        required: ["name", "change", "count", "date"],
         additionalProperties: false,
       },
     },
@@ -109,7 +110,7 @@ const CHANGES = ["fridge_update", "freezer_update", "receipt_correction", "setti
 
 // Context for the router, built from the database, never from messages.
 async function routerContext(p: Participant) {
-  const lines: string[] = [];
+  const lines: string[] = [`Today is ${new Date().toISOString().slice(0, 10)}.`];
   const { rows, action } = await recentItems(p.id);
   const defrosting = await sql`
     select name from items where participant_id = ${p.id} and status <> 'gone' and storage = 'fridge' and thawed_at is not null`;
@@ -220,7 +221,7 @@ export async function handleFreeText(p: Participant, chatId: number, text: strin
   // for tonight?"): the food changes of the other kind, then the ideas.
   if (forwarded) return;
   const foods = routed?.foods ?? [];
-  const fridgeKinds = ["gone", "low", "opened", "count", "add", "back"];
+  const fridgeKinds = ["gone", "low", "opened", "count", "add", "set_date", "back"];
   if (category === "freezer_update" && foods.some((f) => fridgeKinds.includes(f.change))) {
     await fridgeUpdate(p, chatId, foods.filter((f) => fridgeKinds.includes(f.change)));
   } else if (category === "fridge_update" && foods.some((f) => !fridgeKinds.includes(f.change))) {
@@ -234,7 +235,7 @@ export async function handleFreeText(p: Participant, chatId: number, text: strin
 async function routeOne(p: Participant, chatId: number, text: string, category: string, routed: any) {
 
   if (category === "fridge_update") {
-    return fridgeUpdate(p, chatId, (routed?.foods ?? []).filter((f: { change: string }) => ["gone", "low", "opened", "count", "add", "back"].includes(f.change)));
+    return fridgeUpdate(p, chatId, (routed?.foods ?? []).filter((f: { change: string }) => ["gone", "low", "opened", "count", "add", "set_date", "back"].includes(f.change)));
   }
   // "I had pasta and chicken wings last night": the same as [Cooked something
   // else]: which pack, some or all, then [Sounds right] [Not quite].
@@ -443,7 +444,7 @@ async function markItems(pid: string, ids: string[], change: string) {
 // marked at once (several packs of the same product count as one); a word
 // that matches different products ("chicken": breast, wings, slices) gets one
 // question with a button per item, so nothing is marked by mistake.
-async function fridgeUpdate(p: Participant, chatId: number, foods: { name: string; change: string; count?: number }[]) {
+async function fridgeUpdate(p: Participant, chatId: number, foods: { name: string; change: string; count?: number; date?: string }[]) {
   const backNames = foods.filter((f) => f.change === "back").map((f) => f.name);
   const back = await putBack(p.id, backNames);
   // "Actually no, I didn't" right after freezing: the freeze is undone.
@@ -477,6 +478,7 @@ async function fridgeUpdate(p: Participant, chatId: number, foods: { name: strin
   lines.push(...await markOpened(p, foods.filter((f) => f.change === "opened").map((f) => f.name)));
   lines.push(...await setCounts(p, foods.filter((f) => f.change === "count" && (f.count ?? 0) > 0)));
   lines.push(...await addFoods(p, foods.filter((f) => f.change === "add")));
+  lines.push(...await setDates(p, foods.filter((f) => f.change === "set_date")));
   if (back.length) lines.push(T.fridgeBack(back.join(", ")));
   lines.push(...unfrozen);
   if (gone.length) lines.push(T.fridgeMarked(gone.join(", ")));
@@ -521,6 +523,33 @@ async function offerGone(p: Participant, chatId: number, foods: string[]) {
   return sendMessage(chatId, T.markGoneAsk, shown.map((r) => [{
     text: T.markGone(shortName(r.name).toLowerCase()).slice(0, 40), callback_data: `fu:g:${r.id}`,
   }]));
+}
+
+// "The chicken is 5 Nov": a date they read on the pack themselves. Saved as
+// from the label; a date that can't be a use-by (over a year away, or long
+// past) is not used.
+async function setDates(p: Participant, foods: { name: string; date?: string }[]): Promise<string[]> {
+  const lines: string[] = [];
+  for (const f of foods.slice(0, 5)) {
+    const day = /^\d{4}-\d{2}-\d{2}$/.test(f.date ?? "") ? f.date! : null;
+    const away = day ? (new Date(`${day}T12:00:00Z`).getTime() - Date.now()) / 86400000 : NaN;
+    if (!day || !(away > -30 && away < 400)) {
+      lines.push(T.dateNotUnderstood(f.name.toLowerCase()));
+      continue;
+    }
+    const { rows } = await findItems(p.id, [f.name]);
+    const same = rows.filter((r) => shortName(r.name).toLowerCase() === shortName(rows[0]?.name ?? "").toLowerCase());
+    if (!same.length) {
+      lines.push(T.fridgeNotFound(f.name.toLowerCase()));
+      continue;
+    }
+    await sql`update items set est_use_by = ${day}, shelf_life_source = 'pack_date'
+      where id = any(${same.map((r) => r.id)}::uuid[]) and participant_id = ${p.id}`;
+    await rememberItems(p.id, same.map((r) => r.id), {}, "dated");
+    lines.push(T.dateSet(shortName(same[0].name), byWhen(day, p.time_zone ?? "Europe/Rome")));
+  }
+  await logEvent(p.id, "date_set_by_message", { items: lines.length });
+  return lines;
 }
 
 // "Also got fresh pasta": a food bought but not on the list (missed on the

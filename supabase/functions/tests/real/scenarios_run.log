@@ -1,0 +1,24 @@
+pass  reading
+pass  labels_one_by_one
+pass  label_request_then_photos
+FAIL  pack_count
+        - test set-up: could not set the usual breakfast
+          setup '': 
+          say '🧊 Fridge': <b>🔴 Use first</b> Beef burgers · by tomorrow Chicken slices · by tomorrow Chicken wings · by tomorrow Minced beef · 2 packs · by tomorrow Shelled prawn tails ·
+          say 'I have 4 packs of Parma ham': Got it: Parma ham · 4 packs.
+pass  ate_meal
+pass  breakfast
+pass  two_quick_messages
+pass  opened_passata
+pass  froze_it
+pass  not_on_list
+pass  which_yoghurt
+pass  italian
+pass  expiring_soon
+pass  how_much_ham
+pass  ideas
+pass  allergy_then_ideas
+pass  lunch_check
+pass  lunch_stop
+
+17/18 scenarios passed

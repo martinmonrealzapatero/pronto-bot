@@ -2,7 +2,7 @@
 // confirmation and at most 2 questions. Used by the bot and by the hourly
 // job (which retries a reading that failed).
 import { sql } from "./db.ts";
-import { escapeHtml, sendMessage } from "./telegram.ts";
+import { editKeyboard, escapeHtml, Keyboard, sendMessage } from "./telegram.ts";
 import { logEvent } from "./events.ts";
 import { T } from "./texts.ts";
 import { offerFreeze } from "./freezer.ts";
@@ -35,7 +35,7 @@ export async function setState(pid: string, waitingFor: string, receiptId: strin
 // Returns one line per food updated, or null if the photo is a receipt.
 export async function applyLabelDates(
   p: { id: string; time_zone?: string | null }, ref: FileRef, askedIds: string[] | null,
-): Promise<{ isReceipt: boolean; lines: string[] } | null> {
+): Promise<{ isReceipt: boolean; lines: string[]; ask: Keyboard } | null> {
   const asked = askedIds?.length
     ? await sql`select i.id, i.name, i.raw_text, i.food_group, r.purchased_at, i.est_use_by
         from items i join receipts r on r.id = i.receipt_id where i.id = any(${askedIds}::uuid[])`
@@ -52,10 +52,11 @@ export async function applyLabelDates(
   const items = all.map((i) => ({
     id: i.id as string, name: i.name as string, label: i.raw_text ? `${i.name} (receipt line: ${i.raw_text})` : i.name,
   }));
-  if (!items.length) return { isReceipt: false, lines: [] };
+  if (!items.length) return { isReceipt: false, lines: [], ask: [] };
   const result = await readLabelDates(p.id, ref, items);
-  if (!result) return { isReceipt: false, lines: [] };
-  if (result.isReceipt) return { isReceipt: true, lines: [] };
+  if (!result) return { isReceipt: false, lines: [], ask: [] };
+  if (result.isReceipt) return { isReceipt: true, lines: [], ask: [] };
+  const ask: Keyboard = [];
   const tz = p.time_zone ?? "Europe/Rome";
   const lines: string[] = [];
   const saved: typeof result.dates = [];
@@ -65,7 +66,12 @@ export async function applyLabelDates(
     // A date that can't be right for this food (a misread, or the wrong
     // label): the cautious estimate stays, and Pronto says what it read.
     if (it && !plausibleLabelDate(it.food_group, it.purchased_at, d.use_by)) {
-      lines.push(T.labelOdd(name, onDate(new Date(`${d.use_by}T12:00:00Z`), "UTC")));
+      const read = onDate(new Date(`${d.use_by}T12:00:00Z`), "UTC");
+      lines.push(T.labelOdd(name, read, escapeHtml(shortName(it.name).toLowerCase())));
+      ask.push([
+        { text: T.labelOddYes(read), callback_data: `ld:y:${d.id}:${d.use_by.replace(/-/g, "")}` },
+        { text: T.labelOddNo, callback_data: `ld:n:${d.id}` },
+      ]);
       continue;
     }
     await sql`update items set est_use_by = ${d.use_by}, shelf_life_source = 'pack_date' where id = ${d.id} and participant_id = ${p.id}`;
@@ -75,7 +81,21 @@ export async function applyLabelDates(
   const estimated = await estimateFromLabels(p.id, saved.map((d) => d.id), tz);
   if (estimated.length) lines.push(...estimated, T.labelEstimatedNote);
   await logEvent(p.id, "label_read", { dates: result.dates.length, estimated: estimated.length });
-  return { isReceipt: false, lines };
+  return { isReceipt: false, lines, ask };
+}
+
+// [Yes, 18 Jul] / [No, keep the estimate] under an unusual label date.
+export async function labelOddTap(pid: string, chatId: number, messageId: number, data: string, tz: string) {
+  const [, choice, itemId, ymd] = data.split(":");
+  await editKeyboard(chatId, messageId, []);
+  const [it] = await sql`select id, name from items where id = ${itemId} and participant_id = ${pid} and status <> 'gone'`;
+  if (!it) return;
+  const name = escapeHtml(shortName(it.name));
+  if (choice !== "y" || !/^\d{8}$/.test(ymd ?? "")) return sendMessage(chatId, T.labelOddKept(name), undefined, true);
+  const day = `${ymd.slice(0, 4)}-${ymd.slice(4, 6)}-${ymd.slice(6)}`;
+  await sql`update items set est_use_by = ${day}, shelf_life_source = 'pack_date' where id = ${it.id}`;
+  await logEvent(pid, "label_date_confirmed");
+  return sendMessage(chatId, T.labelDate(name, byWhen(day, tz)), undefined, true);
 }
 
 // The longest a label date can plausibly be after purchase, in days, by kind
@@ -243,7 +263,7 @@ export async function processReceipt(
     // A food label with a date, sent at any time: that food's date is updated.
     if (x.photo_kind === "food_label" && refs[0]) {
       const r = await applyLabelDates(p, refs[0], null);
-      return sendMessage(chatId, r?.lines.length ? r.lines.join("\n") : T.labelNotMatched, undefined, true);
+      return sendMessage(chatId, r?.lines.length ? r.lines.join("\n") : T.labelNotMatched, r?.ask.length ? r.ask : undefined, true);
     }
     return sendMessage(chatId, T.notReceipt);
   }

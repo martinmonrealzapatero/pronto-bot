@@ -90,6 +90,15 @@
   "use_by_days": 1
  },
  {
+  "name": "Chicken wings",
+  "food_group": "raw_meat",
+  "storage": "fridge",
+  "status": "full",
+  "raw_text": "ALI POLLO PICC.FORNO 2,39",
+  "pack_count": 1,
+  "use_by_days": 1
+ },
+ {
   "name": "Clementines",
   "food_group": "fruit_veg_hardy",
   "storage": "fridge",
@@ -108,7 +117,7 @@
   "use_by_days": 3
  },
  {
-  "name": "Fresh basil pesto",
+  "name": "Genovese pesto",
   "food_group": "chilled_ready",
   "storage": "fridge",
   "status": "full",
@@ -144,7 +153,7 @@
   "use_by_days": 7
  },
  {
-  "name": "Meat tortellini",
+  "name": "Meat tortelloni",
   "food_group": "fresh_pasta",
   "storage": "fridge",
   "status": "full",
@@ -198,15 +207,6 @@
   "use_by_days": 21
  },
  {
-  "name": "Organic tomato passata",
-  "food_group": "pantry",
-  "storage": "pantry",
-  "status": "full",
-  "raw_text": "PASSATA ESS.BIOG 2X1,29 2,58",
-  "pack_count": 2,
-  "use_by_days": 180
- },
- {
   "name": "Parma ham",
   "food_group": "cured_meat",
   "storage": "fridge",
@@ -216,7 +216,7 @@
   "use_by_days": 3
  },
  {
-  "name": "Piadina",
+  "name": "Piadina flatbread",
   "food_group": "bread",
   "storage": "fridge",
   "status": "full",
@@ -254,7 +254,7 @@
  {
   "name": "Protein bread",
   "food_group": "bread",
-  "storage": "fridge",
+  "storage": "counter",
   "status": "full",
   "raw_text": "ESSEL. PANE PROT 2X1,79 3,58",
   "pack_count": 2,
@@ -288,7 +288,7 @@
   "use_by_days": 7
  },
  {
-  "name": "Rocket",
+  "name": "Rocket salad",
   "food_group": "leafy",
   "storage": "fridge",
   "status": "full",
@@ -306,15 +306,6 @@
   "use_by_days": 1
  },
  {
-  "name": "Spicy chicken wings",
-  "food_group": "raw_meat",
-  "storage": "fridge",
-  "status": "full",
-  "raw_text": "ALI POLLO PICC.FORNO 2,39",
-  "pack_count": 1,
-  "use_by_days": 1
- },
- {
   "name": "Steam peas and onions",
   "food_group": "steam_veg",
   "storage": "fridge",
@@ -324,13 +315,22 @@
   "use_by_days": 3
  },
  {
-  "name": "Trofie pasta",
+  "name": "Tomato passata",
   "food_group": "pantry",
+  "storage": "pantry",
+  "status": "full",
+  "raw_text": "PASSATA ESS.BIOG 2X1,29 2,58",
+  "pack_count": 2,
+  "use_by_days": 180
+ },
+ {
+  "name": "Trofie pasta",
+  "food_group": "fresh_pasta",
   "storage": "fridge",
   "status": "full",
   "raw_text": "TROFIE ESSELUNGA 1,29",
   "pack_count": 1,
-  "use_by_days": 180
+  "use_by_days": 3
  },
  {
   "name": "Vegetable cereal soup",
@@ -360,7 +360,7 @@
   "use_by_days": 7
  },
  {
-  "name": "Zitone dry pasta",
+  "name": "Zitone pasta",
   "food_group": "pantry",
   "storage": "pantry",
   "status": "full",

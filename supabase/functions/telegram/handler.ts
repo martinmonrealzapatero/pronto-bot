@@ -26,7 +26,7 @@ import {
   SHELF_DAYS as SHELF_DAYS_BY_GROUP,
 } from "../_shared/receipts.ts";
 import {
-  applyLabelDates, applyOneTap, clearState, continueSaved, halfButtons, keepOneCopy, labelSkipButton, processReceipt, setState,
+  applyLabelDates, applyOneTap, clearState, labelOddTap, continueSaved, halfButtons, keepOneCopy, labelSkipButton, processReceipt, setState,
 } from "../_shared/receipt-flow.ts";
 import { shortName } from "../_shared/fridge-view.ts";
 import { applySetting, breakfastKeyboard, feedbackTap, leftCheck, leftTap, fridgeTap, handleCommand, handleFreeText, otherRequest, leaveNow, pauseNow, sendHelp } from "../_shared/free-text.ts";
@@ -355,8 +355,9 @@ async function answerLabelPhoto(p: any, chatId: number, receiptId: string, ref: 
       where receipt_id = ${receiptId} and kind = 'label_photo' and answered_at is null`;
   }
   const more = left.length ? T.labelMore(escapeHtml(left.map((i) => shortName(i.name).toLowerCase()).join(", "))) : "";
+  const buttons = [...(result?.ask ?? []), ...(left.length ? labelSkipButton(receiptId) : [])];
   await sendMessage(chatId, [lines.length ? lines.join("\n") : T.labelNoDate, more].filter(Boolean).join("\n\n"),
-    left.length ? labelSkipButton(receiptId) : undefined, true);
+    buttons.length ? buttons : undefined, true);
   return true;
 }
 
@@ -417,6 +418,7 @@ async function handleCallback(cb: any) {
   if (data.startsWith("fb:") && p.status === "approved") return feedbackTap(p, chatId, messageId, data);
   if (data.startsWith("lf:") && p.status === "approved") return leftTap(p, chatId, messageId, data);
   if (data === "rp:start") return reportTap(p.id, chatId, messageId);
+  if (data.startsWith("ld:") && p.status === "approved") return labelOddTap(p.id, chatId, messageId, data, p.time_zone ?? "Europe/Rome");
   if (data.startsWith("lc:") && p.status === "approved") return lunchCheckTap(p.id, chatId, messageId, data);
 
   // Leaving (scripts section 10), open to anyone with a sign-up.
