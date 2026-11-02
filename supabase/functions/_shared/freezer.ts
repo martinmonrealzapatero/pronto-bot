@@ -241,10 +241,15 @@ export async function offerFreeze(pid: string, chatId: number) {
   if (!extra.length) return;
   const latest = extra.reduce((a, b) => (a.est_use_by > b.est_use_by ? a : b)).est_use_by;
   await logEvent(pid, "freeze_offered", { items: extra.length });
-  return sendMessage(chatId, T.freezeOffer(byWhen(latest, tz)), [
-    ...extra.map((m) => [{ text: T.freezeButton(shortName(m.name).toLowerCase()).slice(0, 60), callback_data: `fo:${m.id}` }]),
+  return sendMessage(chatId, T.freezeOffer(byWhen(latest, tz)), freezeButtons(extra));
+}
+
+// [❄️ Freeze the salmon fillet], one row per item, then [Not now] (also under "Use today").
+export function freezeButtons(items: { id: string; name: string }[]): Keyboard {
+  return [
+    ...items.map((m) => [{ text: T.freezeButton(shortName(m.name).toLowerCase()).slice(0, 60), callback_data: `fo:${m.id}` }]),
     [{ text: T.notNow, callback_data: "fo:no" }],
-  ]);
+  ];
 }
 
 // A tap under "Freeze any of it?". Returns true if something was frozen.

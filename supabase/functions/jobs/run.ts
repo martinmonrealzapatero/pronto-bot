@@ -17,6 +17,7 @@ import { confirmCooked, sendIdeas } from "../_shared/meals.ts";
 import { checkSpending, isPaused } from "../_shared/owner.ts";
 import { lunchCheck } from "../_shared/lunch-check.ts";
 import { dailyDecay } from "../_shared/stock.ts";
+import { expiryAlert } from "../_shared/expiry.ts";
 
 
 // Runs one person's task. A failure (for example someone who blocked the
@@ -150,6 +151,8 @@ export async function runJobs(only: string | null = null) {
         await logEvent(p.id, "daily_attempt", { slot });
         if (await each("daily ideas", () => sendIdeas(p, slot, { scheduled: true }))) done.ideasSent++;
       }
+      // 10:30: "Use today: …", only on days something goes off that day.
+      if (!paused) await each("expiry alert", () => expiryAlert(p));
       // Breakfast staples go down a little each day (stock.ts).
       await each("daily decay", () => dailyDecay(p.id, p.time_zone));
       // 15:00, dinner-only people: "Did you have lunch at home today?"

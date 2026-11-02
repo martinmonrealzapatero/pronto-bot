@@ -1,11 +1,12 @@
 pass  reading
-pass  labels_one_by_one
-pass  label_request_then_photos
-FAIL  pack_count
+FAIL  labels_one_by_one
         - test set-up: could not set the usual breakfast
           setup '': 
-          say '🧊 Fridge': <b>🔴 Use first</b> Beef burgers · by tomorrow Chicken slices · by tomorrow Chicken wings · by tomorrow Minced beef · 2 packs · by tomorrow Shelled prawn tails ·
-          say 'I have 4 packs of Parma ham': Got it: Parma ham · 4 packs.
+          send '': Got it. Reading it now. / 📅 Chicken slices · use by Thursday <i>(from the label)</i> 📅 Spicy chicken wings · use by Wednesday <i>(estimated from the chicken slices label)</i> Estimates a
+          send '': Got it. Reading it now. / 📅 Minced beef · use by Friday <i>(from the label)</i> 📅 Beef burgers · use by Thursday <i>(estimated from the minced beef label)</i> Estimates are kept on the e
+          send '': Got it. Reading it now. / 📅 Artichoke fresh pasta · use by 14 Nov <i>(from the label)</i> 📅 Meat tortellini · use by 14 Nov <i>(estimated from the artichoke fresh pasta label)</i> 📅 Mush
+pass  label_request_then_photos
+pass  pack_count
 pass  ate_meal
 pass  breakfast
 pass  two_quick_messages
@@ -18,7 +19,21 @@ pass  expiring_soon
 pass  how_much_ham
 pass  ideas
 pass  allergy_then_ideas
-pass  lunch_check
-pass  lunch_stop
+FAIL  lunch_check
+        - lunch question at 15:00: expected /lunch at home today/ in reply ''
+        - takes the lunch off the fridge: expected /took off|Which/ in reply '<b>Tonight (2 servings)</b>\n\n1. 🍔 <b>Beef burgers with potato wedges and rocket</b>, about 30 min.\n<i>⚠ Uses your most urgent item: the beef burgers (cook by tomorrow).</i>\n\n2. 🍝 <b>Trofie with Genove'
+          at '': 
+          jobs '': 
+          say 'trofie with pesto': <b>Tonight (2 servings)</b>  1. 🍔 <b>Beef burgers with potato wedges and rocket</b>, about 30 min. <i>⚠ Uses your most urgent item: the beef burgers (cook by to
+          jobs '': 
+FAIL  lunch_stop
+        - no button matching 'Stop asking' (have [])
+        - turned off: expected /won't ask about lunch/ in reply ''
+          setup '': 
+          at '': 
+          jobs '': 
+pass  two_burgers_one_meal
+pass  mince_over_two_meals
+pass  yoghurt_by_the_day
 
-17/18 scenarios passed
+18/21 scenarios passed

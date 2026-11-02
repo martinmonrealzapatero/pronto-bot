@@ -158,6 +158,9 @@ export function printedSize(raw: string): string | null {
   // Unit then number, as Italian receipts often print it: GR700, KG1.
   const before = raw.match(/\b(KG|GR|ML|CL|LT)\s?(\d+(?:[.,]\d+)?)\b/i);
   if (before) return `${amount(before[2])} ${unit(before[1])}`;
+  // A count before the name: "10 UOVA", "6 EGGS".
+  const lead = raw.match(/^\s*(\d{1,2})\s+(UOVA|UOVO|EGGS?)\b/i);
+  if (lead) return `x${lead[1]}`;
   // Pack count, also stuck to the name: X6, UOVAX6.
   const count = raw.match(/(?:^|[\sA-Z])X\s?(\d{1,2})\b/i);
   if (count) return `x${count[1]}`;

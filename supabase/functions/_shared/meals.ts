@@ -13,6 +13,7 @@ import { defrostCandidate } from "./freezer.ts";
 import { T } from "./texts.ts";
 import { allergenWords, blocklist, isBlocked } from "./safety.ts";
 import { recipeUses, stockQuestion, useUp } from "./stock.ts";
+import { expiryLine } from "./expiry.ts";
 import { byWhen, shortName } from "./fridge-view.ts";
 import { logError } from "./log.ts";
 
@@ -254,7 +255,9 @@ async function sendOptions(
     insert into suggestions (participant_id, slot, servings, options)
     values (${p.id}, ${slot}, ${servings}, ${sql.json(chosen)})
     returning id`;
-  let text = ideasText(slot, servings, chosen);
+  // Anything going off today or tomorrow, said plainly at the top.
+  const due = await expiryLine(p.id, tz);
+  let text = `${due ? `${due}\n\n` : ""}${ideasText(slot, servings, chosen)}`;
   const buttons = ideasButtons(s.id, chosen.length);
   // The evening message may carry one "take it out tonight" heads-up
   // (scripts section 8), so there is still only one scheduled message.

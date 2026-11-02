@@ -4,25 +4,25 @@
   "food_group": "dairy",
   "storage": "fridge",
   "status": "full",
-  "raw_text": "ESS.YOG.GRECO.MIX MEL 1,19",
+  "raw_text": "ESS.YOG.GRECO.MIX MEL",
   "pack_count": 1,
   "use_by_days": 7
  },
  {
-  "name": "Artichoke margherite pasta",
+  "name": "Artichoke fresh pasta",
   "food_group": "fresh_pasta",
   "storage": "fridge",
   "status": "full",
-  "raw_text": "ESSEL.MARGHERITE CARC 2,69",
+  "raw_text": "ESSEL.MARGHERITE CARC",
   "pack_count": 1,
   "use_by_days": 3
  },
  {
-  "name": "Avocados",
+  "name": "Avocado",
   "food_group": "fruit_veg_hardy",
   "storage": "fridge",
   "status": "full",
-  "raw_text": "AVOCADO 6,81",
+  "raw_text": "AVOCADO",
   "pack_count": 1,
   "use_by_days": 7
  },
@@ -31,7 +31,7 @@
   "food_group": "fruit_veg_hardy",
   "storage": "counter",
   "status": "full",
-  "raw_text": "BANANE * 1,06",
+  "raw_text": "BANANE *",
   "pack_count": 1,
   "use_by_days": 7
  },
@@ -40,7 +40,7 @@
   "food_group": "chilled_ready",
   "storage": "fridge",
   "status": "full",
-  "raw_text": "P)RANA PESTO BASIL/LIM. 2,89",
+  "raw_text": "P)RANA PESTO BASIL/LIM.",
   "pack_count": 1,
   "use_by_days": 3
  },
@@ -49,7 +49,7 @@
   "food_group": "raw_meat",
   "storage": "fridge",
   "status": "full",
-  "raw_text": "NATUR.HAMB.SCOTT. 3,99",
+  "raw_text": "NATUR.HAMB.SCOTT.",
   "pack_count": 1,
   "use_by_days": 1
  },
@@ -58,7 +58,7 @@
   "food_group": "dairy",
   "storage": "fridge",
   "status": "full",
-  "raw_text": "ESS.YOG.GREC.MIX BOSC 1,19",
+  "raw_text": "ESS.YOG.GREC.MIX BOSC",
   "pack_count": 1,
   "use_by_days": 7
  },
@@ -67,7 +67,7 @@
   "food_group": "dairy",
   "storage": "fridge",
   "status": "full",
-  "raw_text": "ESSEL.YOG.GRECO MIRTI 2,09",
+  "raw_text": "ESSEL.YOG.GRECO MIRTI",
   "pack_count": 1,
   "use_by_days": 7
  },
@@ -76,7 +76,7 @@
   "food_group": "fruit_veg_hardy",
   "storage": "fridge",
   "status": "full",
-  "raw_text": "POMODORINO 2,78",
+  "raw_text": "POMODORINO",
   "pack_count": 1,
   "use_by_days": 7
  },
@@ -85,16 +85,7 @@
   "food_group": "raw_meat",
   "storage": "fridge",
   "status": "full",
-  "raw_text": "FETTINE SOTT.POLLO 5,60",
-  "pack_count": 1,
-  "use_by_days": 1
- },
- {
-  "name": "Chicken wings",
-  "food_group": "raw_meat",
-  "storage": "fridge",
-  "status": "full",
-  "raw_text": "ALI POLLO PICC.FORNO 2,39",
+  "raw_text": "FETTINE SOTT.POLLO",
   "pack_count": 1,
   "use_by_days": 1
  },
@@ -103,16 +94,16 @@
   "food_group": "fruit_veg_hardy",
   "storage": "fridge",
   "status": "full",
-  "raw_text": "CLEMENTINE 2,63",
+  "raw_text": "CLEMENTINE",
   "pack_count": 1,
   "use_by_days": 7
  },
  {
   "name": "Cooked spinach",
-  "food_group": "chilled_ready",
+  "food_group": "steam_veg",
   "storage": "fridge",
   "status": "full",
-  "raw_text": "SPINACI COTTI 3,49",
+  "raw_text": "SPINACI COTTI",
   "pack_count": 1,
   "use_by_days": 3
  },
@@ -121,7 +112,7 @@
   "food_group": "chilled_ready",
   "storage": "fridge",
   "status": "full",
-  "raw_text": "P)RANA PESTO GENOVESE 2,89",
+  "raw_text": "P)RANA PESTO GENOVESE",
   "pack_count": 1,
   "use_by_days": 3
  },
@@ -130,7 +121,7 @@
   "food_group": "dairy",
   "storage": "fridge",
   "status": "full",
-  "raw_text": "ESS. GRANA PADANO 1,49",
+  "raw_text": "ESS. GRANA PADANO",
   "pack_count": 1,
   "use_by_days": 7
  },
@@ -139,7 +130,7 @@
   "food_group": "chilled_ready",
   "storage": "fridge",
   "status": "full",
-  "raw_text": "CARCIOFI GRIGLIATI 2,98",
+  "raw_text": "CARCIOFI GRIGLIATI",
   "pack_count": 1,
   "use_by_days": 3
  },
@@ -148,16 +139,16 @@
   "food_group": "fruit_veg_hardy",
   "storage": "fridge",
   "status": "full",
-  "raw_text": "MANGO 1,54",
+  "raw_text": "MANGO",
   "pack_count": 1,
   "use_by_days": 7
  },
  {
-  "name": "Meat tortelloni",
+  "name": "Meat tortellini",
   "food_group": "fresh_pasta",
   "storage": "fridge",
   "status": "full",
-  "raw_text": "ESS.TOP TORTEL.CARNE 4,69",
+  "raw_text": "ESS.TOP TORTEL.CARNE",
   "pack_count": 1,
   "use_by_days": 3
  },
@@ -166,7 +157,7 @@
   "food_group": "raw_meat",
   "storage": "fridge",
   "status": "full",
-  "raw_text": "NAT.POLPA TRITA 2X5,19 10,38",
+  "raw_text": "NAT.POLPA TRITA 2X5,19",
   "pack_count": 2,
   "use_by_days": 1
  },
@@ -175,7 +166,7 @@
   "food_group": "pantry",
   "storage": "pantry",
   "status": "full",
-  "raw_text": "PASTA MISTA DE CECCO 1,49",
+  "raw_text": "PASTA MISTA DE CECCO",
   "pack_count": 1,
   "use_by_days": 180
  },
@@ -184,43 +175,52 @@
   "food_group": "fresh_pasta",
   "storage": "fridge",
   "status": "full",
-  "raw_text": "ESS.TOP RAV.FUNGHI 3,09",
+  "raw_text": "ESS.TOP RAV.FUNGHI",
   "pack_count": 1,
   "use_by_days": 3
  },
  {
-  "name": "Organic eggs (10)",
+  "name": "Organic eggs",
   "food_group": "eggs",
   "storage": "fridge",
   "status": "full",
-  "raw_text": "10 UOVA ESSELUNGA BIO 4,49",
+  "raw_text": "10 UOVA ESSELUNGA BIO",
   "pack_count": 1,
   "use_by_days": 21
  },
  {
-  "name": "Organic eggs (6)",
+  "name": "Organic eggs",
   "food_group": "eggs",
   "storage": "fridge",
   "status": "full",
-  "raw_text": "UOVAX6 ESS. BIO 2,89",
+  "raw_text": "UOVAX6 ESS. BIO",
   "pack_count": 1,
   "use_by_days": 21
+ },
+ {
+  "name": "Organic tomato passata",
+  "food_group": "pantry",
+  "storage": "pantry",
+  "status": "full",
+  "raw_text": "PASSATA ESS.BIOG 2X1,29",
+  "pack_count": 2,
+  "use_by_days": 180
  },
  {
   "name": "Parma ham",
   "food_group": "cured_meat",
   "storage": "fridge",
   "status": "full",
-  "raw_text": "PROSCIUTTO PARMA 2X11,98 23,96",
+  "raw_text": "PROSCIUTTO PARMA 2X11,98",
   "pack_count": 2,
   "use_by_days": 3
  },
  {
-  "name": "Piadina flatbread",
+  "name": "Piadina",
   "food_group": "bread",
   "storage": "fridge",
   "status": "full",
-  "raw_text": "ESS. PIADINA OLIO EVO 2,99",
+  "raw_text": "ESS. PIADINA OLIO EVO",
   "pack_count": 1,
   "use_by_days": 3
  },
@@ -229,7 +229,7 @@
   "food_group": "fruit_veg_hardy",
   "storage": "counter",
   "status": "full",
-  "raw_text": "PATATE 1,72",
+  "raw_text": "PATATE",
   "pack_count": 1,
   "use_by_days": 7
  },
@@ -238,7 +238,7 @@
   "food_group": "chilled_ready",
   "storage": "fridge",
   "status": "full",
-  "raw_text": "ONIGIRI GAMBERO CURRY 2,99",
+  "raw_text": "ONIGIRI GAMBERO CURRY",
   "pack_count": 1,
   "use_by_days": 3
  },
@@ -247,25 +247,25 @@
   "food_group": "fresh_pasta",
   "storage": "fridge",
   "status": "full",
-  "raw_text": "CAPPELLETTI CRUDO SF. 3,69",
+  "raw_text": "CAPPELLETTI CRUDO SF.",
   "pack_count": 1,
   "use_by_days": 3
  },
  {
   "name": "Protein bread",
   "food_group": "bread",
-  "storage": "counter",
+  "storage": "fridge",
   "status": "full",
-  "raw_text": "ESSEL. PANE PROT 2X1,79 3,58",
+  "raw_text": "ESSEL. PANE PROT 2X1,79",
   "pack_count": 2,
   "use_by_days": 3
  },
  {
-  "name": "Radicchio speck mezzelune",
+  "name": "Radicchio speck ravioli",
   "food_group": "fresh_pasta",
   "storage": "fridge",
   "status": "full",
-  "raw_text": "ESS.MEZZEL.RAD/SPECK 2,69",
+  "raw_text": "ESS.MEZZEL.RAD/SPECK",
   "pack_count": 1,
   "use_by_days": 3
  },
@@ -274,7 +274,7 @@
   "food_group": "dairy",
   "storage": "fridge",
   "status": "full",
-  "raw_text": "ESS.YOG.GREC.MIX LAMP 1,19",
+  "raw_text": "ESS.YOG.GREC.MIX LAMP",
   "pack_count": 1,
   "use_by_days": 7
  },
@@ -283,25 +283,34 @@
   "food_group": "fruit_veg_hardy",
   "storage": "fridge",
   "status": "full",
-  "raw_text": "MELE RED DELICIOUS*** 1,37",
+  "raw_text": "MELE RED DELICIOUS***",
   "pack_count": 1,
   "use_by_days": 7
  },
  {
-  "name": "Rocket salad",
+  "name": "Rocket",
   "food_group": "leafy",
   "storage": "fridge",
   "status": "full",
-  "raw_text": "RUCOLA NATURAMA 0,98",
+  "raw_text": "RUCOLA NATURAMA",
   "pack_count": 1,
   "use_by_days": 2
  },
  {
-  "name": "Shelled prawn tails",
+  "name": "Shelled king prawn tails",
   "food_group": "raw_meat",
   "storage": "fridge",
   "status": "full",
-  "raw_text": "CODE SG. MAZZANCOLLA 4,53",
+  "raw_text": "CODE SG. MAZZANCOLLA",
+  "pack_count": 1,
+  "use_by_days": 1
+ },
+ {
+  "name": "Spicy chicken wings",
+  "food_group": "raw_meat",
+  "storage": "fridge",
+  "status": "full",
+  "raw_text": "ALI POLLO PICC.FORNO",
   "pack_count": 1,
   "use_by_days": 1
  },
@@ -310,34 +319,25 @@
   "food_group": "steam_veg",
   "storage": "fridge",
   "status": "full",
-  "raw_text": "PIS.VAP.CIP.R/PRE ESS 2,98",
+  "raw_text": "PIS.VAP.CIP.R/PRE ESS",
   "pack_count": 1,
   "use_by_days": 3
- },
- {
-  "name": "Tomato passata",
-  "food_group": "pantry",
-  "storage": "pantry",
-  "status": "full",
-  "raw_text": "PASSATA ESS.BIOG 2X1,29 2,58",
-  "pack_count": 2,
-  "use_by_days": 180
  },
  {
   "name": "Trofie pasta",
-  "food_group": "fresh_pasta",
+  "food_group": "pantry",
   "storage": "fridge",
   "status": "full",
-  "raw_text": "TROFIE ESSELUNGA 1,29",
+  "raw_text": "TROFIE ESSELUNGA",
   "pack_count": 1,
-  "use_by_days": 3
+  "use_by_days": 180
  },
  {
-  "name": "Vegetable cereal soup",
+  "name": "Vegetable soup",
   "food_group": "chilled_ready",
   "storage": "fridge",
   "status": "full",
-  "raw_text": "ZUP.LEG/CER/ZUC/CAV.N 1,98",
+  "raw_text": "ZUP.LEG/CER/ZUC/CAV.N",
   "pack_count": 1,
   "use_by_days": 3
  },
@@ -346,7 +346,7 @@
   "food_group": "pantry",
   "storage": "pantry",
   "status": "full",
-  "raw_text": "TARALLI INTEGRAL 2X1,69 3,38",
+  "raw_text": "TARALLI INTEGRAL 2X1,69",
   "pack_count": 2,
   "use_by_days": 180
  },
@@ -355,7 +355,7 @@
   "food_group": "fruit_veg_hardy",
   "storage": "fridge",
   "status": "full",
-  "raw_text": "KIWI GIALLO 650 G 4,26",
+  "raw_text": "KIWI GIALLO 650 G",
   "pack_count": 1,
   "use_by_days": 7
  },
@@ -364,7 +364,7 @@
   "food_group": "pantry",
   "storage": "pantry",
   "status": "full",
-  "raw_text": "DE CECCO ZITONE 19 1,49",
+  "raw_text": "DE CECCO ZITONE 19",
   "pack_count": 1,
   "use_by_days": 180
  }

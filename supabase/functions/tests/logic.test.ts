@@ -469,3 +469,8 @@ Deno.test("receipts: a multipack is the whole pack", () => {
   assertEquals(printedSize("YOG.GRECO 4X125G"), "500 g");
   assertEquals(printedSize("TONNO 3X80G"), "240 g");
 });
+
+Deno.test("eggs: a count before the name is read too", () => {
+  assertEquals(printedSize("10 UOVA ESSELUNGA BIO"), "x10");
+  assertEquals(printedSize("UOVAX6 ESS. BIO"), "x6");
+});

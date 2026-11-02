@@ -40,7 +40,7 @@ export function onDate(date: Date, timeZone: string): string {
 
 type Row = {
   name: string; storage: string; est_use_by: Date | null; is_staple: boolean; status: string; pack_count: number;
-  pack_size: string | null; frozen_at: Date | null; thawed_at: Date | null;
+  pack_size: string | null; frozen_at: Date | null; thawed_at: Date | null; food_group?: string;
 };
 
 // How many pieces are in unopened packs with a printed count ("x6"): two
@@ -67,7 +67,7 @@ export function packWord(name: string, count: number): string {
 export async function fridgeMessage(participantId: string, timeZone: string): Promise<string | null> {
   // Items of a receipt waiting for "Same receipt?" are left out.
   const items: Row[] = await sql`
-    select i.name, i.storage, i.est_use_by, i.is_staple, i.status, i.pack_count, i.pack_size, i.frozen_at, i.thawed_at
+    select i.name, i.storage, i.est_use_by, i.is_staple, i.status, i.pack_count, i.pack_size, i.frozen_at, i.thawed_at, i.food_group
     from items i
     join receipts r on r.id = i.receipt_id
     where i.participant_id = ${participantId} and i.status <> 'gone' and r.status <> 'needs_review'
@@ -88,17 +88,26 @@ export async function fridgeMessage(participantId: string, timeZone: string): Pr
   const blocks = groups
     .filter(([, list]) => list.length)
     .map(([title, list, withDate]) => {
-      // Merge the same product bought more than once.
-      const merged = new Map<string, { row: Row; count: number; counted: boolean }>();
+      // Merge the same product bought more than once. Pieces ("16 individual
+      // eggs") only when every pack's count is known; otherwise packs. Never
+      // a mix: one 6-pack and one 10-pack were once shown as "7 packs".
+      const merged = new Map<string, { row: Row; packs: number; pieces: number | null }>();
       for (const i of list) {
         const key = shortName(i.name).toLowerCase();
         const m = merged.get(key);
-        const counted = i.status === "full" ? pieces(i.pack_count, i.pack_size) : null;
-        const count = counted ?? (i.pack_count || 1);
-        if (m) m.count += count;
-        else merged.set(key, { row: i, count, counted: counted !== null });
+        // Eggs: the count from the name too ("Organic eggs (10)").
+        const named = i.food_group === "eggs" ? i.name.match(/\((\d{1,2})\)/) : null;
+        const counted = i.status === "full"
+          ? pieces(i.pack_count, i.pack_size) ?? (named ? Number(named[1]) * (i.pack_count || 1) : null) : null;
+        const packs = i.pack_count || 1;
+        if (m) {
+          m.packs += packs;
+          m.pieces = m.pieces !== null && counted !== null ? m.pieces + counted : null;
+        } else merged.set(key, { row: i, packs, pieces: counted });
       }
-      const lines = [...merged.values()].map(({ row, count, counted }) => {
+      const lines = [...merged.values()].map(({ row, packs, pieces: n }) => {
+        const counted = n !== null;
+        const count = n ?? packs;
         let line = escapeHtml(shortName(row.name));
         if (counted) line += ` · ${T.piecesOf(count, row.name)}`;
         else if (count > 1) line += ` · ${packWord(row.name, count)}`;

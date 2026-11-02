@@ -2,6 +2,19 @@
 
 Newest entry on top. Plain language, no secrets.
 
+## 3 November 2026 – "Use today" warning; egg counts (deployed)
+
+- **Use today (Martin: "I didn't receive a clear warning that my burgers and prawns expire today"):**
+  - At 10:30 local time, only on days something in the fridge goes off that day: "⏰ Use today: beef burgers, prawn tails. Tomorrow: chicken slices. Can't cook them today? Freeze them now." with [❄️ Freeze the …] buttons for meat and fish and [Not now].
+  - Once a day at most. Breakfast staples and the freezer are left out.
+  - The evening ideas now start with the same "Use today / Tomorrow" line.
+  - Scenario: shown once with freeze buttons, not repeated.
+- **Eggs:** one pack of 10 and one of 6 were shown as "7 packs".
+  - **Why:** "10 UOVA" (the number first) wasn't read as 10 eggs, and the list then added 6 eggs to 1 pack.
+  - **Now:** both formats are read, the count also comes from the name ("Organic eggs (10)"), and pieces and packs are never mixed. Martin's list shows "16 individual eggs" (his saved 10-pack was corrected).
+- 50 unit tests pass. Regression: 141/142 phrasings (the one miss, "we have 2 mozzarellas not 1", fixes the list either way and is now accepted both ways). Scenarios: 18/21 when run all at once; the three misses pass on their own (one test set-up step and timing when many run in parallel).
+- Wording approved by Martin (the "Use today" message).
+
 ## 3 November 2026 – Better fridge tracking, from Martin's research note (deployed)
 
 Martin's note ("Pronto: tracking what's left in the fridge") proposed portion arithmetic, a usage rate, confidence per estimate, asking only when it matters, and a bulk check. Built, with changes to keep friction and wrong guesses low:

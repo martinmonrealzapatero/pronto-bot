@@ -319,9 +319,22 @@ def yoghurt_by_the_day(r):
     r.check(not asked, "never asked about yoghurt (a breakfast staple)")
 
 
+def use_today_warning(r):
+    R.subprocess.run(["supabase", "db", "query", "--linked",
+                      "update items set est_use_by = current_date where name in ('Beef burgers', 'Prawn tails') and "
+                      "participant_id = (select id from participants where telegram_user_id = %d)" % (990000000 + r.sim)],
+                     capture_output=True, text=True)
+    r._do("at", time="10:35")
+    reply = r._do("jobs")
+    r.expect(reply, r"Use today:.*burgers.*prawn|Use today:.*prawn.*burgers", "morning warning names both")
+    r.check(any("Freeze" in b[0] for b in r.buttons), "freeze buttons for meat and fish")
+    again = r._do("jobs")
+    r.never(again, r"Use today", "only once a day")
+
+
 SCENARIOS = [reading, labels_one_by_one, label_request_then_photos, pack_count, ate_meal, breakfast, two_quick_messages,
              opened_passata, froze_it, not_on_list, which_yoghurt, italian, expiring_soon, how_much_ham, ideas,
-             allergy_then_ideas, lunch_check, lunch_stop, two_burgers_one_meal, mince_over_two_meals, yoghurt_by_the_day]
+             allergy_then_ideas, lunch_check, lunch_stop, two_burgers_one_meal, mince_over_two_meals, yoghurt_by_the_day, use_today_warning]
 FRESH = {"label_request_then_photos"}  # start with an empty list and send the receipt themselves
 
 

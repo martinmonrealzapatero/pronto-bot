@@ -301,7 +301,8 @@
  {
   "text": "we have 2 mozzarellas not 1",
   "cat": [
-   "fridge_update"
+   "fridge_update",
+   "receipt_correction"
   ],
   "foods": [
    {
