@@ -2,6 +2,15 @@
 
 Newest entry on top. Plain language, no secrets.
 
+## 3 November 2026 – "I ate…" messages (deployed)
+
+From Martin's chat: "I've eaten pasta and chicken wings last night" marked the wings as finished and skipped the pasta without asking which one; "And I've had breakfast as well today" got the generic reply.
+- **Why:** Pronto only understood "this food is finished", not "I had this meal".
+- **Now:** a meal they mention goes to the same flow as [Cooked something else]. Pronto asks which pack when there are several ("Which pasta did you use?"), takes off some or all, and offers [Sounds right] [Not quite].
+- **"Breakfast"** names no food, so Pronto uses their usual breakfast from setup (for example yoghurt and bread) and asks which yoghurt if there are several.
+- Two quick messages in a row are each handled on their own. Nothing is lost, and with this change both are understood.
+- Simulated with Martin's kind of list: both work.
+
 ## 3 November 2026 – Dates estimated from a similar label (deployed)
 
 Martin's idea: one label can give a cautious estimate for similar foods on the same receipt.
