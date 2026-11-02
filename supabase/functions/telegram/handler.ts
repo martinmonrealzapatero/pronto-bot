@@ -4,7 +4,7 @@
 // Message text is never stored or logged: typed answers are read in memory,
 // turned into a category or setting, and dropped.
 import { sql } from "../_shared/db.ts";
-import { answerCallback, editKeyboard, editMessage, Keyboard, sendMessage, sendWithMenu } from "../_shared/telegram.ts";
+import { answerCallback, editKeyboard, editMessage, escapeHtml, Keyboard, sendMessage, sendWithMenu } from "../_shared/telegram.ts";
 import {
   confirmCooked, ideasTap, moreIdeas, recipeAgain, recipeNotSent, sendRecipe, showIdeasAgain, thinkWiderButtons,
 } from "../_shared/meals.ts";
@@ -20,10 +20,13 @@ import { addExclusions, Kind, shownByKind, typedAnswers } from "../_shared/exclu
 import { askJson, models } from "../_shared/claude.ts";
 import { T } from "../_shared/texts.ts";
 import {
-  decodeRefs, dictionaryKey, encodeRefs, FileRef, FOOD_GROUPS, readLabelDates,
+  decodeRefs, dictionaryKey, encodeRefs, FileRef, FOOD_GROUPS,
   SHELF_DAYS as SHELF_DAYS_BY_GROUP,
 } from "../_shared/receipts.ts";
-import { clearState, continueSaved, halfButtons, keepOneCopy, processReceipt, setState } from "../_shared/receipt-flow.ts";
+import {
+  applyLabelDates, clearState, continueSaved, halfButtons, keepOneCopy, labelSkipButton, processReceipt, setState,
+} from "../_shared/receipt-flow.ts";
+import { shortName } from "../_shared/fridge-view.ts";
 import { applySetting, breakfastKeyboard, feedbackTap, leftCheck, leftTap, fridgeTap, handleCommand, handleFreeText, otherRequest, leaveNow, pauseNow, sendHelp } from "../_shared/free-text.ts";
 
 const OWNER_ID = Deno.env.get("OWNER_TELEGRAM_ID") ?? "";
@@ -290,34 +293,36 @@ async function newReceipt(pid: string, ref: FileRef): Promise<string> {
 }
 
 // Returns false if the photo is a receipt, not labels.
+// A label photo while Pronto waits for the meat and fresh pasta labels. People
+// often send one photo per pack, so Pronto keeps waiting until every food it
+// asked about has a date from its label (or 48 hours pass, or they skip).
 async function answerLabelPhoto(p: any, chatId: number, receiptId: string, ref: FileRef): Promise<boolean> {
-  await clearState(p.id);
-  // The meat and fresh pasta it asked about; failing that, the receipt's fresh foods.
-  let items = await sql`
+  const askedFor = async () => await sql`
     select id, name from items
-    where receipt_id = ${receiptId} and food_group in ('raw_meat', 'fresh_pasta')`;
-  if (!items.length) {
-    items = await sql`
-      select id, name from items where receipt_id = ${receiptId} and food_group not in ('pantry', 'drink')`;
-  }
-  const result = await readLabelDates(p.id, ref, items.map((i) => ({ id: i.id, name: i.name })));
+    where receipt_id = ${receiptId} and food_group in ('raw_meat', 'fresh_pasta') and status <> 'gone'
+      and shelf_life_source <> 'pack_date'`;
+  const before = await askedFor();
+  const result = await applyLabelDates(p, ref, before.map((i) => i.id));
   if (result?.isReceipt) {
+    await clearState(p.id);
     await sql`
       update questions set ignored = true
       where receipt_id = ${receiptId} and kind = 'label_photo' and answered_at is null`;
     await logEvent(p.id, "photo_ignored");
     return false;
   }
-  const dates = result?.dates;
-  for (const d of dates ?? []) {
-    await sql`update items set est_use_by = ${d.use_by}, shelf_life_source = 'pack_date' where id = ${d.id}`;
+  const lines = result?.lines ?? [];
+  await logEvent(p.id, "photo_received", { dates: lines.length });
+  const left = await askedFor();
+  if (!left.length) {
+    await clearState(p.id);
+    await sql`
+      update questions set answered_at = now(), answer = 'dates read'
+      where receipt_id = ${receiptId} and kind = 'label_photo' and answered_at is null`;
   }
-  await sql`
-    update questions set answered_at = now(), answer = ${`${dates?.length ?? 0} dates`}
-    where receipt_id = ${receiptId} and kind = 'label_photo' and answered_at is null`;
-  await logEvent(p.id, "photo_received", { dates: dates?.length ?? 0 });
-  // Only say the dates changed when one did.
-  await sendMessage(chatId, dates?.length ? T.labelThanks : T.labelNoDate);
+  const more = left.length ? T.labelMore(escapeHtml(left.map((i) => shortName(i.name).toLowerCase()).join(", "))) : "";
+  await sendMessage(chatId, [lines.length ? lines.join("\n") : T.labelNoDate, more].filter(Boolean).join("\n\n"),
+    left.length ? labelSkipButton(receiptId) : undefined, true);
   return true;
 }
 

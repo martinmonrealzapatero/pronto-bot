@@ -2,14 +2,15 @@
 // confirmation and at most 2 questions. Used by the bot and by the hourly
 // job (which retries a reading that failed).
 import { sql } from "./db.ts";
-import { sendMessage } from "./telegram.ts";
+import { escapeHtml, sendMessage } from "./telegram.ts";
 import { logEvent } from "./events.ts";
 import { T } from "./texts.ts";
 import { offerFreeze } from "./freezer.ts";
 import {
-  changedFields, confirmationText, decodeRefs, dictionaryKey, FileRef, Line, readReceipt, Saved, saveReading,
-  SHELF_DAYS,
+  changedFields, confirmationText, decodeRefs, dictionaryKey, FileRef, Line, readLabelDates, readReceipt, Saved,
+  saveReading, SHELF_DAYS,
 } from "./receipts.ts";
+import { byWhen, shortName } from "./fridge-view.ts";
 
 const OWNER_ID = Deno.env.get("OWNER_TELEGRAM_ID") ?? "";
 // How long the bot waits for an answer. Receipt follow-ups (a sharper copy,
@@ -27,6 +28,37 @@ export async function setState(pid: string, waitingFor: string, receiptId: strin
       set waiting_for = excluded.waiting_for, related_receipt_id = excluded.related_receipt_id,
           expires_at = excluded.expires_at`;
 }
+
+// Reads the use-by dates on a label photo and saves them as "from the label".
+// The foods asked about (if any) come first, then the rest of the fresh
+// fridge list, so a label for something else still finds its food.
+// Returns one line per food updated, or null if the photo is a receipt.
+export async function applyLabelDates(
+  p: { id: string; time_zone?: string | null }, ref: FileRef, askedIds: string[] | null,
+): Promise<{ isReceipt: boolean; lines: string[] } | null> {
+  const asked = askedIds?.length ? await sql`select id, name from items where id = any(${askedIds}::uuid[])` : [];
+  const others = await sql`
+    select id, name from items
+    where participant_id = ${p.id} and status <> 'gone' and storage in ('fridge', 'freezer')
+      and food_group not in ('pantry', 'drink') and not (id = any(${askedIds ?? []}::uuid[]))
+    order by created_at desc limit 25`;
+  const items = [...asked, ...others].map((i) => ({ id: i.id as string, name: i.name as string }));
+  if (!items.length) return { isReceipt: false, lines: [] };
+  const result = await readLabelDates(p.id, ref, items);
+  if (!result) return { isReceipt: false, lines: [] };
+  if (result.isReceipt) return { isReceipt: true, lines: [] };
+  const tz = p.time_zone ?? "Europe/Rome";
+  const lines: string[] = [];
+  for (const d of result.dates) {
+    await sql`update items set est_use_by = ${d.use_by}, shelf_life_source = 'pack_date' where id = ${d.id} and participant_id = ${p.id}`;
+    const name = items.find((i) => i.id === d.id)?.name ?? "";
+    lines.push(T.labelDate(escapeHtml(shortName(name)), byWhen(d.use_by, tz)));
+  }
+  await logEvent(p.id, "label_read", { dates: lines.length });
+  return { isReceipt: false, lines };
+}
+
+export const labelSkipButton = (receiptId: string) => [[{ text: T.skip, callback_data: `r:skip:${receiptId}` }]];
 
 export async function clearState(pid: string) {
   await sql`delete from conversation_state where participant_id = ${pid}`;
@@ -88,7 +120,12 @@ export async function processReceipt(
     await logEvent(p.id, "error_not_receipt");
     await sql`delete from receipts where id = ${receiptId}`;
     // A photo of a rash or of medicine: the fixed health reply, never a guess.
-    if (x.health_photo) return sendMessage(chatId, T.healthConcern);
+    if (x.health_photo || x.photo_kind === "health") return sendMessage(chatId, T.healthConcern);
+    // A food label with a date, sent at any time: that food's date is updated.
+    if (x.photo_kind === "food_label" && refs[0]) {
+      const r = await applyLabelDates(p, refs[0], null);
+      return sendMessage(chatId, r?.lines.length ? r.lines.join("\n") : T.labelNotMatched, undefined, true);
+    }
     return sendMessage(chatId, T.notReceipt);
   }
 
@@ -308,7 +345,7 @@ async function askQuestions(pid: string, chatId: number, receiptId: string, s: S
       values (${pid}, ${receiptId}, 'label_photo', 'raw meat or fresh pasta, no pack date')`;
     await setState(pid, "label_photo", receiptId);
     await logEvent(pid, "photo_requested");
-    await sendMessage(chatId, T.labelPhoto, [[{ text: T.skip, callback_data: `r:skip:${receiptId}` }]]);
+    await sendMessage(chatId, T.labelPhoto, labelSkipButton(receiptId));
     asked++;
   }
   if (s.oneTap) {
