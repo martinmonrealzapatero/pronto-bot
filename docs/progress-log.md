@@ -2,6 +2,17 @@
 
 Newest entry on top. Plain language, no secrets.
 
+## 3 November 2026 – Eggs showed 20 instead of 16 (deployed)
+
+- **Why:** Martin had told Pronto how many packs of eggs he has. The pack-count change (built today) kept one row and set it to that number, so a 10-egg box became "2 × 10 = 20" and the 6-egg box left the list.
+- **Now:** packs of different sizes are never merged.
+  - The same number as the packs Pronto knows about leaves them as they are.
+  - More adds packs.
+  - Fewer gets "Which egg is finished?" with a button per pack.
+  - "16 eggs" when the boxes already hold 16 changes nothing.
+- Martin's eggs were put back: the 10-box and the 6-box, 16 eggs.
+- New scenario (a 10-pack and a 6-pack, then "2 packs", then "16 eggs": still 16 individual eggs) passes.
+
 ## 3 November 2026 – Fridge page with tabs (deployed)
 
 Martin: a page in the chat, organised by expiry date.

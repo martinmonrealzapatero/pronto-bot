@@ -494,7 +494,7 @@ async function fridgeUpdate(p: Participant, chatId: number, foods: { name: strin
   }
   const lines = [];
   lines.push(...await markOpened(p, foods.filter((f) => f.change === "opened").map((f) => f.name)));
-  lines.push(...await setCounts(p, foods.filter((f) => f.change === "count" && (f.count ?? 0) > 0)));
+  lines.push(...await setCounts(p, chatId, foods.filter((f) => f.change === "count" && (f.count ?? 0) > 0)));
   lines.push(...await addFoods(p, foods.filter((f) => f.change === "add")));
   lines.push(...await setDates(p, foods.filter((f) => f.change === "set_date")));
   if (back.length) lines.push(T.fridgeBack(back.join(", ")));
@@ -653,7 +653,9 @@ async function cookingQuestion(p: Participant, chatId: number, text: string) {
 // "I have 4 packs of Parma ham": the fridge list said 2. The same product
 // bought on different receipts shows as one line, so one row keeps the
 // count and the others leave the list (not marked as used).
-async function setCounts(p: Participant, foods: { name: string; count?: number }[]): Promise<string[]> {
+// Packs of different sizes (a 10-egg and a 6-egg box) are never merged into
+// one row: once "2 packs" turned them into 2 x 10 = 20 eggs.
+async function setCounts(p: Participant, chatId: number, foods: { name: string; count?: number }[]): Promise<string[]> {
   if (!foods.length) return [];
   const lines: string[] = [];
   for (const f of foods.slice(0, 5)) {
@@ -664,13 +666,38 @@ async function setCounts(p: Participant, foods: { name: string; count?: number }
       lines.push(T.fridgeNotFound(f.name.toLowerCase()));
       continue;
     }
-    const [keep, ...rest] = same;
-    await sql`update items set pack_count = ${n} where id = ${keep.id} and participant_id = ${p.id}`;
-    if (rest.length) {
-      await sql`update items set status = 'gone' where id = any(${rest.map((r) => r.id)}::uuid[]) and participant_id = ${p.id}`;
+    const name = shortName(same[0].name);
+    const each = same.map((r) => pieces(1, r.pack_size));
+    const knownPieces = each.every((x) => x !== null) ? same.reduce((t, r, i) => t + each[i]! * (r.pack_count || 1), 0) : null;
+    // "16 eggs" when the boxes already hold 16: nothing to change.
+    if (knownPieces !== null && n === knownPieces) {
+      lines.push(T.countFixed(name, T.piecesOf(n, name)));
+      continue;
     }
-    await rememberItems(p.id, [keep.id]);
-    lines.push(T.countFixed(shortName(keep.name), packWord(keep.name, n)));
+    const sizes = new Set(same.map((r) => r.pack_size ?? ""));
+    if (sizes.size <= 1) {
+      // One size: one row keeps the count, any others leave the list.
+      const [keep, ...rest] = same;
+      await sql`update items set pack_count = ${n} where id = ${keep.id} and participant_id = ${p.id}`;
+      if (rest.length) {
+        await sql`update items set status = 'gone' where id = any(${rest.map((r) => r.id)}::uuid[]) and participant_id = ${p.id}`;
+      }
+      await rememberItems(p.id, [keep.id]);
+      lines.push(T.countFixed(name, packWord(keep.name, n)));
+      continue;
+    }
+    if (n >= same.length) {
+      // Different sizes: each pack stays as it is; extra packs go on the first.
+      for (const [i, r] of same.entries()) {
+        await sql`update items set pack_count = ${i === 0 ? 1 + n - same.length : 1} where id = ${r.id} and participant_id = ${p.id}`;
+      }
+      await rememberItems(p.id, same.map((r) => r.id));
+      lines.push(T.countFixed(name, packWord(same[0].name, n)));
+      continue;
+    }
+    // Fewer packs than Pronto has, of different sizes: ask which one is finished.
+    await sendMessage(chatId, T.goneWhich(name.toLowerCase()),
+      same.slice(0, 6).map((r) => [{ text: r.name.slice(0, 40), callback_data: `fu:g:${r.id}` }]));
   }
   await logEvent(p.id, "count_corrected", { items: lines.length });
   return lines;

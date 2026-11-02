@@ -350,9 +350,26 @@ def fridge_tabs(r):
         r.check(edited and title in edited[0].get("text", ""), f"tab {tab} changes the same message: {res.get('bot')}")
 
 
+def eggs_two_sizes(r):
+    R.subprocess.run(["supabase", "db", "query", "--linked",
+                      "update items set name = 'Organic eggs (10)', pack_size = 'x10', pack_count = 1 where name ilike 'organic eggs%%' and "
+                      "participant_id = (select id from participants where telegram_user_id = %d)" % (990000000 + r.sim)],
+                     capture_output=True, text=True)
+    R.subprocess.run(["supabase", "db", "query", "--linked",
+                      "insert into items (receipt_id, participant_id, name, raw_text, food_group, storage, est_use_by, status, pack_count, pack_size) "
+                      "select receipt_id, participant_id, 'Organic eggs (6)', 'UOVAX6 ESS. BIO', 'eggs', 'fridge', est_use_by, 'full', 1, 'x6' "
+                      "from items where name = 'Organic eggs (10)' and participant_id = (select id from participants where telegram_user_id = %d)" % (990000000 + r.sim)],
+                     capture_output=True, text=True)
+    r.expect(r.say("🧊 Fridge"), r"16 individual eggs", "a 10-pack and a 6-pack are 16 eggs")
+    r.say("I have 2 packs of eggs")
+    r.expect(r.say("🧊 Fridge"), r"16 individual eggs", "still 16 after '2 packs' (was 20)")
+    r.say("I have 16 eggs")
+    r.expect(r.say("🧊 Fridge"), r"16 individual eggs", "still 16 after '16 eggs'")
+
+
 SCENARIOS = [reading, labels_one_by_one, label_request_then_photos, pack_count, ate_meal, breakfast, two_quick_messages,
              opened_passata, froze_it, not_on_list, which_yoghurt, italian, expiring_soon, how_much_ham, ideas,
-             allergy_then_ideas, lunch_check, lunch_stop, two_burgers_one_meal, mince_over_two_meals, yoghurt_by_the_day, use_today_warning, odd_label_typed_yes, fridge_tabs]
+             allergy_then_ideas, lunch_check, lunch_stop, two_burgers_one_meal, mince_over_two_meals, yoghurt_by_the_day, use_today_warning, odd_label_typed_yes, fridge_tabs, eggs_two_sizes]
 FRESH = {"label_request_then_photos"}  # start with an empty list and send the receipt themselves
 
 
