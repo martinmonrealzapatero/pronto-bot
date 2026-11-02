@@ -36,13 +36,19 @@ export async function setState(pid: string, waitingFor: string, receiptId: strin
 export async function applyLabelDates(
   p: { id: string; time_zone?: string | null }, ref: FileRef, askedIds: string[] | null,
 ): Promise<{ isReceipt: boolean; lines: string[] } | null> {
-  const asked = askedIds?.length ? await sql`select id, name from items where id = any(${askedIds}::uuid[])` : [];
+  const asked = askedIds?.length
+    ? await sql`select id, name, raw_text from items where id = any(${askedIds}::uuid[])`
+    : [];
+  // Every fresh food on the list (a long receipt has 40), meat and fresh pasta first.
   const others = await sql`
-    select id, name from items
+    select id, name, raw_text from items
     where participant_id = ${p.id} and status <> 'gone' and storage in ('fridge', 'freezer')
       and food_group not in ('pantry', 'drink') and not (id = any(${askedIds ?? []}::uuid[]))
-    order by created_at desc limit 25`;
-  const items = [...asked, ...others].map((i) => ({ id: i.id as string, name: i.name as string }));
+    order by (food_group in ('raw_meat', 'fresh_pasta')) desc, est_use_by nulls last limit 80`;
+  // The receipt line too ("POLPA TRITA"): labels are in Italian, names in English.
+  const items = [...asked, ...others].map((i) => ({
+    id: i.id as string, name: i.name as string, label: i.raw_text ? `${i.name} (receipt line: ${i.raw_text})` : i.name,
+  }));
   if (!items.length) return { isReceipt: false, lines: [] };
   const result = await readLabelDates(p.id, ref, items);
   if (!result) return { isReceipt: false, lines: [] };

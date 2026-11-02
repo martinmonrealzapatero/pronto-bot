@@ -2,6 +2,13 @@
 
 Newest entry on top. Plain language, no secrets.
 
+## 3 November 2026 – Label for the mince not matched (deployed)
+
+Martin's mince label ("polpa trita scelta, scottona, bovino adulto") got "I couldn't match its date to anything on your list", although "Minced beef" was on it.
+- **Why:** Pronto compared the label with only 25 of the 41 foods from his receipt, and the mince wasn't among them. It also gave only the English names, never the receipt line ("NAT.POLPA TRITA").
+- **Now:** every fresh food is compared, meat and fresh pasta first, each with its receipt line, and the reader is told that "polpa trita" or "macinato" is minced meat.
+- Simulated with 33 foods, including both minced beef and beef burgers: the label updated the minced beef only.
+
 ## 3 November 2026 – Label photos, photo types, pack counts, far-off dates (deployed)
 
 Martin tested a real receipt:
