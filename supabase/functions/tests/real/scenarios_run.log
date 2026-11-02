@@ -1,39 +1,41 @@
 pass  reading
-FAIL  labels_one_by_one
-        - test set-up: could not set the usual breakfast
-          setup '': 
-          send '': Got it. Reading it now. / 📅 Chicken slices · use by Thursday <i>(from the label)</i> 📅 Spicy chicken wings · use by Wednesday <i>(estimated from the chicken slices label)</i> Estimates a
-          send '': Got it. Reading it now. / 📅 Minced beef · use by Friday <i>(from the label)</i> 📅 Beef burgers · use by Thursday <i>(estimated from the minced beef label)</i> Estimates are kept on the e
-          send '': Got it. Reading it now. / 📅 Artichoke fresh pasta · use by 14 Nov <i>(from the label)</i> 📅 Meat tortellini · use by 14 Nov <i>(estimated from the artichoke fresh pasta label)</i> 📅 Mush
+pass  labels_one_by_one
 pass  label_request_then_photos
 pass  pack_count
 pass  ate_meal
-pass  breakfast
+FAIL  breakfast
+        - test set-up: could not set the usual breakfast
+        - uses the usual breakfast: expected /yog|bread|took off|Which/ in reply "Thanks, noted. I didn't find those foods in your fridge list, so nothing changed."
+          setup '': 
+          say "I've had breakfast as well today": Thanks, noted. I didn't find those foods in your fridge list, so nothing changed.
 pass  two_quick_messages
 pass  opened_passata
 pass  froze_it
 pass  not_on_list
-pass  which_yoghurt
+FAIL  which_yoghurt
+        - asks which yoghurt (four on the list): expected /Which .*yog/ in reply "Sorry, I didn't quite get that. You can tell me what you ate, finished, opened or froze, ask what to cook, or tap ❓ Help."
+          setup '': 
+          say 'the yoghurt is finished': Sorry, I didn't quite get that. You can tell me what you ate, finished, opened or froze, ask what to cook, or tap ❓ Help.
 pass  italian
 pass  expiring_soon
 pass  how_much_ham
 pass  ideas
 pass  allergy_then_ideas
-FAIL  lunch_check
-        - lunch question at 15:00: expected /lunch at home today/ in reply ''
-        - takes the lunch off the fridge: expected /took off|Which/ in reply '<b>Tonight (2 servings)</b>\n\n1. 🍔 <b>Beef burgers with potato wedges and rocket</b>, about 30 min.\n<i>⚠ Uses your most urgent item: the beef burgers (cook by tomorrow).</i>\n\n2. 🍝 <b>Trofie with Genove'
-          at '': 
-          jobs '': 
-          say 'trofie with pesto': <b>Tonight (2 servings)</b>  1. 🍔 <b>Beef burgers with potato wedges and rocket</b>, about 30 min. <i>⚠ Uses your most urgent item: the beef burgers (cook by to
-          jobs '': 
-FAIL  lunch_stop
-        - no button matching 'Stop asking' (have [])
-        - turned off: expected /won't ask about lunch/ in reply ''
+pass  lunch_check
+pass  lunch_stop
+FAIL  two_burgers_one_meal
+        - tap: null value in column "ingredients_deducted" of relation "meal_log" violates not-null constraint
+        - a 2-pack used in one meal is gone: {'name': 'Beef burger', 'storage': 'fridge', 'status': 'full', 'use_by': '2026-11-03', 'frozen': None, 'thawed': None, 'pack_count': 1, 'food_group': 'raw_meat', 'source': 'category_default', 'raw_text': 'NATUR.HAMB.SCOTT.'}
           setup '': 
-          at '': 
-          jobs '': 
-pass  two_burgers_one_meal
+          tap '': 
 pass  mince_over_two_meals
 pass  yoghurt_by_the_day
+FAIL  use_today_warning
+        - morning warning names both: expected /Use today:.*burgers.*prawn|Use today:.*prawn.*burgers/ in reply "⏰ <b>Use today:</b> prawn tails.\n<b>Tomorrow:</b> beef burger, chicken slices, chicken wings, minced beef.\nCan't cook them today? Freeze them now."
+          setup '': 
+          at '': 
+          jobs '': ⏰ <b>Use today:</b> prawn tails. <b>Tomorrow:</b> beef burger, chicken slices, chicken wings, minced beef. Can't cook them today? Freeze them now.
+          jobs '': 
+pass  odd_label_typed_yes
 
-18/21 scenarios passed
+19/23 scenarios passed

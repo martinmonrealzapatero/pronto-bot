@@ -2,6 +2,17 @@
 
 Newest entry on top. Plain language, no secrets.
 
+## 3 November 2026 – Fridge page with tabs (deployed)
+
+Martin: a page in the chat, organised by expiry date.
+- 🧊 Fridge (or typing "fridge") opens one message with tabs: [📅 By date] [🧊 Fridge] [❄️ Freezer] [🥫 Pantry] and [✏️ Update]. Tapping a tab changes the same message, so the chat doesn't fill up.
+- **By date** is the default: fridge food, soonest first, grouped as "⚠️ Past its date", "⏰ Today", "Tomorrow", then weekdays and dates. Dates from a label are marked "(label)"; a note says the others are estimates. Long days fold; today and tomorrow always stay open.
+- No AI and no new data, so nothing changes in the privacy notice.
+- **From the last regression:**
+  - 146/146 phrasings; 23 scenarios, all passing once two tests that looked up "Beef burgers" by exact name (the reader wrote "Beef burger") were fixed.
+  - "The yoghurt is finished" was misunderstood 1 time in 5. A safety net in code now treats "finished / gone / ran out" plus a food on the list as that food finished, asking "Which yoghurt?" when there are several.
+- **New wording to approve:** "By date", "⏰ Today", "⚠️ Past its date", "No rush", "Dates are estimates unless marked (label).", "3 in the freezer · 7 in the pantry", "Nothing here."
+
 ## 3 November 2026 – "Use today" warning; egg counts (deployed)
 
 - **Use today (Martin: "I didn't receive a clear warning that my burgers and prawns expire today"):**

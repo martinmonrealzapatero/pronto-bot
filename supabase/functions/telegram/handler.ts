@@ -29,7 +29,7 @@ import {
 import {
   applyLabelDates, applyOneTap, clearState, labelOddTap, continueSaved, halfButtons, keepOneCopy, labelSkipButton, processReceipt, setState,
 } from "../_shared/receipt-flow.ts";
-import { shortName } from "../_shared/fridge-view.ts";
+import { FRIDGE_TABS, fridgePage, shortName } from "../_shared/fridge-view.ts";
 import { applySetting, breakfastKeyboard, feedbackTap, leftCheck, leftTap, fridgeTap, handleCommand, handleFreeText, otherRequest, leaveNow, pauseNow, sendHelp } from "../_shared/free-text.ts";
 
 const OWNER_ID = Deno.env.get("OWNER_TELEGRAM_ID") ?? "";
@@ -424,6 +424,14 @@ async function handleCallback(cb: any) {
     const r = await stockAnswer(p.id, data);
     if (r) await sendMessage(chatId, r.answer === "gone" ? T.fridgeMarked(r.name) : r.answer === "low" ? T.fridgeLow(r.name) : T.leftKept(r.name));
     return;
+  }
+  // A tab on the fridge page: the same message shows the other page.
+  if (data.startsWith("fp:") && p.status === "approved") {
+    const tab = data.slice(3) as (typeof FRIDGE_TABS)[number];
+    if (!FRIDGE_TABS.includes(tab)) return;
+    const page = await fridgePage(p.id, p.time_zone ?? "Europe/Rome", tab);
+    if (page) await editMessage(chatId, messageId, page.text, page.keyboard, true).catch(() => {}); // unchanged page: Telegram refuses
+    return logEvent(p.id, "fridge_tab", { tab });
   }
   if (data === "su:list" && p.status === "approved") {
     const list = await updateList(p.id);

@@ -2,7 +2,7 @@
 // a use-by hint on urgent items, an icon per group, and long groups folded
 // (tap to expand). Breakfast staples are shown as "may have".
 import { sql } from "./db.ts";
-import { escapeHtml } from "./telegram.ts";
+import { escapeHtml, Keyboard } from "./telegram.ts";
 import { T } from "./texts.ts";
 
 const FOLD_AFTER = 6; // groups longer than this are folded
@@ -41,6 +41,7 @@ export function onDate(date: Date, timeZone: string): string {
 type Row = {
   name: string; storage: string; est_use_by: Date | null; is_staple: boolean; status: string; pack_count: number;
   pack_size: string | null; frozen_at: Date | null; thawed_at: Date | null; food_group?: string;
+  shelf_life_source?: string | null;
 };
 
 // How many pieces are in unopened packs with a printed count ("x6"): two
@@ -64,63 +65,116 @@ export function packWord(name: string, count: number): string {
   return `${count} ${count === 1 ? word.slice(0, -1) : word}`;
 }
 
-export async function fridgeMessage(participantId: string, timeZone: string): Promise<string | null> {
-  // Items of a receipt waiting for "Same receipt?" are left out.
-  const items: Row[] = await sql`
-    select i.name, i.storage, i.est_use_by, i.is_staple, i.status, i.pack_count, i.pack_size, i.frozen_at, i.thawed_at, i.food_group
+type Tab = "date" | "fridge" | "freezer" | "pantry";
+export const FRIDGE_TABS: Tab[] = ["date", "fridge", "freezer", "pantry"];
+
+// Everything still on the list. Items of a receipt waiting for "Same receipt?"
+// are left out.
+async function listItems(participantId: string): Promise<Row[]> {
+  return await sql`
+    select i.name, i.storage, i.est_use_by, i.is_staple, i.status, i.pack_count, i.pack_size, i.frozen_at, i.thawed_at,
+      i.food_group, i.shelf_life_source
     from items i
     join receipts r on r.id = i.receipt_id
     where i.participant_id = ${participantId} and i.status <> 'gone' and r.status <> 'needs_review'
     order by i.est_use_by nulls last, i.name`;
-  if (!items.length) return null;
-
-  const soon = new Date(Date.now() + 2 * 86400000).toISOString().slice(0, 10);
-  const isUseFirst = (i: Row) =>
-    !i.is_staple && i.storage === "fridge" && !!i.est_use_by && i.est_use_by.toISOString().slice(0, 10) <= soon;
-
-  const groups: [string, Row[], boolean][] = [
-    ["🔴 Use first", items.filter(isUseFirst), true],
-    ["🧊 Fridge", items.filter((i) => i.storage === "fridge" && !isUseFirst(i)), false],
-    ["❄️ Freezer", items.filter((i) => i.storage === "freezer"), false],
-    ["🥫 Pantry", items.filter((i) => i.storage === "pantry" || i.storage === "counter"), false],
-  ];
-
-  const blocks = groups
-    .filter(([, list]) => list.length)
-    .map(([title, list, withDate]) => {
-      // Merge the same product bought more than once. Pieces ("16 individual
-      // eggs") only when every pack's count is known; otherwise packs. Never
-      // a mix: one 6-pack and one 10-pack were once shown as "7 packs".
-      const merged = new Map<string, { row: Row; packs: number; pieces: number | null }>();
-      for (const i of list) {
-        const key = shortName(i.name).toLowerCase();
-        const m = merged.get(key);
-        // Eggs: the count from the name too ("Organic eggs (10)").
-        const named = i.food_group === "eggs" ? i.name.match(/\((\d{1,2})\)/) : null;
-        const counted = i.status === "full"
-          ? pieces(i.pack_count, i.pack_size) ?? (named ? Number(named[1]) * (i.pack_count || 1) : null) : null;
-        const packs = i.pack_count || 1;
-        if (m) {
-          m.packs += packs;
-          m.pieces = m.pieces !== null && counted !== null ? m.pieces + counted : null;
-        } else merged.set(key, { row: i, packs, pieces: counted });
-      }
-      const lines = [...merged.values()].map(({ row, packs, pieces: n }) => {
-        const counted = n !== null;
-        const count = n ?? packs;
-        let line = escapeHtml(shortName(row.name));
-        if (counted) line += ` · ${T.piecesOf(count, row.name)}`;
-        else if (count > 1) line += ` · ${packWord(row.name, count)}`;
-        if (withDate && row.est_use_by) line += ` · by ${byWhen(row.est_use_by, timeZone)}`;
-        if (row.storage === "freezer" && row.frozen_at) line += ` · ${T.frozenSince(onDate(row.frozen_at, timeZone))}`;
-        else if (row.thawed_at && row.storage === "fridge") line += ` · ${T.defrostingMark}`;
-        if (row.is_staple) line += " · may have";
-        else if (row.status === "low") line += " · low";
-        return line;
-      });
-      const body = lines.join("\n");
-      const content = lines.length > FOLD_AFTER ? `<blockquote expandable>${body}</blockquote>` : body;
-      return `<b>${title}</b>\n${content}`;
-    });
-  return blocks.join("\n\n");
 }
+
+// One line per product: the same product bought more than once is merged.
+// Pieces ("16 individual eggs") only when every pack's count is known;
+// otherwise packs. Never a mix: one 6-pack and one 10-pack were once shown as
+// "7 packs".
+function productLines(list: Row[], timeZone: string, withDate: boolean, withSource = false): string[] {
+  const merged = new Map<string, { row: Row; packs: number; pieces: number | null }>();
+  for (const i of list) {
+    const key = shortName(i.name).toLowerCase();
+    const m = merged.get(key);
+    // Eggs: the count from the name too ("Organic eggs (10)").
+    const named = i.food_group === "eggs" ? i.name.match(/\((\d{1,2})\)/) : null;
+    const counted = i.status === "full"
+      ? pieces(i.pack_count, i.pack_size) ?? (named ? Number(named[1]) * (i.pack_count || 1) : null) : null;
+    const packs = i.pack_count || 1;
+    if (m) {
+      m.packs += packs;
+      m.pieces = m.pieces !== null && counted !== null ? m.pieces + counted : null;
+    } else merged.set(key, { row: i, packs, pieces: counted });
+  }
+  return [...merged.values()].map(({ row, packs, pieces: n }) => {
+    const count = n ?? packs;
+    let line = escapeHtml(shortName(row.name));
+    if (n !== null) line += ` · ${T.piecesOf(count, row.name)}`;
+    else if (count > 1) line += ` · ${packWord(row.name, count)}`;
+    if (withDate && row.est_use_by) line += ` · by ${byWhen(row.est_use_by, timeZone)}`;
+    if (row.storage === "freezer" && row.frozen_at) line += ` · ${T.frozenSince(onDate(row.frozen_at, timeZone))}`;
+    else if (row.thawed_at && row.storage === "fridge") line += ` · ${T.defrostingMark}`;
+    if (row.is_staple) line += " · may have";
+    else if (row.status === "low") line += " · low";
+    else if (row.status === "partly") line += " · opened";
+    if (withSource && !row.is_staple && row.shelf_life_source === "pack_date") line += " <i>(label)</i>";
+    return line;
+  });
+}
+
+const fold = (lines: string[]) => {
+  const body = lines.join("\n");
+  return lines.length > FOLD_AFTER ? `<blockquote expandable>${body}</blockquote>` : body;
+};
+
+export async function fridgeMessage(participantId: string, timeZone: string): Promise<string | null> {
+  return (await fridgePage(participantId, timeZone, "date"))?.text ?? null;
+}
+
+// The fridge list as a "page" with tabs (Martin, 3 November): the same message
+// changes when a tab is tapped. "By date" is the default: fridge food, the
+// soonest first, grouped by day, each date marked as from the label or
+// estimated.
+export async function fridgePage(participantId: string, timeZone: string, tab: Tab): Promise<{ text: string; keyboard: Keyboard } | null> {
+  const items = await listItems(participantId);
+  if (!items.length) return null;
+  const fridge = items.filter((i) => i.storage === "fridge");
+  const freezer = items.filter((i) => i.storage === "freezer");
+  const pantry = items.filter((i) => i.storage === "pantry" || i.storage === "counter");
+  let text: string;
+  if (tab === "date") {
+    const dated = fridge.filter((i) => i.est_use_by && !i.is_staple);
+    const days = new Map<string, Row[]>();
+    for (const i of dated) {
+      const day = i.est_use_by!.toISOString().slice(0, 10);
+      if (!days.has(day)) days.set(day, []);
+      days.get(day)!.push(i);
+    }
+    const today = new Intl.DateTimeFormat("en-CA", { timeZone }).format(new Date());
+    const blocks = [...days.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([day, list]) => {
+      const title = day < today ? T.pastDate : day === today ? `⏰ ${T.today}` : capital(byWhen(day, timeZone));
+      const lines = productLines(list, timeZone, false, true);
+      // Today, tomorrow and past dates always open; later days fold when long.
+      const soon = day <= new Intl.DateTimeFormat("en-CA", { timeZone }).format(new Date(Date.now() + 86400000));
+      return `<b>${title}</b>\n${soon ? lines.join("\n") : fold(lines)}`;
+    });
+    const rest = fridge.filter((i) => !i.est_use_by || i.is_staple);
+    if (rest.length) blocks.push(`<b>${T.noDate}</b>\n${fold(productLines(rest, timeZone, false))}`);
+    const elsewhere = [T.datesNote, freezer.length ? T.inFreezer(freezer.length) : "", pantry.length ? T.inPantry(pantry.length) : ""].filter(Boolean);
+    if (elsewhere.length) blocks.push(`<i>${elsewhere.join(" · ")}</i>`);
+    text = `<b>📅 ${T.byDate}</b>\n\n${blocks.join("\n\n") || T.fridgeEmptyHere}`;
+  } else {
+    const list = tab === "fridge" ? fridge : tab === "freezer" ? freezer : pantry;
+    const title = { fridge: "🧊 Fridge", freezer: "❄️ Freezer", pantry: "🥫 Pantry" }[tab];
+    text = `<b>${title}</b>\n${list.length ? fold(productLines(list, timeZone, tab === "fridge")) : T.fridgeEmptyHere}`;
+  }
+  return { text, keyboard: fridgeTabs(tab) };
+}
+
+const capital = (s: string) => s[0].toUpperCase() + s.slice(1);
+
+// The tabs under the fridge page; the open one is ticked.
+function fridgeTabs(open: Tab): Keyboard {
+  const tab = (t: Tab, label: string) => ({ text: t === open ? `✓ ${label}` : label, callback_data: `fp:${t}` });
+  return [
+    [tab("date", "📅 By date"), tab("fridge", "🧊 Fridge")],
+    [tab("freezer", "❄️ Freezer"), tab("pantry", "🥫 Pantry")],
+    ...UPDATE_BUTTON,
+  ];
+}
+
+// [✏️ Update]: the foods Pronto is least sure about (stock.ts).
+export const UPDATE_BUTTON: Keyboard = [[{ text: T.updateButton, callback_data: "su:list" }]];

@@ -5,7 +5,7 @@
 import { sql } from "./db.ts";
 import { askJson, models } from "./claude.ts";
 import { editKeyboard, escapeHtml, Keyboard, pinMessage, sendMessage, sendWithMenu } from "./telegram.ts";
-import { byWhen, fridgeMessage, packWord, pieces, shortName } from "./fridge-view.ts";
+import { byWhen, fridgePage, packWord, pieces, shortName } from "./fridge-view.ts";
 import { logError } from "./log.ts";
 import { localMinutes, zoneForPlace } from "./time.ts";
 import { ideasTap, latestSuggestionToday, NOT_FULLY_COOKED, recipeNotSent, sendIdeas, sendRecipe, thinkWiderButtons } from "./meals.ts";
@@ -17,7 +17,6 @@ import { moveOpenedToFridge } from "./opened.ts";
 import { dietChange, hasPendingChange } from "./diet-change.ts";
 import { cookedOtherAnswer } from "./cooked-other.ts";
 import { lastReplies, offerReport, startReport } from "./report.ts";
-import { UPDATE_BUTTON } from "./stock.ts";
 import { findItems, nameMatches } from "./find-items.ts";
 import { recentItems, rememberItems } from "./recent.ts";
 import { defrostTap, freezerQuestion, freezerUpdate, pendingHeadsUp, unfreeze } from "./freezer.ts";
@@ -295,6 +294,16 @@ async function routeOne(p: Participant, chatId: number, text: string, category: 
   // Thanks, plans and small talk get a short reply; something not understood
   // gets one line with what Pronto can do, not the whole help list.
   if (category === "chat") return sendMessage(chatId, T.chatAck);
+  // A safety net in code when the AI missed it: "the yoghurt is finished",
+  // "ran out of rocket" with a food on their list is that food finished.
+  const finished = /\b(finished|gone|used up|ran out|run out|out of|all eaten|finit[oaie]|esaurit[oaie])\b/i.test(text);
+  if (finished && !/\?$/.test(text.trim())) {
+    // The food word itself ("yoghurt"), so several yoghurts get "Which yoghurt?".
+    const words = [...new Set((await sql`select distinct name from items where participant_id = ${p.id} and status <> 'gone'`)
+      .map((r) => shortName(r.name).toLowerCase().split(" ").slice(-1)[0])
+      .filter((w) => w.length > 2 && new RegExp(`\\b${w}s?\\b`, "i").test(text)))];
+    if (words.length) return fridgeUpdate(p, chatId, words.slice(0, 3).map((name) => ({ name, change: "gone" })));
+  }
   await logEvent(p.id, "not_understood");
   return sendMessage(chatId, T.notUnderstood);
 }
@@ -911,10 +920,10 @@ export async function handleCommand(p: Participant, chatId: number, text: string
 
 // The full fridge, only when asked (scripts section 9).
 async function showFridge(p: Participant, chatId: number) {
-  const text = await fridgeMessage(p.id, p.time_zone ?? "Europe/Rome");
-  if (!text) return sendMessage(chatId, T.fridgeEmpty);
+  const page = await fridgePage(p.id, p.time_zone ?? "Europe/Rome", "date");
+  if (!page) return sendMessage(chatId, T.fridgeEmpty);
   await logEvent(p.id, "fridge_viewed");
-  return sendMessage(chatId, text, UPDATE_BUTTON, true);
+  return sendMessage(chatId, page.text, page.keyboard, true);
 }
 
 // A correction typed without tapping "Something's off": applied to the

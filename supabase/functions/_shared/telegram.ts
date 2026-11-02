@@ -100,11 +100,12 @@ export async function downloadFile(fileId: string): Promise<Uint8Array | null> {
   return new Uint8Array(await res.arrayBuffer());
 }
 
-export function editMessage(chatId: number, messageId: number, text: string, keyboard?: Keyboard) {
+export function editMessage(chatId: number, messageId: number, text: string, keyboard?: Keyboard, html = false) {
   return telegram("editMessageText", {
     chat_id: chatId,
     message_id: messageId,
     text,
+    ...(html ? { parse_mode: "HTML" } : {}),
     reply_markup: { inline_keyboard: keyboard ?? [] },
   });
 }

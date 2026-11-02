@@ -260,10 +260,10 @@ def _planned_meal(r, uses, servings=2):
     names = {i["name"]: i for i in r.items()}
     q = ("insert into suggestions (participant_id, slot, servings, options, tapped_option, tapped_at, outcome) "
          "select p.id, 'dinner', %d, jsonb_build_array(jsonb_build_object('title','Test dish','emoji','x','minutes',20,'reason','r',"
-         "'item_ids',(select jsonb_agg(i.id) from items i where i.participant_id = p.id and i.name in (%s)),"
+         "'item_ids',(select jsonb_agg(i.id) from items i where i.participant_id = p.id and (%s)),"
          "'recipe',jsonb_build_object('ingredients',jsonb_build_array(%s),'steps',jsonb_build_array('cook'),'doneness','done'),"
          "'recipe_servings',%d)), 1, now(), 'planned' from participants p where p.telegram_user_id = %d returning id") % (
-        servings, ",".join("'%s'" % n for n in uses), ",".join("jsonb_build_object('name','%s','amount','%s')" % (n, a) for n, a in uses.items()),
+        servings, " or ".join("i.name ilike '%s%%'" % n.rstrip("s") for n in uses), ",".join("jsonb_build_object('name','%s','amount','%s')" % (n, a) for n, a in uses.items()),
         servings, 990000000 + r.sim)
     out = R.subprocess.run(["supabase", "db", "query", "--linked", q], capture_output=True, text=True).stdout
     sid = re.search(r'"id": "([0-9a-f-]{36})"', out)
@@ -285,7 +285,7 @@ def two_burgers_one_meal(r):
 
 def mince_over_two_meals(r):
     R.subprocess.run(["supabase", "db", "query", "--linked",
-                      "update items set pack_size = '500 g', pack_count = 1 where name = 'Minced beef' and "
+                      "update items set pack_size = '500 g', pack_count = 1 where name ilike 'minced beef%%' and "
                       "participant_id = (select id from participants where telegram_user_id = %d)" % (990000000 + r.sim)],
                      capture_output=True, text=True)
     sid = _planned_meal(r, {"Minced beef": "250 g"})
@@ -321,12 +321,12 @@ def yoghurt_by_the_day(r):
 
 def use_today_warning(r):
     R.subprocess.run(["supabase", "db", "query", "--linked",
-                      "update items set est_use_by = current_date where name in ('Beef burgers', 'Prawn tails') and "
+                      "update items set est_use_by = current_date where (name ilike 'beef burger%%' or name ilike 'prawn tail%%' or name ilike 'shrimp tail%%') and "
                       "participant_id = (select id from participants where telegram_user_id = %d)" % (990000000 + r.sim)],
                      capture_output=True, text=True)
     r._do("at", time="10:35")
     reply = r._do("jobs")
-    r.expect(reply, r"Use today:.*burgers.*prawn|Use today:.*prawn.*burgers", "morning warning names both")
+    r.expect(reply, r"Use today:.*burger.*(prawn|shrimp)|Use today:.*(prawn|shrimp).*burger", "morning warning names both")
     r.check(any("Freeze" in b[0] for b in r.buttons), "freeze buttons for meat and fish")
     again = r._do("jobs")
     r.never(again, r"Use today", "only once a day")
@@ -341,9 +341,18 @@ def odd_label_typed_yes(r):
     r.check(m and m["source"] == "pack_date" and m["use_by"].endswith("-07-18"), f"date saved from the typed answer: {m}")
 
 
+def fridge_tabs(r):
+    reply = r.say("🧊 Fridge")
+    r.expect(reply, r"By date.*Tomorrow", "opens on By date, soonest first")
+    for tab, title in [("pantry", "Pantry"), ("freezer", "Freezer"), ("date", "By date")]:
+        res = R.call({"action": "tap", "sim": r.sim, "data": f"fp:{tab}", "markup": {"inline_keyboard": [[{"text": tab, "callback_data": f"fp:{tab}"}]]}})
+        edited = [m for m in res.get("bot", []) if m.get("method") == "editMessageText"]
+        r.check(edited and title in edited[0].get("text", ""), f"tab {tab} changes the same message: {res.get('bot')}")
+
+
 SCENARIOS = [reading, labels_one_by_one, label_request_then_photos, pack_count, ate_meal, breakfast, two_quick_messages,
              opened_passata, froze_it, not_on_list, which_yoghurt, italian, expiring_soon, how_much_ham, ideas,
-             allergy_then_ideas, lunch_check, lunch_stop, two_burgers_one_meal, mince_over_two_meals, yoghurt_by_the_day, use_today_warning, odd_label_typed_yes]
+             allergy_then_ideas, lunch_check, lunch_stop, two_burgers_one_meal, mince_over_two_meals, yoghurt_by_the_day, use_today_warning, odd_label_typed_yes, fridge_tabs]
 FRESH = {"label_request_then_photos"}  # start with an empty list and send the receipt themselves
 
 

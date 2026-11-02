@@ -257,9 +257,6 @@ export function stockButtons(itemId: string): Keyboard {
   ]];
 }
 
-// The [✏️ Update] button under the fridge list.
-export const UPDATE_BUTTON: Keyboard = [[{ text: T.updateButton, callback_data: "su:list" }]];
-
 // The [✏️ Update] list: one button per pack Pronto is least sure about.
 export async function updateList(pid: string): Promise<Keyboard> {
   return (await leastSure(pid)).map((i) => [{ text: i.name.slice(0, 40), callback_data: `su:i:${i.id}` }]);
