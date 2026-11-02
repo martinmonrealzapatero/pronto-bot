@@ -28,6 +28,40 @@ Updated 3 November 2026. 232 tests from `tests/sim/interactions.jsonl`, run thro
 
 High priority: 78 of 90 passed all three runs.
 
+## Real-life tests (3 November)
+
+After Martin found everyday bugs by hand, three tests that act like real use were added (`supabase/functions/tests/real/`, run from `supabase/`):
+
+| Test | What it does | Cost a run | Result |
+|---|---|---|---|
+| `phrasings.py` | 146 everyday ways of saying things (sloppy, Italian, two-in-one), each checked in code for how Pronto understands it | about 2 cents | 146/146 (latest run below) |
+| `scenarios.py` | Martin's real 41-line Esselunga receipt, then 25 situations checked against the database (labels one by one, counts, meals, breakfast, quick messages, lunch question, burgers and mince used up, yoghurt by the day, "use today", typed label confirmation) | about 25 cents | see below |
+| `week.py` | An AI plays four participants (busy professional, family cook, Italian speaker with typos, university student living alone) for simulated days; a reviewer lists what a real person would notice | about 45 cents a person-day | 2 rounds, 2 days each |
+
+**What they found and what was fixed:**
+- **Simulated days, round 1:**
+  - two quick messages were handled side by side;
+  - ordinary messages got the help list;
+  - typed answers to Pronto's own questions were ignored;
+  - food-safety questions got a bare date;
+  - recipes were re-sent instead of answered;
+  - plans were acted on;
+  - "fixed" was said when nothing changed;
+  - foods couldn't be added by message;
+  - dates contradicted each other.
+- **Simulated days, round 2:**
+  - answers to Pronto's questions got "Got it";
+  - typed label confirmations weren't understood;
+  - recipe questions didn't see the recipe;
+  - "for 6 this weekend" was refused;
+  - "I don't have potatoes" was ignored;
+  - cooked ham and cured ham were confused;
+  - AI answers claimed actions they didn't take;
+  - label buttons had the same names.
+- **Martin's own findings:** "Garlic-free" dish names, labels read one at a time, the mince label not matched, pack counts, eggs as "7 packs", no clear "use today" warning, and "I ate…" messages.
+
+All are fixed. Not re-checked by a third simulated-days round: the monthly testing budget ($15) is used up.
+
 ## Fixes, with root causes
 
 | Root cause | Tests | Files |
