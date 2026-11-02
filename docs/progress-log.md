@@ -2,6 +2,30 @@
 
 Newest entry on top. Plain language, no secrets.
 
+## 3 November 2026 – Better fridge tracking, from Martin's research note (deployed)
+
+Martin's note ("Pronto: tracking what's left in the fridge") proposed portion arithmetic, a usage rate, confidence per estimate, asking only when it matters, and a bulk check. Built, with changes to keep friction and wrong guesses low:
+- **Recipe amounts against pack size:**
+  - Each pack keeps an internal "share left" (people still only see unopened, opened, running low or gone).
+  - Recipes are saved with their amounts. After Cooked, "Minced beef · 250 g" against a 500 g pack leaves half. A meal needing more than is left marks it gone.
+  - Typed meals use Italian standard portions (LARN) per person.
+  - Pack sizes come from the receipt (multipacks like 4X125G now read as 500 g), or a default for the kind of food. Burgers, sausages, fillets and steaks count by the piece.
+- **Breakfast staples go down by the day:**
+  - The rate comes from the setup answer, then from how long the last pack really lasted (measured at each rebuy).
+  - Changed from the note: time alone never marks a staple gone, only running low, unless twice the expected time has passed. The research puts time-based guesses at about ±4 days. Staples are never asked about.
+- **Confidence per pack:** a receipt or an answer makes Pronto near certain. A tapped Cooked is fairly sure, a typed meal less, the 12-hour auto-assume half, and each day of breakfast rate a little less.
+- **Ask only when it matters:**
+  - One line, "Still got the mince?" [Some left] [Running low] [All gone], is added to a message Pronto already sends (the evening ideas, or right after Cooked). It comes only when Pronto is unsure about something these ideas use or that goes off within 2 days.
+  - At most once a day and 3 times a week, never the same food twice in 2 days. No answer changes nothing.
+  - This replaces the fixed "after 2 meals" question.
+- **Rebuys:** a nearly finished old pack leaves the list when the same food is bought again.
+- **Correcting by hand:** one [✏️ Update] button under the fridge list shows the 8 foods Pronto is least sure about. Changed from the note: not a button on every item (a 40-item list would be a wall of buttons).
+- **Accuracy:** every answer is logged as categories only (what Pronto guessed, what the person said), so its accuracy can be measured. The target is at least 80% matching.
+- **Not built:** the weekly fridge check and the fridge photo (the note itself advises against both).
+- **Privacy notice:** new line "Estimates of what is left". Martin to add it to the public Google Doc copy too.
+- **Tests:** 49 unit tests pass. New scenarios, all passing: two burgers from a 2-pack in one meal → gone; mince 250 g then 300 g → some left, then gone; a yoghurt 4-pack at 5 mornings a week → running low, never gone by time, never asked about.
+- **New wording to approve:** "Still got the …?", its three buttons, "✏️ Update", "Which one has changed? These are the ones I'm least sure about.", "Your list looks up to date."
+
 ## 3 November 2026 – "Report a problem" (deployed)
 
 Martin's idea: participants can tell him when Pronto did something they didn't ask for, or didn't answer properly.
