@@ -10,7 +10,7 @@ import {
   changedFields, confirmationText, decodeRefs, dictionaryKey, FileRef, Line, readLabelDates, readReceipt, Saved,
   saveReading, SHELF_DAYS, storageFor, FOOD_GROUPS,
 } from "./receipts.ts";
-import { byWhen, shortName } from "./fridge-view.ts";
+import { byWhen, onDate, shortName } from "./fridge-view.ts";
 
 const OWNER_ID = Deno.env.get("OWNER_TELEGRAM_ID") ?? "";
 // How long the bot waits for an answer. Receipt follow-ups (a sharper copy,
@@ -37,16 +37,19 @@ export async function applyLabelDates(
   p: { id: string; time_zone?: string | null }, ref: FileRef, askedIds: string[] | null,
 ): Promise<{ isReceipt: boolean; lines: string[] } | null> {
   const asked = askedIds?.length
-    ? await sql`select id, name, raw_text from items where id = any(${askedIds}::uuid[])`
+    ? await sql`select i.id, i.name, i.raw_text, i.food_group, r.purchased_at, i.est_use_by
+        from items i join receipts r on r.id = i.receipt_id where i.id = any(${askedIds}::uuid[])`
     : [];
   // Every fresh food on the list (a long receipt has 40), meat and fresh pasta first.
   const others = await sql`
-    select id, name, raw_text from items
-    where participant_id = ${p.id} and status <> 'gone' and storage in ('fridge', 'freezer')
-      and food_group not in ('pantry', 'drink') and not (id = any(${askedIds ?? []}::uuid[]))
-    order by (food_group in ('raw_meat', 'fresh_pasta')) desc, est_use_by nulls last limit 80`;
+    select i.id, i.name, i.raw_text, i.food_group, r.purchased_at, i.est_use_by
+    from items i join receipts r on r.id = i.receipt_id
+    where i.participant_id = ${p.id} and i.status <> 'gone' and i.storage in ('fridge', 'freezer')
+      and i.food_group not in ('pantry', 'drink') and not (i.id = any(${askedIds ?? []}::uuid[]))
+    order by (i.food_group in ('raw_meat', 'fresh_pasta')) desc, i.est_use_by nulls last limit 80`;
   // The receipt line too ("POLPA TRITA"): labels are in Italian, names in English.
-  const items = [...asked, ...others].map((i) => ({
+  const all = [...asked, ...others];
+  const items = all.map((i) => ({
     id: i.id as string, name: i.name as string, label: i.raw_text ? `${i.name} (receipt line: ${i.raw_text})` : i.name,
   }));
   if (!items.length) return { isReceipt: false, lines: [] };
@@ -55,15 +58,38 @@ export async function applyLabelDates(
   if (result.isReceipt) return { isReceipt: true, lines: [] };
   const tz = p.time_zone ?? "Europe/Rome";
   const lines: string[] = [];
+  const saved: typeof result.dates = [];
   for (const d of result.dates) {
+    const it = all.find((i) => i.id === d.id);
+    const name = escapeHtml(shortName(it?.name ?? ""));
+    // A date that can't be right for this food (a misread, or the wrong
+    // label): the cautious estimate stays, and Pronto says what it read.
+    if (it && !plausibleLabelDate(it.food_group, it.purchased_at, d.use_by)) {
+      lines.push(T.labelOdd(name, onDate(new Date(`${d.use_by}T12:00:00Z`), "UTC")));
+      continue;
+    }
     await sql`update items set est_use_by = ${d.use_by}, shelf_life_source = 'pack_date' where id = ${d.id} and participant_id = ${p.id}`;
-    const name = items.find((i) => i.id === d.id)?.name ?? "";
-    lines.push(T.labelDate(escapeHtml(shortName(name)), byWhen(d.use_by, tz)));
+    lines.push(T.labelDate(name, byWhen(d.use_by, tz)));
+    saved.push(d);
   }
-  const estimated = await estimateFromLabels(p.id, result.dates.map((d) => d.id), tz);
+  const estimated = await estimateFromLabels(p.id, saved.map((d) => d.id), tz);
   if (estimated.length) lines.push(...estimated, T.labelEstimatedNote);
   await logEvent(p.id, "label_read", { dates: result.dates.length, estimated: estimated.length });
   return { isReceipt: false, lines };
+}
+
+// The longest a label date can plausibly be after purchase, in days, by kind
+// of food (fresh meat a couple of weeks at most, cured meat and fresh pasta
+// longer). No label date is more than a week before the purchase.
+const LONGEST_DAYS: Record<string, number> = {
+  raw_meat: 14, cured_meat: 90, fresh_pasta: 90, chilled_ready: 30, steam_veg: 21, leafy: 14,
+  fruit_veg_hardy: 60, dairy: 90, eggs: 60, bread: 30,
+};
+
+export function plausibleLabelDate(group: string, purchased: Date | string | null, useBy: string): boolean {
+  const bought = purchased ? new Date(purchased) : new Date();
+  const days = (new Date(`${useBy}T12:00:00Z`).getTime() - bought.getTime()) / 86400000;
+  return days >= -7 && days <= (LONGEST_DAYS[group] ?? 365);
 }
 
 // Which animal a raw meat comes from, for estimating one label from another.

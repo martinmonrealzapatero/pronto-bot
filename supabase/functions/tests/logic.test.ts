@@ -436,3 +436,13 @@ Deno.test("dish names: no 'garlic-free' unless it's something they avoid", async
   assertEquals(plainTitle("Dairy-free Risotto", ["milk", "cheese"]), "Dairy-free Risotto");
   assertEquals(plainTitle("Egg-free Tiramisu", []), "Egg-free Tiramisu");
 });
+
+Deno.test("label dates: one that can't be right for the food is not used", async () => {
+  const { plausibleLabelDate } = await import("../_shared/receipt-flow.ts");
+  const today = new Date().toISOString().slice(0, 10);
+  const inDays = (n: number) => new Date(Date.now() + n * 86400000).toISOString().slice(0, 10);
+  assertEquals(plausibleLabelDate("raw_meat", today, inDays(4)), true);
+  assertEquals(plausibleLabelDate("raw_meat", today, inDays(200)), false); // "18 Jul" on chicken bought today
+  assertEquals(plausibleLabelDate("fresh_pasta", today, inDays(40)), true);
+  assertEquals(plausibleLabelDate("dairy", today, inDays(-30)), false);
+});

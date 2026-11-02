@@ -100,7 +100,7 @@
  },
  {
   "name": "Cooked spinach",
-  "food_group": "steam_veg",
+  "food_group": "chilled_ready",
   "storage": "fridge",
   "status": "full",
   "raw_text": "SPINACI COTTI 3,49",
@@ -108,7 +108,7 @@
   "use_by_days": 3
  },
  {
-  "name": "Genovese pesto",
+  "name": "Fresh basil pesto",
   "food_group": "chilled_ready",
   "storage": "fridge",
   "status": "full",
@@ -144,7 +144,7 @@
   "use_by_days": 7
  },
  {
-  "name": "Meat tortelloni",
+  "name": "Meat tortellini",
   "food_group": "fresh_pasta",
   "storage": "fridge",
   "status": "full",
@@ -180,7 +180,7 @@
   "use_by_days": 3
  },
  {
-  "name": "Organic eggs",
+  "name": "Organic eggs (10)",
   "food_group": "eggs",
   "storage": "fridge",
   "status": "full",
@@ -189,13 +189,22 @@
   "use_by_days": 21
  },
  {
-  "name": "Organic eggs",
+  "name": "Organic eggs (6)",
   "food_group": "eggs",
   "storage": "fridge",
   "status": "full",
   "raw_text": "UOVAX6 ESS. BIO 2,89",
   "pack_count": 1,
   "use_by_days": 21
+ },
+ {
+  "name": "Organic tomato passata",
+  "food_group": "pantry",
+  "storage": "pantry",
+  "status": "full",
+  "raw_text": "PASSATA ESS.BIOG 2X1,29 2,58",
+  "pack_count": 2,
+  "use_by_days": 180
  },
  {
   "name": "Parma ham",
@@ -234,15 +243,6 @@
   "use_by_days": 3
  },
  {
-  "name": "Prawn tails",
-  "food_group": "raw_meat",
-  "storage": "fridge",
-  "status": "full",
-  "raw_text": "CODE SG. MAZZANCOLLA 4,53",
-  "pack_count": 1,
-  "use_by_days": 1
- },
- {
   "name": "Prosciutto cappelletti",
   "food_group": "fresh_pasta",
   "storage": "fridge",
@@ -254,7 +254,7 @@
  {
   "name": "Protein bread",
   "food_group": "bread",
-  "storage": "counter",
+  "storage": "fridge",
   "status": "full",
   "raw_text": "ESSEL. PANE PROT 2X1,79 3,58",
   "pack_count": 2,
@@ -297,6 +297,15 @@
   "use_by_days": 2
  },
  {
+  "name": "Shelled prawn tails",
+  "food_group": "raw_meat",
+  "storage": "fridge",
+  "status": "full",
+  "raw_text": "CODE SG. MAZZANCOLLA 4,53",
+  "pack_count": 1,
+  "use_by_days": 1
+ },
+ {
   "name": "Spicy chicken wings",
   "food_group": "raw_meat",
   "storage": "fridge",
@@ -315,25 +324,16 @@
   "use_by_days": 3
  },
  {
-  "name": "Tomato passata",
-  "food_group": "pantry",
-  "storage": "pantry",
-  "status": "full",
-  "raw_text": "PASSATA ESS.BIOG 2X1,29 2,58",
-  "pack_count": 2,
-  "use_by_days": 180
- },
- {
   "name": "Trofie pasta",
-  "food_group": "fresh_pasta",
+  "food_group": "pantry",
   "storage": "fridge",
   "status": "full",
   "raw_text": "TROFIE ESSELUNGA 1,29",
   "pack_count": 1,
-  "use_by_days": 3
+  "use_by_days": 180
  },
  {
-  "name": "Vegetable legume soup",
+  "name": "Vegetable cereal soup",
   "food_group": "chilled_ready",
   "storage": "fridge",
   "status": "full",
@@ -360,7 +360,7 @@
   "use_by_days": 7
  },
  {
-  "name": "Zitone pasta",
+  "name": "Zitone dry pasta",
   "food_group": "pantry",
   "storage": "pantry",
   "status": "full",

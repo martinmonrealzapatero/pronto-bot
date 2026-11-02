@@ -198,6 +198,8 @@ export const T = {
   reportIt: "⚠️ Report it",
   reportSent: "Thanks, I've sent it to Martin.",
   reportCancelled: "OK, nothing sent.",
+  labelOdd: (name: string, read: string) =>
+    `📅 I read ${read} for the ${name}, which is unusual for it, so I've kept the cautious estimate. Have another look at the label; if it really says that, send a clearer photo.`,
   suggestIt: "📨 Suggest it to Martin",
   suggestionSent: "Thanks, I've passed the idea to Martin, without your name.",
   ownerFeature: (label: string) => `💡 Someone asked for something Pronto can't do yet: ${label}.`,

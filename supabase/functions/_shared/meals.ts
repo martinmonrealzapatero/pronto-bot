@@ -482,7 +482,13 @@ export async function sendRecipe(
   // told which word failed, so no one's allergies are revealed.
   const STRICT =
     "\nUse strictly only the foods listed above, plus salt, pepper, oil and water. Do not mention any other food at all, not even as an option, a swap or a garnish.";
-  let recipe = await write("");
+  // The same recipe each time it's shown: written once, kept with the idea.
+  type Recipe = { ingredients: { name: string; amount: string }[]; steps: string[]; doneness: string };
+  const [row] = await sql`select options from suggestions where id = ${suggestionId}`;
+  const index = ((row?.options ?? []) as Option[]).findIndex((x) => x.title === o.title);
+  const kept = index >= 0 ? (row.options[index] as Option & { recipe?: Recipe; recipe_servings?: number }) : null;
+  const reuse = kept?.recipe && kept.recipe_servings === servings && passes(kept.recipe) ? kept.recipe : null;
+  let recipe: Recipe | null = reuse ?? await write("");
   if (!passes(recipe)) {
     await logEvent(p.id, "recipe_rewritten");
     recipe = await write(STRICT);
@@ -496,6 +502,12 @@ export async function sendRecipe(
   if (!passes(recipe)) {
     await logEvent(p.id, "recipe_blocked");
     return "blocked";
+  }
+  if (!reuse && index >= 0) {
+    await sql`
+      update suggestions set options = jsonb_set(jsonb_set(options, ${[String(index), "recipe"]}::text[], ${sql.json(recipe)}),
+        ${[String(index), "recipe_servings"]}::text[], ${sql.json(servings)})
+      where id = ${suggestionId}`;
   }
 
   const KEYCAPS = ["1️⃣", "2️⃣", "3️⃣", "4️⃣", "5️⃣", "6️⃣", "7️⃣", "8️⃣"];
