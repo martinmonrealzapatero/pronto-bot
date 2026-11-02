@@ -23,7 +23,7 @@ Martin asked for testing that finds everyday bugs before he does. Three new test
 - "Garlic-free" dish names. Martin's own finding.
 - **New:** the 15:00 lunch question for people on dinner ideas only (Martin's idea).
 - **Not yet re-checked** with the scenario and simulated-day tests: the budget is at $11.78 of $12. The phrasing test covers the routing fixes.
-- **New wording to approve:** the lines in quotes above, the lunch question and its buttons.
+- Wording approved by Martin, 3 November (also the lunch question). Martin confirmed all pilot participants will use English, so replies stay in English.
 
 ## 3 November 2026 – "I ate…" messages (deployed)
 
