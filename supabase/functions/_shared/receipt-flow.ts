@@ -8,7 +8,7 @@ import { T } from "./texts.ts";
 import { offerFreeze } from "./freezer.ts";
 import {
   changedFields, confirmationText, decodeRefs, dictionaryKey, FileRef, Line, readLabelDates, readReceipt, Saved,
-  saveReading, SHELF_DAYS,
+  saveReading, SHELF_DAYS, storageFor, FOOD_GROUPS,
 } from "./receipts.ts";
 import { byWhen, shortName } from "./fridge-view.ts";
 
@@ -113,6 +113,44 @@ async function estimateFromLabels(pid: string, labelledIds: string[], tz: string
   return lines;
 }
 
+// The one-tap question about an ambiguous item ("Are the trofie dry or fresh
+// chilled pasta?"), answered by a tap or in words. Pronto's own question and
+// options are kept with it, never the person's words.
+export async function applyOneTap(pid: string, questionId: string, group: string): Promise<string | null> {
+  if (!FOOD_GROUPS.includes(group)) return null;
+  const [q] = await sql`
+    select q.id, q.item_id, i.raw_text, i.name, r.store, r.purchased_at
+    from questions q join items i on i.id = q.item_id join receipts r on r.id = q.receipt_id
+    where q.id = ${questionId} and q.participant_id = ${pid} and q.answered_at is null`;
+  if (!q) return null;
+  const days = SHELF_DAYS[group] ?? 3;
+  await sql`
+    update items set food_group = ${group},
+      storage = case when ${["pantry", "drink"].includes(group)} then 'pantry'
+                     when ${storageFor(group, "pantry", 1) === "fridge"} then 'fridge' else storage end,
+      est_use_by = (coalesce(${q.purchased_at}::date, current_date) + ${days}::int)
+    where id = ${q.item_id}`;
+  await sql`update questions set answered_at = now(), answer = ${group} where id = ${q.id}`;
+  await sql`
+    insert into product_dictionary (key, name, food_group, times_confirmed, source)
+    values (${dictionaryKey(q.store ?? "", q.raw_text)}, ${q.name}, ${group}, 1, 'one_tap')
+    on conflict (key) do update set
+      food_group = excluded.food_group, times_confirmed = product_dictionary.times_confirmed + 1, updated_at = now()`;
+  await logEvent(pid, "clarify_answered");
+  return q.name as string;
+}
+
+export async function openOneTap(pid: string) {
+  const [q] = await sql`
+    select q.id, q.reason, i.name from questions q join items i on i.id = q.item_id
+    where q.participant_id = ${pid} and q.kind = 'one_tap' and q.answered_at is null and not q.ignored
+      and q.asked_at > now() - interval '48 hours'
+    order by q.asked_at desc limit 1`;
+  if (!q?.reason?.startsWith("{")) return null;
+  const saved = JSON.parse(q.reason) as { question: string; options: { label: string; food_group: string }[] };
+  return { id: q.id as string, name: q.name as string, ...saved };
+}
+
 export const labelSkipButton = (receiptId: string) => [[{ text: T.skip, callback_data: `r:skip:${receiptId}` }]];
 
 export async function clearState(pid: string) {
@@ -211,11 +249,19 @@ export async function processReceipt(
   await logEvent(p.id, saved.totalOk ? "total_check_pass" : "total_check_fail");
   if (opts.replaces) await sql`delete from receipts where id = ${opts.replaces}`;
 
+  let unchanged = false;
   if (opts.correction && previous) {
+    const changes = changedFields(previous, x.lines);
+    unchanged = changes === "no fields changed";
     await sql`
       insert into review_queue (kind, participant_id, receipt_id, note)
-      values ('correction', ${p.id}, ${receiptId}, ${changedFields(previous, x.lines)})`;
-    await logEvent(p.id, "correction_text", { receipt: receiptId });
+      values ('correction', ${p.id}, ${receiptId}, ${changes})`;
+    await logEvent(p.id, "correction_text", { receipt: receiptId, unchanged });
+  }
+  // "Thanks, I've fixed it" only when something changed.
+  if (opts.correction && unchanged) {
+    await releaseHeld(receiptId);
+    return sendMessage(chatId, T.correctionNoChange);
   }
 
   if (saved.lowConfidence > 0) {
@@ -406,7 +452,8 @@ async function askQuestions(pid: string, chatId: number, receiptId: string, s: S
   if (s.oneTap) {
     const [q] = await sql`
       insert into questions (participant_id, receipt_id, item_id, kind, reason)
-      values (${pid}, ${receiptId}, ${s.oneTap.itemId}, 'one_tap', 'ambiguous item')
+      values (${pid}, ${receiptId}, ${s.oneTap.itemId}, 'one_tap',
+        ${JSON.stringify({ question: s.oneTap.question, options: s.oneTap.options })})
       returning id`;
     await logEvent(pid, "clarify_asked");
     await sendMessage(chatId, s.oneTap.question, [

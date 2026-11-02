@@ -25,7 +25,7 @@ import {
   SHELF_DAYS as SHELF_DAYS_BY_GROUP,
 } from "../_shared/receipts.ts";
 import {
-  applyLabelDates, clearState, continueSaved, halfButtons, keepOneCopy, labelSkipButton, processReceipt, setState,
+  applyLabelDates, applyOneTap, clearState, continueSaved, halfButtons, keepOneCopy, labelSkipButton, processReceipt, setState,
 } from "../_shared/receipt-flow.ts";
 import { shortName } from "../_shared/fridge-view.ts";
 import { applySetting, breakfastKeyboard, feedbackTap, leftCheck, leftTap, fridgeTap, handleCommand, handleFreeText, otherRequest, leaveNow, pauseNow, sendHelp } from "../_shared/free-text.ts";
@@ -697,25 +697,8 @@ async function receiptButton(p: any, data: string, chatId: number, messageId: nu
 // goes into the shared product dictionary so nobody is asked again.
 async function oneTapAnswer(p: any, data: string, chatId: number, messageId: number, original: string) {
   const [, questionId, group] = data.split(":");
-  if (!FOOD_GROUPS.includes(group)) return;
-  const [q] = await sql`
-    select q.id, q.item_id, i.raw_text, i.name, r.store, r.purchased_at
-    from questions q join items i on i.id = q.item_id join receipts r on r.id = q.receipt_id
-    where q.id = ${questionId} and q.participant_id = ${p.id} and q.answered_at is null`;
-  if (!q) return;
-  const days = SHELF_DAYS_BY_GROUP[group] ?? 3;
-  await sql`
-    update items set food_group = ${group},
-      est_use_by = (coalesce(${q.purchased_at}::date, current_date) + ${days}::int)
-    where id = ${q.item_id}`;
-  await sql`update questions set answered_at = now(), answer = ${group} where id = ${q.id}`;
-  await sql`
-    insert into product_dictionary (key, name, food_group, times_confirmed, source)
-    values (${dictionaryKey(q.store ?? "", q.raw_text)}, ${q.name}, ${group}, 1, 'one_tap')
-    on conflict (key) do update set
-      food_group = excluded.food_group, times_confirmed = product_dictionary.times_confirmed + 1, updated_at = now()`;
-  await editMessage(chatId, messageId, `${original} ✓`);
-  return logEvent(p.id, "clarify_answered");
+  if (!(await applyOneTap(p.id, questionId, group))) return;
+  return editMessage(chatId, messageId, `${original} ✓`);
 }
 
 // A friend used this person's link first: drop those answers, start again.

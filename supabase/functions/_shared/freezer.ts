@@ -340,6 +340,8 @@ Cooking (USDA safe minimum internal temperatures):
 - Poultry and anything made with mince: cook until no longer pink inside and the juices run clear (poultry 74 °C, mince 71 °C).
 - Pork: cook until the juices run clear and there is no pink left in the centre (at least 63 °C, then rest 3 minutes). Red meat cuts: 63 °C in the centre, then rest 3 minutes.
 - Fish: until it flakes easily and is opaque (63 °C). Eggs: until white and yolk are firm.
+- Without a thermometer, the practical check is to cut into the thickest part: no pink left and the juices run clear. Say this one way every time.
+- Answer what was asked, in the person's situation; don't repeat the same safety sentence in every reply.
 - Food past its use-by date: don't eat it. A best-before date is about quality: check how it looks and smells, and when in doubt, throw it out.`;
 
 const SYSTEM = `You are Pronto, a fridge-tracking assistant. You answer short questions about freezing, defrosting, storing food and how long it keeps.
@@ -353,13 +355,15 @@ ${NOTES}`;
 export async function freezerQuestion(p: { id: string; time_zone?: string | null }, chatId: number, text: string, about: string[] = []) {
   const tz = p.time_zone ?? "Europe/Rome";
   const rows = await sql`
-    select name, storage, frozen_at, thawed_at, est_use_by from items
+    select name, storage, frozen_at, thawed_at, est_use_by, shelf_life_source from items
     where participant_id = ${p.id} and status <> 'gone' order by name`;
   const list = rows.map((r) => {
     const name = shortName(r.name);
     if (r.storage === "freezer") return `- ${name}: in the freezer${r.frozen_at ? ` since ${onDate(r.frozen_at, tz)}` : ""}`;
-    if (r.thawed_at) return `- ${name}: defrosting in the fridge, cook by ${onDate(r.est_use_by, tz)}`;
-    return `- ${name}: ${r.storage}${r.est_use_by ? `, use by ${onDate(r.est_use_by, tz)} (estimated)` : ""}`;
+    // A use-by is a calendar date: shown as stored, never moved by the time zone.
+    if (r.thawed_at) return `- ${name}: defrosting in the fridge, cook by ${onDate(r.est_use_by, "UTC")}`;
+    const source = r.shelf_life_source === "pack_date" ? "from the label" : "estimated";
+    return `- ${name}: ${r.storage}${r.est_use_by ? `, use by ${onDate(r.est_use_by, "UTC")} (${source})` : ""}`;
   }).join("\n");
   const { main } = await models();
   const answer = await askJson<{ answer: string }>({

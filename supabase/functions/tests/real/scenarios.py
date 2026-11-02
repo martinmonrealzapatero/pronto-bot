@@ -166,11 +166,16 @@ def breakfast(r):
 
 
 def two_quick_messages(r):
+    # Sent a moment apart, as a person types them; handled while the first is still running.
     with cf.ThreadPoolExecutor(2) as ex:
-        a, b = ex.map(r.say, ["finished the rocket", "and the clementines too"])
+        fa = ex.submit(r.say, "finished the rocket")
+        time.sleep(0.4)
+        fb = ex.submit(r.say, "and the clementines too")
+        a, b = fa.result(), fb.result()
     r.never(a + b, HELP, "both messages understood")
-    rocket = r.item("rocket")
+    rocket, clem = r.item("rocket"), r.item("clementine")
     r.check(rocket and rocket["status"] == "gone", f"rocket gone: {rocket}")
+    r.check(clem and clem["status"] == "gone", f"clementines gone too: {clem}")
 
 
 def opened_passata(r):

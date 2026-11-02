@@ -1188,5 +1188,164 @@
    }
   ],
   "setting": null
+ },
+ {
+  "text": "also i got the fresh pasta too",
+  "cat": [
+   "fridge_update"
+  ],
+  "foods": [
+   {
+    "name": "pasta",
+    "change": "add"
+   }
+  ],
+  "setting": null
+ },
+ {
+  "text": "forgot to say I bought bread as well",
+  "cat": [
+   "fridge_update"
+  ],
+  "foods": [
+   {
+    "name": "bread",
+    "change": "add"
+   }
+  ],
+  "setting": null
+ },
+ {
+  "text": "ho preso anche le uova",
+  "cat": [
+   "fridge_update"
+  ],
+  "foods": [
+   {
+    "name": "uova|egg",
+    "change": "add"
+   }
+  ],
+  "setting": null
+ },
+ {
+  "text": "do I need to slice the chicken first?",
+  "cat": [
+   "cooking_question",
+   "freezer_question"
+  ],
+  "foods": [],
+  "setting": null
+ },
+ {
+  "text": "toast the bread first or not?",
+  "cat": [
+   "cooking_question",
+   "freezer_question"
+  ],
+  "foods": [],
+  "setting": null
+ },
+ {
+  "text": "can I use butter instead of oil?",
+  "cat": [
+   "cooking_question",
+   "freezer_question"
+  ],
+  "foods": [],
+  "setting": null
+ },
+ {
+  "text": "it's been 6 min and still a bit pink in the middle",
+  "cat": [
+   "cooking_question",
+   "freezer_question"
+  ],
+  "foods": [],
+  "setting": null
+ },
+ {
+  "text": "ok thanks, I'll send the photo of the label later",
+  "cat": [
+   "chat"
+  ],
+  "foods": [],
+  "setting": null
+ },
+ {
+  "text": "will cook the beef wrap around 8",
+  "cat": [
+   "chat"
+  ],
+  "foods": [],
+  "setting": null
+ },
+ {
+  "text": "I'll freeze the mince if I don't cook it all",
+  "cat": [
+   "chat",
+   "freezer_question"
+  ],
+  "foods": [],
+  "setting": null
+ },
+ {
+  "text": "ok grazie, ti mando la foto stasera",
+  "cat": [
+   "chat"
+  ],
+  "foods": [],
+  "setting": null
+ },
+ {
+  "text": "how long does the fresh pasta keep once opened?",
+  "cat": [
+   "freezer_question"
+  ],
+  "foods": [],
+  "setting": null
+ },
+ {
+  "text": "is the bread stale already?",
+  "cat": [
+   "freezer_question"
+  ],
+  "foods": [],
+  "setting": null
+ },
+ {
+  "text": "is the chicken still ok to cook tonight?",
+  "cat": [
+   "freezer_question"
+  ],
+  "foods": [],
+  "setting": null
+ },
+ {
+  "text": "did it freeze the minced beef or the burgers?",
+  "cat": [
+   "show_fridge",
+   "use_by_question",
+   "freezer_question"
+  ],
+  "foods": [],
+  "setting": null
+ },
+ {
+  "text": "la salsiccia è cotta, ora faccio la pasta",
+  "cat": [
+   "meal_eaten",
+   "chat"
+  ],
+  "foods": [],
+  "setting": null
+ },
+ {
+  "text": "how long does leftover cooked chicken keep in the fridge?",
+  "cat": [
+   "freezer_question"
+  ],
+  "foods": [],
+  "setting": null
  }
 ]

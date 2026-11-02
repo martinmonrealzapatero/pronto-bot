@@ -2,6 +2,29 @@
 
 Newest entry on top. Plain language, no secrets.
 
+## 3 November 2026 – Tests that act like real people; fixes from them (deployed)
+
+Martin asked for testing that finds everyday bugs before he does. Three new tests (in `supabase/functions/tests/real/`, run from `supabase/`):
+1. **Phrasings** (`phrasings.py`): 142 everyday ways of saying things (sloppy, Italian, two-in-one), checked in code. About 2 cents a run. **142/142.**
+2. **Real receipt** (`scenarios.py`): Martin's 41-line Esselunga receipt, then 18 everyday situations checked against the database: labels one by one, counts, meals, breakfast, quick messages, Italian, lunch question. **18/18** (after fixes).
+3. **Simulated days** (`week.py`): an AI plays four participants (a busy professional, a family cook, an Italian speaker with typos, a university student living alone), the clock is moved forward, and a reviewer lists what a real person would notice. Ran 2 days each (the budget allowed no more).
+
+**Fixed from what they found:**
+- Two quick messages were handled side by side. Now one at a time per person, and "and the clementines too" repeats the last action.
+- Ordinary messages ("will cook it around 8", "ok grazie, ti mando la foto stasera") got the whole help list. Now "👍 Got it.", and anything not understood gets one short line instead of the help list.
+- A typed answer to Pronto's own question ("the trofie is dry") was ignored. Now it counts: "👍 Got it: Trofie · dry packet."
+- Food-safety questions ("how long does fresh pasta keep once opened?", "is the chicken still OK tonight?") got a bare date. They now get a real answer, about the food just discussed instead of "which food do you mean?".
+- Questions while cooking re-sent the whole recipe. Now a short answer.
+- "Will cook it at 8" re-sent the recipe. Now not.
+- "I'll freeze it if I don't cook it all" froze it. Now only things actually done.
+- "Thanks, I've fixed it" when nothing changed. Now: "I read the receipt again and the list stays the same…"
+- "Also got the fresh pasta" was ignored. Foods can now be added by message.
+- Dates could contradict each other; doneness advice was made consistent ("cut into the thickest part: no pink, juices clear").
+- "Garlic-free" dish names. Martin's own finding.
+- **New:** the 15:00 lunch question for people on dinner ideas only (Martin's idea).
+- **Not yet re-checked** with the scenario and simulated-day tests: the budget is at $11.78 of $12. The phrasing test covers the routing fixes.
+- **New wording to approve:** the lines in quotes above, the lunch question and its buttons.
+
 ## 3 November 2026 – "I ate…" messages (deployed)
 
 From Martin's chat: "I've eaten pasta and chicken wings last night" marked the wings as finished and skipped the pasta without asking which one; "And I've had breakfast as well today" got the generic reply.

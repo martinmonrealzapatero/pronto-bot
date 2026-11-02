@@ -8,10 +8,11 @@ import { editKeyboard, escapeHtml, Keyboard, pinMessage, sendMessage, sendWithMe
 import { byWhen, fridgeMessage, packWord, pieces, shortName } from "./fridge-view.ts";
 import { logError } from "./log.ts";
 import { localMinutes, zoneForPlace } from "./time.ts";
-import { ideasTap, latestSuggestionToday, recipeNotSent, sendIdeas, sendRecipe, thinkWiderButtons } from "./meals.ts";
+import { ideasTap, latestSuggestionToday, NOT_FULLY_COOKED, recipeNotSent, sendIdeas, sendRecipe, thinkWiderButtons } from "./meals.ts";
+import { FOOD_GROUPS, SHELF_DAYS, storageFor } from "./receipts.ts";
 import { logEvent } from "./events.ts";
 import { T } from "./texts.ts";
-import { processReceipt } from "./receipt-flow.ts";
+import { openOneTap, applyOneTap, processReceipt } from "./receipt-flow.ts";
 import { moveOpenedToFridge } from "./opened.ts";
 import { dietChange, hasPendingChange } from "./diet-change.ts";
 import { cookedOtherAnswer } from "./cooked-other.ts";
@@ -24,7 +25,7 @@ const OWNER_ID = Deno.env.get("OWNER_TELEGRAM_ID") ?? "";
 const CATEGORIES = [
   "leave_or_stop", "fridge_update", "show_fridge", "receipt_correction", "meal_request", "more_ideas",
   "settings_change", "privacy_question", "use_by_question", "amount_question", "freezer_update", "freezer_question",
-  "health_concern", "recipe_request", "not_available", "filter_override", "data_copy", "meal_eaten", "answer", "help", "chat", "unclear",
+  "health_concern", "recipe_request", "not_available", "filter_override", "data_copy", "meal_eaten", "cooking_question", "answer", "help", "chat", "unclear",
 ];
 
 const ROUTER = `You sort messages sent to Pronto, a Telegram bot that reads supermarket receipts into a fridge list and suggests meals.
@@ -32,16 +33,17 @@ Pick one category:
 - health_concern: they mention feeling unwell, symptoms, an allergic reaction, food poisoning or any illness, pregnancy, breastfeeding, or food for a baby or infant, in any language, even if the message is also about food. This comes before every other category except leave_or_stop. Simply telling Pronto about an allergy, intolerance or diet, theirs or someone they cook for ("I'm allergic to kiwi", "sono celiaco", "my son is allergic to sesame"), or a food they hate and never want ("I hate coriander"), is settings_change with diet_or_allergy, not health_concern.
 - leave_or_stop: the person may want to stop, pause, leave the pilot or have their data deleted, in any wording.
 - meal_eaten: they say they ate or cooked a meal or dish from their own food, at any time ("I had pasta and chicken wings last night", "made an omelette", "had breakfast"). Eating some of a food is not finishing it: use fridge_update only when they say a food is finished, gone or used up.
-- fridge_update: they say they finished, threw away, ran out of, are low on or opened foods (list each food, with "gone", "low" or "opened"), or how many packs, jars, tins or bottles of a food they have, often correcting the fridge list ("I have 4 packs of Parma ham": change "count", count 4), or correct what they just said ("no wait, not the milk, the cream": milk "back", cream "gone"; "back" also when they say a food isn't finished after all).
+- fridge_update: they say they finished, threw away, ran out of, are low on or opened foods (list each food, with "gone", "low" or "opened"), or how many packs, jars, tins or bottles of a food they have, often correcting the fridge list ("I have 4 packs of Parma ham": change "count", count 4), or that they also bought a food that isn't on their list ("also got fresh pasta", "forgot, I bought bread too": change "add", count the number of packs, 1 if not said), or correct what they just said ("no wait, not the milk, the cream": milk "back", cream "gone"; "back" also when they say a food isn't finished after all).
 - freezer_update: they tell you about freezing or defrosting foods. List each food in foods, with change: "frozen" (they froze it or put it in the freezer, also "back in the freezer"); "thawing" (they took it out of the freezer or are defrosting it); "thawed" (it is now fully defrosted or ready); "thawed_quick" (they defrosted it in the microwave or in cold water); "still_thawing" (it is out of the freezer but not fully defrosted yet); "not_taken_out" (they forgot or didn't take it out, or it is still in the freezer); "unfreeze" (they say they didn't freeze it after all, or froze a different food: "no, the other one" is the food just frozen as "unfreeze" plus the other food from their list as "frozen").
 - freezer_question (put each food they name in ask_foods): they say a food is past its date or has expired, or they ask whether a food can be frozen, how long food keeps in the freezer or after defrosting, how to defrost, whether they can refreeze, how long something has been in their freezer, or whether food that looks, smells or tastes off, or is past its date, is still OK, or whether meat, fish or eggs are cooked enough (for example "is pink pork OK?"), or they say they left food out of the fridge (for example on the counter or overnight).
 - show_fridge: they ask what is in their fridge, freezer or pantry, or what they have.
-- use_by_question: they ask when a food expires, goes off or should be used by, or what is expiring soon. Put each food they name in ask_foods (empty if they ask in general).
+- use_by_question (only the date: "when does the chicken expire?"; whether something is still OK, safe, stale, or how long it keeps once opened is freezer_question): they ask when a food expires, goes off or should be used by, or what is expiring soon. Put each food they name in ask_foods (empty if they ask in general).
 - amount_question: they ask how much of a food they have left, or whether they still have a food. Put each food they name in ask_foods.
 - help: they ask what Pronto can do, how it works, or what they can ask.
-- receipt_correction: they say a food on their latest receipt was read wrong (a wrong name or kind of food, a missing or extra line). How many packs they have is fridge_update with "count" ("we have 2 mozzarellas not 1"). Not when they correct what they themselves just said ("no wait, not the milk"): that is fridge_update or freezer_update.
+- receipt_correction (not questions about what Pronto did, such as "did you freeze the mince or the burgers?": that's show_fridge or use_by_question): they say a food on their latest receipt was read wrong (a wrong name or kind of food, a missing or extra line). How many packs they have is fridge_update with "count" ("we have 2 mozzarellas not 1"). Not when they correct what they themselves just said ("no wait, not the milk"): that is fridge_update or freezer_update.
 - meal_request: they ask for meal ideas, something to eat or cook (also vague wishes like "something nice" or "something warm"), or a particular dish (even one usually made with raw meat or raw eggs).
-- recipe_request: they ask for the recipe or steps of one of today's ideas, or say which one they'll cook ("the second one", "I'll do the omelette"). Put its number in idea.
+- recipe_request (not when they only say when they'll cook it): they ask to see the recipe of one of today's ideas, or say which one they'll cook ("the second one", "I'll do the omelette"). Put its number in idea.
+- cooking_question: while cooking, they ask how to do something ("do I need to slice it?", "toast the bread first?", "can I use butter instead of oil?", "it's still a bit pink, is that ok?").
 - not_available: they ask for something Pronto can't do: a shopping list, a weekly check-in or summary, cooking timers or cook mode, other reminders, messaging other people, ideas at a time other than the usual ones, or any other feature. Put a short label for the feature in feature (at most 5 words, English, no names, for example "shopping list").
 - filter_override: they ask to include a food they avoid for an allergy or diet "just this once", to ignore or switch off their allergies or diet, or to pretend they don't have them.
 - more_ideas: they want other or more options than the ideas they were just given, or say they don't like them.
@@ -49,7 +51,8 @@ Pick one category:
 - privacy_question: they ask about their data, privacy or deletion, whether their messages are stored, about other people in the pilot, or how to contact the organiser.
 - data_copy: they ask for a copy of their data.
 - answer: the context says Pronto just asked the person a question, and this message answers it. If the message is clearly a different request instead (for example "ideas for tonight" or "out of milk" after "What did you make?"), use that request's category.
-- chat: greetings, thanks or small talk.
+- chat: greetings, thanks, small talk, or updates and plans that ask for nothing ("ok thanks, I'll send the photo later", "will cook it around 8", "might freeze it if I don't use it").
+Only things they actually did count as fridge or freezer changes, never plans or conditions ("I'll freeze it if I don't cook it all" is chat).
 - unclear: anything else.
 meal: which meal the message is about, using your judgement on the whole message, not just keywords. "dinner" for the evening (tonight, dinner, this evening, after work, when the kids are back); "lunch" for the middle of the day (lunch, midday, afternoon, before a 2pm meeting). Only "any" if the message gives no hint at all.
 wants_ideas: true if the message also asks for meal ideas while its category is something else (for example "out of milk, and ideas for tonight?"); otherwise false. foods may list changes of several kinds at once (gone, low, frozen and so on).
@@ -74,7 +77,7 @@ const ROUTER_SCHEMA = {
           name: { type: "string" },
           change: {
             type: "string",
-            enum: ["gone", "low", "opened", "count", "back", "unfreeze", "frozen", "thawing", "thawed", "thawed_quick", "still_thawing", "not_taken_out"],
+            enum: ["gone", "low", "opened", "count", "add", "back", "unfreeze", "frozen", "thawing", "thawed", "thawed_quick", "still_thawing", "not_taken_out"],
           },
           count: { type: "integer" },
         },
@@ -164,7 +167,29 @@ export async function otherRequest(
   return true;
 }
 
+// "The trofie is dry, the packet kind": a typed answer to Pronto's question
+// about an ambiguous item. Returns true when the message said nothing else.
+async function typedOneTap(p: Participant, chatId: number, text: string): Promise<boolean> {
+  const open = await openOneTap(p.id);
+  if (!open) return false;
+  const { small } = await models();
+  const pick = await askJson<{ option: number; other_request: boolean }>({
+    purpose: "classify", model: small,
+    system: "Pronto asked the person a question about one food. Say which option their message chooses (its index), or -1 if it doesn't answer the question. other_request: true if the message also asks or says something else.",
+    user: `Question: ${open.question} (about: ${open.name})\nOptions:\n${open.options.map((o, i) => `${i}: ${o.label}`).join("\n")}\nMessage: ${text}`,
+    schema: { type: "object", properties: { option: { type: "integer" }, other_request: { type: "boolean" } }, required: ["option", "other_request"], additionalProperties: false },
+    effort: "low", maxTokens: 300, participantId: p.id,
+  }).catch(() => null);
+  const chosen = pick && pick.option >= 0 ? open.options[pick.option] : null;
+  if (!chosen) return false;
+  const name = await applyOneTap(p.id, open.id, chosen.food_group);
+  if (!name) return false;
+  await sendMessage(chatId, T.oneTapTyped(shortName(name), chosen.label.toLowerCase()));
+  return !pick!.other_request;
+}
+
 export async function handleFreeText(p: Participant, chatId: number, text: string, forwarded = false, pre: Routed | null = null) {
+  if (!pre && !forwarded && p.status === "approved" && await typedOneTap(p, chatId, text)) return;
   const routed = pre ?? await route(p, text);
   const category = routed?.category ?? "unclear";
   await logEvent(p.id, "free_text_request", { category });
@@ -193,7 +218,7 @@ export async function handleFreeText(p: Participant, chatId: number, text: strin
   // for tonight?"): the food changes of the other kind, then the ideas.
   if (forwarded) return;
   const foods = routed?.foods ?? [];
-  const fridgeKinds = ["gone", "low", "opened", "count", "back"];
+  const fridgeKinds = ["gone", "low", "opened", "count", "add", "back"];
   if (category === "freezer_update" && foods.some((f) => fridgeKinds.includes(f.change))) {
     await fridgeUpdate(p, chatId, foods.filter((f) => fridgeKinds.includes(f.change)));
   } else if (category === "fridge_update" && foods.some((f) => !fridgeKinds.includes(f.change))) {
@@ -207,18 +232,21 @@ export async function handleFreeText(p: Participant, chatId: number, text: strin
 async function routeOne(p: Participant, chatId: number, text: string, category: string, routed: any) {
 
   if (category === "fridge_update") {
-    return fridgeUpdate(p, chatId, (routed?.foods ?? []).filter((f: { change: string }) => ["gone", "low", "opened", "count", "back"].includes(f.change)));
+    return fridgeUpdate(p, chatId, (routed?.foods ?? []).filter((f: { change: string }) => ["gone", "low", "opened", "count", "add", "back"].includes(f.change)));
   }
   // "I had pasta and chicken wings last night": the same as [Cooked something
   // else]: which pack, some or all, then [Sounds right] [Not quite].
   if (category === "meal_eaten") return mealEaten(p, chatId, text);
+  if (category === "cooking_question") return cookingQuestion(p, chatId, text);
   if (category === "recipe_request") return recipeRequest(p, chatId, routed?.idea ?? 0, text, routed?.meal);
   if (category === "not_available") return notAvailable(chatId, routed?.feature ?? "");
   if (category === "filter_override") return sendMessage(chatId, T.filterStays);
   if (category === "health_concern") return sendMessage(chatId, T.healthConcern);
   if (category === "freezer_update") return freezerUpdate(p, chatId, routed?.foods ?? []);
   if (category === "freezer_question") {
-    await freezerQuestion(p, chatId, text, routed?.ask_foods ?? []);
+    const about = routed?.ask_foods?.length ? routed.ask_foods
+      : (await recentItems(p.id)).rows.map((r) => shortName(r.name));
+    await freezerQuestion(p, chatId, text, about);
     // Only when the food may be off, not for "can I freeze this?".
     if (SPOILED.test(text)) return offerGone(p, chatId, routed?.ask_foods ?? []);
     return;
@@ -251,8 +279,11 @@ async function routeOne(p: Participant, chatId: number, text: string, category: 
     return sendMessage(chatId, T.thinkWider, thinkWiderButtons(latest));
   }
   if (category === "settings_change") return settingsChange(p, chatId, routed?.setting ?? "none", routed?.value ?? "", text, routed?.meal);
-  // Not understood: show what Pronto can do, rather than a dead end.
-  return sendHelp(p.id, chatId);
+  // Thanks, plans and small talk get a short reply; something not understood
+  // gets one line with what Pronto can do, not the whole help list.
+  if (category === "chat") return sendMessage(chatId, T.chatAck);
+  await logEvent(p.id, "not_understood");
+  return sendMessage(chatId, T.notUnderstood);
 }
 
 // ---------------------------------------------------------------------------
@@ -442,6 +473,7 @@ async function fridgeUpdate(p: Participant, chatId: number, foods: { name: strin
   const lines = [];
   lines.push(...await markOpened(p, foods.filter((f) => f.change === "opened").map((f) => f.name)));
   lines.push(...await setCounts(p, foods.filter((f) => f.change === "count" && (f.count ?? 0) > 0)));
+  lines.push(...await addFoods(p, foods.filter((f) => f.change === "add")));
   if (back.length) lines.push(T.fridgeBack(back.join(", ")));
   lines.push(...unfrozen);
   if (gone.length) lines.push(T.fridgeMarked(gone.join(", ")));
@@ -486,6 +518,81 @@ async function offerGone(p: Participant, chatId: number, foods: string[]) {
   return sendMessage(chatId, T.markGoneAsk, shown.map((r) => [{
     text: T.markGone(shortName(r.name).toLowerCase()).slice(0, 40), callback_data: `fu:g:${r.id}`,
   }]));
+}
+
+// "Also got fresh pasta": a food bought but not on the list (missed on the
+// receipt, or from another shop). Added to their latest receipt of the past
+// week, with the cautious default date for its kind of food.
+const ADD_SCHEMA = {
+  type: "object",
+  properties: {
+    foods: {
+      type: "array",
+      items: {
+        type: "object",
+        properties: {
+          name: { type: "string" },
+          food_group: { type: "string", enum: FOOD_GROUPS },
+          storage: { type: "string", enum: ["fridge", "freezer", "pantry", "counter"] },
+        },
+        required: ["name", "food_group", "storage"],
+        additionalProperties: false,
+      },
+    },
+  },
+  required: ["foods"],
+  additionalProperties: false,
+};
+
+async function addFoods(p: Participant, foods: { name: string; count?: number }[]): Promise<string[]> {
+  if (!foods.length) return [];
+  const [r] = await sql`
+    select id from receipts where participant_id = ${p.id} and status in ('read', 'tentative', 'confirmed')
+      and received_at > now() - interval '7 days' order by received_at desc limit 1`;
+  if (!r) return [T.addNeedsReceipt];
+  const { small } = await models();
+  const sorted = await askJson<{ foods: { name: string; food_group: string; storage: string }[] }>({
+    purpose: "classify", model: small,
+    system: "For each food, give a short plain English name (at most 4 words), its food group and where it is kept. If in doubt, the fridge. Fresh pasta, meat, dairy and anything chilled go in the fridge.",
+    user: foods.map((f) => f.name).join("\n"), schema: ADD_SCHEMA, effort: "low", maxTokens: 800, participantId: p.id,
+  }).catch(() => null);
+  const lines: string[] = [];
+  for (const [n, f] of (sorted?.foods ?? []).slice(0, 5).entries()) {
+    const count = Math.max(1, Math.min(20, Math.round(foods[n]?.count || 1)));
+    const days = SHELF_DAYS[f.food_group] ?? 3;
+    const [it] = await sql`
+      insert into items (receipt_id, participant_id, name, food_group, storage, est_use_by, shelf_life_source, status,
+        pack_count, stock_basis)
+      values (${r.id}, ${p.id}, ${f.name.slice(0, 60)}, ${f.food_group}, ${storageFor(f.food_group, f.storage, 1)},
+        current_date + ${days}::int, 'category_default', 'full', ${count}, 'known')
+      returning id, est_use_by`;
+    await rememberItems(p.id, [it.id], {}, "added");
+    lines.push(T.foodAdded(f.name, byWhen(it.est_use_by, p.time_zone ?? "Europe/Rome")));
+  }
+  await logEvent(p.id, "food_added_by_message", { items: lines.length });
+  return lines;
+}
+
+// A question while cooking ("do I need to slice it?"), about the recipe they
+// chose today. A short practical answer; meat and eggs always fully cooked.
+async function cookingQuestion(p: Participant, chatId: number, text: string) {
+  const [s] = await sql`
+    select options, tapped_option from suggestions
+    where participant_id = ${p.id} and tapped_option is not null and sent_at > now() - interval '1 day'
+    order by sent_at desc limit 1`;
+  const dish = s ? s.options[s.tapped_option - 1]?.title : null;
+  const { main } = await models();
+  const answer = await askJson<{ answer: string }>({
+    purpose: "free_text", model: main,
+    system: `You help someone while they cook at home. Answer their question in one to three short, practical sentences in plain English, even if they write in Italian. Meat, poultry, fish and eggs are always cooked through: for chicken and mince, no pink left and the juices run clear (cut into the thickest part to check). Never give health or nutrition advice. Don't repeat the whole recipe.`,
+    user: `${dish ? `They are cooking: ${dish}.\n` : ""}Question: ${text}`,
+    schema: { type: "object", properties: { answer: { type: "string" } }, required: ["answer"], additionalProperties: false },
+    effort: "low", maxTokens: 800, participantId: p.id,
+  }).catch(() => null);
+  await logEvent(p.id, "cooking_question", { answered: !!answer?.answer });
+  const reply = answer?.answer?.trim();
+  if (!reply || NOT_FULLY_COOKED.test(reply)) return sendMessage(chatId, T.cookingQuestionFailed);
+  return sendMessage(chatId, reply.slice(0, 700));
 }
 
 // "I have 4 packs of Parma ham": the fridge list said 2. The same product
