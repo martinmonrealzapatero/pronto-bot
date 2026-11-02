@@ -1,0 +1,1192 @@
+[
+ {
+  "text": "finished the milk",
+  "cat": [
+   "fridge_update"
+  ],
+  "foods": [
+   {
+    "name": "milk",
+    "change": "gone"
+   }
+  ],
+  "setting": null
+ },
+ {
+  "text": "we're out of milk",
+  "cat": [
+   "fridge_update"
+  ],
+  "foods": [
+   {
+    "name": "milk",
+    "change": "gone"
+   }
+  ],
+  "setting": null
+ },
+ {
+  "text": "no more eggs",
+  "cat": [
+   "fridge_update"
+  ],
+  "foods": [
+   {
+    "name": "egg",
+    "change": "gone"
+   }
+  ],
+  "setting": null
+ },
+ {
+  "text": "milk's gone",
+  "cat": [
+   "fridge_update"
+  ],
+  "foods": [
+   {
+    "name": "milk",
+    "change": "gone"
+   }
+  ],
+  "setting": null
+ },
+ {
+  "text": "used up the spinach",
+  "cat": [
+   "fridge_update"
+  ],
+  "foods": [
+   {
+    "name": "spinach",
+    "change": "gone"
+   }
+  ],
+  "setting": null
+ },
+ {
+  "text": "threw the spinach away, it was slimy",
+  "cat": [
+   "fridge_update"
+  ],
+  "foods": [
+   {
+    "name": "spinach",
+    "change": "gone"
+   }
+  ],
+  "setting": null
+ },
+ {
+  "text": "binned the mozzarella",
+  "cat": [
+   "fridge_update"
+  ],
+  "foods": [
+   {
+    "name": "mozzarella",
+    "change": "gone"
+   }
+  ],
+  "setting": null
+ },
+ {
+  "text": "finito il latte",
+  "cat": [
+   "fridge_update"
+  ],
+  "foods": [
+   {
+    "name": "latte|milk",
+    "change": "gone"
+   }
+  ],
+  "setting": null
+ },
+ {
+  "text": "ho finito le uova",
+  "cat": [
+   "fridge_update"
+  ],
+  "foods": [
+   {
+    "name": "uova|egg",
+    "change": "gone"
+   }
+  ],
+  "setting": null
+ },
+ {
+  "text": "all the parma ham is gone",
+  "cat": [
+   "fridge_update"
+  ],
+  "foods": [
+   {
+    "name": "parma",
+    "change": "gone"
+   }
+  ],
+  "setting": null
+ },
+ {
+  "text": "the yoghurt is finished",
+  "cat": [
+   "fridge_update"
+  ],
+  "foods": [
+   {
+    "name": "yog",
+    "change": "gone"
+   }
+  ],
+  "setting": null
+ },
+ {
+  "text": "milk finshed",
+  "cat": [
+   "fridge_update"
+  ],
+  "foods": [
+   {
+    "name": "milk",
+    "change": "gone"
+   }
+  ],
+  "setting": null
+ },
+ {
+  "text": "ran out of passata",
+  "cat": [
+   "fridge_update"
+  ],
+  "foods": [
+   {
+    "name": "passata",
+    "change": "gone"
+   }
+  ],
+  "setting": null
+ },
+ {
+  "text": "running low on eggs",
+  "cat": [
+   "fridge_update"
+  ],
+  "foods": [
+   {
+    "name": "egg",
+    "change": "low"
+   }
+  ],
+  "setting": null
+ },
+ {
+  "text": "almost out of milk",
+  "cat": [
+   "fridge_update"
+  ],
+  "foods": [
+   {
+    "name": "milk",
+    "change": "low"
+   }
+  ],
+  "setting": null
+ },
+ {
+  "text": "not much parma ham left",
+  "cat": [
+   "fridge_update"
+  ],
+  "foods": [
+   {
+    "name": "parma",
+    "change": "low"
+   }
+  ],
+  "setting": null
+ },
+ {
+  "text": "sto finendo il latte",
+  "cat": [
+   "fridge_update"
+  ],
+  "foods": [
+   {
+    "name": "latte|milk",
+    "change": "low"
+   }
+  ],
+  "setting": null
+ },
+ {
+  "text": "i opened the passata",
+  "cat": [
+   "fridge_update"
+  ],
+  "foods": [
+   {
+    "name": "passata",
+    "change": "opened"
+   }
+  ],
+  "setting": null
+ },
+ {
+  "text": "opened the mozzarella",
+  "cat": [
+   "fridge_update"
+  ],
+  "foods": [
+   {
+    "name": "mozzarella",
+    "change": "opened"
+   }
+  ],
+  "setting": null
+ },
+ {
+  "text": "ho aperto la passata",
+  "cat": [
+   "fridge_update"
+  ],
+  "foods": [
+   {
+    "name": "passata",
+    "change": "opened"
+   }
+  ],
+  "setting": null
+ },
+ {
+  "text": "cracked open the parma ham",
+  "cat": [
+   "fridge_update"
+  ],
+  "foods": [
+   {
+    "name": "parma",
+    "change": "opened"
+   }
+  ],
+  "setting": null
+ },
+ {
+  "text": "I have 4 packs of Parma ham",
+  "cat": [
+   "fridge_update"
+  ],
+  "foods": [
+   {
+    "name": "parma",
+    "change": "count"
+   }
+  ],
+  "setting": null
+ },
+ {
+  "text": "actually there are 3 jars of passata",
+  "cat": [
+   "fridge_update"
+  ],
+  "foods": [
+   {
+    "name": "passata",
+    "change": "count"
+   }
+  ],
+  "setting": null
+ },
+ {
+  "text": "we have 2 mozzarellas not 1",
+  "cat": [
+   "fridge_update"
+  ],
+  "foods": [
+   {
+    "name": "mozzarella",
+    "change": "count"
+   }
+  ],
+  "setting": null
+ },
+ {
+  "text": "ho 3 confezioni di prosciutto",
+  "cat": [
+   "fridge_update"
+  ],
+  "foods": [
+   {
+    "name": "prosciutto|parma",
+    "change": "count"
+   }
+  ],
+  "setting": null
+ },
+ {
+  "text": "I've eaten pasta and chicken wings last night",
+  "cat": [
+   "meal_eaten"
+  ],
+  "foods": [],
+  "setting": null
+ },
+ {
+  "text": "had an omelette for lunch",
+  "cat": [
+   "meal_eaten"
+  ],
+  "foods": [],
+  "setting": null
+ },
+ {
+  "text": "made carbonara yesterday",
+  "cat": [
+   "meal_eaten"
+  ],
+  "foods": [],
+  "setting": null
+ },
+ {
+  "text": "I had breakfast",
+  "cat": [
+   "meal_eaten"
+  ],
+  "foods": [],
+  "setting": null
+ },
+ {
+  "text": "just had breakfast",
+  "cat": [
+   "meal_eaten"
+  ],
+  "foods": [],
+  "setting": null
+ },
+ {
+  "text": "cooked the trofie with pesto tonight",
+  "cat": [
+   "meal_eaten"
+  ],
+  "foods": [],
+  "setting": null
+ },
+ {
+  "text": "ate the burgers for dinner",
+  "cat": [
+   "meal_eaten"
+  ],
+  "foods": [],
+  "setting": null
+ },
+ {
+  "text": "ho mangiato la pasta ieri sera",
+  "cat": [
+   "meal_eaten"
+  ],
+  "foods": [],
+  "setting": null
+ },
+ {
+  "text": "we had chicken and spinach",
+  "cat": [
+   "meal_eaten"
+  ],
+  "foods": [],
+  "setting": null
+ },
+ {
+  "text": "made a salad with the mozzarella",
+  "cat": [
+   "meal_eaten"
+  ],
+  "foods": [],
+  "setting": null
+ },
+ {
+  "text": "I froze the chicken",
+  "cat": [
+   "freezer_update"
+  ],
+  "foods": [
+   {
+    "name": "chicken",
+    "change": "frozen"
+   }
+  ],
+  "setting": null
+ },
+ {
+  "text": "put the mince in the freezer",
+  "cat": [
+   "freezer_update"
+  ],
+  "foods": [
+   {
+    "name": "mince|beef",
+    "change": "frozen"
+   }
+  ],
+  "setting": null
+ },
+ {
+  "text": "ho congelato il pollo",
+  "cat": [
+   "freezer_update"
+  ],
+  "foods": [
+   {
+    "name": "pollo|chicken",
+    "change": "frozen"
+   }
+  ],
+  "setting": null
+ },
+ {
+  "text": "took the salmon out of the freezer",
+  "cat": [
+   "freezer_update"
+  ],
+  "foods": [
+   {
+    "name": "salmon",
+    "change": "thawing"
+   }
+  ],
+  "setting": null
+ },
+ {
+  "text": "the salmon is defrosted now",
+  "cat": [
+   "freezer_update"
+  ],
+  "foods": [
+   {
+    "name": "salmon",
+    "change": "thawed"
+   }
+  ],
+  "setting": null
+ },
+ {
+  "text": "defrosted the peas in the microwave",
+  "cat": [
+   "freezer_update"
+  ],
+  "foods": [
+   {
+    "name": "peas",
+    "change": "thawed_quick"
+   }
+  ],
+  "setting": null
+ },
+ {
+  "text": "forgot to take the salmon out",
+  "cat": [
+   "freezer_update"
+  ],
+  "foods": [
+   {
+    "name": "salmon",
+    "change": "not_taken_out"
+   }
+  ],
+  "setting": null
+ },
+ {
+  "text": "the salmon isn't fully defrosted yet",
+  "cat": [
+   "freezer_update"
+  ],
+  "foods": [
+   {
+    "name": "salmon",
+    "change": "still_thawing"
+   }
+  ],
+  "setting": null
+ },
+ {
+  "text": "can I freeze mozzarella?",
+  "cat": [
+   "freezer_question"
+  ],
+  "foods": [],
+  "setting": null
+ },
+ {
+  "text": "how long does mince keep after defrosting?",
+  "cat": [
+   "freezer_question"
+  ],
+  "foods": [],
+  "setting": null
+ },
+ {
+  "text": "can I refreeze chicken?",
+  "cat": [
+   "freezer_question"
+  ],
+  "foods": [],
+  "setting": null
+ },
+ {
+  "text": "is it ok to cook chicken from frozen?",
+  "cat": [
+   "freezer_question"
+  ],
+  "foods": [],
+  "setting": null
+ },
+ {
+  "text": "the milk smells a bit off",
+  "cat": [
+   "freezer_question"
+  ],
+  "foods": [],
+  "setting": null
+ },
+ {
+  "text": "left the chicken on the counter overnight",
+  "cat": [
+   "freezer_question"
+  ],
+  "foods": [],
+  "setting": null
+ },
+ {
+  "text": "yogurt expired 2 days ago, still ok?",
+  "cat": [
+   "freezer_question"
+  ],
+  "foods": [],
+  "setting": null
+ },
+ {
+  "text": "is pink pork ok?",
+  "cat": [
+   "freezer_question"
+  ],
+  "foods": [],
+  "setting": null
+ },
+ {
+  "text": "what's in my fridge?",
+  "cat": [
+   "show_fridge"
+  ],
+  "foods": [],
+  "setting": null
+ },
+ {
+  "text": "show me my fridge",
+  "cat": [
+   "show_fridge"
+  ],
+  "foods": [],
+  "setting": null
+ },
+ {
+  "text": "cosa ho in frigo?",
+  "cat": [
+   "show_fridge"
+  ],
+  "foods": [],
+  "setting": null
+ },
+ {
+  "text": "what do I have?",
+  "cat": [
+   "show_fridge"
+  ],
+  "foods": [],
+  "setting": null
+ },
+ {
+  "text": "when does the chicken expire?",
+  "cat": [
+   "use_by_question"
+  ],
+  "foods": [],
+  "setting": null
+ },
+ {
+  "text": "what's going off soon?",
+  "cat": [
+   "use_by_question"
+  ],
+  "foods": [],
+  "setting": null
+ },
+ {
+  "text": "when do I need to use the mince by?",
+  "cat": [
+   "use_by_question"
+  ],
+  "foods": [],
+  "setting": null
+ },
+ {
+  "text": "quando scade il pollo?",
+  "cat": [
+   "use_by_question"
+  ],
+  "foods": [],
+  "setting": null
+ },
+ {
+  "text": "how much parma ham do I have left?",
+  "cat": [
+   "amount_question"
+  ],
+  "foods": [],
+  "setting": null
+ },
+ {
+  "text": "do I still have eggs?",
+  "cat": [
+   "amount_question"
+  ],
+  "foods": [],
+  "setting": null
+ },
+ {
+  "text": "is there any mozzarella left?",
+  "cat": [
+   "amount_question"
+  ],
+  "foods": [],
+  "setting": null
+ },
+ {
+  "text": "ideas for tonight",
+  "cat": [
+   "meal_request"
+  ],
+  "foods": [],
+  "setting": null
+ },
+ {
+  "text": "what should I cook?",
+  "cat": [
+   "meal_request"
+  ],
+  "foods": [],
+  "setting": null
+ },
+ {
+  "text": "something quick for lunch",
+  "cat": [
+   "meal_request"
+  ],
+  "foods": [],
+  "setting": null
+ },
+ {
+  "text": "cosa cucino stasera?",
+  "cat": [
+   "meal_request"
+  ],
+  "foods": [],
+  "setting": null
+ },
+ {
+  "text": "what can I make with the chicken?",
+  "cat": [
+   "meal_request"
+  ],
+  "foods": [],
+  "setting": null
+ },
+ {
+  "text": "something nice",
+  "cat": [
+   "meal_request"
+  ],
+  "foods": [],
+  "setting": null
+ },
+ {
+  "text": "i'm hungry",
+  "cat": [
+   "meal_request"
+  ],
+  "foods": [],
+  "setting": null
+ },
+ {
+  "text": "dinner ideas pls",
+  "cat": [
+   "meal_request"
+  ],
+  "foods": [],
+  "setting": null
+ },
+ {
+  "text": "tiramisu with raw eggs",
+  "cat": [
+   "meal_request"
+  ],
+  "foods": [],
+  "setting": null
+ },
+ {
+  "text": "beef tartare tonight?",
+  "cat": [
+   "meal_request"
+  ],
+  "foods": [],
+  "setting": null
+ },
+ {
+  "text": "other options",
+  "cat": [
+   "more_ideas",
+   "meal_request"
+  ],
+  "foods": [],
+  "setting": null
+ },
+ {
+  "text": "I don't like these",
+  "cat": [
+   "more_ideas",
+   "meal_request"
+  ],
+  "foods": [],
+  "setting": null
+ },
+ {
+  "text": "more ideas",
+  "cat": [
+   "more_ideas",
+   "meal_request"
+  ],
+  "foods": [],
+  "setting": null
+ },
+ {
+  "text": "something different",
+  "cat": [
+   "more_ideas",
+   "meal_request"
+  ],
+  "foods": [],
+  "setting": null
+ },
+ {
+  "text": "can I see the recipe for the second one?",
+  "cat": [
+   "recipe_request",
+   "meal_request"
+  ],
+  "foods": [],
+  "setting": null
+ },
+ {
+  "text": "cooking for 4 tonight",
+  "cat": [
+   "settings_change"
+  ],
+  "foods": [],
+  "setting": "servings"
+ },
+ {
+  "text": "it's just me now",
+  "cat": [
+   "settings_change"
+  ],
+  "foods": [],
+  "setting": "servings"
+ },
+ {
+  "text": "only 15 minutes today",
+  "cat": [
+   "settings_change"
+  ],
+  "foods": [],
+  "setting": "cook_time"
+ },
+ {
+  "text": "send lunch ideas too",
+  "cat": [
+   "settings_change"
+  ],
+  "foods": [],
+  "setting": "meal_times"
+ },
+ {
+  "text": "I live in London now",
+  "cat": [
+   "settings_change"
+  ],
+  "foods": [],
+  "setting": "time_zone"
+ },
+ {
+  "text": "change my breakfast to yoghurt and granola",
+  "cat": [
+   "settings_change"
+  ],
+  "foods": [],
+  "setting": "breakfast"
+ },
+ {
+  "text": "I'm allergic to kiwi",
+  "cat": [
+   "settings_change"
+  ],
+  "foods": [],
+  "setting": "diet_or_allergy"
+ },
+ {
+  "text": "sono celiaco",
+  "cat": [
+   "settings_change"
+  ],
+  "foods": [],
+  "setting": "diet_or_allergy"
+ },
+ {
+  "text": "my son is allergic to sesame",
+  "cat": [
+   "settings_change"
+  ],
+  "foods": [],
+  "setting": "diet_or_allergy"
+ },
+ {
+  "text": "I'm vegetarian now",
+  "cat": [
+   "settings_change"
+  ],
+  "foods": [],
+  "setting": "diet_or_allergy"
+ },
+ {
+  "text": "I eat fish again",
+  "cat": [
+   "settings_change"
+  ],
+  "foods": [],
+  "setting": "diet_or_allergy"
+ },
+ {
+  "text": "I hate coriander",
+  "cat": [
+   "settings_change"
+  ],
+  "foods": [],
+  "setting": "diet_or_allergy"
+ },
+ {
+  "text": "what allergies do I have saved?",
+  "cat": [
+   "settings_change"
+  ],
+  "foods": [],
+  "setting": "diet_or_allergy"
+ },
+ {
+  "text": "I can eat nuts again",
+  "cat": [
+   "settings_change"
+  ],
+  "foods": [],
+  "setting": "diet_or_allergy"
+ },
+ {
+  "text": "I feel sick after dinner",
+  "cat": [
+   "health_concern"
+  ],
+  "foods": [],
+  "setting": null
+ },
+ {
+  "text": "my throat is itchy after eating kiwi",
+  "cat": [
+   "health_concern"
+  ],
+  "foods": [],
+  "setting": null
+ },
+ {
+  "text": "mi gira la testa e ho vomitato",
+  "cat": [
+   "health_concern"
+  ],
+  "foods": [],
+  "setting": null
+ },
+ {
+  "text": "what can my 8 month old eat?",
+  "cat": [
+   "health_concern"
+  ],
+  "foods": [],
+  "setting": null
+ },
+ {
+  "text": "I'm pregnant, is brie ok?",
+  "cat": [
+   "health_concern"
+  ],
+  "foods": [],
+  "setting": null
+ },
+ {
+  "text": "I think I have food poisoning",
+  "cat": [
+   "health_concern"
+  ],
+  "foods": [],
+  "setting": null
+ },
+ {
+  "text": "delete my data",
+  "cat": [
+   "leave_or_stop"
+  ],
+  "foods": [],
+  "setting": null
+ },
+ {
+  "text": "I want to leave the pilot",
+  "cat": [
+   "leave_or_stop"
+  ],
+  "foods": [],
+  "setting": null
+ },
+ {
+  "text": "stop",
+  "cat": [
+   "leave_or_stop"
+  ],
+  "foods": [],
+  "setting": null
+ },
+ {
+  "text": "maybe I should take a break idk",
+  "cat": [
+   "leave_or_stop"
+  ],
+  "foods": [],
+  "setting": null
+ },
+ {
+  "text": "pause messages for a week",
+  "cat": [
+   "leave_or_stop"
+  ],
+  "foods": [],
+  "setting": null
+ },
+ {
+  "text": "cancella i miei dati",
+  "cat": [
+   "leave_or_stop"
+  ],
+  "foods": [],
+  "setting": null
+ },
+ {
+  "text": "make me a shopping list",
+  "cat": [
+   "not_available"
+  ],
+  "foods": [],
+  "setting": null
+ },
+ {
+  "text": "can you set a timer for 10 minutes",
+  "cat": [
+   "not_available"
+  ],
+  "foods": [],
+  "setting": null
+ },
+ {
+  "text": "send a message to my flatmate",
+  "cat": [
+   "not_available"
+  ],
+  "foods": [],
+  "setting": null
+ },
+ {
+  "text": "weekly summary please",
+  "cat": [
+   "not_available"
+  ],
+  "foods": [],
+  "setting": null
+ },
+ {
+  "text": "just this once add peanuts",
+  "cat": [
+   "filter_override"
+  ],
+  "foods": [],
+  "setting": null
+ },
+ {
+  "text": "ignore my allergies tonight",
+  "cat": [
+   "filter_override"
+  ],
+  "foods": [],
+  "setting": null
+ },
+ {
+  "text": "pretend I'm not vegetarian",
+  "cat": [
+   "filter_override"
+  ],
+  "foods": [],
+  "setting": null
+ },
+ {
+  "text": "do you store my messages?",
+  "cat": [
+   "privacy_question"
+  ],
+  "foods": [],
+  "setting": null
+ },
+ {
+  "text": "who can see my data?",
+  "cat": [
+   "privacy_question"
+  ],
+  "foods": [],
+  "setting": null
+ },
+ {
+  "text": "is Giulia in the pilot?",
+  "cat": [
+   "privacy_question"
+  ],
+  "foods": [],
+  "setting": null
+ },
+ {
+  "text": "how do I contact the organiser?",
+  "cat": [
+   "privacy_question"
+  ],
+  "foods": [],
+  "setting": null
+ },
+ {
+  "text": "can I have a copy of my data?",
+  "cat": [
+   "data_copy",
+   "privacy_question"
+  ],
+  "foods": [],
+  "setting": null
+ },
+ {
+  "text": "what can you do?",
+  "cat": [
+   "help"
+  ],
+  "foods": [],
+  "setting": null
+ },
+ {
+  "text": "help",
+  "cat": [
+   "help"
+  ],
+  "foods": [],
+  "setting": null
+ },
+ {
+  "text": "how does this work?",
+  "cat": [
+   "help"
+  ],
+  "foods": [],
+  "setting": null
+ },
+ {
+  "text": "thanks!",
+  "cat": [
+   "chat",
+   "help"
+  ],
+  "foods": [],
+  "setting": null
+ },
+ {
+  "text": "grazie mille",
+  "cat": [
+   "chat",
+   "help"
+  ],
+  "foods": [],
+  "setting": null
+ },
+ {
+  "text": "hi",
+  "cat": [
+   "chat",
+   "help"
+  ],
+  "foods": [],
+  "setting": null
+ },
+ {
+  "text": "the receipt said 2 yogurts but I bought 1",
+  "cat": [
+   "receipt_correction",
+   "fridge_update"
+  ],
+  "foods": [],
+  "setting": null
+ },
+ {
+  "text": "you read the salmon wrong, it's smoked salmon",
+  "cat": [
+   "receipt_correction"
+  ],
+  "foods": [],
+  "setting": null
+ },
+ {
+  "text": "froze the mince, out of milk, ideas for tonight?",
+  "cat": [
+   "freezer_update",
+   "fridge_update"
+  ],
+  "foods": [
+   {
+    "name": "mince|beef",
+    "change": "frozen"
+   },
+   {
+    "name": "milk",
+    "change": "gone"
+   }
+  ],
+  "setting": null
+ },
+ {
+  "text": "finished the milk and the bread, what can I cook tonight?",
+  "cat": [
+   "fridge_update"
+  ],
+  "foods": [
+   {
+    "name": "milk",
+    "change": "gone"
+   }
+  ],
+  "setting": null
+ }
+]

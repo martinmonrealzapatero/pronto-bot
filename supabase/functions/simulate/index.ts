@@ -25,6 +25,7 @@ import { AsyncLocalStorage } from "node:async_hooks";
 import { Buffer } from "node:buffer";
 import { sql } from "../_shared/db.ts";
 import { handleUpdate, nextSetupStep } from "../telegram/handler.ts";
+import { route } from "../_shared/free-text.ts";
 import { handleSubmission } from "../tally-webhook/handler.ts";
 import { runJobs } from "../jobs/run.ts";
 import { offerFreeze } from "../_shared/freezer.ts";
@@ -324,9 +325,9 @@ async function setup(n: number, spec: Spec) {
       returning id`;
     for (const it of spec.items) {
       await sql`
-        insert into items (receipt_id, participant_id, name, food_group, storage, est_use_by, shelf_life_source,
+        insert into items (receipt_id, participant_id, name, raw_text, food_group, storage, est_use_by, shelf_life_source,
           status, pack_count, pack_size, is_staple, frozen_at, thawed_at)
-        values (${r.id}, ${p.id}, ${it.name}, ${it.food_group}, ${it.storage},
+        values (${r.id}, ${p.id}, ${it.name}, ${(it as any).raw_text ?? null}, ${it.food_group}, ${it.storage},
           ${it.use_by_days === null ? null : inDays(it.use_by_days)}, 'category_default', ${it.status},
           ${Math.max(1, it.pack_count || 1)}, ${it.pack_size || null}, ${it.staple},
           ${it.frozen_days_ago === null ? null : daysAgo(it.frozen_days_ago)},
@@ -496,7 +497,8 @@ async function state(n: number) {
   const p = await simPerson(n);
   if (!p) return { exists: false };
   const items = await sql`
-    select name, storage, status, est_use_by::text as use_by, frozen_at::date::text as frozen, thawed_at::date::text as thawed
+    select name, storage, status, est_use_by::text as use_by, frozen_at::date::text as frozen, thawed_at::date::text as thawed,
+      pack_count, food_group, shelf_life_source as source, raw_text
     from items where participant_id = ${p.id} order by name`;
   const [st] = await sql`select waiting_for from conversation_state where participant_id = ${p.id} and expires_at > now()`;
   const [s] = await sql`select consent_allergy, consent_diet, allergies is not null as has_allergies,
@@ -563,6 +565,8 @@ Deno.serve(async (req) => {
       switch (body.action) {
         case "plan": out = await plan(body.test, body.model); break;
         case "plan_screen": out = await planScreen(body.test); break;
+        // How a message would be understood, without acting on it (phrasing test).
+        case "route": out = p ? await route(p as any, String(body.text ?? "")) : { error: "no participant" }; break;
         case "spend": {
           const [m] = await sql`select coalesce(sum(cost_usd), 0)::float as spent,
               (select spend_limit_usd::float from settings) as cap

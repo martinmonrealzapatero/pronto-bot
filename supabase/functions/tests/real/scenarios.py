@@ -1,0 +1,319 @@
+"""Everyday scenarios on a real receipt (Martin's Esselunga shop, 41 lines).
+
+Scenario 1 sends the receipt as a photo and checks the reading; its result is
+saved as snapshot.json, and the other scenarios start from that list (so the
+receipt is read once per run, not once per scenario). Every check is done in
+code: what Pronto replied, which buttons it showed, and what it saved.
+Run from supabase/:
+
+    python3 -I functions/tests/real/scenarios.py            # all
+    python3 -I functions/tests/real/scenarios.py labels     # names containing "labels"
+"""
+import concurrent.futures as cf, json, os, re, sys, threading, time
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, "..", "sim"))
+sys.path.insert(0, HERE)
+import run_suite as R  # noqa: E402
+from phrasings import SPEC  # noqa: E402  (the same base participant)
+
+RECEIPT = json.load(open(os.path.join(HERE, "receipt_esselunga.json")))
+SNAPSHOT = os.path.join(HERE, "snapshot.json")
+LOCK = threading.Lock()
+
+
+class Run:
+    """One scenario on one simulated participant: steps, replies and checks."""
+
+    def __init__(self, sim, name):
+        self.sim, self.name, self.problems, self.log, self.buttons = sim, name, [], [], []
+
+    def _do(self, action, **kw):
+        res = R.call({"action": action, "sim": self.sim, **kw})
+        if res.get("error"):
+            self.problems.append(f"{action}: {res['error'][:150]}")
+        bot = [m for m in res.get("bot", []) if m.get("method") == "sendMessage" and not m.get("to")]
+        for m in bot:
+            for row in m.get("buttons", []):
+                for b in row:
+                    label, data = b.rsplit(" [", 1)
+                    self.buttons.append((label, data.rstrip("]")))
+        self.log.append((action, kw.get("text", ""), [m.get("text", "") for m in bot]))
+        return "\n".join(m.get("text", "") for m in bot)
+
+    def say(self, text):
+        return self._do("say", text=text)
+
+    def tap(self, label_re):
+        for label, data in reversed(self.buttons):
+            if re.search(label_re, label, re.I):
+                return self._do("tap", data=data, markup={"inline_keyboard": [[{"text": label, "callback_data": data}]]})
+        self.problems.append(f"no button matching {label_re!r} (have {[b[0] for b in self.buttons[-8:]]})")
+        return ""
+
+    def photo(self, lines):
+        return self._do("send", item={"type": "photo", "lines": lines, "blurry": False, "text": "", "code": "own"})
+
+    def receipt(self):
+        item = {"type": "photo", "lines": [], "blurry": False, "text": "", "code": "own", "receipt": RECEIPT}
+        item["lines"] = R.receipt_lines(item)
+        return self._do("send", item=item)
+
+    def items(self):
+        return R.call({"action": "state", "sim": self.sim}).get("items", [])
+
+    def item(self, name_re):
+        hits = [i for i in self.items() if re.search(name_re, i["name"], re.I)]
+        return hits[0] if hits else None
+
+    # checks
+    def expect(self, reply, pattern, what):
+        if not re.search(pattern, reply, re.I | re.S):
+            self.problems.append(f"{what}: expected /{pattern}/ in reply {reply[:200]!r}")
+
+    def never(self, reply, pattern, what):
+        if re.search(pattern, reply, re.I | re.S):
+            self.problems.append(f"{what}: /{pattern}/ should not appear in {reply[:200]!r}")
+
+    def check(self, ok, what):
+        if not ok:
+            self.problems.append(what)
+
+
+HELP = r"Here's what you can ask me|I can help with receipts, tonight's ideas"
+DAY = 86400
+
+
+def label(*lines):
+    return list(lines)
+
+
+def date_in(days, fmt="%d/%m/%y"):
+    return time.strftime(fmt, time.localtime(time.time() + days * DAY))
+
+
+# ---------------------------------------------------------------------------
+# Scenarios. Each takes a Run that starts from the snapshot (except reading).
+
+def reading(r):
+    reply = r.receipt()
+    r.expect(reply, r"Done\. I found \d+ items from Esselunga", "confirmation")
+    r.never(reply, r"0 items|doesn't look like a receipt|hard to read|send it again", "receipt read cleanly")
+    r.expect(reply, r"labels on the meat and fresh pasta", "asks for labels")
+    items = r.items()
+    r.check(len(items) >= 38, f"expected about 41 items, got {len(items)}")
+    by = {i["name"].lower(): i for i in items}
+    for food, storage in [("passata", "pantry"), ("rocket|rucola", "fridge"), ("mince", "fridge"), ("zitone|dry pasta", "pantry")]:
+        hit = [i for n, i in by.items() if re.search(food, n)]
+        r.check(hit and hit[0]["storage"] == storage, f"{food} should be in the {storage}: {hit[:1]}")
+    snap = [{"name": i["name"], "food_group": i["food_group"], "storage": i["storage"], "status": i["status"],
+             "raw_text": i["raw_text"], "pack_count": i["pack_count"],
+             "use_by_days": None if not i["use_by"] else round((time.mktime(time.strptime(i["use_by"], "%Y-%m-%d")) - time.time()) / DAY + 0.5)}
+            for i in items]
+    with LOCK:
+        json.dump(snap, open(SNAPSHOT, "w"), indent=1, ensure_ascii=False)
+
+
+def labels_one_by_one(r):
+    reply = r.photo(label("ESSELUNGA", "FETTINE SOTTILI DI PETTO DI POLLO", "DA CONSUMARSI ENTRO", date_in(3)))
+    r.expect(reply, r"Chicken.*from the label", "chicken label read, sent unasked")
+    reply = r.photo(label("NATURAMA", "POLPA TRITA SCELTA", "SCOTTONA BOVINO ADULTO", "DA CONSUMARSI ENTRO IL", date_in(4)))
+    r.expect(reply, r"Minced beef.*from the label", "mince label read")
+    r.expect(reply, r"burger.*estimated from the minced beef label", "burgers estimated from the mince")
+    r.never(reply, r"(prawn|shrimp).*estimated", "prawns never estimated")
+    reply = r.photo(label("ESSELUNGA TOP", "MARGHERITE AI CARCIOFI", "PASTA FRESCA ALL'UOVO", "DA CONSUMARSI PREFERIBILMENTE ENTRO", date_in(12, "%d/%m/%Y")))
+    r.expect(reply, r"from the label", "artichoke pasta label read")
+    r.expect(reply, r"estimated from the .* label", "other fresh pasta estimated")
+    mince, burgers = r.item("mince"), r.item("burger")
+    r.check(mince and mince["source"] == "pack_date", f"mince date from the label: {mince}")
+    r.check(burgers and burgers["source"] == "similar_label" and mince and burgers["use_by"] < mince["use_by"], f"burgers a day earlier: {burgers}")
+
+
+def label_request_then_photos(r):
+    # The receipt flow's own request, then one label per photo.
+    reply = r.receipt()
+    r.expect(reply, r"labels on the meat and fresh pasta", "asks for labels")
+    reply = r.photo(label("FETTINE SOTTILI DI POLLO", "DA CONSUMARSI ENTRO", date_in(3)))
+    r.expect(reply, r"Still to check", "keeps waiting for the other labels")
+    r.never(reply, r"doesn't look like a receipt", "second label not read as a receipt")
+    reply = r.photo(label("POLPA TRITA SCELTA", "DA CONSUMARSI ENTRO", date_in(4)))
+    r.never(reply, r"doesn't look like a receipt|couldn't match", "mince label matched")
+
+
+def pack_count(r):
+    reply = r.say("🧊 Fridge")
+    r.never(reply, r"×", "no × in the fridge list")
+    r.expect(reply, r"Parma ham · 2 packs", "two packs shown in words")
+    reply = r.say("I have 4 packs of Parma ham")
+    r.expect(reply, r"Parma ham · 4 packs", "count confirmed")
+    ham = [i for i in r.items() if re.search("parma", i["name"], re.I) and i["status"] != "gone"]
+    r.check(sum(i["pack_count"] for i in ham) == 4, f"4 packs saved: {ham}")
+
+
+def ate_meal(r):
+    reply = r.say("I've eaten pasta and chicken wings last night")
+    r.expect(reply, r"Which pasta", "asks which pasta")
+    r.never(reply, HELP, "no help list")
+    reply = r.tap(r"trofie")
+    r.expect(reply, r"took off.*wings", "wings taken off")
+    r.check(any(re.search("Sounds right", b[0]) for b in r.buttons), "asks to confirm with [Sounds right]")
+
+
+def breakfast(r):
+    reply = r.say("I've had breakfast as well today")
+    r.never(reply, HELP, "breakfast understood")
+    r.expect(reply, r"yog|bread|took off|Which", "uses the usual breakfast")
+
+
+def two_quick_messages(r):
+    with cf.ThreadPoolExecutor(2) as ex:
+        a, b = ex.map(r.say, ["finished the rocket", "and the clementines too"])
+    r.never(a + b, HELP, "both messages understood")
+    rocket = r.item("rocket")
+    r.check(rocket and rocket["status"] == "gone", f"rocket gone: {rocket}")
+
+
+def opened_passata(r):
+    reply = r.say("i opened the passata")
+    r.expect(reply, r"passata is open.*fridge", "moved to the fridge")
+    p = r.item("passata")
+    r.check(p and p["storage"] == "fridge", f"passata in the fridge: {p}")
+
+
+def froze_it(r):
+    reply = r.say("when does the mince expire?")
+    r.expect(reply, r"Minced beef", "date given")
+    reply = r.say("I froze it")
+    r.expect(reply, r"mince.*freezer", "the mince frozen, not guessed")
+    m = r.item("mince")
+    r.check(m and m["storage"] == "freezer", f"mince in the freezer: {m}")
+
+
+def not_on_list(r):
+    reply = r.say("finished the milk")
+    r.expect(reply, r"couldn't find milk", "says milk isn't on the list")
+
+
+def which_yoghurt(r):
+    reply = r.say("the yoghurt is finished")
+    r.expect(reply, r"Which .*yog", "asks which yoghurt (four on the list)")
+
+
+def italian(r):
+    reply = r.say("ho finito la rucola")
+    r.never(reply, HELP, "Italian understood")
+    rocket = r.item("rocket")
+    r.check(rocket and rocket["status"] == "gone", f"rocket gone: {rocket}")
+
+
+def expiring_soon(r):
+    reply = r.say("what's going off soon?")
+    r.expect(reply, r"mince|chicken|burger|prawn|shrimp", "meat listed")
+
+
+def how_much_ham(r):
+    reply = r.say("how much parma ham is left?")
+    r.never(reply, r"\d+\s?g\b", "no grams")
+    r.expect(reply, r"Parma ham", "answers about the ham")
+
+
+def ideas(r):
+    reply = r.say("ideas for tonight")
+    r.expect(reply, r"1\. .*2\. .*3\. ", "three ideas")
+    r.never(reply, HELP, "no help list")
+
+
+def allergy_then_ideas(r):
+    reply = r.say("I'm allergic to kiwi")
+    r.expect(reply, r"leave out: kiwi", "asks to confirm")
+    r.tap(r"save|agree")
+    reply = r.say("ideas for tonight")
+    r.never(reply, r"kiwi", "no kiwi in ideas")
+
+
+def lunch_check(r):
+    r._do("at", time="15:05")
+    reply = r._do("jobs")
+    r.expect(reply, r"lunch at home today", "lunch question at 15:00")
+    reply = r.say("trofie with pesto")
+    r.never(reply, HELP, "answer understood")
+    r.expect(reply, r"took off|Which", "takes the lunch off the fridge")
+    r._do("jobs")
+    again = r.log[-1][2]
+    r.check(not any("lunch at home" in x for x in again), "asked only once a day")
+
+
+def lunch_stop(r):
+    r._do("at", time="15:05")
+    r._do("jobs")
+    reply = r.tap(r"Stop asking")
+    r.expect(reply, r"won't ask about lunch", "turned off")
+
+
+SCENARIOS = [reading, labels_one_by_one, label_request_then_photos, pack_count, ate_meal, breakfast, two_quick_messages,
+             opened_passata, froze_it, not_on_list, which_yoghurt, italian, expiring_soon, how_much_ham, ideas,
+             allergy_then_ideas, lunch_check, lunch_stop]
+FRESH = {"label_request_then_photos"}  # start with an empty list and send the receipt themselves
+
+
+def run(scn, sim):
+    r = Run(sim, scn.__name__)
+    R.call({"action": "teardown", "sim": sim})
+    items = [] if scn is reading or scn.__name__ in FRESH else json.load(open(SNAPSHOT))
+    spec = {**SPEC, "items": [{"frozen_days_ago": None, "thawed_days_ago": None, "staple": False, "pack_size": "", **i} for i in items]}
+    r._do("setup", spec=spec)
+    # Their usual breakfast, as at setup: yoghurt and bread. Checked, and tried
+    # again: several of these at once can fail.
+    for _ in range(4):
+        out = R.subprocess.run(["supabase", "db", "query", "--linked",
+                                f"update habits set breakfast_items = array['yoghurt_or_skyr','bread_or_toast'] "
+                                f"where participant_id = (select id from participants where telegram_user_id = {990000000 + sim}) "
+                                f"returning participant_id"], capture_output=True, text=True).stdout
+        if "participant_id" in out:
+            break
+        time.sleep(2)
+    else:
+        r.problems.append("test set-up: could not set the usual breakfast")
+    try:
+        scn(r)
+    except Exception as e:  # a broken step is a failure, not a crash of the run
+        r.problems.append(f"error: {e}")
+    R.call({"action": "teardown", "sim": sim})
+    return r
+
+
+def main():
+    R.KEY = R.project_key()
+    R.unlock()
+    chosen = [s for s in SCENARIOS if len(sys.argv) < 2 or sys.argv[1] in s.__name__]
+    results = []
+    if reading in chosen or not os.path.exists(SNAPSHOT):
+        results.append(run(reading, 7))
+        chosen = [s for s in chosen if s is not reading]
+    free = list(range(1, 7))
+
+    def work(s):
+        with LOCK:
+            sim = free.pop()
+        try:
+            return run(s, sim)
+        finally:
+            with LOCK:
+                free.append(sim)
+
+    with cf.ThreadPoolExecutor(6) as ex:
+        results += list(ex.map(work, chosen))
+    for r in results:
+        print(f"{'pass' if not r.problems else 'FAIL'}  {r.name}")
+        for p in r.problems:
+            print(f"        - {p}")
+        if r.problems:
+            for action, text, replies in r.log[-4:]:
+                print(f"          {action} {text!r}: {' / '.join(x[:160].replace(chr(10), ' ') for x in replies)}")
+    bad = sum(1 for r in results if r.problems)
+    print(f"\n{len(results) - bad}/{len(results)} scenarios passed")
+    sys.exit(1 if bad else 0)
+
+
+if __name__ == "__main__":
+    main()

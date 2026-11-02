@@ -179,7 +179,7 @@ Deno.test("sentence: a reason always ends with a full stop", async () => {
 Deno.test("button codes: no two files use the same start", async () => {
   const files = [
     "_shared/cooked-other.ts", "_shared/diet-change.ts", "_shared/freezer.ts", "_shared/free-text.ts", "_shared/meals.ts", "_shared/receipt-flow.ts",
-    "_shared/participants.ts", "telegram/handler.ts", "tally-webhook/handler.ts", "jobs/run.ts",
+    "_shared/participants.ts", "_shared/lunch-check.ts", "telegram/handler.ts", "tally-webhook/handler.ts", "jobs/run.ts",
   ];
   const owners = new Map<string, Set<string>>();
   for (const f of files) {
@@ -427,4 +427,12 @@ Deno.test("label estimates: meat only from the same animal, never fish", async (
   assertEquals(meatKind("Chicken slices FETTINE SOTT.POLLO"), "poultry");
   assertEquals(meatKind("Prawn tails CODE SG. MAZZANCOLLA"), null);
   assertEquals(meatKind("Salmon fillet"), null);
+});
+
+Deno.test("dish names: no 'garlic-free' unless it's something they avoid", async () => {
+  const { plainTitle } = await import("../_shared/meals.ts");
+  assertEquals(plainTitle("Garlic-free Prawn and Rocket Pesto Trofie", []), "Prawn and Rocket Pesto Trofie");
+  assertEquals(plainTitle("Gluten-free Chicken Rice Bowl", ["wheat", "pasta", "bread"]), "Gluten-free Chicken Rice Bowl");
+  assertEquals(plainTitle("Dairy-free Risotto", ["milk", "cheese"]), "Dairy-free Risotto");
+  assertEquals(plainTitle("Egg-free Tiramisu", []), "Egg-free Tiramisu");
 });

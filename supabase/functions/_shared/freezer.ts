@@ -59,7 +59,7 @@ function joinNames(names: string[]): string {
 // Moves the items to the freezer and says so in one line.
 async function freeze(pid: string, items: FoundItem[], tz: string): Promise<string> {
   if (!items.length) return "";
-  await rememberItems(pid, items.map((i) => i.id), Object.fromEntries(items.map((i) => [i.id, i.storage])));
+  await rememberItems(pid, items.map((i) => i.id), Object.fromEntries(items.map((i) => [i.id, i.storage])), "frozen");
   for (const item of items) {
     await sql`
       update items set storage = 'freezer', frozen_at = now(), thawed_at = null

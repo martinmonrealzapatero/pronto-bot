@@ -39,7 +39,7 @@ Pick one category:
 - use_by_question: they ask when a food expires, goes off or should be used by, or what is expiring soon. Put each food they name in ask_foods (empty if they ask in general).
 - amount_question: they ask how much of a food they have left, or whether they still have a food. Put each food they name in ask_foods.
 - help: they ask what Pronto can do, how it works, or what they can ask.
-- receipt_correction: they say something on their latest receipt was read wrong. Not when they correct what they themselves just said ("no wait, not the milk"): that is fridge_update or freezer_update.
+- receipt_correction: they say a food on their latest receipt was read wrong (a wrong name or kind of food, a missing or extra line). How many packs they have is fridge_update with "count" ("we have 2 mozzarellas not 1"). Not when they correct what they themselves just said ("no wait, not the milk"): that is fridge_update or freezer_update.
 - meal_request: they ask for meal ideas, something to eat or cook (also vague wishes like "something nice" or "something warm"), or a particular dish (even one usually made with raw meat or raw eggs).
 - recipe_request: they ask for the recipe or steps of one of today's ideas, or say which one they'll cook ("the second one", "I'll do the omelette"). Put its number in idea.
 - not_available: they ask for something Pronto can't do: a shopping list, a weekly check-in or summary, cooking timers or cook mode, other reminders, messaging other people, ideas at a time other than the usual ones, or any other feature. Put a short label for the feature in feature (at most 5 words, English, no names, for example "shopping list").
@@ -54,7 +54,7 @@ Pick one category:
 meal: which meal the message is about, using your judgement on the whole message, not just keywords. "dinner" for the evening (tonight, dinner, this evening, after work, when the kids are back); "lunch" for the middle of the day (lunch, midday, afternoon, before a 2pm meeting). Only "any" if the message gives no hint at all.
 wants_ideas: true if the message also asks for meal ideas while its category is something else (for example "out of milk, and ideas for tonight?"); otherwise false. foods may list changes of several kinds at once (gone, low, frozen and so on).
 When in doubt between leave_or_stop and anything else, choose leave_or_stop.
-The message may come with context from Pronto (never from the person): the foods just talked about and today's ideas. Use "Foods just talked about" for words like "it", "them" or "that one", and today's ideas for "the second one": put the food's name in foods or ask_foods. Never pick a food from the kitchen list for "it" or "them"; the kitchen list is only for foods they name or describe ("the other one" next to a food just talked about). If nothing fits, leave foods empty.`;
+The message may come with context from Pronto (never from the person): the foods just talked about and today's ideas. Use "Foods just talked about" for words like "it", "them" or "that one", and today's ideas for "the second one": put the food's name in foods or ask_foods. Never pick a food from the kitchen list for "it" or "them"; the kitchen list is only for foods they name or describe ("the other one" next to a food just talked about). "And the clementines too" or "also the milk" repeats the action just done (from the context) with the new food. If nothing fits, leave foods empty.`;
 
 // The meal the person named, or by the clock: before 15:00 lunch, after that dinner.
 function slotFor(p: Participant, meal: string | undefined): "lunch" | "dinner" {
@@ -105,11 +105,13 @@ const CHANGES = ["fridge_update", "freezer_update", "receipt_correction", "setti
 // Context for the router, built from the database, never from messages.
 async function routerContext(p: Participant) {
   const lines: string[] = [];
-  const { rows } = await recentItems(p.id);
+  const { rows, action } = await recentItems(p.id);
   const defrosting = await sql`
     select name from items where participant_id = ${p.id} and status <> 'gone' and storage = 'fridge' and thawed_at is not null`;
   if (defrosting.length) lines.push(`Defrosting in the fridge now: ${defrosting.map((r) => shortName(r.name)).join(", ")}.`);
-  if (rows.length) lines.push(`Foods just talked about: ${[...new Set(rows.map((r) => shortName(r.name)))].join(", ")}.`);
+  if (rows.length) {
+    lines.push(`Foods just talked about: ${[...new Set(rows.map((r) => shortName(r.name)))].join(", ")}${action ? ` (just ${action})` : ""}.`);
+  }
   if (await hasPendingChange(p.id)) {
     lines.push("Pronto is waiting for them to confirm an allergy or diet change with [Save]. More foods they name now (\"and mango\") are another allergy or diet change (settings_change, diet_or_allergy).");
   }
@@ -130,7 +132,9 @@ type Routed = {
   ask_foods: string[]; idea: number; feature: string; wants_ideas: boolean;
 };
 
-async function route(p: Participant, text: string, question = ""): Promise<Routed | null> {
+// Also used by the test simulator's phrasing test, which checks how messages
+// are understood without acting on them.
+export async function route(p: Participant, text: string, question = ""): Promise<Routed | null> {
   const { small } = await models();
   let context = p.status === "approved" ? await routerContext(p) : "";
   if (question) context = `Pronto just asked the person: "${question}"\n${context}`;
@@ -422,7 +426,8 @@ async function fridgeUpdate(p: Participant, chatId: number, foods: { name: strin
     for (const [word, hits] of found.byWord) {
       const products = [...new Set(hits.map((h) => shortName(h.name).toLowerCase()))];
       if (products.length === 1) {
-        await rememberItems(p.id, hits.map((h) => h.id), Object.fromEntries(hits.map((h) => [h.id, h.status])));
+        await rememberItems(p.id, hits.map((h) => h.id), Object.fromEntries(hits.map((h) => [h.id, h.status])),
+          change === "low" ? "marked as running low" : "marked as finished");
         await markItems(p.id, hits.map((h) => h.id), change);
         (change === "low" ? low : gone).push(products[0]);
       } else {
@@ -509,6 +514,10 @@ async function setCounts(p: Participant, foods: { name: string; count?: number }
   return lines;
 }
 
+const BREAKFAST_WORD: Record<string, string> = {
+  yoghurt_or_skyr: "yoghurt", bread_or_toast: "bread", eggs: "eggs", cereal_or_oats: "cereal", fruit: "fruit",
+};
+
 // A meal they had. "Breakfast" names no food, so their usual breakfast from
 // setup is added (only those category words, never anything else typed).
 async function mealEaten(p: Participant, chatId: number, text: string) {
@@ -516,10 +525,10 @@ async function mealEaten(p: Participant, chatId: number, text: string) {
   if (/breakfast|colazione/i.test(text)) {
     const [h] = await sql`select breakfast_items, breakfast_foods from habits where participant_id = ${p.id}`;
     const usual = [
-      ...((h?.breakfast_items ?? []) as string[]).filter((i) => !["other", "none", "coffee_only"].includes(i)).map((i) => i.replace(/_/g, " ")),
+      ...((h?.breakfast_items ?? []) as string[]).map((i) => BREAKFAST_WORD[i]).filter(Boolean),
       ...((h?.breakfast_foods ?? []) as { name: string }[]).map((f) => f.name),
     ];
-    if (usual.length) said = `${text} (their usual breakfast: ${usual.join(", ")})`;
+    if (usual.length) said = `Breakfast: ${usual.join(" and ")}`;
   }
   await logEvent(p.id, "meal_eaten_message");
   const [pp] = await sql`select default_servings from participants where id = ${p.id}`;

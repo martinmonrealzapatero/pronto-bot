@@ -1,0 +1,217 @@
+{
+ "is_receipt": true,
+ "store": "ESSELUNGA",
+ "date": "",
+ "items": [
+  {
+   "text": "NAT.POLPA TRITA  2X5,19",
+   "price": 10.38
+  },
+  {
+   "text": "NATUR.HAMB.SCOTT.",
+   "price": 3.99
+  },
+  {
+   "text": "ESS.MEZZEL.RAD/SPECK",
+   "price": 2.69
+  },
+  {
+   "text": "ESS.TOP RAV.FUNGHI",
+   "price": 3.09
+  },
+  {
+   "text": "ESSEL.MARGHERITE CARC",
+   "price": 2.69
+  },
+  {
+   "text": "TARALLI INTEGRAL 2X1,69",
+   "price": 3.38
+  },
+  {
+   "text": "ESSEL.YOG.GRECO MIRTI",
+   "price": 2.09
+  },
+  {
+   "text": "ESS.YOG.GREC.MIX LAMP",
+   "price": 1.19
+  },
+  {
+   "text": "PASSATA ESS.BIOG 2X1,29",
+   "price": 2.58
+  },
+  {
+   "text": "POMODORINO",
+   "price": 2.78
+  },
+  {
+   "text": "CLEMENTINE",
+   "price": 2.63
+  },
+  {
+   "text": "ESS.TOP TORTEL.CARNE",
+   "price": 4.69
+  },
+  {
+   "text": "P)RANA PESTO GENOVESE",
+   "price": 2.89
+  },
+  {
+   "text": "RUCOLA NATURAMA",
+   "price": 0.98
+  },
+  {
+   "text": "ESS. PIADINA OLIO EVO",
+   "price": 2.99
+  },
+  {
+   "text": "P)RANA PESTO BASIL/LIM.",
+   "price": 2.89
+  },
+  {
+   "text": "ZUP.LEG/CER/ZUC/CAV.N",
+   "price": 1.98
+  },
+  {
+   "text": "ONIGIRI GAMBERO CURRY",
+   "price": 2.99
+  },
+  {
+   "text": "ESS.YOG.GRECO.MIX MEL",
+   "price": 1.19
+  },
+  {
+   "text": "ESS.YOG.GREC.MIX BOSC",
+   "price": 1.19
+  },
+  {
+   "text": "10 UOVA ESSELUNGA BIO",
+   "price": 4.49
+  },
+  {
+   "text": "PASTA MISTA DE CECCO",
+   "price": 1.49
+  },
+  {
+   "text": "FETTINE SOTT.POLLO",
+   "price": 5.6
+  },
+  {
+   "text": "CODE SG. MAZZANCOLLA",
+   "price": 4.53
+  },
+  {
+   "text": "CAPPELLETTI CRUDO SF.",
+   "price": 3.69
+  },
+  {
+   "text": "TROFIE ESSELUNGA",
+   "price": 1.29
+  },
+  {
+   "text": "DE CECCO ZITONE 19",
+   "price": 1.49
+  },
+  {
+   "text": "ESS. GRANA PADANO",
+   "price": 1.49
+  },
+  {
+   "text": "UOVAX6 ESS. BIO",
+   "price": 2.89
+  },
+  {
+   "text": "PROSCIUTTO PARMA 2X11,98",
+   "price": 23.96
+  },
+  {
+   "text": "ESSEL. PANE PROT 2X1,79",
+   "price": 3.58
+  },
+  {
+   "text": "CARCIOFI GRIGLIATI",
+   "price": 2.98
+  },
+  {
+   "text": "PIS.VAP.CIP.R/PRE ESS",
+   "price": 2.98
+  },
+  {
+   "text": "ALI POLLO PICC.FORNO",
+   "price": 2.39
+  },
+  {
+   "text": "SPINACI COTTI",
+   "price": 3.49
+  },
+  {
+   "text": "BANANE *",
+   "price": 1.06
+  },
+  {
+   "text": "MELE RED DELICIOUS***",
+   "price": 1.37
+  },
+  {
+   "text": "KIWI GIALLO 650 G",
+   "price": 4.26
+  },
+  {
+   "text": "PATATE",
+   "price": 1.72
+  },
+  {
+   "text": "AVOCADO",
+   "price": 6.81
+  },
+  {
+   "text": "MANGO",
+   "price": 1.54
+  }
+ ],
+ "discounts": [
+  {
+   "text": "SCONTO ESS.MEZZEL.RAD/SPE",
+   "amount": 0.81
+  },
+  {
+   "text": "SCONTO ESS.TOP RAV.FUNGHI",
+   "amount": 0.93
+  },
+  {
+   "text": "SCONTO ESSEL.MARGHERITE C",
+   "amount": 0.81
+  },
+  {
+   "text": "SCONTO ESS.TOP TORTEL.CAR",
+   "amount": 1.88
+  },
+  {
+   "text": "SCONTO ONIGIRI GAMBERO CU",
+   "amount": 1.2
+  },
+  {
+   "text": "SCONTO PASTA MISTA DE CEC",
+   "amount": 0.75
+  },
+  {
+   "text": "SCONTO CAPPELLETTI CRUDO ",
+   "amount": 1.85
+  },
+  {
+   "text": "SCONTO DE CECCO ZITONE 19",
+   "amount": 0.75
+  },
+  {
+   "text": "SCONTO PROSCIUTTO PARMA",
+   "amount": 7.2
+  },
+  {
+   "text": "SCONTO KIWI GIALLO 650 G",
+   "amount": 1.71
+  }
+ ],
+ "total_off_by": 0,
+ "stated_total": 0,
+ "part": "whole",
+ "hidden_line": false
+}
