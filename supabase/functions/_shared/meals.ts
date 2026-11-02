@@ -12,7 +12,7 @@ import { moveOpenedToFridge } from "./opened.ts";
 import { defrostCandidate } from "./freezer.ts";
 import { T } from "./texts.ts";
 import { allergenWords, blocklist, isBlocked } from "./safety.ts";
-import { recipeUses, stockQuestion, useUp } from "./stock.ts";
+import { portionsLeft, recipeUses, stockQuestion, useUp } from "./stock.ts";
 import { expiryLine } from "./expiry.ts";
 import { byWhen, shortName } from "./fridge-view.ts";
 import { logError } from "./log.ts";
@@ -38,6 +38,7 @@ Rules:
 - Write everything in English, even if the request is in Italian or another language.
 - Use only foods from the list, by number, plus salt, pepper, oil and water. Never anything else, unless buying is allowed below; then put each extra food in to_buy. Otherwise to_buy is empty.
 - At least one meal must use the most urgent food (fewest days left).
+- Portions are rough estimates of what is left: the main foods of a meal must have about enough portions for the servings (or be combined so together they do).
 - Meat and eggs are always fully cooked. Never suggest raw meat or beef tartare served raw. For dishes usually made with raw egg (tiramisu, mousse, mayonnaise), only an egg-free version or one with cooked eggs, and say so in the title.
 - Avoid the recent dishes listed.
 - Dish names are said plainly: never name what isn't in it ("garlic-free", "dairy-free", "without onion"), except for the raw-egg dishes above.
@@ -93,27 +94,32 @@ function daysLeft(d: Date | null): number | null {
   return Math.max(0, Math.round((d.getTime() - Date.now()) / 86400000));
 }
 
+// Breakfast only on request ("what should I have for breakfast tomorrow?").
+export type Slot = "breakfast" | "lunch" | "dinner";
+
 // Sends meal ideas. With scheduled = true, an empty fridge sends nothing
 // (low-fridge handling comes in Release 2). Returns true if ideas were sent.
 export async function sendIdeas(
   p: P,
-  slot: "lunch" | "dinner",
+  slot: Slot,
   opts: {
     request?: string; scheduled?: boolean; servings?: number; minutes?: number; longer?: boolean;
-    avoid?: string[]; allowBuying?: boolean;
+    avoid?: string[]; allowBuying?: boolean; tomorrow?: boolean;
   } = {},
 ): Promise<boolean> {
   const chatId = p.telegram_chat_id;
   const tz = p.time_zone ?? "Europe/Rome";
   // A request ("cooking for 3", "only 15 minutes") overrides for this message.
   const servings = opts.servings ?? p.default_servings ?? 1;
-  const minutes = opts.minutes ?? p.weekday_cook_minutes ?? 30;
+  // Breakfast is quick: at most 15 minutes unless they say otherwise.
+  const minutes = opts.minutes ?? (slot === "breakfast" ? Math.min(15, p.weekday_cook_minutes ?? 15) : p.weekday_cook_minutes ?? 30);
 
   // Frozen food waits for the defrosting flow (Release 2). Food past its
   // use-by date is never suggested (pantry food and drinks keep).
   // Items of a receipt waiting for "Same receipt?" are left out.
   const items: Item[] = await sql`
-    select i.id, i.name, i.raw_text, i.food_group, i.storage, i.est_use_by, i.is_staple from items i
+    select i.id, i.name, i.raw_text, i.food_group, i.storage, i.est_use_by, i.is_staple,
+      i.pack_size, i.pack_count, i.est_left from items i
     join receipts r on r.id = i.receipt_id
     where i.participant_id = ${p.id} and i.status <> 'gone' and i.storage <> 'freezer'
       and r.status <> 'needs_review'
@@ -130,7 +136,8 @@ export async function sendIdeas(
     return false;
   }
 
-  const urgent = safe.filter((i) => !i.is_staple && i.est_use_by)[0] ?? null;
+  // Breakfast is never built around raw meat or fish, however urgent.
+  const urgent = safe.filter((i) => !i.is_staple && i.est_use_by && !(slot === "breakfast" && i.food_group === "raw_meat"))[0] ?? null;
   const recent = await sql`
     select dish_name from meal_log
     where participant_id = ${p.id} and logged_at > now() - interval '3 days' and dish_name is not null`;
@@ -138,11 +145,15 @@ export async function sendIdeas(
   const list = safe
     .map((i, n) => {
       const days = daysLeft(i.est_use_by);
-      return `${n}: ${shortName(i.name)}${i.is_staple ? " (may have)" : days !== null ? ` (${days} days left)` : ""}`;
+      // Roughly how many portions are left, so ideas for 3 use foods there's enough of.
+      const portions = portionsLeft(i as any);
+      const amount = portions !== null && !["pantry", "drink"].includes(i.food_group) ? `, about ${portions} portion${portions === 1 ? "" : "s"}` : "";
+      return `${n}: ${shortName(i.name)}${i.is_staple ? " (may have)" : days !== null ? ` (${days} days left${amount})` : amount ? ` (${amount.slice(2)})` : ""}`;
     })
     .join("\n");
   const user = [
-    `Meal: ${slot}. Servings: ${servings}. Cooking time: up to ${minutes} minutes.`,
+    `Meal: ${slot}${opts.tomorrow ? " (tomorrow)" : ""}. Servings: ${servings}. Cooking time: up to ${minutes} minutes.`,
+    slot === "breakfast" ? "Breakfast: simple morning food (for example yoghurt with fruit, eggs on toast, porridge), from their usual breakfast foods where possible. No raw meat or fish dishes; ham or eggs are fine." : "",
     urgent ? `Most urgent food: ${safe.indexOf(urgent)}.` : "",
     recent.length ? `Recent dishes: ${recent.map((r) => r.dish_name).join(", ")}.` : "",
     opts.request ? `Request: ${opts.request}` : "",
@@ -188,7 +199,7 @@ export async function sendIdeas(
     if (!opts.scheduled) await sendMessage(chatId, T.noIdeas);
     return false;
   }
-  return sendOptions(p, slot, servings, tz, chosen, urgent, !!opts.request, !!opts.scheduled);
+  return sendOptions(p, slot, servings, tz, chosen, urgent, !!opts.request, !!opts.scheduled, !!opts.tomorrow);
 }
 
 // "Garlic-free Prawn Pesto Trofie" → "Prawn Pesto Trofie": a dish name says
@@ -241,8 +252,8 @@ function checkOptions(
 }
 
 async function sendOptions(
-  p: P, slot: "lunch" | "dinner", servings: number, tz: string, chosen: Option[], urgent: Item | null, onRequest: boolean,
-  scheduled = false,
+  p: P, slot: Slot, servings: number, tz: string, chosen: Option[], urgent: Item | null, onRequest: boolean,
+  scheduled = false, tomorrow = false,
 ): Promise<boolean> {
   const chatId = p.telegram_chat_id;
   chosen.forEach((o, n) => {
@@ -257,7 +268,7 @@ async function sendOptions(
     returning id`;
   // Anything going off today or tomorrow, said plainly at the top.
   const due = await expiryLine(p.id, tz);
-  let text = `${due ? `${due}\n\n` : ""}${ideasText(slot, servings, chosen)}`;
+  let text = `${due ? `${due}\n\n` : ""}${ideasText(slot, servings, chosen, tomorrow)}`;
   const buttons = ideasButtons(s.id, chosen.length);
   // The evening message may carry one "take it out tonight" heads-up
   // (scripts section 8), so there is still only one scheduled message.
@@ -288,14 +299,14 @@ export function sentence(text: string): string {
   return /[.!?)]$/.test(t) ? t : `${t}.`;
 }
 
-function ideasText(slot: "lunch" | "dinner", servings: number, options: Option[]): string {
+function ideasText(slot: Slot, servings: number, options: Option[], tomorrow = false): string {
   const lines = options.map((o, n) => {
     const buy = o.to_buy?.length
       ? `\n🛒 ${T.buyLine(o.to_buy.map((b) => `${escapeHtml(b.item)} (${escapeHtml(b.why)})`).join(", "))}`
       : "";
     return `${n + 1}. ${o.emoji} <b>${escapeHtml(o.title)}</b>, about ${o.minutes} min.\n<i>${escapeHtml(o.note ?? sentence(o.reason))}</i>${buy}`;
   });
-  return `<b>${T.ideasHeader(slot, servings)}</b>\n\n${lines.join("\n\n")}\n\n${T.ideasDisclaimer}`;
+  return `<b>${T.ideasHeader(slot, servings, tomorrow)}</b>\n\n${lines.join("\n\n")}\n\n${T.ideasDisclaimer}`;
 }
 
 function ideasButtons(suggestionId: string, count: number) {

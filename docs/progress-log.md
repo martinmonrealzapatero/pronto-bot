@@ -2,6 +2,19 @@
 
 Newest entry on top. Plain language, no secrets.
 
+## 3 November 2026 – "Cook for 3", breakfast ideas and away mode (deployed)
+
+- **"I need to cook for 3 people today, what do I have in large enough quantity?"** got the fridge list. Now:
+  - asking what you have *in order to cook* (for some people or a meal) gets meal ideas for that many people, e.g. "Tonight (3 servings)". "Cooking for 4 tonight" is treated as tonight only and doesn't change your usual number;
+  - ideas now take into account roughly how many portions are left, so a meal for 3 isn't built on half a pack of mince;
+  - "Do I have enough chicken for 4?" answers "probably enough for 4" or "probably only enough for about 2" (a rough estimate, never shown as grams);
+  - "the sausage is cooked, now the pasta" is no longer taken as a cooking question.
+- **"What should I have for breakfast tomorrow?"** now gets breakfast ideas headed "Breakfast tomorrow" (quick, no raw meat or fish), instead of changing the breakfast setting and suggesting dinner.
+- **Away mode:** "I'm away until Sunday" pauses meal ideas, warnings and the lunch check until then ("When will you be back?" if no date). "I'm back" turns them on again. The fridge estimates keep running.
+- **Checked:** 51 unit tests; 161/161 phrasings; new chat tests "cook_for_three" and "breakfast_ideas" pass.
+- **How to check:** in the test bot, send "I need to cook for 3 people today, what do I have?" — you should get ideas with "(3 servings)". Then "do I have enough minced beef for 4?".
+- **Wording to approve:** "probably enough for N" / "probably only enough for about N"; the "Breakfast tomorrow" header; the away messages.
+
 ## 3 November 2026 – Eggs showed 20 instead of 16 (deployed)
 
 - **Why:** Martin had told Pronto how many packs of eggs he has. The pack-count change (built today) kept one row and set it to that number, so a 10-egg box became "2 × 10 = 20" and the 6-egg box left the list.

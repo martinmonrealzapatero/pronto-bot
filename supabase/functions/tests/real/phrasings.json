@@ -789,10 +789,11 @@
  {
   "text": "cooking for 4 tonight",
   "cat": [
-   "settings_change"
+   "meal_request"
   ],
   "foods": [],
-  "setting": "servings"
+  "setting": null,
+  "value": "4"
  },
  {
   "text": "it's just me now",
@@ -1390,5 +1391,135 @@
   ],
   "foods": [],
   "setting": null
+ },
+ {
+  "text": "What should I have for breakfast tomorrow",
+  "cat": [
+   "meal_request"
+  ],
+  "foods": [],
+  "setting": null,
+  "meal": "breakfast"
+ },
+ {
+  "text": "what can I eat for breakfast?",
+  "cat": [
+   "meal_request"
+  ],
+  "foods": [],
+  "setting": null,
+  "meal": "breakfast"
+ },
+ {
+  "text": "cosa mangio a colazione domani?",
+  "cat": [
+   "meal_request"
+  ],
+  "foods": [],
+  "setting": null,
+  "meal": "breakfast"
+ },
+ {
+  "text": "ideas for tomorrow night",
+  "cat": [
+   "meal_request"
+  ],
+  "foods": [],
+  "setting": null,
+  "meal": "dinner"
+ },
+ {
+  "text": "what should I have for lunch tomorrow?",
+  "cat": [
+   "meal_request"
+  ],
+  "foods": [],
+  "setting": null,
+  "meal": "lunch"
+ },
+ {
+  "text": "I'm out of the house for the next few days",
+  "cat": [
+   "settings_change"
+  ],
+  "foods": [],
+  "setting": "away"
+ },
+ {
+  "text": "away for the weekend",
+  "cat": [
+   "settings_change"
+  ],
+  "foods": [],
+  "setting": "away"
+ },
+ {
+  "text": "I'm away and back next Wednesday",
+  "cat": [
+   "settings_change"
+  ],
+  "foods": [],
+  "setting": "away"
+ },
+ {
+  "text": "sono via fino a domenica",
+  "cat": [
+   "settings_change"
+  ],
+  "foods": [],
+  "setting": "away"
+ },
+ {
+  "text": "I'm back home",
+  "cat": [
+   "settings_change"
+  ],
+  "foods": [],
+  "setting": "away"
+ },
+ {
+  "text": "I need to cook for 3 people today what do I have and in large enough quantity to do so",
+  "cat": [
+   "meal_request"
+  ],
+  "foods": [],
+  "setting": null,
+  "value": "3"
+ },
+ {
+  "text": "what do I have that's enough for 2 people?",
+  "cat": [
+   "meal_request"
+  ],
+  "foods": [],
+  "setting": null,
+  "value": "2"
+ },
+ {
+  "text": "what can I cook for 5 tonight?",
+  "cat": [
+   "meal_request"
+  ],
+  "foods": [],
+  "setting": null,
+  "value": "5"
+ },
+ {
+  "text": "do I have enough chicken for 4?",
+  "cat": [
+   "amount_question"
+  ],
+  "foods": [],
+  "setting": null,
+  "value": "4"
+ },
+ {
+  "text": "is there enough pasta for 3 of us?",
+  "cat": [
+   "amount_question"
+  ],
+  "foods": [],
+  "setting": null,
+  "value": "3"
  }
 ]

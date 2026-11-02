@@ -98,6 +98,15 @@ export function stateFor(left: number): "partly" | "low" | "gone" {
   return "partly";
 }
 
+// About how many standard portions a pack still holds (the person never sees
+// an amount; ideas and "enough for 4?" use it).
+export function portionsLeft(i: { name: string; food_group: string; pack_size: string | null; pack_count: number | null; est_left?: number | null }): number | null {
+  const size = packSize(i.food_group, i.pack_size, i.pack_count, i.name);
+  const per = size.unit === "count" && i.food_group !== "eggs" ? { amount: 1, unit: "count" } : portion(i.food_group, i.name);
+  if (per.unit !== size.unit || !per.amount) return null;
+  return Math.max(0, Math.floor((size.amount * Math.max(0, i.est_left ?? 1)) / per.amount));
+}
+
 type Use = { itemId: string; amount?: number | null; servings?: number; all?: boolean };
 
 // The recipe's line for a pack ("Minced beef · 250 g"), matched by shared words.

@@ -225,6 +225,11 @@ export const T = {
   datesNote: "🏷️ date from the label · the others are estimates",
   datesEstimated: "Dates are estimates: check the pack.",
   itemsCount: (n: number) => `${n} item${n === 1 ? "" : "s"}`,
+  awaySet: (back: string) => `Got it, enjoy! No meal ideas or reminders until ${back}. Tell me "I'm back" if you're home sooner.`,
+  awayWhen: "When will you be back? For example \"back on Wednesday\" or \"away for the weekend\".",
+  welcomeHome: "Welcome back! Meal ideas and reminders are on again.",
+  enoughFor: (n: number) => `probably enough for ${n}`,
+  onlyEnoughFor: (n: number) => (n > 0 ? `probably only enough for about ${n}` : "probably not enough"),
   suggestIt: "📨 Suggest it to Martin",
   suggestionSent: "Thanks, I've passed the idea to Martin, without your name.",
   ownerFeature: (label: string) => `💡 Someone asked for something Pronto can't do yet: ${label}.`,
@@ -267,8 +272,10 @@ export const T = {
   dietFailed: "Sorry, I couldn't save that change right now. Please send it again in a few minutes.",
 
   // Daily meal ideas (scripts section 5, basic version for Release 1).
-  ideasHeader: (slot: "lunch" | "dinner", servings: number) =>
-    `${slot === "lunch" ? "Lunch today" : "Tonight"} (${servings} serving${servings === 1 ? "" : "s"})`,
+  ideasHeader: (slot: "breakfast" | "lunch" | "dinner", servings: number, tomorrow = false) =>
+    `${slot === "breakfast" ? (tomorrow ? "Breakfast tomorrow" : "Breakfast")
+      : slot === "lunch" ? (tomorrow ? "Lunch tomorrow" : "Lunch today")
+      : tomorrow ? "Tomorrow evening" : "Tonight"} (${servings} serving${servings === 1 ? "" : "s"})`,
   urgentNote: (name: string, by: string) => `⚠ Uses your most urgent item: the ${name} (cook by ${by}).`,
   ateOut: "Ate out",
   skipped: "Skipped",

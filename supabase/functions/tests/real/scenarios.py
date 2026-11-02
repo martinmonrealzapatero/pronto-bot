@@ -367,9 +367,26 @@ def eggs_two_sizes(r):
     r.expect(r.say("🧊 Fridge"), r"16 individual eggs", "still 16 after '16 eggs'")
 
 
+def breakfast_ideas(r):
+    r._do("at", time="22:03")
+    reply = r.say("What should I have for breakfast tomorrow")
+    r.expect(reply, r"Breakfast tomorrow", "breakfast ideas for tomorrow")
+    r.never(reply, r"Tonight|What do you usually have for breakfast", "not dinner, not the setup question")
+
+
+def cook_for_three(r):
+    # Martin, 3 November: answered with the fridge list instead of ideas.
+    r._do("at", time="17:40")
+    reply = r.say("I need to cook for 3 people today what do I have and in large enough quantity")
+    r.expect(reply, r"3 servings|for 3", "ideas for 3 people")
+    r.never(reply, r"Your kitchen", "not the fridge list")
+    reply = r.say("do I have enough minced beef for 4?")
+    r.expect(reply, r"enough", "says whether there is enough")
+
+
 SCENARIOS = [reading, labels_one_by_one, label_request_then_photos, pack_count, ate_meal, breakfast, two_quick_messages,
              opened_passata, froze_it, not_on_list, which_yoghurt, italian, expiring_soon, how_much_ham, ideas,
-             allergy_then_ideas, lunch_check, lunch_stop, two_burgers_one_meal, mince_over_two_meals, yoghurt_by_the_day, use_today_warning, odd_label_typed_yes, fridge_tabs, eggs_two_sizes]
+             allergy_then_ideas, lunch_check, lunch_stop, two_burgers_one_meal, mince_over_two_meals, yoghurt_by_the_day, use_today_warning, odd_label_typed_yes, fridge_tabs, eggs_two_sizes, breakfast_ideas, cook_for_three]
 FRESH = {"label_request_then_photos"}  # start with an empty list and send the receipt themselves
 
 

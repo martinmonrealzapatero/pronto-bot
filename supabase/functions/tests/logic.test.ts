@@ -474,3 +474,11 @@ Deno.test("eggs: a count before the name is read too", () => {
   assertEquals(printedSize("10 UOVA ESSELUNGA BIO"), "x10");
   assertEquals(printedSize("UOVAX6 ESS. BIO"), "x6");
 });
+
+Deno.test("stock: portions left, for ideas and 'enough for 4?'", async () => {
+  const { portionsLeft } = await import("../_shared/stock.ts");
+  assertEquals(portionsLeft({ name: "Minced beef", food_group: "raw_meat", pack_size: "500 g", pack_count: 1, est_left: 1 }), 5);
+  assertEquals(portionsLeft({ name: "Minced beef", food_group: "raw_meat", pack_size: "500 g", pack_count: 1, est_left: 0.5 }), 2);
+  assertEquals(portionsLeft({ name: "Beef burgers", food_group: "raw_meat", pack_size: null, pack_count: 1, est_left: null }), 2);
+  assertEquals(portionsLeft({ name: "Organic eggs", food_group: "eggs", pack_size: "x10", pack_count: 1, est_left: 1 }), 10);
+});

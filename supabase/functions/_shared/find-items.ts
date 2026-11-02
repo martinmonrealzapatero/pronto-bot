@@ -26,7 +26,7 @@ const MATCH_SCHEMA = {
 
 export type FoundItem = {
   id: string; name: string; storage: string; food_group: string; est_use_by: Date | null; is_staple: boolean;
-  shelf_life_source: string | null; status: string; pack_count: number; pack_size: string | null;
+  shelf_life_source: string | null; status: string; pack_count: number; pack_size: string | null; est_left?: number | null;
   frozen_at: Date | null; thawed_at: Date | null;
 };
 
@@ -55,7 +55,7 @@ function wordMatches(word: string, name: string): boolean {
 // Returns the matches per food word, and the words that matched nothing.
 export async function findItems(pid: string, foods: string[], keep: (i: FoundItem) => boolean = () => true) {
   const rows = await sql`
-    select id, name, storage, food_group, est_use_by, is_staple, shelf_life_source, status, pack_count, pack_size,
+    select id, name, storage, food_group, est_use_by, is_staple, shelf_life_source, status, pack_count, pack_size, est_left,
       frozen_at, thawed_at
     from items where participant_id = ${pid} and status <> 'gone'
     order by est_use_by nulls last`;

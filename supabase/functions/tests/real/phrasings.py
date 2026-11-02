@@ -55,6 +55,10 @@ def check(case, got):
             problems.append(f"no food matching '{want['name']}' (got {[f['name'] for f in got.get('foods', [])]})")
         elif not any(f["change"] == want["change"] for f in hit):
             problems.append(f"'{want['name']}' as {[f['change'] for f in hit]}, expected {want['change']}")
+    if case.get("value") and str(got.get("value", "")).strip() != case["value"]:
+        problems.append(f"value {got.get('value')!r}, expected {case['value']}")
+    if case.get("meal") and got.get("meal") != case["meal"]:
+        problems.append(f"meal {got.get('meal')}, expected {case['meal']}")
     if case.get("setting") and got.get("setting") != case["setting"]:
         problems.append(f"setting {got.get('setting')}, expected {case['setting']}")
     return problems
