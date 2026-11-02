@@ -80,11 +80,37 @@ async function listItems(participantId: string): Promise<Row[]> {
     order by i.est_use_by nulls last, i.name`;
 }
 
+// A small food emoji for each line, so the page is quick to scan: from the
+// name first (chicken, prawns, apples), then the kind of food.
+const FOOD_EMOJI: [RegExp, string][] = [
+  // Pasta first: "Prosciutto cappelletti" is pasta, not ham.
+  [/ravioli|tortell|cappellett|mezzelun|agnolott/i, "🥟"], [/pasta|trofie|penne|fusilli|spaghetti|tagliatell|zitone|lasagn/i, "🍝"],
+  [/onigiri|sushi/i, "🍙"],
+  [/chicken|pollo|turkey|wings/i, "🍗"], [/prawn|shrimp|gamber|mazzancoll/i, "🦐"], [/salmon|tuna|cod|fish|pesce|tonno/i, "🐟"],
+  [/burger|beef|mince|steak|manzo|bovin/i, "🥩"], [/ham|prosciutto|speck|salam|mortadell|bacon|pancetta/i, "🥓"],
+  [/sausage|salsicc|wurstel/i, "🌭"], [/egg|uova/i, "🥚"], [/milk|latte/i, "🥛"], [/yog|skyr/i, "🥣"],
+  [/cheese|grana|parmi|mozzarella|ricotta|cheddar|pecorino|squacquer/i, "🧀"], [/butter|burro/i, "🧈"],
+  [/rice|riso|risotto/i, "🍚"], [/piadina|wrap|tortilla/i, "🫓"], [/bread|pane|toast|taralli|cracker/i, "🍞"],
+  [/pesto|basil/i, "🌿"], [/soup|zuppa|minestr/i, "🍲"], [/onigiri|sushi/i, "🍙"], [/pizza/i, "🍕"],
+  [/tomato|pomodor|passata|pelati/i, "🍅"], [/avocado/i, "🥑"], [/mango/i, "🥭"], [/kiwi/i, "🥝"], [/apple|mela|mele/i, "🍎"],
+  [/banana/i, "🍌"], [/clementin|orange|arancia|mandarin/i, "🍊"], [/lemon|limone/i, "🍋"], [/berr|frutti di bosco|grape|uva/i, "🍇"],
+  [/potato|patat/i, "🥔"], [/carrot|carot/i, "🥕"], [/onion|cipoll|garlic|aglio/i, "🧅"], [/mushroom|funghi/i, "🍄"],
+  [/rocket|rucola|lettuce|salad|insalata|spinach|spinaci|chard|bietol/i, "🥬"], [/courgette|zucchin|cucumber|cetriol/i, "🥒"],
+  [/pepper|peperon/i, "🫑"], [/artichoke|carciof/i, "🌱"], [/beer|birra|wine|vino/i, "🍺"], [/juice|succo/i, "🧃"],
+];
+const GROUP_EMOJI: Record<string, string> = {
+  raw_meat: "🥩", cured_meat: "🥓", fresh_pasta: "🥟", chilled_ready: "🍱", steam_veg: "🥦", leafy: "🥬",
+  fruit_veg_hardy: "🍎", dairy: "🧀", eggs: "🥚", bread: "🍞", pantry: "🥫", drink: "🧃",
+};
+export function foodEmoji(name: string, group?: string): string {
+  return FOOD_EMOJI.find(([re]) => re.test(name))?.[1] ?? GROUP_EMOJI[group ?? ""] ?? "▫️";
+}
+
 // One line per product: the same product bought more than once is merged.
 // Pieces ("16 individual eggs") only when every pack's count is known;
 // otherwise packs. Never a mix: one 6-pack and one 10-pack were once shown as
 // "7 packs".
-function productLines(list: Row[], timeZone: string, withDate: boolean, withSource = false): string[] {
+function productLines(list: Row[], timeZone: string, withDate: boolean, withSource = false, emoji = false): string[] {
   const merged = new Map<string, { row: Row; packs: number; pieces: number | null }>();
   for (const i of list) {
     const key = shortName(i.name).toLowerCase();
@@ -101,7 +127,7 @@ function productLines(list: Row[], timeZone: string, withDate: boolean, withSour
   }
   return [...merged.values()].map(({ row, packs, pieces: n }) => {
     const count = n ?? packs;
-    let line = escapeHtml(shortName(row.name));
+    let line = `${emoji ? `${foodEmoji(row.name, row.food_group)} ` : ""}${escapeHtml(shortName(row.name))}`;
     if (n !== null) line += ` · ${T.piecesOf(count, row.name)}`;
     else if (count > 1) line += ` · ${packWord(row.name, count)}`;
     if (withDate && row.est_use_by) line += ` · by ${byWhen(row.est_use_by, timeZone)}`;
@@ -110,7 +136,7 @@ function productLines(list: Row[], timeZone: string, withDate: boolean, withSour
     if (row.is_staple) line += " · may have";
     else if (row.status === "low") line += " · low";
     else if (row.status === "partly") line += " · opened";
-    if (withSource && !row.is_staple && row.shelf_life_source === "pack_date") line += " <i>(label)</i>";
+    if (withSource && !row.is_staple && row.shelf_life_source === "pack_date") line += " 🏷️";
     return line;
   });
 }
@@ -134,6 +160,7 @@ export async function fridgePage(participantId: string, timeZone: string, tab: T
   const fridge = items.filter((i) => i.storage === "fridge");
   const freezer = items.filter((i) => i.storage === "freezer");
   const pantry = items.filter((i) => i.storage === "pantry" || i.storage === "counter");
+  const LINE = "┈┈┈┈┈┈┈┈┈┈┈┈┈┈";
   let text: string;
   if (tab === "date") {
     const dated = fridge.filter((i) => i.est_use_by && !i.is_staple);
@@ -143,23 +170,27 @@ export async function fridgePage(participantId: string, timeZone: string, tab: T
       if (!days.has(day)) days.set(day, []);
       days.get(day)!.push(i);
     }
-    const today = new Intl.DateTimeFormat("en-CA", { timeZone }).format(new Date());
+    const local = (ms: number) => new Intl.DateTimeFormat("en-CA", { timeZone }).format(new Date(Date.now() + ms));
+    const [today, tomorrow, inWeek] = [local(0), local(86400000), local(6 * 86400000)];
     const blocks = [...days.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([day, list]) => {
-      const title = day < today ? T.pastDate : day === today ? `⏰ ${T.today}` : capital(byWhen(day, timeZone));
-      const lines = productLines(list, timeZone, false, true);
-      // Today, tomorrow and past dates always open; later days fold when long.
-      const soon = day <= new Intl.DateTimeFormat("en-CA", { timeZone }).format(new Date(Date.now() + 86400000));
-      return `<b>${title}</b>\n${soon ? lines.join("\n") : fold(lines)}`;
+      // Urgency in colour: past, today, tomorrow, this week, later.
+      const dot = day < today ? "⚫" : day === today ? "🔴" : day === tomorrow ? "🟠" : day <= inWeek ? "🟡" : "🟢";
+      const title = day < today ? T.pastDate : day === today ? T.today : capital(byWhen(day, timeZone));
+      const lines = productLines(list, timeZone, false, true, true);
+      // Past, today and tomorrow always open; later days fold when long.
+      return `${dot} <b>${title}</b>\n${day <= tomorrow ? lines.join("\n") : fold(lines)}`;
     });
     const rest = fridge.filter((i) => !i.est_use_by || i.is_staple);
-    if (rest.length) blocks.push(`<b>${T.noDate}</b>\n${fold(productLines(rest, timeZone, false))}`);
-    const elsewhere = [T.datesNote, freezer.length ? T.inFreezer(freezer.length) : "", pantry.length ? T.inPantry(pantry.length) : ""].filter(Boolean);
-    if (elsewhere.length) blocks.push(`<i>${elsewhere.join(" · ")}</i>`);
-    text = `<b>📅 ${T.byDate}</b>\n\n${blocks.join("\n\n") || T.fridgeEmptyHere}`;
+    if (rest.length) blocks.push(`⚪ <b>${T.noDate}</b>\n${fold(productLines(rest, timeZone, false, false, true))}`);
+    const elsewhere = [freezer.length ? `❄️ ${T.inFreezer(freezer.length)}` : "", pantry.length ? `🥫 ${T.inPantry(pantry.length)}` : ""]
+      .filter(Boolean).join("  ·  ");
+    const foot = [dated.some((i) => i.shelf_life_source === "pack_date") ? T.datesNote : T.datesEstimated, elsewhere].filter(Boolean);
+    text = `📅 <b>${T.byDate}</b>  ·  ${T.itemsCount(fridge.length)}\n${LINE}\n\n${blocks.join("\n\n") || T.fridgeEmptyHere}\n\n${LINE}\n<i>${foot.join("\n")}</i>`;
   } else {
     const list = tab === "fridge" ? fridge : tab === "freezer" ? freezer : pantry;
     const title = { fridge: "🧊 Fridge", freezer: "❄️ Freezer", pantry: "🥫 Pantry" }[tab];
-    text = `<b>${title}</b>\n${list.length ? fold(productLines(list, timeZone, tab === "fridge")) : T.fridgeEmptyHere}`;
+    const body = list.length ? fold(productLines(list, timeZone, tab === "fridge", false, true)) : T.fridgeEmptyHere;
+    text = `<b>${title}</b>  ·  ${T.itemsCount(list.length)}\n${LINE}\n\n${body}`;
   }
   return { text, keyboard: fridgeTabs(tab) };
 }

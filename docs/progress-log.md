@@ -11,7 +11,13 @@ Martin: a page in the chat, organised by expiry date.
 - **From the last regression:**
   - 146/146 phrasings; 23 scenarios, all passing once two tests that looked up "Beef burgers" by exact name (the reader wrote "Beef burger") were fixed.
   - "The yoghurt is finished" was misunderstood 1 time in 5. A safety net in code now treats "finished / gone / ran out" plus a food on the list as that food finished, asking "Which yoghurt?" when there are several.
-- **New wording to approve:** "By date", "⏰ Today", "⚠️ Past its date", "No rush", "Dates are estimates unless marked (label).", "3 in the freezer · 7 in the pantry", "Nothing here."
+- **Design (Martin: make it visually appealing):**
+  - a food emoji on every line (🥩 🍗 🦐 🥟 🍝 🧀 🥚 🍎…);
+  - urgency in colour (⚫ past its date, 🔴 today, 🟠 tomorrow, 🟡 this week, 🟢 later);
+  - a header with the item count and a thin divider;
+  - 🏷️ for dates from a label;
+  - a footer with what's in the freezer and pantry.
+- Wording approved by Martin.
 
 ## 3 November 2026 – "Use today" warning; egg counts (deployed)
 
