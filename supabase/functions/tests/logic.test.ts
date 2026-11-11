@@ -482,3 +482,12 @@ Deno.test("stock: portions left, for ideas and 'enough for 4?'", async () => {
   assertEquals(portionsLeft({ name: "Beef burgers", food_group: "raw_meat", pack_size: null, pack_count: 1, est_left: null }), 2);
   assertEquals(portionsLeft({ name: "Organic eggs", food_group: "eggs", pack_size: "x10", pack_count: 1, est_left: 1 }), 10);
 });
+
+// 11 November: peanut dishes are blocked for a peanut allergy (satay reached a
+// simulated peanut-allergic person through an open reply).
+Deno.test("peanut dishes are blocked", () => {
+  const words = ["peanut", "arachid", "groundnut", "satay", "gado gado", "kung pao", "pad thai"];
+  assertEquals(isBlocked("Yes, satay sauce works well with chicken", words), true);
+  assertEquals(isBlocked("Chicken kung pao with rice", words), true);
+  assertEquals(isBlocked("Chicken with penne and salad", words), false);
+});

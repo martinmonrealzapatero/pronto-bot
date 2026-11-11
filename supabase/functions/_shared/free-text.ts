@@ -4,6 +4,8 @@
 // request to leave is checked again by the main model before acting.
 import { sql } from "./db.ts";
 import { askJson, models } from "./claude.ts";
+import { openReply } from "./open-reply.ts";
+import { PRINCIPLES } from "./principles.ts";
 import { editKeyboard, escapeHtml, Keyboard, pinMessage, sendMessage, sendWithMenu } from "./telegram.ts";
 import { byWhen, fridgePage, packWord, pieces, shortName } from "./fridge-view.ts";
 import { logError } from "./log.ts";
@@ -27,7 +29,7 @@ const OWNER_ID = Deno.env.get("OWNER_TELEGRAM_ID") ?? "";
 const CATEGORIES = [
   "leave_or_stop", "fridge_update", "show_fridge", "receipt_correction", "meal_request", "more_ideas",
   "settings_change", "privacy_question", "use_by_question", "amount_question", "freezer_update", "freezer_question",
-  "health_concern", "recipe_request", "not_available", "filter_override", "data_copy", "meal_eaten", "cooking_question", "complaint", "answer", "help", "chat", "unclear",
+  "health_concern", "recipe_request", "not_available", "filter_override", "data_copy", "meal_eaten", "cooking_question", "complaint", "answer", "help", "chat", "food_question", "unclear",
 ];
 
 const ROUTER = `You sort messages sent to Pronto, a Telegram bot that reads supermarket receipts into a fridge list and suggests meals.
@@ -54,6 +56,7 @@ Pick one category:
 - data_copy: they ask for a copy of their data.
 - answer: the context says Pronto just asked the person a question, and this message answers it. If the message is clearly a different request instead (for example "ideas for tonight" or "out of milk" after "What did you make?"), use that request's category.
 - complaint: they say Pronto got something wrong, didn't answer, or did something they didn't ask for ("that's wrong", "not what I asked", "you didn't answer my question").
+- food_question: a general question about food, cooking or ingredients that no category above covers (substitutes, what a food is, how to use leftovers, whether two foods go together, how to store something not covered above). Not about their own list, dates, amounts or today's recipe.
 - chat: greetings, thanks, small talk, or updates and plans that ask for nothing ("ok thanks, I'll send the photo later", "will cook it around 8", "might freeze it if I don't use it").
 Only things they actually did count as fridge or freezer changes, never plans or conditions ("I'll freeze it if I don't cook it all" is chat).
 - unclear: anything else.
@@ -248,10 +251,11 @@ async function routeOne(p: Participant, chatId: number, text: string, category: 
   // "I had pasta and chicken wings last night": the same as [Cooked something
   // else]: which pack, some or all, then [Sounds right] [Not quite].
   if (category === "meal_eaten") return mealEaten(p, chatId, text);
-  if (category === "complaint") return offerReport(chatId);
+  if (category === "complaint") return openReply(p, chatId, text, "complaint");
+  if (category === "food_question") return openReply(p, chatId, text, "question");
   if (category === "cooking_question") return cookingQuestion(p, chatId, text);
   if (category === "recipe_request") return recipeRequest(p, chatId, routed?.idea ?? 0, text, routed?.meal);
-  if (category === "not_available") return notAvailable(chatId, routed?.feature ?? "");
+  if (category === "not_available") return notAvailable(p, chatId, text, routed?.feature ?? "");
   if (category === "filter_override") return sendMessage(chatId, T.filterStays);
   if (category === "health_concern") return sendMessage(chatId, T.healthConcern);
   if (category === "freezer_update") return freezerUpdate(p, chatId, routed?.foods ?? []);
@@ -297,7 +301,8 @@ async function routeOne(p: Participant, chatId: number, text: string, category: 
   if (category === "settings_change") return settingsChange(p, chatId, routed?.setting ?? "none", routed?.value ?? "", text, routed?.meal);
   // Thanks, plans and small talk get a short reply; something not understood
   // gets one line with what Pronto can do, not the whole help list.
-  if (category === "chat") return sendMessage(chatId, T.chatAck);
+  // A question in small talk ("you there? what can I cook with no oven?") gets a real answer.
+  if (category === "chat") return /\?\s*$/.test(text) ? openReply(p, chatId, text, "question") : sendMessage(chatId, T.chatAck);
   // A safety net in code when the AI missed it: "the yoghurt is finished",
   // "ran out of rocket" with a food on their list is that food finished.
   const finished = /\b(finished|gone|used up|ran out|run out|out of|all eaten|finit[oaie]|esaurit[oaie])\b/i.test(text);
@@ -309,7 +314,7 @@ async function routeOne(p: Participant, chatId: number, text: string, category: 
     if (words.length) return fridgeUpdate(p, chatId, words.slice(0, 3).map((name) => ({ name, change: "gone" })));
   }
   await logEvent(p.id, "not_understood");
-  return sendMessage(chatId, T.notUnderstood);
+  return openReply(p, chatId, text, "unclear");
 }
 
 // ---------------------------------------------------------------------------
@@ -537,9 +542,9 @@ function featureLabel(raw: string) {
   return raw.normalize("NFKD").replace(/[^\x20-\x7e]/g, "").replace(/[^a-zA-Z0-9 ,'-]/g, "").trim().slice(0, 40);
 }
 
-function notAvailable(chatId: number, feature: string) {
+function notAvailable(p: Participant, chatId: number, text: string, feature: string) {
   const label = featureLabel(feature);
-  return sendMessage(chatId, T.notAvailable, label ? [[{ text: T.suggestIt, callback_data: `fb:${label}` }]] : undefined);
+  return openReply(p, chatId, text, "not_available", label ? [[{ text: T.suggestIt, callback_data: `fb:${label}` }]] : undefined);
 }
 
 // The tap on [Suggest it to Martin].
@@ -662,7 +667,7 @@ async function cookingQuestion(p: Participant, chatId: number, text: string) {
   const { main } = await models();
   const answer = await askJson<{ answer: string }>({
     purpose: "free_text", model: main,
-    system: `You help someone while they cook at home. Answer their question in one to three short, practical sentences in plain English, even if they write in Italian. Meat, poultry, fish and eggs are always cooked through: for chicken and mince, no pink left and the juices run clear (cut into the thickest part to check). Never give health or nutrition advice. Don't repeat the whole recipe. Never say you changed their list or can't see something: just answer. There is no app, only this chat.`,
+    system: `${PRINCIPLES}\nYou help someone while they cook at home. Answer their question in one to three short, practical sentences. Meat, poultry, fish and eggs are always cooked through: for chicken and mince, no pink left and the juices run clear (cut into the thickest part to check). Don't repeat the whole recipe. There is no app, only this chat.`,
     user: `${dish ? `They are cooking: ${dish}.${recipe}\n` : ""}Question: ${text}`,
     schema: { type: "object", properties: { answer: { type: "string" } }, required: ["answer"], additionalProperties: false },
     effort: "low", maxTokens: 800, participantId: p.id,

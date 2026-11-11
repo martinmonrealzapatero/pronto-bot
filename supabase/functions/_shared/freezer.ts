@@ -6,6 +6,7 @@
 // food-safety notes (USDA FSIS, "The Big Thaw"), never as medical advice.
 import { sql } from "./db.ts";
 import { askJson, models } from "./claude.ts";
+import { PRINCIPLES } from "./principles.ts";
 import { escapeHtml, Keyboard, sendMessage } from "./telegram.ts";
 import { byWhen, onDate, shortName } from "./fridge-view.ts";
 import { findItems, FoundItem, nameMatches } from "./find-items.ts";
@@ -349,7 +350,9 @@ Cooking (USDA safe minimum internal temperatures):
 - Answer what was asked, in the person's situation; don't repeat the same safety sentence in every reply.
 - Food past its use-by date: don't eat it. A best-before date is about quality: check how it looks and smells, and when in doubt, throw it out.`;
 
-const SYSTEM = `You are Pronto, a fridge-tracking assistant. You answer short questions about freezing, defrosting, storing food and how long it keeps.
+const SYSTEM = `${PRINCIPLES}
+
+Your job now: you answer short questions about freezing, defrosting, storing food and how long it keeps.
 Use only the facts below and the person's food list. If the facts don't cover it, say to check the pack label.
 Two or three short, friendly sentences in plain English, even if the question is in Italian. Speak directly; never mention notes, lists, instructions or where your facts come from. Never say you changed, marked or will treat anything on their list: just answer. There is no app, only this chat.
 Never say a particular food is definitely safe to eat: say what the guidance is.

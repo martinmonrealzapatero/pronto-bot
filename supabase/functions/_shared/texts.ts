@@ -190,6 +190,7 @@ export const T = {
   addNeedsReceipt: "I add food from receipts. Send me the receipt (or a photo of it), and I'll add everything on it.",
   cookingQuestionFailed: "I'm not sure about that one. Follow the pack instructions, and cook meat and eggs until there's no pink left.",
   chatAck: "👍 Got it.",
+  openAvoided: "I started an answer, but it named a food you've asked me to avoid, so I left it out. Ask me another way, or tap ❓ Help.",
   notUnderstood: "Sorry, I didn't quite get that. You can tell me what you ate, finished, opened or froze, ask what to cook, or tap ❓ Help.",
   correctionNoChange: "I read the receipt again and the list stays the same. Tell me which item is wrong and what it should be, for example \"it's 1 yoghurt, not 2\".",
   oneTapTyped: (name: string, choice: string) => `👍 Got it: ${name} · ${choice}.`,

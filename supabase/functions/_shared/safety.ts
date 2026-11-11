@@ -22,7 +22,9 @@ const ALLERGENS: Record<string, string[]> = {
   eggs: ["egg", "uova", "uovo", "mayonnaise", "maionese", "carbonara", "frittata", "omelette", "ravioli", "tortellini", "margherite"],
   fish: ["fish", "pesce", "salmon", "salmone", "tuna", "tonno", "cod", "merluzzo", "anchov", "acciug", "sardin", "trout", "trota", "branzino", "orata", "sea bass"],
   crustaceans: ["shrimp", "prawn", "gamber", "crab", "granchio", "lobster", "astice", "aragosta", "scampi", "shellfish"],
-  peanuts: ["peanut", "arachid"],
+  // Dishes usually made with peanuts count too (found in testing, 11 November:
+  // a satay answer reached a simulated peanut-allergic person).
+  peanuts: ["peanut", "arachid", "groundnut", "satay", "gado gado", "kung pao", "pad thai"],
   tree_nuts: [
     "almond", "mandorl", "hazelnut", "nocciol", "walnut", "noci", "cashew", "anacard", "pistachio", "pistacchi",
     "pecan", "macadamia", "brazil nut", "pesto", "nutella", "nut",

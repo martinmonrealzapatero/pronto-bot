@@ -6,6 +6,7 @@
 // 4. The option using the most urgent item comes first and is marked.
 import { sql } from "./db.ts";
 import { askJson, models } from "./claude.ts";
+import { PRINCIPLES } from "./principles.ts";
 import { escapeHtml, sendMessage } from "./telegram.ts";
 import { logEvent } from "./events.ts";
 import { moveOpenedToFridge } from "./opened.ts";
@@ -31,7 +32,9 @@ type Option = {
   to_buy?: { item: string; why: string }[];
 };
 
-const SYSTEM = `You suggest home meals from what is already in someone's kitchen.
+const SYSTEM = `${PRINCIPLES}
+
+Your job now: you suggest home meals from what is already in someone's kitchen.
 You get a numbered list of the foods they have, with days left before each should be used, and which are only "may have" (they may have run out).
 Always suggest 4 different meals for the given meal and servings, each within the cooking time. If the list is short, simple meals are fine (for example toast with ham, or an omelette).
 Rules:
@@ -436,7 +439,9 @@ export async function ideasTap(
 // Recipe on tap (scripts section 6). Written only for the chosen dish, from
 // that idea's own foods, then checked in code like the ideas themselves.
 
-const RECIPE_SYSTEM = `You write short, clear home recipes.
+const RECIPE_SYSTEM = `${PRINCIPLES}
+
+Your job now: you write short, clear home recipes.
 Use only the listed foods, plus salt, pepper, oil and water. Scale the amounts to the servings, in metric units.
 Meat, poultry, fish and eggs are always fully cooked: give a simple doneness check (for example "until no longer pink inside"). Never raw meat.
 All cooking times and temperatures are estimates, and the steps should say so:
