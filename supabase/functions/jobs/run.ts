@@ -5,6 +5,7 @@
 // - Codes unused after 7 days: the participant row is deleted.
 // - Receipt photo references are deleted after 48 hours; a failed reading is retried once.
 // - Technical rows are purged.
+import { appCleanup, processAuthDeletions } from "../_shared/app-channel.ts";
 import { sql } from "../_shared/db.ts";
 import { sendMessage } from "../_shared/telegram.ts";
 import { logError } from "../_shared/log.ts";
@@ -172,6 +173,9 @@ export async function runJobs(only: string | null = null) {
       await sql`delete from conversation_state where expires_at < now()`;
       // Pronto's own replies are kept 24 hours, for problem reports only.
       await sql`delete from pronto_replies where sent_at < now() - interval '24 hours'`;
+      // App: feed after 7 days, uploads after 48 hours; sign-in accounts of people who left.
+      await appCleanup();
+      await processAuthDeletions();
     }
   } catch (e) {
     logError("jobs", e);

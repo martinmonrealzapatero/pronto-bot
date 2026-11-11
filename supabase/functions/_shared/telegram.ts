@@ -2,12 +2,17 @@
 // The bot token is part of every Telegram URL, so errors here are rewritten
 // to plain messages that never include the URL or the token.
 
+import { appTelegram, isAppChat, loadUpload } from "./app-channel.ts";
+
 const TOKEN = Deno.env.get("TELEGRAM_BOT_TOKEN") ?? "";
 
 export type Button = { text: string; callback_data?: string; url?: string };
 export type Keyboard = Button[][];
 
 export async function telegram(method: string, body: Record<string, unknown>) {
+  // App users (docs/app-spec.md): their "chat" is the Tavola app, not Telegram.
+  if (isAppChat(body.chat_id)) return appTelegram(method, body);
+  if (String(body.callback_query_id ?? "").startsWith("app:")) return true;
   let res: Response;
   try {
     res = await fetch(`https://api.telegram.org/bot${TOKEN}/${method}`, {
@@ -83,6 +88,7 @@ export function escapeHtml(s: string) {
 // Downloads a file the person sent, into memory only; it is never stored.
 // Returns null if Telegram no longer has it.
 export async function downloadFile(fileId: string): Promise<Uint8Array | null> {
+  if (fileId.startsWith("app:")) return loadUpload(fileId);
   let file: { file_path?: string };
   try {
     file = await telegram("getFile", { file_id: fileId });

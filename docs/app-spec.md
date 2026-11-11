@@ -69,7 +69,14 @@ Claude drafts the changes; Martin approves them.
 6. With Martin's go-ahead: deploy to the test setup and a small real-API test.
 7. Martin and test accounts use it for a few days, then invite participants.
 
-## Decisions needed from Martin
+## Decisions (Martin, 11 November)
+
+- Sign-in: email + one-time code (Supabase Auth).
+- Evening ideas: web push notification, with no food or personal data in it.
+- Hosting: Supabase (same provider as the database).
+- Martin's own tools (approve sign-ups, alerts, /export, /pausebot) stay on Telegram, for Martin only.
+
+## Decisions asked (kept for the record)
 
 1. **Sign-in by email code?** (Alternative: a personal link only, with no email stored. That's simpler, but a lost link means a lost account, and links get forwarded.)
 2. **Evening ideas by web push notification?** (Alternatives: by email, which is reliable but noisier; or keep Telegram only for the nudge.)

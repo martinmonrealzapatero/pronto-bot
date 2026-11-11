@@ -1,0 +1,147 @@
+// The Tavola app as a "chat" for Pronto (docs/app-spec.md).
+// Each app user has an internal chat number (APP_CHAT_BASE and up) in the
+// same telegram_user_id / telegram_chat_id columns, so every part of Pronto
+// works for them unchanged. telegram() in telegram.ts sends calls for those
+// numbers here instead of to Telegram:
+// - a message becomes an encrypted item in app_messages (their feed);
+// - an edit changes that item; other calls (pins, menus, typing) do nothing;
+// - outside an app request (the evening ideas, reminders), a web push says
+//   only that something is waiting, never what.
+import { AsyncLocalStorage } from "node:async_hooks";
+import { sql } from "./db.ts";
+import { decrypt, encrypt } from "./crypto.ts";
+
+export const APP_CHAT_BASE = 7_000_000_000_000;
+export const isAppChat = (id: unknown) => Number(id) >= APP_CHAT_BASE;
+
+// Set while the app function handles a request: the person is looking at the
+// app, so no push is needed; new feed items are returned with the response.
+const request = new AsyncLocalStorage<{ newIds: number[] }>();
+export const inAppRequest = <T>(fn: () => Promise<T>) => {
+  const ctx = { newIds: [] as number[] };
+  return request.run(ctx, async () => ({ result: await fn(), newIds: ctx.newIds }));
+};
+
+async function participantFor(chatId: number): Promise<string | null> {
+  const [p] = await sql`select id from participants where telegram_chat_id = ${chatId}`;
+  return p?.id ?? null;
+}
+
+export type FeedItem = { id: number; text: string; buttons: { text: string; data?: string; url?: string }[][]; html: boolean; at: string };
+
+// The Telegram-shaped calls Pronto makes, answered for an app user.
+export async function appTelegram(method: string, body: Record<string, any>) {
+  const chatId = Number(body.chat_id);
+  const pid = await participantFor(chatId);
+  if (!pid) return {};
+  if (method === "sendMessage") {
+    const payload = await encrypt(JSON.stringify({
+      text: body.text ?? "",
+      buttons: body.reply_markup?.inline_keyboard ?? [],
+      html: body.parse_mode === "HTML",
+    }));
+    const [row] = await sql`insert into app_messages (participant_id, payload) values (${pid}, ${payload}) returning id`;
+    const ctx = request.getStore();
+    if (ctx) ctx.newIds.push(Number(row.id));
+    else await notify(pid);
+    return { message_id: Number(row.id), chat: { id: chatId } };
+  }
+  if (method === "editMessageText" || method === "editMessageReplyMarkup") {
+    const id = Number(body.message_id);
+    const [row] = await sql`select payload from app_messages where id = ${id} and participant_id = ${pid}`;
+    if (!row) return {};
+    const old = JSON.parse((await decrypt(row.payload)) ?? "{}");
+    const next = {
+      text: method === "editMessageText" ? body.text ?? old.text : old.text,
+      buttons: body.reply_markup?.inline_keyboard ?? (method === "editMessageReplyMarkup" ? [] : old.buttons),
+      html: method === "editMessageText" ? body.parse_mode === "HTML" : old.html,
+    };
+    await sql`update app_messages set payload = ${await encrypt(JSON.stringify(next))}, updated_at = now() where id = ${id}`;
+    const ctx = request.getStore();
+    if (ctx && !ctx.newIds.includes(id)) ctx.newIds.push(id);
+    return { message_id: id };
+  }
+  // pinChatMessage, setChatMenuButton, answerCallbackQuery, sendChatAction…:
+  // nothing to do in the app.
+  return true;
+}
+
+export async function feed(pid: string, ids: number[] | null, afterId = 0): Promise<FeedItem[]> {
+  const rows = ids
+    ? await sql`select id, payload, updated_at from app_messages where participant_id = ${pid} and id = any(${ids}) order by id`
+    : await sql`select id, payload, updated_at from app_messages where participant_id = ${pid} and id > ${afterId} order by id`;
+  const out: FeedItem[] = [];
+  for (const r of rows) {
+    const m = JSON.parse((await decrypt(r.payload)) ?? "{}");
+    out.push({
+      id: Number(r.id), text: m.text ?? "", html: !!m.html, at: new Date(r.updated_at).toISOString(),
+      buttons: (m.buttons ?? []).map((row: any[]) => row.map((b) => ({ text: b.text, data: b.callback_data, url: b.url }))),
+    });
+  }
+  return out;
+}
+
+// A receipt photo or PDF from the app, kept encrypted for at most 48 hours.
+export async function saveUpload(pid: string, mediaType: string, bytes: Uint8Array): Promise<string> {
+  const box = await encrypt(btoaBytes(bytes));
+  const [u] = await sql`insert into app_uploads (participant_id, media_type, data) values (${pid}, ${mediaType}, ${box}) returning id`;
+  return `app:${u.id}`;
+}
+export async function loadUpload(fileId: string): Promise<Uint8Array | null> {
+  const [u] = await sql`select data from app_uploads where id = ${fileId.slice(4)} and expires_at > now()`;
+  const b64 = u ? await decrypt(u.data) : null;
+  return b64 ? Uint8Array.from(atob(b64), (c) => c.charCodeAt(0)) : null;
+}
+function btoaBytes(bytes: Uint8Array) {
+  let s = "";
+  for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  return btoa(s);
+}
+
+// "Your ideas are ready": a web push with no content beyond that line.
+// VAPID keys are Supabase secrets. In the local simulator the push is only recorded.
+async function notify(pid: string) {
+  const subs = await sql`select id, endpoint, keys from push_subscriptions where participant_id = ${pid}`;
+  if (!subs.length) return;
+  if (Deno.env.get("LLM_SIM_DIR")) {
+    await sql`insert into events (participant_id, event, props) values (${pid}, 'push_simulated', '{}')`;
+    return;
+  }
+  const pub = Deno.env.get("VAPID_PUBLIC_KEY"), priv = Deno.env.get("VAPID_PRIVATE_KEY"), subject = Deno.env.get("VAPID_SUBJECT");
+  if (!pub || !priv || !subject) return;
+  const webpush = (await import("npm:web-push@3.6.7")).default;
+  webpush.setVapidDetails(subject, pub, priv);
+  const body = JSON.stringify({ title: "Pronto", body: "Something new from Pronto is waiting in the app." });
+  for (const s of subs) {
+    try {
+      await webpush.sendNotification({ endpoint: s.endpoint, keys: s.keys }, body, { TTL: 6 * 3600 });
+    } catch (e: any) {
+      // The browser unsubscribed or the address expired: forget it.
+      if (e?.statusCode === 404 || e?.statusCode === 410) await sql`delete from push_subscriptions where id = ${s.id}`;
+    }
+  }
+}
+
+// Sign-in accounts of deleted participants (queued by a database trigger).
+export async function processAuthDeletions() {
+  const url = Deno.env.get("SUPABASE_URL"), key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  if (!url || !key || Deno.env.get("LLM_SIM_DIR")) return 0;
+  const queued = await sql`select auth_user_id from auth_deletions limit 50`;
+  let done = 0;
+  for (const q of queued) {
+    const res = await fetch(`${url}/auth/v1/admin/users/${q.auth_user_id}`, {
+      method: "DELETE", headers: { apikey: key, authorization: `Bearer ${key}` },
+    }).catch(() => null);
+    if (res && (res.ok || res.status === 404)) {
+      await sql`delete from auth_deletions where auth_user_id = ${q.auth_user_id}`;
+      done++;
+    }
+  }
+  return done;
+}
+
+// Clean-up for the jobs run: feed items after 7 days, uploads after 48 hours.
+export async function appCleanup() {
+  await sql`delete from app_messages where created_at < now() - interval '7 days'`;
+  await sql`delete from app_uploads where expires_at < now()`;
+}
