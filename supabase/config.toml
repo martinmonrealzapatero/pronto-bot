@@ -428,3 +428,7 @@ verify_jwt = false
 
 [functions.jobs]
 verify_jwt = false
+
+[functions.app]
+# The app function checks the sign-in itself; off here so browser preflight requests get through.
+verify_jwt = false
