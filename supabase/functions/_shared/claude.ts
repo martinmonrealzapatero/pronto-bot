@@ -13,6 +13,54 @@ const PRICES: Record<string, [number, number, number]> = {
   "claude-opus-5-5": [4, 20, 0.2],
 };
 
+// Local simulation only (docs/simulation-harness.md). Never set on Supabase:
+// when set, requests are written to a queue folder and answered by the test
+// harness instead of the API.
+const SIM_DIR = Deno.env.get("LLM_SIM_DIR") ?? "";
+
+async function simulated(opts: {
+  purpose: string; model: string; system: string; user: string | unknown[];
+  schema: Record<string, unknown>; effort: string; maxTokens: number; role?: string;
+}) {
+  const id = `${Date.now()}-${crypto.randomUUID().slice(0, 8)}`;
+  await Deno.mkdir(`${SIM_DIR}/req`, { recursive: true });
+  await Deno.mkdir(`${SIM_DIR}/res`, { recursive: true });
+  // Attachments (receipt photos, PDFs) become files the answering agent can open.
+  let user = opts.user;
+  if (Array.isArray(user)) {
+    user = await Promise.all(user.map(async (b: any, i: number) => {
+      if ((b.type === "image" || b.type === "document") && b.source?.type === "base64") {
+        const ext = b.type === "document" ? "pdf" : (b.source.media_type ?? "image/jpeg").split("/")[1];
+        const path = `${SIM_DIR}/req/${id}-${i}.${ext}`;
+        await Deno.writeFile(path, Uint8Array.from(atob(b.source.data), (c) => c.charCodeAt(0)));
+        return { type: b.type, file: path };
+      }
+      return b;
+    }));
+  }
+  const req = { id, role: opts.role ?? "pronto", purpose: opts.purpose, model: opts.model, effort: opts.effort,
+    max_tokens: opts.maxTokens, system: opts.system, user, schema: opts.schema };
+  await Deno.writeTextFile(`${SIM_DIR}/req/${id}.tmp`, JSON.stringify(req));
+  await Deno.rename(`${SIM_DIR}/req/${id}.tmp`, `${SIM_DIR}/req/${id}.json`);
+  const deadline = Date.now() + 30 * 60_000;
+  while (Date.now() < deadline) {
+    try {
+      const a = JSON.parse(await Deno.readTextFile(`${SIM_DIR}/res/${id}.json`));
+      const inTok = Math.ceil(JSON.stringify(req).length / 4);
+      const outTok = Math.ceil((a.text ?? "").length / 4);
+      // The API cuts off answers longer than max_tokens; so does the harness.
+      const cut = outTok > opts.maxTokens;
+      return {
+        model: opts.model,
+        usage: { input_tokens: inTok, output_tokens: outTok, cache_read_input_tokens: 0, simulated: true },
+        stop_reason: a.refusal ? "refusal" : cut ? "max_tokens" : "end_turn",
+        content: [{ type: "text", text: a.text ?? "" }],
+      };
+    } catch { await new Promise((r) => setTimeout(r, 500)); }
+  }
+  throw new Error("simulated call timed out");
+}
+
 export type Purpose = "receipt_read" | "daily_ideas" | "free_text" | "weekly" | "classify" | "exclusions";
 
 export async function models() {
@@ -31,6 +79,7 @@ export async function askJson<T>(opts: {
   effort: "low" | "medium" | "high";
   maxTokens: number;
   participantId: string | null;
+  role?: "pronto" | "harness"; // harness = the simulator's own helpers (test planner, judge, simulated person)
 }): Promise<T | null> {
   const isSonnet = opts.model.startsWith("claude-sonnet");
   const params = {
@@ -43,7 +92,9 @@ export async function askJson<T>(opts: {
   // On Sonnet, a declined request is retried server-side on a fallback model.
   let res: any;
   try {
-    res = isSonnet
+    res = SIM_DIR
+      ? await simulated(opts)
+      : isSonnet
       ? await client.beta.messages.create({
           ...params,
           betas: ["server-side-fallback-2026-07-01"],

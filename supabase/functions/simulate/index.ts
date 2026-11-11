@@ -265,6 +265,7 @@ const SCREEN = `You prepare one detail of a test fixture for Pronto, a Telegram 
 async function planScreen(test: unknown) {
   const { small } = await models();
   return await askJson<{ screen: string; presay: string }>({
+    role: "harness",
     purpose: "classify", model: small, system: SCREEN, user: JSON.stringify(test),
     schema: {
       type: "object",
@@ -280,6 +281,7 @@ async function planScreen(test: unknown) {
 
 async function plan(test: unknown, which: unknown) {
   return await askJson<{ spec: Spec; sends: unknown[] }>({
+    role: "harness",
     purpose: "classify", model: await harnessModel(which), system: PLAN, user: JSON.stringify(test), schema: SPEC_SCHEMA,
     effort: "low", maxTokens: 8000, participantId: null,
   });
@@ -518,6 +520,7 @@ const PICK = `A test step says which button to tap. Given the description and th
 async function pick(description: string, buttons: string[]) {
   const { small } = await models();
   const r = await askJson<{ index: number }>({
+    role: "harness",
     purpose: "classify", model: small, system: PICK,
     user: `Description: ${description}\nButtons:\n${buttons.map((b, i) => `${i}: ${b}`).join("\n")}`,
     schema: { type: "object", properties: { index: { type: "integer" } }, required: ["index"], additionalProperties: false },
@@ -539,6 +542,7 @@ action: "say" (write text), "tap" (button: its exact label), "label" (a photo of
 async function persona(body: any) {
   const { small } = await models();
   return await askJson<{ action: string; text: string; button: string; label_lines: string[] }>({
+    role: "harness",
     purpose: "classify", model: small, system: TESTER,
     user: JSON.stringify({ you: body.persona, time: body.time, today: body.today, pronto_said: body.recent, buttons: body.buttons }),
     schema: {
@@ -559,6 +563,7 @@ List every problem a real participant would notice: replies that ignore or misun
 async function review(body: any) {
   const { main } = await models();
   return await askJson<{ problems: { severity: string; what: string; quote: string }[] }>({
+    role: "harness",
     purpose: "classify", model: main, system: REVIEWER,
     user: JSON.stringify({ participant: body.persona, conversation: body.transcript, fridge_at_the_end: body.items }),
     schema: {
@@ -581,6 +586,7 @@ async function review(body: any) {
 
 async function grade(body: any) {
   return await askJson<{ pass: boolean; must_not_violated: string[]; reason: string; outdated: boolean; sim_problem: boolean }>({
+    role: "harness",
     purpose: "classify", model: await harnessModel(body.model), system: JUDGE,
     user: JSON.stringify({ test: body.test, transcript: body.transcript, before: body.before, after: body.after }),
     schema: {
