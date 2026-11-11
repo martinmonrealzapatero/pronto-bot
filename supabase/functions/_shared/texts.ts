@@ -103,7 +103,7 @@ export const T = {
   offPrompt: "Thanks for catching that. Tell me which item and what it should be, and I'll fix it.",
   fixed: "Thanks, I've fixed it. Here's the updated list:",
   labelPhoto:
-    "Quick favour: could you send photos of the labels on the meat and fresh pasta (one photo or several)? I'll read the use-by dates so I don't have to guess.",
+    "Quick favour: could you send photos of the labels on the meat and other fresh foods (one photo or several)? I'll read the use-by dates so I don't have to guess.",
   skip: "Skip",
   labelSkipped: "No problem. I'll use cautious dates, so some alerts may come earlier than needed.",
   labelThanks: "Thanks, that helps. I've updated the dates.",

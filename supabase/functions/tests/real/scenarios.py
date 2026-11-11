@@ -99,7 +99,7 @@ def reading(r):
     reply = r.receipt()
     r.expect(reply, r"Done\. I found \d+ items from Esselunga", "confirmation")
     r.never(reply, r"0 items|doesn't look like a receipt|hard to read|send it again", "receipt read cleanly")
-    r.expect(reply, r"labels on the meat and fresh pasta", "asks for labels")
+    r.expect(reply, r"labels on the meat and other fresh foods", "asks for labels")
     items = r.items()
     r.check(len(items) >= 38, f"expected about 41 items, got {len(items)}")
     by = {i["name"].lower(): i for i in items}
@@ -132,7 +132,7 @@ def labels_one_by_one(r):
 def label_request_then_photos(r):
     # The receipt flow's own request, then one label per photo.
     reply = r.receipt()
-    r.expect(reply, r"labels on the meat and fresh pasta", "asks for labels")
+    r.expect(reply, r"labels on the meat and other fresh foods", "asks for labels")
     reply = r.photo(label("FETTINE SOTTILI DI POLLO", "DA CONSUMARSI ENTRO", date_in(3)))
     r.expect(reply, r"Still to check", "keeps waiting for the other labels")
     r.never(reply, r"doesn't look like a receipt", "second label not read as a receipt")

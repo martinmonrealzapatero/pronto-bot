@@ -463,7 +463,8 @@ export async function saveReading(participantId: string, receiptId: string, x: E
 export function confirmationText(s: Saved): string {
   const parts = [`Done. I found ${s.foodCount} items from ${escapeHtml(s.store)} (€${s.total.toFixed(2)}).`];
   if (s.useFirst.length) parts.push(`<b>Use first:</b> ${s.useFirst.map(escapeHtml).join(", ")}.`);
-  if (s.hasFresh) parts.push("<b>Fresh pasta, veg and dairy</b> are fine for several days.");
+  // Honest about what was bought: no food named that may not be on this receipt (11 November).
+  if (s.hasFresh) parts.push("Your other fresh foods are fine for several days.");
   if (s.hasPantry) parts.push("<b>Pantry</b> items are noted too.");
   if (s.pastDate) parts.push(`\n\n${T.oldReceipt(onDate(new Date(`${s.pastDate.on}T12:00:00Z`), "Europe/Rome"), s.pastDate.names.slice(0, 5).map(escapeHtml).join(", "))}`);
   return parts.join(" ");
