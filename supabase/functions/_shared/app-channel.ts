@@ -133,6 +133,10 @@ export async function processAuthDeletions() {
       method: "DELETE", headers: { apikey: key, authorization: `Bearer ${key}` },
     }).catch(() => null);
     if (res && (res.ok || res.status === 404)) {
+      // Supabase's sign-in log can keep the email in its entries; remove them too
+      // (independent review, 11 November; verify on the project after deploying).
+      await sql`delete from auth.audit_log_entries where payload->>'actor_id' = ${q.auth_user_id}::text`
+        .catch((e) => console.error("app: could not clear the sign-in log for a deleted account", e?.message));
       await sql`delete from auth_deletions where auth_user_id = ${q.auth_user_id}`;
       done++;
     }

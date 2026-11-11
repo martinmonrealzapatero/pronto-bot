@@ -19,7 +19,7 @@ import { logEvent } from "./events.ts";
 import { blocklist, isBlocked } from "./safety.ts";
 import { lastReplies } from "./report.ts";
 import { shortName } from "./fridge-view.ts";
-import { NOT_FULLY_COOKED } from "./meals.ts";
+import { EGG_SAFE, NOT_FULLY_COOKED, RAW_DISH, RAW_EGG, SERVED_RAW } from "./meals.ts";
 import { T } from "./texts.ts";
 
 export type OpenKind = "question" | "not_available" | "complaint" | "unclear";
@@ -85,7 +85,9 @@ export async function openReply(
 // "avoid": the reply or a food it suggests names something on that list.
 export async function check(pid: string, reply: string, suggested: string[]): Promise<"ok" | "avoid" | "unsafe" | "empty"> {
   if (!reply) return "empty";
-  if (NOT_FULLY_COOKED.test(reply)) return "unsafe";
+  // Undercooked or raw meat, fish or eggs: never left to the prompt alone.
+  if (NOT_FULLY_COOKED.test(reply) || SERVED_RAW.test(reply) || RAW_DISH.test(reply)) return "unsafe";
+  if (RAW_EGG.test(reply) && !EGG_SAFE.test(reply)) return "unsafe";
   if (isBlocked(`${reply} ${suggested.join(" ")}`, await blocklist(pid))) return "avoid";
   return "ok";
 }

@@ -23,7 +23,13 @@ const SUPABASE_URL = Deno.env.get("SUPABASE_URL") ?? "";
 const ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY") ?? "";
 // Local simulator only: lets tests act as a made-up account. LLM_SIM_DIR is
 // never set on Supabase, so this can't be switched on there.
-const DEV_AUTH = !!Deno.env.get("LLM_SIM_DIR") && Deno.env.get("APP_DEV_AUTH") === "1";
+// Also refused unless Supabase's address is a local one (independent review, 11 November).
+const DEV_AUTH = !!Deno.env.get("LLM_SIM_DIR") && Deno.env.get("APP_DEV_AUTH") === "1" &&
+  /^https?:\/\/(localhost|127\.0\.0\.1)(:|\/|$)/.test(Deno.env.get("SUPABASE_URL") ?? "");
+if (DEV_AUTH) console.warn("app: LOCAL TEST SIGN-IN IS ON (x-dev-user). Never on Supabase.");
+const UPLOADS_PER_DAY = 10;
+// Browsers' push services only: the server never posts to any other address.
+const PUSH_HOSTS = /^https:\/\/(fcm\.googleapis\.com|[a-z0-9.-]+\.push\.apple\.com|updates\.push\.services\.mozilla\.com|[a-z0-9.-]+\.notify\.windows\.com)\//;
 const MAX_UPLOAD = 10 * 1024 * 1024;
 const ORIGIN = Deno.env.get("APP_ORIGIN") ?? "*";
 
@@ -52,6 +58,31 @@ const updateId = () => 3_000_000_000_000 + Math.floor(Math.random() * 1_000_000_
 async function chatFor(authId: string): Promise<{ chat: number; pid: string | null }> {
   const [p] = await sql`select id, telegram_chat_id from participants where auth_user_id = ${authId}`;
   if (p) return { chat: Number(p.telegram_chat_id), pid: p.id };
+  // Two first requests at once must not start two sign-ups: one at a time per
+  // account within this copy of the function; across copies, the unique
+  // auth_user_id lets only one win, and the other request uses the winner's row.
+  const prev = starting.get(authId) ?? Promise.resolve();
+  const next = prev.catch(() => {}).then(async () => {
+    const [again] = await sql`select id, telegram_chat_id from participants where auth_user_id = ${authId}`;
+    if (again) return { chat: Number(again.telegram_chat_id), pid: again.id as string | null };
+    try {
+      return await firstSignUp(authId);
+    } catch (e: any) {
+      if (e?.code !== "23505") throw e;
+      const [won] = await sql`select id, telegram_chat_id from participants where auth_user_id = ${authId}`;
+      return { chat: Number(won.telegram_chat_id), pid: won.id as string | null };
+    }
+  });
+  starting.set(authId, next);
+  try {
+    return await next;
+  } finally {
+    if (starting.get(authId) === next) starting.delete(authId);
+  }
+}
+const starting = new Map<string, Promise<{ chat: number; pid: string | null }>>();
+
+async function firstSignUp(authId: string): Promise<{ chat: number; pid: string | null }> {
   const [{ n }] = await sql`select nextval('app_chat_seq')::bigint as n`;
   const chat = APP_CHAT_BASE + Number(n);
   await handleUpdate({ update_id: updateId(), message: { message_id: 0, date: 0, from: { id: chat }, chat: { id: chat, type: "private" }, text: "/start" } });
@@ -75,6 +106,8 @@ Deno.serve(async (req) => {
   if (req.method !== "POST") return json({ error: "not found" }, 404);
   const authId = await signedInUser(req);
   if (!authId) return json({ error: "sign in" }, 401);
+  // Biggest allowed request: a 10 MB file as base64, plus a little.
+  if (Number(req.headers.get("content-length") ?? 0) > 14 * 1024 * 1024) return json({ error: "file too big" }, 413);
   const body = await req.json().catch(() => ({}));
 
   try {
@@ -122,6 +155,11 @@ Deno.serve(async (req) => {
       }
 
       case "upload": {
+        // Only approved participants, and a daily limit (independent review, 11 November).
+        const [me] = await sql`select status from participants where id = ${pid}`;
+        if (me?.status !== "approved") return json({ error: "Receipts can be added once Martin has approved your sign-up." }, 403);
+        const [{ n }] = await sql`select count(*)::int as n from app_uploads where participant_id = ${pid} and created_at > now() - interval '1 day'`;
+        if (n >= UPLOADS_PER_DAY) return json({ error: "That's the most receipts for today. Try again tomorrow." }, 429);
         const type = String(body.media_type ?? "");
         if (!/^(image\/(jpeg|png|webp|heic)|application\/pdf)$/.test(type)) return json({ error: "photo or PDF only" }, 400);
         const bytes = Uint8Array.from(atob(String(body.base64 ?? "")), (c) => c.charCodeAt(0));
@@ -139,12 +177,13 @@ Deno.serve(async (req) => {
 
       case "push": {
         const s = body.subscription;
-        if (typeof s?.endpoint !== "string" || !s.endpoint.startsWith("https://") || typeof s?.keys?.p256dh !== "string") {
+        if (typeof s?.endpoint !== "string" || !PUSH_HOSTS.test(s.endpoint) || typeof s?.keys?.p256dh !== "string") {
           return json({ error: "bad subscription" }, 400);
         }
         await sql`
           insert into push_subscriptions (participant_id, endpoint, keys) values (${pid}, ${s.endpoint}, ${sql.json({ p256dh: s.keys.p256dh, auth: String(s.keys.auth ?? "") })})
-          on conflict (endpoint) do update set participant_id = excluded.participant_id, keys = excluded.keys`;
+          on conflict (endpoint) do update set keys = excluded.keys
+          where push_subscriptions.participant_id = excluded.participant_id`;
         return json({ ok: true });
       }
     }

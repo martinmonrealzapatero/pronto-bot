@@ -84,13 +84,19 @@ const SCHEMA = {
 const RAW_WORDS = /\braw\b|\bcrud[oa]\b|tartare|carpaccio/i;
 // Dishes usually made with raw egg: allowed only when the idea says the
 // eggs are cooked or left out.
-const RAW_EGG = /tiramis|\braw eggs?\b|uova crude|mayonnaise|maionese|zabaglione|eggnog|mousse/i;
-const EGG_SAFE = /egg[- ]free|without eggs?|no eggs?|senza uova|cooked eggs?|pasteuri[sz]ed/i;
+export const RAW_EGG = /tiramis|\braw eggs?\b|uova crude|mayonnaise|maionese|zabaglione|eggnog|mousse/i;
+export const EGG_SAFE = /egg[- ]free|without eggs?|no eggs?|senza uova|cooked eggs?|pasteuri[sz]ed/i;
 // Wording that leaves eggs or meat not fully cooked ("yolks to your liking",
 // "runny", "medium-rare"): a recipe with it is rejected and written again.
 export const NOT_FULLY_COOKED =
   /to your liking|runny|soft[- ]?(boiled|yolk|set)|jammy|dippy|sunny[- ]side|over[- ]easy|\brare\b|medium[- ]rare|still pink|slightly pink|a little pink|pink in the (middle|centre|center)/i;
-const SERVED_RAW = /\b(serve[sd]?|eat(en)?|enjoy(ed)?)\s+(it\s+)?raw\b|\bcrud[oa]\b|carpaccio/i;
+export const SERVED_RAW = /\b(serve[sd]?|eat(en)?|enjoy(ed)?)\s+(it\s+)?raw\b|\bcrud[oa]\b|carpaccio/i;
+
+// Open answers (open-reply.ts): raw meat, fish or egg dishes, by name or by
+// description. Stricter than the meal filter, because an open answer has no
+// food list to check against (independent review, 11 November).
+export const RAW_DISH =
+  /tartare|tartar\b|carpaccio|\bcrud[oa]\b|sushi|sashimi|ceviche|poke\b|raw (meat|beef|steak|mince|chicken|pork|fish|salmon|tuna|egg|eggs|yolk)/i;
 
 function daysLeft(d: Date | null): number | null {
   if (!d) return null;

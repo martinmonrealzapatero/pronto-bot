@@ -491,3 +491,14 @@ Deno.test("peanut dishes are blocked", () => {
   assertEquals(isBlocked("Chicken kung pao with rice", words), true);
   assertEquals(isBlocked("Chicken with penne and salad", words), false);
 });
+
+// 11 November (independent review): open answers block raw meat, fish and egg dishes in code.
+import { EGG_SAFE, RAW_DISH, RAW_EGG, SERVED_RAW } from "../_shared/meals.ts";
+Deno.test("open answers: raw dishes are caught", () => {
+  const unsafe = (t: string) => SERVED_RAW.test(t) || RAW_DISH.test(t) || (RAW_EGG.test(t) && !EGG_SAFE.test(t));
+  assertEquals(unsafe("Beef tartare is lovely with capers and a raw yolk"), true);
+  assertEquals(unsafe("Slice it thin for carpaccio"), true);
+  assertEquals(unsafe("Make a quick tiramisu with mascarpone"), true);
+  assertEquals(unsafe("An egg-free tiramisu works well"), false);
+  assertEquals(unsafe("Fry the mince until no pink is left"), false);
+});
