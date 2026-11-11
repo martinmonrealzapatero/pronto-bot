@@ -1,0 +1,75 @@
+// Sign in with an email address and a one-time code (Supabase Auth).
+// The same screen starts sign-up: a new account is then sent Pronto's
+// welcome with the sign-up form, as /start did on Telegram.
+import { useState } from "react";
+import { ScrollView, StyleSheet, TextInput, View } from "react-native";
+import { supabase } from "./api";
+import { Action, T, styles } from "./ui";
+import { color, font, size, space } from "./theme";
+
+export default function SignIn() {
+  const [email, setEmail] = useState("");
+  const [code, setCode] = useState("");
+  const [sent, setSent] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+
+  async function sendCode() {
+    setBusy(true); setError("");
+    const { error } = await supabase.auth.signInWithOtp({ email: email.trim(), options: { shouldCreateUser: true } });
+    setBusy(false);
+    if (error) return setError("That email address didn't work. Check it and try again.");
+    setSent(true);
+  }
+  async function checkCode() {
+    setBusy(true); setError("");
+    const { error } = await supabase.auth.verifyOtp({ email: email.trim(), token: code.trim(), type: "email" });
+    setBusy(false);
+    if (error) setError("That code didn't match or has expired. Check the latest email, or send a new code.");
+  }
+
+  return (
+    <ScrollView style={styles.page} contentContainerStyle={[styles.column, { paddingTop: space(20) }]} keyboardShouldPersistTaps="handled">
+      <T kind="hero">Tavola</T>
+      <T style={{ marginTop: space(3), maxWidth: 420 }}>
+        Your fridge, from your receipts, and what to cook from it tonight.
+      </T>
+      <View style={{ marginTop: space(10), gap: space(3) }}>
+        {!sent ? (
+          <>
+            <T kind="small">Your email address. We'll send you a code to sign in.</T>
+            <TextInput
+              style={s.input} value={email} onChangeText={setEmail} autoComplete="email" inputMode="email"
+              autoCapitalize="none" placeholder="name@example.com" placeholderTextColor={color.stem}
+              accessibilityLabel="Email address" onSubmitEditing={sendCode}
+            />
+            <Action kind="strong" label={busy ? "Sending…" : "Send code"} disabled={busy || !email.includes("@")} onPress={sendCode} />
+          </>
+        ) : (
+          <>
+            <T kind="small">We sent a code to {email.trim()}. It can take a minute to arrive.</T>
+            <TextInput
+              style={[s.input, s.code]} value={code} onChangeText={(v) => setCode(v.replace(/\D/g, ""))} inputMode="numeric"
+              autoComplete="one-time-code" maxLength={8} placeholder="Code" placeholderTextColor={color.stem}
+              accessibilityLabel="Sign-in code" onSubmitEditing={checkCode}
+            />
+            <Action kind="strong" label={busy ? "Checking…" : "Sign in"} disabled={busy || code.length < 6} onPress={checkCode} />
+            <Action kind="quiet" label="Use a different email" onPress={() => { setSent(false); setCode(""); }} />
+          </>
+        )}
+        {!!error && <T style={{ color: color.passata }}>{error}</T>}
+      </View>
+      <T kind="small" style={{ marginTop: space(12) }}>
+        Project Tavola is a small pilot run by Martin. Joining asks for a short sign-up and Martin's approval.
+      </T>
+    </ScrollView>
+  );
+}
+
+const s = StyleSheet.create({
+  input: {
+    borderWidth: 1.5, borderColor: color.basil, borderRadius: 12, paddingHorizontal: space(4), paddingVertical: space(3),
+    fontFamily: font.body, fontSize: size.m, color: color.basil, backgroundColor: color.shelf, minHeight: 48,
+  },
+  code: { fontFamily: font.display, fontSize: size.l, letterSpacing: 6 },
+});

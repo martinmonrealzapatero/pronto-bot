@@ -29,7 +29,7 @@ const ORIGIN = Deno.env.get("APP_ORIGIN") ?? "*";
 
 const cors = {
   "access-control-allow-origin": ORIGIN,
-  "access-control-allow-headers": "authorization, content-type, apikey, x-client-info",
+  "access-control-allow-headers": `authorization, content-type, apikey, x-client-info${DEV_AUTH ? ", x-dev-user" : ""}`,
   "access-control-allow-methods": "POST, OPTIONS",
 };
 const json = (body: unknown, status = 200) =>

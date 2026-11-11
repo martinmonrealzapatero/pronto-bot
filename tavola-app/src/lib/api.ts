@@ -1,0 +1,40 @@
+// The app's only connection to Pronto: the `app` function on Supabase.
+// Sign-in is Supabase Auth (email + one-time code). The app never reads the
+// database directly.
+import { createClient } from "@supabase/supabase-js";
+
+const URL = process.env.EXPO_PUBLIC_SUPABASE_URL ?? "";
+const KEY = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY ?? "";
+const APP_URL = process.env.EXPO_PUBLIC_APP_URL || `${URL}/functions/v1/app`;
+const DEV_USER = process.env.EXPO_PUBLIC_DEV_USER ?? "";
+
+export const supabase = createClient(URL || "http://localhost", KEY || "local", {
+  auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false },
+});
+
+export const devMode = !!DEV_USER;
+
+export type Button = { text: string; data?: string; url?: string };
+export type FeedItem = { id: number; text: string; html: boolean; at: string; buttons: Button[][] };
+export type Item = {
+  id: string; name: string; group: string; storage: string; status: string;
+  use_by: string | null; packs: number; frozen: string | null;
+};
+
+export class SignedOut extends Error {}
+
+export async function call<T>(action: string, body: Record<string, unknown> = {}): Promise<T> {
+  const headers: Record<string, string> = { "content-type": "application/json" };
+  if (DEV_USER) headers["x-dev-user"] = DEV_USER;
+  else {
+    const { data } = await supabase.auth.getSession();
+    if (!data.session) throw new SignedOut();
+    headers.authorization = `Bearer ${data.session.access_token}`;
+    headers.apikey = KEY;
+  }
+  const res = await fetch(APP_URL, { method: "POST", headers, body: JSON.stringify({ action, ...body }) });
+  if (res.status === 401) throw new SignedOut();
+  const out = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(out.error ?? "Pronto didn't answer. Check your connection and try again.");
+  return out as T;
+}
