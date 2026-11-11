@@ -397,7 +397,7 @@ export const T = {
   goneWhich: (food: string) => `Which ${food} is finished?`,
   lowWhich: (food: string) => `Which ${food} is running low?`,
   healthConcern:
-    "I'm sorry you're not feeling well. I can't give health advice: please contact a doctor or pharmacist, or call 112 in an emergency.",
+    "I can't give health advice, so I'm not the right one to ask about this. Please check with a doctor or pharmacist, or call 112 in an emergency.",
   frozenSince: (when: string) => `frozen ${when}`,
   defrostingMark: "defrosting",
   freezerQuestionFailed: "I couldn't answer that just now. Please try again in a moment, or check the pack.",
