@@ -53,8 +53,10 @@ Telegram goes away, so three things replace what it did:
 | Delivered the evening ideas | **Notifications**: web push (Apple's or Google's push service delivers a short "Your dinner ideas are ready", with no food or personal data in it) | A new delivery service; nothing personal passes through it |
 | Hosted the conversation | **Hosting** the app's files (no personal data; code only) | One more provider, for code files only |
 
-Receipt photos: uploaded to the `app` function, read by Claude, and not stored, as now.
-Message text: still never stored.
+Receipt photos: uploaded to the `app` function, read by Claude, and kept encrypted for at most
+48 hours so they can be read again after "Something's off" (Telegram used to hold them). Pronto's own
+messages to the person are kept encrypted for 7 days. Message text the person writes: still never stored.
+Draft notice changes: `docs/privacy-notice-app-changes.md`.
 
 The privacy notice and the sign-up consent must be updated before anyone uses the app.
 Claude drafts the changes; Martin approves them.
@@ -68,6 +70,12 @@ Claude drafts the changes; Martin approves them.
 5. Security, privacy and code review (the installed plugins), then a full simulated week of use.
 6. With Martin's go-ahead: deploy to the test setup and a small real-API test.
 7. Martin and test accounts use it for a few days, then invite participants.
+
+## Status (11 November, evening)
+
+Built and tested on the private copy: the `app` function, sign-in link, feed, taps (forged taps refused),
+receipt upload and reading, Kitchen, ideas, and the web app screens. Waiting on: independent security
+review, Martin's approval of the privacy changes, then deploy and a small real-API test.
 
 ## Decisions (Martin, 11 November)
 
