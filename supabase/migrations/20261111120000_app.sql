@@ -53,7 +53,7 @@ create table if not exists auth_deletions (
 );
 alter table auth_deletions enable row level security;
 
-create or replace function queue_auth_deletion() returns trigger language plpgsql as $$
+create or replace function queue_auth_deletion() returns trigger language plpgsql set search_path = public as $$
 begin
   if old.auth_user_id is not null then
     insert into auth_deletions (auth_user_id) values (old.auth_user_id) on conflict do nothing;
