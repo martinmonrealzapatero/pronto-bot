@@ -6,7 +6,7 @@ import { useFeed } from "../lib/feed";
 import { Action, Busy, Message, T, styles } from "../lib/ui";
 import { color, font, size, space } from "../lib/theme";
 
-const STARTERS = ["What's expiring soon?", "Ideas for 4 on Saturday", "Can I refreeze the mince?", "Pause messages for a week"];
+const STARTERS = ["What's expiring soon?", "Ideas for 4 on Saturday", "Can I refreeze the mince?", "I'm away until Sunday"];
 
 export default function Ask() {
   const feed = useFeed();

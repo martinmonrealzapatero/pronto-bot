@@ -19,9 +19,18 @@ export type FeedItem = { id: number; text: string; html: boolean; at: string; bu
 export type Item = {
   id: string; name: string; group: string; storage: string; status: string;
   use_by: string | null; packs: number; frozen: string | null;
+  // Days until its date, worked out by Pronto in your time zone. Negative: the
+  // date has passed. null: no countdown (pantry, freezer, "may have").
+  days_left: number | null;
+  from_label: boolean;
 };
+// "Your week": the same words as the Sunday summary. null when switched off.
+export type Week = { lines: string[]; run: string; note: string } | null;
+export type Change = "finished" | "binned" | "low" | "opened" | "froze" | "took_out" | "still_have";
 
 export class SignedOut extends Error {}
+// The person left the pilot: everything is deleted and the account is closed.
+export class Left extends Error {}
 
 export async function call<T>(action: string, body: Record<string, unknown> = {}): Promise<T> {
   const headers: Record<string, string> = { "content-type": "application/json" };
@@ -34,6 +43,7 @@ export async function call<T>(action: string, body: Record<string, unknown> = {}
   }
   const res = await fetch(APP_URL, { method: "POST", headers, body: JSON.stringify({ action, ...body }) });
   if (res.status === 401) throw new SignedOut();
+  if (res.status === 410) throw new Left();
   const out = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(out.error ?? "Pronto didn't answer. Check your connection and try again.");
   return out as T;

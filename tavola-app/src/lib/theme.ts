@@ -8,7 +8,7 @@ export const color = {
   line: "#DCE3E1", // dividers
   passata: "#C2341F", // use today (4.9:1 on frost)
   amber: "#8F5B00", // use soon (5.6:1 on frost)
-  herb: "#2F7D5B", // fine
+  herb: "#2F7D5B", // fine (4.6:1 on frost)
   ice: "#2C6488", // frozen (5.9:1 on frost)
 };
 
@@ -24,11 +24,13 @@ export const size = { xs: 13, s: 15, m: 17, l: 21, xl: 28, xxl: 40 };
 
 export const space = (n: number) => n * 4;
 
-// How soon a food must be used, in words and colour.
-export function urgency(useBy: string | null): { label: string; tone: string } {
-  if (!useBy) return { label: "", tone: color.stem };
-  const days = Math.round((new Date(useBy + "T12:00:00").getTime() - Date.now()) / 86_400_000);
-  if (days <= 0) return { label: "today", tone: color.passata };
+// How soon a food must be used, in words and colour. The days come from
+// Pronto (the person's own time zone), never from this device's clock.
+// A date that has passed is said as that, never as "today".
+export function urgency(days: number | null): { label: string; tone: string } {
+  if (days === null || days === undefined) return { label: "", tone: color.stem };
+  if (days < 0) return { label: "past its date", tone: color.passata };
+  if (days === 0) return { label: "today", tone: color.passata };
   if (days === 1) return { label: "by tomorrow", tone: color.passata };
   if (days <= 3) return { label: `in ${days} days`, tone: color.amber };
   return { label: `in ${days} days`, tone: color.herb };

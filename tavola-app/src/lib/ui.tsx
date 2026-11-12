@@ -70,6 +70,11 @@ export function Message({ item, onTap, busy }: { item: FeedItem; onTap: (b: B) =
   );
 }
 
+// A quiet raised panel for one thing worth a look (your week, a first step).
+export function Card({ children, label }: { children: ReactNode; label?: string }) {
+  return <View style={styles.card} accessibilityLabel={label}>{children}</View>;
+}
+
 export function Busy({ label }: { label: string }) {
   return (
     <View style={styles.busy} accessibilityLiveRegion="polite">
@@ -91,6 +96,10 @@ export const styles = StyleSheet.create({
   message: { paddingVertical: space(4), borderBottomWidth: 1, borderBottomColor: color.line, gap: space(3) },
   buttons: { flexDirection: "row", flexWrap: "wrap", gap: space(2) },
   busy: { flexDirection: "row", alignItems: "center", gap: space(2), paddingVertical: space(3) },
+  card: {
+    backgroundColor: color.shelf, borderRadius: 16, borderWidth: 1, borderColor: color.line,
+    padding: space(5), gap: space(2),
+  },
   page: { flex: 1, backgroundColor: color.frost },
   column: { width: "100%", maxWidth: 560, alignSelf: "center", paddingHorizontal: space(5), paddingBottom: space(28) },
 });

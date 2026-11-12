@@ -1,35 +1,51 @@
-// Today: the one food that most needs using, then tonight's ideas.
-import { useCallback, useEffect, useState } from "react";
+// Today: the one thing to do next, then tonight's ideas.
+// What "next" is depends on where the person is: sign up, add a first
+// receipt, check foods whose date has passed, or cook the food that most
+// needs using. One thing at the top, never a list of chores.
+import { useCallback, useEffect } from "react";
 import { RefreshControl, ScrollView, View } from "react-native";
 import { router } from "expo-router";
-import { call, FeedItem, Item, SignedOut, supabase } from "../lib/api";
+import { FeedItem, SignedOut, supabase } from "../lib/api";
 import { useFeed } from "../lib/feed";
-import { Action, Busy, Message, T, styles } from "../lib/ui";
-import { color, space, urgency } from "../lib/theme";
+import { Action, Busy, Card, Message, T, styles } from "../lib/ui";
+import { color, font, space, urgency } from "../lib/theme";
 import PushPrompt from "../lib/push";
 
 const isIdeas = (m: FeedItem) => m.buttons.flat().some((b) => b.data?.startsWith("s:"));
 
+// Before the person is in: where they are, in one plain sentence.
+const WAITING: Record<string, string> = {
+  code_issued: "Start with the short sign-up below. It takes about 4 minutes.",
+  form_received: "Your sign-up is with Martin. You'll see it here as soon as you're in.",
+  waitlisted: "The pilot is full right now. Your answer about the waiting list is below.",
+  declined: "Martin couldn't take you into the pilot this time.",
+};
+
 export default function Today() {
   const feed = useFeed();
-  const [items, setItems] = useState<Item[]>([]);
 
   const load = useCallback(async () => {
     try {
       await feed.refresh();
-      setItems((await call<{ items: Item[] }>("kitchen")).items);
+      await feed.loadKitchen();
     } catch (e) {
       if (e instanceof SignedOut) supabase.auth.signOut();
     }
   }, []);
   useEffect(() => void load(), [load]);
 
-  const urgent = items
-    .filter((i) => i.storage !== "freezer" && i.use_by)
-    .sort((a, b) => (a.use_by! < b.use_by! ? -1 : 1))[0];
+  const approved = feed.status === "approved";
+  const paused = feed.status === "paused";
+  const items = feed.kitchen ?? [];
+  const dated = items.filter((i) => i.days_left !== null);
+  const past = dated.filter((i) => i.days_left! < 0);
+  // "Use first" only for something that really is soon: within 3 days.
+  const urgent = dated.filter((i) => i.days_left! >= 0 && i.days_left! <= 3).sort((a, b) => a.days_left! - b.days_left!)[0];
   const ideas = [...feed.items].reverse().find(isIdeas);
   const latest = feed.items.filter((m) => m !== ideas).slice(-3);
-  const approved = feed.status === "approved";
+  // Approved, the kitchen has loaded, and nothing is in it yet.
+  const firstReceipt = approved && feed.kitchen !== null && items.length === 0;
+  const week = feed.week;
 
   return (
     <ScrollView style={styles.page} contentContainerStyle={[styles.column, { paddingTop: space(14) }]}
@@ -38,29 +54,60 @@ export default function Today() {
         <View accessibilityRole="header">
           <T kind="small">Use first</T>
           <T kind="hero">{urgent.name}</T>
-          <T kind="heading" style={{ color: urgency(urgent.use_by).tone }}>{urgency(urgent.use_by).label}</T>
+          <T kind="heading" style={{ color: urgency(urgent.days_left).tone }}>{urgency(urgent.days_left).label}</T>
         </View>
       ) : (
-        <T kind="hero">Today</T>
+        <T kind="hero">{paused ? "Paused" : "Today"}</T>
       )}
 
-      {!approved && feed.status !== "" && (
-        <T style={{ marginTop: space(4) }}>
-          {feed.status === "form_received"
-            ? "Your sign-up is with Martin. You'll see it here as soon as you're in."
-            : "Start with the short sign-up below."}
-        </T>
+      {!!WAITING[feed.status] && <T style={{ marginTop: space(4) }}>{WAITING[feed.status]}</T>}
+      {approved && items.length > 0 && !urgent && past.length === 0 && (
+        <T kind="small" style={{ marginTop: space(2) }}>Nothing on your list needs using in the next 3 days.</T>
       )}
 
-      {approved && (
+      {paused && (
+        <View style={{ marginTop: space(4), gap: space(4) }}>
+          <T>Pronto isn't sending you anything. Your kitchen list is kept as it was.</T>
+          <Action kind="strong" label="Start again" disabled={!!feed.busy} onPress={() => feed.resume().then(load).catch(() => {})} />
+        </View>
+      )}
+
+      {firstReceipt && (
+        <View style={{ marginTop: space(6) }}>
+          <Card>
+            <T kind="heading">Add your first receipt</T>
+            <T>Take a photo of your latest supermarket receipt. Pronto reads it, builds your kitchen list, and suggests what to cook from it.</T>
+            <View style={{ marginTop: space(2), alignItems: "flex-start" }}>
+              <Action kind="strong" label="Add a receipt" onPress={() => router.navigate("/receipt")} />
+            </View>
+          </Card>
+        </View>
+      )}
+
+      {approved && past.length > 0 && (
+        <View style={{ marginTop: space(6) }}>
+          <Card>
+            <T kind="heading">{past.length === 1 ? "1 food to check" : `${past.length} foods to check`}</T>
+            <T>
+              {past.length === 1 ? "Its date on your list has passed." : "Their dates on your list have passed."} Tell Pronto what
+              happened to {past.length === 1 ? "it" : "them"}, so tonight's ideas use what you really have.
+            </T>
+            <View style={{ marginTop: space(2), alignItems: "flex-start" }}>
+              <Action label="Check in Kitchen" onPress={() => router.navigate("/kitchen")} />
+            </View>
+          </Card>
+        </View>
+      )}
+
+      {approved && !firstReceipt && (
         <View style={{ marginTop: space(10) }}>
           <T kind="title">Tonight</T>
           {ideas ? (
             <Message item={ideas} busy={!!feed.busy} onTap={(b) => feed.tap(ideas, b).catch(() => {})} />
           ) : (
-            <View style={{ marginTop: space(3), gap: space(3) }}>
+            <View style={{ marginTop: space(3), gap: space(3), alignItems: "flex-start" }}>
               <T kind="small">Ideas come around dinner time. You can ask for them now.</T>
-              <Action kind="strong" label="Get ideas now" disabled={!!feed.busy} onPress={() => feed.say("ideas for tonight").catch(() => {})} />
+              <Action kind="strong" label="Get ideas now" disabled={!!feed.busy} onPress={() => feed.say("ideas").catch(() => {})} />
             </View>
           )}
         </View>
@@ -72,14 +119,22 @@ export default function Today() {
       {latest.length > 0 && (
         <View style={{ marginTop: space(10) }}>
           <T kind="title">From Pronto</T>
-          {latest.map((m) => <Message key={m.id} item={m} busy={!!feed.busy} onTap={(b) => feed.tap(m, b).catch(() => {})} />)}
+          {latest.map((m) => <Message key={m.id} item={m} busy={!!feed.busy} onTap={(b) => feed.tap(m, b).then(load).catch(() => {})} />)}
+        </View>
+      )}
+
+      {approved && week && (week.lines.length > 0 || !!week.run) && (
+        <View style={{ marginTop: space(10) }}>
+          <Card label="Your week">
+            <T kind="small">Your week</T>
+            {week.lines.map((l) => <T key={l}>{l}</T>)}
+            {!!week.run && <T style={{ fontFamily: font.bodyBold, color: color.herb }}>{week.run}</T>}
+            <T kind="small">{week.note} You can hide this in Settings.</T>
+          </Card>
         </View>
       )}
 
       {approved && <PushPrompt />}
-      <View style={{ marginTop: space(12) }}>
-        <Action kind="quiet" label="Settings" onPress={() => router.navigate("/settings")} />
-      </View>
     </ScrollView>
   );
 }

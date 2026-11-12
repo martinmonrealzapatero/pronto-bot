@@ -52,6 +52,9 @@ export default function Receipt() {
         <Action label="Choose a photo" disabled={!!feed.busy} onPress={() => photo(false)} />
         <Action label="Choose a PDF" disabled={!!feed.busy} onPress={pdf} />
       </View>
+      <T kind="small" style={{ marginTop: space(4) }}>
+        If Pronto asks for a photo of a label, add it here in the same way.
+      </T>
       {feed.busy ? <Busy label={feed.busy} /> : null}
       {!!feed.error && <T style={{ color: color.passata, marginTop: space(3) }}>{feed.error}</T>}
       <View style={{ marginTop: space(6) }}>

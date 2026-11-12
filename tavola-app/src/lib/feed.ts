@@ -1,18 +1,27 @@
-// Pronto's messages, shared by Today and Ask: one list, kept in memory while the app is open.
+// Pronto's messages and the person's state, shared by every screen: one copy,
+// kept in memory while the app is open.
 import { useCallback, useEffect, useState } from "react";
-import { Button, call, FeedItem } from "./api";
+import { Button, call, Change, FeedItem, Item, Left, Week } from "./api";
 
 let shared: FeedItem[] = [];
 let status = "";
+let week: Week = null;
+let weekOn = true;
+let items: Item[] | null = null;
+// Set when the person has left: Pronto's last words, shown once on a plain page.
+let left = "";
 const listeners = new Set<() => void>();
 const emit = () => listeners.forEach((l) => l());
 
-function merge(items: FeedItem[]) {
+const GOODBYE = "You've left the pilot and everything we held about you has been deleted. Thank you for trying Pronto.";
+
+function merge(feed: FeedItem[]) {
   const byId = new Map(shared.map((m) => [m.id, m]));
-  for (const m of items) byId.set(m.id, m);
+  for (const m of feed) byId.set(m.id, m);
   shared = [...byId.values()].sort((a, b) => a.id - b.id);
-  emit();
 }
+
+type Reply = { feed?: FeedItem[]; status?: string; left?: string; items?: Item[]; week?: Week; week_on?: boolean };
 
 export function useFeed() {
   const [, setTick] = useState(0);
@@ -24,13 +33,24 @@ export function useFeed() {
     return () => void listeners.delete(l);
   }, []);
 
-  const run = useCallback(async (label: string, fn: () => Promise<{ feed?: FeedItem[] }>) => {
+  const run = useCallback(async (label: string, fn: () => Promise<Reply>) => {
     setBusy(label);
     setError("");
     try {
       const out = await fn();
       if (out.feed) merge(out.feed);
+      if (out.status) status = out.status;
+      if (out.items) items = out.items;
+      if (out.week !== undefined) week = out.week;
+      if (out.week_on !== undefined) weekOn = out.week_on;
+      if (out.status === "left") left = out.left || GOODBYE;
+      emit();
     } catch (e: any) {
+      if (e instanceof Left) {
+        left = left || GOODBYE;
+        emit();
+        return;
+      }
       setError(e?.message ?? "Something went wrong. Try again.");
       throw e;
     } finally {
@@ -41,17 +61,25 @@ export function useFeed() {
   return {
     items: shared,
     status,
+    week,
+    weekOn,
+    kitchen: items,
+    left,
     busy,
     error,
     refresh: () => run("Checking for news…", async () => {
-      const out = await call<{ status: string; feed: FeedItem[]; push_key: string | null }>("me");
-      status = out.status;
+      const out = await call<Reply & { push_key: string | null }>("me");
       pushKey = out.push_key;
       return out;
     }),
+    loadKitchen: () => run("", () => call<Reply>("kitchen")),
     say: (text: string) => run("Pronto is thinking…", () => call("say", { text })),
     tap: (item: FeedItem, b: Button) => run("Pronto is thinking…", () => call("tap", { id: item.id, data: b.data })),
     upload: (media_type: string, base64: string) => run("Reading your receipt… this takes about a minute.", () => call("upload", { media_type, base64 })),
+    // A Kitchen change by tap: done at once, no waiting for an answer to be written.
+    change: (item: Item, change: Change) => run("Updating your kitchen…", () => call("item", { id: item.id, change })),
+    resume: () => run("Starting again…", () => call("resume")),
+    setWeek: (on: boolean) => run("Saving…", () => call("prefs", { week: on })),
   };
 }
 
