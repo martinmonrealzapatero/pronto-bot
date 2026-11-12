@@ -453,6 +453,9 @@ export const T = {
 // to something the app doesn't have are listed. app-channel.ts swaps them in.
 // New wording, waiting for Martin's approval.
 export const APP_T: Partial<Record<keyof typeof T, string>> = {
+  // Matches the app version of the notice: the app keeps the photo, encrypted, up to 48 hours.
+  privacy:
+    "Short version: we read your receipts with an AI service, keep the list of items until 60 days after the pilot ends, and keep the receipt photo, encrypted, for at most 48 hours. Full notice: https://docs.google.com/document/d/17C6XPpp8Dcy_BtVXnA43Zf122FfDXGzcKK2NIJejsbw/edit?usp=sharing. To leave and delete everything, just tell me.",
   youreIn:
     "You're in! 🎉 Add a photo or PDF of your latest supermarket receipt whenever you're ready (the Receipt tab). No need to hide anything: I remove card digits and loyalty numbers from what I keep. You can still cover them if you'd rather.",
   buttonsHint: "Today shows your ideas, Kitchen shows your food, and Ask is for anything else.",

@@ -630,3 +630,11 @@ Deno.test("app wording: nothing points to Telegram's buttons or commands", () =>
   assertEquals(forApp(TEXTS.healthConcern), TEXTS.healthConcern);
   assertEquals(forApp(TEXTS.leaveDone), TEXTS.leaveDone);
 });
+
+Deno.test("app users get the privacy answer that matches the app", async () => {
+  const { forApp } = await import("../_shared/app-channel.ts");
+  const { T } = await import("../_shared/texts.ts");
+  const out = forApp(T.privacy);
+  if (out.includes("don't store the receipt image")) throw new Error("app privacy answer still says no image is stored");
+  if (!out.includes("48 hours")) throw new Error("app privacy answer missing the 48 hours");
+});
