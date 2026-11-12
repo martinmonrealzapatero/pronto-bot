@@ -11,6 +11,9 @@
 //   tap     { id, data }     a button on one of Pronto's messages
 //   upload  { media_type, base64 }   a receipt photo or PDF
 //   kitchen                  fridge, freezer and pantry, for the Kitchen screen
+//   item    { id, change }   a Kitchen change by tap (finished, binned, opened…), done in code
+//   resume                   messages back on after a pause
+//   prefs   { week }         "Your week" and the Sunday summary on or off
 //   push    { subscription } where to send "something new is waiting"
 import "../_shared/edge-runtime.ts";
 import { sql } from "../_shared/db.ts";
@@ -18,6 +21,11 @@ import { logError } from "../_shared/log.ts";
 import { handleUpdate } from "../telegram/handler.ts";
 import { APP_CHAT_BASE, feed, inAppRequest, processAuthDeletions, saveUpload } from "../_shared/app-channel.ts";
 import { shortName } from "../_shared/fridge-view.ts";
+import { logEvent } from "../_shared/events.ts";
+import { sendMessage } from "../_shared/telegram.ts";
+import { changeAllowed } from "../_shared/kitchen.ts";
+import { weekLines, weekOff, weekSummary, rhythmLine } from "../_shared/week.ts";
+import { T } from "../_shared/texts.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL") ?? "";
 const ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY") ?? "";
@@ -92,13 +100,29 @@ async function firstSignUp(authId: string): Promise<{ chat: number; pid: string 
 
 async function kitchen(pid: string) {
   const rows = await sql`
-    select id, name, food_group, storage, status, est_use_by::text as use_by, pack_count, frozen_at::date::text as frozen
-    from items where participant_id = ${pid} and status <> 'gone'
-    order by storage, est_use_by nulls last, name`;
+    select i.id, i.name, i.food_group, i.storage, i.status, i.est_use_by::text as use_by, i.pack_count,
+      i.frozen_at::date::text as frozen, i.shelf_life_source = 'pack_date' as from_label, i.is_staple,
+      (i.est_use_by - (now() at time zone coalesce(p.time_zone, 'Europe/Rome'))::date)::int as days_left
+    from items i join participants p on p.id = i.participant_id
+    where i.participant_id = ${pid} and i.status <> 'gone'
+    order by i.storage, i.est_use_by nulls last, i.name`;
   return rows.map((r) => ({
     id: r.id, name: shortName(r.name), group: r.food_group, storage: r.storage, status: r.status,
     use_by: r.use_by, packs: r.pack_count, frozen: r.frozen,
+    // Days until its date in the person's own time zone (negative: the date has passed).
+    // Pantry food and drinks keep, and breakfast staples are only "may have": no countdown for those.
+    days_left: ["pantry", "drink"].includes(r.food_group) || r.is_staple || r.storage === "freezer" ? null : r.days_left,
+    from_label: !!r.from_label,
   }));
+}
+
+// "Your week" for the Today screen: the same words as the Sunday summary.
+// null when the person switched it off.
+async function week(pid: string) {
+  if (await weekOff(pid)) return null;
+  const [p] = await sql`select coalesce(time_zone, 'Europe/Rome') as tz from participants where id = ${pid}`;
+  const w = await weekSummary(pid, p.tz);
+  return { lines: weekLines(w), run: rhythmLine(w), note: T.weekSource };
 }
 
 Deno.serve(async (req) => {
@@ -123,6 +147,12 @@ Deno.serve(async (req) => {
 
     const run = (update: Record<string, unknown>) =>
       inAppRequest(() => handleUpdate({ update_id: updateId(), ...update }));
+    // After anything Pronto did: the new messages, and where the person stands
+    // now ("left" once their data is deleted, so the app can say so and stop).
+    const reply = async (ids: number[]) => {
+      const [now] = await sql`select status from participants where id = ${pid}`;
+      return json({ status: now?.status ?? "left", feed: now ? await feed(pid, ids) : [], left: now ? undefined : T.leaveDone });
+    };
 
     switch (body.action) {
       case "me": {
@@ -131,6 +161,8 @@ Deno.serve(async (req) => {
           status: p?.status ?? "left",
           feed: await feed(pid, null, Math.max(0, Number(body.after ?? 0))),
           push_key: Deno.env.get("VAPID_PUBLIC_KEY") ?? null,
+          week: p?.status === "approved" ? await week(pid).catch(() => null) : null,
+          week_on: !(await weekOff(pid).catch(() => false)),
         });
       }
       case "feed":
@@ -140,7 +172,7 @@ Deno.serve(async (req) => {
         const text = String(body.text ?? "").trim().slice(0, 2000);
         if (!text) return json({ feed: [] });
         const { newIds } = await run({ message: { message_id: 0, date: 0, from, chat: chatRef, text } });
-        return json({ feed: await feed(pid, newIds) });
+        return reply(newIds);
       }
 
       case "tap": {
@@ -151,7 +183,7 @@ Deno.serve(async (req) => {
         const { newIds } = await run({
           callback_query: { id: `app:${updateId()}`, from, data, message: { message_id: id, chat: chatRef, text: mine.text } },
         });
-        return json({ feed: await feed(pid, [...new Set([id, ...newIds])]) });
+        return reply([...new Set([id, ...newIds])]);
       }
 
       case "upload": {
@@ -169,11 +201,44 @@ Deno.serve(async (req) => {
           ? { document: { file_id: fileId, mime_type: type, file_name: "receipt.pdf" } }
           : { photo: [{ file_id: fileId, width: 0, height: 0 }] };
         const { newIds } = await run({ message: { message_id: 0, date: 0, from, chat: chatRef, ...message } });
-        return json({ feed: await feed(pid, newIds) });
+        return reply(newIds);
       }
 
       case "kitchen":
         return json({ items: await kitchen(pid) });
+
+      case "item": {
+        // A tap on a food in Kitchen. Checked here (their own item, a change
+        // that makes sense for it), then done by Pronto's own code in the
+        // person's turn, like any other tap. No AI call.
+        const id = String(body.id ?? ""), change = String(body.change ?? "");
+        if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) return json({ error: "food not found" }, 400);
+        const [it] = await sql`
+          select i.status, i.storage, p.status as person from items i join participants p on p.id = i.participant_id
+          where i.id = ${id} and i.participant_id = ${pid}`;
+        if (!it || it.person !== "approved") return json({ error: "food not found" }, 404);
+        if (!changeAllowed(change, it as any)) return json({ error: "That change doesn't fit this food any more. Pull down to refresh." }, 409);
+        const { newIds } = await run({
+          callback_query: { id: `app:${updateId()}`, from, data: `ka:${change}:${id}`, message: { message_id: -1, chat: chatRef, text: "" } },
+        });
+        return json({ status: "approved", feed: await feed(pid, newIds), items: await kitchen(pid) });
+      }
+
+      case "resume": {
+        // [Start again] after a pause: messages back on, in code.
+        const [back] = await sql`update participants set status = 'approved', last_seen_at = now() where id = ${pid} and status = 'paused' returning id`;
+        if (!back) return reply([]);
+        await logEvent(pid, "unpaused");
+        const { newIds } = await inAppRequest(() => sendMessage(chat, T.welcomeBack));
+        return reply(newIds);
+      }
+
+      case "prefs": {
+        // "Your week" on Today and the Sunday summary: one switch for both.
+        if (typeof body.week !== "boolean") return json({ error: "nothing to change" }, 400);
+        if ((await weekOff(pid)) === body.week) await logEvent(pid, body.week ? "week_on" : "week_off");
+        return json({ week_on: body.week, week: body.week ? await week(pid).catch(() => null) : null });
+      }
 
       case "push": {
         const s = body.subscription;

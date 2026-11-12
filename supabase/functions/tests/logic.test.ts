@@ -502,3 +502,131 @@ Deno.test("open answers: raw dishes are caught", () => {
   assertEquals(unsafe("An egg-free tiramisu works well"), false);
   assertEquals(unsafe("Fry the mince until no pink is left"), false);
 });
+
+// --- Engagement review (12 November): your week, quiet mode, kitchen taps -----
+import { rhythm, rhythmLine, weekLines, weekStart } from "../_shared/week.ts";
+import { emptyListMessage, silence } from "../_shared/quiet.ts";
+import { changeAllowed } from "../_shared/kitchen.ts";
+import { forApp } from "../_shared/app-channel.ts";
+import { isSunday, weeklyText } from "../_shared/weekly.ts";
+import { APP_T, T as TEXTS } from "../_shared/texts.ts";
+
+const day = (s: string) => new Date(`${s}T12:00:00Z`);
+
+Deno.test("week: starts on Monday in the person's own time zone", () => {
+  assertEquals(weekStart(day("2026-11-12"), "Europe/Rome"), "2026-11-09"); // a Thursday
+  assertEquals(weekStart(day("2026-11-09"), "Europe/Rome"), "2026-11-09"); // a Monday
+  assertEquals(weekStart(day("2026-11-15"), "Europe/Rome"), "2026-11-09"); // a Sunday
+  // Sunday 23:30 in Rome is still that week; the same moment in Auckland is already Monday.
+  const lateSunday = new Date("2026-11-15T22:30:00Z");
+  assertEquals(weekStart(lateSunday, "Europe/Rome"), "2026-11-09");
+  assertEquals(weekStart(lateSunday, "Pacific/Auckland"), "2026-11-16");
+});
+
+Deno.test("rhythm: counts kept weeks, and an unfinished week is never a miss", () => {
+  assertEquals(rhythm([], "2026-11-09"), { weeks: 0, thisWeek: false });
+  assertEquals(rhythm(["2026-11-09"], "2026-11-09"), { weeks: 1, thisWeek: true });
+  // Nothing yet this week: the run is what it was last Sunday.
+  assertEquals(rhythm(["2026-11-02", "2026-10-26"], "2026-11-09"), { weeks: 2, thisWeek: false });
+  assertEquals(rhythm(["2026-11-09", "2026-11-02", "2026-10-26"], "2026-11-09"), { weeks: 3, thisWeek: true });
+});
+
+Deno.test("rhythm: one missed week is forgiven, two end the run quietly", () => {
+  // Kept, missed, kept, kept: the missed week isn't counted and doesn't reset.
+  assertEquals(rhythm(["2026-11-09", "2026-10-26", "2026-10-19"], "2026-11-09").weeks, 3);
+  // Two missed weeks in a row: only what came after counts.
+  assertEquals(rhythm(["2026-11-09", "2026-10-19", "2026-10-12"], "2026-11-09").weeks, 1);
+  // Back after a long gap, nothing done yet: no run, and nothing to show.
+  assertEquals(rhythm(["2026-09-07"], "2026-11-09").weeks, 0);
+});
+
+Deno.test("week: the words say only what is known, and nothing when there is nothing", () => {
+  assertEquals(weekLines({ meals: 0, used: 0, usedEur: 0, weeks: 0, thisWeek: false }), []);
+  assertEquals(weekLines({ meals: 1, used: 1, usedEur: 0.6, weeks: 1, thisWeek: true }), [
+    "1 meal cooked from your kitchen", "1 fresh food finished before its date",
+  ]);
+  assertEquals(weekLines({ meals: 4, used: 9, usedEur: 23.4, weeks: 3, thisWeek: true }), [
+    "4 meals cooked from your kitchen", "9 fresh foods finished before their date (about €23 of food)",
+  ]);
+  // A run is mentioned from the second week only, and never as something to lose.
+  assertEquals(rhythmLine({ meals: 0, used: 0, usedEur: 0, weeks: 1, thisWeek: true }), "");
+  assertEquals(rhythmLine({ meals: 0, used: 0, usedEur: 0, weeks: 3, thisWeek: true }), "Kitchen kept up to date 3 weeks in a row.");
+});
+
+Deno.test("weekly summary: no guilt, no pressure, no claim about money saved", () => {
+  const texts = [
+    weeklyText({ meals: 0, used: 0, usedEur: 0, weeks: 0, thisWeek: false }),
+    weeklyText({ meals: 4, used: 9, usedEur: 23.4, weeks: 3, thisWeek: true }),
+    TEXTS.silenceCheck, TEXTS.silenceKept, TEXTS.lowFridge, TEXTS.lowFridgeLater, TEXTS.firstReceiptNudge,
+    TEXTS.weekStopped, TEXTS.binned("spinach"), TEXTS.keptPastDate("spinach"),
+  ].join("\n");
+  assertEquals(/\bsaved?\b|streak|don't (lose|break)|keep it (up|going)|last chance|hurry|only \d+ (days?|hours?) left|you (missed|forgot|failed|wasted)|miss(ed)? (a|your)/i.test(texts), false);
+  assertEquals(weeklyText({ meals: 0, used: 0, usedEur: 0, weeks: 0, thisWeek: false }).includes("that's fine"), true);
+  assertEquals(isSunday("Europe/Rome", day("2026-11-15")), true);
+  assertEquals(isSunday("Europe/Rome", day("2026-11-12")), false);
+});
+
+Deno.test("quiet mode: asks once after 3 silent days, then rests until they come back", () => {
+  const now = day("2026-11-12");
+  const base = { approvedAt: day("2026-10-20"), keptGoingAt: null, askedAt: null, ideasSince: true };
+  assertEquals(silence({ ...base, lastSeen: day("2026-11-10") }, now), "active");
+  assertEquals(silence({ ...base, lastSeen: day("2026-11-08") }, now), "ask");
+  // Asked already since they were last here: never the same question twice.
+  assertEquals(silence({ ...base, lastSeen: day("2026-11-08"), askedAt: day("2026-11-11") }, now), "resting");
+  // They came back after the question: everything is on again.
+  assertEquals(silence({ ...base, lastSeen: day("2026-11-12"), askedAt: day("2026-11-11") }, now), "active");
+  // Silent again later: the old question doesn't count, so one new question.
+  assertEquals(silence({ ...base, lastSeen: day("2026-11-08"), askedAt: day("2026-11-01") }, now), "ask");
+  // Nothing was sent to be silent about (an empty list): rest without asking.
+  assertEquals(silence({ ...base, lastSeen: day("2026-11-08"), ideasSince: false }, now), "resting");
+});
+
+Deno.test("quiet mode: after [Keep going], a reader who doesn't tap isn't asked again for a week", () => {
+  const now = day("2026-11-12");
+  const kept = { approvedAt: day("2026-10-20"), keptGoingAt: day("2026-11-07"), askedAt: day("2026-11-07"), ideasSince: true };
+  assertEquals(silence({ ...kept, lastSeen: day("2026-11-07") }, now), "active"); // 5 days
+  assertEquals(silence({ ...kept, lastSeen: day("2026-11-07") }, day("2026-11-15")), "ask"); // 8 days
+  // Never used at all, approved long ago and no ideas ever sent: rest.
+  assertEquals(silence({ lastSeen: null, approvedAt: day("2026-10-20"), keptGoingAt: null, askedAt: null, ideasSince: false }, now), "resting");
+  assertEquals(silence({ lastSeen: null, approvedAt: null, keptGoingAt: null, askedAt: null, ideasSince: false }, now), "active");
+});
+
+Deno.test("empty list: one reminder for a first receipt, one question per missing receipt", () => {
+  const now = day("2026-11-12");
+  const none = { receipts: 0, lastReceiptAt: null, lowAskedAt: null, firstNudged: false };
+  assertEquals(emptyListMessage({ ...none, approvedAt: day("2026-11-11") }, now), null); // only a day in
+  assertEquals(emptyListMessage({ ...none, approvedAt: day("2026-11-09") }, now), "first_receipt");
+  assertEquals(emptyListMessage({ ...none, approvedAt: day("2026-11-01"), firstNudged: true }, now), null);
+  const some = { receipts: 2, approvedAt: day("2026-10-20"), firstNudged: false };
+  assertEquals(emptyListMessage({ ...some, lastReceiptAt: day("2026-11-01"), lowAskedAt: null }, now), "low_fridge");
+  // Asked since the last receipt and ignored: not asked again.
+  assertEquals(emptyListMessage({ ...some, lastReceiptAt: day("2026-11-01"), lowAskedAt: day("2026-11-08") }, now), null);
+  // A new receipt came and has been used up: one new question.
+  assertEquals(emptyListMessage({ ...some, lastReceiptAt: day("2026-11-10"), lowAskedAt: day("2026-11-08") }, now), "low_fridge");
+});
+
+Deno.test("kitchen taps: only changes that fit the food", () => {
+  const fridge = { status: "full", storage: "fridge" }, frozen = { status: "full", storage: "freezer" };
+  assertEquals(changeAllowed("finished", fridge), true);
+  assertEquals(changeAllowed("binned", frozen), true);
+  assertEquals(changeAllowed("froze", fridge), true);
+  assertEquals(changeAllowed("froze", frozen), false);
+  assertEquals(changeAllowed("took_out", frozen), true);
+  assertEquals(changeAllowed("took_out", fridge), false);
+  assertEquals(changeAllowed("opened", frozen), false);
+  assertEquals(changeAllowed("finished", { status: "gone", storage: "fridge" }), false);
+  assertEquals(changeAllowed("delete everything", fridge), false);
+});
+
+Deno.test("app wording: nothing points to Telegram's buttons or commands", () => {
+  for (const [key, text] of Object.entries(APP_T)) {
+    assertEquals(typeof (TEXTS as any)[key], "string", `${key} must replace a fixed message`);
+    assertEquals(/telegram|📎|❓|\/start|\/fridge|\/help|buttons below|in this chat|swipe/i.test(text!), false, key);
+  }
+  assertEquals(forApp(TEXTS.notUnderstood), APP_T.notUnderstood);
+  assertEquals(forApp(`${TEXTS.youreIn}\n\n${TEXTS.photoTip}\n\n${TEXTS.buttonsHint}`), `${APP_T.youreIn}\n\n${TEXTS.photoTip}\n\n${APP_T.buttonsHint}`);
+  // Anything else passes through untouched, including what the AI wrote.
+  assertEquals(forApp("Tonight (1 serving)\n\n1. 🍝 Pasta al pomodoro"), "Tonight (1 serving)\n\n1. 🍝 Pasta al pomodoro");
+  assertEquals(forApp(TEXTS.healthConcern), TEXTS.healthConcern);
+  assertEquals(forApp(TEXTS.leaveDone), TEXTS.leaveDone);
+});

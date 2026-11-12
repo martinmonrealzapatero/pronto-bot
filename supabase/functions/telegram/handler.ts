@@ -31,6 +31,9 @@ import {
 } from "../_shared/receipt-flow.ts";
 import { FRIDGE_TABS, fridgePage, shortName } from "../_shared/fridge-view.ts";
 import { applySetting, breakfastKeyboard, feedbackTap, leftCheck, leftTap, fridgeTap, handleCommand, handleFreeText, otherRequest, leaveNow, pauseNow, sendHelp } from "../_shared/free-text.ts";
+import { lowFridgeTap, silenceTap } from "../_shared/quiet.ts";
+import { weeklyTap } from "../_shared/weekly.ts";
+import { kitchenChange, kitchenUndo } from "../_shared/kitchen.ts";
 
 const OWNER_ID = Deno.env.get("OWNER_TELEGRAM_ID") ?? "";
 const CODE_DAYS = 7;
@@ -471,6 +474,26 @@ async function handleCallback(cb: any) {
   if (p.status !== "approved") return;
 
   if (data.startsWith("r:")) return receiptButton(p, data, chatId, messageId, cb.message.text ?? "");
+  // Engagement review, 12 November: the one "Still want these ideas?"
+  // question, the empty-list question, the Sunday summary, and Kitchen
+  // changes by tap in the app (kitchen.ts: no AI call).
+  if (data.startsWith("sc:")) {
+    await editKeyboard(chatId, messageId, []);
+    return silenceTap(p, chatId, data);
+  }
+  if (data.startsWith("lw:")) {
+    await editKeyboard(chatId, messageId, []);
+    return lowFridgeTap(p.id, chatId, data);
+  }
+  if (data.startsWith("wb:") || data === "wk:off") return weeklyTap(p.id, chatId, messageId, data);
+  if (data.startsWith("ka:")) {
+    const [, change, itemId] = data.split(":");
+    return kitchenChange(p, chatId, itemId, change);
+  }
+  if (data.startsWith("ku:")) {
+    await editKeyboard(chatId, messageId, []);
+    return kitchenUndo(p, chatId, data);
+  }
   // [Done] / [Not tomorrow] under the "take it out tonight" line.
   if (data.startsWith("dh:")) {
     const [, itemId, yes] = data.split(":");

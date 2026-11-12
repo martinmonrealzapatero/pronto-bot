@@ -10,6 +10,7 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { sql } from "./db.ts";
 import { decrypt, encrypt } from "./crypto.ts";
+import { APP_T, T } from "./texts.ts";
 
 export const APP_CHAT_BASE = 7_000_000_000_000;
 export const isAppChat = (id: unknown) => Number(id) >= APP_CHAT_BASE;
@@ -21,6 +22,26 @@ export const inAppRequest = <T>(fn: () => Promise<T>) => {
   const ctx = { newIds: [] as number[] };
   return request.run(ctx, async () => ({ result: await fn(), newIds: ctx.newIds }));
 };
+
+// Set around a scheduled message that should wait in the feed without a
+// notification (the lunch question, the Sunday summary), so a phone gets at
+// most the morning "use today" and the evening ideas (engagement review).
+const silent = new AsyncLocalStorage<true>();
+export const withoutPush = <T>(fn: () => Promise<T>) => silent.run(true, fn);
+
+// Pronto's messages were written for Telegram. Where one points to something
+// the app doesn't have (the paperclip, the bottom buttons, /start), the app
+// wording from texts.ts is used instead. Longest first, so a message inside
+// another is never half replaced.
+const SWAPS: [string, string][] = (Object.entries(APP_T) as [keyof typeof T, string][])
+  .filter(([k]) => typeof T[k] === "string")
+  .map(([k, v]) => [T[k] as string, v] as [string, string])
+  .sort((a, b) => b[0].length - a[0].length);
+export function forApp(text: string): string {
+  let out = text;
+  for (const [from, to] of SWAPS) if (out.includes(from)) out = out.split(from).join(to);
+  return out;
+}
 
 async function participantFor(chatId: number): Promise<string | null> {
   const [p] = await sql`select id from participants where telegram_chat_id = ${chatId}`;
@@ -36,14 +57,14 @@ export async function appTelegram(method: string, body: Record<string, any>) {
   if (!pid) return {};
   if (method === "sendMessage") {
     const payload = await encrypt(JSON.stringify({
-      text: body.text ?? "",
-      buttons: body.reply_markup?.inline_keyboard ?? [],
+      text: forApp(body.text ?? ""),
+      buttons: appButtons(body.reply_markup?.inline_keyboard),
       html: body.parse_mode === "HTML",
     }));
     const [row] = await sql`insert into app_messages (participant_id, payload) values (${pid}, ${payload}) returning id`;
     const ctx = request.getStore();
     if (ctx) ctx.newIds.push(Number(row.id));
-    else await notify(pid);
+    else if (!silent.getStore()) await notify(pid);
     return { message_id: Number(row.id), chat: { id: chatId } };
   }
   if (method === "editMessageText" || method === "editMessageReplyMarkup") {
@@ -52,8 +73,8 @@ export async function appTelegram(method: string, body: Record<string, any>) {
     if (!row) return {};
     const old = JSON.parse((await decrypt(row.payload)) ?? "{}");
     const next = {
-      text: method === "editMessageText" ? body.text ?? old.text : old.text,
-      buttons: body.reply_markup?.inline_keyboard ?? (method === "editMessageReplyMarkup" ? [] : old.buttons),
+      text: method === "editMessageText" ? forApp(body.text ?? old.text) : old.text,
+      buttons: body.reply_markup?.inline_keyboard ? appButtons(body.reply_markup.inline_keyboard) : (method === "editMessageReplyMarkup" ? [] : old.buttons),
       html: method === "editMessageText" ? body.parse_mode === "HTML" : old.html,
     };
     await sql`update app_messages set payload = ${await encrypt(JSON.stringify(next))}, updated_at = now() where id = ${id}`;
@@ -65,6 +86,9 @@ export async function appTelegram(method: string, body: Record<string, any>) {
   // nothing to do in the app.
   return true;
 }
+
+const appButtons = (rows: any[][] | undefined) =>
+  (rows ?? []).map((row) => row.map((b) => (typeof b?.text === "string" ? { ...b, text: forApp(b.text) } : b)));
 
 export async function feed(pid: string, ids: number[] | null, afterId = 0): Promise<FeedItem[]> {
   const rows = ids

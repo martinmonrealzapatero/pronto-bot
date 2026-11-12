@@ -19,6 +19,9 @@ import { checkSpending, isPaused } from "../_shared/owner.ts";
 import { lunchCheck } from "../_shared/lunch-check.ts";
 import { dailyDecay } from "../_shared/stock.ts";
 import { expiryAlert } from "../_shared/expiry.ts";
+import { emptyListNudge, hasFoodToCook, quietState, sendSilenceCheck } from "../_shared/quiet.ts";
+import { weeklySummary } from "../_shared/weekly.ts";
+import { withoutPush } from "../_shared/app-channel.ts";
 
 
 // Runs one person's task. A failure (for example someone who blocked the
@@ -34,7 +37,10 @@ async function each<R>(where: string, task: () => Promise<R>): Promise<R | null>
 
 // only: run for one participant (the test simulator); no global clean-up then.
 export async function runJobs(only: string | null = null) {
-  const done = { nudged: 0, expired: 0, fileRefsCleared: 0, retried: 0, ideasSent: 0, assumedCooked: 0 };
+  const done = {
+    nudged: 0, expired: 0, fileRefsCleared: 0, retried: 0, ideasSent: 0, assumedCooked: 0,
+    silenceChecks: 0, weekliesSent: 0, emptyListNudges: 0,
+  };
   try {
     // While Pronto is paused, nothing goes out to participants; deletions
     // and clean-up still run.
@@ -145,6 +151,30 @@ export async function runJobs(only: string | null = null) {
       const slots: ("lunch" | "dinner")[] = [];
       if (now >= 18 * 60 + 30 && now < 19 * 60 + 30) slots.push("dinner");
       if (p.meal_slots === "lunch_and_dinner" && now >= 11 * 60 + 30 && now < 12 * 60 + 30) slots.push("lunch");
+
+      // Someone who hasn't tapped or written for days (quiet.ts): asked once,
+      // at the evening send time, then left in peace until they come back.
+      // No ideas, warnings or questions, and no AI calls, in the meantime.
+      const quiet = (await each("quiet state", () => quietState(p))) ?? "active";
+      if (quiet !== "active") {
+        if (quiet === "ask" && slots.includes("dinner") && !inQuietHours(p.time_zone)) {
+          if (await each("silence check", () => sendSilenceCheck(p).then(() => true))) done.silenceChecks++;
+        }
+        await each("daily decay", () => dailyDecay(p.id, p.time_zone));
+        continue;
+      }
+      // Sunday evening: the week's summary, in the feed just before the ideas.
+      if (slots.includes("dinner") && !inQuietHours(p.time_zone)) {
+        if (await each("weekly summary", () => weeklySummary(p))) done.weekliesSent++;
+      }
+      // Nothing on the list to cook from: say so once instead of going silent,
+      // and skip the ideas (and their AI call) for today.
+      if (slots.length && !(await each("food check", () => hasFoodToCook(p.id, p.time_zone)).then((x) => x ?? true))) {
+        if (slots.includes("dinner") && !inQuietHours(p.time_zone)) {
+          if (await each("empty list", () => emptyListNudge(p))) done.emptyListNudges++;
+        }
+        slots.length = 0;
+      }
       for (const slot of slots) {
         if (inQuietHours(p.time_zone)) continue;
         // Once per meal per day; if it fails, at most one more try.
@@ -165,7 +195,8 @@ export async function runJobs(only: string | null = null) {
       // Breakfast staples go down a little each day (stock.ts).
       await each("daily decay", () => dailyDecay(p.id, p.time_zone));
       // 15:00, dinner-only people: "Did you have lunch at home today?"
-      await each("lunch check", () => lunchCheck(p));
+      // In the app this waits in the feed without a notification of its own.
+      await each("lunch check", () => withoutPush(() => lunchCheck(p)));
     }
 
     if (!only) {

@@ -406,4 +406,76 @@ export const T = {
   exportCaption: "Here's all the data Pronto holds about you, as a file.",
   decline: "Decline",
   waitlist: "Waitlist",
+
+  // ---------------------------------------------------------------------------
+  // Engagement review, 12 November 2026 (docs/engagement-review.md).
+  // New wording, waiting for Martin's approval, except where the scripts are quoted.
+
+  // Scripts section 5: after 3 days of silence, asked once. Wording from the scripts.
+  silenceCheck: "Still want these ideas?",
+  // After [Keep going]:
+  silenceKept: "Great, I'll keep them coming.",
+  ownerQuiet: (code: string) =>
+    `${code} hasn't tapped or written for a few days. I've asked once whether they still want ideas, and I'll stop sending until they come back. A word from you may help more than another message from me.`,
+  // Scripts section 5c: the fridge looks empty at the usual send time. Wording from the scripts.
+  lowFridge: "Your fridge looks nearly empty on my side. Did you shop since your last receipt?",
+  lowFridgeYes: "Yes, I'll send it",
+  lowFridgeNo: "No, I'm running low",
+  lowFridgeSend: "Great, send it whenever you're ready.",
+  lowFridgeLater: "OK. I'll have ideas again as soon as there's food on your list. Add your next receipt when you shop.",
+  // Approved but no receipt after two days: one reminder, never repeated.
+  firstReceiptNudge: "Ready when you are: add your first receipt and I'll build your kitchen list from it. A photo or a PDF both work.",
+
+  // The Sunday summary (scripts section 9, the summary and the bin question only).
+  weekTitle: "<b>Your week with Pronto</b>",
+  weekNothing: "Nothing logged this week, and that's fine.",
+  weekSource: "From what you've told me. It's a rough count, not an exact one.",
+  binAsk: "Did anything go in the bin this week?",
+  binNone: "Nothing",
+  binLittle: "A little",
+  binLot: "Quite a bit",
+  binThanks: "Thanks, noted.",
+  weekStop: "Stop these summaries",
+  weekStopped: "OK, no more weekly summaries. You can turn them back on in Settings.",
+  weekOn: "Weekly summaries are on. The next one comes on Sunday evening.",
+
+  // Kitchen changes by tap in the app (no AI call).
+  binned: (name: string) => `Got it. The ${name} is off your list.`,
+  undo: "↩️ Undo",
+  undone: (name: string) => `OK, the ${name} is back on your list.`,
+  undoTooLate: "That one can't be put back any more. Add it again with a receipt, or tell me what you have.",
+  keptPastDate: (name: string) =>
+    `Thanks, the ${name} stays on your list. My date for it has passed: check the pack, and when in doubt, throw it out.`,
+};
+
+// The same messages for people using the Tavola app, where Telegram's own
+// buttons and commands don't exist. Only messages that would otherwise point
+// to something the app doesn't have are listed. app-channel.ts swaps them in.
+// New wording, waiting for Martin's approval.
+export const APP_T: Partial<Record<keyof typeof T, string>> = {
+  youreIn:
+    "You're in! 🎉 Add a photo or PDF of your latest supermarket receipt whenever you're ready (the Add receipt tab). No need to hide anything: I remove card digits and loyalty numbers from what I keep. You can still cover them if you'd rather.",
+  buttonsHint: "Today shows your ideas, Kitchen shows your food, and Ask is for anything else.",
+  help: [
+    "<b>Here's what you can do</b>",
+    "🧾 Add receipt: a photo or PDF, and I'll add the food to your kitchen",
+    "🍽️ Today: tonight's ideas. Tap one for the recipe",
+    "🧊 Kitchen: tap a food to say it's finished, opened or frozen",
+    "💬 Ask: anything else, in your own words. For example \"cooking for 3 tonight\", \"only 15 minutes today\" or \"can I refreeze the mince?\"",
+    "⏸️ \"Pause\" or \"I want to leave\", any time",
+    "🔒 \"What do you do with my data?\"",
+    "",
+    "If I get something wrong, use Report a problem in Settings.",
+  ].join("\n"),
+  onlyReceiptsAndText: "I can read receipts (a photo or PDF, one at a time) and typed messages, but not this kind of file.",
+  notUnderstood: "Sorry, I didn't quite get that. You can tell me what you ate, finished, opened or froze, or ask what to cook.",
+  openAvoided: "I started an answer, but it named a food you've asked me to avoid, so I left it out. Try asking another way.",
+  reportAsk: "What went wrong? A few words is fine. I'll send this to Martin with my last reply, so he can fix it.",
+  formCodeExpired: "Your sign-up link had expired, so I couldn't use that form. Open the app again and I'll give you a new link.",
+  dataCopyAsked: "I've asked Martin to send you a file with everything I hold about you. He'll get it to you himself.",
+  paused: "Paused. Open the app and tap Start again whenever you like.",
+  lowFridgeYes: "Yes, I'll add it",
+  lowFridgeSend: "Great, add it whenever you're ready.",
+  labelPhoto:
+    "Quick favour: could you add photos of the labels on the meat and other fresh foods (one photo or several, with Add receipt)? I'll read the use-by dates so I don't have to guess.",
 };
