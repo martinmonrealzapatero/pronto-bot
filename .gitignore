@@ -17,3 +17,4 @@ exports/
 .DS_Store
 .vscode/
 node_modules/
+tavola-app/dist-prod/

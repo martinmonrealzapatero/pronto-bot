@@ -31,7 +31,7 @@ export default function PushPrompt() {
   }, []);
 
   async function turnOn() {
-    const reg = await navigator.serviceWorker.register("/sw.js");
+    const reg = await navigator.serviceWorker.register(`${process.env.EXPO_BASE_URL ?? ""}/sw.js`);
     const permission = await Notification.requestPermission();
     if (permission !== "granted") return setState("blocked");
     const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes(pushKey!) });
