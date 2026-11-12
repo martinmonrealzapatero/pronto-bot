@@ -55,7 +55,7 @@ Anthropic processes receipt, message and sign-up-answer content under EU Standar
 
 ## Your rights
 
-You can ask to see your data, correct it, delete it, restrict its use, and withdraw your consent at any time. Where the conditions apply, you can also receive the data you provided in a structured, commonly used, machine-readable format to take elsewhere. Any request that we stop is honoured as a withdrawal. The meal suggestions are advisory — no automated decision produces legal or similarly significant effects on you. Withdrawing does not affect what was done before. You can also complain to the Garante per la protezione dei dati personali (Italy's data protection authority), or the authority in your own country.
+You can ask to see your data, correct it, delete it, restrict its use, and withdraw your consent at any time. Where the conditions apply, you can also receive the data you provided in a structured, commonly used, machine-readable format to take elsewhere. To get a copy yourself at any time, use Settings, then "Download my data": the file is made when you ask, goes only to your device, and is not kept by us. Any request that we stop is honoured as a withdrawal. The meal suggestions are advisory — no automated decision produces legal or similarly significant effects on you. Withdrawing does not affect what was done before. You can also complain to the Garante per la protezione dei dati personali (Italy's data protection authority), or the authority in your own country.
 
 ## How to leave and delete your data
 

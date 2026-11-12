@@ -27,6 +27,8 @@ import { sendMessage } from "../_shared/telegram.ts";
 import { changeAllowed } from "../_shared/kitchen.ts";
 import { weekLines, weekOff, weekSummary, rhythmLine } from "../_shared/week.ts";
 import { T } from "../_shared/texts.ts";
+import { exportData } from "../_shared/owner.ts";
+const EXPORTS_PER_DAY = 3;
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL") ?? "";
 const ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY") ?? "";
@@ -59,6 +61,16 @@ async function signedInUser(req: Request): Promise<string | null> {
   if (!res?.ok) return null;
   const u = await res.json().catch(() => null);
   return typeof u?.id === "string" ? u.id : null;
+}
+
+// The sign-in email, only for the person's own data copy.
+async function signedInEmail(req: Request): Promise<string | null> {
+  if (DEV_AUTH) return null;
+  const token = (req.headers.get("authorization") ?? "").replace(/^Bearer\s+/i, "");
+  const res = await fetch(`${SUPABASE_URL}/auth/v1/user`, { headers: { apikey: ANON_KEY, authorization: `Bearer ${token}` } })
+    .catch(() => null);
+  const u = res?.ok ? await res.json().catch(() => null) : null;
+  return typeof u?.email === "string" ? u.email : null;
 }
 
 const updateId = () => 3_000_000_000_000 + Math.floor(Math.random() * 1_000_000_000_000);
@@ -212,6 +224,19 @@ Deno.serve(async (req) => {
           : { photo: [{ file_id: fileId, width: 0, height: 0 }] };
         const { newIds } = await run({ message: { message_id: 0, date: 0, from, chat: chatRef, ...message } });
         return reply(newIds);
+      }
+
+      case "export": {
+        // Settings, "Download my data": the same file Martin could send with
+        // /export, made on request, sent straight to the signed-in person and
+        // never stored. At most 3 a day.
+        const [{ n }] = await sql`select count(*)::int as n from events where participant_id = ${pid} and event = 'data_downloaded' and at > now() - interval '1 day'`;
+        if (n >= EXPORTS_PER_DAY) return json({ error: "You've downloaded your data 3 times today. Try again tomorrow." }, 429);
+        await logEvent(pid, "data_downloaded");
+        const [me] = await sql`select code from participants where id = ${pid}`;
+        const data = JSON.parse(await exportData(pid));
+        data.sign_in = { email: await signedInEmail(req), note: "Kept by Supabase's sign-in service." };
+        return json({ filename: `tavola-data-${me?.code ?? "me"}.json`, data });
       }
 
       case "kitchen":

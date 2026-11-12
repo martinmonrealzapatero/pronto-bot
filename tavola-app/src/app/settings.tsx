@@ -1,10 +1,10 @@
 // Settings. Most choices ask Pronto in plain words, so the same consent steps
 // and confirmations apply as anywhere else (allergies need consent; leaving
 // deletes everything). The "Your week" switch is done directly.
-import { useEffect } from "react";
-import { ScrollView, View } from "react-native";
+import { useEffect, useState } from "react";
+import { Platform, ScrollView, View } from "react-native";
 import { router } from "expo-router";
-import { devMode, supabase } from "../lib/api";
+import { call, devMode, supabase } from "../lib/api";
 import { useFeed } from "../lib/feed";
 import { Action, Busy, T, styles } from "../lib/ui";
 import { color, space } from "../lib/theme";
@@ -26,6 +26,7 @@ const GROUPS: [string, [string, string][]][] = [
     ["Report a problem to Martin", "report"],
     ["Privacy and my data", "how is my data used?"],
   ]],
+  ["Your data", []],
   ["Leaving", [
     ["Leave and delete my data", "I want to leave the pilot and delete my data"],
   ]],
@@ -34,6 +35,27 @@ const GROUPS: [string, [string, string][]][] = [
 export default function Settings() {
   const feed = useFeed();
   useEffect(() => { if (!feed.status) feed.refresh().catch(() => {}); }, []);
+
+  const [download, setDownload] = useState<"" | "busy" | "done" | string>("");
+  // A copy of everything Pronto holds about you, made now and saved straight
+  // to this device. Nothing is kept on the server.
+  const downloadData = async () => {
+    setDownload("busy");
+    try {
+      const out = await call<{ filename: string; data: unknown }>("export");
+      const blob = new Blob([JSON.stringify(out.data, null, 2)], { type: "application/json" });
+      if (Platform.OS === "web") {
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = out.filename;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 10_000);
+      }
+      setDownload("done");
+    } catch (e) {
+      setDownload(e instanceof Error ? e.message : "That didn't work. Try again.");
+    }
+  };
 
   const ask = (words: string) => feed.say(words).then(() => router.navigate("/ask")).catch(() => {});
 
@@ -48,6 +70,14 @@ export default function Settings() {
         <View key={title} style={{ marginTop: space(8), gap: space(3) }}>
           <T kind="heading">{title}</T>
           {rows.map(([label, words]) => <Action key={label} kind="quiet" label={label} disabled={!!feed.busy} onPress={() => ask(words)} />)}
+          {title === "Your data" && (
+            <>
+              <T kind="small">A file with everything Pronto holds about you: your answers, kitchen list, meals and messages.</T>
+              <Action kind="quiet" label={download === "busy" ? "Preparing your file…" : "Download my data"} disabled={download === "busy"} onPress={downloadData} />
+              {download === "done" && <T kind="small">Downloaded. Check your downloads folder.</T>}
+              {download && download !== "busy" && download !== "done" && <T kind="small" style={{ color: color.passata }}>{download}</T>}
+            </>
+          )}
           {title === "Leaving" && !devMode && <Action label="Sign out" onPress={() => supabase.auth.signOut().then(() => router.navigate("/"))} />}
         </View>
       ))}

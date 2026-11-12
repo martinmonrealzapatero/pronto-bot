@@ -99,6 +99,8 @@ export async function exportData(pid: string): Promise<string> {
       const row: Record<string, unknown> = {};
       for (const [k, v] of Object.entries(r)) {
         if (k === "telegram_file_id") continue;
+        // The receipt file itself (kept at most 48 hours) is not part of the copy; the list read from it is.
+        if (table === "app_uploads" && k === "data") { row[k] = "(receipt file, deleted within 48 hours)"; continue; }
         if (v instanceof Uint8Array) {
           const plain = await decrypt(v).catch(() => null);
           row[k] = plain;

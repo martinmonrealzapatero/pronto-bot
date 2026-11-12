@@ -6,6 +6,7 @@ import { sql } from "./db.ts";
 import { askJson, models } from "./claude.ts";
 import { openReply } from "./open-reply.ts";
 import { PRINCIPLES } from "./principles.ts";
+import { isAppChat } from "./app-channel.ts";
 import { editKeyboard, escapeHtml, Keyboard, pinMessage, sendMessage, sendWithMenu } from "./telegram.ts";
 import { byWhen, fridgePage, packWord, pieces, shortName } from "./fridge-view.ts";
 import { logError } from "./log.ts";
@@ -279,7 +280,8 @@ async function routeOne(p: Participant, chatId: number, text: string, category: 
   // Martin sends the file with /export; the person is told it's on its way.
   if (category === "data_copy") {
     await logEvent(p.id, "data_copy_asked");
-    if (OWNER_ID) await sendMessage(Number(OWNER_ID), T.ownerDataCopy(p.code));
+    // App users download it themselves (Settings); only Telegram users need Martin.
+    if (OWNER_ID && !isAppChat(chatId)) await sendMessage(Number(OWNER_ID), T.ownerDataCopy(p.code));
     return sendMessage(chatId, T.dataCopyAsked);
   }
   if (category === "privacy_question") return sendMessage(chatId, `${T.privacy}\n\n${T.privacyMessages}`);

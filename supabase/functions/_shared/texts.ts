@@ -475,7 +475,7 @@ export const APP_T: Partial<Record<keyof typeof T, string>> = {
   openAvoided: "I started an answer, but it named a food you've asked me to avoid, so I left it out. Try asking another way.",
   reportAsk: "What went wrong? A few words is fine. I'll send this to Martin with my last reply, so he can fix it.",
   formCodeExpired: "Your sign-up link had expired, so I couldn't use that form. Open the app again and I'll give you a new link.",
-  dataCopyAsked: "I've asked Martin to send you a file with everything I hold about you. He'll get it to you himself.",
+  dataCopyAsked: "You can download everything I hold about you yourself: Settings, then Download my data. It's a file only you receive.",
   paused: "Paused. Open the app and tap Start again whenever you like.",
   lowFridgeYes: "Yes, I'll add it",
   lowFridgeSend: "Great, add it whenever you're ready.",
