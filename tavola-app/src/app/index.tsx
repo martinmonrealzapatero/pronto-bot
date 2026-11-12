@@ -84,7 +84,7 @@ export default function Today() {
         <View style={{ marginTop: space(6) }}>
           <Card>
             <T kind="heading">A few quick questions first</T>
-            <T>A few taps, so your ideas come at the right time and fit how long you like to cook. If Pronto asks for a few words, type them in Ask.</T>
+            <T>A few taps, so your ideas come at the right time and fit how long you like to cook. If Pronto asks for a few words, type them in Chat.</T>
             <View style={{ marginTop: space(2), alignItems: "flex-start" }}>
               <Action kind="strong" label="Continue" disabled={!!feed.busy} onPress={() => feed.continueSetup().catch(() => {})} />
             </View>
@@ -113,7 +113,7 @@ export default function Today() {
               happened to {past.length === 1 ? "it" : "them"}, so tonight's ideas use what you really have.
             </T>
             <View style={{ marginTop: space(2), alignItems: "flex-start" }}>
-              <Action label="Check in Kitchen" onPress={() => router.navigate("/kitchen")} />
+              <Action label="Check your fridge" onPress={() => router.navigate("/fridge")} />
             </View>
           </Card>
         </View>
@@ -149,7 +149,7 @@ export default function Today() {
             <T kind="small">Your week</T>
             {week.lines.map((l) => <T key={l}>{l}</T>)}
             {!!week.run && <T style={{ fontFamily: font.bodyBold, color: color.herb }}>{week.run}</T>}
-            <T kind="small">{week.note} You can hide this in Settings.</T>
+            <T kind="small">{week.note} You can hide this in Profile.</T>
           </Card>
         </View>
       )}

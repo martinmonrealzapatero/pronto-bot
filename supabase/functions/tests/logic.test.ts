@@ -504,7 +504,7 @@ Deno.test("open answers: raw dishes are caught", () => {
 });
 
 // --- Engagement review (12 November): your week, quiet mode, kitchen taps -----
-import { rhythm, rhythmLine, weekLines, weekStart } from "../_shared/week.ts";
+import { rhythmLine, streak, weekLines, weekStart } from "../_shared/week.ts";
 import { emptyListMessage, silence } from "../_shared/quiet.ts";
 import { changeAllowed } from "../_shared/kitchen.ts";
 import { forApp } from "../_shared/app-channel.ts";
@@ -523,45 +523,49 @@ Deno.test("week: starts on Monday in the person's own time zone", () => {
   assertEquals(weekStart(lateSunday, "Pacific/Auckland"), "2026-11-16");
 });
 
-Deno.test("rhythm: counts kept weeks, and an unfinished week is never a miss", () => {
-  assertEquals(rhythm([], "2026-11-09"), { weeks: 0, thisWeek: false });
-  assertEquals(rhythm(["2026-11-09"], "2026-11-09"), { weeks: 1, thisWeek: true });
-  // Nothing yet this week: the run is what it was last Sunday.
-  assertEquals(rhythm(["2026-11-02", "2026-10-26"], "2026-11-09"), { weeks: 2, thisWeek: false });
-  assertEquals(rhythm(["2026-11-09", "2026-11-02", "2026-10-26"], "2026-11-09"), { weeks: 3, thisWeek: true });
+Deno.test("streak: counts days, and today unfinished is never a miss", () => {
+  assertEquals(streak([], [], "2026-11-13"), { days: 0, today: false });
+  assertEquals(streak(["2026-11-13"], [], "2026-11-13"), { days: 1, today: true });
+  assertEquals(streak(["2026-11-12", "2026-11-11"], [], "2026-11-13"), { days: 2, today: false });
+  assertEquals(streak(["2026-11-13", "2026-11-12", "2026-11-11"], [], "2026-11-13").days, 3);
 });
 
-Deno.test("rhythm: one missed week is forgiven, two end the run quietly", () => {
-  // Kept, missed, kept, kept: the missed week isn't counted and doesn't reset.
-  assertEquals(rhythm(["2026-11-09", "2026-10-26", "2026-10-19"], "2026-11-09").weeks, 3);
-  // Two missed weeks in a row: only what came after counts.
-  assertEquals(rhythm(["2026-11-09", "2026-10-19", "2026-10-12"], "2026-11-09").weeks, 1);
-  // Back after a long gap, nothing done yet: no run, and nothing to show.
-  assertEquals(rhythm(["2026-09-07"], "2026-11-09").weeks, 0);
+Deno.test("streak: one missed day in 7 is forgiven, a second ends it; days away are skipped", () => {
+  // Missed the 11th only: forgiven.
+  assertEquals(streak(["2026-11-13", "2026-11-12", "2026-11-10", "2026-11-09"], [], "2026-11-13").days, 4);
+  // Missed the 11th and the 8th (within 7 days): the run is 13, 12, 10, 9.
+  assertEquals(streak(["2026-11-13", "2026-11-12", "2026-11-10", "2026-11-09", "2026-11-07"], [], "2026-11-13").days, 4);
+  // Away 5 to 11 November: neither counts nor breaks.
+  const away = ["2026-11-05", "2026-11-06", "2026-11-07", "2026-11-08", "2026-11-09", "2026-11-10", "2026-11-11"];
+  assertEquals(streak(["2026-11-13", "2026-11-12", "2026-11-04", "2026-11-03"], away, "2026-11-13").days, 4);
+  // Yesterday missed, today not yet done: the run before still stands.
+  assertEquals(streak(["2026-11-11", "2026-11-10"], [], "2026-11-13").days, 2);
+  // Long gone: nothing.
+  assertEquals(streak(["2026-10-01"], [], "2026-11-13").days, 0);
 });
 
 Deno.test("week: the words say only what is known, and nothing when there is nothing", () => {
-  assertEquals(weekLines({ meals: 0, used: 0, usedEur: 0, weeks: 0, thisWeek: false }), []);
-  assertEquals(weekLines({ meals: 1, used: 1, usedEur: 0.6, weeks: 1, thisWeek: true }), [
+  assertEquals(weekLines({ meals: 0, used: 0, usedEur: 0, days: 0, today: false }), []);
+  assertEquals(weekLines({ meals: 1, used: 1, usedEur: 0.6, days: 1, today: true }), [
     "1 meal cooked from your kitchen", "1 fresh food finished before its date",
   ]);
-  assertEquals(weekLines({ meals: 4, used: 9, usedEur: 23.4, weeks: 3, thisWeek: true }), [
+  assertEquals(weekLines({ meals: 4, used: 9, usedEur: 23.4, days: 3, today: true }), [
     "4 meals cooked from your kitchen", "9 fresh foods finished before their date (about €23 of food)",
   ]);
   // A run is mentioned from the second week only, and never as something to lose.
-  assertEquals(rhythmLine({ meals: 0, used: 0, usedEur: 0, weeks: 1, thisWeek: true }), "");
-  assertEquals(rhythmLine({ meals: 0, used: 0, usedEur: 0, weeks: 3, thisWeek: true }), "Kitchen kept up to date 3 weeks in a row.");
+  assertEquals(rhythmLine({ meals: 0, used: 0, usedEur: 0, days: 1, today: true }), "");
+  assertEquals(rhythmLine({ meals: 0, used: 0, usedEur: 0, days: 5, today: true }), "Kitchen kept up to date 5 days in a row.");
 });
 
 Deno.test("weekly summary: no guilt, no pressure, no claim about money saved", () => {
   const texts = [
-    weeklyText({ meals: 0, used: 0, usedEur: 0, weeks: 0, thisWeek: false }),
-    weeklyText({ meals: 4, used: 9, usedEur: 23.4, weeks: 3, thisWeek: true }),
+    weeklyText({ meals: 0, used: 0, usedEur: 0, days: 0, today: false }),
+    weeklyText({ meals: 4, used: 9, usedEur: 23.4, days: 3, today: true }),
     TEXTS.silenceCheck, TEXTS.silenceKept, TEXTS.lowFridge, TEXTS.lowFridgeLater, TEXTS.firstReceiptNudge,
     TEXTS.weekStopped, TEXTS.binned("spinach"), TEXTS.keptPastDate("spinach"),
   ].join("\n");
   assertEquals(/\bsaved?\b|streak|don't (lose|break)|keep it (up|going)|last chance|hurry|only \d+ (days?|hours?) left|you (missed|forgot|failed|wasted)|miss(ed)? (a|your)/i.test(texts), false);
-  assertEquals(weeklyText({ meals: 0, used: 0, usedEur: 0, weeks: 0, thisWeek: false }).includes("that's fine"), true);
+  assertEquals(weeklyText({ meals: 0, used: 0, usedEur: 0, days: 0, today: false }).includes("that's fine"), true);
   assertEquals(isSunday("Europe/Rome", day("2026-11-15")), true);
   assertEquals(isSunday("Europe/Rome", day("2026-11-12")), false);
 });

@@ -11,13 +11,14 @@ import SignIn from "../lib/sign-in";
 import { useFeed } from "../lib/feed";
 import { T, styles } from "../lib/ui";
 
-// Five places, each one word, so they fit side by side on a small phone.
+// Five places, like the apps people already know: Home, Fridge, add a
+// receipt in the middle, Chat with Pronto, and Profile.
 const TABS = [
-  { href: "/", label: "Today", say: "Today" },
-  { href: "/kitchen", label: "Kitchen", say: "Kitchen" },
-  { href: "/receipt", label: "Receipt", say: "Add a receipt" },
-  { href: "/ask", label: "Ask", say: "Ask Pronto" },
-  { href: "/settings", label: "Settings", say: "Settings" },
+  { href: "/", label: "Home", icon: "🏠", say: "Home" },
+  { href: "/fridge", label: "Fridge", icon: "🧊", say: "Your fridge" },
+  { href: "/receipt", label: "Add", icon: "+", say: "Add a receipt" },
+  { href: "/chat", label: "Chat", icon: "💬", say: "Chat with Pronto" },
+  { href: "/profile", label: "Profile", icon: "👤", say: "Profile" },
 ] as const;
 
 function TabBar() {
@@ -27,9 +28,14 @@ function TabBar() {
     <View style={[s.bar, { paddingBottom: Math.max(insets.bottom, space(2)) }]} accessibilityRole="tablist">
       {TABS.map((t) => {
         const on = t.href === "/" ? path === "/" : path.startsWith(t.href);
+        const add = t.href === "/receipt";
         return (
           <Pressable key={t.href} accessibilityRole="tab" accessibilityLabel={t.say} accessibilityState={{ selected: on }} onPress={() => router.navigate(t.href)} style={s.tab}>
-            <View style={[s.dot, on && { backgroundColor: color.passata }]} />
+            {add ? (
+              <View style={[s.add, on && { backgroundColor: color.passata }]}><Text style={s.addText}>+</Text></View>
+            ) : (
+              <Text style={[s.icon, !on && { opacity: 0.55 }]} importantForAccessibility="no">{t.icon}</Text>
+            )}
             <Text style={[s.tabText, on && { color: color.basil, fontFamily: font.bodyBold }]}>{t.label}</Text>
           </Pressable>
         );
@@ -87,7 +93,9 @@ const s = StyleSheet.create({
     flexDirection: "row", borderTopWidth: 1, borderTopColor: color.line, backgroundColor: color.shelf,
     paddingTop: space(2), justifyContent: "space-around",
   },
-  tab: { flex: 1, alignItems: "center", gap: space(1), minHeight: 44, justifyContent: "center" },
-  dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: "transparent" },
+  tab: { flex: 1, alignItems: "center", gap: 2, minHeight: 48, justifyContent: "center" },
+  icon: { fontSize: 22, lineHeight: 26 },
+  add: { width: 40, height: 28, borderRadius: 10, backgroundColor: color.basil, alignItems: "center", justifyContent: "center" },
+  addText: { color: color.shelf, fontFamily: font.bodyBold, fontSize: 22, lineHeight: 24 },
   tabText: { fontFamily: font.body, fontSize: size.xs + 1, color: color.stem },
 });

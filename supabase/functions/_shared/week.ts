@@ -1,5 +1,5 @@
 // "Your week" (engagement review, 12 November): what the person got out of
-// their kitchen this week, and how many weeks in a row they have kept it up
+// their kitchen this week, and how many days in a row they have kept it up
 // to date. Everything is worked out in code from data Pronto already holds
 // (meals, items, receipts, events): no AI call and nothing new is stored.
 //
@@ -31,39 +31,43 @@ export function weekStart(at: Date, timeZone: string): string {
   return d.toISOString().slice(0, 10);
 }
 
-function weeksBefore(monday: string, n: number): string {
-  const d = new Date(`${monday}T12:00:00Z`);
-  d.setUTCDate(d.getUTCDate() - 7 * n);
+// Days in a row the kitchen list was kept up to date (Martin, 13 November:
+// people eat from their fridge nearly every day, so it counts days).
+// Kind rules, so it never turns into a chore or a guilt trip:
+// - Today counts as soon as something is done; before that, the run is what
+//   it was last night (an unfinished day is never a miss).
+// - Days away (the person said "I'm away until…") are skipped: they neither
+//   count nor break the run.
+// - One missed day in any 7 is forgiven. A second miss within 7 days ends the
+//   run quietly; a run that ended is never mentioned.
+export function addDays(day: string, n: number): string {
+  const d = new Date(`${day}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + n);
   return d.toISOString().slice(0, 10);
 }
 
-// How many weeks in the current run the kitchen was kept up to date.
-// - This week counts as soon as something was done in it; before that, the
-//   run is what it was at the end of last week (an unfinished week is never
-//   a miss).
-// - One missed week between two kept weeks is forgiven and not counted.
-// - Two missed weeks in a row end the run.
-export function rhythm(activeWeeks: string[], thisWeek: string): { weeks: number; thisWeek: boolean } {
-  const active = new Set(activeWeeks);
-  const now = active.has(thisWeek);
-  let weeks = 0;
-  let missed = 0;
-  for (let n = now ? 0 : 1; n < 520; n++) {
-    if (active.has(weeksBefore(thisWeek, n))) {
-      weeks++;
-      missed = 0;
-    } else if (++missed > 1) break;
+export function streak(activeDays: string[], awayDays: string[], today: string): { days: number; today: boolean } {
+  const active = new Set(activeDays), away = new Set(awayDays);
+  const now = active.has(today);
+  let days = 0;
+  let forgivenAt: number | null = null;
+  for (let n = now ? 0 : 1; n < 3650; n++) {
+    const d = addDays(today, -n);
+    if (active.has(d)) days++;
+    else if (away.has(d)) continue;
+    else if (days > 0 && (forgivenAt === null || n - forgivenAt >= 7)) forgivenAt = n;
+    else if (days === 0 && n <= 2 && forgivenAt === null) forgivenAt = n; // yesterday missed: the run before it still stands
+    else break;
   }
-  // A run that is only last week's forgiven gap is not a run.
-  return { weeks, thisWeek: now };
+  return { days, today: now };
 }
 
 export type Week = {
   meals: number; // meals the person logged this week
   used: number; // fresh foods finished on or before their date this week
   usedEur: number; // what those foods cost on the receipt
-  weeks: number; // weeks in a row the kitchen was kept up to date (0 or 1: not shown)
-  thisWeek: boolean; // something was done this week
+  days: number; // days in a row the kitchen was kept up to date (0 or 1: not shown)
+  today: boolean; // something was done today
 };
 
 // The words shown in the app and in the Sunday message. One place, so both
@@ -79,9 +83,9 @@ export function weekLines(w: Week): string[] {
   return lines;
 }
 
-// "3 weeks in a row" only from the second week, and only as a fact.
+// "5 days in a row" only from the second day, and only as a fact.
 export function rhythmLine(w: Week): string {
-  return w.weeks >= 2 ? `Kitchen kept up to date ${w.weeks} weeks in a row.` : "";
+  return w.days >= 2 ? `Kitchen kept up to date ${w.days} days in a row.` : "";
 }
 
 export async function weekOff(pid: string): Promise<boolean> {
@@ -113,9 +117,16 @@ export async function weekSummary(pid: string, timeZone: string, now = new Date(
       and not exists (
         select 1 from events e
         where e.participant_id = ${pid} and e.event = 'item_binned' and e.props->>'item' = i.id::text)`;
-  const weeks = await sql`
-    select distinct to_char(date_trunc('week', at at time zone ${timeZone}), 'YYYY-MM-DD') as w
-    from events where participant_id = ${pid} and event = any(${UPKEEP_EVENTS})`;
-  const r = rhythm(weeks.map((x) => x.w as string), monday);
-  return { meals: Math.max(0, m.meals), used: u.used, usedEur: Number(u.eur), weeks: r.weeks, thisWeek: r.thisWeek };
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
+  const active = await sql`
+    select distinct to_char(at at time zone ${timeZone}, 'YYYY-MM-DD') as d
+    from events where participant_id = ${pid} and event = any(${UPKEEP_EVENTS}) and at > now() - interval '400 days'`;
+  // Days away: each "away until" the person set, from the day they said it.
+  const aways = await sql`
+    select to_char(at at time zone ${timeZone}, 'YYYY-MM-DD') as d, coalesce((props->>'days')::int, 0) as n
+    from events where participant_id = ${pid} and event = 'away_set' and at > now() - interval '400 days'`;
+  const awayDays: string[] = [];
+  for (const a of aways) for (let k = 0; k <= Math.min(a.n, 60); k++) awayDays.push(addDays(a.d, k));
+  const r = streak(active.map((x) => x.d as string), awayDays, today);
+  return { meals: Math.max(0, m.meals), used: u.used, usedEur: Number(u.eur), days: r.days, today: r.today };
 }

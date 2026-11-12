@@ -389,7 +389,7 @@ const SETTING_COLUMNS: Record<string, string> = {
 };
 
 // "I'm away for the weekend": no scheduled messages until they're back.
-async function awayChange(p: Participant, chatId: number, raw: string) {
+export async function awayChange(p: Participant, chatId: number, raw: string) {
   if (raw.trim().toLowerCase() === "back") {
     await sql`update participants set away_until = null where id = ${p.id}`;
     await logEvent(p.id, "away_ended");
@@ -981,6 +981,12 @@ export async function handleCommand(p: Participant, chatId: number, text: string
 
 // The full fridge, only when asked (scripts section 9).
 async function showFridge(p: Participant, chatId: number) {
+  // In the app the fridge is its own screen, always up to date: point there
+  // instead of writing a list that would go stale in the chat.
+  if (isAppChat(chatId)) {
+    await logEvent(p.id, "fridge_viewed");
+    return sendMessage(chatId, T.fridgeInApp, [[{ text: T.openFridge, callback_data: "nav:fridge" }]]);
+  }
   const page = await fridgePage(p.id, p.time_zone ?? "Europe/Rome", "date");
   if (!page) return sendMessage(chatId, T.fridgeEmpty);
   await logEvent(p.id, "fridge_viewed");

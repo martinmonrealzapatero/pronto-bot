@@ -1,5 +1,6 @@
 import { ReactNode } from "react";
 import { ActivityIndicator, Linking, Pressable, StyleSheet, Text, TextStyle, View } from "react-native";
+import { router } from "expo-router";
 import { Button as B, FeedItem } from "./api";
 import { color, font, size, space } from "./theme";
 
@@ -54,7 +55,8 @@ export function Action({ label, onPress, kind = "plain", disabled }: { label: st
   );
 }
 
-// One message from Pronto, with its buttons. A link button opens the link.
+// One message from Pronto, with its buttons. A link button opens the link;
+// a "nav:" button opens a screen of the app (e.g. "Open your fridge").
 export function Message({ item, onTap, busy }: { item: FeedItem; onTap: (b: B) => void; busy: boolean }) {
   return (
     <View style={styles.message}>
@@ -62,7 +64,7 @@ export function Message({ item, onTap, busy }: { item: FeedItem; onTap: (b: B) =
       {item.buttons.length > 0 && (
         <View style={styles.buttons}>
           {item.buttons.flat().map((b, n) => (
-            <Action key={n} label={b.text} disabled={busy} onPress={() => (b.url ? Linking.openURL(b.url) : onTap(b))} />
+            <Action key={n} label={b.text} disabled={busy} onPress={() => (b.url ? Linking.openURL(b.url) : b.data?.startsWith("nav:") ? router.navigate(`/${b.data.slice(4)}` as any) : onTap(b))} />
           ))}
         </View>
       )}

@@ -52,7 +52,7 @@ export async function weeklySummary(p: P, now = new Date()): Promise<boolean> {
       and (at at time zone ${p.time_zone})::date >= ${monday}::date`;
   if (sent || await weekOff(p.id)) return false;
   const w = await weekSummary(p.id, p.time_zone, now);
-  await logEvent(p.id, "weekly_sent", { meals: w.meals, used: w.used, weeks: w.weeks });
+  await logEvent(p.id, "weekly_sent", { meals: w.meals, used: w.used, days: w.days });
   await withoutPush(() => sendMessage(p.telegram_chat_id, weeklyText(w), BUTTONS, true));
   return true;
 }

@@ -436,8 +436,12 @@ export const T = {
   binLot: "Quite a bit",
   binThanks: "Thanks, noted.",
   weekStop: "Stop these summaries",
-  weekStopped: "OK, no more weekly summaries. You can turn them back on in Settings.",
+  weekStopped: "OK, no more weekly summaries. You can turn them back on in Profile.",
   weekOn: "Weekly summaries are on. The next one comes on Sunday evening.",
+
+  // "What's in my fridge?" in the app: the Fridge screen shows it.
+  fridgeInApp: "Here's your fridge, kept up to date as you go.",
+  openFridge: "Open your fridge",
 
   // Kitchen changes by tap in the app (no AI call).
   binned: (name: string) => `Got it. The ${name} is off your list.`,
@@ -457,28 +461,28 @@ export const APP_T: Partial<Record<keyof typeof T, string>> = {
   privacy:
     "Short version: we read your receipts with an AI service, keep the list of items until 60 days after the pilot ends, and keep the receipt photo, encrypted, for at most 48 hours. Full notice: https://docs.google.com/document/d/17C6XPpp8Dcy_BtVXnA43Zf122FfDXGzcKK2NIJejsbw/edit?usp=sharing. To leave and delete everything, just tell me.",
   youreIn:
-    "You're in! 🎉 Add a photo or PDF of your latest supermarket receipt whenever you're ready (the Receipt tab). No need to hide anything: I remove card digits and loyalty numbers from what I keep. You can still cover them if you'd rather.",
-  buttonsHint: "Today shows your ideas, Kitchen shows your food, and Ask is for anything else.",
+    "You're in! 🎉 Add a photo or PDF of your latest supermarket receipt whenever you're ready (the + button at the bottom). No need to hide anything: I remove card digits and loyalty numbers from what I keep. You can still cover them if you'd rather.",
+  buttonsHint: "Home shows your ideas, Fridge shows your food, + adds a receipt, and Chat is for anything else.",
   help: [
     "<b>Here's what you can do</b>",
-    "🧾 Receipt: add a photo or PDF, and I'll put the food in your kitchen",
-    "🍽️ Today: tonight's ideas. Tap one for the recipe",
-    "🧊 Kitchen: tap a food to say it's finished, opened or frozen",
-    "💬 Ask: anything else, in your own words. For example \"cooking for 3 tonight\", \"only 15 minutes today\" or \"can I refreeze the mince?\"",
+    "➕ Add a receipt: a photo or PDF, and I'll put the food in your fridge",
+    "🏠 Home: tonight's ideas. Tap one for the recipe",
+    "🧊 Fridge: tap a food to see its date and what's left, or ✕ when it's finished",
+    "💬 Chat: anything else, in your own words. For example \"cooking for 3 tonight\", \"only 15 minutes today\" or \"can I refreeze the mince?\"",
     "⏸️ \"Pause\" or \"I want to leave\", any time",
     "🔒 \"What do you do with my data?\"",
     "",
-    "If I get something wrong, use Report a problem in Settings.",
+    "If I get something wrong, use Report a problem in Profile.",
   ].join("\n"),
   onlyReceiptsAndText: "I can read receipts (a photo or PDF, one at a time) and typed messages, but not this kind of file.",
   notUnderstood: "Sorry, I didn't quite get that. You can tell me what you ate, finished, opened or froze, or ask what to cook.",
   openAvoided: "I started an answer, but it named a food you've asked me to avoid, so I left it out. Try asking another way.",
   reportAsk: "What went wrong? A few words is fine. I'll send this to Martin with my last reply, so he can fix it.",
   formCodeExpired: "Your sign-up link had expired, so I couldn't use that form. Open the app again and I'll give you a new link.",
-  dataCopyAsked: "You can download everything I hold about you yourself: Settings, then Download my data. It's a file only you receive.",
+  dataCopyAsked: "You can download everything I hold about you yourself: Profile, then Download my data. It's a file only you receive.",
   paused: "Paused. Open the app and tap Start again whenever you like.",
   lowFridgeYes: "Yes, I'll add it",
   lowFridgeSend: "Great, add it whenever you're ready.",
   labelPhoto:
-    "Quick favour: could you add photos of the labels on the meat and other fresh foods (one photo or several, in the Receipt tab)? I'll read the use-by dates so I don't have to guess.",
+    "Quick favour: could you add photos of the labels on the meat and other fresh foods (one photo or several, with the + button at the bottom)? I'll read the use-by dates so I don't have to guess.",
 };

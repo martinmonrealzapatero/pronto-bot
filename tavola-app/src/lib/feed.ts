@@ -8,6 +8,7 @@ let status = "";
 let week: Week = null;
 let weekOn = true;
 let setup = false;
+let awayUntil: string | null = null;
 let items: Item[] | null = null;
 // Set when the person has left: Pronto's last words, shown once on a plain page.
 let left = "";
@@ -22,7 +23,7 @@ function merge(feed: FeedItem[]) {
   shared = [...byId.values()].sort((a, b) => a.id - b.id);
 }
 
-type Reply = { feed?: FeedItem[]; status?: string; left?: string; items?: Item[]; week?: Week; week_on?: boolean; setup?: boolean };
+type Reply = { feed?: FeedItem[]; status?: string; left?: string; items?: Item[]; week?: Week; week_on?: boolean; setup?: boolean; away_until?: string | null };
 
 export function useFeed() {
   const [, setTick] = useState(0);
@@ -45,6 +46,7 @@ export function useFeed() {
       if (out.week !== undefined) week = out.week;
       if (out.week_on !== undefined) weekOn = out.week_on;
       if (out.setup !== undefined) setup = out.setup;
+      if (out.away_until !== undefined) awayUntil = out.away_until;
       if (out.status === "left") left = out.left || GOODBYE;
       emit();
     } catch (e: any) {
@@ -66,6 +68,7 @@ export function useFeed() {
     week,
     weekOn,
     setup,
+    awayUntil,
     kitchen: items,
     left,
     busy,
@@ -83,6 +86,12 @@ export function useFeed() {
     change: (item: Item, change: Change) => run("Updating your kitchen…", () => call("item", { id: item.id, change })),
     resume: () => run("Starting again…", () => call("resume")),
     continueSetup: () => run("One moment…", () => call("setup")),
+    // Going away: the last day away (YYYY-MM-DD), or "back". Then the state again.
+    away: (until: string) => run("Saving…", async () => {
+      const out = await call<Reply>("away", { until });
+      if (out.feed) merge(out.feed);
+      return { ...(await call<Reply>("me")), feed: out.feed };
+    }),
     setWeek: (on: boolean) => run("Saving…", () => call("prefs", { week: on })),
   };
 }

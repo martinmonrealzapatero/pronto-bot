@@ -20,6 +20,7 @@ import "../_shared/edge-runtime.ts";
 import { sql } from "../_shared/db.ts";
 import { logError } from "../_shared/log.ts";
 import { handleUpdate, nextSetupStep } from "../telegram/handler.ts";
+import { awayChange } from "../_shared/free-text.ts";
 import { APP_CHAT_BASE, feed, inAppRequest, processAuthDeletions, saveUpload } from "../_shared/app-channel.ts";
 import { shortName } from "../_shared/fridge-view.ts";
 import { logEvent } from "../_shared/events.ts";
@@ -175,7 +176,7 @@ Deno.serve(async (req) => {
 
     switch (body.action) {
       case "me": {
-        const [p] = await sql`select status, code from participants where id = ${pid}`;
+        const [p] = await sql`select status, code, case when away_until >= current_date then to_char(away_until, 'YYYY-MM-DD') end as away_until from participants where id = ${pid}`;
         return json({
           status: p?.status ?? "left",
           // Approved, but the setup taps (time zone, meals, cooking time, breakfast)
@@ -185,6 +186,8 @@ Deno.serve(async (req) => {
           push_key: Deno.env.get("VAPID_PUBLIC_KEY") ?? null,
           week: p?.status === "approved" ? await week(pid).catch(() => null) : null,
           week_on: !(await weekOff(pid).catch(() => false)),
+          // The last day away, if the person said they're away and it hasn't passed.
+          away_until: p?.away_until ?? null,
         });
       }
       case "feed":
@@ -274,6 +277,17 @@ Deno.serve(async (req) => {
         if (!back) return reply([]);
         await logEvent(pid, "unpaused");
         const { newIds } = await inAppRequest(() => sendMessage(chat, T.welcomeBack));
+        return reply(newIds);
+      }
+
+      case "away": {
+        // Profile, "Going away": no ideas or reminders until the day after,
+        // and the days away don't count against the streak. "back" ends it.
+        const until = String(body.until ?? "");
+        if (until !== "back" && !/^\d{4}-\d{2}-\d{2}$/.test(until)) return json({ error: "Pick a day." }, 400);
+        const [person] = await sql`select * from participants where id = ${pid} and status = 'approved'`;
+        if (!person) return json({ error: "Only once you're in the pilot." }, 403);
+        const { newIds } = await inAppRequest(() => awayChange(person as any, chat, until));
         return reply(newIds);
       }
 
