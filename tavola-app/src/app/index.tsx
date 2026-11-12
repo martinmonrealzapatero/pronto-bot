@@ -42,9 +42,17 @@ export default function Today() {
   // "Use first" only for something that really is soon: within 3 days.
   const urgent = dated.filter((i) => i.days_left! >= 0 && i.days_left! <= 3).sort((a, b) => a.days_left! - b.days_left!)[0];
   const ideas = [...feed.items].reverse().find(isIdeas);
-  const latest = feed.items.filter((m) => m !== ideas).slice(-3);
-  // Approved, the kitchen has loaded, and nothing is in it yet.
-  const firstReceipt = approved && feed.kitchen !== null && items.length === 0;
+  const recent = feed.items.filter((m) => m !== ideas).slice(-3);
+  // The setup taps after approval (time zone, meals, cooking time, breakfast)
+  // come first: ideas can't be scheduled without them, and until they're done
+  // anything typed is read as an answer to them. If the question is no longer
+  // in the feed, one button brings it back.
+  const setupAsked = recent.some((m) => m.buttons.flat().some((b) => /^(tz:|m:|c:|b:|bd:)/.test(b.data ?? "")));
+  const setup = approved && feed.setup;
+  // During setup only the current question is shown, not the ones already answered.
+  const latest = setup ? recent.slice(-1) : recent;
+  // Approved, set up, the kitchen has loaded, and nothing is in it yet.
+  const firstReceipt = approved && !setup && feed.kitchen !== null && items.length === 0;
   const week = feed.week;
 
   return (
@@ -69,6 +77,18 @@ export default function Today() {
         <View style={{ marginTop: space(4), gap: space(4) }}>
           <T>Pronto isn't sending you anything. Your kitchen list is kept as it was.</T>
           <Action kind="strong" label="Start again" disabled={!!feed.busy} onPress={() => feed.resume().then(load).catch(() => {})} />
+        </View>
+      )}
+
+      {setup && !setupAsked && (
+        <View style={{ marginTop: space(6) }}>
+          <Card>
+            <T kind="heading">A few quick questions first</T>
+            <T>A few taps, so your ideas come at the right time and fit how long you like to cook. If Pronto asks for a few words, type them in Ask.</T>
+            <View style={{ marginTop: space(2), alignItems: "flex-start" }}>
+              <Action kind="strong" label="Continue" disabled={!!feed.busy} onPress={() => feed.continueSetup().catch(() => {})} />
+            </View>
+          </Card>
         </View>
       )}
 
@@ -99,7 +119,7 @@ export default function Today() {
         </View>
       )}
 
-      {approved && !firstReceipt && (
+      {approved && !firstReceipt && !setup && (
         <View style={{ marginTop: space(10) }}>
           <T kind="title">Tonight</T>
           {ideas ? (
@@ -118,7 +138,7 @@ export default function Today() {
 
       {latest.length > 0 && (
         <View style={{ marginTop: space(10) }}>
-          <T kind="title">From Pronto</T>
+          <T kind="title">{setup && setupAsked ? "A few quick questions" : "From Pronto"}</T>
           {latest.map((m) => <Message key={m.id} item={m} busy={!!feed.busy} onTap={(b) => feed.tap(m, b).then(load).catch(() => {})} />)}
         </View>
       )}

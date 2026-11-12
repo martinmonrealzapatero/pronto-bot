@@ -454,11 +454,11 @@ export const T = {
 // New wording, waiting for Martin's approval.
 export const APP_T: Partial<Record<keyof typeof T, string>> = {
   youreIn:
-    "You're in! 🎉 Add a photo or PDF of your latest supermarket receipt whenever you're ready (the Add receipt tab). No need to hide anything: I remove card digits and loyalty numbers from what I keep. You can still cover them if you'd rather.",
+    "You're in! 🎉 Add a photo or PDF of your latest supermarket receipt whenever you're ready (the Receipt tab). No need to hide anything: I remove card digits and loyalty numbers from what I keep. You can still cover them if you'd rather.",
   buttonsHint: "Today shows your ideas, Kitchen shows your food, and Ask is for anything else.",
   help: [
     "<b>Here's what you can do</b>",
-    "🧾 Add receipt: a photo or PDF, and I'll add the food to your kitchen",
+    "🧾 Receipt: add a photo or PDF, and I'll put the food in your kitchen",
     "🍽️ Today: tonight's ideas. Tap one for the recipe",
     "🧊 Kitchen: tap a food to say it's finished, opened or frozen",
     "💬 Ask: anything else, in your own words. For example \"cooking for 3 tonight\", \"only 15 minutes today\" or \"can I refreeze the mince?\"",
@@ -477,5 +477,5 @@ export const APP_T: Partial<Record<keyof typeof T, string>> = {
   lowFridgeYes: "Yes, I'll add it",
   lowFridgeSend: "Great, add it whenever you're ready.",
   labelPhoto:
-    "Quick favour: could you add photos of the labels on the meat and other fresh foods (one photo or several, with Add receipt)? I'll read the use-by dates so I don't have to guess.",
+    "Quick favour: could you add photos of the labels on the meat and other fresh foods (one photo or several, in the Receipt tab)? I'll read the use-by dates so I don't have to guess.",
 };

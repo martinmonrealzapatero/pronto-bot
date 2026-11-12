@@ -7,6 +7,7 @@ let shared: FeedItem[] = [];
 let status = "";
 let week: Week = null;
 let weekOn = true;
+let setup = false;
 let items: Item[] | null = null;
 // Set when the person has left: Pronto's last words, shown once on a plain page.
 let left = "";
@@ -21,7 +22,7 @@ function merge(feed: FeedItem[]) {
   shared = [...byId.values()].sort((a, b) => a.id - b.id);
 }
 
-type Reply = { feed?: FeedItem[]; status?: string; left?: string; items?: Item[]; week?: Week; week_on?: boolean };
+type Reply = { feed?: FeedItem[]; status?: string; left?: string; items?: Item[]; week?: Week; week_on?: boolean; setup?: boolean };
 
 export function useFeed() {
   const [, setTick] = useState(0);
@@ -43,6 +44,7 @@ export function useFeed() {
       if (out.items) items = out.items;
       if (out.week !== undefined) week = out.week;
       if (out.week_on !== undefined) weekOn = out.week_on;
+      if (out.setup !== undefined) setup = out.setup;
       if (out.status === "left") left = out.left || GOODBYE;
       emit();
     } catch (e: any) {
@@ -63,6 +65,7 @@ export function useFeed() {
     status,
     week,
     weekOn,
+    setup,
     kitchen: items,
     left,
     busy,
@@ -79,6 +82,7 @@ export function useFeed() {
     // A Kitchen change by tap: done at once, no waiting for an answer to be written.
     change: (item: Item, change: Change) => run("Updating your kitchen…", () => call("item", { id: item.id, change })),
     resume: () => run("Starting again…", () => call("resume")),
+    continueSetup: () => run("One moment…", () => call("setup")),
     setWeek: (on: boolean) => run("Saving…", () => call("prefs", { week: on })),
   };
 }

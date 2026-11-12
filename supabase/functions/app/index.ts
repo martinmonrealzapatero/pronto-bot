@@ -12,13 +12,14 @@
 //   upload  { media_type, base64 }   a receipt photo or PDF
 //   kitchen                  fridge, freezer and pantry, for the Kitchen screen
 //   item    { id, change }   a Kitchen change by tap (finished, binned, opened…), done in code
+//   setup                    the current setup question again
 //   resume                   messages back on after a pause
 //   prefs   { week }         "Your week" and the Sunday summary on or off
 //   push    { subscription } where to send "something new is waiting"
 import "../_shared/edge-runtime.ts";
 import { sql } from "../_shared/db.ts";
 import { logError } from "../_shared/log.ts";
-import { handleUpdate } from "../telegram/handler.ts";
+import { handleUpdate, nextSetupStep } from "../telegram/handler.ts";
 import { APP_CHAT_BASE, feed, inAppRequest, processAuthDeletions, saveUpload } from "../_shared/app-channel.ts";
 import { shortName } from "../_shared/fridge-view.ts";
 import { logEvent } from "../_shared/events.ts";
@@ -116,6 +117,12 @@ async function kitchen(pid: string) {
   }));
 }
 
+// Setup ends with the welcome message (handler.ts: menu_set; help_pinned for people from before).
+async function setupDone(pid: string) {
+  const [e] = await sql`select 1 from events where participant_id = ${pid} and event in ('menu_set', 'help_pinned') limit 1`;
+  return !!e;
+}
+
 // "Your week" for the Today screen: the same words as the Sunday summary.
 // null when the person switched it off.
 async function week(pid: string) {
@@ -159,6 +166,9 @@ Deno.serve(async (req) => {
         const [p] = await sql`select status, code from participants where id = ${pid}`;
         return json({
           status: p?.status ?? "left",
+          // Approved, but the setup taps (time zone, meals, cooking time, breakfast)
+          // aren't finished: ideas can't be scheduled until they are, so the app says so.
+          setup: p?.status === "approved" && !(await setupDone(pid)),
           feed: await feed(pid, null, Math.max(0, Number(body.after ?? 0))),
           push_key: Deno.env.get("VAPID_PUBLIC_KEY") ?? null,
           week: p?.status === "approved" ? await week(pid).catch(() => null) : null,
@@ -222,6 +232,15 @@ Deno.serve(async (req) => {
           callback_query: { id: `app:${updateId()}`, from, data: `ka:${change}:${id}`, message: { message_id: -1, chat: chatRef, text: "" } },
         });
         return json({ status: "approved", feed: await feed(pid, newIds), items: await kitchen(pid) });
+      }
+
+      case "setup": {
+        // [Continue] on Today: the current setup question again (it may have
+        // left the feed after 7 days). Nothing typed, so nothing can be misread.
+        const [me] = await sql`select status from participants where id = ${pid}`;
+        if (me?.status !== "approved" || await setupDone(pid)) return reply([]);
+        const { newIds } = await inAppRequest(() => nextSetupStep(pid, chat));
+        return reply(newIds);
       }
 
       case "resume": {
