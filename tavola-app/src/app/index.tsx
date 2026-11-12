@@ -74,7 +74,7 @@ export default function Today() {
       )}
 
       {paused && (
-        <View style={{ marginTop: space(4), gap: space(4) }}>
+        <View style={{ marginTop: space(4), gap: space(4), alignItems: "flex-start" }}>
           <T>Pronto isn't sending you anything. Your kitchen list is kept as it was.</T>
           <Action kind="strong" label="Start again" disabled={!!feed.busy} onPress={() => feed.resume().then(load).catch(() => {})} />
         </View>

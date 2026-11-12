@@ -72,6 +72,8 @@ kind (total\_mismatch, low\_confidence, correction, photo\_mismatch, email\_with
 
 Every event in the scripts' log list. participant\_id; event; at; props (category only, never message text).
 
+Since 12 November (engagement review) these events also hold: kitchen\_item (the kind of change tapped in the app), item\_binned (which item was thrown away, and its food group), bin\_answer (nothing, a little or quite a bit), week\_off and week\_on (the "Your week" switch), and the sent and answered markers for the silence, low-fridge and weekly messages. "Your week" in the app is worked out from these and from meal\_log, items and receipts each time it is shown; nothing is stored for it.
+
 ### llm\_calls
 
 Cost monitoring, no content. at; purpose (receipt\_read, daily\_ideas, free\_text, weekly, classify, exclusions); model; input\_tokens; output\_tokens; cached\_tokens; cost\_usd; participant\_id (empty for system jobs).

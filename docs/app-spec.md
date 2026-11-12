@@ -71,6 +71,10 @@ Claude drafts the changes; Martin approves them.
 6. With Martin's go-ahead: deploy to the test setup and a small real-API test.
 7. Martin and test accounts use it for a few days, then invite participants.
 
+## Status (12 November, engagement review)
+- Built on the branch, not deployed: "Your week" and the Sunday summary, quiet mode, the low-fridge question, Kitchen changes by tap in code, a Settings tab, setup and paused states on Today, a goodbye page after leaving, and app wording for Telegram-only messages. See `docs/engagement-review.md` for findings, what needs a simulator run, and the decisions waiting for Martin.
+- No database change is needed for it.
+
 ## Status (12 November)
 - Database change for the app applied to the test project (security check: only the intended "no policies" notes).
 - Pronto deployed to the test project by the GitHub "Deploy to test" workflow (Actions tab, Run workflow). Token: test project only, 90 days.
