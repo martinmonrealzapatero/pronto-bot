@@ -18,7 +18,10 @@ export default function SignIn() {
     setBusy(true); setError("");
     const { error } = await supabase.auth.signInWithOtp({ email: email.trim(), options: { shouldCreateUser: true } });
     setBusy(false);
-    if (error) return setError("That email address didn't work. Check it and try again.");
+    // A wrong address is the person's to fix; anything else is on our side (e.g. the mail server).
+    if (error) return setError(error.status && error.status < 500 && /email/i.test(error.message)
+      ? "That email address didn't work. Check it and try again."
+      : "We couldn't send the email just now. Please try again in a few minutes.");
     setSent(true);
   }
   async function checkCode() {
