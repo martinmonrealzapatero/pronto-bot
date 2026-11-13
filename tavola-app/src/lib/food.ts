@@ -23,6 +23,7 @@ const BY_NAME: [RegExp, string][] = [
   [/pomodor|tomato/i, "🍅"],
   [/pisell|\bpeas?\b|fagiolin|green bean/i, "🫛"],
   [/zucca|pumpkin|squash|butternut/i, "🎃"],
+  [/hummus/i, "🥙"],
   [/lenticch|lentil|ceci|chickpea|fagiol|\bbeans?\b|borlott|cannellin/i, "🫘"],
   [/quinoa|farro|orzo|couscous|bulgur|avena|\boats?\b|cereal/i, "🌾"],
   [/carot|carrot/i, "🥕"],

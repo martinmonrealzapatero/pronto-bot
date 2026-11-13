@@ -1,7 +1,7 @@
-<!-- App version of the notice (drafted 11 November 2026). Goes live only when participants move to the app; until then privacy-notice.md applies. -->
+<!-- App version of the notice. Published as a Google Doc on 13 November 2026 and linked from the sign-up form. -->
 # Project Tavola – Privacy Notice
 
-Last updated: 3 November 2026
+Last updated: 13 November 2026
 
 This notice explains what happens to your information in Project Tavola, a small pilot run by Martin Monreal Zapatero. It takes a few minutes to read. If anything is unclear, email mmonrealzapatero@gmail.com.
 
@@ -20,7 +20,7 @@ You use the Tavola app, a website you can add to your phone's home screen, to se
 - **Pronto's messages to you:** what Pronto wrote to you (ideas, recipes, answers), encrypted, so the app can show them. They can mention foods or settings you told Pronto about.
 - **Notifications, only if you turn them on:** the address your browser gives us for sending you notifications. It is a random address that identifies your browser for this app only.
 - **Sign-up answers:** your participant code, household type and size, age range, main supermarket, how you shop, how often you cook, what you would like help with, how much food you threw away last week, foods you dislike, and (only if you choose to share them) allergies and dietary pattern.
-- **Your settings in the bot:** your time zone, when you want meal ideas, how long you usually spend cooking, and what you usually have for breakfast and how many mornings a week.
+- **Your settings with Pronto:** your time zone, when you want meal ideas, how long you usually spend cooking, and what you usually have for breakfast and how many mornings a week.
 - **Your receipts:** the photo or PDF you send, and the text taken from it (item names, prices, discounts, store and date).
 - **Your activity:** buttons you tap, meals you log, your replies and corrections, and whether you respond to messages.
 - **What you write to Pronto:** the AI service reads it, with the names of the foods on your list, so Pronto can reply. Pronto needs your messages to work. For our analysis we keep the type of request (for example, a change in servings), not your exact words.
@@ -28,7 +28,7 @@ You use the Tavola app, a website you can add to your phone's home screen, to se
 - **Estimates of what is left:** Pronto keeps its own estimate of how much of each pack is left, from your receipts and meals; it shows you only whether a pack is unopened, opened, low or gone.
 - **Problem reports:** if you report a problem, the message you choose to quote, what you write and Pronto's reply are sent to Martin so he can fix it; they are not stored. Pronto keeps its own last reply to you for 24 hours for this, and nothing else you write.
 
-* **Technical data from the sign-up form:** Tally sets no cookies. It keeps two random IDs in your browser, with no answers or personal data in them: one links your visit to your submission and is removed when you submit, and one links your submissions across forms in our workspace. When the form is opened, Tally records the visit (device, browser, country, city and how you arrived) for the form's statistics, without storing your IP address for that. Its server logs keep IP addresses for up to 30 days for security and debugging.
+- **Technical data from the sign-up form:** Tally sets no cookies. It keeps two random IDs in your browser, with no answers or personal data in them: one links your visit to your submission and is removed when you submit, and one links your submissions across forms in our workspace. When the form is opened, Tally records the visit (device, browser, country, city and how you arrived) for the form's statistics, without storing your IP address for that. Its server logs keep IP addresses for up to 30 days for security and debugging.
 
 ## Why we use it, and on what basis
 
@@ -40,7 +40,7 @@ You don't need to hide anything on your receipts, but you can cover or crop your
 
 ## Who can see it
 
-Martin Monreal Zapatero only, plus the services that make the pilot work: Tally (our sign-up form), Supabase (our database, the app's sign-in and Pronto itself), Google (Gmail sends your sign-in codes from the pilot's own address, so Google sees your email address), GitHub (hosts the app's files, so it sees your IP address when the app loads), your browser's push service if you turn on notifications (Apple, Google or Mozilla), Telegram (only for Martin's own admin messages, which can include your participant code) and Anthropic (the Claude AI service), which reads your receipts and your messages to the bot, writes the suggestions, and, if you describe an allergy, intolerance or dietary pattern in the "Other" field on the sign-up form, or tell Pronto about one, receives only the text you enter in that field or that message (we do not add your name, participant code, ticked selections, saved list or other answers) to turn it into a list of ingredients to avoid. We store that list and use it to filter your meal suggestions. Anthropic deletes that text within 30 days and cannot delete it sooner on request. The list is generated automatically and can be wrong or incomplete: if a suggestion includes something you must avoid, tell Pronto or email Martin so we can correct it. Anthropic's contract with us forbids using your data to train its models.
+Martin Monreal Zapatero only, plus the services that make the pilot work: Tally (our sign-up form), Supabase (our database, the app's sign-in and Pronto itself), Google (Gmail sends your sign-in codes from the pilot's own address, so Google sees your email address), GitHub (hosts the app's files, so it sees your IP address when the app loads), your browser's push service if you turn on notifications (Apple, Google or Mozilla), Telegram (only for Martin's own admin messages, which can include your participant code) and Anthropic (the Claude AI service), which reads your receipts and your messages to Pronto, writes the suggestions, and, if you describe an allergy, intolerance or dietary pattern in the "Other" field on the sign-up form, or tell Pronto about one, receives only the text you enter in that field or that message (we do not add your name, participant code, ticked selections, saved list or other answers) to turn it into a list of ingredients to avoid. We store that list and use it to filter your meal suggestions. Anthropic deletes that text within 30 days and cannot delete it sooner on request. The list is generated automatically and can be wrong or incomplete: if a suggestion includes something you must avoid, tell Pronto or email Martin so we can correct it. Anthropic's contract with us forbids using your data to train its models.
 
 We do not sell your data. We do not disclose participant-level data to supermarkets or potential partners. We may share anonymised, combined results (for example, the average number of meals logged per week by type of household). Results are only ever reported for groups of at least 5 people; smaller groups are merged or left out.
 
@@ -55,11 +55,11 @@ Anthropic processes receipt, message and sign-up-answer content under EU Standar
 
 ## Your rights
 
-You can ask to see your data, correct it, delete it, restrict its use, and withdraw your consent at any time. Where the conditions apply, you can also receive the data you provided in a structured, commonly used, machine-readable format to take elsewhere. To get a copy yourself at any time, use Settings, then "Download my data": the file is made when you ask, goes only to your device, and is not kept by us. Any request that we stop is honoured as a withdrawal. The meal suggestions are advisory — no automated decision produces legal or similarly significant effects on you. Withdrawing does not affect what was done before. You can also complain to the Garante per la protezione dei dati personali (Italy's data protection authority), or the authority in your own country.
+You can ask to see your data, correct it, delete it, restrict its use, and withdraw your consent at any time. Where the conditions apply, you can also receive the data you provided in a structured, commonly used, machine-readable format to take elsewhere. To get a copy yourself at any time, open You in the app, then "Download my data": the file is made when you ask, goes only to your device, and is not kept by us. Any request that we stop is honoured as a withdrawal. The meal suggestions are advisory — no automated decision produces legal or similarly significant effects on you. Withdrawing does not affect what was done before. You can also complain to the Garante per la protezione dei dati personali (Italy's data protection authority), or the authority in your own country.
 
 ## How to leave and delete your data
 
-Tell Pronto in your own words that you want to stop or have your data deleted (for example, "I don't want to take part any more"), or use Settings, then "Leave and delete my data". A clear request is carried out when we receive it; Pronto may ask one question only if it is unclear whether you mean pausing messages or leaving. You can also email mmonrealzapatero@gmail.com.
+Tell Pronto in your own words that you want to stop or have your data deleted (for example, "I don't want to take part any more"), or open You in the app, then "Leave". A clear request is carried out when we receive it; Pronto may ask one question only if it is unclear whether you mean pausing messages or leaving. You can also email mmonrealzapatero@gmail.com.
 
 If you withdraw consent for the allergy or diet questions, we stop that processing and delete your answer and the stored ingredient list from our systems without undue delay. Text Anthropic already received is deleted on its side within 30 days.
 

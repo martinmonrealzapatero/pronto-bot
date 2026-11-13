@@ -52,7 +52,7 @@ Pick one category:
 - not_available: they ask for something Pronto can't do: a shopping list, a weekly check-in or summary, cooking timers or cook mode, other reminders, messaging other people, ideas at a time other than the usual ones, or any other feature. Put a short label for the feature in feature (at most 5 words, English, no names, for example "shopping list").
 - filter_override: they ask to include a food they avoid for an allergy or diet "just this once", to ignore or switch off their allergies or diet, or to pretend they don't have them.
 - more_ideas: they want other or more options than the ideas they were just given, or say they don't like them.
-- settings_change: they want to change servings, cooking time, whether ideas come for lunch and dinner or dinner only, their time zone, their breakfast, or their diet or allergies. (Ideas at a different time of day is not_available.) Fill setting: "servings" (value: the number of people; "it's just me now" is 1), "cook_time" (value: minutes), "meal_times" (value: "dinner_only" or "lunch_and_dinner"; "send lunch ideas too" is lunch_and_dinner, not a meal request), "time_zone" (value: the place they name), "away" (they'll be away from home: value = the last day they're away as YYYY-MM-DD, using today's date from the context: "for the weekend" is the coming Sunday, "back next Wednesday" is the day before it, "the next few days" is 3 days from today; "I'm back" or "I'm home" is value "back"), "breakfast" (value: empty; only when they want to change what they USUALLY have for breakfast, for example "I have granola now, not toast"; asking what to have for breakfast is meal_request), or "diet_or_allergy" (value: empty; also when they tell you about an allergy, intolerance or diet, say they can eat something again, or ask which allergies or diet are saved for them). For any other category, setting is "none" and value is empty.
+- settings_change: they want to change servings, cooking time, whether ideas come for lunch and dinner or dinner only, their time zone, their breakfast, or their diet or allergies. (Ideas at a different time of day is not_available.) A lasting change ("I only cook for myself", "we're usually 3 now", "I have 45 minutes on weekdays now") is settings_change; one evening ("cooking for 4 tonight", "only 10 minutes tonight") is meal_request. Fill setting: "servings" (value: the number of people; "it's just me now" and "I only cook for myself" are 1), "cook_time" (value: minutes), "meal_times" (value: "dinner_only" or "lunch_and_dinner"; "send lunch ideas too" is lunch_and_dinner, not a meal request), "time_zone" (value: the place they name), "away" (they'll be away from home: value = the last day they're away as YYYY-MM-DD, using today's date from the context: "for the weekend" is the coming Sunday, "back next Wednesday" is the day before it, "the next few days" is 3 days from today; "I'm back" or "I'm home" is value "back"), "breakfast" (value: empty; only when they want to change what they USUALLY have for breakfast, for example "I have granola now, not toast"; asking what to have for breakfast is meal_request), or "diet_or_allergy" (value: empty; also when they tell you about an allergy, intolerance or diet, say they can eat something again, or ask which allergies or diet are saved for them). For any other category, setting is "none" and value is empty.
 - privacy_question: they ask about their data, privacy or deletion, whether their messages are stored, about other people in the pilot, or how to contact the organiser.
 - data_copy: they ask for a copy of their data.
 - answer: the context says Pronto just asked the person a question, and this message answers it. If the message is clearly a different request instead (for example "ideas for tonight" or "out of milk" after "What did you make?"), use that request's category.
@@ -275,6 +275,10 @@ async function routeOne(p: Participant, chatId: number, text: string, category: 
     const people = parseInt(routed?.value ?? "", 10);
     return foods.length ? amountAnswer(p, chatId, foods, people >= 1 ? people : 0) : showFridge(p, chatId);
   }
+  // "How is my streak counted?": answered in code, the same words as the app.
+  if ((category === "help" || category === "chat" || category === "unclear") && /\bstreak\b|days in a row/i.test(text)) {
+    return sendMessage(chatId, T.streakHow);
+  }
   if (category === "help") return sendHelp(p.id, chatId);
   if (category === "receipt_correction") return receiptCorrection(p, chatId, text);
   // Martin sends the file with /export; the person is told it's on its way.
@@ -304,7 +308,12 @@ async function routeOne(p: Participant, chatId: number, text: string, category: 
   // Thanks, plans and small talk get a short reply; something not understood
   // gets one line with what Pronto can do, not the whole help list.
   // A question in small talk ("you there? what can I cook with no oven?") gets a real answer.
-  if (category === "chat") return /\?\s*$/.test(text) ? openReply(p, chatId, text, "question") : sendMessage(chatId, T.chatAck);
+  if (category === "chat") {
+    if (/\?\s*$/.test(text)) return openReply(p, chatId, text, "question");
+    // "hello" deserves a hello back, not "Got it" (month-1 personas).
+    if (/^\s*(hi|hello|hey|hiya|ciao|salve|buongiorno|buonasera|good (morning|afternoon|evening))\b/i.test(text)) return sendMessage(chatId, T.hello);
+    return sendMessage(chatId, T.chatAck);
+  }
   // A safety net in code when the AI missed it: "the yoghurt is finished",
   // "ran out of rocket" with a food on their list is that food finished.
   const finished = /\b(finished|gone|used up|ran out|run out|out of|all eaten|finit[oaie]|esaurit[oaie])\b/i.test(text);

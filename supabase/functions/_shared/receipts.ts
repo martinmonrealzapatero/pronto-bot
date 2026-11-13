@@ -60,7 +60,7 @@ export type Line = {
 export type Extraction = {
   is_receipt: boolean;
   health_photo?: boolean;
-  photo_kind?: string; // "receipt", "food_label", "health" or "other"
+  photo_kind?: string; // "receipt", "other_bill", "food_label", "health" or "other"
   store: string;
   purchased_on: string;
   total_eur: number;
@@ -81,7 +81,7 @@ Rules:
 - Set confidence below 0.8 when an item's meaning is a guess.
 - Only when an item is ambiguous and the answer changes how long it keeps (for example couscous: a dry packet or a chilled ready dish), add a short question and 2 options, each with the food_group it would mean. Otherwise leave question empty and options empty. At most one item per receipt.
 - If the image is not a supermarket receipt, set is_receipt to false. Set health_photo to true if it shows a person's skin, body, an injury, a symptom or medicine; otherwise false.
-- photo_kind says what the image shows: "receipt"; "food_label" (a food pack or label with a use-by or best-before date, such as "da consumarsi entro" or "scadenza"); "health" (skin, body, an injury, a symptom or medicine); or "other".
+- photo_kind says what the image shows: "receipt" (a shop receipt for food or groceries to take home); "other_bill" (a restaurant, bar or takeaway bill, a utility bill, or a receipt with no food to take home; is_receipt is then false); "food_label" (a food pack or label with a use-by or best-before date, such as "da consumarsi entro" or "scadenza"); "health" (skin, body, an injury, a symptom or medicine); or "other".
 - Do not give medical or nutrition advice.`;
 
 const SCHEMA = {
@@ -89,7 +89,7 @@ const SCHEMA = {
   properties: {
     is_receipt: { type: "boolean" },
     health_photo: { type: "boolean" },
-    photo_kind: { type: "string", enum: ["receipt", "food_label", "health", "other"] },
+    photo_kind: { type: "string", enum: ["receipt", "other_bill", "food_label", "health", "other"] },
     store: { type: "string" },
     purchased_on: { type: "string" },
     total_eur: { type: "number" },

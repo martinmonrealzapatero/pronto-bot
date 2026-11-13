@@ -148,6 +148,11 @@ export async function sendIdeas(
   const reserved = await reservedItemIds(p.id);
   const safe = items.filter((i) => !reserved.has(i.id) && !isBlocked(`${i.name} ${i.raw_text ?? ""}`, blocked));
 
+  // "Tartare with a raw yolk", "steak rare": said plainly once, instead of
+  // ideas that quietly ignore the request (month-1 personas).
+  if (opts.request && /\b(raw|rare|medium[- ]rare|tartare|carpaccio|runny|crud[oa]|sushi)\b/i.test(opts.request)) {
+    await sendMessage(chatId, T.cookedThroughOnly);
+  }
   if (!safe.length) {
     if (!opts.scheduled) await sendMessage(chatId, items.length ? T.noIdeas : T.fridgeEmpty);
     return false;
@@ -274,7 +279,10 @@ async function sendOptions(
 ): Promise<boolean> {
   const chatId = p.telegram_chat_id;
   chosen.forEach((o, n) => {
-    const main = o.uses_urgent && n === 0 && urgent
+    // "Most urgent" only when it really is close (month-1 personas saw
+    // "the pasta (cook by 3 May)" marked urgent).
+    const close = !!urgent?.est_use_by && new Date(urgent.est_use_by).getTime() - Date.now() < 5 * 86400000;
+    const main = o.uses_urgent && n === 0 && urgent && close
       ? T.urgentNote(shortName(urgent.name).toLowerCase(), byWhen(urgent.est_use_by!, tz))
       : sentence(o.reason);
     o.note = o.may_have.length ? `${main} ${T.mayHaveNote(o.may_have.join(", "))}` : main;

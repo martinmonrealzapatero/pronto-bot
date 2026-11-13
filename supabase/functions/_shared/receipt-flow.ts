@@ -267,6 +267,9 @@ export async function processReceipt(
       const r = await applyLabelDates(p, refs[0], null);
       return sendMessage(chatId, r?.lines.length ? r.lines.join("\n") : T.labelNotMatched, r?.ask.length ? r.ask : undefined, true);
     }
+    // A restaurant or utility bill is clearly read, just not groceries: say so
+    // instead of asking for a clearer photo (month-1 personas).
+    if (x.photo_kind === "other_bill") return sendMessage(chatId, T.notGroceryBill);
     return sendMessage(chatId, T.notReceipt);
   }
 

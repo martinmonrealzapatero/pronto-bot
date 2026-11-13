@@ -142,6 +142,10 @@ export async function freezerUpdate(
           const name = shortName(known.name).toLowerCase();
           lines.push(change === "frozen" ? T.alreadyFrozen(escapeHtml(name), isPlural(name))
             : T.alreadyThawing(escapeHtml(name), isPlural(name), known.est_use_by ? byWhen(known.est_use_by, tz) : ""));
+        } else if (change === "frozen" && await addHomeMade(p.id, word)) {
+          // Something cooked at home ("I froze 4 portions of ragù"): it was
+          // never on a receipt, so it goes straight into the freezer.
+          lines.push(T.homeMadeFrozen(w));
         } else lines.push(change === "frozen" ? T.fridgeNotFound(w) : T.notInFreezer(w));
       }
     }
@@ -396,4 +400,20 @@ export async function freezerQuestion(p: { id: string; time_zone?: string | null
   });
   await logEvent(p.id, "freezer_question", { answered: !!answer?.answer });
   return sendMessage(chatId, answer?.answer?.trim().slice(0, 700) || T.freezerQuestionFailed);
+}
+
+// A dish cooked at home and frozen: added to the freezer, tied to the latest
+// receipt (every item belongs to one). Nothing is added for someone who has
+// never sent a receipt.
+async function addHomeMade(pid: string, word: string): Promise<boolean> {
+  const name = word.trim().slice(0, 60);
+  if (!name) return false;
+  const [r] = await sql`select id from receipts where participant_id = ${pid} order by received_at desc limit 1`;
+  if (!r) return false;
+  await sql`
+    insert into items (receipt_id, participant_id, name, food_group, storage, est_use_by, shelf_life_source, status,
+      pack_count, stock_basis, frozen_at)
+    values (${r.id}, ${pid}, ${name.charAt(0).toUpperCase() + name.slice(1)}, 'chilled_ready', 'freezer',
+      current_date + 90, 'category_default', 'full', 1, 'known', now())`;
+  return true;
 }

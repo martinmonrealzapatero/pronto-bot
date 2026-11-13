@@ -202,7 +202,7 @@ export async function dietChange(pid: string, chatId: number, text: string) {
   if (removedNames.length) parts.push(T.dietConfirmRemove(escapeHtml(removedNames.join(", "))));
   if (removal.missing.length) parts.push(T.dietNotOnList(escapeHtml(removal.missing.join(", "))));
   if (!add.length && !removedNames.length) return sendMessage(chatId, parts.join("\n"), undefined, true);
-  if (consent.length) parts.push("", T.dietConsent);
+  if (consent.length) parts.push("", consent.includes("allergy") ? T.dietConsent : T.dietConsentDiet);
   const id = await savePending(pid, {
     add, remove: { allergens: removal.allergens, diets: removal.diets, entries: removal.entries },
     entryLabels: removal.entries.map((n) => `${saved.entries[n].kind}:${saved.entries[n].label}`), removeAll: false, consent,

@@ -109,6 +109,7 @@ export const T = {
   labelThanks: "Thanks, that helps. I've updated the dates.",
   labelNoDate: "I couldn't read a date on that photo, so I've kept the estimated dates. Check the pack before eating.",
   notReceipt: "That doesn't look like a receipt. Try a clearer photo of the whole receipt, or a PDF.",
+  notGroceryBill: "This looks like a bill with no food to take home (a restaurant or a utility bill, for example), so there's nothing to add to your fridge. Supermarket and food-shop receipts are the ones that fill it.",
   totalMismatch: "I might have missed something. Martin will check it and I'll confirm shortly.",
   // New wording, waiting for Martin's approval:
   cantRead: "I still can't read this receipt, so I haven't added anything. A PDF or e-receipt works best, if your supermarket offers one.",
@@ -130,7 +131,7 @@ export const T = {
 
   // Leaving the pilot (scripts section 10).
   forwardedNoAction: "That's a forwarded message, so I haven't changed anything. If you want me to, write it to me yourself.",
-  leaveAsk: "It sounds like you'd like to leave the pilot. What would you like to do?",
+  leaveAsk: "Do you want me to pause my messages for now, or do you want to leave the pilot?",
   pauseMessages: "Pause messages",
   leaveAndDelete: "Leave and delete my data",
   keepGoing: "Keep going",
@@ -190,7 +191,9 @@ export const T = {
   addNeedsReceipt: "I add food from receipts. Send me the receipt (or a photo of it), and I'll add everything on it.",
   cookingQuestionFailed: "I'm not sure about that one. Follow the pack instructions, and cook meat and eggs until there's no pink left.",
   chatAck: "👍 Got it.",
-  openAvoided: "I started an answer, but it named a food you've asked me to avoid, so I left it out. Ask me another way, or tap ❓ Help.",
+  hello: "Hi! 👋 Ask me what to cook, tell me what you've finished, or add a receipt and I'll update your fridge.",
+  streakHow: "Your streak counts the days in a row that you keep your kitchen up to date: adding a receipt, tapping an idea, answering one of my questions, or marking a food as finished, opened or frozen. Just opening the app doesn't count. One missed day a week is forgiven, and days you're away don't count against you.",
+  openAvoided: "My answer mentioned something on your avoid list, so I've held it back. To check whether a product is safe for you, read the allergens on its label, or ask a pharmacist.",
   notUnderstood: "Sorry, I didn't quite get that. You can tell me what you ate, finished, opened or froze, ask what to cook, or tap ❓ Help.",
   correctionNoChange: "I read the receipt again and the list stays the same. Tell me which item is wrong and what it should be, for example \"it's 1 yoghurt, not 2\".",
   oneTapTyped: (name: string, choice: string) => `👍 Got it: ${name} · ${choice}.`,
@@ -234,7 +237,7 @@ export const T = {
   suggestIt: "📨 Suggest it to Martin",
   suggestionSent: "Thanks, I've passed the idea to Martin, without your name.",
   ownerFeature: (label: string) => `💡 Someone asked for something Pronto can't do yet: ${label}.`,
-  fridgeBack: (names: string) => `OK, the ${names} is back on your list.`,
+  fridgeBack: (names: string) => `OK, ${names}: back on your list.`,
   notAvailable: "I can't do that yet. For now I read receipts, keep your fridge list and suggest meals from it.",
   filterStays: "I always leave out the foods you've told me to avoid, even just once, so I can't add that.",
   ideaAlreadyChosen: "You've already picked one of today's ideas. Ask me for new ideas any time.",
@@ -261,6 +264,9 @@ export const T = {
   dietNotOnList: (s: string) => `${s}: not on your list.`,
   dietConsent:
     "🔒 This is health information. I keep it encrypted, use it only to leave these foods out of your ideas, and you can remove it any time.",
+  // Diet or foods avoided by choice: not health data, but a diet can reveal beliefs, so it's still asked first.
+  dietConsentDiet:
+    "🔒 Before I save it: a diet can say something about your beliefs, so I ask first. I keep it encrypted, use it only to leave these foods out of your ideas, and you can remove it any time.",
   dietAgree: "I agree, save it",
   dietSave: "Save",
   dietCancel: "Cancel",
@@ -278,6 +284,7 @@ export const T = {
     `${slot === "breakfast" ? (tomorrow ? "Breakfast tomorrow" : "Breakfast")
       : slot === "lunch" ? (tomorrow ? "Lunch tomorrow" : "Lunch today")
       : tomorrow ? "Tomorrow evening" : "Tonight"} (${servings} serving${servings === 1 ? "" : "s"})`,
+  cookedThroughOnly: "I only suggest meat, fish and eggs cooked all the way through, so no raw or rare dishes. Here's what I'd make instead:",
   urgentNote: (name: string, by: string) => `⚠ Uses your most urgent item: the ${name} (cook by ${by}).`,
   ateOut: "Ate out",
   skipped: "Skipped",
@@ -371,6 +378,7 @@ export const T = {
     `🧊 Got it, the ${name} ${plural ? "are" : "is"} defrosting. Keep ${plural ? "them" : "it"} in the fridge, not on the counter, and cook ${plural ? "them" : "it"} by ${by}. I'll put ${plural ? "them" : "it"} first in your ideas.`,
   freezeWhich: (food: string) => `Which ${food} did you freeze?`,
   thawWhich: (food: string) => `Which ${food} did you take out?`,
+  homeMadeFrozen: (name: string) => `❄️ Added the ${name} to your freezer. Tell me when you take some out.`,
   alreadyFrozen: (name: string, plural = false) => `The ${name} ${plural ? "are" : "is"} already in your freezer.`,
   alreadyThawing: (name: string, plural = false, by = "") =>
     `The ${name} ${plural ? "are" : "is"} already defrosting in your fridge.${by ? ` Cook ${plural ? "them" : "it"} by ${by}.` : ""}`,
@@ -463,7 +471,7 @@ export const APP_T: Partial<Record<keyof typeof T, string>> = {
   privacyMessages: "I don't keep the text of your messages, only what kind of request each one was. I can't share anything about other people in the pilot. For a copy of everything I hold about you, use You, then Download my data. To contact Martin, see the privacy notice.",
   // Matches the app version of the notice: the app keeps the photo, encrypted, up to 48 hours.
   privacy:
-    "Short version: we read your receipts with an AI service, keep the list of items until 60 days after the pilot ends, and keep the receipt photo, encrypted, for at most 48 hours. Full notice: https://docs.google.com/document/d/17C6XPpp8Dcy_BtVXnA43Zf122FfDXGzcKK2NIJejsbw/edit?usp=sharing. To leave and delete everything, just tell me.",
+    "Short version: we read your receipts with an AI service, keep the list of items until 60 days after the pilot ends, and keep the receipt photo, encrypted, for at most 48 hours. Full notice: https://docs.google.com/document/d/1-HeVTWSOZcJ80nyId_J9o_QSiGiHvZl-7rmJ91tElW0/edit?usp=sharing. To leave and delete everything, just tell me.",
   youreIn:
     "You're in! 🎉 Add a photo or PDF of your latest supermarket receipt whenever you're ready (the + next to the message box). No need to hide anything: I remove card digits and loyalty numbers from what I keep. You can still cover them if you'd rather.",
   buttonsHint: "This chat is home: ask me anything here, and + adds a receipt. Fridge shows your food, and You has your streak and settings.",
@@ -480,7 +488,7 @@ export const APP_T: Partial<Record<keyof typeof T, string>> = {
   ].join("\n"),
   onlyReceiptsAndText: "I can read receipts (a photo or PDF, one at a time) and typed messages, but not this kind of file.",
   notUnderstood: "Sorry, I didn't quite get that. You can tell me what you ate, finished, opened or froze, or ask what to cook.",
-  openAvoided: "I started an answer, but it named a food you've asked me to avoid, so I left it out. Try asking another way.",
+  openAvoided: "My answer mentioned something on your avoid list, so I've held it back. To check whether a product is safe for you, read the allergens on its label, or ask a pharmacist.",
   reportAsk: "What went wrong? A few words is fine. I'll send this to Martin with my last reply, so he can fix it.",
   formCodeExpired: "Your sign-up link had expired, so I couldn't use that form. Open the app again and I'll give you a new link.",
   dataCopyAsked: "You can download everything I hold about you yourself: You, then Download my data. It's a file only you receive.",
