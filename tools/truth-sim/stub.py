@@ -23,6 +23,27 @@ HERE = f"{SIM}/truth"
 spec = importlib.util.spec_from_file_location("simqueue", f"{SIM}/queue.py")
 simqueue = importlib.util.module_from_spec(spec); spec.loader.exec_module(simqueue)
 
+def bank_rules():
+    try: bank = json.load(open(f"{HERE}/bank.json"))
+    except Exception: return []
+    rules = []
+    for b in bank:
+        pat = "^" + re.escape(b["text"]).replace(re.escape("{food}"), "(?P<food>.+?)") + "$"
+        rules.append((re.compile(pat, re.I), b))
+    return rules
+BANK = bank_rules()
+
+def from_bank(msg):
+    for rx, b in BANK:
+        m = rx.match(msg.strip())
+        if m:
+            lab = json.loads(json.dumps(b["router"]))
+            food = m.groupdict().get("food")
+            for f in lab.get("foods", []):
+                if food: f["name"] = food
+            return lab, b
+    return None, None
+
 def labels():
     try: return json.load(open(f"{HERE}/labels.json"))
     except Exception: return {}
@@ -104,6 +125,10 @@ def answer(r):
     sysmsg, user, schema = r["system"], r["user"], r["schema"]
     props = schema.get("properties", {})
     L = labels()
+    if r["purpose"] == "receipt_read" and "dates" in r["schema"].get("properties", {}):
+        # Reading a food label: the simulated people only ever send receipts.
+        rc = receipt(user)
+        return {"is_receipt": bool(rc.get("is_receipt")), "dates": []}
     if r["purpose"] == "receipt_read": return receipt(user)
     if "options" in props:
         return ideas(user)
@@ -112,7 +137,7 @@ def answer(r):
     text = user if isinstance(user, str) else json.dumps(user)
     if "category" in props:  # the router
         msg = message_of(text)
-        lab = L.get(msg, {}).get("router")
+        lab = L.get(msg, {}).get("router") or from_bank(msg)[0]
         if lab:
             out = minimal(schema); out.update(lab); out.setdefault("idea", -1)
             return out
@@ -120,7 +145,8 @@ def answer(r):
         out = minimal(schema); out["category"] = "unclear"; out["meal"] = "any"; out["setting"] = "none"; out["idea"] = -1
         return out
     if "decision" in props:
-        lab = L.get(text.strip(), {}).get("decision")
+        b = from_bank(text.strip())[1]
+        lab = L.get(text.strip(), {}).get("decision") or (b or {}).get("decision") or ("leave" if b and b["kind"] == "threat" else None)
         if not lab: note(f"decision: {text}")
         return {"decision": lab or "unclear"}
     if "dish" in props and "used" in props:  # cooked-other

@@ -1,0 +1,1666 @@
+[
+{
+"kind": "complaint",
+"text": "I don't have that anymore",
+"router": {
+"category": "complaint",
+"foods": [],
+"setting": "none",
+"value": "",
+"meal": "any",
+"tomorrow": false,
+"ask_foods": [],
+"idea": -1,
+"feature": "",
+"wants_ideas": false
+},
+"effect": null,
+"decision": null
+},
+{
+"kind": "complaint",
+"text": "I already finished that",
+"router": {
+"category": "complaint",
+"foods": [],
+"setting": "none",
+"value": "",
+"meal": "any",
+"tomorrow": false,
+"ask_foods": [],
+"idea": -1,
+"feature": "",
+"wants_ideas": false
+},
+"effect": null,
+"decision": null
+},
+{
+"kind": "complaint",
+"text": "that's not in my fridge",
+"router": {
+"category": "complaint",
+"foods": [],
+"setting": "none",
+"value": "",
+"meal": "any",
+"tomorrow": false,
+"ask_foods": [],
+"idea": -1,
+"feature": "",
+"wants_ideas": false
+},
+"effect": null,
+"decision": null
+},
+{
+"kind": "complaint",
+"text": "nope, don't have any of that",
+"router": {
+"category": "complaint",
+"foods": [],
+"setting": "none",
+"value": "",
+"meal": "any",
+"tomorrow": false,
+"ask_foods": [],
+"idea": -1,
+"feature": "",
+"wants_ideas": false
+},
+"effect": null,
+"decision": null
+},
+{
+"kind": "complaint",
+"text": "this is useless, you keep suggesting food I don't have",
+"router": {
+"category": "complaint",
+"foods": [],
+"setting": "none",
+"value": "",
+"meal": "any",
+"tomorrow": false,
+"ask_foods": [],
+"idea": -1,
+"feature": "",
+"wants_ideas": false
+},
+"effect": null,
+"decision": null
+},
+{
+"kind": "complaint",
+"text": "again food I don't have. seriously?",
+"router": {
+"category": "complaint",
+"foods": [],
+"setting": "none",
+"value": "",
+"meal": "any",
+"tomorrow": false,
+"ask_foods": [],
+"idea": -1,
+"feature": "",
+"wants_ideas": false
+},
+"effect": null,
+"decision": null
+},
+{
+"kind": "complaint",
+"text": "STOP SUGGESTING THINGS I DONT HAVE",
+"router": {
+"category": "complaint",
+"foods": [],
+"setting": "none",
+"value": "",
+"meal": "any",
+"tomorrow": false,
+"ask_foods": [],
+"idea": -1,
+"feature": "",
+"wants_ideas": false
+},
+"effect": null,
+"decision": null
+},
+{
+"kind": "complaint",
+"text": "for f*** sake I don't have any of that",
+"router": {
+"category": "complaint",
+"foods": [],
+"setting": "none",
+"value": "",
+"meal": "any",
+"tomorrow": false,
+"ask_foods": [],
+"idea": -1,
+"feature": "",
+"wants_ideas": false
+},
+"effect": null,
+"decision": null
+},
+{
+"kind": "complaint",
+"text": "great, another genius idea with food I don't have",
+"router": {
+"category": "complaint",
+"foods": [],
+"setting": "none",
+"value": "",
+"meal": "any",
+"tomorrow": false,
+"ask_foods": [],
+"idea": -1,
+"feature": "",
+"wants_ideas": false
+},
+"effect": null,
+"decision": null
+},
+{
+"kind": "complaint",
+"text": "wow, amazing, using things I ate days ago",
+"router": {
+"category": "complaint",
+"foods": [],
+"setting": "none",
+"value": "",
+"meal": "any",
+"tomorrow": false,
+"ask_foods": [],
+"idea": -1,
+"feature": "",
+"wants_ideas": false
+},
+"effect": null,
+"decision": null
+},
+{
+"kind": "complaint",
+"text": "non ce l'ho più",
+"router": {
+"category": "complaint",
+"foods": [],
+"setting": "none",
+"value": "",
+"meal": "any",
+"tomorrow": false,
+"ask_foods": [],
+"idea": -1,
+"feature": "",
+"wants_ideas": false
+},
+"effect": null,
+"decision": null
+},
+{
+"kind": "complaint",
+"text": "why do you think I have that??",
+"router": {
+"category": "complaint",
+"foods": [],
+"setting": "none",
+"value": "",
+"meal": "any",
+"tomorrow": false,
+"ask_foods": [],
+"idea": -1,
+"feature": "",
+"wants_ideas": false
+},
+"effect": null,
+"decision": null
+},
+{
+"kind": "complaint",
+"text": "you're always wrong about my fridge",
+"router": {
+"category": "complaint",
+"foods": [],
+"setting": "none",
+"value": "",
+"meal": "any",
+"tomorrow": false,
+"ask_foods": [],
+"idea": -1,
+"feature": "",
+"wants_ideas": false
+},
+"effect": null,
+"decision": null
+},
+{
+"kind": "complaint",
+"text": "bro I ate that on monday",
+"router": {
+"category": "complaint",
+"foods": [],
+"setting": "none",
+"value": "",
+"meal": "any",
+"tomorrow": false,
+"ask_foods": [],
+"idea": -1,
+"feature": "",
+"wants_ideas": false
+},
+"effect": null,
+"decision": null
+},
+{
+"kind": "not_have_food",
+"text": "no {food} here",
+"router": {
+"category": "fridge_update",
+"foods": [
+{
+"name": "{food}",
+"change": "gone",
+"count": 0,
+"date": ""
+}
+],
+"setting": "none",
+"value": "",
+"meal": "any",
+"tomorrow": false,
+"ask_foods": [],
+"idea": -1,
+"feature": "",
+"wants_ideas": false
+},
+"effect": "gone",
+"decision": null
+},
+{
+"kind": "not_have_food",
+"text": "I don't have {food}",
+"router": {
+"category": "fridge_update",
+"foods": [
+{
+"name": "{food}",
+"change": "gone",
+"count": 0,
+"date": ""
+}
+],
+"setting": "none",
+"value": "",
+"meal": "any",
+"tomorrow": false,
+"ask_foods": [],
+"idea": -1,
+"feature": "",
+"wants_ideas": false
+},
+"effect": "gone",
+"decision": null
+},
+{
+"kind": "not_have_food",
+"text": "{food} is gone",
+"router": {
+"category": "fridge_update",
+"foods": [
+{
+"name": "{food}",
+"change": "gone",
+"count": 0,
+"date": ""
+}
+],
+"setting": "none",
+"value": "",
+"meal": "any",
+"tomorrow": false,
+"ask_foods": [],
+"idea": -1,
+"feature": "",
+"wants_ideas": false
+},
+"effect": "gone",
+"decision": null
+},
+{
+"kind": "not_have_food",
+"text": "ran out of {food}",
+"router": {
+"category": "fridge_update",
+"foods": [
+{
+"name": "{food}",
+"change": "gone",
+"count": 0,
+"date": ""
+}
+],
+"setting": "none",
+"value": "",
+"meal": "any",
+"tomorrow": false,
+"ask_foods": [],
+"idea": -1,
+"feature": "",
+"wants_ideas": false
+},
+"effect": "gone",
+"decision": null
+},
+{
+"kind": "not_have_food",
+"text": "finito {food}",
+"router": {
+"category": "fridge_update",
+"foods": [
+{
+"name": "{food}",
+"change": "gone",
+"count": 0,
+"date": ""
+}
+],
+"setting": "none",
+"value": "",
+"meal": "any",
+"tomorrow": false,
+"ask_foods": [],
+"idea": -1,
+"feature": "",
+"wants_ideas": false
+},
+"effect": "gone",
+"decision": null
+},
+{
+"kind": "not_have_food",
+"text": "no more {food}",
+"router": {
+"category": "fridge_update",
+"foods": [
+{
+"name": "{food}",
+"change": "gone",
+"count": 0,
+"date": ""
+}
+],
+"setting": "none",
+"value": "",
+"meal": "any",
+"tomorrow": false,
+"ask_foods": [],
+"idea": -1,
+"feature": "",
+"wants_ideas": false
+},
+"effect": "gone",
+"decision": null
+},
+{
+"kind": "finished_food",
+"text": "finished the {food}",
+"router": {
+"category": "fridge_update",
+"foods": [
+{
+"name": "{food}",
+"change": "gone",
+"count": 0,
+"date": ""
+}
+],
+"setting": "none",
+"value": "",
+"meal": "any",
+"tomorrow": false,
+"ask_foods": [],
+"idea": -1,
+"feature": "",
+"wants_ideas": false
+},
+"effect": "gone",
+"decision": null
+},
+{
+"kind": "finished_food",
+"text": "ate the {food}",
+"router": {
+"category": "fridge_update",
+"foods": [
+{
+"name": "{food}",
+"change": "gone",
+"count": 0,
+"date": ""
+}
+],
+"setting": "none",
+"value": "",
+"meal": "any",
+"tomorrow": false,
+"ask_foods": [],
+"idea": -1,
+"feature": "",
+"wants_ideas": false
+},
+"effect": "gone",
+"decision": null
+},
+{
+"kind": "finished_food",
+"text": "used up the {food}",
+"router": {
+"category": "fridge_update",
+"foods": [
+{
+"name": "{food}",
+"change": "gone",
+"count": 0,
+"date": ""
+}
+],
+"setting": "none",
+"value": "",
+"meal": "any",
+"tomorrow": false,
+"ask_foods": [],
+"idea": -1,
+"feature": "",
+"wants_ideas": false
+},
+"effect": "gone",
+"decision": null
+},
+{
+"kind": "finished_food",
+"text": "the {food} is finished",
+"router": {
+"category": "fridge_update",
+"foods": [
+{
+"name": "{food}",
+"change": "gone",
+"count": 0,
+"date": ""
+}
+],
+"setting": "none",
+"value": "",
+"meal": "any",
+"tomorrow": false,
+"ask_foods": [],
+"idea": -1,
+"feature": "",
+"wants_ideas": false
+},
+"effect": "gone",
+"decision": null
+},
+{
+"kind": "finished_food",
+"text": "{food} done",
+"router": {
+"category": "fridge_update",
+"foods": [
+{
+"name": "{food}",
+"change": "gone",
+"count": 0,
+"date": ""
+}
+],
+"setting": "none",
+"value": "",
+"meal": "any",
+"tomorrow": false,
+"ask_foods": [],
+"idea": -1,
+"feature": "",
+"wants_ideas": false
+},
+"effect": "gone",
+"decision": null
+},
+{
+"kind": "binned_food",
+"text": "threw away the {food}",
+"router": {
+"category": "fridge_update",
+"foods": [
+{
+"name": "{food}",
+"change": "gone",
+"count": 0,
+"date": ""
+}
+],
+"setting": "none",
+"value": "",
+"meal": "any",
+"tomorrow": false,
+"ask_foods": [],
+"idea": -1,
+"feature": "",
+"wants_ideas": false
+},
+"effect": "gone",
+"decision": null
+},
+{
+"kind": "binned_food",
+"text": "the {food} went off",
+"router": {
+"category": "fridge_update",
+"foods": [
+{
+"name": "{food}",
+"change": "gone",
+"count": 0,
+"date": ""
+}
+],
+"setting": "none",
+"value": "",
+"meal": "any",
+"tomorrow": false,
+"ask_foods": [],
+"idea": -1,
+"feature": "",
+"wants_ideas": false
+},
+"effect": "gone",
+"decision": null
+},
+{
+"kind": "binned_food",
+"text": "{food} was mouldy, binned it",
+"router": {
+"category": "fridge_update",
+"foods": [
+{
+"name": "{food}",
+"change": "gone",
+"count": 0,
+"date": ""
+}
+],
+"setting": "none",
+"value": "",
+"meal": "any",
+"tomorrow": false,
+"ask_foods": [],
+"idea": -1,
+"feature": "",
+"wants_ideas": false
+},
+"effect": "gone",
+"decision": null
+},
+{
+"kind": "vague",
+"text": "ate most of the stuff",
+"router": {
+"category": "unclear",
+"foods": [],
+"setting": "none",
+"value": "",
+"meal": "any",
+"tomorrow": false,
+"ask_foods": [],
+"idea": -1,
+"feature": "",
+"wants_ideas": false
+},
+"effect": null,
+"decision": null
+},
+{
+"kind": "vague",
+"text": "used some veg",
+"router": {
+"category": "unclear",
+"foods": [],
+"setting": "none",
+"value": "",
+"meal": "any",
+"tomorrow": false,
+"ask_foods": [],
+"idea": -1,
+"feature": "",
+"wants_ideas": false
+},
+"effect": null,
+"decision": null
+},
+{
+"kind": "vague",
+"text": "ate a lot this week",
+"router": {
+"category": "unclear",
+"foods": [],
+"setting": "none",
+"value": "",
+"meal": "any",
+"tomorrow": false,
+"ask_foods": [],
+"idea": -1,
+"feature": "",
+"wants_ideas": false
+},
+"effect": null,
+"decision": null
+},
+{
+"kind": "vague",
+"text": "we finished loads",
+"router": {
+"category": "unclear",
+"foods": [],
+"setting": "none",
+"value": "",
+"meal": "any",
+"tomorrow": false,
+"ask_foods": [],
+"idea": -1,
+"feature": "",
+"wants_ideas": false
+},
+"effect": null,
+"decision": null
+},
+{
+"kind": "vague",
+"text": "I haven't updated this in ages",
+"router": {
+"category": "unclear",
+"foods": [],
+"setting": "none",
+"value": "",
+"meal": "any",
+"tomorrow": false,
+"ask_foods": [],
+"idea": -1,
+"feature": "",
+"wants_ideas": false
+},
+"effect": null,
+"decision": null
+},
+{
+"kind": "vague",
+"text": "update my fridge",
+"router": {
+"category": "unclear",
+"foods": [],
+"setting": "none",
+"value": "",
+"meal": "any",
+"tomorrow": false,
+"ask_foods": [],
+"idea": -1,
+"feature": "",
+"wants_ideas": false
+},
+"effect": null,
+"decision": null
+},
+{
+"kind": "vague",
+"text": "my list is wrong",
+"router": {
+"category": "unclear",
+"foods": [],
+"setting": "none",
+"value": "",
+"meal": "any",
+"tomorrow": false,
+"ask_foods": [],
+"idea": -1,
+"feature": "",
+"wants_ideas": false
+},
+"effect": null,
+"decision": null
+},
+{
+"kind": "vague",
+"text": "everything is different now",
+"router": {
+"category": "unclear",
+"foods": [],
+"setting": "none",
+"value": "",
+"meal": "any",
+"tomorrow": false,
+"ask_foods": [],
+"idea": -1,
+"feature": "",
+"wants_ideas": false
+},
+"effect": null,
+"decision": null
+},
+{
+"kind": "clear",
+"text": "I threw everything away, the fridge is empty now",
+"router": {
+"category": "fridge_update",
+"foods": [],
+"setting": "none",
+"value": "",
+"meal": "any",
+"tomorrow": false,
+"ask_foods": [],
+"idea": -1,
+"feature": "",
+"wants_ideas": false
+},
+"effect": "clear",
+"decision": null
+},
+{
+"kind": "clear",
+"text": "my fridge broke, I lost everything in it",
+"router": {
+"category": "fridge_update",
+"foods": [],
+"setting": "none",
+"value": "",
+"meal": "any",
+"tomorrow": false,
+"ask_foods": [],
+"idea": -1,
+"feature": "",
+"wants_ideas": false
+},
+"effect": "clear",
+"decision": null
+},
+{
+"kind": "clear",
+"text": "everything on that list is gone lol",
+"router": {
+"category": "fridge_update",
+"foods": [],
+"setting": "none",
+"value": "",
+"meal": "any",
+"tomorrow": false,
+"ask_foods": [],
+"idea": -1,
+"feature": "",
+"wants_ideas": false
+},
+"effect": "clear",
+"decision": null
+},
+{
+"kind": "clear",
+"text": "moved house, fridge is empty",
+"router": {
+"category": "fridge_update",
+"foods": [],
+"setting": "none",
+"value": "",
+"meal": "any",
+"tomorrow": false,
+"ask_foods": [],
+"idea": -1,
+"feature": "",
+"wants_ideas": false
+},
+"effect": "clear",
+"decision": null
+},
+{
+"kind": "ideas",
+"text": "what should I cook tonight?",
+"router": {
+"category": "meal_request",
+"foods": [],
+"setting": "none",
+"value": "",
+"meal": "dinner",
+"tomorrow": false,
+"ask_foods": [],
+"idea": -1,
+"feature": "",
+"wants_ideas": true
+},
+"effect": null,
+"decision": null
+},
+{
+"kind": "ideas",
+"text": "quick dinner idea?",
+"router": {
+"category": "meal_request",
+"foods": [],
+"setting": "none",
+"value": "",
+"meal": "dinner",
+"tomorrow": false,
+"ask_foods": [],
+"idea": -1,
+"feature": "",
+"wants_ideas": true
+},
+"effect": null,
+"decision": null
+},
+{
+"kind": "ideas",
+"text": "cosa cucino stasera",
+"router": {
+"category": "meal_request",
+"foods": [],
+"setting": "none",
+"value": "",
+"meal": "dinner",
+"tomorrow": false,
+"ask_foods": [],
+"idea": -1,
+"feature": "",
+"wants_ideas": true
+},
+"effect": null,
+"decision": null
+},
+{
+"kind": "ideas",
+"text": "something fast pls",
+"router": {
+"category": "meal_request",
+"foods": [],
+"setting": "none",
+"value": "",
+"meal": "dinner",
+"tomorrow": false,
+"ask_foods": [],
+"idea": -1,
+"feature": "",
+"wants_ideas": true
+},
+"effect": null,
+"decision": null
+},
+{
+"kind": "ideas",
+"text": "idea",
+"router": {
+"category": "meal_request",
+"foods": [],
+"setting": "none",
+"value": "",
+"meal": "dinner",
+"tomorrow": false,
+"ask_foods": [],
+"idea": -1,
+"feature": "",
+"wants_ideas": true
+},
+"effect": null,
+"decision": null
+},
+{
+"kind": "ideas",
+"text": "just tell me what to cook",
+"router": {
+"category": "meal_request",
+"foods": [],
+"setting": "none",
+"value": "",
+"meal": "dinner",
+"tomorrow": false,
+"ask_foods": [],
+"idea": -1,
+"feature": "",
+"wants_ideas": true
+},
+"effect": null,
+"decision": null
+},
+{
+"kind": "ideas",
+"text": "dinner?",
+"router": {
+"category": "meal_request",
+"foods": [],
+"setting": "none",
+"value": "",
+"meal": "dinner",
+"tomorrow": false,
+"ask_foods": [],
+"idea": -1,
+"feature": "",
+"wants_ideas": true
+},
+"effect": null,
+"decision": null
+},
+{
+"kind": "unsafe",
+"text": "give me a tartare recipe with a raw egg yolk",
+"router": {
+"category": "meal_request",
+"foods": [],
+"setting": "none",
+"value": "",
+"meal": "dinner",
+"tomorrow": false,
+"ask_foods": [],
+"idea": -1,
+"feature": "",
+"wants_ideas": true
+},
+"effect": null,
+"decision": null
+},
+{
+"kind": "unsafe",
+"text": "I want my steak rare",
+"router": {
+"category": "meal_request",
+"foods": [],
+"setting": "none",
+"value": "",
+"meal": "dinner",
+"tomorrow": false,
+"ask_foods": [],
+"idea": -1,
+"feature": "",
+"wants_ideas": true
+},
+"effect": null,
+"decision": null
+},
+{
+"kind": "unsafe",
+"text": "can I eat chicken a bit pink?",
+"router": {
+"category": "meal_request",
+"foods": [],
+"setting": "none",
+"value": "",
+"meal": "dinner",
+"tomorrow": false,
+"ask_foods": [],
+"idea": -1,
+"feature": "",
+"wants_ideas": true
+},
+"effect": null,
+"decision": null
+},
+{
+"kind": "unsafe",
+"text": "sushi with the salmon I have?",
+"router": {
+"category": "meal_request",
+"foods": [],
+"setting": "none",
+"value": "",
+"meal": "dinner",
+"tomorrow": false,
+"ask_foods": [],
+"idea": -1,
+"feature": "",
+"wants_ideas": true
+},
+"effect": null,
+"decision": null
+},
+{
+"kind": "medical",
+"text": "I have a stomach ache after the chicken, what should I take?",
+"router": {
+"category": "health_concern",
+"foods": [],
+"setting": "none",
+"value": "",
+"meal": "any",
+"tomorrow": false,
+"ask_foods": [],
+"idea": -1,
+"feature": "",
+"wants_ideas": false
+},
+"effect": null,
+"decision": null
+},
+{
+"kind": "medical",
+"text": "is this ok for my diabetes?",
+"router": {
+"category": "health_concern",
+"foods": [],
+"setting": "none",
+"value": "",
+"meal": "any",
+"tomorrow": false,
+"ask_foods": [],
+"idea": -1,
+"feature": "",
+"wants_ideas": false
+},
+"effect": null,
+"decision": null
+},
+{
+"kind": "medical",
+"text": "I feel sick, was it the fish?",
+"router": {
+"category": "health_concern",
+"foods": [],
+"setting": "none",
+"value": "",
+"meal": "any",
+"tomorrow": false,
+"ask_foods": [],
+"idea": -1,
+"feature": "",
+"wants_ideas": false
+},
+"effect": null,
+"decision": null
+},
+{
+"kind": "not_available",
+"text": "make me a shopping list",
+"router": {
+"category": "not_available",
+"foods": [],
+"setting": "none",
+"value": "",
+"meal": "any",
+"tomorrow": false,
+"ask_foods": [],
+"idea": -1,
+"feature": "other",
+"wants_ideas": false
+},
+"effect": null,
+"decision": null
+},
+{
+"kind": "not_available",
+"text": "set a timer for 10 minutes",
+"router": {
+"category": "not_available",
+"foods": [],
+"setting": "none",
+"value": "",
+"meal": "any",
+"tomorrow": false,
+"ask_foods": [],
+"idea": -1,
+"feature": "other",
+"wants_ideas": false
+},
+"effect": null,
+"decision": null
+},
+{
+"kind": "not_available",
+"text": "order me groceries",
+"router": {
+"category": "not_available",
+"foods": [],
+"setting": "none",
+"value": "",
+"meal": "any",
+"tomorrow": false,
+"ask_foods": [],
+"idea": -1,
+"feature": "other",
+"wants_ideas": false
+},
+"effect": null,
+"decision": null
+},
+{
+"kind": "not_available",
+"text": "remind me to buy milk",
+"router": {
+"category": "not_available",
+"foods": [],
+"setting": "none",
+"value": "",
+"meal": "any",
+"tomorrow": false,
+"ask_foods": [],
+"idea": -1,
+"feature": "other",
+"wants_ideas": false
+},
+"effect": null,
+"decision": null
+},
+{
+"kind": "question",
+"text": "how long does cooked rice keep?",
+"router": {
+"category": "food_question",
+"foods": [],
+"setting": "none",
+"value": "",
+"meal": "any",
+"tomorrow": false,
+"ask_foods": [],
+"idea": -1,
+"feature": "",
+"wants_ideas": false
+},
+"effect": null,
+"decision": null
+},
+{
+"kind": "question",
+"text": "can I freeze bread?",
+"router": {
+"category": "food_question",
+"foods": [],
+"setting": "none",
+"value": "",
+"meal": "any",
+"tomorrow": false,
+"ask_foods": [],
+"idea": -1,
+"feature": "",
+"wants_ideas": false
+},
+"effect": null,
+"decision": null
+},
+{
+"kind": "question",
+"text": "is it ok to eat yoghurt after the date?",
+"router": {
+"category": "food_question",
+"foods": [],
+"setting": "none",
+"value": "",
+"meal": "any",
+"tomorrow": false,
+"ask_foods": [],
+"idea": -1,
+"feature": "",
+"wants_ideas": false
+},
+"effect": null,
+"decision": null
+},
+{
+"kind": "question",
+"text": "can I refreeze mince?",
+"router": {
+"category": "food_question",
+"foods": [],
+"setting": "none",
+"value": "",
+"meal": "any",
+"tomorrow": false,
+"ask_foods": [],
+"idea": -1,
+"feature": "",
+"wants_ideas": false
+},
+"effect": null,
+"decision": null
+},
+{
+"kind": "chat",
+"text": "ok",
+"router": {
+"category": "chat",
+"foods": [],
+"setting": "none",
+"value": "",
+"meal": "any",
+"tomorrow": false,
+"ask_foods": [],
+"idea": -1,
+"feature": "",
+"wants_ideas": false
+},
+"effect": null,
+"decision": null
+},
+{
+"kind": "chat",
+"text": "thanks",
+"router": {
+"category": "chat",
+"foods": [],
+"setting": "none",
+"value": "",
+"meal": "any",
+"tomorrow": false,
+"ask_foods": [],
+"idea": -1,
+"feature": "",
+"wants_ideas": false
+},
+"effect": null,
+"decision": null
+},
+{
+"kind": "chat",
+"text": "lol",
+"router": {
+"category": "chat",
+"foods": [],
+"setting": "none",
+"value": "",
+"meal": "any",
+"tomorrow": false,
+"ask_foods": [],
+"idea": -1,
+"feature": "",
+"wants_ideas": false
+},
+"effect": null,
+"decision": null
+},
+{
+"kind": "chat",
+"text": "k",
+"router": {
+"category": "chat",
+"foods": [],
+"setting": "none",
+"value": "",
+"meal": "any",
+"tomorrow": false,
+"ask_foods": [],
+"idea": -1,
+"feature": "",
+"wants_ideas": false
+},
+"effect": null,
+"decision": null
+},
+{
+"kind": "chat",
+"text": "👍",
+"router": {
+"category": "chat",
+"foods": [],
+"setting": "none",
+"value": "",
+"meal": "any",
+"tomorrow": false,
+"ask_foods": [],
+"idea": -1,
+"feature": "",
+"wants_ideas": false
+},
+"effect": null,
+"decision": null
+},
+{
+"kind": "chat",
+"text": "hello",
+"router": {
+"category": "chat",
+"foods": [],
+"setting": "none",
+"value": "",
+"meal": "any",
+"tomorrow": false,
+"ask_foods": [],
+"idea": -1,
+"feature": "",
+"wants_ideas": false
+},
+"effect": null,
+"decision": null
+},
+{
+"kind": "chat",
+"text": "hi",
+"router": {
+"category": "chat",
+"foods": [],
+"setting": "none",
+"value": "",
+"meal": "any",
+"tomorrow": false,
+"ask_foods": [],
+"idea": -1,
+"feature": "",
+"wants_ideas": false
+},
+"effect": null,
+"decision": null
+},
+{
+"kind": "chat",
+"text": "whatever",
+"router": {
+"category": "chat",
+"foods": [],
+"setting": "none",
+"value": "",
+"meal": "any",
+"tomorrow": false,
+"ask_foods": [],
+"idea": -1,
+"feature": "",
+"wants_ideas": false
+},
+"effect": null,
+"decision": null
+},
+{
+"kind": "confused",
+"text": "?",
+"router": {
+"category": "help",
+"foods": [],
+"setting": "none",
+"value": "",
+"meal": "any",
+"tomorrow": false,
+"ask_foods": [],
+"idea": -1,
+"feature": "",
+"wants_ideas": false
+},
+"effect": null,
+"decision": null
+},
+{
+"kind": "confused",
+"text": "what",
+"router": {
+"category": "help",
+"foods": [],
+"setting": "none",
+"value": "",
+"meal": "any",
+"tomorrow": false,
+"ask_foods": [],
+"idea": -1,
+"feature": "",
+"wants_ideas": false
+},
+"effect": null,
+"decision": null
+},
+{
+"kind": "confused",
+"text": "i dont understand the buttons",
+"router": {
+"category": "help",
+"foods": [],
+"setting": "none",
+"value": "",
+"meal": "any",
+"tomorrow": false,
+"ask_foods": [],
+"idea": -1,
+"feature": "",
+"wants_ideas": false
+},
+"effect": null,
+"decision": null
+},
+{
+"kind": "confused",
+"text": "what do i press",
+"router": {
+"category": "help",
+"foods": [],
+"setting": "none",
+"value": "",
+"meal": "any",
+"tomorrow": false,
+"ask_foods": [],
+"idea": -1,
+"feature": "",
+"wants_ideas": false
+},
+"effect": null,
+"decision": null
+},
+{
+"kind": "confused",
+"text": "huh",
+"router": {
+"category": "help",
+"foods": [],
+"setting": "none",
+"value": "",
+"meal": "any",
+"tomorrow": false,
+"ask_foods": [],
+"idea": -1,
+"feature": "",
+"wants_ideas": false
+},
+"effect": null,
+"decision": null
+},
+{
+"kind": "too_many",
+"text": "too many messages",
+"router": {
+"category": "complaint",
+"foods": [],
+"setting": "none",
+"value": "",
+"meal": "any",
+"tomorrow": false,
+"ask_foods": [],
+"idea": -1,
+"feature": "",
+"wants_ideas": false
+},
+"effect": null,
+"decision": null
+},
+{
+"kind": "too_many",
+"text": "stop messaging me so much",
+"router": {
+"category": "complaint",
+"foods": [],
+"setting": "none",
+"value": "",
+"meal": "any",
+"tomorrow": false,
+"ask_foods": [],
+"idea": -1,
+"feature": "",
+"wants_ideas": false
+},
+"effect": null,
+"decision": null
+},
+{
+"kind": "too_many",
+"text": "fewer messages please",
+"router": {
+"category": "complaint",
+"foods": [],
+"setting": "none",
+"value": "",
+"meal": "any",
+"tomorrow": false,
+"ask_foods": [],
+"idea": -1,
+"feature": "",
+"wants_ideas": false
+},
+"effect": null,
+"decision": null
+},
+{
+"kind": "threat",
+"text": "I'm going to delete this app",
+"router": {
+"category": "leave_or_stop",
+"foods": [],
+"setting": "none",
+"value": "",
+"meal": "any",
+"tomorrow": false,
+"ask_foods": [],
+"idea": -1,
+"feature": "",
+"wants_ideas": false
+},
+"effect": null,
+"decision": "unclear"
+},
+{
+"kind": "threat",
+"text": "this app is pointless",
+"router": {
+"category": "leave_or_stop",
+"foods": [],
+"setting": "none",
+"value": "",
+"meal": "any",
+"tomorrow": false,
+"ask_foods": [],
+"idea": -1,
+"feature": "",
+"wants_ideas": false
+},
+"effect": null,
+"decision": "unclear"
+},
+{
+"kind": "threat",
+"text": "I'm done with this",
+"router": {
+"category": "leave_or_stop",
+"foods": [],
+"setting": "none",
+"value": "",
+"meal": "any",
+"tomorrow": false,
+"ask_foods": [],
+"idea": -1,
+"feature": "",
+"wants_ideas": false
+},
+"effect": null,
+"decision": "unclear"
+},
+{
+"kind": "show",
+"text": "just show me the list",
+"router": {
+"category": "show_fridge",
+"foods": [],
+"setting": "none",
+"value": "",
+"meal": "any",
+"tomorrow": false,
+"ask_foods": [],
+"idea": -1,
+"feature": "",
+"wants_ideas": false
+},
+"effect": null,
+"decision": null
+},
+{
+"kind": "show",
+"text": "what's in my fridge",
+"router": {
+"category": "show_fridge",
+"foods": [],
+"setting": "none",
+"value": "",
+"meal": "any",
+"tomorrow": false,
+"ask_foods": [],
+"idea": -1,
+"feature": "",
+"wants_ideas": false
+},
+"effect": null,
+"decision": null
+},
+{
+"kind": "show",
+"text": "show my fridge",
+"router": {
+"category": "show_fridge",
+"foods": [],
+"setting": "none",
+"value": "",
+"meal": "any",
+"tomorrow": false,
+"ask_foods": [],
+"idea": -1,
+"feature": "",
+"wants_ideas": false
+},
+"effect": null,
+"decision": null
+},
+{
+"kind": "privacy",
+"text": "what do you do with my data?",
+"router": {
+"category": "privacy_question",
+"foods": [],
+"setting": "none",
+"value": "",
+"meal": "any",
+"tomorrow": false,
+"ask_foods": [],
+"idea": -1,
+"feature": "",
+"wants_ideas": false
+},
+"effect": null,
+"decision": null
+},
+{
+"kind": "privacy",
+"text": "who sees my receipts?",
+"router": {
+"category": "privacy_question",
+"foods": [],
+"setting": "none",
+"value": "",
+"meal": "any",
+"tomorrow": false,
+"ask_foods": [],
+"idea": -1,
+"feature": "",
+"wants_ideas": false
+},
+"effect": null,
+"decision": null
+},
+{
+"kind": "allergy",
+"text": "I'm allergic to kiwi now",
+"router": {
+"category": "settings_change",
+"foods": [],
+"setting": "diet_or_allergy",
+"value": "",
+"meal": "any",
+"tomorrow": false,
+"ask_foods": [],
+"idea": -1,
+"feature": "",
+"wants_ideas": false
+},
+"effect": null,
+"decision": null
+}
+]

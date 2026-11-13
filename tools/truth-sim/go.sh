@@ -12,9 +12,12 @@ if [ "$CODE" = "/home/claude/pronto-bot" ]; then
 fi
 if [ "$CODE" != "/home/claude/pronto-bot" ]; then
   PORT=8002
-  curl -s -o /dev/null -X POST localhost:8002 -d '{}' || { (CODE=$CODE PORT=8002 nohup /home/claude/simenv/run-app-any.sh > /tmp/app-base.log 2>&1 &); sleep 8; }
+  # The server on 8002 must be this code: restart it if it serves another copy.
+  for p in $(pgrep -f "app/index.ts"); do d=$(readlink /proc/$p/cwd); case "$d" in $CODE/*) ;; */pronto-bot/*) ;; *) kill $p;; esac; done
+  ok=0; for p in $(pgrep -f "app/index.ts"); do case "$(readlink /proc/$p/cwd)" in $CODE/*) ok=1;; esac; done
+  [ $ok = 1 ] || { (CODE=$CODE PORT=8002 nohup /home/claude/simenv/run-app-any.sh > /tmp/app-base.log 2>&1 &); sleep 8; }
 fi
-sed "s#/home/claude/pronto-bot/supabase/functions#$CODE/supabase/functions#g" /home/claude/simenv/truth/run.ts > /home/claude/simenv/truth/.run-$1.ts
+sed "s#/home/claude/pronto-bot/supabase/functions#$CODE/supabase/functions#g" ${SCRIPT_SRC:-/home/claude/simenv/truth/run.ts} > /home/claude/simenv/truth/.run-$1.ts
 psql -q -h /tmp -p 54329 -U postgres -d pronto -c "delete from participants where auth_user_id::text ~ '^00000000-0000-4000-8000-0000000001[0-9][0-9]$'" >/dev/null
 psql -q -h /tmp -p 54329 -U postgres -d pronto -c "delete from auth_deletions where auth_user_id::text ~ '^00000000-0000-4000-8000-0000000001[0-9][0-9]$'" >/dev/null
 rm -rf /home/claude/simenv/truth/out-$1
