@@ -272,7 +272,11 @@ Deno.serve(async (req) => {
         // left the feed after 7 days). Nothing typed, so nothing can be misread.
         const [me] = await sql`select status from participants where id = ${pid}`;
         if (me?.status !== "approved" || await setupDone(pid)) return reply([]);
-        const { newIds } = await inAppRequest(() => nextSetupStep(pid, chat));
+        // A typed answer still waiting (another city, "something else" for
+        // breakfast) is asked again, never skipped.
+        const [st] = await sql`select waiting_for from conversation_state where participant_id = ${pid} and expires_at > now()`;
+        const again = st?.waiting_for === "city" ? T.tzCity : st?.waiting_for === "breakfast_other" ? T.breakfastOther : null;
+        const { newIds } = await inAppRequest(() => (again ? sendMessage(chat, again) : nextSetupStep(pid, chat)));
         return reply(newIds);
       }
 

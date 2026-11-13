@@ -47,7 +47,13 @@ export default function Home() {
   const past = dated.filter((i) => i.days_left! < 0);
   const urgent = dated.filter((i) => i.days_left! >= 0 && i.days_left! <= 3).sort((a, b) => a.days_left! - b.days_left!)[0];
   const setup = approved && feed.setup;
-  const setupAsked = feed.items.slice(-3).some((m) => m.buttons.flat().some((b) => /^(tz:|m:|c:|b:|bd:)/.test(b.data ?? "")));
+  // [Continue] is only for coming back to an unfinished setup later (its
+  // question may have scrolled away or expired). While you're answering, the
+  // questions themselves are the next step, so the card stays out of the way.
+  const [started, setStarted] = useState(false);
+  const last = feed.items[feed.items.length - 1];
+  const justNow = !!last && Date.now() - new Date(last.at).getTime() < 30 * 60 * 1000;
+  const setupAsked = started || justNow || feed.items.slice(-3).some((m) => m.buttons.flat().some((b) => /^(tz:|m:|c:|b:|bd:)/.test(b.data ?? "")));
   const firstReceipt = approved && !setup && feed.kitchen !== null && items.length === 0;
   const streak = feed.week?.run ? feed.week.run.match(/\d+/)?.[0] : null;
   const busy = !!feed.busy;
@@ -131,7 +137,7 @@ export default function Home() {
               <T kind="heading">A few quick questions first</T>
               <T>A few taps, so your ideas come at the right time and fit how long you like to cook.</T>
               <View style={{ alignItems: "flex-start", marginTop: space(2) }}>
-                <Action kind="strong" label="Continue" disabled={busy} onPress={() => feed.continueSetup().catch(() => {})} />
+                <Action kind="strong" label="Continue" disabled={busy} onPress={() => { setStarted(true); feed.continueSetup().catch(() => setStarted(false)); }} />
               </View>
             </Card>
           )}
