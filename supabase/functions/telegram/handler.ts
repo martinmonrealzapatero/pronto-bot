@@ -10,6 +10,7 @@ import { stockAnswer, stockButtons, stockQuestion, updateList } from "../_shared
 import { answerCallback, editKeyboard, editMessage, escapeHtml, Keyboard, sendMessage, sendWithMenu, tellOwner } from "../_shared/telegram.ts";
 import {
   confirmCooked, ideasTap, moreIdeas, recipeAgain, recipeNotSent, sendRecipe, showIdeasAgain, thinkWiderButtons,
+  sendIdeas,
 } from "../_shared/meals.ts";
 import { zoneForPlace } from "../_shared/time.ts";
 import { dietConfirm } from "../_shared/diet-change.ts";
@@ -18,6 +19,7 @@ import { isOwner, isPaused, ownerCommand } from "../_shared/owner.ts";
 import { cookedOtherAnswer, cookedOtherConfirmed, cookedOtherCorrection, cookedOtherPicked } from "../_shared/cooked-other.ts";
 import { logError } from "../_shared/log.ts";
 import { logEvent } from "../_shared/events.ts";
+import { answeredRow, checkAnswer, clearAskKeyboard, clearFresh, confirmGone, missingKeyboard, quickCheck, undoClear, undoClearKeyboard } from "../_shared/belief.ts";
 import { newCode, sendWelcome } from "../_shared/participants.ts";
 import { addExclusions, Kind, shownByKind, typedAnswers } from "../_shared/exclusions.ts";
 import { askJson, models } from "../_shared/claude.ts";
@@ -400,6 +402,14 @@ async function handleStart(from: any, chatId: number) {
 // ---------------------------------------------------------------------------
 // Button taps
 
+const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
+// [Something's missing] under ideas: the foods those ideas use, one button each.
+async function missingPicker(pid: string, chatId: number, suggestionId: string) {
+  const k = await missingKeyboard(pid, suggestionId);
+  return k ? sendMessage(chatId, T.missingAsk, k) : sendMessage(chatId, T.checkNothing);
+}
+
 async function handleCallback(cb: any) {
   await answerCallback(cb.id).catch(() => {});
   const data: string = cb.data ?? "";
@@ -426,6 +436,51 @@ async function handleCallback(cb: any) {
     await editKeyboard(chatId, messageId, []);
     const r = await stockAnswer(p.id, data);
     if (r) await sendMessage(chatId, r.answer === "gone" ? T.fridgeMarked(r.name) : r.answer === "low" ? T.fridgeLow(r.name) : T.leftKept(r.name));
+    return;
+  }
+  // "Not sure you still have…" rows, the quick check, [Something's missing]
+  // and clearing old fresh food (belief.ts, docs/plans/resilience-plan.md).
+  if (data === "qc:x") return;
+  if (data === "qc:open" && p.status === "approved") {
+    const q = await quickCheck(p.id);
+    return sendMessage(chatId, q.text, q.keyboard.length ? q.keyboard : undefined);
+  }
+  if (data.startsWith("qc:") && p.status === "approved") {
+    const r = await checkAnswer(p.id, data);
+    const rows: Keyboard = cb.message?.reply_markup?.inline_keyboard ?? [];
+    const label = r ? (r.have ? T.checkHave(cap(r.name)) : T.checkGone(cap(r.name))) : null;
+    const next = rows.map((row) => row.some((b) => b.callback_data === data) && label ? answeredRow(label) : row);
+    await editKeyboard(chatId, messageId, next);
+    return;
+  }
+  if (data.startsWith("rm:g:") && p.status === "approved") {
+    const itemId = data.slice(5);
+    const [it] = await sql`select name from items where id = ${itemId} and participant_id = ${p.id}`;
+    await confirmGone(p.id, itemId);
+    await logEvent(p.id, "missing_marked");
+    const rows: Keyboard = cb.message?.reply_markup?.inline_keyboard ?? [];
+    const next = rows.map((row) => row.some((b) => b.callback_data === data) && it ? answeredRow(T.checkGone(cap(shortName(it.name).toLowerCase()))) : row);
+    return editKeyboard(chatId, messageId, next);
+  }
+  if (data.startsWith("rm:d:") && p.status === "approved") {
+    await editKeyboard(chatId, messageId, []);
+    const [sg] = await sql`select slot from suggestions where id = ${data.slice(5)} and participant_id = ${p.id}`;
+    return sendIdeas(p as any, (sg?.slot ?? "dinner") as any, {});
+  }
+  if (data.startsWith("rm:") && p.status === "approved") return missingPicker(p.id, chatId, data.slice(3));
+  if (data.startsWith("bc:") && p.status === "approved") {
+    const [, what, scope] = data.split(":");
+    if (what === "all" || what === "old") {
+      return sendMessage(chatId, what === "all" ? T.clearAsk : T.clearOldAsk, clearAskKeyboard(what));
+    }
+    await editKeyboard(chatId, messageId, []);
+    if (what === "n") return sendMessage(chatId, T.chatAck);
+    if (what === "u") return sendMessage(chatId, T.clearUndone(await undoClear(p.id)));
+    if (what === "y") {
+      const ids = await clearFresh(p.id, scope === "old");
+      if (!ids.length) return sendMessage(chatId, T.clearNone);
+      return sendMessage(chatId, T.clearDone(ids.length), undoClearKeyboard());
+    }
     return;
   }
   // A tab on the fridge page: the same message shows the other page.

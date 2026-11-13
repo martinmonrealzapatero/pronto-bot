@@ -280,8 +280,12 @@ export async function stockAnswer(pid: string, data: string): Promise<{ name: st
   const guessed = it.est_left == null ? "unopened" : stateFor(it.est_left);
   const answer = code === "g" ? "gone" : code === "l" ? "low" : "partly";
   const left = code === "g" ? 0 : code === "l" ? 0.2 : Math.max(it.est_left ?? 1, 0.5);
+  // [Some left] on a pack Pronto thought unopened keeps it unopened: the
+  // person only said it's there (resilience plan, M8).
+  const unopened = code === "y" && it.est_left == null;
   await sql`
-    update items set est_left = ${left}, confidence = 0.95, status = ${answer},
+    update items set est_left = ${unopened ? null : left}, confidence = 0.95, checked_at = now(),
+      status = ${unopened ? it.status : answer},
       used_at = case when ${answer} = 'gone' then now() else used_at end
     where id = ${it.id}`;
   await logEvent(pid, "stock_answer", { guessed, answer, match: guessed === answer });

@@ -21,6 +21,7 @@ export const UPKEEP_EVENTS = [
   "option_tapped", "cooked_confirmed", "cooked_other", "meal_eaten_message", "ate_out", "skipped",
   "fridge_updated", "kitchen_item", "item_binned", "opened_by_message", "freeze_done", "freezer_update", "defrost_done",
   "stock_answer", "left_check_answer", "lunch_check_answer", "bin_answer",
+  "check_answer", "item_cleared", "missing_marked",
 ];
 
 // The Monday of the week a moment falls in, in the person's time zone, as YYYY-MM-DD.

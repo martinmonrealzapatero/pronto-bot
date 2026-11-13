@@ -14,6 +14,7 @@ import { defrostCandidate } from "./freezer.ts";
 import { T } from "./texts.ts";
 import { allergenWords, blocklist, isBlocked } from "./safety.ts";
 import { portionsLeft, recipeUses, stockQuestion, useUp } from "./stock.ts";
+import { beliefs, ideasCheck, missingButton, questionBudget } from "./belief.ts";
 import { expiryLine } from "./expiry.ts";
 import { byWhen, shortName } from "./fridge-view.ts";
 import { logError } from "./log.ts";
@@ -28,7 +29,7 @@ type Item = {
 };
 type Option = {
   title: string; emoji: string; minutes: number; reason: string; item_ids: string[];
-  uses_urgent: boolean; may_have: string[]; note?: string;
+  uses_urgent: boolean; may_have: string[]; note?: string; hedge?: string;
   to_buy?: { item: string; why: string }[];
 };
 
@@ -146,7 +147,17 @@ export async function sendIdeas(
   const blocked = await blocklist(p.id);
   // Ingredients of a planned meal not yet confirmed as cooked are kept for it.
   const reserved = await reservedItemIds(p.id);
-  const safe = items.filter((i) => !reserved.has(i.id) && !isBlocked(`${i.name} ${i.raw_text ?? ""}`, blocked));
+  const filtered = items.filter((i) => !reserved.has(i.id) && !isBlocked(`${i.name} ${i.raw_text ?? ""}`, blocked));
+  // How sure Pronto is that each food is still there (belief.ts). Runs after
+  // the allergy, diet and date filters, and can only remove or hedge a food.
+  // Probably-gone foods are never used. Unsure ones only when there's little
+  // else, and then the idea says "if you still have".
+  const belief = await beliefs(p.id);
+  const known = filtered.filter((i) => belief.get(i.id)?.belief !== "probably_gone");
+  const firm = known.filter((i) => ["sure", "probably"].includes(belief.get(i.id)?.belief ?? "sure"));
+  const firmFresh = firm.filter((i) => !["pantry", "drink"].includes(i.food_group) && !i.is_staple);
+  const safe = firmFresh.length >= 4 ? firm : known;
+  const unsureIds = new Set(safe.filter((i) => belief.get(i.id)?.belief === "unsure").map((i) => i.id));
 
   // "Tartare with a raw yolk", "steak rare": said plainly once, instead of
   // ideas that quietly ignore the request (month-1 personas).
@@ -221,6 +232,11 @@ export async function sendIdeas(
     if (!opts.scheduled) await sendMessage(chatId, T.noIdeas);
     return false;
   }
+  // An idea using a food Pronto isn't sure of says so, once per idea.
+  for (const o of chosen) {
+    const unsure = safe.filter((i) => o.item_ids.includes(i.id) && unsureIds.has(i.id)).map((i) => shortName(i.name).toLowerCase());
+    if (unsure.length) o.hedge = T.ifStillHave(unsure.join(" and the "));
+  }
   return sendOptions(p, slot, servings, tz, chosen, urgent, !!opts.request, !!opts.scheduled, !!opts.tomorrow);
 }
 
@@ -286,6 +302,7 @@ async function sendOptions(
       ? T.urgentNote(shortName(urgent.name).toLowerCase(), byWhen(urgent.est_use_by!, tz))
       : sentence(o.reason);
     o.note = o.may_have.length ? `${main} ${T.mayHaveNote(o.may_have.join(", "))}` : main;
+    if (o.hedge) o.note = `${o.note} ${o.hedge}`;
   });
   const [s] = await sql`
     insert into suggestions (participant_id, slot, servings, options)
@@ -306,9 +323,12 @@ async function sendOptions(
     ]);
     await logEvent(p.id, "defrost_reminder_sent", { item: thaw.id });
   }
-  // At most one line: "Still got the mince?", only when Pronto is unsure about
-  // something these ideas (or the next days) depend on.
-  const q = thaw ? null : await stockQuestion(p.id, tz, chosen.flatMap((o) => o.item_ids));
+  // At most one line, from the weekly question budget (belief.ts): "Not sure
+  // you still have the spinach", about at most 2 foods these ideas rely on,
+  // or else "Still got the mince?" about an opened pack. Never before the
+  // ideas, never instead of them.
+  const used = chosen.flatMap((o) => o.item_ids);
+  const q = thaw ? null : (await ideasCheck(p.id, used)) ?? ((await questionBudget(p.id)) ? await stockQuestion(p.id, tz, used) : null);
   if (q) {
     text += `\n\n${escapeHtml(q.text)}`;
     buttons.push(...(q.keyboard as typeof buttons));
@@ -339,7 +359,7 @@ function ideasButtons(suggestionId: string, count: number) {
     Array.from({ length: count }, (_, n) => ({ text: String(n + 1), callback_data: `s:${suggestionId}:${n + 1}` })),
     [{ text: T.ateOut, callback_data: `s:${suggestionId}:out` }, { text: T.skipped, callback_data: `s:${suggestionId}:skip` }],
     [{ text: T.cookedOther, callback_data: `s:${suggestionId}:other` }],
-    [{ text: T.moreIdeas, callback_data: `s:${suggestionId}:more` }],
+    [{ text: T.moreIdeas, callback_data: `s:${suggestionId}:more` }, missingButton(suggestionId)],
   ];
 }
 

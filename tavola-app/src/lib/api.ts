@@ -28,6 +28,9 @@ export type Item = {
   // date has passed. null: no countdown (pantry, freezer, "may have").
   days_left: number | null;
   from_label: boolean;
+  // How sure Pronto is that it's still there: "unsure" gets a "not sure?" note,
+  // "probably_gone" moves to "Check these first".
+  belief?: "sure" | "probably" | "unsure" | "probably_gone";
 };
 // "Your week": the same words as the Sunday summary. null when switched off.
 export type Week = { lines: string[]; run: string; note: string } | null;

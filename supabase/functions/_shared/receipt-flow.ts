@@ -494,7 +494,16 @@ async function continueAfterReading(
 // then one one-tap clarification. Returns how many were asked.
 async function askQuestions(pid: string, chatId: number, receiptId: string, s: Saved): Promise<number> {
   let asked = 0;
-  if (s.highRiskNeedingLabel) {
+  // The label photo: asked at most once a week, and no more once someone has
+  // skipped or ignored it twice and never sent one (they've told us the
+  // answer). Cautious dates are used instead (resilience plan, message budget).
+  const [lp] = await sql`
+    select
+      exists(select 1 from events where participant_id = ${pid} and event = 'photo_requested' and at > now() - interval '7 days') as recent,
+      (select count(*)::int from events where participant_id = ${pid} and event in ('photo_skipped', 'photo_ignored')) as declined,
+      exists(select 1 from events where participant_id = ${pid} and event = 'photo_received') as sent`;
+  const labelOk = !lp.recent && (lp.sent || lp.declined < 2);
+  if (s.highRiskNeedingLabel && labelOk) {
     await sql`
       insert into questions (participant_id, receipt_id, kind, reason)
       values (${pid}, ${receiptId}, 'label_photo', 'raw meat or fresh pasta, no pack date')`;

@@ -44,6 +44,9 @@ export async function startReport(pid: string, chatId: number) {
 }
 
 // "That's wrong", "not what I asked": offer to tell Martin.
+// The [⚠️ Report it] button, used by other files too.
+export const reportButton = () => ({ text: T.reportIt, callback_data: "rp:start" });
+
 export function offerReport(chatId: number) {
   return sendMessage(chatId, T.reportOffer, [[{ text: T.reportIt, callback_data: "rp:start" }]]);
 }

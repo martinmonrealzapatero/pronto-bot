@@ -179,7 +179,7 @@ Deno.test("sentence: a reason always ends with a full stop", async () => {
 Deno.test("button codes: no two files use the same start", async () => {
   const files = [
     "_shared/cooked-other.ts", "_shared/diet-change.ts", "_shared/freezer.ts", "_shared/free-text.ts", "_shared/meals.ts", "_shared/receipt-flow.ts",
-    "_shared/participants.ts", "_shared/lunch-check.ts", "_shared/report.ts", "_shared/stock.ts", "telegram/handler.ts", "tally-webhook/handler.ts", "jobs/run.ts",
+    "_shared/participants.ts", "_shared/lunch-check.ts", "_shared/belief.ts", "_shared/open-reply.ts", "_shared/report.ts", "_shared/stock.ts", "telegram/handler.ts", "tally-webhook/handler.ts", "jobs/run.ts",
   ];
   const owners = new Map<string, Set<string>>();
   for (const f of files) {
@@ -648,4 +648,45 @@ Deno.test("app users get the privacy answer that matches the app", async () => {
   const out = forApp(T.privacy);
   if (out.includes("don't store the receipt image")) throw new Error("app privacy answer still says no image is stored");
   if (!out.includes("48 hours")) throw new Error("app privacy answer missing the 48 hours");
+});
+
+// Resilience plan (docs/plans/resilience-plan.md): how sure Pronto is that a food is still there.
+Deno.test("belief: silence means more from someone who logs often, and the freezer keeps", async () => {
+  const { beliefOf } = await import("../_shared/belief.ts");
+  const day = 86400000, now = Date.UTC(2026, 10, 20);
+  const salad = (daysAgo: number, extra = {}) => ({
+    id: "x", name: "Mixed salad", food_group: "leafy", storage: "fridge", status: "full", is_staple: false,
+    est_left: null, confidence: null, created_at: new Date(now - daysAgo * day), checked_at: null, est_use_by: null, ...extra,
+  });
+  // Bought today: sure, whoever it is.
+  assertEquals(beliefOf(salad(0), 0, now).belief, "sure");
+  // Five days of silence: a diligent logger probably still has it; someone who never logs probably doesn't.
+  const diligent = beliefOf(salad(5), 1, now).p, silent = beliefOf(salad(5), 0, now).p;
+  assertEquals(diligent > silent, true);
+  assertEquals(beliefOf(salad(9), 0, now).belief, "probably_gone");
+  // Confirmed yesterday: sure again.
+  assertEquals(beliefOf(salad(9, { checked_at: new Date(now - 1 * day) }), 0, now).belief, "sure");
+  // Running low counts against it.
+  assertEquals(beliefOf(salad(2, { status: "low" }), 0.5, now).p < beliefOf(salad(2), 0.5, now).p, true);
+  // The freezer and the cupboard don't fade with time.
+  assertEquals(beliefOf(salad(60, { storage: "freezer" }), 0, now).belief, "sure");
+  assertEquals(beliefOf(salad(60, { food_group: "pantry", storage: "pantry" }), 0, now).belief, "sure");
+});
+
+Deno.test("whole-list messages: clearing and checking are recognised, ordinary updates aren't", async () => {
+  const { CLEAR_ALL, CHECK_ME } = await import("../_shared/free-text.ts");
+  for (const t of ["I threw everything away", "my fridge broke, I lost everything in it", "the fridge is empty", "clear my list"]) assertEquals(CLEAR_ALL.test(t), true, t);
+  for (const t of ["finished the milk", "threw away the salad", "I'm leaving the pilot"]) assertEquals(CLEAR_ALL.test(t), false, t);
+  for (const t of ["update my fridge", "ate most of the stuff", "used some veg", "my list is wrong", "quick check"]) assertEquals(CHECK_ME.test(t), true, t);
+  for (const t of ["finished the yoghurt", "what can I cook?"]) assertEquals(CHECK_ME.test(t), false, t);
+});
+
+Deno.test("list complaints and message-volume complaints are told apart", async () => {
+  const { NOT_HAVE, TOO_MANY, CLEAR_ALL, CHECK_ME } = await import("../_shared/free-text.ts");
+  for (const t of ["I don't have that anymore", "I already ate it", "that's not in my fridge", "dont have any of that"]) assertEquals(NOT_HAVE.test(t), true, t);
+  for (const t of ["I have eggs", "do I have enough milk?"]) assertEquals(NOT_HAVE.test(t), false, t);
+  for (const t of ["too many messages", "please stop messaging me", "fewer messages please"]) assertEquals(TOO_MANY.test(t), true, t);
+  assertEquals(TOO_MANY.test("too many eggs"), false);
+  assertEquals(CLEAR_ALL.test("everything on that list is gone lol"), true);
+  assertEquals(CHECK_ME.test("I haven't updated this in ages"), true);
 });

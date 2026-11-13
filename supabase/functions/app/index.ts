@@ -29,6 +29,7 @@ import { changeAllowed } from "../_shared/kitchen.ts";
 import { weekLines, weekOff, weekSummary, rhythmLine } from "../_shared/week.ts";
 import { T } from "../_shared/texts.ts";
 import { exportData } from "../_shared/owner.ts";
+import { beliefs, clearAskKeyboard, quickCheck } from "../_shared/belief.ts";
 const EXPORTS_PER_DAY = 3;
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL") ?? "";
@@ -113,6 +114,7 @@ async function firstSignUp(authId: string): Promise<{ chat: number; pid: string 
 }
 
 async function kitchen(pid: string) {
+  const belief = await beliefs(pid);
   const rows = await sql`
     select i.id, i.name, i.food_group, i.storage, i.status, i.est_use_by::text as use_by, i.pack_count,
       i.frozen_at::date::text as frozen, i.shelf_life_source = 'pack_date' as from_label, i.is_staple,
@@ -127,6 +129,9 @@ async function kitchen(pid: string) {
     // Pantry food and drinks keep, and breakfast staples are only "may have": no countdown for those.
     days_left: ["pantry", "drink"].includes(r.food_group) || r.is_staple || r.storage === "freezer" ? null : r.days_left,
     from_label: !!r.from_label,
+    // How sure Pronto is that it's still there (belief.ts): "unsure" gets a
+    // small mark, "probably_gone" moves to "Check these first".
+    belief: belief.get(r.id)?.belief ?? "sure",
   }));
 }
 
@@ -249,6 +254,20 @@ Deno.serve(async (req) => {
 
       case "kitchen":
         return json({ items: await kitchen(pid) });
+
+      // The Fridge card (resilience plan): a quick check of the foods Pronto
+      // is unsure of, or "Mark old fresh food as gone", both answered in chat.
+      case "check": {
+        const { newIds } = await inAppRequest(async () => {
+          const q = await quickCheck(pid);
+          return sendMessage(chat, q.text, q.keyboard.length ? q.keyboard : undefined);
+        });
+        return reply(newIds);
+      }
+      case "clear_old": {
+        const { newIds } = await inAppRequest(() => sendMessage(chat, T.clearOldAsk, clearAskKeyboard("old")));
+        return reply(newIds);
+      }
 
       case "item": {
         // A tap on a food in Kitchen. Checked here (their own item, a change

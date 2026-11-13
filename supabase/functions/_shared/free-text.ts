@@ -14,6 +14,7 @@ import { localMinutes, zoneForPlace } from "./time.ts";
 import { ideasTap, latestSuggestionToday, NOT_FULLY_COOKED, recipeNotSent, sendIdeas, sendRecipe, thinkWiderButtons } from "./meals.ts";
 import { FOOD_GROUPS, SHELF_DAYS, storageFor } from "./receipts.ts";
 import { logEvent } from "./events.ts";
+import { clearAskKeyboard, missingKeyboard, quickCheck, repairKeyboard } from "./belief.ts";
 import { T } from "./texts.ts";
 import { openOneTap, applyOneTap, processReceipt } from "./receipt-flow.ts";
 import { moveOpenedToFridge } from "./opened.ts";
@@ -244,7 +245,51 @@ export async function handleFreeText(p: Participant, chatId: number, text: strin
   }
 }
 
+// Whole-list messages, caught in code after the router (leave and health
+// replies have already been handled by then; docs/plans/resilience-plan.md).
+export const CLEAR_ALL = /\b(everything (on|in) (the|my|that|this) (list|fridge) is gone|(it'?s|they'?re) all gone|threw (it all|everything)( away| out)?|(fridge|it) (is|'s) (now )?empty|empty fridge|fridge (broke|died|stopped working)|lost everything|start (again |over |fresh)|clear (my |the )?(fridge|list))\b/i;
+export const CHECK_ME = /\b(ha(ve|ven't|vent) ?n?o?t? updated|not updated (it|this|the list)|(list|fridge) is (behind|out of date)|update (my |the )?(fridge|list)|quick check|check (my |the )?(fridge|list)|tidy( up)? (my |the )?(fridge|list)|my list is (wrong|out of date)|(ate|used|finished) (most|a lot|loads|some) of (the|my) (stuff|food|things)|used some (veg|vegetables|stuff)|ate most of the stuff)\b/i;
+
+// "I don't have that", "already ate it": a complaint about the list, whatever the router said.
+export const NOT_HAVE = /\b((don'?t|do not|no longer) have (that|it|this|those|them|any( of (that|it|those|them))?)( any ?more)?|(already|just) (finished|ate|eaten|used) (that|it|them)|not in my fridge|(ate|finished|used) (that|it|them) (already|days ago))\b/i;
+// About message volume, not the list: offered pause (or leave), never a list fix.
+export const TOO_MANY = /\b(too many (messages|notifications)|stop (messaging|spamming|texting)|(less|fewer) messages)\b/i;
+const ABOUT_LIST = /\b(have|fridge|list|food|ate|eaten|finished|gone|suggest\w*|ideas?|cook)\b/i;
+
 async function routeOne(p: Participant, chatId: number, text: string, category: string, routed: any) {
+  // "Too many messages": say what's sent now, and offer a pause; nothing is paused unasked.
+  if (TOO_MANY.test(text) && !["health_concern", "leave_or_stop"].includes(category)) {
+    await logEvent(p.id, "too_many_messages");
+    return sendMessage(chatId, T.fewerMessages, [
+      [{ text: T.pauseMessages, callback_data: "l:pause" }],
+      [{ text: T.keepGoing, callback_data: "l:keep" }],
+    ]);
+  }
+  if (NOT_HAVE.test(text) && !["leave_or_stop", "health_concern"].includes(category) && !(routed?.foods ?? []).length) category = "complaint";
+  if (CLEAR_ALL.test(text) && !["leave_or_stop", "health_concern"].includes(category)) {
+    await logEvent(p.id, "clear_offered");
+    return sendMessage(chatId, T.clearAsk, clearAskKeyboard("all"));
+  }
+  if (CHECK_ME.test(text) && !(routed?.foods ?? []).length) {
+    const q = await quickCheck(p.id, /\b(veg|vegetables?|salad|fruit)\b/i.test(text) ? ["leafy", "fruit_veg_hardy", "steam_veg"] : undefined);
+    return sendMessage(chatId, q.text, q.keyboard.length ? q.keyboard : undefined);
+  }
+  // "I don't have that" after ideas: fix first (the foods those ideas used, one
+  // tap each, then new ideas), and only then anything else. Twice in 3 days:
+  // say plainly the list is behind, and offer the two quick fixes.
+  if (category === "complaint") {
+    const [sg] = await sql`
+      select id from suggestions where participant_id = ${p.id} and sent_at > now() - interval '24 hours' order by sent_at desc limit 1`;
+    const [c] = await sql`
+      select count(*)::int as n from events where participant_id = ${p.id} and event = 'list_complaint' and at > now() - interval '3 days'`;
+    await logEvent(p.id, "list_complaint", { after_ideas: !!sg });
+    if (c.n >= 1 && ABOUT_LIST.test(text)) {
+      return sendMessage(chatId, T.repairAgain, repairKeyboard());
+    }
+    if (sg) return missingPickerFor(p.id, chatId, sg.id, T.repairAsk);
+    // About the list, but no recent ideas: the two quick fixes.
+    if (ABOUT_LIST.test(text)) return sendMessage(chatId, T.repairNoIdeas, repairKeyboard());
+  }
 
   if (category === "fridge_update") {
     return fridgeUpdate(p, chatId, (routed?.foods ?? []).filter((f: { change: string }) => ["gone", "low", "opened", "count", "add", "set_date", "back"].includes(f.change)));
@@ -1023,4 +1068,12 @@ async function receiptCorrection(p: Participant, chatId: number, text: string) {
     insert into review_queue (kind, participant_id, receipt_id, note)
     values ('correction', ${p.id}, ${r?.id ?? null}, 'typed correction, photo no longer available')`;
   return sendMessage(chatId, T.totalMismatch);
+}
+
+// The foods a set of ideas used, one button each, to take off the list.
+async function missingPickerFor(pid: string, chatId: number, suggestionId: string, intro: string) {
+  const k = await missingKeyboard(pid, suggestionId);
+  if (k) return sendMessage(chatId, intro, k);
+  const q = await quickCheck(pid);
+  return sendMessage(chatId, q.text, q.keyboard.length ? q.keyboard : undefined);
 }

@@ -73,6 +73,17 @@ export async function kitchenChange(p: P, chatId: number, itemId: string, change
   // that is said plainly, with the usual caution.
   const r = await stockAnswer(p.id, `sk:y:${it.id}`);
   if (!r) return;
+  // Past its estimated date but low risk (bread, hard cheese, sturdy fruit and
+  // veg), and the date was Pronto's guess, not the label: usable for 2 more
+  // days, so it can come back into ideas. Raw meat and fish, fresh pasta,
+  // ready meals and soft dairy stay out (resilience plan, M8).
+  const [row] = await sql`select shelf_life_source, name from items where id = ${it.id}`;
+  const lowRisk = ["bread", "fruit_veg_hardy"].includes(it.food_group) ||
+    (it.food_group === "dairy" && /parmesan|parmigiano|grana|pecorino|hard cheese|cheddar|emmental/i.test(row?.name ?? ""));
+  if (it.past && lowRisk && row?.shelf_life_source !== "pack_date") {
+    await sql`update items set est_use_by = (now() at time zone ${tz})::date + 2 where id = ${it.id}`;
+    return sendMessage(chatId, T.leftKept(r.name));
+  }
   return sendMessage(chatId, it.past && !["pantry", "drink"].includes(it.food_group) ? T.keptPastDate(r.name) : T.leftKept(r.name));
 }
 

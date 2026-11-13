@@ -35,6 +35,17 @@ export async function lunchCheck(p: P): Promise<boolean> {
   // Three left unanswered in a row: the person isn't using it, so ask once a
   // week instead of every day, until they answer or log a meal again.
   if (today.unanswered >= 3 && today.last_asked && Date.now() - new Date(today.last_asked).getTime() < 7 * 86400000) return false;
+  // Message budget (docs/plans/resilience-plan.md section 0): at most once a
+  // week, and only when lunch matters for the list, that is when fresh food
+  // is due within 2 days. Daily, it was the most frequent message Pronto sent.
+  const [b] = await sql`
+    select
+      (select count(*)::int from events where participant_id = ${p.id} and event = 'lunch_check_sent'
+         and at > now() - interval '7 days') as week,
+      exists(select 1 from items where participant_id = ${p.id} and status <> 'gone' and storage <> 'freezer'
+         and not is_staple and food_group not in ('pantry', 'drink')
+         and est_use_by between (now() at time zone ${p.time_zone})::date and (now() at time zone ${p.time_zone})::date + 2) as due`;
+  if (b.week >= 1 || !b.due) return false;
   await logEvent(p.id, "lunch_check_sent");
   await setState(p.id, "lunch_check");
   await sendMessage(p.telegram_chat_id, T.lunchCheck, [[

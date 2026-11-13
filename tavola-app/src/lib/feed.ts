@@ -104,6 +104,10 @@ export function useFeed() {
       return { ...(await call<Reply>("me")), feed: out.feed };
     }),
     setWeek: (on: boolean) => run("Saving…", () => call("prefs", { week: on })),
+    // The Fridge card: a quick check, or marking old fresh food as gone. The
+    // question arrives in the chat, where it is answered.
+    quickCheck: () => run("One moment…", () => call("check")),
+    clearOld: () => run("One moment…", () => call("clear_old")),
   };
 }
 

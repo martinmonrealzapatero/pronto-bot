@@ -15,7 +15,7 @@ import { color, font, glow, radius, size, space, urgency } from "../lib/theme";
 // What can be said about a food, depending on where it is and its date.
 function choices(i: Item): [string, Change][] {
   if (i.storage === "freezer") return [["Took it out", "took_out"], ["Finished", "finished"], ["Threw it away", "binned"]];
-  if (i.days_left !== null && i.days_left < 0) return [["Finished", "finished"], ["Threw it away", "binned"], ["Still have it", "still_have"]];
+  if ((i.days_left !== null && i.days_left < 0) || i.belief === "probably_gone" || i.belief === "unsure") return [["Finished", "finished"], ["Threw it away", "binned"], ["Still have it", "still_have"]];
   const out: [string, Change][] = [["Finished", "finished"]];
   if (i.status === "full") out.push(["Opened it", "opened"]);
   if (i.status !== "low") out.push(["Running low", "low"]);
@@ -29,8 +29,9 @@ const day = (iso: string) =>
 // The short date line under a square: few characters, colour for how soon.
 function chip(i: Item): { text: string; tone: string } {
   if (i.storage === "freezer") return { text: "frozen", tone: color.frozen };
+  if (i.days_left !== null && i.days_left < 0) return { text: "check", tone: color.today };
+  if (i.belief === "probably_gone" || i.belief === "unsure") return { text: "still there?", tone: color.soon };
   if (i.days_left === null) return { text: "", tone: color.muted };
-  if (i.days_left < 0) return { text: "check", tone: color.today };
   if (i.days_left === 0) return { text: "today", tone: color.today };
   if (i.days_left === 1) return { text: "tomorrow", tone: color.today };
   return { text: `${i.days_left} days`, tone: i.days_left <= 3 ? color.soon : color.fine };
@@ -95,7 +96,9 @@ export default function Fridge() {
 
   const answer = since === null ? undefined : feed.items.filter((m) => m.id > since).slice(-1)[0];
   const all = items ?? [];
-  const past = all.filter((i) => i.storage !== "freezer" && i.days_left !== null && i.days_left < 0);
+  // Past its date, or Pronto thinks it's probably gone: checked first.
+  const past = all.filter((i) => i.storage !== "freezer" && ((i.days_left !== null && i.days_left < 0) || i.belief === "probably_gone"));
+  const unsure = all.filter((i) => i.belief === "unsure" && i.storage !== "freezer").length;
   const pastIds = new Set(past.map((i) => i.id));
   const at = (where: Spot) => all.filter((i) => spot(i) === where && !pastIds.has(i.id));
   const soon = all.filter((i) => i.storage !== "freezer" && i.days_left !== null && i.days_left >= 0 && i.days_left <= 1).length;
@@ -140,7 +143,13 @@ export default function Fridge() {
         {past.length > 0 && (
           <View style={[s.check, { marginTop: space(6) }]}>
             <T kind="heading">Check these first</T>
-            <T kind="small" style={{ marginBottom: space(3) }}>Their date on your list has passed. Dates are estimates unless they came from the label, so check the pack. When in doubt, throw it out.</T>
+            <T kind="small" style={{ marginBottom: space(3) }}>Their date has passed, or I haven't heard about them for a while. Tap ✕ if they're gone, or tap one if you still have it. Dates are estimates unless they came from the label, so check the pack. When in doubt, throw it out.</T>
+            {past.length + unsure >= 3 && (
+              <View style={[s.cardActions, { marginTop: 0, marginBottom: space(4) }]}>
+                <Action kind="strong" label="Quick check" onPress={() => feed.quickCheck().then(() => router.navigate("/")).catch(() => {})} />
+                <Action kind="quiet" label="Mark old fresh food as gone" onPress={() => feed.clearOld().then(() => router.navigate("/")).catch(() => {})} />
+              </View>
+            )}
             {squares(past)}
           </View>
         )}
@@ -242,6 +251,7 @@ export default function Fridge() {
 
 const SQUARE = 84;
 const s = StyleSheet.create({
+  cardActions: { flexDirection: "row", flexWrap: "wrap", gap: space(2), marginTop: space(4) },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: space(2), marginTop: space(5) },
   grid: { flexDirection: "row", flexWrap: "wrap", gap: space(2) },
   square: { width: SQUARE, paddingTop: 8, paddingRight: 8 },

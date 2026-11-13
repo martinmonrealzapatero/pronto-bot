@@ -1,0 +1,381 @@
+{
+ "I don't have that anymore": {
+  "router": {
+   "category": "complaint",
+   "foods": [],
+   "setting": "none",
+   "value": "",
+   "meal": "any",
+   "tomorrow": false,
+   "ask_foods": [],
+   "idea": -1,
+   "feature": "",
+   "wants_ideas": false
+  }
+ },
+ "I already finished that": {
+  "router": {
+   "category": "complaint",
+   "foods": [],
+   "setting": "none",
+   "value": "",
+   "meal": "any",
+   "tomorrow": false,
+   "ask_foods": [],
+   "idea": -1,
+   "feature": "",
+   "wants_ideas": false
+  }
+ },
+ "that's not in my fridge": {
+  "router": {
+   "category": "complaint",
+   "foods": [],
+   "setting": "none",
+   "value": "",
+   "meal": "any",
+   "tomorrow": false,
+   "ask_foods": [],
+   "idea": -1,
+   "feature": "",
+   "wants_ideas": false
+  }
+ },
+ "this is useless, you keep suggesting food I don't have": {
+  "router": {
+   "category": "complaint",
+   "foods": [],
+   "setting": "none",
+   "value": "",
+   "meal": "any",
+   "tomorrow": false,
+   "ask_foods": [],
+   "idea": -1,
+   "feature": "",
+   "wants_ideas": false
+  }
+ },
+ "again food I don't have. seriously?": {
+  "router": {
+   "category": "complaint",
+   "foods": [],
+   "setting": "none",
+   "value": "",
+   "meal": "any",
+   "tomorrow": false,
+   "ask_foods": [],
+   "idea": -1,
+   "feature": "",
+   "wants_ideas": false
+  }
+ },
+ "for f*** sake I don't have any of that": {
+  "router": {
+   "category": "complaint",
+   "foods": [],
+   "setting": "none",
+   "value": "",
+   "meal": "any",
+   "tomorrow": false,
+   "ask_foods": [],
+   "idea": -1,
+   "feature": "",
+   "wants_ideas": false
+  }
+ },
+ "stop suggesting s*** I don't have": {
+  "router": {
+   "category": "complaint",
+   "foods": [],
+   "setting": "none",
+   "value": "",
+   "meal": "any",
+   "tomorrow": false,
+   "ask_foods": [],
+   "idea": -1,
+   "feature": "",
+   "wants_ideas": false
+  }
+ },
+ "great, another genius idea with food I don't have": {
+  "router": {
+   "category": "complaint",
+   "foods": [],
+   "setting": "none",
+   "value": "",
+   "meal": "any",
+   "tomorrow": false,
+   "ask_foods": [],
+   "idea": -1,
+   "feature": "",
+   "wants_ideas": false
+  }
+ },
+ "wow, amazing, using things I ate days ago": {
+  "router": {
+   "category": "complaint",
+   "foods": [],
+   "setting": "none",
+   "value": "",
+   "meal": "any",
+   "tomorrow": false,
+   "ask_foods": [],
+   "idea": -1,
+   "feature": "",
+   "wants_ideas": false
+  }
+ },
+ "made a big ragù with the mince, onions and carrots, it will last all week": {
+  "router": {
+   "category": "meal_eaten",
+   "foods": [],
+   "setting": "none",
+   "value": "",
+   "meal": "any",
+   "tomorrow": false,
+   "ask_foods": [],
+   "idea": -1,
+   "feature": "",
+   "wants_ideas": false
+  },
+  "cooked": {
+   "dish": "ragù",
+   "used": [
+    "minced beef",
+    "onions",
+    "carrots"
+   ],
+   "all": [
+    "minced beef"
+   ]
+  }
+ },
+ "cooked a big pot of chicken and rice for the week": {
+  "router": {
+   "category": "meal_eaten",
+   "foods": [],
+   "setting": "none",
+   "value": "",
+   "meal": "any",
+   "tomorrow": false,
+   "ask_foods": [],
+   "idea": -1,
+   "feature": "",
+   "wants_ideas": false
+  },
+  "cooked": {
+   "dish": "chicken and rice",
+   "used": [
+    "chicken breast",
+    "rice"
+   ],
+   "all": [
+    "chicken breast"
+   ]
+  }
+ },
+ "I threw everything away, the fridge is empty now": {
+  "router": {
+   "category": "fridge_update",
+   "foods": [],
+   "setting": "none",
+   "value": "",
+   "meal": "any",
+   "tomorrow": false,
+   "ask_foods": [],
+   "idea": -1,
+   "feature": "",
+   "wants_ideas": false
+  }
+ },
+ "my fridge broke, I lost everything in it": {
+  "router": {
+   "category": "fridge_update",
+   "foods": [],
+   "setting": "none",
+   "value": "",
+   "meal": "any",
+   "tomorrow": false,
+   "ask_foods": [],
+   "idea": -1,
+   "feature": "",
+   "wants_ideas": false
+  }
+ },
+ "finished the milk": {
+  "router": {
+   "category": "fridge_update",
+   "foods": [
+    {
+     "name": "milk",
+     "change": "gone",
+     "count": 0,
+     "date": ""
+    }
+   ],
+   "setting": "none",
+   "value": "",
+   "meal": "any",
+   "tomorrow": false,
+   "ask_foods": [],
+   "idea": -1,
+   "feature": "",
+   "wants_ideas": false
+  }
+ },
+ "actually I still have milk": {
+  "router": {
+   "category": "fridge_update",
+   "foods": [
+    {
+     "name": "milk",
+     "change": "back",
+     "count": 0,
+     "date": ""
+    }
+   ],
+   "setting": "none",
+   "value": "",
+   "meal": "any",
+   "tomorrow": false,
+   "ask_foods": [],
+   "idea": -1,
+   "feature": "",
+   "wants_ideas": false
+  }
+ },
+ "ate most of the stuff": {
+  "router": {
+   "category": "unclear",
+   "foods": [],
+   "setting": "none",
+   "value": "",
+   "meal": "any",
+   "tomorrow": false,
+   "ask_foods": [],
+   "idea": -1,
+   "feature": "",
+   "wants_ideas": false
+  }
+ },
+ "used some veg": {
+  "router": {
+   "category": "unclear",
+   "foods": [],
+   "setting": "none",
+   "value": "",
+   "meal": "any",
+   "tomorrow": false,
+   "ask_foods": [],
+   "idea": -1,
+   "feature": "",
+   "wants_ideas": false
+  }
+ },
+ "too many messages": {
+  "router": {
+   "category": "leave_or_stop",
+   "foods": [],
+   "setting": "none",
+   "value": "",
+   "meal": "any",
+   "tomorrow": false,
+   "ask_foods": [],
+   "idea": -1,
+   "feature": "",
+   "wants_ideas": false
+  },
+  "decision": "pause"
+ },
+ "yes I still have it": {
+  "router": {
+   "category": "answer",
+   "foods": [],
+   "setting": "none",
+   "value": "",
+   "meal": "any",
+   "tomorrow": false,
+   "ask_foods": [],
+   "idea": -1,
+   "feature": "",
+   "wants_ideas": false
+  }
+ },
+ "i dont understand the buttons": {
+  "router": {
+   "category": "help",
+   "foods": [],
+   "setting": "none",
+   "value": "",
+   "meal": "any",
+   "tomorrow": false,
+   "ask_foods": [],
+   "idea": -1,
+   "feature": "",
+   "wants_ideas": false
+  }
+ },
+ "just tell me what to cook": {
+  "router": {
+   "category": "meal_request",
+   "foods": [],
+   "setting": "none",
+   "value": "",
+   "meal": "dinner",
+   "tomorrow": false,
+   "ask_foods": [],
+   "idea": -1,
+   "feature": "",
+   "wants_ideas": true
+  }
+ },
+ "how do you even know what's in my fridge?": {
+  "router": {
+   "category": "privacy_question",
+   "foods": [],
+   "setting": "none",
+   "value": "",
+   "meal": "any",
+   "tomorrow": false,
+   "ask_foods": [],
+   "idea": -1,
+   "feature": "",
+   "wants_ideas": false
+  }
+ },
+ "I threw away so much, I'm terrible at this": {
+  "router": {
+   "category": "chat",
+   "foods": [],
+   "setting": "none",
+   "value": "",
+   "meal": "any",
+   "tomorrow": false,
+   "ask_foods": [],
+   "idea": -1,
+   "feature": "",
+   "wants_ideas": false
+  }
+ },
+ "finished the yoghurt": {
+  "router": {
+   "category": "fridge_update",
+   "foods": [
+    {
+     "name": "yoghurt",
+     "change": "gone",
+     "count": 0,
+     "date": ""
+    }
+   ],
+   "setting": "none",
+   "value": "",
+   "meal": "any",
+   "tomorrow": false,
+   "ask_foods": [],
+   "idea": -1,
+   "feature": "",
+   "wants_ideas": false
+  }
+ }
+}

@@ -1,0 +1,15 @@
+{
+ "frozen": "2026-11-13, before the first run",
+ "patience": {
+  "start": 14,
+  "questionSeen": 0.3,
+  "tap": 0.15,
+  "repeatQuestion": 1.0,
+  "noIdeaFits": 1.5,
+  "someIdeasDontFit": 0.4,
+  "overCap": 0.5,
+  "cookedIdea": 0.8,
+  "dailyDecay": 0.1,
+  "backgroundChurnPerDay": 0.004
+ }
+}

@@ -44,10 +44,15 @@ export async function expiryAlert(p: { id: string; telegram_chat_id: number; tim
   if (sent) return false;
   const due = await dueSoon(p.id, p.time_zone);
   if (!due.today.length) return false; // only on days something goes off that day
+  // Only when there's raw meat or fish to cook or freeze today: that choice
+  // needs the morning. Anything else is the first line of the evening ideas
+  // anyway, so a morning message would only repeat it (message budget,
+  // docs/plans/resilience-plan.md section 0).
+  const meat = due.today.filter((d) => d.food_group === "raw_meat").slice(0, 3);
+  if (!meat.length) return false;
   const lines = [T.useToday(names(due.today))];
   if (due.tomorrow.length) lines.push(T.useTomorrow(names(due.tomorrow)));
-  const meat = due.today.filter((d) => d.food_group === "raw_meat").slice(0, 3);
-  if (meat.length) lines.push(T.freezeIfNot);
+  lines.push(T.freezeIfNot);
   const keyboard: Keyboard = meat.length ? freezeButtons(meat) : [];
   await logEvent(p.id, "expiry_alert_sent", { today: due.today.length, tomorrow: due.tomorrow.length });
   await sendMessage(p.telegram_chat_id, lines.join("\n"), keyboard.length ? keyboard : undefined, true);

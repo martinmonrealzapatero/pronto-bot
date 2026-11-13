@@ -20,6 +20,7 @@ import { blocklist, isBlocked } from "./safety.ts";
 import { lastReplies } from "./report.ts";
 import { shortName } from "./fridge-view.ts";
 import { EGG_SAFE, NOT_FULLY_COOKED, RAW_DISH, RAW_EGG, SERVED_RAW } from "./meals.ts";
+import { reportButton } from "./report.ts";
 import { T } from "./texts.ts";
 
 export type OpenKind = "question" | "not_available" | "complaint" | "unclear";
@@ -71,7 +72,7 @@ export async function openReply(
   const verdict = await check(p.id, reply, answer?.foods_suggested ?? []);
   await logEvent(p.id, "open_reply", { kind, outcome: verdict });
   const report = kind === "complaint" || answer?.offer_report
-    ? [[{ text: T.reportIt, callback_data: "rp:start" }]] : extra;
+    ? [[reportButton()]] : extra;
   if (verdict === "ok") return sendMessage(chatId, reply.slice(0, 900), report);
   if (verdict === "avoid") return sendMessage(chatId, T.openAvoided, report);
   // No answer, or one that failed a safety check: the old, safe behaviour.
