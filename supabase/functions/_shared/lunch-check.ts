@@ -46,6 +46,8 @@ export async function lunchCheck(p: P): Promise<boolean> {
          and not is_staple and food_group not in ('pantry', 'drink')
          and est_use_by between (now() at time zone ${p.time_zone})::date and (now() at time zone ${p.time_zone})::date + 2) as due`;
   if (b.week >= 1 || !b.due) return false;
+  // The last one went unanswered: wait two weeks, not one (adapts to people who never answer it).
+  if (today.unanswered >= 1 && today.last_asked && Date.now() - new Date(today.last_asked).getTime() < 14 * 86400000) return false;
   // At most one message besides the ideas in a day, and never on Sunday (the week's summary day).
   const [o] = await sql`
     select exists(select 1 from events where participant_id = ${p.id}

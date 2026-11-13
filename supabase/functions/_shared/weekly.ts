@@ -6,6 +6,7 @@
 // pilot most needs answered: did anything go in the bin?
 // No AI call. The person can stop it with one tap, or in Settings.
 import { sql } from "./db.ts";
+import { UPKEEP_EVENTS } from "./week.ts";
 import { editKeyboard, Keyboard, sendMessage } from "./telegram.ts";
 import { withoutPush } from "./app-channel.ts";
 import { logEvent } from "./events.ts";
@@ -55,6 +56,12 @@ export async function weeklySummary(p: P, now = new Date()): Promise<boolean> {
     select 1 from events where participant_id = ${p.id} and event = 'weekly_sent'
       and (at at time zone ${p.time_zone})::date >= ${monday}::date`;
   if (sent || await weekOff(p.id)) return false;
+  // Nothing done all week: no summary (it would only say "nothing logged" and ask
+  // a question of someone who isn't around; random-user round 2).
+  const [act] = await sql`
+    select exists(select 1 from events where participant_id = ${p.id} and event = any(${UPKEEP_EVENTS})
+      and at > now() - interval '7 days') as any`;
+  if (!act.any) return false;
   const w = await weekSummary(p.id, p.time_zone, now);
   await logEvent(p.id, "weekly_sent", { meals: w.meals, used: w.used, days: w.days });
   await withoutPush(() => sendMessage(p.telegram_chat_id, weeklyText(w), BUTTONS, true));
