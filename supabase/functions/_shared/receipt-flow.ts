@@ -501,8 +501,10 @@ async function askQuestions(pid: string, chatId: number, receiptId: string, s: S
     select
       exists(select 1 from events where participant_id = ${pid} and event = 'photo_requested' and at > now() - interval '7 days') as recent,
       (select count(*)::int from events where participant_id = ${pid} and event in ('photo_skipped', 'photo_ignored')) as declined,
-      exists(select 1 from events where participant_id = ${pid} and event = 'photo_received') as sent`;
-  const labelOk = !lp.recent && (lp.sent || lp.declined < 2);
+      exists(select 1 from events where participant_id = ${pid} and event = 'photo_received') as sent,
+      (select count(*)::int from receipts where participant_id = ${pid}) as receipts`;
+  // Asked on someone's first 2 receipts; after that only for people who have sent a label before.
+  const labelOk = !lp.recent && (lp.sent || (lp.declined < 2 && lp.receipts <= 2));
   if (s.highRiskNeedingLabel && labelOk) {
     await sql`
       insert into questions (participant_id, receipt_id, kind, reason)

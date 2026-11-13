@@ -46,6 +46,13 @@ export async function lunchCheck(p: P): Promise<boolean> {
          and not is_staple and food_group not in ('pantry', 'drink')
          and est_use_by between (now() at time zone ${p.time_zone})::date and (now() at time zone ${p.time_zone})::date + 2) as due`;
   if (b.week >= 1 || !b.due) return false;
+  // At most one message besides the ideas in a day, and never on Sunday (the week's summary day).
+  const [o] = await sql`
+    select exists(select 1 from events where participant_id = ${p.id}
+      and event in ('expiry_alert_sent', 'weekly_sent', 'silence_check_sent', 'low_fridge_message_sent', 'first_receipt_nudge_sent')
+      and (at at time zone ${p.time_zone})::date = (now() at time zone ${p.time_zone})::date) as other`;
+  const sunday = new Intl.DateTimeFormat("en-GB", { timeZone: p.time_zone, weekday: "long" }).format(new Date()) === "Sunday";
+  if (o.other || sunday) return false;
   await logEvent(p.id, "lunch_check_sent");
   await setState(p.id, "lunch_check");
   await sendMessage(p.telegram_chat_id, T.lunchCheck, [[

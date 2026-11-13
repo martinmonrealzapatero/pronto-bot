@@ -43,8 +43,8 @@ export async function diligence(pid: string): Promise<number> {
 // The chance (0 to 1) that the food is still there, and its bucket.
 export function beliefOf(i: BeliefItem, dil: number, now = Date.now(), servings = 1): { p: number; belief: Belief } {
   if (i.status === "gone") return { p: 0, belief: "probably_gone" };
-  // The freezer, the cupboard and drinks keep: only the person's own word changes them.
-  if (i.storage === "freezer" || ["pantry", "drink", "steam_veg"].includes(i.food_group)) {
+  // The freezer keeps: only the person's own word changes it.
+  if (i.storage === "freezer") {
     const p = i.status === "low" ? 0.6 : 0.9;
     return { p, belief: bucket(p) };
   }
@@ -54,7 +54,11 @@ export function beliefOf(i: BeliefItem, dil: number, now = Date.now(), servings 
   // the typical days scale with how many meals' worth are left (3 is typical).
   const portions = portionsLeft({ name: i.name, food_group: i.food_group, pack_size: i.pack_size ?? null, pack_count: i.pack_count ?? 1, est_left: i.est_left }) ?? 3;
   const meals = portions / Math.max(1, servings);
-  const finish = (FINISH_DAYS[i.food_group] ?? 5) * Math.min(2, Math.max(0.4, meals / 3));
+  // Cupboard food and drinks are used up too, just more slowly (round 3:
+  // pasta, juice and beer were suggested long after they were gone).
+  const base = i.food_group === "drink" ? (/juice|succo|milk|latte/i.test(i.name) ? 5 : 14)
+    : i.food_group === "pantry" ? 14 : (FINISH_DAYS[i.food_group] ?? 5);
+  const finish = base * Math.min(2, Math.max(0.4, meals / 3));
   // Someone who logs often would have said it was finished, so silence means
   // more: their foods fade slowly. For someone who never logs, silence means
   // nothing, and foods fade at the speed people usually finish them.

@@ -668,9 +668,10 @@ Deno.test("belief: silence means more from someone who logs often, and the freez
   assertEquals(beliefOf(salad(9, { checked_at: new Date(now - 1 * day) }), 0, now).belief, "sure");
   // Running low counts against it.
   assertEquals(beliefOf(salad(2, { status: "low" }), 0.5, now).p < beliefOf(salad(2), 0.5, now).p, true);
-  // The freezer and the cupboard don't fade with time.
+  // The freezer doesn't fade with time; the cupboard fades slowly (it gets used too).
   assertEquals(beliefOf(salad(60, { storage: "freezer" }), 0, now).belief, "sure");
-  assertEquals(beliefOf(salad(60, { food_group: "pantry", storage: "pantry" }), 0, now).belief, "sure");
+  assertEquals(beliefOf(salad(5, { name: "Rice", food_group: "pantry", storage: "pantry" }), 0, now).belief === "probably_gone", false);
+  assertEquals(beliefOf(salad(120, { name: "Rice", food_group: "pantry", storage: "pantry" }), 0, now).belief, "probably_gone");
 });
 
 Deno.test("whole-list messages: clearing and checking are recognised, ordinary updates aren't", async () => {

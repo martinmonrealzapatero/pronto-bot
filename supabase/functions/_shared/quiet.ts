@@ -17,6 +17,7 @@
 // Everything here is code and existing data; nothing new is stored.
 import { sql } from "./db.ts";
 import { beliefs } from "./belief.ts";
+import { UPKEEP_EVENTS } from "./week.ts";
 import { sendMessage } from "./telegram.ts";
 import { logEvent } from "./events.ts";
 import { logError } from "./log.ts";
@@ -31,13 +32,16 @@ export const SILENT_DAYS_AFTER_KEEP = 7;
 
 // active: carry on. ask: send the one question. resting: send nothing.
 export function silence(
-  o: { lastSeen: Date | null; approvedAt: Date | null; keptGoingAt: Date | null; askedAt: Date | null; ideasSince: boolean },
+  o: { lastSeen: Date | null; approvedAt: Date | null; keptGoingAt: Date | null; askedAt: Date | null; ideasSince: boolean; usualGap?: number },
   now = new Date(),
 ): "active" | "ask" | "resting" {
   const since = o.lastSeen ?? o.approvedAt;
   if (!since) return "active";
   const recentlyKept = o.keptGoingAt && now.getTime() - o.keptGoingAt.getTime() < 14 * DAY;
-  const limit = (recentlyKept ? SILENT_DAYS_AFTER_KEEP : SILENT_DAYS) * DAY;
+  // Someone who usually comes back every few days isn't "silent" after 3:
+  // the wait follows their own rhythm (twice their usual gap, 3 to 7 days).
+  const own = Math.min(7, Math.max(SILENT_DAYS, Math.round(2 * (o.usualGap ?? 0))));
+  const limit = (recentlyKept ? Math.max(SILENT_DAYS_AFTER_KEEP, own) : own) * DAY;
   if (now.getTime() - since.getTime() < limit) return "active";
   // Already asked since they were last here: never ask the same thing twice.
   if (o.askedAt && o.askedAt.getTime() > since.getTime()) return "resting";
@@ -55,7 +59,13 @@ export async function quietState(p: P): Promise<"active" | "ask" | "resting"> {
       (select max(at) from events where participant_id = ${p.id} and event = 'silence_check_sent') as asked,
       (select max(at) from events where participant_id = ${p.id} and event = 'silence_check_answer' and props->>'answer' = 'keep') as kept,
       exists(select 1 from suggestions where participant_id = ${p.id} and sent_at > ${since}) as ideas`;
-  return silence({ lastSeen: p.last_seen_at, approvedAt: p.approved_at, keptGoingAt: e.kept, askedAt: e.asked, ideasSince: e.ideas });
+  // Their usual gap between days they used Pronto, over the last 3 weeks.
+  const days = (await sql`
+    select distinct (at at time zone 'UTC')::date as d from events
+    where participant_id = ${p.id} and event = any(${UPKEEP_EVENTS}) and at > now() - interval '21 days' order by d`).map((r) => new Date(r.d).getTime());
+  const gaps = days.slice(1).map((d, i) => (d - days[i]) / DAY);
+  const usualGap = gaps.length >= 2 ? gaps.reduce((a, b) => a + b, 0) / gaps.length : 0;
+  return silence({ lastSeen: p.last_seen_at, approvedAt: p.approved_at, keptGoingAt: e.kept, askedAt: e.asked, ideasSince: e.ideas, usualGap });
 }
 
 // "Still want these ideas?" [Keep going] [Pause], once. Martin is told, so a
