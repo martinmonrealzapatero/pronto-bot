@@ -20,7 +20,7 @@ const WAITING: Record<string, string> = {
   declined: "Martin couldn't take you into the pilot this time.",
 };
 
-const STARTERS = ["What should I cook tonight?", "What's in my fridge?", "Only 15 minutes today", "Can I refreeze the mince?"];
+const STARTERS = ["What should I cook tonight?", "What's in my fridge?", "Only 15 minutes today", "How long do leftovers keep?"];
 
 export default function Home() {
   const feed = useFeed();

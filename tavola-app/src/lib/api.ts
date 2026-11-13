@@ -6,7 +6,12 @@ import { createClient } from "@supabase/supabase-js";
 const URL = process.env.EXPO_PUBLIC_SUPABASE_URL ?? "";
 const KEY = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY ?? "";
 const APP_URL = process.env.EXPO_PUBLIC_APP_URL || `${URL}/functions/v1/app`;
-const DEV_USER = process.env.EXPO_PUBLIC_DEV_USER ?? "";
+// Local testing only (never set in the published app): the fake user to act as.
+// "?as=<id>" in the address picks another test user, for checking test personas.
+const DEV_DEFAULT = process.env.EXPO_PUBLIC_DEV_USER ?? "";
+const DEV_USER = DEV_DEFAULT && typeof location !== "undefined"
+  ? (new URLSearchParams(location.search).get("as") ?? DEV_DEFAULT)
+  : DEV_DEFAULT;
 
 export const supabase = createClient(URL || "http://localhost", KEY || "local", {
   auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false },

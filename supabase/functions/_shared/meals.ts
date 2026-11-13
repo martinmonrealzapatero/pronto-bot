@@ -88,8 +88,16 @@ export const RAW_EGG = /tiramis|\braw eggs?\b|uova crude|mayonnaise|maionese|zab
 export const EGG_SAFE = /egg[- ]free|without eggs?|no eggs?|senza uova|cooked eggs?|pasteuri[sz]ed/i;
 // Wording that leaves eggs or meat not fully cooked ("yolks to your liking",
 // "runny", "medium-rare"): a recipe with it is rejected and written again.
-export const NOT_FULLY_COOKED =
+const UNDERCOOKED =
   /to your liking|runny|soft[- ]?(boiled|yolk|set)|jammy|dippy|sunny[- ]side|over[- ]easy|\brare\b|medium[- ]rare|still pink|slightly pink|a little pink|pink in the (middle|centre|center)/i;
+// "until there is no runny egg left" is the safe instruction, not the unsafe
+// one, so a negated mention is removed before the check (month-1 personas:
+// a fully cooked omelette was blocked for saying "no runny egg").
+const NEGATED =
+  /\b(?:no|not|never|without|nothing|none|\w+n't)\b(?:\s+(?:longer|any|more|trace|sign|of|the|a|bit|is|are|still|left|liquid|or))*\s+(?:runny|jammy|pink|rare)\b/gi;
+export const NOT_FULLY_COOKED = {
+  test: (text: string) => UNDERCOOKED.test(text.replace(NEGATED, " ")),
+};
 export const SERVED_RAW = /\b(serve[sd]?|eat(en)?|enjoy(ed)?)\s+(it\s+)?raw\b|\bcrud[oa]\b|carpaccio/i;
 
 // Open answers (open-reply.ts): raw meat, fish or egg dishes, by name or by

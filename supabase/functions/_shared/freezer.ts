@@ -236,6 +236,8 @@ export async function offerFreeze(pid: string, chatId: number) {
     select id, name, est_use_by from items
     where participant_id = ${pid} and food_group = 'raw_meat' and storage = 'fridge' and status = 'full'
       and not is_staple and thawed_at is null
+      -- Past its date: too late to freeze (month-1 personas were offered it).
+      and est_use_by >= (now() at time zone ${tz})::date
       and est_use_by <= (now() at time zone ${tz})::date + 3
     order by est_use_by`;
   const extra = freezeCandidates(meat as unknown as { id: string; name: string; est_use_by: Date }[], today(tz));

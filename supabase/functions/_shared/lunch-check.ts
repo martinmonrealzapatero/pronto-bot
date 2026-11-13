@@ -23,9 +23,18 @@ export async function lunchCheck(p: P): Promise<boolean> {
              and (at at time zone ${p.time_zone})::date = (now() at time zone ${p.time_zone})::date) as asked,
       exists(select 1 from meal_log where participant_id = ${p.id}
              and (logged_at at time zone ${p.time_zone})::date = (now() at time zone ${p.time_zone})::date) as logged,
-      exists(select 1 from conversation_state where participant_id = ${p.id} and expires_at > now()) as busy`;
+      exists(select 1 from conversation_state where participant_id = ${p.id} and expires_at > now()) as busy,
+      -- Questions in a row with no answer since the last one answered or meal logged.
+      (select count(*)::int from events s where s.participant_id = ${p.id} and s.event = 'lunch_check_sent'
+         and s.at > greatest(
+           coalesce((select max(at) from events a where a.participant_id = ${p.id} and a.event = 'lunch_check_answer'), '-infinity'),
+           coalesce((select max(logged_at) from meal_log m where m.participant_id = ${p.id}), '-infinity'))) as unanswered,
+      (select max(at) from events where participant_id = ${p.id} and event = 'lunch_check_sent') as last_asked`;
   // Waiting for another answer (label photos, a correction): try again at the next run.
   if (today.asked || today.logged || today.busy) return false;
+  // Three left unanswered in a row: the person isn't using it, so ask once a
+  // week instead of every day, until they answer or log a meal again.
+  if (today.unanswered >= 3 && today.last_asked && Date.now() - new Date(today.last_asked).getTime() < 7 * 86400000) return false;
   await logEvent(p.id, "lunch_check_sent");
   await setState(p.id, "lunch_check");
   await sendMessage(p.telegram_chat_id, T.lunchCheck, [[

@@ -36,6 +36,13 @@ function chip(i: Item): { text: string; tone: string } {
   return { text: `${i.days_left} days`, tone: i.days_left <= 3 ? color.soon : color.fine };
 }
 
+// A long single word ("Mushrooms", "Mozzarella") gets a smaller size, so it
+// is never split across two lines in the middle of the word.
+function fit(name: string) {
+  const longest = Math.max(...name.split(/\s+/).map((w) => w.length));
+  return longest >= 11 ? { fontSize: 10, lineHeight: 13 } : longest >= 9 ? { fontSize: 11, lineHeight: 14 } : null;
+}
+
 function Square({ item, onOpen, onDone, busy }: { item: Item; onOpen: () => void; onDone: () => void; busy: boolean }) {
   const c = chip(item);
   const u = item.storage === "freezer" ? "frozen" : urgency(item.days_left).label;
@@ -48,7 +55,7 @@ function Square({ item, onOpen, onDone, busy }: { item: Item; onOpen: () => void
         style={({ pressed, focused }: any) => [s.squareBody, glow.panel, hot && s.hot, pressed && { opacity: 0.75, transform: [{ scale: 0.97 }] }, ringRound(focused)]}
       >
         <Text style={s.emoji} importantForAccessibility="no">{emoji(item)}</Text>
-        <Text style={s.name} numberOfLines={2}>{item.name}</Text>
+        <Text style={[s.name, fit(item.name)]} numberOfLines={2}>{item.name}</Text>
         {!!c.text && <Text style={[s.chip, { color: c.tone }]}>{c.text}</Text>}
         {item.packs > 1 && <Text style={s.packs} importantForAccessibility="no">×{item.packs}</Text>}
       </Pressable>

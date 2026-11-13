@@ -5,7 +5,7 @@
 import { Item } from "./api";
 
 const BY_NAME: [RegExp, string][] = [
-  [/veggie|vegan|vegetarian|vegetal|tofu|seitan|soia|soy/i, "🌱"],
+  [/veggie|vegan|vegetarian|vegetal|tofu|tempeh|seitan|soia|soy/i, "🌱"],
   [/latte|milk/i, "🥛"],
   [/uov|\begg/i, "🥚"],
   [/yogurt|yoghurt|skyr|kefir/i, "🥣"],
@@ -22,6 +22,9 @@ const BY_NAME: [RegExp, string][] = [
   [/insalat|lettuce|salad|rucola|rocket|spinac|spinach|lattug/i, "🥬"],
   [/pomodor|tomato/i, "🍅"],
   [/pisell|\bpeas?\b|fagiolin|green bean/i, "🫛"],
+  [/zucca|pumpkin|squash|butternut/i, "🎃"],
+  [/lenticch|lentil|ceci|chickpea|fagiol|\bbeans?\b|borlott|cannellin/i, "🫘"],
+  [/quinoa|farro|orzo|couscous|bulgur|avena|\boats?\b|cereal/i, "🌾"],
   [/carot|carrot/i, "🥕"],
   [/zucchin|courgette|cetriol|cucumber/i, "🥒"],
   [/peperon|pepper/i, "🫑"],

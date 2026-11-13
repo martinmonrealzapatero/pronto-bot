@@ -114,7 +114,12 @@ export async function emptyListNudge(p: P): Promise<boolean> {
       (select count(*)::int from receipts where participant_id = ${p.id}) as receipts,
       (select max(received_at) from receipts where participant_id = ${p.id}) as last_receipt,
       (select max(at) from events where participant_id = ${p.id} and event = 'low_fridge_message_sent') as low_asked,
-      exists(select 1 from events where participant_id = ${p.id} and event = 'first_receipt_nudge_sent') as first_nudged`;
+      exists(select 1 from events where participant_id = ${p.id} and event = 'first_receipt_nudge_sent') as first_nudged,
+      -- A receipt still being read or waiting for an answer: the list is about to fill up.
+      exists(select 1 from receipts where participant_id = ${p.id} and status in ('received', 'tentative', 'needs_review')
+             and received_at > now() - interval '2 days') as pending,
+      exists(select 1 from conversation_state where participant_id = ${p.id} and expires_at > now()) as busy`;
+  if (r.pending || r.busy) return false;
   const due = emptyListMessage({
     receipts: r.receipts, lastReceiptAt: r.last_receipt, approvedAt: p.approved_at, lowAskedAt: r.low_asked, firstNudged: r.first_nudged,
   });

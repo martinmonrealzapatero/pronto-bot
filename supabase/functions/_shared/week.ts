@@ -68,6 +68,7 @@ export type Week = {
   usedEur: number; // what those foods cost on the receipt
   days: number; // days in a row the kitchen was kept up to date (0 or 1: not shown)
   today: boolean; // something was done today
+  receipts?: number; // receipts added this week
 };
 
 // The words shown in the app and in the Sunday message. One place, so both
@@ -80,6 +81,7 @@ export function weekLines(w: Week): string[] {
     const eur = w.usedEur >= 1 ? ` (about €${Math.round(w.usedEur)} of food)` : "";
     lines.push(`${w.used} fresh food${w.used === 1 ? "" : "s"} finished before ${w.used === 1 ? "its" : "their"} date${eur}`);
   }
+  if (w.receipts) lines.push(`${w.receipts} receipt${w.receipts === 1 ? "" : "s"} added`);
   return lines;
 }
 
@@ -117,6 +119,9 @@ export async function weekSummary(pid: string, timeZone: string, now = new Date(
       and not exists (
         select 1 from events e
         where e.participant_id = ${pid} and e.event = 'item_binned' and e.props->>'item' = i.id::text)`;
+  const [rc] = await sql`
+    select count(*)::int as n from receipts
+    where participant_id = ${pid} and (received_at at time zone ${timeZone})::date >= ${monday}::date`;
   const today = new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
   const active = await sql`
     select distinct to_char(at at time zone ${timeZone}, 'YYYY-MM-DD') as d
@@ -128,5 +133,5 @@ export async function weekSummary(pid: string, timeZone: string, now = new Date(
   const awayDays: string[] = [];
   for (const a of aways) for (let k = 0; k <= Math.min(a.n, 60); k++) awayDays.push(addDays(a.d, k));
   const r = streak(active.map((x) => x.d as string), awayDays, today);
-  return { meals: Math.max(0, m.meals), used: u.used, usedEur: Number(u.eur), days: r.days, today: r.today };
+  return { meals: Math.max(0, m.meals), used: u.used, usedEur: Number(u.eur), days: r.days, today: r.today, receipts: rc.n };
 }

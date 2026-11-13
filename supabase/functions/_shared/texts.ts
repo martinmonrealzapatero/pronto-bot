@@ -241,6 +241,7 @@ export const T = {
   fridgeMarked: (names: string) => `Got it. I've marked ${names} as gone.`,
   fridgeLow: (names: string) => `Got it. I've marked ${names} as running low.`,
   fridgeNotFound: (names: string) => `I couldn't find ${names} in your fridge list.`,
+  fridgeAlreadyGone: (names: string) => `${names.charAt(0).toUpperCase() + names.slice(1)}: already marked as finished.`,
   fridgeEmpty: "Your fridge list is empty on my side. Send me a receipt to start.",
   // Settings changes (scripts section 5b).
   justOnce: "Just this once",
@@ -375,7 +376,7 @@ export const T = {
     `The ${name} ${plural ? "are" : "is"} already defrosting in your fridge.${by ? ` Cook ${plural ? "them" : "it"} by ${by}.` : ""}`,
   notInFreezer: (name: string) => `I couldn't find ${name} in your freezer list.`,
   // Freeze it (scripts section 8, wording from the scripts).
-  freezeOffer: (by: string) => `You have more meat than you'll probably cook by ${by}. Freeze any of it?`,
+  freezeOffer: (by: string) => `You have more meat or fish than you'll probably cook ${by === "today" ? "today" : `by ${by}`}. Freeze any of it?`,
   freezeButton: (name: string) => `Freeze the ${name}`,
   notNow: "Not now",
   notTomorrow: "Not tomorrow",
@@ -459,6 +460,7 @@ export const T = {
 // to something the app doesn't have are listed. app-channel.ts swaps them in.
 // New wording, waiting for Martin's approval.
 export const APP_T: Partial<Record<keyof typeof T, string>> = {
+  privacyMessages: "I don't keep the text of your messages, only what kind of request each one was. I can't share anything about other people in the pilot. For a copy of everything I hold about you, use You, then Download my data. To contact Martin, see the privacy notice.",
   // Matches the app version of the notice: the app keeps the photo, encrypted, up to 48 hours.
   privacy:
     "Short version: we read your receipts with an AI service, keep the list of items until 60 days after the pilot ends, and keep the receipt photo, encrypted, for at most 48 hours. Full notice: https://docs.google.com/document/d/17C6XPpp8Dcy_BtVXnA43Zf122FfDXGzcKK2NIJejsbw/edit?usp=sharing. To leave and delete everything, just tell me.",

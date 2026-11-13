@@ -7,7 +7,7 @@ import { askJson, models } from "./claude.ts";
 import { openReply } from "./open-reply.ts";
 import { PRINCIPLES } from "./principles.ts";
 import { isAppChat } from "./app-channel.ts";
-import { editKeyboard, escapeHtml, Keyboard, pinMessage, sendMessage, sendWithMenu } from "./telegram.ts";
+import { editKeyboard, escapeHtml, Keyboard, pinMessage, sendMessage, sendWithMenu, tellOwner } from "./telegram.ts";
 import { byWhen, fridgePage, packWord, pieces, shortName } from "./fridge-view.ts";
 import { logError } from "./log.ts";
 import { localMinutes, zoneForPlace } from "./time.ts";
@@ -281,7 +281,7 @@ async function routeOne(p: Participant, chatId: number, text: string, category: 
   if (category === "data_copy") {
     await logEvent(p.id, "data_copy_asked");
     // App users download it themselves (Settings); only Telegram users need Martin.
-    if (OWNER_ID && !isAppChat(chatId)) await sendMessage(Number(OWNER_ID), T.ownerDataCopy(p.code));
+    if (!isAppChat(chatId)) await tellOwner(T.ownerDataCopy(p.code));
     return sendMessage(chatId, T.dataCopyAsked);
   }
   if (category === "privacy_question") return sendMessage(chatId, `${T.privacy}\n\n${T.privacyMessages}`);
@@ -373,7 +373,7 @@ export async function leaveNow(p: Participant, chatId: number) {
   await sql`insert into metrics_leavers (weeks_active, receipts_sent) values (${weeks}, ${r.n})`;
   await sql`delete from participants where id = ${p.id}`;
   await sendMessage(chatId, T.leaveDone);
-  await sendMessage(Number(OWNER_ID), T.ownerLeft(p.code));
+  await tellOwner(T.ownerLeft(p.code));
 }
 
 // ---------------------------------------------------------------------------
@@ -501,11 +501,20 @@ async function fridgeUpdate(p: Participant, chatId: number, foods: { name: strin
   const low: string[] = [];
   const questions: [string, Keyboard][] = [];
   const missing: string[] = [];
+  const already: string[] = [];
   for (const change of ["gone", "low"]) {
     const names = foods.filter((f) => f.change === change).map((f) => f.name.trim()).filter(Boolean).slice(0, 5);
     if (!names.length) continue;
     const found = await findItems(p.id, names);
-    missing.push(...found.missing);
+    for (const m of found.missing) {
+      // "We finished the spinach" after a recipe already used it up: say so,
+      // instead of "I couldn't find spinach" (month-1 personas).
+      const [was] = change === "gone"
+        ? await sql`select 1 from items where participant_id = ${p.id} and status = 'gone'
+            and lower(name) like ${"%" + m.toLowerCase().replace(/[%_\\]/g, "") + "%"} limit 1`
+        : [];
+      (was ? already : missing).push(m);
+    }
     for (const [word, hits] of found.byWord) {
       const products = [...new Set(hits.map((h) => shortName(h.name).toLowerCase()))];
       if (products.length === 1) {
@@ -531,6 +540,7 @@ async function fridgeUpdate(p: Participant, chatId: number, foods: { name: strin
   lines.push(...unfrozen);
   if (gone.length) lines.push(T.fridgeMarked(gone.join(", ")));
   if (low.length) lines.push(T.fridgeLow(low.join(", ")));
+  if (already.length) lines.push(T.fridgeAlreadyGone(already.join(", ").toLowerCase()));
   if (missing.length) lines.push(T.fridgeNotFound(missing.join(", ")));
   await logEvent(p.id, "fridge_updated", { gone: gone.length, low: low.length, missing: missing.length, asked: questions.length });
   if (lines.length) await sendMessage(chatId, lines.join("\n"));
@@ -555,7 +565,7 @@ export async function feedbackTap(p: Participant, chatId: number, messageId: num
   await editKeyboard(chatId, messageId, []);
   if (!label) return;
   await logEvent(p.id, "feature_suggested");
-  if (OWNER_ID) await sendMessage(Number(OWNER_ID), T.ownerFeature(label));
+  await tellOwner(T.ownerFeature(label));
   return sendMessage(chatId, T.suggestionSent);
 }
 

@@ -407,7 +407,11 @@ Deno.test("recipes: eggs and meat always fully cooked, checked in code", async (
   for (const bad of ["Fry until the yolks are cooked to your liking", "Soft-boiled eggs", "a runny yolk", "Sear until medium-rare", "leave it slightly pink"]) {
     assertEquals(NOT_FULLY_COOKED.test(bad), true);
   }
-  for (const ok of ["Season to taste, then whisk the eggs", "Cook until no longer pink inside", "until the yolk is firm"]) {
+  for (const bad of ["no need to cook it through, a runny yolk is nice", "not fully set, still runny"]) {
+    assertEquals(NOT_FULLY_COOKED.test(bad), true);
+  }
+  for (const ok of ["Season to taste, then whisk the eggs", "Cook until no longer pink inside", "until the yolk is firm",
+    "Cook until there is no runny egg left.", "firm all the way through, with no runny or liquid egg left inside", "the yolk isn't runny", "with no pink left in the middle"]) {
     assertEquals(NOT_FULLY_COOKED.test(ok), false);
   }
 });
@@ -552,6 +556,9 @@ Deno.test("week: the words say only what is known, and nothing when there is not
   assertEquals(weekLines({ meals: 4, used: 9, usedEur: 23.4, days: 3, today: true }), [
     "4 meals cooked from your kitchen", "9 fresh foods finished before their date (about €23 of food)",
   ]);
+  // Someone who only added receipts this week still sees that counted (month-1 personas).
+  assertEquals(weekLines({ meals: 0, used: 0, usedEur: 0, days: 0, today: false, receipts: 1 }), ["1 receipt added"]);
+  assertEquals(weekLines({ meals: 0, used: 0, usedEur: 0, days: 0, today: false, receipts: 2 }), ["2 receipts added"]);
   // A run is mentioned from the second week only, and never as something to lose.
   assertEquals(rhythmLine({ meals: 0, used: 0, usedEur: 0, days: 1, today: true }), "");
   assertEquals(rhythmLine({ meals: 0, used: 0, usedEur: 0, days: 5, today: true }), "Kitchen kept up to date 5 days in a row.");

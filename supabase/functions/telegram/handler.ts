@@ -7,7 +7,7 @@ import { lockSql, sql } from "../_shared/db.ts";
 import { lunchCheckTap } from "../_shared/lunch-check.ts";
 import { finishReport, reportTap } from "../_shared/report.ts";
 import { stockAnswer, stockButtons, stockQuestion, updateList } from "../_shared/stock.ts";
-import { answerCallback, editKeyboard, editMessage, escapeHtml, Keyboard, sendMessage, sendWithMenu } from "../_shared/telegram.ts";
+import { answerCallback, editKeyboard, editMessage, escapeHtml, Keyboard, sendMessage, sendWithMenu, tellOwner } from "../_shared/telegram.ts";
 import {
   confirmCooked, ideasTap, moreIdeas, recipeAgain, recipeNotSent, sendRecipe, showIdeasAgain, thinkWiderButtons,
 } from "../_shared/meals.ts";
@@ -690,9 +690,9 @@ async function ownerDecision(data: string, chatId: number, messageId: number, or
     // The sign-up form asked "How many people usually eat at home?": ideas start
     // at that many servings (1 to 5; "5 or more" is 5). The person can change it any time.
     await sql`
-      update participants set default_servings = least(5, greatest(1, substring(s.household_size from '\d+')::int))
+      update participants set default_servings = least(5, greatest(1, substring(s.household_size from '[0-9]+')::int))
       from signups s where s.participant_id = participants.id and participants.id = ${p.id}
-        and participants.default_servings = 1 and s.household_size ~ '\d'`;
+        and participants.default_servings = 1 and s.household_size ~ '[0-9]'`;
     await logEvent(p.id, "approved");
     await editMessage(chatId, messageId, `${original}\n\n${T.ownerApproved(p.code)}`);
     return nextSetupStep(p.id, p.telegram_chat_id);
@@ -1058,5 +1058,5 @@ async function hasEventSince(pid: string, event: string, hours: number) {
 }
 
 async function ownerMessage(text: string) {
-  await sendMessage(Number(OWNER_ID), text);
+  await tellOwner(text);
 }

@@ -2,7 +2,7 @@
 // confirmation and at most 2 questions. Used by the bot and by the hourly
 // job (which retries a reading that failed).
 import { sql } from "./db.ts";
-import { editKeyboard, escapeHtml, Keyboard, sendMessage } from "./telegram.ts";
+import { editKeyboard, escapeHtml, Keyboard, sendMessage, tellOwner } from "./telegram.ts";
 import { logEvent } from "./events.ts";
 import { T } from "./texts.ts";
 import { offerFreeze } from "./freezer.ts";
@@ -470,7 +470,7 @@ async function continueAfterReading(
       values ('total_mismatch', ${p.id}, ${receiptId}, ${`total check failed: €${saved.difference.toFixed(2)}`})`;
     await logEvent(p.id, "error_total_mismatch");
     const [rec] = await sql`select lines_total_eur, discounts_eur, total_eur from receipts where id = ${receiptId}`;
-    await sendMessage(Number(OWNER_ID), T.ownerTotalMismatch(
+    await tellOwner(T.ownerTotalMismatch(
       p.code, Number(rec.lines_total_eur).toFixed(2), Number(rec.discounts_eur).toFixed(2), Number(rec.total_eur).toFixed(2),
     ));
     // The tentative list is still shown, so the person can use it meanwhile.

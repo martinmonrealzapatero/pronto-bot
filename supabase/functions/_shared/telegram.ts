@@ -57,6 +57,17 @@ export async function sendMessage(chatId: number, text: string, keyboard?: Keybo
   return sent;
 }
 
+// A note to Martin that follows something the person did (they left, cancelled
+// a sign-up, suggested a feature). If Telegram fails, the person's own action
+// has already happened, so they must not see an error: the failure is logged.
+export async function tellOwner(text: string, keyboard?: Keyboard) {
+  const owner = Deno.env.get("OWNER_TELEGRAM_ID") ?? "";
+  if (!owner) return;
+  await sendMessage(Number(owner), text, keyboard).catch((e) =>
+    import("./log.ts").then((l) => l.logError("owner note", e))
+  );
+}
+
 // The buttons that stay at the bottom of the chat, where the phone keyboard
 // normally is. Their text goes through the shortcuts ("🍽️ Ideas" -> ideas).
 export const MENU_BUTTONS = ["🍽️ Ideas", "🧊 Fridge", "❓ Help", "⚠️ Report a problem"];
