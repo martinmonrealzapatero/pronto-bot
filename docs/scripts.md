@@ -255,7 +255,7 @@ The bot reads the answer, deducts a sensible estimate from the fridge, and says 
 
 **Trigger:** Sundays at 18:00 in the person's time zone.
 
-> Your week with Pronto Meals cooked: 4 · Spent: €38 · Items used before their date: 9 Did anything go in the bin this week? \[Nothing\] \[A little\] \[Quite a bit\] Still got these? I think they're still in your fridge. Tap any that are gone. \[Chicken wings\] \[Ravioli erbette\] \[Spinach\] \[All still here\]
+> Your week with Pronto Meals cooked: 4 · Spent: €38 · Items used before their date: 9 Did anything go in the bin this week? \[None\] \[A little\] \[Some\] \[A lot\] (the sign-up form's scale) Still got these? I think they're still in your fridge. Tap any that are gone. \[Chicken wings\] \[Ravioli erbette\] \[Spinach\] \[All still here\]
 
 Then the shopping suggestions, each with a reason:
 
@@ -368,7 +368,7 @@ Full reasoning: `docs/engagement-review.md`. New wording is in `texts.ts` and wa
 
 - **Section 5, silence.** After 3 days without a tap or message, once, at the evening send time: "Still want these ideas? \[Keep going\] \[Pause\]". With no answer Pronto rests (no ideas, warnings or questions, and no AI calls) until the person does anything. After \[Keep going\] the wait is 7 days for the next two weeks. Martin gets one note. **Log:** silence\_check\_sent, silence\_check\_answer.
 - **Section 5c, low fridge.** The first evening there is nothing to cook from: "Your fridge looks nearly empty on my side. Did you shop since your last receipt? \[Yes, I'll send it\] \[No, I'm running low\]", once per receipt. The "once more after 3 days" repeat and the simplest-meal offer are not built. Approved two days ago with no receipt: one reminder. **Log:** low\_fridge\_message\_sent, low\_fridge\_shopped\_yes, low\_fridge\_running\_low, first\_receipt\_nudge\_sent.
-- **Section 9, weekly.** Sunday, with the evening ideas and without its own notification: meals cooked, fresh foods finished before their date, weeks in a row the kitchen was kept up to date (from the second week), then "Did anything go in the bin this week? \[Nothing\] \[A little\] \[Quite a bit\]" and \[Stop these summaries\]. "Spent", "Still got these?" and "Worth buying next" are not built. **Log:** weekly\_sent, bin\_answer, week\_off, week\_on.
+- **Section 9, weekly.** Sunday, with the evening ideas and without its own notification: meals cooked, fresh foods finished before their date, days in a row the kitchen was kept up to date (from the second day), then "Did anything go in the bin this week? \[None\] \[A little\] \[Some\] \[A lot\] (the sign-up form's scale)" and \[Stop these summaries\]. "Spent", "Still got these?" and "Worth buying next" are not built. **Log:** weekly\_sent, bin\_answer, week\_off, week\_on.
 - **Kitchen taps in the app.** Finished, Threw it away, Opened, Froze it, Took it out, Still have it: done in code, with \[Undo\] for 30 minutes after a food is marked gone. **Log:** kitchen\_item (the kind of change), item\_binned (the item and its food group).
 - **App wording.** Messages that point to Telegram's buttons or commands have an app version (`APP_T` in `texts.ts`).
 - **Notifications in the app.** The lunch question and the Sunday summary wait in the feed without one.

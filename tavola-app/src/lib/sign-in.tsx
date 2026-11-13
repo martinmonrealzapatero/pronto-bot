@@ -2,10 +2,10 @@
 // The same screen starts sign-up: a new account is then sent Pronto's
 // welcome with the sign-up form, as /start did on Telegram.
 import { useState } from "react";
-import { ScrollView, StyleSheet, TextInput, View } from "react-native";
+import { Image, ScrollView, StyleSheet, TextInput, View } from "react-native";
 import { supabase } from "./api";
-import { Action, T, styles } from "./ui";
-import { color, font, size, space } from "./theme";
+import { Action, Badge, T, prontoFull, styles } from "./ui";
+import { color, font, glow, radius, size, space } from "./theme";
 
 export default function SignIn() {
   const [email, setEmail] = useState("");
@@ -32,8 +32,12 @@ export default function SignIn() {
   }
 
   return (
-    <ScrollView style={styles.page} contentContainerStyle={[styles.column, { paddingTop: space(20) }]} keyboardShouldPersistTaps="handled">
-      <T kind="hero">Tavola</T>
+    <ScrollView style={[styles.page, glow.kitchen]} contentContainerStyle={[styles.column, { paddingTop: space(14) }]} keyboardShouldPersistTaps="handled">
+      <View style={s.halo}>
+        <Image source={prontoFull} style={s.mascot} accessibilityLabel="Pronto, a smiling fridge in a chef's hat" />
+      </View>
+      <Badge label="Project Tavola pilot" />
+      <T kind="hero" style={{ marginTop: space(3) }}>Meet Pronto.</T>
       <T style={{ marginTop: space(3), maxWidth: 420 }}>
         Your fridge, from your receipts, and what to cook from it tonight.
       </T>
@@ -43,7 +47,7 @@ export default function SignIn() {
             <T kind="small">Your email address. We'll send you a code to sign in.</T>
             <TextInput
               style={s.input} value={email} onChangeText={setEmail} autoComplete="email" inputMode="email"
-              autoCapitalize="none" placeholder="name@example.com" placeholderTextColor={color.stem}
+              autoCapitalize="none" placeholder="name@example.com" placeholderTextColor={color.faint}
               accessibilityLabel="Email address" onSubmitEditing={sendCode}
             />
             <Action kind="strong" label={busy ? "Sending…" : "Send code"} disabled={busy || !email.includes("@")} onPress={sendCode} />
@@ -53,14 +57,14 @@ export default function SignIn() {
             <T kind="small">We sent a code to {email.trim()}. It can take a minute to arrive.</T>
             <TextInput
               style={[s.input, s.code]} value={code} onChangeText={(v) => setCode(v.replace(/\D/g, ""))} inputMode="numeric"
-              autoComplete="one-time-code" maxLength={8} placeholder="Code" placeholderTextColor={color.stem}
+              autoComplete="one-time-code" maxLength={8} placeholder="Code" placeholderTextColor={color.faint}
               accessibilityLabel="Sign-in code" onSubmitEditing={checkCode}
             />
             <Action kind="strong" label={busy ? "Checking…" : "Sign in"} disabled={busy || code.length < 6} onPress={checkCode} />
             <Action kind="quiet" label="Use a different email" onPress={() => { setSent(false); setCode(""); }} />
           </>
         )}
-        {!!error && <T style={{ color: color.passata }}>{error}</T>}
+        {!!error && <T style={{ color: color.danger }}>{error}</T>}
       </View>
       <T kind="small" style={{ marginTop: space(12) }}>
         Project Tavola is a small pilot run by Martin. Joining asks for a short sign-up and Martin's approval.
@@ -70,9 +74,11 @@ export default function SignIn() {
 }
 
 const s = StyleSheet.create({
+  halo: { alignSelf: "center", marginBottom: space(6), borderRadius: 999, ...glow.mint },
+  mascot: { width: 180, height: 180 },
   input: {
-    borderWidth: 1.5, borderColor: color.basil, borderRadius: 12, paddingHorizontal: space(4), paddingVertical: space(3),
-    fontFamily: font.body, fontSize: size.m, color: color.basil, backgroundColor: color.shelf, minHeight: 48,
+    borderWidth: 1, borderColor: color.edgeStrong, borderRadius: radius.m, paddingHorizontal: space(4), paddingVertical: space(3),
+    fontFamily: font.body, fontSize: size.m, color: color.text, backgroundColor: color.glass, minHeight: 50,
   },
   code: { fontFamily: font.display, fontSize: size.l, letterSpacing: 6 },
 });

@@ -29,6 +29,7 @@ const BUTTONS: Keyboard = [
   [
     { text: T.binNone, callback_data: "wb:none" },
     { text: T.binLittle, callback_data: "wb:little" },
+    { text: T.binSome, callback_data: "wb:some" },
     { text: T.binLot, callback_data: "wb:lot" },
   ],
   [{ text: T.weekStop, callback_data: "wk:off" }],
@@ -57,7 +58,7 @@ export async function weeklySummary(p: P, now = new Date()): Promise<boolean> {
   return true;
 }
 
-// [Nothing] [A little] [Quite a bit], or [Stop these summaries].
+// [None] [A little] [Some] [A lot] (as on the sign-up form), or [Stop these summaries].
 export async function weeklyTap(pid: string, chatId: number, messageId: number, data: string) {
   await editKeyboard(chatId, messageId, []);
   if (data === "wk:off") {
@@ -65,7 +66,7 @@ export async function weeklyTap(pid: string, chatId: number, messageId: number, 
     return sendMessage(chatId, T.weekStopped);
   }
   const answer = data.slice(3);
-  if (!["none", "little", "lot"].includes(answer)) return;
+  if (!["none", "little", "some", "lot"].includes(answer)) return;
   await logEvent(pid, "bin_answer", { answer });
   return sendMessage(chatId, T.binThanks);
 }

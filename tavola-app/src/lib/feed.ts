@@ -4,6 +4,10 @@ import { useCallback, useEffect, useState } from "react";
 import { Button, call, Change, FeedItem, Item, Left, Week } from "./api";
 
 let shared: FeedItem[] = [];
+// What the person typed this visit, shown in the chat on this device only.
+// Pronto never stores it; it is gone when the app is closed.
+export type MineItem = { after: number; text: string; key: number };
+let mine: MineItem[] = [];
 let status = "";
 let week: Week = null;
 let weekOn = true;
@@ -64,6 +68,7 @@ export function useFeed() {
 
   return {
     items: shared,
+    mine,
     status,
     week,
     weekOn,
@@ -79,7 +84,13 @@ export function useFeed() {
       return out;
     }),
     loadKitchen: () => run("", () => call<Reply>("kitchen")),
-    say: (text: string) => run("Pronto is thinking…", () => call("say", { text })),
+    say: (text: string, show = true) => {
+      if (show) {
+        mine = [...mine, { after: shared.length ? shared[shared.length - 1].id : 0, text, key: Date.now() }];
+        emit();
+      }
+      return run("Pronto is thinking…", () => call("say", { text }));
+    },
     tap: (item: FeedItem, b: Button) => run("Pronto is thinking…", () => call("tap", { id: item.id, data: b.data })),
     upload: (media_type: string, base64: string) => run("Reading your receipt… this takes about a minute.", () => call("upload", { media_type, base64 })),
     // A Kitchen change by tap: done at once, no waiting for an answer to be written.

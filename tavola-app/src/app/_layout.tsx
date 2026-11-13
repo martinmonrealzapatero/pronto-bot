@@ -6,37 +6,40 @@ import { useFonts } from "expo-font";
 import { BricolageGrotesque_500Medium, BricolageGrotesque_700Bold } from "@expo-google-fonts/bricolage-grotesque";
 import { AtkinsonHyperlegible_400Regular, AtkinsonHyperlegible_700Bold } from "@expo-google-fonts/atkinson-hyperlegible";
 import { devMode, supabase } from "../lib/api";
-import { color, font, size, space } from "../lib/theme";
+import { color, font, glow, size, space } from "../lib/theme";
 import SignIn from "../lib/sign-in";
 import { useFeed } from "../lib/feed";
-import { T, styles } from "../lib/ui";
+import { Avatar, T, styles, ring, ringRound } from "../lib/ui";
 
-// Five places, like the apps people already know: Home, Fridge, add a
-// receipt in the middle, Chat with Pronto, and Profile.
+// Three places, like the apps people already know: Pronto (the chat is home),
+// the fridge, and you. Adding a receipt lives in the chat's + button.
 const TABS = [
-  { href: "/", label: "Home", icon: "🏠", say: "Home" },
-  { href: "/fridge", label: "Fridge", icon: "🧊", say: "Your fridge" },
-  { href: "/receipt", label: "Add", icon: "+", say: "Add a receipt" },
-  { href: "/chat", label: "Chat", icon: "💬", say: "Chat with Pronto" },
-  { href: "/profile", label: "Profile", icon: "👤", say: "Profile" },
+  { href: "/", label: "Pronto", say: "Chat with Pronto" },
+  { href: "/fridge", label: "Fridge", say: "Your fridge" },
+  { href: "/profile", label: "You", say: "Your profile" },
 ] as const;
+
+function Icon({ href, on }: { href: string; on: boolean }) {
+  if (href === "/") return <View style={{ opacity: on ? 1 : 0.7 }}><Avatar size={26} /></View>;
+  return (
+    <Text style={[s.icon, { opacity: on ? 1 : 0.6 }]} importantForAccessibility="no">{href === "/fridge" ? "🧊" : "👤"}</Text>
+  );
+}
 
 function TabBar() {
   const path = usePathname();
   const insets = useSafeAreaInsets();
   return (
-    <View style={[s.bar, { paddingBottom: Math.max(insets.bottom, space(2)) }]} accessibilityRole="tablist">
+    <View style={[s.bar, glow.tabBar, { paddingBottom: Math.max(insets.bottom, space(2)) }]} accessibilityRole="tablist">
       {TABS.map((t) => {
-        const on = t.href === "/" ? path === "/" : path.startsWith(t.href);
-        const add = t.href === "/receipt";
+        const on = t.href === "/" ? path === "/" || path === "/receipt" : path.startsWith(t.href);
         return (
-          <Pressable key={t.href} accessibilityRole="tab" accessibilityLabel={t.say} accessibilityState={{ selected: on }} onPress={() => router.navigate(t.href)} style={s.tab}>
-            {add ? (
-              <View style={[s.add, on && { backgroundColor: color.passata }]}><Text style={s.addText}>+</Text></View>
-            ) : (
-              <Text style={[s.icon, !on && { opacity: 0.55 }]} importantForAccessibility="no">{t.icon}</Text>
-            )}
-            <Text style={[s.tabText, on && { color: color.basil, fontFamily: font.bodyBold }]}>{t.label}</Text>
+          <Pressable key={t.href} accessibilityRole="tab" accessibilityLabel={t.say} accessibilityState={{ selected: on }}
+            onPress={() => router.navigate(t.href)}
+            style={({ focused }: any) => [s.tab, ringRound(focused)]}>
+            <Icon href={t.href} on={on} />
+            <Text style={[s.tabText, on && { color: color.text, fontFamily: font.bodyBold }]}>{t.label}</Text>
+            <View style={[s.dot, on && { backgroundColor: color.mint }]} />
           </Pressable>
         );
       })}
@@ -69,10 +72,10 @@ export default function Root() {
     return () => data.subscription.unsubscribe();
   }, []);
 
-  if (!loaded || signedIn === null) return <View style={{ flex: 1, backgroundColor: color.frost }} />;
+  if (!loaded || signedIn === null) return <View style={{ flex: 1, backgroundColor: color.night }} />;
   return (
     <SafeAreaProvider>
-      <View style={{ flex: 1, backgroundColor: color.frost }}>
+      <View style={{ flex: 1, backgroundColor: color.night }}>
         {feed.left ? (
           <Goodbye text={feed.left} />
         ) : signedIn ? (
@@ -90,12 +93,11 @@ export default function Root() {
 
 const s = StyleSheet.create({
   bar: {
-    flexDirection: "row", borderTopWidth: 1, borderTopColor: color.line, backgroundColor: color.shelf,
+    flexDirection: "row", borderTopWidth: 1, borderTopColor: color.edge, backgroundColor: "rgba(12,19,17,0.94)",
     paddingTop: space(2), justifyContent: "space-around",
   },
-  tab: { flex: 1, alignItems: "center", gap: 2, minHeight: 48, justifyContent: "center" },
+  tab: { flex: 1, alignItems: "center", gap: 3, minHeight: 52, justifyContent: "center", maxWidth: 160 },
   icon: { fontSize: 22, lineHeight: 26 },
-  add: { width: 40, height: 28, borderRadius: 10, backgroundColor: color.basil, alignItems: "center", justifyContent: "center" },
-  addText: { color: color.shelf, fontFamily: font.bodyBold, fontSize: 22, lineHeight: 24 },
-  tabText: { fontFamily: font.body, fontSize: size.xs + 1, color: color.stem },
+  tabText: { fontFamily: font.body, fontSize: size.xs, color: color.muted },
+  dot: { width: 4, height: 4, borderRadius: 2, backgroundColor: "transparent" },
 });

@@ -1,16 +1,16 @@
-// Fridge: your food, laid out like a real fridge. The freezer on top, the
-// shelves, the fruit and veg drawer and the door, then the counter and the
-// cupboard. Each food is a square: tap it for its date and what's left, or
-// tap ✕ when it's finished. Pronto does the change in code, at once, and its
-// reply (with Undo) shows at the top.
-import { useCallback, useEffect, useState } from "react";
-import { Modal, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
-import { router } from "expo-router";
+// Fridge: your food, laid out like a real fridge seen at night with the door
+// open. The freezer on top, glass shelves, the fruit and veg drawer and the
+// door, then the counter and the cupboard. Each food is a frosted square: tap
+// it for its date and what's left, or tap ✕ when it's finished. Pronto does
+// the change in code, at once, and its reply (with Undo) floats above the tabs.
+import { useCallback, useRef, useState } from "react";
+import { AccessibilityInfo, Animated, Modal, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
+import { router, useFocusEffect } from "expo-router";
 import { Change, Item } from "../lib/api";
 import { useFeed } from "../lib/feed";
 import { amount, emoji, Spot, spot, SPOTS } from "../lib/food";
-import { Action, Busy, Message, T, styles } from "../lib/ui";
-import { color, font, size, space, urgency } from "../lib/theme";
+import { Action, Badge, Busy, Chip, Message, T, styles, ring, ringRound } from "../lib/ui";
+import { color, font, glow, radius, size, space, urgency } from "../lib/theme";
 
 // What can be said about a food, depending on where it is and its date.
 function choices(i: Item): [string, Change][] {
@@ -28,22 +28,24 @@ const day = (iso: string) =>
 
 // The short date line under a square: few characters, colour for how soon.
 function chip(i: Item): { text: string; tone: string } {
-  if (i.storage === "freezer") return { text: "frozen", tone: color.ice };
-  if (i.days_left === null) return { text: "", tone: color.stem };
-  if (i.days_left < 0) return { text: "check", tone: color.passata };
-  if (i.days_left === 0) return { text: "today", tone: color.passata };
-  if (i.days_left === 1) return { text: "tomorrow", tone: color.passata };
-  return { text: `${i.days_left} days`, tone: i.days_left <= 3 ? color.amber : color.herb };
+  if (i.storage === "freezer") return { text: "frozen", tone: color.frozen };
+  if (i.days_left === null) return { text: "", tone: color.muted };
+  if (i.days_left < 0) return { text: "check", tone: color.today };
+  if (i.days_left === 0) return { text: "today", tone: color.today };
+  if (i.days_left === 1) return { text: "tomorrow", tone: color.today };
+  return { text: `${i.days_left} days`, tone: i.days_left <= 3 ? color.soon : color.fine };
 }
 
 function Square({ item, onOpen, onDone, busy }: { item: Item; onOpen: () => void; onDone: () => void; busy: boolean }) {
   const c = chip(item);
   const u = item.storage === "freezer" ? "frozen" : urgency(item.days_left).label;
+  const hot = c.tone === color.today;
   return (
     <View style={s.square}>
       <Pressable
         accessibilityRole="button" accessibilityLabel={`${item.name}${u ? `, ${u}` : ""}`} accessibilityHint="Shows its date and what's left"
-        onPress={onOpen} style={({ pressed }) => [s.squareBody, pressed && { opacity: 0.7 }, c.tone === color.passata && { borderColor: color.passata }]}
+        onPress={onOpen}
+        style={({ pressed, focused }: any) => [s.squareBody, glow.panel, hot && s.hot, pressed && { opacity: 0.75, transform: [{ scale: 0.97 }] }, ringRound(focused)]}
       >
         <Text style={s.emoji} importantForAccessibility="no">{emoji(item)}</Text>
         <Text style={s.name} numberOfLines={2}>{item.name}</Text>
@@ -52,9 +54,9 @@ function Square({ item, onOpen, onDone, busy }: { item: Item; onOpen: () => void
       </Pressable>
       <Pressable
         accessibilityRole="button" accessibilityLabel={`${item.name} is finished`} disabled={busy}
-        onPress={onDone} hitSlop={8} style={({ pressed }) => [s.done, pressed && { backgroundColor: color.basil }]}
+        onPress={onDone} hitSlop={10} style={({ pressed, focused }: any) => [s.done, pressed && { backgroundColor: color.mint }, ring(focused)]}
       >
-        {({ pressed }) => <Text style={[s.doneText, pressed && { color: color.shelf }]}>✕</Text>}
+        <Text style={s.doneText}>✕</Text>
       </Pressable>
     </View>
   );
@@ -66,8 +68,17 @@ export default function Fridge() {
   const [since, setSince] = useState<number | null>(null);
   const items = feed.kitchen;
 
+  // The one moment of motion: the fridge light comes on when you open it.
+  const light = useRef(new Animated.Value(0)).current;
+  useFocusEffect(useCallback(() => {
+    feed.loadKitchen().catch(() => {});
+    light.setValue(0);
+    AccessibilityInfo.isReduceMotionEnabled().then((still) => {
+      if (still) light.setValue(1);
+      else Animated.timing(light, { toValue: 1, duration: 700, useNativeDriver: false }).start();
+    }).catch(() => light.setValue(1));
+  }, []));
   const load = useCallback(() => feed.loadKitchen().catch(() => {}), []);
-  useEffect(() => void load(), [load]);
 
   async function change(item: Item, what: Change) {
     if (since === null) setSince(feed.items.length ? feed.items[feed.items.length - 1].id : 0);
@@ -75,13 +86,12 @@ export default function Fridge() {
     await feed.change(item, what).catch(() => {});
   }
 
-  // Pronto's latest answer to something changed here (with Undo when it applies).
   const answer = since === null ? undefined : feed.items.filter((m) => m.id > since).slice(-1)[0];
   const all = items ?? [];
   const past = all.filter((i) => i.storage !== "freezer" && i.days_left !== null && i.days_left < 0);
   const pastIds = new Set(past.map((i) => i.id));
-  // Foods to check sit in their own row at the top, not on the shelves.
   const at = (where: Spot) => all.filter((i) => spot(i) === where && !pastIds.has(i.id));
+  const soon = all.filter((i) => i.storage !== "freezer" && i.days_left !== null && i.days_left >= 0 && i.days_left <= 1).length;
   const squares = (list: Item[]) => (
     <View style={s.grid}>
       {list.map((i) => <Square key={i.id} item={i} busy={!!feed.busy} onOpen={() => setOpen(i)} onDone={() => change(i, "finished")} />)}
@@ -91,58 +101,75 @@ export default function Fridge() {
   const inFridge = SPOTS.filter((sp) => at(sp.key).length > 0);
 
   return (
-    <View style={{ flex: 1 }}>
-      <ScrollView style={styles.page} contentContainerStyle={[styles.column, { paddingTop: space(14) }]}
-        refreshControl={<RefreshControl refreshing={false} onRefresh={load} />}>
-        <T kind="hero">Your fridge</T>
+    <View style={{ flex: 1, backgroundColor: color.night }}>
+      <ScrollView style={{ flex: 1 }} contentContainerStyle={[styles.column, { paddingTop: space(14) }]}
+        refreshControl={<RefreshControl refreshing={false} onRefresh={load} tintColor={color.mint} />}>
+        <Badge label="Your fridge" />
+        <T kind="hero" style={{ marginTop: space(3) }}>What you have</T>
         {all.length > 0 && (
           <T kind="small" style={{ marginTop: space(2) }}>Tap a food for its date and what's left. Tap ✕ when it's finished.</T>
         )}
+
+        {all.length > 0 && (
+          <View style={s.chips}>
+            <Chip value={all.length} label={all.length === 1 ? "food" : "foods"} />
+            {soon > 0 && <Chip value={soon} label="use by tomorrow" tone={color.today} />}
+            {past.length > 0 && <Chip value={past.length} label="to check" tone={color.today} />}
+            {freezer.length > 0 && <Chip value={freezer.length} label="in the freezer" tone={color.frozen} />}
+          </View>
+        )}
+
         {feed.busy ? <Busy label={feed.busy} /> : null}
-        {!!feed.error && <T style={{ color: color.passata, marginTop: space(3) }}>{feed.error}</T>}
+        {!!feed.error && <T style={{ color: color.danger, marginTop: space(3) }}>{feed.error}</T>}
 
         {items !== null && all.length === 0 && (
-          <View style={[s.fridge, { marginTop: space(6), alignItems: "center", paddingVertical: space(12), gap: space(4) }]}>
+          <View style={[s.fridge, glow.cabinet, { marginTop: space(6), alignItems: "center", paddingVertical: space(12), gap: space(4) }]}>
             <Text style={{ fontSize: 44 }} importantForAccessibility="no">🧊</Text>
-            <T style={{ textAlign: "center" }}>Your fridge is empty for now. Add a receipt and Pronto fills it in for you.</T>
-            <Action kind="strong" label="Add a receipt" onPress={() => router.navigate("/receipt")} />
+            <T style={{ textAlign: "center" }}>Your fridge is empty for now. Add a receipt in the chat and Pronto fills it in for you.</T>
+            <Action kind="strong" label="Go to the chat" onPress={() => router.navigate("/")} />
           </View>
         )}
 
         {past.length > 0 && (
-          <View style={{ marginTop: space(6), gap: space(2) }}>
+          <View style={[s.check, { marginTop: space(6) }]}>
             <T kind="heading">Check these first</T>
-            <T kind="small">Their date on your list has passed. Dates are estimates unless they came from the label, so check the pack. When in doubt, throw it out.</T>
+            <T kind="small" style={{ marginBottom: space(3) }}>Their date on your list has passed. Dates are estimates unless they came from the label, so check the pack. When in doubt, throw it out.</T>
             {squares(past)}
           </View>
         )}
 
-        {freezer.length > 0 && (
-          <View style={[s.freezer, { marginTop: space(6) }]} accessibilityLabel="Freezer">
-            <Text style={[s.place, { color: color.ice }]}>Freezer</Text>
-            {squares(freezer)}
-          </View>
-        )}
+        <Animated.View style={{ opacity: light.interpolate({ inputRange: [0, 1], outputRange: [0.35, 1] }) }}>
+          {freezer.length > 0 && (
+            <View style={[s.freezer, glow.freezer, { marginTop: space(6) }]} accessibilityLabel="Freezer">
+              <Text style={[s.place, { color: color.frozen }]}>Freezer</Text>
+              {squares(freezer)}
+            </View>
+          )}
 
-        {inFridge.length > 0 && (
-          <View style={[s.fridge, { marginTop: freezer.length ? space(2) : space(6) }]} accessibilityLabel="Fridge">
-            {inFridge.map((sp, n) => (
-              <View key={sp.key} style={[sp.key === "drawer" ? s.drawer : sp.key === "door" ? s.door : s.shelf, n === inFridge.length - 1 && sp.key !== "drawer" && sp.key !== "door" && { borderBottomWidth: 0 }]}>
-                <Text style={s.place}>{sp.label}</Text>
-                {squares(at(sp.key))}
-              </View>
-            ))}
-          </View>
-        )}
+          {inFridge.length > 0 && (
+            <View style={[s.fridge, glow.cabinet, { marginTop: freezer.length ? space(2) : space(6) }]} accessibilityLabel="Fridge">
+              {inFridge.map((sp, n) => {
+                const last = n === inFridge.length - 1;
+                const box = sp.key === "drawer" ? s.drawer : sp.key === "door" ? s.door : [s.shelf, !last && glow.shelfEdge, last && { borderBottomWidth: 0 }];
+                return (
+                  <View key={sp.key} style={box as any}>
+                    <Text style={s.place}>{sp.label}</Text>
+                    {squares(at(sp.key))}
+                  </View>
+                );
+              })}
+            </View>
+          )}
+        </Animated.View>
 
         {counter.length > 0 && (
-          <View style={[s.cupboard, { marginTop: space(6) }]} accessibilityLabel="On the counter">
+          <View style={[s.cupboard, glow.panel, { marginTop: space(6) }]} accessibilityLabel="On the counter">
             <Text style={s.place}>On the counter</Text>
             {squares(counter)}
           </View>
         )}
         {pantry.length > 0 && (
-          <View style={[s.cupboard, { marginTop: space(4) }]} accessibilityLabel="Cupboard">
+          <View style={[s.cupboard, glow.panel, { marginTop: space(4) }]} accessibilityLabel="Cupboard">
             <Text style={s.place}>Cupboard</Text>
             {squares(pantry)}
           </View>
@@ -151,11 +178,12 @@ export default function Fridge() {
 
       {/* Pronto's reply to the last change, with Undo, kept in view above the tabs. */}
       {answer && !open && (
-        <View style={s.toast} accessibilityLiveRegion="polite">
-          <View style={{ flex: 1 }}>
-            <Message item={answer} busy={!!feed.busy} onTap={(b) => feed.tap(answer, b).then(load).catch(() => {})} />
+        <View style={[s.toast, glow.panel]} accessibilityLiveRegion="polite">
+          <View style={{ flex: 1, paddingVertical: space(3) }}>
+            <Message plain item={answer} busy={!!feed.busy} onTap={(b) => feed.tap(answer, b).then(load).catch(() => {})} />
           </View>
-          <Pressable accessibilityRole="button" accessibilityLabel="Hide" onPress={() => setSince(null)} hitSlop={10} style={{ padding: space(2) }}>
+          <Pressable accessibilityRole="button" accessibilityLabel="Hide" onPress={() => setSince(null)} hitSlop={10}
+            style={({ focused }: any) => [{ padding: space(3) }, ring(focused)]}>
             <Text style={s.doneText}>✕</Text>
           </Pressable>
         </View>
@@ -164,33 +192,35 @@ export default function Fridge() {
       <Modal visible={!!open} transparent animationType="slide" onRequestClose={() => setOpen(null)}>
         <Pressable style={s.scrim} onPress={() => setOpen(null)} accessibilityLabel="Close" />
         {open && (
-          <View style={s.sheet} accessibilityViewIsModal>
+          <View style={[s.sheet, glow.panel]} accessibilityViewIsModal>
             <View style={{ flexDirection: "row", alignItems: "center", gap: space(4) }}>
-              <Text style={{ fontSize: 48 }} importantForAccessibility="no">{emoji(open)}</Text>
+              <View style={[s.bigTile, glow.panel]}><Text style={{ fontSize: 44 }} importantForAccessibility="no">{emoji(open)}</Text></View>
               <View style={{ flex: 1 }}>
                 <T kind="title">{open.name}</T>
                 <T kind="small">{({ freezer: "In the freezer", counter: "On the counter", pantry: "In the cupboard" } as Record<string, string>)[open.storage] ?? "In the fridge"}</T>
               </View>
             </View>
-            <View style={{ gap: space(1), marginTop: space(4) }}>
-              {open.storage === "freezer" ? (
-                <T>{open.frozen ? `Frozen since ${day(open.frozen)}` : "Frozen"}</T>
-              ) : open.use_by && open.days_left !== null ? (
-                <T>
-                  Use by {day(open.use_by)}
-                  <Text style={{ color: urgency(open.days_left).tone, fontFamily: font.bodyBold }}> · {urgency(open.days_left).label}</Text>
-                </T>
-              ) : (
-                <T>Keeps for a long time.</T>
-              )}
-              {open.storage !== "freezer" && open.use_by && open.days_left !== null && (
-                <T kind="small">{open.from_label ? "Date from the label." : "Pronto's estimate. The date on the pack comes first."}</T>
-              )}
-              <T style={{ marginTop: space(2) }}>What's left: {amount(open)}</T>
+            <View style={s.facts}>
+              <View style={[s.fact, glow.panel]}>
+                <Text style={s.factLabel}>{open.storage === "freezer" ? "Frozen" : "Use by"}</Text>
+                <Text style={[s.factValue, { color: open.storage === "freezer" ? color.frozen : urgency(open.days_left).tone }]}>
+                  {open.storage === "freezer" ? (open.frozen ? `since ${day(open.frozen)}` : "yes")
+                    : open.use_by && open.days_left !== null ? day(open.use_by) : "keeps long"}
+                </Text>
+                {open.storage !== "freezer" && open.days_left !== null && <Text style={s.factNote}>{urgency(open.days_left).label}</Text>}
+              </View>
+              <View style={[s.fact, glow.panel]}>
+                <Text style={s.factLabel}>What's left</Text>
+                <Text style={s.factValue}>{amount(open).split(", ")[0]}</Text>
+                {amount(open).includes(", ") && <Text style={s.factNote}>{amount(open).split(", ")[1]}</Text>}
+              </View>
             </View>
+            {open.storage !== "freezer" && open.use_by && open.days_left !== null && (
+              <T kind="small" style={{ marginTop: space(3) }}>{open.from_label ? "Date from the label." : "Pronto's estimate. The date on the pack comes first."}</T>
+            )}
             <View style={s.actions}>
-              {choices(open).map(([label, what]) => (
-                <Action key={what} label={label} disabled={!!feed.busy} onPress={() => change(open, what)} />
+              {choices(open).map(([label, what], n) => (
+                <Action key={what} kind={n === 0 ? "strong" : "plain"} label={label} disabled={!!feed.busy} onPress={() => change(open, what)} />
               ))}
             </View>
             <View style={{ marginTop: space(3) }}>
@@ -205,40 +235,46 @@ export default function Fridge() {
 
 const SQUARE = 84;
 const s = StyleSheet.create({
+  chips: { flexDirection: "row", flexWrap: "wrap", gap: space(2), marginTop: space(5) },
   grid: { flexDirection: "row", flexWrap: "wrap", gap: space(2) },
-  square: { width: SQUARE, paddingTop: 6, paddingRight: 6 },
+  square: { width: SQUARE, paddingTop: 8, paddingRight: 8 },
   squareBody: {
-    height: SQUARE + 12, borderRadius: 14, backgroundColor: color.shelf, borderWidth: 1.5, borderColor: color.line,
+    height: SQUARE + 14, borderRadius: radius.m, backgroundColor: color.glass, borderWidth: 1, borderColor: color.edge,
     alignItems: "center", justifyContent: "center", paddingHorizontal: 4, gap: 2,
   },
+  hot: { borderColor: "rgba(255,138,115,0.6)" },
   emoji: { fontSize: 30, lineHeight: 36 },
-  name: { fontFamily: font.body, fontSize: size.xs, lineHeight: 15, color: color.basil, textAlign: "center" },
+  name: { fontFamily: font.body, fontSize: size.xs, lineHeight: 15, color: color.text, textAlign: "center" },
   chip: { fontFamily: font.bodyBold, fontSize: 12, lineHeight: 14 },
-  packs: { position: "absolute", left: 6, top: 4, fontFamily: font.bodyBold, fontSize: 11, color: color.stem },
+  packs: { position: "absolute", left: 7, top: 5, fontFamily: font.bodyBold, fontSize: 11, color: color.muted },
   done: {
-    position: "absolute", top: 0, right: 0, width: 24, height: 24, borderRadius: 12, backgroundColor: color.shelf,
-    borderWidth: 1.5, borderColor: color.basil, alignItems: "center", justifyContent: "center",
+    position: "absolute", top: 0, right: 0, width: 26, height: 26, borderRadius: 13, backgroundColor: color.deep,
+    borderWidth: 1, borderColor: color.edgeStrong, alignItems: "center", justifyContent: "center",
   },
-  doneText: { fontFamily: font.bodyBold, fontSize: 12, lineHeight: 14, color: color.basil },
-  place: { fontFamily: font.bodyBold, fontSize: size.xs, color: color.stem, marginBottom: space(2) },
-  // The fridge itself: a white cabinet with glass shelves.
-  fridge: {
-    backgroundColor: "#FAFCFC", borderRadius: 22, borderWidth: 2, borderColor: color.line, padding: space(3), gap: 0,
-  },
-  shelf: { paddingVertical: space(3), borderBottomWidth: 3, borderBottomColor: "#E6EEF0" },
-  drawer: { marginTop: space(3), padding: space(3), borderRadius: 14, backgroundColor: "#EEF5F1", borderWidth: 1, borderColor: color.line },
-  door: { marginTop: space(3), padding: space(3), borderRadius: 14, backgroundColor: color.frost, borderWidth: 1, borderStyle: "dashed", borderColor: color.line },
-  freezer: { backgroundColor: "#EAF2F7", borderRadius: 22, borderWidth: 2, borderColor: "#C9DCE8", padding: space(3) },
-  cupboard: { backgroundColor: color.shelf, borderRadius: 14, borderWidth: 1, borderColor: color.line, padding: space(3) },
+  doneText: { fontFamily: font.bodyBold, fontSize: 12, lineHeight: 14, color: color.text },
+  place: { fontFamily: font.bodyBold, fontSize: size.xs, color: color.muted, marginBottom: space(2), letterSpacing: 0.2 },
+  check: { borderRadius: radius.l, borderWidth: 1, borderColor: "rgba(255,138,115,0.35)", backgroundColor: "rgba(255,138,115,0.05)", padding: space(4) },
+  fridge: { backgroundColor: "#101A17", borderRadius: radius.xl, borderWidth: 1, borderColor: color.edge, padding: space(3) },
+  shelf: { paddingVertical: space(3), borderBottomWidth: 1, borderBottomColor: "rgba(214,240,255,0.22)" },
+  drawer: { marginTop: space(3), padding: space(3), borderRadius: radius.m, backgroundColor: "rgba(123,227,162,0.06)", borderWidth: 1, borderColor: "rgba(123,227,162,0.20)" },
+  door: { marginTop: space(3), padding: space(3), borderRadius: radius.m, backgroundColor: color.glass, borderWidth: 1, borderStyle: "dashed", borderColor: color.edgeStrong },
+  freezer: { backgroundColor: "#0F1A20", borderRadius: radius.xl, borderWidth: 1, borderColor: "rgba(143,208,247,0.25)", padding: space(3) },
+  cupboard: { backgroundColor: color.glass, borderRadius: radius.l, borderWidth: 1, borderColor: color.edge, padding: space(3) },
   toast: {
-    position: "absolute", left: space(3), right: space(3), bottom: space(3), maxWidth: 540, alignSelf: "center",
-    flexDirection: "row", alignItems: "flex-start", backgroundColor: color.shelf, borderRadius: 16, borderWidth: 1.5,
-    borderColor: color.basil, paddingHorizontal: space(4), shadowColor: "#000", shadowOpacity: 0.12, shadowRadius: 12, elevation: 4,
+    position: "absolute", left: space(3), right: space(3), bottom: space(3), maxWidth: 600, alignSelf: "center",
+    flexDirection: "row", alignItems: "flex-start", backgroundColor: color.deep, borderRadius: radius.l, borderWidth: 1,
+    borderColor: color.edgeStrong, paddingLeft: space(4),
   },
-  scrim: { flex: 1, backgroundColor: "rgba(28,43,39,0.35)" },
+  scrim: { flex: 1, backgroundColor: "rgba(0,0,0,0.6)" },
   sheet: {
-    backgroundColor: color.shelf, borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: space(6), paddingBottom: space(10),
-    width: "100%", maxWidth: 560, alignSelf: "center",
+    backgroundColor: color.deep, borderTopLeftRadius: radius.xl, borderTopRightRadius: radius.xl, borderWidth: 1, borderColor: color.edge,
+    padding: space(6), paddingBottom: space(10), width: "100%", maxWidth: 620, alignSelf: "center",
   },
+  bigTile: { width: 76, height: 76, borderRadius: radius.l, borderWidth: 1, borderColor: color.edge, backgroundColor: color.glass, alignItems: "center", justifyContent: "center" },
+  facts: { flexDirection: "row", gap: space(3), marginTop: space(5) },
+  fact: { flex: 1, borderRadius: radius.m, borderWidth: 1, borderColor: color.edge, backgroundColor: color.glass, padding: space(3), gap: 2 },
+  factLabel: { fontFamily: font.bodyBold, fontSize: size.xs, color: color.muted },
+  factValue: { fontFamily: font.display, fontSize: size.l, lineHeight: 26, color: color.text, letterSpacing: -0.4 },
+  factNote: { fontFamily: font.body, fontSize: size.xs, color: color.muted },
   actions: { flexDirection: "row", flexWrap: "wrap", gap: space(2), marginTop: space(5) },
 });

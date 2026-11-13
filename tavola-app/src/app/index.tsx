@@ -1,28 +1,32 @@
-// Today: the one thing to do next, then tonight's ideas.
-// What "next" is depends on where the person is: sign up, add a first
-// receipt, check foods whose date has passed, or cook the food that most
-// needs using. One thing at the top, never a list of chores.
-import { useCallback, useEffect } from "react";
-import { RefreshControl, ScrollView, View } from "react-native";
+// Home is the chat with Pronto, in a warm kitchen at night. At the top: who
+// Pronto is and the few numbers worth a glance (use first, foods to check,
+// the streak). Then the conversation, and any one thing to do next as a card
+// in it. At the bottom: + for a receipt, a box to type, and Send.
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Image, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, ScrollViewInstance, StyleSheet, Text, TextInput, View } from "react-native";
 import { router } from "expo-router";
 import { FeedItem, SignedOut, supabase } from "../lib/api";
 import { useFeed } from "../lib/feed";
-import { Action, Busy, Card, Message, T, styles } from "../lib/ui";
-import { color, font, space, urgency } from "../lib/theme";
+import { pickPdf, pickPhoto } from "../lib/receipt";
+import { Action, Avatar, Busy, Card, Chip, Message, Mine, T, prontoFull, styles, ring, ringRound } from "../lib/ui";
+import { color, font, glow, radius, size, space, urgency } from "../lib/theme";
 import PushPrompt from "../lib/push";
-
-const isIdeas = (m: FeedItem) => m.buttons.flat().some((b) => b.data?.startsWith("s:"));
 
 // Before the person is in: where they are, in one plain sentence.
 const WAITING: Record<string, string> = {
-  code_issued: "Start with the short sign-up below. It takes about 4 minutes.",
+  code_issued: "First, a short sign-up. It takes about 4 minutes, and Martin approves each person.",
   form_received: "Your sign-up is with Martin. You'll see it here as soon as you're in.",
   waitlisted: "The pilot is full right now. Your answer about the waiting list is below.",
   declined: "Martin couldn't take you into the pilot this time.",
 };
 
-export default function Today() {
+const STARTERS = ["What should I cook tonight?", "What's in my fridge?", "Only 15 minutes today", "Can I refreeze the mince?"];
+
+export default function Home() {
   const feed = useFeed();
+  const [text, setText] = useState("");
+  const [adding, setAdding] = useState(false);
+  const scroll = useRef<ScrollViewInstance>(null);
 
   const load = useCallback(async () => {
     try {
@@ -33,128 +37,194 @@ export default function Today() {
     }
   }, []);
   useEffect(() => void load(), [load]);
+  const count = feed.items.length + feed.mine.length;
+  useEffect(() => { setTimeout(() => scroll.current?.scrollToEnd({ animated: true }), 60); }, [count, feed.busy]);
 
   const approved = feed.status === "approved";
   const paused = feed.status === "paused";
   const items = feed.kitchen ?? [];
-  const dated = items.filter((i) => i.days_left !== null);
+  const dated = items.filter((i) => i.days_left !== null && i.storage !== "freezer");
   const past = dated.filter((i) => i.days_left! < 0);
-  // "Use first" only for something that really is soon: within 3 days.
   const urgent = dated.filter((i) => i.days_left! >= 0 && i.days_left! <= 3).sort((a, b) => a.days_left! - b.days_left!)[0];
-  const ideas = [...feed.items].reverse().find(isIdeas);
-  const recent = feed.items.filter((m) => m !== ideas).slice(-3);
-  // The setup taps after approval (time zone, meals, cooking time, breakfast)
-  // come first: ideas can't be scheduled without them, and until they're done
-  // anything typed is read as an answer to them. If the question is no longer
-  // in the feed, one button brings it back.
-  const setupAsked = recent.some((m) => m.buttons.flat().some((b) => /^(tz:|m:|c:|b:|bd:)/.test(b.data ?? "")));
   const setup = approved && feed.setup;
-  // During setup only the current question is shown, not the ones already answered.
-  const latest = setup ? recent.slice(-1) : recent;
-  // Approved, set up, the kitchen has loaded, and nothing is in it yet.
+  const setupAsked = feed.items.slice(-3).some((m) => m.buttons.flat().some((b) => /^(tz:|m:|c:|b:|bd:)/.test(b.data ?? "")));
   const firstReceipt = approved && !setup && feed.kitchen !== null && items.length === 0;
-  const week = feed.week;
+  const streak = feed.week?.run ? feed.week.run.match(/\d+/)?.[0] : null;
+  const busy = !!feed.busy;
+
+  function send(t = text) {
+    const v = t.trim();
+    if (!v || busy) return;
+    setText("");
+    feed.say(v).catch(() => setText(v));
+  }
+  async function add(how: "camera" | "photo" | "pdf") {
+    setAdding(false);
+    const file = how === "pdf" ? await pickPdf() : await pickPhoto(how === "camera");
+    if (file) await feed.upload(file.type, file.base64).catch(() => {});
+  }
+
+  // The conversation: Pronto's messages, with what you typed this visit in between.
+  const recent = feed.items.slice(-30);
+  const thread: ({ kind: "pronto"; m: FeedItem } | { kind: "mine"; text: string; key: number })[] = [];
+  for (const m of recent) {
+    for (const x of feed.mine.filter((x) => x.after < m.id && !thread.some((t) => t.kind === "mine" && t.key === x.key))) {
+      thread.push({ kind: "mine", text: x.text, key: x.key });
+    }
+    thread.push({ kind: "pronto", m });
+  }
+  for (const x of feed.mine) if (!thread.some((t) => t.kind === "mine" && t.key === x.key)) thread.push({ kind: "mine", text: x.text, key: x.key });
 
   return (
-    <ScrollView style={styles.page} contentContainerStyle={[styles.column, { paddingTop: space(14) }]}
-      refreshControl={<RefreshControl refreshing={false} onRefresh={load} />}>
-      {approved && urgent ? (
-        <View accessibilityRole="header">
-          <T kind="small">Use first</T>
-          <T kind="hero">{urgent.name}</T>
-          <T kind="heading" style={{ color: urgency(urgent.days_left).tone }}>{urgency(urgent.days_left).label}</T>
-        </View>
-      ) : (
-        <T kind="hero">{paused ? "Paused" : "Today"}</T>
-      )}
-
-      {!!WAITING[feed.status] && <T style={{ marginTop: space(4) }}>{WAITING[feed.status]}</T>}
-      {approved && items.length > 0 && !urgent && past.length === 0 && (
-        <T kind="small" style={{ marginTop: space(2) }}>Nothing on your list needs using in the next 3 days.</T>
-      )}
-
-      {paused && (
-        <View style={{ marginTop: space(4), gap: space(4), alignItems: "flex-start" }}>
-          <T>Pronto isn't sending you anything. Your kitchen list is kept as it was.</T>
-          <Action kind="strong" label="Start again" disabled={!!feed.busy} onPress={() => feed.resume().then(load).catch(() => {})} />
-        </View>
-      )}
-
-      {setup && !setupAsked && (
-        <View style={{ marginTop: space(6) }}>
-          <Card>
-            <T kind="heading">A few quick questions first</T>
-            <T>A few taps, so your ideas come at the right time and fit how long you like to cook. If Pronto asks for a few words, type them in Chat.</T>
-            <View style={{ marginTop: space(2), alignItems: "flex-start" }}>
-              <Action kind="strong" label="Continue" disabled={!!feed.busy} onPress={() => feed.continueSetup().catch(() => {})} />
+    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: color.night }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+      <View style={[{ flex: 1 }, glow.kitchen]}>
+        {/* Who you're talking to, and the numbers worth a glance. */}
+        <View style={s.header}>
+          <View style={[styles.column, s.headerRow]}>
+            <Avatar size={44} />
+            <View style={{ flex: 1 }}>
+              <Text style={s.name}>Pronto</Text>
+              <T kind="small">Your fridge, and what to cook from it</T>
             </View>
-          </Card>
-        </View>
-      )}
-
-      {firstReceipt && (
-        <View style={{ marginTop: space(6) }}>
-          <Card>
-            <T kind="heading">Add your first receipt</T>
-            <T>Take a photo of your latest supermarket receipt. Pronto reads it, builds your kitchen list, and suggests what to cook from it.</T>
-            <View style={{ marginTop: space(2), alignItems: "flex-start" }}>
-              <Action kind="strong" label="Add a receipt" onPress={() => router.navigate("/receipt")} />
-            </View>
-          </Card>
-        </View>
-      )}
-
-      {approved && past.length > 0 && (
-        <View style={{ marginTop: space(6) }}>
-          <Card>
-            <T kind="heading">{past.length === 1 ? "1 food to check" : `${past.length} foods to check`}</T>
-            <T>
-              {past.length === 1 ? "Its date on your list has passed." : "Their dates on your list have passed."} Tell Pronto what
-              happened to {past.length === 1 ? "it" : "them"}, so tonight's ideas use what you really have.
-            </T>
-            <View style={{ marginTop: space(2), alignItems: "flex-start" }}>
-              <Action label="Check your fridge" onPress={() => router.navigate("/fridge")} />
-            </View>
-          </Card>
-        </View>
-      )}
-
-      {approved && !firstReceipt && !setup && (
-        <View style={{ marginTop: space(10) }}>
-          <T kind="title">Tonight</T>
-          {ideas ? (
-            <Message item={ideas} busy={!!feed.busy} onTap={(b) => feed.tap(ideas, b).catch(() => {})} />
-          ) : (
-            <View style={{ marginTop: space(3), gap: space(3), alignItems: "flex-start" }}>
-              <T kind="small">Ideas come around dinner time. You can ask for them now.</T>
-              <Action kind="strong" label="Get ideas now" disabled={!!feed.busy} onPress={() => feed.say("ideas").catch(() => {})} />
-            </View>
+          </View>
+          {approved && (urgent || past.length > 0 || streak) && (
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={[s.chips]}>
+              {urgent && (
+                <Chip value={urgency(urgent.days_left).label} label={`use first: ${urgent.name}`} tone={urgency(urgent.days_left).tone}
+                  onPress={() => router.navigate("/fridge")} hint="Opens your fridge" />
+              )}
+              {past.length > 0 && <Chip value={past.length} label={past.length === 1 ? "food to check" : "foods to check"} tone={color.today} onPress={() => router.navigate("/fridge")} hint="Opens your fridge" />}
+              {streak && <Chip value={streak} label="days in a row" tone={color.mint} onPress={() => router.navigate("/profile")} hint="Opens your profile" />}
+            </ScrollView>
           )}
         </View>
-      )}
 
-      {feed.busy ? <Busy label={feed.busy} /> : null}
-      {!!feed.error && <T style={{ color: color.passata, marginTop: space(3) }}>{feed.error}</T>}
+        <ScrollView ref={scroll} style={{ flex: 1 }} contentContainerStyle={[styles.column, { paddingTop: space(2), paddingBottom: space(6) }]}>
+          {feed.items.length === 0 && !busy && (
+            <View style={s.hello}>
+              <Image source={prontoFull} style={s.mascot} accessibilityLabel="Pronto, a smiling fridge in a chef's hat" />
+              <T kind="title" style={{ textAlign: "center" }}>Hi, I'm Pronto.</T>
+              <T style={{ textAlign: "center", color: color.muted }}>I read your supermarket receipts, keep your fridge list, and suggest what to cook from what you already have.</T>
+            </View>
+          )}
 
-      {latest.length > 0 && (
-        <View style={{ marginTop: space(10) }}>
-          <T kind="title">{setup && setupAsked ? "A few quick questions" : "From Pronto"}</T>
-          {latest.map((m) => <Message key={m.id} item={m} busy={!!feed.busy} onTap={(b) => feed.tap(m, b).then(load).catch(() => {})} />)}
+          {!!WAITING[feed.status] && (
+            <Card style={{ marginTop: space(4) }}><T>{WAITING[feed.status]}</T></Card>
+          )}
+
+          {thread.map((t) => t.kind === "pronto"
+            ? <Message key={`p${t.m.id}`} item={t.m} busy={busy} onTap={(b) => feed.tap(t.m, b).then(() => feed.loadKitchen()).catch(() => {})} />
+            : <Mine key={`m${t.key}`} text={t.text} />)}
+
+          {paused && (
+            <Card style={{ marginTop: space(6) }}>
+              <T kind="heading">Paused</T>
+              <T>Pronto isn't sending you anything. Your fridge list is kept as it was.</T>
+              <View style={{ alignItems: "flex-start", marginTop: space(2) }}>
+                <Action kind="strong" label="Start again" disabled={busy} onPress={() => feed.resume().then(load).catch(() => {})} />
+              </View>
+            </Card>
+          )}
+
+          {setup && !setupAsked && (
+            <Card style={{ marginTop: space(6) }}>
+              <T kind="heading">A few quick questions first</T>
+              <T>A few taps, so your ideas come at the right time and fit how long you like to cook.</T>
+              <View style={{ alignItems: "flex-start", marginTop: space(2) }}>
+                <Action kind="strong" label="Continue" disabled={busy} onPress={() => feed.continueSetup().catch(() => {})} />
+              </View>
+            </Card>
+          )}
+
+          {firstReceipt && (
+            <Card style={{ marginTop: space(6) }}>
+              <T kind="heading">Add your first receipt</T>
+              <T>A photo of your latest supermarket receipt, or the PDF. I'll fill your fridge from it and suggest what to cook.</T>
+              <View style={{ alignItems: "flex-start", marginTop: space(2) }}>
+                <Action kind="strong" label="Add a receipt" onPress={() => setAdding(true)} />
+              </View>
+            </Card>
+          )}
+
+          {busy && (
+            <View style={[s.typing]}>
+              <Avatar size={28} />
+              <View style={[s.typingBubble, glow.cream]}><Busy label={feed.busy} on="cream" /></View>
+            </View>
+          )}
+          {!!feed.error && <T style={{ color: color.danger, marginTop: space(3) }}>{feed.error}</T>}
+
+          {approved && !busy && !setup && (
+            <View style={s.starters}>
+              {STARTERS.map((q) => <Action key={q} kind="quiet" label={q} onPress={() => send(q)} />)}
+            </View>
+          )}
+          {approved && <View style={{ marginTop: space(6) }}><PushPrompt /></View>}
+        </ScrollView>
+
+        <View style={[s.compose, glow.tabBar]}>
+          <View style={[styles.column, s.composeRow]}>
+            <Pressable accessibilityRole="button" accessibilityLabel="Add a receipt" disabled={busy}
+              onPress={() => setAdding(true)} style={({ pressed, focused }: any) => [s.round, pressed && { opacity: 0.7 }, ring(focused)]}>
+              <Text style={s.plus}>+</Text>
+            </Pressable>
+            <TextInput
+              style={s.input} value={text} onChangeText={setText} placeholder="Message Pronto"
+              placeholderTextColor={color.faint} onSubmitEditing={() => send()} returnKeyType="send"
+              accessibilityLabel="Message to Pronto" maxLength={2000}
+            />
+            <Pressable accessibilityRole="button" accessibilityLabel="Send" disabled={!text.trim() || busy}
+              onPress={() => send()} style={({ pressed, focused }: any) => [s.round, s.send, glow.mint, (!text.trim() || busy) && { opacity: 0.4 }, pressed && { opacity: 0.7 }, ring(focused)]}>
+              <Text style={[s.plus, { color: color.night }]}>↑</Text>
+            </Pressable>
+          </View>
+          <T kind="small" style={[styles.column, s.note]}>What you type is read for the answer and not stored.</T>
         </View>
-      )}
+      </View>
 
-      {approved && week && (week.lines.length > 0 || !!week.run) && (
-        <View style={{ marginTop: space(10) }}>
-          <Card label="Your week">
-            <T kind="small">Your week</T>
-            {week.lines.map((l) => <T key={l}>{l}</T>)}
-            {!!week.run && <T style={{ fontFamily: font.bodyBold, color: color.herb }}>{week.run}</T>}
-            <T kind="small">{week.note} You can hide this in Profile.</T>
-          </Card>
+      <Modal visible={adding} transparent animationType="slide" onRequestClose={() => setAdding(false)}>
+        <Pressable style={s.scrim} onPress={() => setAdding(false)} accessibilityLabel="Close" />
+        <View style={[s.sheet, glow.panel]} accessibilityViewIsModal>
+          <T kind="heading">Add a receipt</T>
+          <T kind="small">The whole receipt, flat and close up, or the PDF from the supermarket's app. Card digits and loyalty numbers are removed from what's kept.</T>
+          <View style={{ gap: space(3), marginTop: space(4) }}>
+            <Action kind="strong" label="Take a photo" onPress={() => add("camera")} />
+            <Action label="Choose a photo" onPress={() => add("photo")} />
+            <Action label="Choose a PDF" onPress={() => add("pdf")} />
+            <Action kind="quiet" label="Cancel" onPress={() => setAdding(false)} />
+          </View>
         </View>
-      )}
-
-      {approved && <PushPrompt />}
-    </ScrollView>
+      </Modal>
+    </KeyboardAvoidingView>
   );
 }
+
+const s = StyleSheet.create({
+  header: { paddingTop: space(12), paddingBottom: space(3), borderBottomWidth: 1, borderBottomColor: color.edge, backgroundColor: "rgba(12,19,17,0.30)" },
+  headerRow: { flexDirection: "row", alignItems: "center", gap: space(3), paddingBottom: 0 },
+  name: { fontFamily: font.display, fontSize: size.l, lineHeight: 26, color: color.text, letterSpacing: -0.4 },
+  chips: { gap: space(2), paddingHorizontal: space(5), paddingTop: space(3) },
+  hello: { alignItems: "center", gap: space(3), paddingTop: space(6), paddingBottom: space(2) },
+  mascot: { width: 168, height: 168 },
+  typing: { flexDirection: "row", alignItems: "flex-end", gap: space(2), marginTop: space(4) },
+  typingBubble: { backgroundColor: color.cream, borderRadius: radius.l, borderBottomLeftRadius: 6, paddingHorizontal: space(4) },
+  starters: { flexDirection: "row", flexWrap: "wrap", gap: space(2), marginTop: space(6) },
+  compose: { borderTopWidth: 1, borderTopColor: color.edge, paddingTop: space(3), paddingBottom: space(2), backgroundColor: "rgba(12,19,17,0.92)" },
+  composeRow: { flexDirection: "row", alignItems: "center", gap: space(2), paddingBottom: 0 },
+  round: {
+    width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center",
+    borderWidth: 1, borderColor: color.edgeStrong, backgroundColor: color.glass,
+  },
+  send: { backgroundColor: color.mint, borderColor: color.mint },
+  plus: { fontFamily: font.bodyBold, fontSize: 22, lineHeight: 24, color: color.text },
+  input: {
+    flex: 1, fontFamily: font.body, fontSize: size.m, color: color.text, minHeight: 44,
+    paddingHorizontal: space(4), borderRadius: radius.pill, backgroundColor: color.glass, borderWidth: 1, borderColor: color.edge,
+  },
+  note: { paddingBottom: 0, marginTop: space(1.5), fontSize: size.xs, color: color.faint },
+  scrim: { flex: 1, backgroundColor: "rgba(0,0,0,0.55)" },
+  sheet: {
+    backgroundColor: color.deep, borderTopLeftRadius: radius.xl, borderTopRightRadius: radius.xl, borderWidth: 1, borderColor: color.edge,
+    padding: space(6), paddingBottom: space(10), gap: space(2), width: "100%", maxWidth: 620, alignSelf: "center",
+  },
+});
