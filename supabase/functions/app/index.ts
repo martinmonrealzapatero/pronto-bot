@@ -206,7 +206,12 @@ Deno.serve(async (req) => {
         const [mine] = await feed(pid, [id]);
         if (!mine || !mine.buttons.flat().some((b) => b.data === data)) return json({ error: "button not found" }, 400);
         const { newIds } = await run({
-          callback_query: { id: `app:${updateId()}`, from, data, message: { message_id: id, chat: chatRef, text: mine.text } },
+          callback_query: { id: `app:${updateId()}`, from, data, message: {
+            message_id: id, chat: chatRef, text: mine.text,
+            // The buttons as they are now, as Telegram sends them: questions
+            // where several answers can be ticked (breakfast) read the ticks from here.
+            reply_markup: { inline_keyboard: mine.buttons.map((row) => row.map((b) => (b.url ? { text: b.text, url: b.url } : { text: b.text, callback_data: b.data }))) },
+          } },
         });
         return reply([...new Set([id, ...newIds])]);
       }
