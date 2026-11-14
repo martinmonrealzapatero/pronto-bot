@@ -169,6 +169,48 @@ alongside. 8 and 9 are rejected.
 
 ---
 
+## Part D. What Martin and Claude agreed (14 Nov, evening): replaces Part B's choice
+
+Martin's steer: focus only on what Pronto can control. Broken fridges and
+moving house are dropped from the simulation and the plan. The causes left:
+food used without a word (guests, flatmates, big cooks), own dinners,
+duplicate packs, receipt misreads.
+
+Ideas weighed and dropped, with the reason:
+- Fridge photo: misses food behind other food, in drawers, in tubs; would mark
+  hidden food as gone. Needs a privacy-notice change and a paid call per photo.
+- Plate photo: can't tell how much was used or which cheese.
+- Scanning the empty pack: accurate, but a habit few keep; misses loose veg.
+- QR magnet: a gimmick.
+- "Pronto guesses what you used, you confirm": the guesses would often be
+  wrong, and confirming wrong guesses is annoying (Martin).
+- "Had people over? Tap what's left": after a big shop that can be 40 taps
+  (Martin).
+
+The shortlist, in build order:
+1. **Ingredient checks on each idea.** Under the ideas, ✓ / ✕ for the one or
+   two foods in them Pronto is least sure of. ✕ marks the food used up and
+   sends new ideas without it straight away. Not counted in the weekly
+   question budget: it is optional, next to the ideas, about food the person
+   is already looking at. The simulation still charges it like any question.
+2. **Small fixes:** finishing a food that has several packs finishes the
+   oldest first; a new receipt with a food already listed makes older packs of
+   it "low" (or "probably gone" if older than their usual finish time).
+3. **Voice.** Research (Nov 2026): the browser's built-in speech recognition
+   sends the audio to Google (Chrome) or Apple (Safari), a third party Pronto
+   would be choosing, which the privacy notice doesn't cover. Telegram voice
+   notes would need an outside transcription service, same problem. The
+   phone keyboard's own dictation mic is the person's own setting and sends
+   Pronto only text. So: no recording in Pronto. Instead (a) a visible hint by
+   the message box ("Tap 🎤 on your keyboard and just say it") and (b) make
+   sure Pronto understands long, spoken-style sentences that name several
+   foods ("we had friends over and finished the cheese, the eggs and most of
+   the veg"), in English and Italian.
+4. **Quick swipe** in the Fridge tab: at most 6 foods Pronto doubts most,
+   swipe right "still here", left "gone", with buttons for the same thing
+   (swipes alone fail people who can't swipe), skippable, ends with a short
+   "fridge up to date" line. Offered, never pushed.
+
 ## Sources
 
 - Dietvorst, Simmons and Massey (2015), *Algorithm aversion: people erroneously
@@ -179,5 +221,8 @@ alongside. 8 and 9 are rejected.
   https://pmc.ncbi.nlm.nih.gov/articles/PMC4755274
 - Overview of pantry apps and why their lists drift out of date:
   https://signal-djl.pages.dev/s/pantry-inventory-app-that-stays-accurate-without-manual-decr/
+- Web Speech API sends audio to Google or Apple:
+  https://developer.mozilla.org/docs/Web/API/Web_Speech_API/Using_the_Web_Speech_API
+  and https://assemblyai.com/blog/speech-recognition-javascript-web-speech-api
 - Simulation data: tools/truth-sim (chaos.ts `missDetail`), run `cdiag2`,
   seeds 101 to 103.

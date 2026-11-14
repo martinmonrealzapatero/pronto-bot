@@ -78,3 +78,32 @@ Averaged over seeds 1 to 3, retention was 17.5% (below the 20% floor), so per th
   - The final check uses new seeds 101 to 103, and includes the held-out people.
 
 **Round 3 calibration (applied once, before any fix):** with the old Pronto, only 1.7% of people were still active in week 4. That is below the 20% floor of the calibration rule above, so starting patience was raised once: the default went from 3–9 to 10–16, and the one-strike people from 3–6 to 8–13. Nothing else was changed. Round 0 was then run again.
+
+## Round 4: ideas that use finished food (fixed 14 November, before the first run)
+
+Plan: docs/plans/idea-misses-plan.md (Part D is the agreed shortlist).
+
+- **People:** the same R01 to R40, with two changes agreed with Martin
+  before any run: the fridge-breaking and moving-house events are switched off
+  (rates set to 0), because they are rare and not something Pronto should be
+  built around. Nothing else changes.
+- **New measures:** foods-not-there in ideas per person (`misses`), idea sets
+  where nothing fits (`noneFit`), food thrown away in the real kitchen
+  (`binned`), ideas swapped after an ingredient ✕ (`swaps`).
+- **Seeds:** 201 to 203, never used before. Baseline: the code at the commit
+  before round 4 (worktree `pronto-r3`).
+- **Each fix is measured on its own**, in the order built, against the
+  version before it.
+- **Bar for the whole round** (all against the baseline on seeds 201 to 203):
+  1. misses per person down by at least 50%;
+  2. noneFit per person down by at least 50%;
+  3. retention up by at least 5 points;
+  4. questions per person up by no more than 10%;
+  5. binned per person not up by more than 5%.
+  A fix that makes 4 or 5 fail, or does nothing for 1 and 2, is undone.
+- **Sensitivity:** the final version is also run with the guests and
+  flatmate rates halved, to check the gain doesn't depend on my guessed rates.
+- **How a person answers an ingredient check:** the same as any other check
+  question (answers with their usual chance, truthfully, careless taps
+  included). Seeing it costs the same patience as any question. No extra
+  willingness is assumed just because the check is next to the ideas.
