@@ -132,37 +132,6 @@ async function paceObservations(pid: string, servings: number) {
   });
 }
 
-// Buying a food again says the old pack is (nearly) gone (idea-misses plan,
-// small fixes). Older packs of the same food from earlier receipts, not
-// confirmed in the last 2 days: past their usual finish time they are
-// cleared (logged with ids, like "mark old food as gone"); otherwise "low".
-export async function repurchase(pid: string, receiptId: string): Promise<{ cleared: number; low: number }> {
-  const [person] = await sql`select default_servings from participants where id = ${pid}`;
-  const servings = person?.default_servings ?? 1;
-  const old = await sql`
-    select o.id, o.name, o.food_group, o.storage, o.status, o.is_staple, o.est_left, o.confidence, o.pack_size, o.pack_count,
-      least(o.created_at, coalesce(ro.purchased_at::timestamptz, o.created_at)) as created_at, o.checked_at, o.est_use_by
-    from items n
-    join receipts rn on rn.id = n.receipt_id
-    join items o on o.participant_id = n.participant_id and o.receipt_id <> n.receipt_id and lower(o.name) = lower(n.name)
-    left join receipts ro on ro.id = o.receipt_id
-    where n.receipt_id = ${receiptId} and n.participant_id = ${pid}
-      and o.status <> 'gone' and o.storage <> 'freezer'
-      and coalesce(ro.purchased_at, o.created_at::date) < coalesce(rn.purchased_at, now()::date)
-      and (o.checked_at is null or o.checked_at < now() - interval '2 days')`;
-  const clear: string[] = [], low: string[] = [];
-  for (const o of old as unknown as BeliefItem[]) {
-    const age = (Date.now() - new Date(o.created_at).getTime()) / 86400000;
-    (age > finishDays(o, servings) ? clear : low).push(o.id);
-  }
-  if (low.length) await sql`update items set status = 'low' where id = any(${low}::uuid[]) and status in ('full', 'partly')`;
-  if (clear.length) {
-    await sql`update items set status = 'gone', est_left = 0, used_at = null where id = any(${clear}::uuid[])`;
-    await sql`insert into events (participant_id, event, props) values (${pid}, 'repurchase_cleared', ${sql.json({ count: clear.length, ids: clear })})`;
-  }
-  return { cleared: clear.length, low: low.length };
-}
-
 // ---------------------------------------------------------------------------
 // The person confirms or clears foods.
 
