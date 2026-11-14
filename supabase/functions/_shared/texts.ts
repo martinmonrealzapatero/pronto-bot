@@ -286,6 +286,8 @@ export const T = {
       : tomorrow ? "Tomorrow evening" : "Tonight"} (${servings} serving${servings === 1 ? "" : "s"})`,
   // Not sure the food is still there (docs/plans/resilience-plan.md).
   usedUp: "Used up",
+  ingredientLine: (names: string[]) => `Not sure you still have the ${names.join(" or the ")}. Tap ✕ if not and I'll swap the idea.`,
+  swapLead: (name: string) => `No ${name}, got it. Ideas without it:`,
   notSureLine: (names: string[]) => `Not sure you still have the ${names.join(" and the ")}. Tap to tell me:`,
   checkIntro: "Quick check: tap what you still have and what's used up. Anything you leave stays as it is.",
   checkNothing: "Your list looks up to date to me. If something's wrong, tap it in Fridge or tell me, for example \"finished the milk\".",

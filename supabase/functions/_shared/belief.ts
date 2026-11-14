@@ -227,6 +227,31 @@ export async function ideasCheck(pid: string, used: string[]): Promise<{ text: s
   return { text: T.notSureLine(foods.map((f) => f.name)), keyboard: checkRows(foods) };
 }
 
+// Ingredient checks (docs/plans/idea-misses-plan.md): the one or two foods
+// in tonight's ideas Pronto is least sure of, with ✓ / ✕ right under the
+// ideas. Optional and about food the person is looking at, so it is not
+// counted in the question budget. ✕ swaps the ideas (telegram/handler.ts).
+export async function ingredientCheck(pid: string, options: { item_ids: string[] }[]): Promise<{ text: string; keyboard: Keyboard } | null> {
+  const b = await beliefs(pid);
+  const seen = new Map<string, { id: string; name: string; p: number }>();
+  for (const o of options) for (const id of o.item_ids) {
+    const x = b.get(id);
+    if (!x || x.belief === "sure" || x.item.storage === "freezer") continue;
+    if (x.item.checked_at && Date.now() - new Date(x.item.checked_at).getTime() < 2 * 86400000) continue;
+    seen.set(id, { id, name: shortName(x.item.name).toLowerCase(), p: x.p });
+  }
+  const foods = [...seen.values()].sort((a, c) => a.p - c.p).slice(0, 2);
+  if (!foods.length) return null;
+  for (const f of foods) await logEvent(pid, "check_asked", { item: f.id, where: "idea" });
+  return {
+    text: T.ingredientLine(foods.map((f) => f.name)),
+    keyboard: foods.map((f) => [
+      { text: `✓ ${cap(f.name)}`.slice(0, 40), callback_data: `ic:h:${f.id}` },
+      { text: `✕ ${T.usedUp}`, callback_data: `ic:g:${f.id}` },
+    ]),
+  };
+}
+
 // "Update my fridge" or the Fridge card: up to 5 foods at once.
 export async function quickCheck(pid: string, groups?: string[]): Promise<{ text: string; keyboard: Keyboard }> {
   const foods = await askable(pid, 5, undefined, groups, true);

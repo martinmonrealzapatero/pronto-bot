@@ -14,7 +14,7 @@ import { defrostCandidate } from "./freezer.ts";
 import { T } from "./texts.ts";
 import { allergenWords, blocklist, isBlocked } from "./safety.ts";
 import { portionsLeft, recipeUses, stockQuestion, useUp } from "./stock.ts";
-import { beliefs, ideasCheck, missingButton, questionBudget } from "./belief.ts";
+import { beliefs, ideasCheck, ingredientCheck, missingButton, questionBudget } from "./belief.ts";
 import { expiryLine } from "./expiry.ts";
 import { byWhen, shortName } from "./fridge-view.ts";
 import { logError } from "./log.ts";
@@ -122,7 +122,7 @@ export async function sendIdeas(
   slot: Slot,
   opts: {
     request?: string; scheduled?: boolean; servings?: number; minutes?: number; longer?: boolean;
-    avoid?: string[]; allowBuying?: boolean; tomorrow?: boolean;
+    avoid?: string[]; allowBuying?: boolean; tomorrow?: boolean; lead?: string;
   } = {},
 ): Promise<boolean> {
   const chatId = p.telegram_chat_id;
@@ -237,7 +237,7 @@ export async function sendIdeas(
     const unsure = safe.filter((i) => o.item_ids.includes(i.id) && unsureIds.has(i.id)).map((i) => shortName(i.name).toLowerCase());
     if (unsure.length) o.hedge = T.ifStillHave(unsure.join(" and the "));
   }
-  return sendOptions(p, slot, servings, tz, chosen, urgent, !!opts.request, !!opts.scheduled, !!opts.tomorrow);
+  return sendOptions(p, slot, servings, tz, chosen, urgent, !!opts.request, !!opts.scheduled, !!opts.tomorrow, opts.lead);
 }
 
 // "Garlic-free Prawn Pesto Trofie" → "Prawn Pesto Trofie": a dish name says
@@ -291,7 +291,7 @@ function checkOptions(
 
 async function sendOptions(
   p: P, slot: Slot, servings: number, tz: string, chosen: Option[], urgent: Item | null, onRequest: boolean,
-  scheduled = false, tomorrow = false,
+  scheduled = false, tomorrow = false, lead?: string,
 ): Promise<boolean> {
   const chatId = p.telegram_chat_id;
   chosen.forEach((o, n) => {
@@ -310,7 +310,7 @@ async function sendOptions(
     returning id`;
   // Anything going off today or tomorrow, said plainly at the top.
   const due = await expiryLine(p.id, tz);
-  let text = `${due ? `${due}\n\n` : ""}${ideasText(slot, servings, chosen, tomorrow)}`;
+  let text = `${lead ? `${escapeHtml(lead)}\n\n` : ""}${due ? `${due}\n\n` : ""}${ideasText(slot, servings, chosen, tomorrow)}`;
   const buttons = ideasButtons(s.id, chosen.length);
   // The evening message may carry one "take it out tonight" heads-up
   // (scripts section 8), so there is still only one scheduled message.
@@ -328,7 +328,9 @@ async function sendOptions(
   // or else "Still got the mince?" about an opened pack. Never before the
   // ideas, never instead of them.
   const used = chosen.flatMap((o) => o.item_ids);
-  const q = thaw ? null : (await ideasCheck(p.id, used)) ?? ((await questionBudget(p.id)) ? await stockQuestion(p.id, tz, used) : null);
+  // Ingredient checks on tonight's ideas come first (not budgeted); else the
+  // budgeted check or stock question as before.
+  const q = thaw ? null : (await ingredientCheck(p.id, chosen)) ?? (await ideasCheck(p.id, used)) ?? ((await questionBudget(p.id)) ? await stockQuestion(p.id, tz, used) : null);
   if (q) {
     text += `\n\n${escapeHtml(q.text)}`;
     buttons.push(...(q.keyboard as typeof buttons));

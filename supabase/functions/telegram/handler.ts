@@ -445,6 +445,22 @@ async function handleCallback(cb: any) {
     const q = await quickCheck(p.id);
     return sendMessage(chatId, q.text, q.keyboard.length ? q.keyboard : undefined);
   }
+  // Ingredient checks under ideas: like a check row, and ✕ swaps the ideas
+  // when the latest ideas used that food (docs/plans/idea-misses-plan.md).
+  if (data.startsWith("ic:") && p.status === "approved") {
+    const r = await checkAnswer(p.id, data);
+    const rows: Keyboard = cb.message?.reply_markup?.inline_keyboard ?? [];
+    const label = r ? (r.have ? T.checkHave(cap(r.name)) : T.checkGone(cap(r.name))) : null;
+    await editKeyboard(chatId, messageId, rows.map((row) => row.some((b) => b.callback_data === data) && label ? answeredRow(label) : row));
+    if (!r || r.have) return;
+    const itemId = data.split(":")[2];
+    const [sg] = await sql`select id, slot, options from suggestions where participant_id = ${p.id}
+      and created_at > now() - interval '12 hours' order by created_at desc limit 1`;
+    const usedIt = ((sg?.options ?? []) as { item_ids?: string[] }[]).some((o) => (o.item_ids ?? []).includes(itemId));
+    if (!sg || !usedIt) return;
+    await logEvent(p.id, "ideas_swapped");
+    return sendIdeas(p as any, (sg.slot ?? "dinner") as any, { lead: T.swapLead(r.name) });
+  }
   if (data.startsWith("qc:") && p.status === "approved") {
     const r = await checkAnswer(p.id, data);
     const rows: Keyboard = cb.message?.reply_markup?.inline_keyboard ?? [];
