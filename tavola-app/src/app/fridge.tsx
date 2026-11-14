@@ -8,8 +8,9 @@ import { AccessibilityInfo, Animated, Image, Modal, Pressable, RefreshControl, S
 import { router, useFocusEffect } from "expo-router";
 import { Change, Item } from "../lib/api";
 import { useFeed } from "../lib/feed";
-import { amount, emoji, flavour, Spot, spot, SPOTS } from "../lib/food";
-import { ICONS } from "../lib/icons";
+import { amount, Spot, spot, SPOTS } from "../lib/food";
+import { FoodIcon } from "../lib/FoodIcon";
+import { SwipeCheck, swipeCandidates } from "../lib/SwipeCheck";
 import { Action, Badge, Busy, Chip, Message, T, styles, ring, ringRound } from "../lib/ui";
 import { color, font, glow, radius, size, space, urgency } from "../lib/theme";
 
@@ -46,22 +47,6 @@ function fit(name: string) {
   return longest >= 11 ? { fontSize: 10, lineHeight: 13 } : longest >= 9 ? { fontSize: 11, lineHeight: 14 } : null;
 }
 
-// The food's picture, with a small flavour badge for fruit yogurts. Falls
-// back to the emoji character if a picture is missing.
-function FoodIcon({ item, px }: { item: Item; px: number }) {
-  const e = emoji(item);
-  const f = flavour(item);
-  const pic = (c: string, n: number) => ICONS[c]
-    ? <Image source={ICONS[c]} style={{ width: n, height: n }} accessibilityIgnoresInvertColors />
-    : <Text style={{ fontSize: n * 0.8, lineHeight: n }}>{c}</Text>;
-  return (
-    <View style={{ width: px, height: px }} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
-      {pic(e, px)}
-      {f && <View style={{ position: "absolute", right: -px * 0.2, bottom: -px * 0.1 }}>{pic(f, Math.round(px * 0.5))}</View>}
-    </View>
-  );
-}
-
 function Square({ item, onOpen, onDone, busy }: { item: Item; onOpen: () => void; onDone: () => void; busy: boolean }) {
   const c = chip(item);
   const u = item.storage === "freezer" ? "frozen" : urgency(item.days_left).label;
@@ -92,6 +77,7 @@ export default function Fridge() {
   const feed = useFeed();
   const [open, setOpen] = useState<Item | null>(null);
   const [since, setSince] = useState<number | null>(null);
+  const [swiping, setSwiping] = useState<Item[] | null>(null);
   const items = feed.kitchen;
 
   // The one moment of motion: the fridge light comes on when you open it.
@@ -158,13 +144,20 @@ export default function Fridge() {
           </View>
         )}
 
+        {past.length === 0 && swipeCandidates(all).length >= 3 && (
+          <View style={[s.check, { marginTop: space(6) }]}>
+            <T kind="small" style={{ marginBottom: space(3) }}>I'm not sure about a few foods. A ten-second check keeps tonight's ideas right.</T>
+            <Action kind="strong" label="Quick check" onPress={() => setSwiping(swipeCandidates(all))} />
+          </View>
+        )}
+
         {past.length > 0 && (
           <View style={[s.check, { marginTop: space(6) }]}>
             <T kind="heading">Check these first</T>
             <T kind="small" style={{ marginBottom: space(3) }}>Their date has passed, or I haven't heard about them for a while. Tap ✕ if they're gone, or tap one if you still have it. Dates are estimates unless they came from the label, so check the pack. When in doubt, throw it out.</T>
             {past.length + unsure >= 3 && (
               <View style={[s.cardActions, { marginTop: 0, marginBottom: space(4) }]}>
-                <Action kind="strong" label="Quick check" onPress={() => feed.quickCheck().then(() => router.navigate("/")).catch(() => {})} />
+                <Action kind="strong" label="Quick check" hint="Ten seconds: swipe through the foods I'm least sure of" onPress={() => setSwiping(swipeCandidates(all))} />
                 <Action kind="quiet" label="Mark old fresh food as gone" onPress={() => feed.clearOld().then(() => router.navigate("/")).catch(() => {})} />
               </View>
             )}
@@ -223,6 +216,9 @@ export default function Fridge() {
         </View>
       )}
 
+      {swiping && swiping.length > 0 && (
+        <SwipeCheck foods={swiping} onAnswer={(i, have) => feed.swipe(i, have)} onClose={() => { setSwiping(null); load(); }} />
+      )}
       <Modal visible={!!open} transparent animationType="slide" onRequestClose={() => setOpen(null)}>
         <Pressable style={s.scrim} onPress={() => setOpen(null)} accessibilityLabel="Close" />
         {open && (

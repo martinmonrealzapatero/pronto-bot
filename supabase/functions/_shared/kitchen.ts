@@ -37,7 +37,7 @@ type P = { id: string; time_zone?: string | null };
 
 export async function kitchenChange(p: P, chatId: number, itemId: string, change: string) {
   const [it] = await sql`
-    select id, name, status, storage, food_group, est_use_by,
+    select id, name, status, storage, food_group, est_use_by, pack_count,
       est_use_by < (now() at time zone ${p.time_zone ?? "Europe/Rome"})::date as past
     from items where id = ${itemId} and participant_id = ${p.id}`;
   if (!it || !changeAllowed(change, it as any)) return;
@@ -45,6 +45,12 @@ export async function kitchenChange(p: P, chatId: number, itemId: string, change
   const tz = p.time_zone ?? "Europe/Rome";
   await logEvent(p.id, "kitchen_item", { change });
 
+  // Several packs of the same food (a "×2" line): finishing one finishes one
+  // pack, not all of them (docs/plans/idea-misses-plan.md, small fixes).
+  if (change === "finished" && (it.pack_count ?? 1) > 1) {
+    await sql`update items set pack_count = pack_count - 1, checked_at = now() where id = ${it.id} and participant_id = ${p.id}`;
+    return sendMessage(chatId, T.onePackGone(name, it.pack_count - 1), undoButton(it.id, "pack"));
+  }
   if (change === "finished" || change === "binned") {
     await rememberItems(p.id, [it.id], { [it.id]: it.status }, "marked as finished");
     await sql`update items set status = 'gone', used_at = now() where id = ${it.id} and participant_id = ${p.id}`;
@@ -53,12 +59,12 @@ export async function kitchenChange(p: P, chatId: number, itemId: string, change
   }
   if (change === "low") {
     await rememberItems(p.id, [it.id], { [it.id]: it.status }, "marked as running low");
-    await sql`update items set status = 'low' where id = ${it.id} and participant_id = ${p.id}`;
+    await sql`update items set status = 'low', checked_at = now() where id = ${it.id} and participant_id = ${p.id}`;
     await moveOpenedToFridge([it.id]);
     return sendMessage(chatId, T.fridgeLow(name));
   }
   if (change === "opened") {
-    await sql`update items set status = 'partly', opened_at = coalesce(opened_at, now())
+    await sql`update items set status = 'partly', opened_at = coalesce(opened_at, now()), checked_at = now()
       where id = ${it.id} and participant_id = ${p.id} and status = 'full'`;
     const moved = await moveOpenedToFridge([it.id]);
     await rememberItems(p.id, [it.id]);
@@ -92,6 +98,12 @@ export async function kitchenChange(p: P, chatId: number, itemId: string, change
 // says so instead of guessing.
 export async function kitchenUndo(p: P, chatId: number, data: string) {
   const [, itemId, prev] = data.split(":");
+  if (prev === "pack") {
+    const [it] = await sql`update items set pack_count = pack_count + 1 where id = ${itemId} and participant_id = ${p.id} and status <> 'gone' returning name`;
+    if (!it) return sendMessage(chatId, T.undoTooLate);
+    await logEvent(p.id, "kitchen_item", { change: "undo" });
+    return sendMessage(chatId, T.undone(shortName(it.name).toLowerCase()));
+  }
   if (!BACK_TO.includes(prev)) return;
   const [it] = await sql`
     update items set status = ${prev}, used_at = null

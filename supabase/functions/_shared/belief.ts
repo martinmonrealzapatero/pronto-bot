@@ -132,6 +132,37 @@ async function paceObservations(pid: string, servings: number) {
   });
 }
 
+// Buying a food again says the old pack is (nearly) gone (idea-misses plan,
+// small fixes). Older packs of the same food from earlier receipts, not
+// confirmed in the last 2 days: past their usual finish time they are
+// cleared (logged with ids, like "mark old food as gone"); otherwise "low".
+export async function repurchase(pid: string, receiptId: string): Promise<{ cleared: number; low: number }> {
+  const [person] = await sql`select default_servings from participants where id = ${pid}`;
+  const servings = person?.default_servings ?? 1;
+  const old = await sql`
+    select o.id, o.name, o.food_group, o.storage, o.status, o.is_staple, o.est_left, o.confidence, o.pack_size, o.pack_count,
+      least(o.created_at, coalesce(ro.purchased_at::timestamptz, o.created_at)) as created_at, o.checked_at, o.est_use_by
+    from items n
+    join receipts rn on rn.id = n.receipt_id
+    join items o on o.participant_id = n.participant_id and o.receipt_id <> n.receipt_id and lower(o.name) = lower(n.name)
+    left join receipts ro on ro.id = o.receipt_id
+    where n.receipt_id = ${receiptId} and n.participant_id = ${pid}
+      and o.status <> 'gone' and o.storage <> 'freezer'
+      and coalesce(ro.purchased_at, o.created_at::date) < coalesce(rn.purchased_at, now()::date)
+      and (o.checked_at is null or o.checked_at < now() - interval '2 days')`;
+  const clear: string[] = [], low: string[] = [];
+  for (const o of old as unknown as BeliefItem[]) {
+    const age = (Date.now() - new Date(o.created_at).getTime()) / 86400000;
+    (age > finishDays(o, servings) ? clear : low).push(o.id);
+  }
+  if (low.length) await sql`update items set status = 'low' where id = any(${low}::uuid[]) and status in ('full', 'partly')`;
+  if (clear.length) {
+    await sql`update items set status = 'gone', est_left = 0, used_at = null where id = any(${clear}::uuid[])`;
+    await sql`insert into events (participant_id, event, props) values (${pid}, 'repurchase_cleared', ${sql.json({ count: clear.length, ids: clear })})`;
+  }
+  return { cleared: clear.length, low: low.length };
+}
+
 // ---------------------------------------------------------------------------
 // The person confirms or clears foods.
 
@@ -225,31 +256,6 @@ export async function ideasCheck(pid: string, used: string[]): Promise<{ text: s
   if (!foods.length) return null;
   for (const f of foods) await logEvent(pid, "check_asked", { item: f.id, where: "ideas" });
   return { text: T.notSureLine(foods.map((f) => f.name)), keyboard: checkRows(foods) };
-}
-
-// Ingredient checks (docs/plans/idea-misses-plan.md): the one or two foods
-// in tonight's ideas Pronto is least sure of, with ✓ / ✕ right under the
-// ideas. Optional and about food the person is looking at, so it is not
-// counted in the question budget. ✕ swaps the ideas (telegram/handler.ts).
-export async function ingredientCheck(pid: string, options: { item_ids: string[] }[]): Promise<{ text: string; keyboard: Keyboard } | null> {
-  const b = await beliefs(pid);
-  const seen = new Map<string, { id: string; name: string; p: number }>();
-  for (const o of options) for (const id of o.item_ids) {
-    const x = b.get(id);
-    if (!x || x.belief === "sure" || x.item.storage === "freezer") continue;
-    if (x.item.checked_at && Date.now() - new Date(x.item.checked_at).getTime() < 2 * 86400000) continue;
-    seen.set(id, { id, name: shortName(x.item.name).toLowerCase(), p: x.p });
-  }
-  const foods = [...seen.values()].sort((a, c) => a.p - c.p).slice(0, 2);
-  if (!foods.length) return null;
-  for (const f of foods) await logEvent(pid, "check_asked", { item: f.id, where: "idea" });
-  return {
-    text: T.ingredientLine(foods.map((f) => f.name)),
-    keyboard: foods.map((f) => [
-      { text: `✓ ${cap(f.name)}`.slice(0, 40), callback_data: `ic:h:${f.id}` },
-      { text: `✕ ${T.usedUp}`, callback_data: `ic:g:${f.id}` },
-    ]),
-  };
 }
 
 // "Update my fridge" or the Fridge card: up to 5 foods at once.

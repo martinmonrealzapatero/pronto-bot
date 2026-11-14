@@ -10,6 +10,7 @@ import { downloadFile, escapeHtml } from "./telegram.ts";
 import { logError } from "./log.ts";
 import { T } from "./texts.ts";
 import { onDate } from "./fridge-view.ts";
+import { repurchase } from "./belief.ts";
 
 export const FOOD_GROUPS = [
   "raw_meat", "cured_meat", "fresh_pasta", "chilled_ready", "steam_veg", "leafy",
@@ -439,6 +440,9 @@ export async function saveReading(participantId: string, receiptId: string, x: E
       oneTap = { itemId: item.id, question: l.question, options: l.options.slice(0, 3), key: keys[i] };
     }
   }
+
+  // Bought again: older packs of the same foods are (nearly) gone.
+  await repurchase(participantId, receiptId).catch((e) => logError("repurchase", e));
 
   const todayIso = new Date().toISOString().slice(0, 10);
   const past = food.filter((l) => FRESH_GROUPS.includes(l.food_group) && addDays(purchased, SHELF_DAYS[l.food_group] ?? 3) < todayIso);

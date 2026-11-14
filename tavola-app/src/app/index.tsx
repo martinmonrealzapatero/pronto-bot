@@ -175,7 +175,7 @@ export default function Home() {
               <Text style={s.plus}>+</Text>
             </Pressable>
             <TextInput
-              style={s.input} value={text} onChangeText={setText} placeholder="Message Pronto"
+              style={s.input} value={text} onChangeText={setText} placeholder="Type, or talk with 🎤 on your keyboard"
               placeholderTextColor={color.faint} onSubmitEditing={() => send()} returnKeyType="send"
               accessibilityLabel="Message to Pronto" maxLength={2000}
             />
@@ -184,7 +184,7 @@ export default function Home() {
               <Text style={[s.plus, { color: color.night }]}>↑</Text>
             </Pressable>
           </View>
-          <T kind="small" style={[styles.column, s.note]}>What you type is read for the answer and not stored.</T>
+          <T kind="small" style={[styles.column, s.note]}>Say it like you would to a friend: "we finished the cheese and the eggs". What you send is read for the answer and not stored.</T>
         </View>
       </View>
 

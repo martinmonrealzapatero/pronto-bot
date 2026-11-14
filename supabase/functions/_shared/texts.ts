@@ -242,6 +242,7 @@ export const T = {
   filterStays: "I always leave out the foods you've told me to avoid, even just once, so I can't add that.",
   ideaAlreadyChosen: "You've already picked one of today's ideas. Ask me for new ideas any time.",
   fridgeMarked: (names: string) => `Got it. I've marked ${names} as gone.`,
+  onePackGone: (name: string, left: number) => `Got it, one pack of ${name} finished. ${left} left.`,
   fridgeLow: (names: string) => `Got it. I've marked ${names} as running low.`,
   fridgeNotFound: (names: string) => `I couldn't find ${names} in your fridge list.`,
   fridgeAlreadyGone: (names: string) => `${names.charAt(0).toUpperCase() + names.slice(1)}: already marked as finished.`,
@@ -286,8 +287,6 @@ export const T = {
       : tomorrow ? "Tomorrow evening" : "Tonight"} (${servings} serving${servings === 1 ? "" : "s"})`,
   // Not sure the food is still there (docs/plans/resilience-plan.md).
   usedUp: "Used up",
-  ingredientLine: (names: string[]) => `Not sure you still have the ${names.join(" or the ")}. Tap ✕ if not and I'll swap the idea.`,
-  swapLead: (name: string) => `No ${name}, got it. Ideas without it:`,
   notSureLine: (names: string[]) => `Not sure you still have the ${names.join(" and the ")}. Tap to tell me:`,
   checkIntro: "Quick check: tap what you still have and what's used up. Anything you leave stays as it is.",
   checkNothing: "Your list looks up to date to me. If something's wrong, tap it in Fridge or tell me, for example \"finished the milk\".",

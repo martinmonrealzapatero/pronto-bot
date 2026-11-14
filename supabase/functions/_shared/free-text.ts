@@ -536,7 +536,7 @@ export async function applySetting(pid: string, data: string): Promise<string | 
 
 async function markItems(pid: string, ids: string[], change: string) {
   await sql`
-    update items set status = ${change === "low" ? "low" : "gone"},
+    update items set status = ${change === "low" ? "low" : "gone"}, checked_at = now(),
       used_at = case when ${change} = 'gone' then now() else used_at end
     where participant_id = ${pid} and id = any(${ids}::uuid[])`;
   if (change === "low") await moveOpenedToFridge(ids);
@@ -826,7 +826,7 @@ async function markOpened(p: Participant, names: string[]): Promise<string[]> {
   const lines: string[] = [];
   for (const [, hits] of byWord) {
     const it = hits[0];
-    await sql`update items set status = 'partly', opened_at = coalesce(opened_at, now())
+    await sql`update items set status = 'partly', opened_at = coalesce(opened_at, now()), checked_at = now()
       where id = ${it.id} and participant_id = ${p.id} and status = 'full'`;
     const moved = await moveOpenedToFridge([it.id]);
     await rememberItems(p.id, [it.id]);

@@ -29,7 +29,7 @@ import { changeAllowed } from "../_shared/kitchen.ts";
 import { weekLines, weekOff, weekSummary, rhythmLine } from "../_shared/week.ts";
 import { T } from "../_shared/texts.ts";
 import { exportData } from "../_shared/owner.ts";
-import { beliefs, clearAskKeyboard, quickCheck } from "../_shared/belief.ts";
+import { beliefs, clearAskKeyboard, confirmGone, confirmHave, quickCheck } from "../_shared/belief.ts";
 const EXPORTS_PER_DAY = 3;
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL") ?? "";
@@ -263,6 +263,21 @@ Deno.serve(async (req) => {
           return sendMessage(chat, q.text, q.keyboard.length ? q.keyboard : undefined);
         });
         return reply(newIds);
+      }
+      case "swipe": {
+        // The quick swipe in Fridge: one food still here or gone. Straight to
+        // the list, no chat message (docs/plans/idea-misses-plan.md, Part D).
+        const id = String(body.id ?? "");
+        if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) return json({ error: "food not found" }, 400);
+        const [it] = await sql`
+          select i.status, p.status as person from items i join participants p on p.id = i.participant_id
+          where i.id = ${id} and i.participant_id = ${pid}`;
+        if (!it || it.person !== "approved") return json({ error: "food not found" }, 404);
+        if (it.status !== "gone") {
+          if (body.have === true) await confirmHave(pid, id); else await confirmGone(pid, id);
+          await logEvent(pid, "check_answer", { answer: body.have === true ? "have" : "gone", where: "swipe" });
+        }
+        return json({ status: "approved", items: await kitchen(pid) });
       }
       case "clear_old": {
         const { newIds } = await inAppRequest(() => sendMessage(chat, T.clearOldAsk, clearAskKeyboard("old")));

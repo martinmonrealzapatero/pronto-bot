@@ -14,7 +14,7 @@ import { defrostCandidate } from "./freezer.ts";
 import { T } from "./texts.ts";
 import { allergenWords, blocklist, isBlocked } from "./safety.ts";
 import { portionsLeft, recipeUses, stockQuestion, useUp } from "./stock.ts";
-import { beliefs, ideasCheck, ingredientCheck, missingButton, questionBudget } from "./belief.ts";
+import { beliefs, ideasCheck, missingButton, questionBudget } from "./belief.ts";
 import { expiryLine } from "./expiry.ts";
 import { byWhen, shortName } from "./fridge-view.ts";
 import { logError } from "./log.ts";
@@ -328,9 +328,7 @@ async function sendOptions(
   // or else "Still got the mince?" about an opened pack. Never before the
   // ideas, never instead of them.
   const used = chosen.flatMap((o) => o.item_ids);
-  // Ingredient checks on tonight's ideas come first (not budgeted); else the
-  // budgeted check or stock question as before.
-  const q = thaw ? null : (await ingredientCheck(p.id, chosen)) ?? (await ideasCheck(p.id, used)) ?? ((await questionBudget(p.id)) ? await stockQuestion(p.id, tz, used) : null);
+  const q = thaw ? null : (await ideasCheck(p.id, used)) ?? ((await questionBudget(p.id)) ? await stockQuestion(p.id, tz, used) : null);
   if (q) {
     text += `\n\n${escapeHtml(q.text)}`;
     buttons.push(...(q.keyboard as typeof buttons));

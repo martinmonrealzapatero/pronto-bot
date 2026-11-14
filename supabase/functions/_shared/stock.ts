@@ -154,7 +154,7 @@ export async function useUp(pid: string, uses: Use[], sure: number): Promise<str
     const status = stateFor(after);
     await sql`
       update items set est_left = ${after}, confidence = ${Math.min(0.95, (it.confidence ?? 0.95) * sure)},
-        status = ${status}, opened_at = coalesce(opened_at, now()),
+        status = ${status}, opened_at = coalesce(opened_at, now()), checked_at = now(),
         used_at = case when ${status} = 'gone' then now() else used_at end
       where id = ${it.id}`;
     if (status === "gone") gone.push(it.id);

@@ -108,6 +108,8 @@ export function useFeed() {
     // question arrives in the chat, where it is answered.
     quickCheck: () => run("One moment…", () => call("check")),
     clearOld: () => run("One moment…", () => call("clear_old")),
+    // The quick swipe: one food still here or gone, straight to the list, no chat message.
+    swipe: (item: Item, have: boolean) => run("", () => call("swipe", { id: item.id, have })),
   };
 }
 
