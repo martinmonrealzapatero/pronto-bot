@@ -40,8 +40,39 @@ export async function diligence(pid: string): Promise<number> {
   return Math.min(1, (r?.days ?? 0) / 7);
 }
 
+// Typical days for this household to finish this food, before learning.
+// A small pack goes faster than a big one, and faster for a bigger household:
+// the typical days scale with how many meals' worth are left (3 is typical).
+export function finishDays(i: BeliefItem, servings = 1): number {
+  const portions = portionsLeft({ name: i.name, food_group: i.food_group, pack_size: i.pack_size ?? null, pack_count: i.pack_count ?? 1, est_left: i.est_left }) ?? 3;
+  const meals = portions / Math.max(1, servings);
+  // Cupboard food and drinks are used up too, just more slowly (round 3:
+  // pasta, juice and beer were suggested long after they were gone).
+  const base = i.food_group === "drink" ? (/juice|succo|milk|latte/i.test(i.name) ? 5 : 14)
+    : i.food_group === "pantry" ? 14 : (FINISH_DAYS[i.food_group] ?? 5);
+  return base * Math.min(2, Math.max(0.4, meals / 3));
+}
+
+// How fast this person really goes through each food group, learned from
+// what they told Pronto (nothing new is stored). A food they said was finished
+// at day a lasted at most a days; a food they said they still had at day a
+// lasted at least a days. Only answers that contradict the typical pace move
+// it, a little at a time, between 0.4x and 1.6x.
+export function learnPace(obs: { group: string; days: number; typical: number; gone: boolean }[]): Record<string, number> {
+  const sum: Record<string, { s: number; n: number }> = {};
+  for (const o of obs) {
+    const r = o.days / Math.max(0.5, o.typical);
+    if (o.gone ? r >= 1 : r <= 1) continue; // agrees with the typical pace
+    const g = (sum[o.group] ??= { s: 0, n: 0 });
+    g.s += Math.log(Math.max(0.25, Math.min(4, r))); g.n++;
+  }
+  const out: Record<string, number> = {};
+  for (const [k, v] of Object.entries(sum)) out[k] = Math.min(1.6, Math.max(0.4, Math.exp(v.s / (v.n + 2))));
+  return out;
+}
+
 // The chance (0 to 1) that the food is still there, and its bucket.
-export function beliefOf(i: BeliefItem, dil: number, now = Date.now(), servings = 1): { p: number; belief: Belief } {
+export function beliefOf(i: BeliefItem, dil: number, now = Date.now(), servings = 1, pace: Record<string, number> = {}): { p: number; belief: Belief } {
   if (i.status === "gone") return { p: 0, belief: "probably_gone" };
   // The freezer keeps: only the person's own word changes it.
   if (i.storage === "freezer") {
@@ -50,15 +81,7 @@ export function beliefOf(i: BeliefItem, dil: number, now = Date.now(), servings 
   }
   const day = 86400000;
   const since = Math.max(0, (now - new Date(i.checked_at ?? i.created_at).getTime()) / day);
-  // A small pack goes faster than a big one, and faster for a bigger household:
-  // the typical days scale with how many meals' worth are left (3 is typical).
-  const portions = portionsLeft({ name: i.name, food_group: i.food_group, pack_size: i.pack_size ?? null, pack_count: i.pack_count ?? 1, est_left: i.est_left }) ?? 3;
-  const meals = portions / Math.max(1, servings);
-  // Cupboard food and drinks are used up too, just more slowly (round 3:
-  // pasta, juice and beer were suggested long after they were gone).
-  const base = i.food_group === "drink" ? (/juice|succo|milk|latte/i.test(i.name) ? 5 : 14)
-    : i.food_group === "pantry" ? 14 : (FINISH_DAYS[i.food_group] ?? 5);
-  const finish = base * Math.min(2, Math.max(0.4, meals / 3));
+  const finish = finishDays(i, servings) * (pace[i.food_group] ?? 1);
   // Someone who logs often would have said it was finished, so silence means
   // more: their foods fade slowly. For someone who never logs, silence means
   // nothing, and foods fade at the speed people usually finish them.
@@ -86,8 +109,27 @@ export async function beliefs(pid: string): Promise<Map<string, { p: number; bel
     from items i left join receipts r on r.id = i.receipt_id
     where i.participant_id = ${pid} and i.status <> 'gone'`;
   const out = new Map<string, { p: number; belief: Belief; item: BeliefItem }>();
-  for (const r of rows as unknown as BeliefItem[]) out.set(r.id, { ...beliefOf(r, dil, Date.now(), person?.default_servings ?? 1), item: r });
+  const servings = person?.default_servings ?? 1;
+  const pace = learnPace(await paceObservations(pid, servings));
+  for (const r of rows as unknown as BeliefItem[]) out.set(r.id, { ...beliefOf(r, dil, Date.now(), servings, pace), item: r });
   return out;
+}
+
+// The person's own word on fresh foods in the last 90 days: when they said a
+// food was finished (not a bulk clear), or that they still had it.
+async function paceObservations(pid: string, servings: number) {
+  const rows = await sql`
+    select i.name, i.food_group, i.storage, i.status, i.is_staple, i.est_left, i.confidence, i.pack_size, i.pack_count,
+      least(i.created_at, coalesce(r.purchased_at::timestamptz, i.created_at)) as created_at, i.checked_at, i.used_at
+    from items i left join receipts r on r.id = i.receipt_id
+    where i.participant_id = ${pid} and i.created_at > now() - interval '90 days' and i.storage <> 'freezer'
+      and ((i.status = 'gone' and i.used_at is not null) or (i.status <> 'gone' and i.checked_at is not null))`;
+  return rows.map((r) => {
+    const gone = r.status === "gone";
+    const at = new Date(gone ? r.used_at : r.checked_at).getTime();
+    const days = Math.max(0, (at - new Date(r.created_at).getTime()) / 86400000);
+    return { group: r.food_group as string, days, typical: finishDays({ ...(r as unknown as BeliefItem), est_left: null }, servings), gone };
+  });
 }
 
 // ---------------------------------------------------------------------------

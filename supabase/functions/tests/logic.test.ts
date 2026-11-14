@@ -691,3 +691,20 @@ Deno.test("list complaints and message-volume complaints are told apart", async 
   assertEquals(CLEAR_ALL.test("everything on that list is gone lol"), true);
   assertEquals(CHECK_ME.test("I haven't updated this in ages"), true);
 });
+
+Deno.test("learnPace: only answers that contradict the typical pace move it, within limits", async () => {
+  const { learnPace } = await import("../_shared/belief.ts");
+  assertEquals(learnPace([]), {});
+  const fast = learnPace([{ group: "eggs", days: 3, typical: 9, gone: true }, { group: "eggs", days: 4, typical: 9, gone: true }]);
+  if (!(fast.eggs < 1 && fast.eggs >= 0.4)) throw new Error(`eggs ${fast.eggs}`);
+  assertEquals(learnPace([{ group: "dairy", days: 10, typical: 6, gone: true }, { group: "dairy", days: 2, typical: 6, gone: false }]), {});
+  const slow = learnPace([{ group: "bread", days: 30, typical: 3, gone: false }]);
+  if (!(slow.bread > 1 && slow.bread <= 1.6)) throw new Error(`bread ${slow.bread}`);
+});
+
+Deno.test("CHECK_ME and NOT_HAVE catch vague and Italian updates", async () => {
+  const { CHECK_ME, NOT_HAVE } = await import("../_shared/free-text.ts");
+  for (const t of ["ate a lot this week", "we finished loads", "everything is different now"]) if (!CHECK_ME.test(t)) throw new Error(t);
+  for (const t of ["non ce l'ho più", "l'ho finito"]) if (!NOT_HAVE.test(t)) throw new Error(t);
+  if (CHECK_ME.test("what can I cook tonight")) throw new Error("false positive");
+});
