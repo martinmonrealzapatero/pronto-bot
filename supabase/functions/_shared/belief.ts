@@ -91,15 +91,14 @@ export function beliefOf(i: BeliefItem, dil: number, now = Date.now(), servings 
   if (i.status === "low") p *= 0.6;
   else if (i.status === "partly") p *= 0.85;
   if (i.is_staple) p *= 0.9; // eaten at breakfast too, without a word
-  return { p: calibrate(p, i.food_group), belief: bucket(calibrate(p, i.food_group)) };
+  return { p, belief: bucket(p) };
 }
 
-// The fade above was too quick: in the simulation (round 4, 5,500 foods),
-// foods Pronto gave a 50% chance were there 79% of the time. This maps the
-// raw chance onto what was really seen (Platt scaling, fitted on seeds 201
-// to 203). Raw and cured meat are left as they are: they were not
-// under-estimated. To be fitted again on pilot answers (check_answer events
-// carry the chance Pronto gave).
+// Not used (round 4, measured and switched off): in the simulation the fade
+// is too quick (foods given 50% were there 79% of the time), but making
+// Pronto more confident put more gone foods into ideas (+19% misses) for 5%
+// fewer questions. Kept to refit on pilot answers (check_answer events carry
+// the chance Pronto gave).
 const CAL_A = 0.99, CAL_B = 0.745;
 export function calibrate(p: number, group: string): number {
   if (group === "raw_meat" || group === "cured_meat") return p;
@@ -124,7 +123,41 @@ export async function beliefs(pid: string): Promise<Map<string, { p: number; bel
   const out = new Map<string, { p: number; belief: Belief; item: BeliefItem }>();
   const servings = person?.default_servings ?? 1;
   const pace = learnPace(await paceObservations(pid, servings));
-  for (const r of rows as unknown as BeliefItem[]) out.set(r.id, { ...beliefOf(r, dil, Date.now(), servings, pace), item: r });
+  const passed = await passedOver(pid);
+  for (const r of rows as unknown as BeliefItem[]) {
+    const b = beliefOf(r, dil, Date.now(), servings, pace);
+    // Passed over: in ideas on evenings the person was around, never chosen.
+    // Half of all wrong ideas were the same gone food suggested again and
+    // again (round 4); each pass makes Pronto less sure, until it asks.
+    const n = r.checked_at && Date.now() - new Date(r.checked_at).getTime() < 2 * 86400000 ? 0 : (passed.get(r.id) ?? 0);
+    const p = n ? b.p * Math.pow(0.7, n) : b.p;
+    out.set(r.id, { p, belief: n ? bucket(p) : b.belief, item: r });
+  }
+  return out;
+}
+
+// For each food: how many times in the last 7 days it was in ideas that the
+// person saw (they did something in Pronto within 18 hours) but picked a
+// different idea or none. Ideas from the last 6 hours don't count yet.
+// Events that only happen when the person does something (not Pronto's own sends).
+const PERSON_EVENTS = ["bin_answer", "receipt_received", "free_text_request", "kitchen_item", "confirm_ok", "menu_set",
+  "check_answer", "option_tapped", "recipe_sent", "ate_out", "fridge_updated", "lunch_check_answer", "open_reply",
+  "missing_marked", "item_cleared", "stock_answer", "cooked_other_confirmed", "cooked_other_picked", "cooked_other_text",
+  "meal_eaten_message", "more_ideas_tapped", "fridge_tab", "fridge_viewed", "list_complaint", "silence_check_answer",
+  "photo_received", "food_added_by_message", "left_check_answer", "freeze_tapped", "item_binned"];
+export async function passedOver(pid: string): Promise<Map<string, number>> {
+  const rows = await sql`
+    select s.options, s.tapped_option from suggestions s
+    where s.participant_id = ${pid} and s.sent_at > now() - interval '7 days' and s.sent_at < now() - interval '6 hours'
+      and exists (select 1 from events e where e.participant_id = s.participant_id
+        and e.at > s.sent_at and e.at < s.sent_at + interval '18 hours' and e.event = any(${PERSON_EVENTS}))`;
+  const out = new Map<string, number>();
+  for (const r of rows) {
+    const opts = (r.options ?? []) as { item_ids?: string[] }[];
+    const picked = r.tapped_option === null || r.tapped_option === undefined ? [] : (opts[r.tapped_option - 1]?.item_ids ?? []);
+    const ids = new Set(opts.flatMap((o) => o.item_ids ?? []));
+    for (const id of ids) if (!picked.includes(id)) out.set(id, (out.get(id) ?? 0) + 1);
+  }
   return out;
 }
 
