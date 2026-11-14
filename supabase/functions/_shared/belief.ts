@@ -91,7 +91,20 @@ export function beliefOf(i: BeliefItem, dil: number, now = Date.now(), servings 
   if (i.status === "low") p *= 0.6;
   else if (i.status === "partly") p *= 0.85;
   if (i.is_staple) p *= 0.9; // eaten at breakfast too, without a word
-  return { p, belief: bucket(p) };
+  return { p: calibrate(p, i.food_group), belief: bucket(calibrate(p, i.food_group)) };
+}
+
+// The fade above was too quick: in the simulation (round 4, 5,500 foods),
+// foods Pronto gave a 50% chance were there 79% of the time. This maps the
+// raw chance onto what was really seen (Platt scaling, fitted on seeds 201
+// to 203). Raw and cured meat are left as they are: they were not
+// under-estimated. To be fitted again on pilot answers (check_answer events
+// carry the chance Pronto gave).
+const CAL_A = 0.99, CAL_B = 0.745;
+export function calibrate(p: number, group: string): number {
+  if (group === "raw_meat" || group === "cured_meat") return p;
+  const q = Math.min(0.999, Math.max(0.001, p));
+  return 1 / (1 + Math.exp(-(CAL_A + CAL_B * Math.log(q / (1 - q)))));
 }
 
 const bucket = (p: number): Belief => (p >= 0.75 ? "sure" : p >= 0.5 ? "probably" : p >= 0.3 ? "unsure" : "probably_gone");
@@ -235,13 +248,22 @@ export async function quickCheck(pid: string, groups?: string[]): Promise<{ text
   return { text: T.checkIntro, keyboard: [...checkRows(foods), [{ text: T.clearOldButton, callback_data: "bc:old" }]] };
 }
 
+// The chance Pronto gave a food just before the person answered about it,
+// and its group: kept with the answer (numbers only) so the fade can be
+// fitted to real people after the pilot.
+export async function chanceOf(pid: string, itemId: string): Promise<{ p?: number; group?: string }> {
+  const x = (await beliefs(pid)).get(itemId);
+  return x ? { p: Math.round(x.p * 100) / 100, group: x.item.food_group } : {};
+}
+
 // The answer to a check row. Returns the food's name and what was set.
 export async function checkAnswer(pid: string, data: string): Promise<{ name: string; have: boolean } | null> {
   const [, code, itemId] = data.split(":");
   const [it] = await sql`select id, name, status from items where id = ${itemId} and participant_id = ${pid}`;
   if (!it || it.status === "gone") return null;
+  const before = await chanceOf(pid, it.id);
   if (code === "h") await confirmHave(pid, it.id); else await confirmGone(pid, it.id);
-  await logEvent(pid, "check_answer", { answer: code === "h" ? "have" : "gone" });
+  await logEvent(pid, "check_answer", { answer: code === "h" ? "have" : "gone", ...before });
   return { name: shortName(it.name).toLowerCase(), have: code === "h" };
 }
 

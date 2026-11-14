@@ -536,7 +536,7 @@ export async function applySetting(pid: string, data: string): Promise<string | 
 
 async function markItems(pid: string, ids: string[], change: string) {
   await sql`
-    update items set status = ${change === "low" ? "low" : "gone"}, checked_at = now(),
+    update items set status = ${change === "low" ? "low" : "gone"},
       used_at = case when ${change} = 'gone' then now() else used_at end
     where participant_id = ${pid} and id = any(${ids}::uuid[])`;
   if (change === "low") await moveOpenedToFridge(ids);

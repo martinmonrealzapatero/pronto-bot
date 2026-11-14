@@ -59,7 +59,7 @@ export async function kitchenChange(p: P, chatId: number, itemId: string, change
   }
   if (change === "low") {
     await rememberItems(p.id, [it.id], { [it.id]: it.status }, "marked as running low");
-    await sql`update items set status = 'low', checked_at = now() where id = ${it.id} and participant_id = ${p.id}`;
+    await sql`update items set status = 'low' where id = ${it.id} and participant_id = ${p.id}`;
     await moveOpenedToFridge([it.id]);
     return sendMessage(chatId, T.fridgeLow(name));
   }

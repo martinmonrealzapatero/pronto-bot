@@ -29,7 +29,7 @@ import { changeAllowed } from "../_shared/kitchen.ts";
 import { weekLines, weekOff, weekSummary, rhythmLine } from "../_shared/week.ts";
 import { T } from "../_shared/texts.ts";
 import { exportData } from "../_shared/owner.ts";
-import { beliefs, clearAskKeyboard, confirmGone, confirmHave, quickCheck } from "../_shared/belief.ts";
+import { beliefs, chanceOf, clearAskKeyboard, confirmGone, confirmHave, quickCheck } from "../_shared/belief.ts";
 const EXPORTS_PER_DAY = 3;
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL") ?? "";
@@ -274,8 +274,9 @@ Deno.serve(async (req) => {
           where i.id = ${id} and i.participant_id = ${pid}`;
         if (!it || it.person !== "approved") return json({ error: "food not found" }, 404);
         if (it.status !== "gone") {
+          const before = await chanceOf(pid, id);
           if (body.have === true) await confirmHave(pid, id); else await confirmGone(pid, id);
-          await logEvent(pid, "check_answer", { answer: body.have === true ? "have" : "gone", where: "swipe" });
+          await logEvent(pid, "check_answer", { answer: body.have === true ? "have" : "gone", where: "swipe", ...before });
         }
         return json({ status: "approved", items: await kitchen(pid) });
       }

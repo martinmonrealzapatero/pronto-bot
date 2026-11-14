@@ -708,3 +708,11 @@ Deno.test("CHECK_ME and NOT_HAVE catch vague and Italian updates", async () => {
   for (const t of ["non ce l'ho più", "l'ho finito"]) if (!NOT_HAVE.test(t)) throw new Error(t);
   if (CHECK_ME.test("what can I cook tonight")) throw new Error("false positive");
 });
+
+Deno.test("calibrate: raises mid chances, keeps order, leaves raw meat alone", async () => {
+  const { calibrate } = await import("../_shared/belief.ts");
+  const xs = [0.05, 0.3, 0.5, 0.75, 0.95].map((p) => calibrate(p, "dairy"));
+  for (let i = 1; i < xs.length; i++) if (!(xs[i] > xs[i - 1])) throw new Error("order");
+  if (!(calibrate(0.5, "dairy") > 0.7)) throw new Error("mid");
+  assertEquals(calibrate(0.4, "raw_meat"), 0.4);
+});
