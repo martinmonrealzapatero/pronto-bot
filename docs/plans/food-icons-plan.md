@@ -54,7 +54,11 @@ honestly:
   them, and copying them from their app likely breaks their terms. If Martin
   wants this, the step is to ask Esselunga, not to copy them.
 
-Decision needed from Martin: A, B or C (or emoji only for now).
+**Decided (Martin, 14 Nov 2026): option A.** Bundle a free icon set with the
+app. Prefer Microsoft Fluent Emoji (MIT licence, 3D style). Check that its
+licence covers our use and add the licence note to the repository. Only the
+icons we use go into the app, to keep it small. Step 1's food matcher then
+picks an icon file instead of an emoji character.
 
 ## How Martin can check it
 
