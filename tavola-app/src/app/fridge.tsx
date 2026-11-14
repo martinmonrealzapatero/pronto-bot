@@ -4,11 +4,12 @@
 // it for its date and what's left, or tap ✕ when it's finished. Pronto does
 // the change in code, at once, and its reply (with Undo) floats above the tabs.
 import { useCallback, useRef, useState } from "react";
-import { AccessibilityInfo, Animated, Modal, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
+import { AccessibilityInfo, Animated, Image, Modal, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
 import { router, useFocusEffect } from "expo-router";
 import { Change, Item } from "../lib/api";
 import { useFeed } from "../lib/feed";
-import { amount, emoji, Spot, spot, SPOTS } from "../lib/food";
+import { amount, emoji, flavour, Spot, spot, SPOTS } from "../lib/food";
+import { ICONS } from "../lib/icons";
 import { Action, Badge, Busy, Chip, Message, T, styles, ring, ringRound } from "../lib/ui";
 import { color, font, glow, radius, size, space, urgency } from "../lib/theme";
 
@@ -41,7 +42,24 @@ function chip(i: Item): { text: string; tone: string } {
 // is never split across two lines in the middle of the word.
 function fit(name: string) {
   const longest = Math.max(...name.split(/\s+/).map((w) => w.length));
+  if (name.length > 16) return { fontSize: 10, lineHeight: 12 };
   return longest >= 11 ? { fontSize: 10, lineHeight: 13 } : longest >= 9 ? { fontSize: 11, lineHeight: 14 } : null;
+}
+
+// The food's picture, with a small flavour badge for fruit yogurts. Falls
+// back to the emoji character if a picture is missing.
+function FoodIcon({ item, px }: { item: Item; px: number }) {
+  const e = emoji(item);
+  const f = flavour(item);
+  const pic = (c: string, n: number) => ICONS[c]
+    ? <Image source={ICONS[c]} style={{ width: n, height: n }} accessibilityIgnoresInvertColors />
+    : <Text style={{ fontSize: n * 0.8, lineHeight: n }}>{c}</Text>;
+  return (
+    <View style={{ width: px, height: px }} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
+      {pic(e, px)}
+      {f && <View style={{ position: "absolute", right: -px * 0.2, bottom: -px * 0.1 }}>{pic(f, Math.round(px * 0.5))}</View>}
+    </View>
+  );
 }
 
 function Square({ item, onOpen, onDone, busy }: { item: Item; onOpen: () => void; onDone: () => void; busy: boolean }) {
@@ -55,7 +73,7 @@ function Square({ item, onOpen, onDone, busy }: { item: Item; onOpen: () => void
         onPress={onOpen}
         style={({ pressed, focused }: any) => [s.squareBody, glow.panel, hot && s.hot, pressed && { opacity: 0.75, transform: [{ scale: 0.97 }] }, ringRound(focused)]}
       >
-        <Text style={s.emoji} importantForAccessibility="no">{emoji(item)}</Text>
+        <View style={s.icon}><FoodIcon item={item} px={34} /></View>
         <Text style={[s.name, fit(item.name)]} numberOfLines={2}>{item.name}</Text>
         {!!c.text && <Text style={[s.chip, { color: c.tone }]}>{c.text}</Text>}
         {item.packs > 1 && <Text style={s.packs} importantForAccessibility="no">×{item.packs}</Text>}
@@ -210,7 +228,7 @@ export default function Fridge() {
         {open && (
           <View style={[s.sheet, glow.panel]} accessibilityViewIsModal>
             <View style={{ flexDirection: "row", alignItems: "center", gap: space(4) }}>
-              <View style={[s.bigTile, glow.panel]}><Text style={{ fontSize: 44 }} importantForAccessibility="no">{emoji(open)}</Text></View>
+              <View style={[s.bigTile, glow.panel]}><FoodIcon item={open} px={52} /></View>
               <View style={{ flex: 1 }}>
                 <T kind="title">{open.name}</T>
                 <T kind="small">{({ freezer: "In the freezer", counter: "On the counter", pantry: "In the cupboard" } as Record<string, string>)[open.storage] ?? "In the fridge"}</T>
@@ -260,7 +278,7 @@ const s = StyleSheet.create({
     alignItems: "center", justifyContent: "center", paddingHorizontal: 4, gap: 2,
   },
   hot: { borderColor: "rgba(255,138,115,0.6)" },
-  emoji: { fontSize: 30, lineHeight: 36 },
+  icon: { height: 36, justifyContent: "center", marginBottom: 2 },
   name: { fontFamily: font.body, fontSize: size.xs, lineHeight: 15, color: color.text, textAlign: "center" },
   chip: { fontFamily: font.bodyBold, fontSize: 12, lineHeight: 14 },
   packs: { position: "absolute", left: 7, top: 5, fontFamily: font.bodyBold, fontSize: 11, color: color.muted },
