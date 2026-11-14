@@ -70,7 +70,9 @@ class Sim {
   patience = PARAMS.patience.start; active = true; churnDay: number | null = null;
   m = { effort: 0, ideasMsgs: 0, ideasSeen: 0, ideaOptions: 0, ideaOptionsFit: 0, ideasNoneFit: 0, hedgedMiss: 0, cookedIdea: 0,
     questionsSeen: 0, repeatQuestions: 0, overCapDays: 0, proactive: 0, complaints: 0, repairSteps: [] as number[], activeDays: 0,
-    weekly: [] as any[], missItems: {} as Record<string, number> };
+    weekly: [] as any[], missItems: {} as Record<string, number>, missDetail: [] as any[] };
+  how = "other"; // what the person is doing while food is used (diagnostics only)
+  goneLog = new Map<string, { day: number; how: string; told: boolean }>();
   lastComplaintDay: number | null = null;
   reportedAt = new Map<string, number>(); // food name -> day the person last told Pronto about it
   r: () => number;
@@ -109,6 +111,7 @@ class Sim {
   finished(x: Real, _day: number) {
     x.portions = 0;
     const p = BY_KEY[x.key];
+    this.goneLog.set(p.en.toLowerCase(), { day: _day, how: this.how, told: false });
     if (p.key !== "leftover") this.toReport.push(p.en);
   }
   add(p: Product, day: number, onReceipt: boolean) {
@@ -299,7 +302,14 @@ async function dinner(s: Sim, day: number, open: boolean, ideasMsg: Msg | null) 
     for (const [n, o] of opts.entries()) {
       const names = await sql`select name from items where id = any(${o.item_ids}::uuid[])`;
       const fit = names.every((x: any) => s.hasName(x.name));
-      for (const x of names as any[]) if (!s.hasName(x.name)) s.m.missItems[x.name] = (s.m.missItems[x.name] ?? 0) + 1;
+      for (const x of names as any[]) if (!s.hasName(x.name)) {
+        s.m.missItems[x.name] = (s.m.missItems[x.name] ?? 0) + 1;
+        const g = s.goneLog.get(x.name.toLowerCase());
+        const [it] = await sql`select food_group, status, storage, is_staple, checked_at, created_at from items where id = any(${o.item_ids}::uuid[]) and name = ${x.name} limit 1`;
+        s.m.missDetail.push({ day, name: x.name, group: it?.food_group, status: it?.status, staple: it?.is_staple,
+          pronto_age: it ? Math.round((Date.now() - new Date(it.created_at).getTime()) / 864e5) : null,
+          how: g ? g.how : "never_had", gone_days: g ? day - g.day : null, told: g?.told ?? false, hedged: /if you still have/i.test(msg.text) });
+      }
       s.m.ideaOptions++;
       if (fit) { s.m.ideaOptionsFit++; fitting.push(n); } else if (/if you still have/i.test(msg.text)) s.m.hedgedMiss++;
     }
@@ -331,7 +341,9 @@ async function dinner(s: Sim, day: number, open: boolean, ideasMsg: Msg | null) 
     const b = ideasMsg!.buttons.flat().find((x) => x.text === String(n + 1));
     if (b) await s.tap(ideasMsg!, b);
     const names = await sql`select name from items where id = any(${opts[n].item_ids}::uuid[])`;
+    s.how = "cooked_idea";
     for (const x of names) { const p = BY_NAME[(x as any).name.toLowerCase()]; if (p) s.eat(p.key, servings, day); }
+    s.how = "other";
     s.m.cookedIdea++;
     s.patience += PARAMS.patience.cookedIdea;
     return;
@@ -339,8 +351,10 @@ async function dinner(s: Sim, day: number, open: boolean, ideasMsg: Msg | null) 
   // Cooks from what is really there: the two fresh foods closest to their date.
   const fresh = s.real.filter((x) => x.portions > 0 && !["pantry", "drink"].includes(BY_KEY[x.key].group) && BY_KEY[x.key].storage !== "freezer")
     .sort((a, b) => a.expires - b.expires).slice(0, 2);
+  s.how = "own_dinner";
   for (const x of fresh) s.eat(x.key, servings, day);
   if (s.real.some((x) => x.key === "pasta" && x.portions > 0)) s.eat("pasta", servings, day);
+  s.how = "other";
 }
 
 // Tells Pronto what was finished (taps on the Fridge screen), now or in a batch.
@@ -357,6 +371,7 @@ async function reportFinished(s: Sim, day: number, force = false) {
     s.m.effort++;
     await s.call("item", { id: it.id, change: "finished" });
     s.reportedAt.set(name.toLowerCase(), day);
+    const g = s.goneLog.get(name.toLowerCase()); if (g) g.told = true;
   }
   s.toReport = left;
 }
@@ -455,15 +470,18 @@ async function chaosMonth(s: Sim, p: Person) {
     const away = day <= tripUntil;
     const ill = day <= illUntil;
     let pending: string | null = null;
-    if (s.r() < ev.broke) { for (const x of s.real) if (x.portions > 0 && BY_KEY[x.key].storage !== "freezer" && BY_KEY[x.key].group !== "pantry") x.portions = 0; pending = pick(s, BANK.filter((b) => b.kind === "clear").map((b) => b.text)); s.note("  (fridge breaks)"); }
-    if (s.r() < ev.move) { for (const x of s.real) x.portions = 0; pending = "moved house, fridge is empty"; s.note("  (moves house)"); }
-    if (s.r() < ev.guests && !away) { for (const x of s.real.filter((x) => x.portions > 0 && BY_KEY[x.key].storage === "fridge").slice(0, ibetween(s, [3, 7]))) s.finished(x, day); s.note("  (guests)"); }
-    if (ev.flatmate && s.r() < ev.flatmate) { const live = s.real.filter((x) => x.portions > 0 && BY_KEY[x.key].storage === "fridge"); const x = live.length ? pick(s, live) : null; if (x) s.finished(x, day); }
+    if (s.r() < ev.broke) { for (const x of s.real) if (x.portions > 0 && BY_KEY[x.key].storage !== "freezer" && BY_KEY[x.key].group !== "pantry") { x.portions = 0; s.goneLog.set(BY_KEY[x.key].en.toLowerCase(), { day, how: "fridge_broke", told: false }); } pending = pick(s, BANK.filter((b) => b.kind === "clear").map((b) => b.text)); s.note("  (fridge breaks)"); }
+    if (s.r() < ev.move) { for (const x of s.real) { x.portions = 0; s.goneLog.set(BY_KEY[x.key].en.toLowerCase(), { day, how: "moved", told: false }); } pending = "moved house, fridge is empty"; s.note("  (moves house)"); }
+    if (s.r() < ev.guests && !away) { s.how = "guests"; for (const x of s.real.filter((x) => x.portions > 0 && BY_KEY[x.key].storage === "fridge").slice(0, ibetween(s, [3, 7]))) s.finished(x, day); s.note("  (guests)"); s.how = "other"; }
+    if (ev.flatmate && s.r() < ev.flatmate) { const live = s.real.filter((x) => x.portions > 0 && BY_KEY[x.key].storage === "fridge"); const x = live.length ? pick(s, live) : null; if (x) { s.how = "flatmate"; s.finished(x, day); s.how = "other"; } }
     // Breakfast and snacks, at random.
+    s.how = "breakfast";
     if (!away && !ill && s.r() < p.breakfast.p) for (const k of pick(s, p.breakfast.options)) s.eat(k, 1, day);
+    s.how = "snack";
     if (!away && s.r() < p.snack) { const k = pick(s, [...p.likes, ...p.likes, ...catalogue]); s.eat(k, 1, day); }
+    s.how = "other";
     // Food that really went off goes in the bin.
-    for (const x of s.real) if (x.portions > 0 && x.expires < day && !["pantry", "drink"].includes(BY_KEY[x.key].group) && BY_KEY[x.key].storage !== "freezer") { x.portions = 0; s.toReport.push(BY_KEY[x.key].en); }
+    for (const x of s.real) if (x.portions > 0 && x.expires < day && !["pantry", "drink"].includes(BY_KEY[x.key].group) && BY_KEY[x.key].storage !== "freezer") { x.portions = 0; s.toReport.push(BY_KEY[x.key].en); s.goneLog.set(BY_KEY[x.key].en.toLowerCase(), { day, how: "binned", told: false }); }
     // Shopping on random days, random baskets.
     if (!away && !ill && day >= nextShop) {
       nextShop = day + ibetween(s, p.shopEvery);
