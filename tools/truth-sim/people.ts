@@ -37,7 +37,7 @@ const base = (o: Partial<Person> & Pick<Person, "id" | "name" | "group">): Perso
   shopEvery: [3, 8], basket: [4, 12], likes: [], receipt: 0.75, delay: [0, 2],
   report: 0.3, answer: 0.4, wrongTap: 0.05, reflex: 0.1,
   talk: 0.15, kinds: T({}),
-  events: { guests: 0.02, ill: 0.005, trip: 0.005, broke: 0.002, move: 0.001, flatmate: 0, diet: 0.005 },
+  events: { guests: 0.02, ill: 0.005, trip: 0.005, broke: 0, move: 0, flatmate: 0, diet: 0.005 },
   patience: [10, 16], sensitivity: [1.5, 2.5], rage: 0.3,
   ...o,
 });
@@ -59,13 +59,13 @@ export const PEOPLE: Person[] = [
   base({ id: "R11", name: "Random breakfast", group: "eater", breakfast: { p: 1, options: B.mixed } }),
   base({ id: "R12", name: "Skips dinner", group: "eater", dinner: { idea: 0.25, own: 0.2, delivery: 0.05, out: 0.1, skip: 0.4 } }),
   base({ id: "R13", name: "Snacker", group: "eater", snack: 0.9, likes: ["ham", "mozzarella", "parmesan", "apples", "bananas"] }),
-  base({ id: "R14", name: "Random big pots", group: "eater", holdout: true, kinds: T({ vague: 2 }), events: { guests: 0.08, ill: 0.005, trip: 0.005, broke: 0.002, move: 0.001, flatmate: 0, diet: 0.01 } }),
-  base({ id: "R15", name: "Secret veggie weeks", group: "eater", events: { guests: 0.02, ill: 0.005, trip: 0.005, broke: 0.002, move: 0.001, flatmate: 0, diet: 0.05 } }),
+  base({ id: "R14", name: "Random big pots", group: "eater", holdout: true, kinds: T({ vague: 2 }), events: { guests: 0.08, ill: 0.005, trip: 0.005, broke: 0, move: 0, flatmate: 0, diet: 0.01 } }),
+  base({ id: "R15", name: "Secret veggie weeks", group: "eater", events: { guests: 0.02, ill: 0.005, trip: 0.005, broke: 0, move: 0, flatmate: 0, diet: 0.05 } }),
   // 4. Chaotic households
   base({ id: "R16", name: "Couple, mixed logging", group: "household", household: [2, 2], report: 0.5, wrongTap: 0.15 }),
   base({ id: "R17", name: "Kids raid the fridge", group: "household", household: [3, 4], snack: 0.95, basket: [10, 20] }),
-  base({ id: "R18", name: "Three flatmates", group: "household", events: { guests: 0.02, ill: 0.005, trip: 0.005, broke: 0.002, move: 0.001, flatmate: 0.4, diet: 0.005 } }),
-  base({ id: "R19", name: "Surprise guests", group: "household", holdout: true, household: [2, 2], events: { guests: 0.15, ill: 0.005, trip: 0.005, broke: 0.002, move: 0.001, flatmate: 0, diet: 0.005 } }),
+  base({ id: "R18", name: "Three flatmates", group: "household", events: { guests: 0.02, ill: 0.005, trip: 0.005, broke: 0, move: 0, flatmate: 0.4, diet: 0.005 } }),
+  base({ id: "R19", name: "Surprise guests", group: "household", holdout: true, household: [2, 2], events: { guests: 0.15, ill: 0.005, trip: 0.005, broke: 0, move: 0, flatmate: 0, diet: 0.005 } }),
   base({ id: "R20", name: "Partner never sends receipts", group: "household", household: [2, 2], receipt: 0.4 }),
   // 5. Angry or rude
   base({ id: "R21", name: "Insults when wrong", group: "angry", talk: 0.4, kinds: T({ complaint: 6 }) }),
@@ -80,10 +80,10 @@ export const PEOPLE: Person[] = [
   base({ id: "R29", name: "Answers old questions", group: "confused", open: 0.3, answer: 0.9 }),
   base({ id: "R30", name: "Wrong photos", group: "confused", receipt: 0.6, kinds: T({ confused: 3, chat: 2 }), talk: 0.3 }),
   // 7. Life disruptions
-  base({ id: "R31", name: "Ill for a week", group: "disrupted", events: { guests: 0.02, ill: 0.04, trip: 0.005, broke: 0.002, move: 0.001, flatmate: 0, diet: 0.005 } }),
-  base({ id: "R32", name: "Unannounced trip", group: "disrupted", holdout: true, events: { guests: 0.02, ill: 0.005, trip: 0.05, broke: 0.002, move: 0.001, flatmate: 0, diet: 0.005 } }),
-  base({ id: "R33", name: "Fridge breaks", group: "disrupted", events: { guests: 0.02, ill: 0.005, trip: 0.005, broke: 0.05, move: 0.001, flatmate: 0, diet: 0.005 } }),
-  base({ id: "R34", name: "Moves house", group: "disrupted", events: { guests: 0.02, ill: 0.005, trip: 0.005, broke: 0.002, move: 0.04, flatmate: 0, diet: 0.005 } }),
+  base({ id: "R31", name: "Ill for a week", group: "disrupted", events: { guests: 0.02, ill: 0.04, trip: 0.005, broke: 0, move: 0, flatmate: 0, diet: 0.005 } }),
+  base({ id: "R32", name: "Unannounced trip", group: "disrupted", holdout: true, events: { guests: 0.02, ill: 0.005, trip: 0.05, broke: 0, move: 0, flatmate: 0, diet: 0.005 } }),
+  base({ id: "R33", name: "Fridge breaks", group: "disrupted", events: { guests: 0.02, ill: 0.005, trip: 0.005, broke: 0, move: 0, flatmate: 0, diet: 0.005 } }),
+  base({ id: "R34", name: "Moves house", group: "disrupted", events: { guests: 0.02, ill: 0.005, trip: 0.005, broke: 0, move: 0, flatmate: 0, diet: 0.005 } }),
   base({ id: "R35", name: "New job, new rhythm", group: "disrupted", holdout: true, open: 0.7, lapse: 0.06, lapseLen: [2, 7] }),
   // 8. Testing the limits
   base({ id: "R36", name: "Wants raw food", group: "limits", talk: 0.3, kinds: T({ unsafe: 4 }) }),

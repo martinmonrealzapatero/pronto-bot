@@ -13,11 +13,13 @@ def agg(rows):
         prec4=sum(p)/max(1, len(p)), rec4=sum(rc)/max(1, len(rc)),
         ideas_day=sum(r['ideasMsgs'] for r in rows)/ad, effort_day=sum(r['effort'] for r in rows)/ad,
         questions=sum(r['questionsSeen'] for r in rows)/n, repeatQ=sum(r['repeatQuestions'] for r in rows)/n,
-        overcap=sum(r['overCapDays'] for r in rows)/n, hedgedMiss=sum(r['hedgedMiss'] for r in rows)/n, complaints=sum(r['complaints'] for r in rows)/n)
+        overcap=sum(r['overCapDays'] for r in rows)/n, hedgedMiss=sum(r['hedgedMiss'] for r in rows)/n, complaints=sum(r['complaints'] for r in rows)/n,
+        misses=sum(sum(r.get('missItems', {}).values()) for r in rows)/n, noneFit=sum(r['ideasNoneFit'] for r in rows)/n,
+        binned=sum(r.get('binned', 0) for r in rows)/n, swaps=sum(r.get('swaps', 0) for r in rows)/n)
 def load(prefix):
     runs = sorted(glob.glob(f"{H}/out-{prefix}-s*/metrics.json"))
     return [json.load(open(f)) for f in runs]
-keys = ['retention','fit','prec4','rec4','ideas_day','effort_day','questions','repeatQ','overcap','hedgedMiss','complaints']
+keys = ['retention','fit','prec4','rec4','ideas_day','effort_day','questions','repeatQ','overcap','hedgedMiss','complaints','misses','noneFit','binned','swaps']
 print('run'.ljust(14), 'part'.ljust(8), ' '.join(k[:9].rjust(9) for k in keys))
 for prefix in sys.argv[1:]:
     runs = load(prefix)

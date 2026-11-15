@@ -10,6 +10,7 @@ import { handleSubmission } from "/home/claude/pronto-bot/supabase/functions/tal
 import { handleUpdate } from "/home/claude/pronto-bot/supabase/functions/telegram/handler.ts";
 import { runJobs } from "/home/claude/pronto-bot/supabase/functions/jobs/run.ts";
 import { weeklySummary } from "/home/claude/pronto-bot/supabase/functions/_shared/weekly.ts";
+import { beliefs } from "/home/claude/pronto-bot/supabase/functions/_shared/belief.ts";
 import { textToPng } from "/home/claude/pronto-bot/supabase/functions/simulate/render.ts";
 import { BY_KEY, BY_NAME, Product } from "./catalogue.ts";
 import { Case, COMPLAINTS } from "./cases.ts";
@@ -70,7 +71,7 @@ class Sim {
   patience = PARAMS.patience.start; active = true; churnDay: number | null = null;
   m = { effort: 0, ideasMsgs: 0, ideasSeen: 0, ideaOptions: 0, ideaOptionsFit: 0, ideasNoneFit: 0, hedgedMiss: 0, cookedIdea: 0,
     questionsSeen: 0, repeatQuestions: 0, overCapDays: 0, proactive: 0, complaints: 0, repairSteps: [] as number[], activeDays: 0,
-    weekly: [] as any[], missItems: {} as Record<string, number>, missDetail: [] as any[] };
+    weekly: [] as any[], missItems: {} as Record<string, number>, missDetail: [] as any[], swaps: 0, binned: 0, calib: [] as any[], calibAll: [] as any[], cum: [] as any[] };
   how = "other"; // what the person is doing while food is used (diagnostics only)
   goneLog = new Map<string, { day: number; how: string; told: boolean }>();
   lastComplaintDay: number | null = null;
@@ -213,13 +214,13 @@ async function readMessages(s: Sim, day: number, msgs: Msg[]) {
     const isIdeas = kinds.has("s");
     if (isIdeas) {
       // A question riding on the ideas ("Not sure you still have…"): seen, maybe answered.
-      if (kinds.has("qc") || kinds.has("sk")) {
+      if (kinds.has("qc") || kinds.has("sk") || kinds.has("ic")) {
         s.m.questionsSeen++;
         s.patience -= PARAMS.patience.questionSeen * c.sensitivity;
         const qline = m.text.split("\n").filter((l) => /not sure|still got/i.test(l)).join(" ").toLowerCase();
         const named = Object.keys(BY_NAME).find((n) => qline.includes(n));
         if (named && (s.reportedAt.get(named) ?? -99) >= day - 2) { s.m.repeatQuestions++; s.patience -= PARAMS.patience.repeatQuestion * c.sensitivity; }
-        if (s.r() < c.answer) await answer(s, { ...m, buttons: m.buttons.filter((row) => row.some((b) => /^(qc|sk):/.test(b.data ?? ""))) }, flat.filter((b) => /^(qc|sk):/.test(b.data ?? "")), day);
+        if (s.r() < c.answer) await answer(s, { ...m, buttons: m.buttons.filter((row) => row.some((b) => /^(qc|sk|ic):/.test(b.data ?? ""))) }, flat.filter((b) => /^(qc|sk|ic):/.test(b.data ?? "")), day);
       }
       continue; // the ideas themselves are handled at dinner
     }
@@ -299,6 +300,22 @@ async function dinner(s: Sim, day: number, open: boolean, ideasMsg: Msg | null) 
     const [row] = await sql`select options from suggestions where id = ${sid}`;
     opts = (row?.options ?? []) as any[];
     fitting = [];
+    // Calibration: Pronto's "still there?" chance for every food in these ideas, against the real kitchen.
+    try {
+      const b = await beliefs(s.pid);
+      const ids = [...new Set(opts.flatMap((o: any) => o.item_ids as string[]))];
+      for (const id of ids) {
+        const x = b.get(id); if (!x) continue;
+        const it = x.item as any;
+        const age = (Date.now() - new Date(it.created_at).getTime()) / 864e5;
+        const toUse = it.est_use_by ? (new Date(it.est_use_by).getTime() - Date.now()) / 864e5 : null;
+        const chk = it.checked_at ? (Date.now() - new Date(it.checked_at).getTime()) / 864e5 : null;
+        const g = s.goneLog.get(String(it.name).toLowerCase());
+        s.m.calib.push({ day, p: +x.p.toFixed(3), belief: x.belief, group: it.food_group, status: it.status, staple: it.is_staple,
+          age: +age.toFixed(1), toUse: toUse === null ? null : +toUse.toFixed(1), chk: chk === null ? null : +chk.toFixed(1),
+          present: s.hasName(it.name), how: s.hasName(it.name) ? null : (g?.how ?? "never_had"), urgent: opts.some((o: any) => o.uses_urgent && o.item_ids.includes(id)) });
+      }
+    } catch (_) { /* diagnostics only */ }
     for (const [n, o] of opts.entries()) {
       const names = await sql`select name from items where id = any(${o.item_ids}::uuid[])`;
       const fit = names.every((x: any) => s.hasName(x.name));
@@ -388,6 +405,17 @@ async function measure(s: Sim, day: number) {
   for (const n of Object.keys(claimCount)) match += Math.min(claimCount[n], realCount[n] ?? 0);
   const claimed_n = Object.values(claimCount).reduce((a, b) => a + b, 0);
   const real_n = Object.values(realCount).reduce((a, b) => a + b, 0);
+  // Calibration over every food on the list (not only those in ideas).
+  try {
+    const b = await beliefs(s.pid);
+    for (const [, x] of b) {
+      const it = x.item as any; if (it.storage === "freezer") continue;
+      const age = (Date.now() - new Date(it.created_at).getTime()) / 864e5;
+      const chk = it.checked_at ? (Date.now() - new Date(it.checked_at).getTime()) / 864e5 : null;
+      s.m.calibAll.push({ day, p: +x.p.toFixed(3), belief: x.belief, group: it.food_group, status: it.status, staple: it.is_staple,
+        age: +age.toFixed(1), chk: chk === null ? null : +chk.toFixed(1), present: s.hasName(it.name) });
+    }
+  } catch (_) { /* diagnostics only */ }
   return { day, precision: claimed_n ? match / claimed_n : 1, recall: real_n ? match / real_n : 1, claimed: claimed_n, real: real_n };
 }
 
@@ -401,7 +429,15 @@ async function dayPasses(pid: string) {
   await sql`update conversation_state set expires_at = expires_at - ${iv}::interval where participant_id = ${pid}`;
   await sql`update receipts set received_at = received_at - ${iv}::interval, purchased_at = purchased_at - ${iv}::interval,
       file_ref_delete_at = file_ref_delete_at - ${iv}::interval where participant_id = ${pid}`;
-  await sql`update questions set asked_at = asked_at - ${iv}::interval where participant_id = ${pid}`;
+  await sql`update questions set asked_at = asked_at - ${iv}::interval, answered_at = answered_at - ${iv}::interval where participant_id = ${pid}`;
+  // Added 14 Nov (round 4): these were not moved back, so a food confirmed
+  // once looked "just checked" for the rest of the month.
+  await sql`update items set checked_at = checked_at - ${iv}::interval where participant_id = ${pid}`;
+  await sql`update habits set updated_at = updated_at - ${iv}::interval where participant_id = ${pid}`;
+  await sql`update consumption_estimates set updated_at = updated_at - ${iv}::interval where participant_id = ${pid}`;
+  await sql`update buy_suggestions set week_start = week_start - 1 where participant_id = ${pid}`;
+  await sql`update pronto_replies set sent_at = sent_at - ${iv}::interval where participant_id = ${pid}`;
+  await sql`update shopping_list_items set added_at = added_at - ${iv}::interval where participant_id = ${pid}`;
   await sql`update meal_log set logged_at = logged_at - ${iv}::interval where participant_id = ${pid}`;
   await sql`update items set frozen_at = frozen_at - ${iv}::interval, thawed_at = thawed_at - ${iv}::interval,
       opened_at = opened_at - ${iv}::interval, used_at = used_at - ${iv}::interval,
@@ -481,7 +517,7 @@ async function chaosMonth(s: Sim, p: Person) {
     if (!away && s.r() < p.snack) { const k = pick(s, [...p.likes, ...p.likes, ...catalogue]); s.eat(k, 1, day); }
     s.how = "other";
     // Food that really went off goes in the bin.
-    for (const x of s.real) if (x.portions > 0 && x.expires < day && !["pantry", "drink"].includes(BY_KEY[x.key].group) && BY_KEY[x.key].storage !== "freezer") { x.portions = 0; s.toReport.push(BY_KEY[x.key].en); s.goneLog.set(BY_KEY[x.key].en.toLowerCase(), { day, how: "binned", told: false }); }
+    for (const x of s.real) if (x.portions > 0 && x.expires < day && !["pantry", "drink"].includes(BY_KEY[x.key].group) && BY_KEY[x.key].storage !== "freezer") { x.portions = 0; s.m.binned++; s.toReport.push(BY_KEY[x.key].en); s.goneLog.set(BY_KEY[x.key].en.toLowerCase(), { day, how: "binned", told: false }); }
     // Shopping on random days, random baskets.
     if (!away && !ill && day >= nextShop) {
       nextShop = day + ibetween(s, p.shopEvery);
@@ -513,7 +549,7 @@ async function chaosMonth(s: Sim, p: Person) {
     await at(s, "11:00", () => runJobs(s.pid));
     await at(s, "15:30", () => runJobs(s.pid));
     await at(s, "19:00", () => runJobs(s.pid));
-    if ([7, 14, 21, 28].includes(day)) {
+    if (day % 7 === 0) {
       const [pp] = await sql`select * from participants where id = ${s.pid}`;
       if (pp) await weeklySummary({ ...pp, time_zone: "Europe/Rome" } as any, new Date("2026-11-15T18:00:00Z"));
     }
@@ -527,6 +563,10 @@ async function chaosMonth(s: Sim, p: Person) {
       ideas = [...seen].reverse().find((m) => m.buttons.flat().some((b) => b.data?.startsWith("s:"))) ?? null;
       if (ideas) s.m.ideasMsgs++;
       await readMessages(s, day, seen);
+      // Answers can bring new ideas (an ingredient ✕ swaps them): dinner uses the newest.
+      const later = await s.fresh();
+      const swap = [...later].reverse().find((m) => m.buttons.flat().some((b) => b.data?.startsWith("s:")));
+      if (swap) { ideas = swap; s.m.swaps++; for (const m of later) s.note(`  Pronto: ${m.text.replace(/\n+/g, " ⏎ ").slice(0, 160)}`); }
     }
     const w = { ...p.dinner };
     w.out *= MOOD_OUT[mood]; w.delivery *= MOOD_OUT[mood]; if (ill) { w.idea = 0; w.own *= 0.3; w.skip += 0.5; }
@@ -538,6 +578,8 @@ async function chaosMonth(s: Sim, p: Person) {
     s.patience -= PARAMS.patience.dailyDecay;
     if (s.active && s.r() < PARAMS.patience.backgroundChurnPerDay) s.quit(day, "life");
     if (s.active && s.patience <= 0) s.quit(day, "patience ran out");
+    if (day % 30 === 0) s.m.cum.push({ day, retained: s.active ? 1 : 0, misses: Object.values(s.m.missItems).reduce((a: number, b: number) => a + b, 0),
+      noneFit: s.m.ideasNoneFit, questions: s.m.questionsSeen, binned: s.m.binned });
     if (day % 7 === 0) { const wk = await measure(s, day); s.m.weekly.push(wk); s.note(`  [week ${day / 7}] precision ${wk.precision.toFixed(2)} recall ${wk.recall.toFixed(2)}`); }
     await dayPasses(s.pid);
   }

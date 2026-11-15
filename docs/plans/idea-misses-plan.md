@@ -211,6 +211,48 @@ The shortlist, in build order:
    (swipes alone fail people who can't swipe), skippable, ends with a short
    "fridge up to date" line. Offered, never pushed.
 
+## Part E. What testing showed (14 to 15 Nov), by cause
+
+Strict rules: bar written before testing, paired comparisons on the same
+random people, 95% intervals, and anything without a clear gain undone.
+
+**A simulation bug, found and fixed first.** The daily clock moved every date
+back except "last checked", so a food confirmed once looked just-checked for
+the rest of the month. Every belief experiment before 14 Nov carried it.
+Results below use the fixed simulation.
+
+**What the wrong ideas really are** (fixed simulation, 120 person-months):
+about 1.8 wrong foods per person per month. Foods in ideas are really there
+95% of the time. About two thirds of the "repeats" I first counted were the
+same food in two ideas of one message, not Pronto insisting day after day
+(my earlier "half are repeats" was a counting error).
+
+| Cause | What Pronto tried | Result |
+|---|---|---|
+| Eaten without a word (guests, flatmates): 42% | Ingredient checks on ideas | Worse: people still had 75 of 76 foods asked about. Removed. |
+| | "Passed over" (food in ideas, not chosen, loses certainty) | No clear difference (misses −6%, interval −27% to +14%). Removed. |
+| Own dinners: 41% | Learning each person's pace (round 3) | No change. Kept (harmless). |
+| | Buying again makes older packs doubtful | Misses +10%. Removed. |
+| All causes | Calibrating "still there?" to what was really seen | Questions −5% (clear), but misses +19% and nothing-fits +64%. Switched off. |
+| Thrown away early: 14% | (none) | Pronto can't see it. |
+| Duplicate packs (earlier count): 5% | One pack finished at a time | A real bug fix; too rare to show in the numbers. Kept. |
+
+**Conclusion.** Five prediction changes, none clearly better. The foods that
+go missing look exactly like foods still in the fridge, so guessing harder
+does not find them. The remaining lever is the person telling Pronto, as
+cheaply as possible, at the moment they notice:
+- [Something's missing] under every set of ideas (already there; replaces the
+  ideas straight away);
+- the quick swipe in the Fridge tab (new, live);
+- saying it in one sentence with the keyboard mic (hint live; Pronto already
+  understands sentences that name several foods).
+
+The simulation cannot tell how much people will use these. The pilot can:
+every answer is counted, with the chance Pronto gave the food beforehand,
+so after two weeks we can (a) see how often each path is used, (b) refit the
+"still there?" fade on real answers, and (c) decide the next fix from real
+numbers rather than my simulation.
+
 ## Sources
 
 - Dietvorst, Simmons and Massey (2015), *Algorithm aversion: people erroneously
