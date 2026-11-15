@@ -72,6 +72,9 @@ The message may come with context from Pronto (never from the person): the foods
 // The meal the person named, or by the clock: before 15:00 lunch, after that dinner.
 function slotFor(p: Participant, meal: string | undefined): "breakfast" | "lunch" | "dinner" {
   if (meal === "breakfast" || meal === "lunch" || meal === "dinner") return meal;
+  // Dinner only means dinner, whatever the time (UI round 3: "Lunch today"
+  // for someone set to dinner only). Only an explicit "lunch" overrides it.
+  if ((p as any).meal_slots === "dinner_only") return "dinner";
   return localMinutes(p.time_zone ?? "Europe/Rome") < 15 * 60 ? "lunch" : "dinner";
 }
 

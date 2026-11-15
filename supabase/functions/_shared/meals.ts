@@ -227,6 +227,15 @@ export async function sendIdeas(
     );
   }
   options.sort((a, b) => Number(b.uses_urgent) - Number(a.uses_urgent));
+  // Never the same idea twice in one message (UI round 3: "Pan of jam and
+  // oats" as 1 and 2). Same name, or the same set of foods, counts as the same.
+  const seen = new Set<string>();
+  options = options.filter((o: any) => {
+    const keys = [String(o.title ?? "").toLowerCase().trim(), [...(o.item_ids ?? [])].map((x: unknown) => String(x).toLowerCase()).sort().join("|")];
+    if (keys.some((k) => k && seen.has(k))) return false;
+    keys.forEach((k) => k && seen.add(k));
+    return true;
+  });
   const chosen = options.slice(0, 3);
   if (!chosen.length) {
     if (!opts.scheduled) await sendMessage(chatId, T.noIdeas);

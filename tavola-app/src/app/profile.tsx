@@ -93,7 +93,7 @@ export default function Profile() {
   const week = feed.week;
 
   return (
-    <ScrollView style={styles.page} contentContainerStyle={[styles.column, { paddingTop: space(14) }]}>
+    <ScrollView style={styles.page} contentContainerStyle={[styles.column, { paddingTop: space(14), paddingBottom: space(28) }]}>
       <T kind="hero">You</T>
       {busy ? <Busy label={feed.busy} /> : null}
       {!!feed.error && <T style={{ color: color.danger, marginTop: space(3) }}>{feed.error}</T>}

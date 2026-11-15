@@ -125,7 +125,7 @@ export default function Fridge() {
 
   return (
     <View style={{ flex: 1, backgroundColor: color.night }}>
-      <ScrollView style={{ flex: 1 }} contentContainerStyle={[styles.column, { paddingTop: space(14) }]}
+      <ScrollView style={{ flex: 1 }} contentContainerStyle={[styles.column, { paddingTop: space(14), paddingBottom: space(28) }]}
         refreshControl={<RefreshControl refreshing={false} onRefresh={load} tintColor={color.mint} />}>
         <Badge label="Your fridge" />
         <T kind="hero" style={{ marginTop: space(3) }}>What you have</T>
