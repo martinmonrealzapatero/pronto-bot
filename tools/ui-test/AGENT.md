@@ -40,6 +40,10 @@ element list gives tap sizes: anything under 44 px is small for a thumb.
 - Score the chat screen and Pronto's replies separately ("chat" vs "replies").
 - Never type real personal data. Use made-up details.
 
+Ease of learning matters most (Martin): a new user should understand every
+function with very little information. Note each moment you had to guess,
+read a long text, or try twice, as an issue.
+
 ## Then judge the app
 Write your verdict as JSON to `/home/claude/uitest/results/<round>/<id>.json`
 (round and id are in your persona) with exactly this shape:
@@ -54,7 +58,8 @@ Write your verdict as JSON to `/home/claude/uitest/results/<round>/<id>.json`
     "quick_check": {"used": false, "score": null, "why": ""},
     "you":         {"used": true,  "score": 1-5, "why": "..."},
     "receipt":     {"used": false, "score": null, "why": ""},
-    "overall":     {"used": true,  "score": 1-5, "why": "look and feel, getting around"}
+    "overall":     {"used": true,  "score": 1-5, "why": "look and feel, getting around"},
+    "easy_to_learn": {"used": true, "score": 1-5, "why": "could you work out each thing you tried with no instructions, from what the screen showed? Name anything you had to guess"}
   },
   "issues": [
     {"section": "fridge", "severity": "blocker|major|minor", "what": "specific problem, what you expected instead", "screenshot": "/home/claude/uitest/run/slotN/0NN.png"}

@@ -113,6 +113,7 @@ def main():
         pg.mouse.click(e["x"], e["y"]); time.sleep(1.5); return look(slot, pg, f"Tapped '{e['label']}'.")
     if cmd == "type":
         f = pg.locator("textarea, input[type=text], input:not([type])").last
+        open(f"{sdir(slot)}/typed.txt", "w").write(args[1])
         if f.count(): f.click(); f.fill(args[1])
         else: pg.keyboard.type(args[1])
         return look(slot, pg, "Typed.")
@@ -123,12 +124,16 @@ def main():
         else: pg.keyboard.press("Enter")
         # Wait for Pronto's answer: the screen changes, then stays still for 3 s
         # (up to 150 s: in live mode a Claude helper writes the reply).
-        t0 = time.time(); last = before; still = 0.0; changed = False
+        # Done when something new appears after your own message and the
+        # screen then stays still for 3 s.
+        sent = open(f"{sdir(slot)}/typed.txt").read().strip() if os.path.exists(f"{sdir(slot)}/typed.txt") else ""
+        def after(t): return len(t[t.rfind(sent) + len(sent):]) if sent and sent in t else 0
+        t0 = time.time(); base = None; last = ""; still = 0
         while time.time() - t0 < 150:
             time.sleep(1); now = pg.evaluate("() => document.body.innerText")
-            if now != last: last = now; still = 0.0; changed = changed or now != before
-            else: still += 1
-            if changed and still >= 3 and "One moment" not in now: break
+            if base is None and sent in now: base = after(now)
+            still = still + 1 if now == last else 0; last = now
+            if base is not None and after(now) > base + 20 and still >= 3: break
         return look(slot, pg, f"Sent (reply after {int(time.time() - t0)} s).")
     if cmd == "scroll":
         pg.mouse.move(W / 2, H / 2); pg.mouse.wheel(0, 600 if args[1] == "down" else -600); time.sleep(0.8)

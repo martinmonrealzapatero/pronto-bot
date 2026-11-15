@@ -3,7 +3,7 @@
 plus issues grouped by section and severity. Usage: aggregate.py <round> [<round> ...]"""
 import glob, json, sys, collections as C
 
-SECTIONS = ["chat", "replies", "fridge", "quick_check", "you", "receipt", "overall"]
+SECTIONS = ["chat", "replies", "fridge", "quick_check", "you", "receipt", "overall", "easy_to_learn"]
 import math
 def wilson(k, n, z=1.96):
     if not n: return (0, 0)
