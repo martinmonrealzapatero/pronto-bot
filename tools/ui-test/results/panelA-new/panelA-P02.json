@@ -1,0 +1,30 @@
+{
+  "id": "panelA-P02",
+  "sections": {
+    "chat": {"used": true, "score": 3, "why": "Clean, tap targets are all 44 px, and the 'in 2 days, use first: Rocket' badge at the top is handy. But the 'Add your first receipt' card stayed on screen after my receipt had already been read. The 1 / 2 / 3 / Ate out / Skipped / Cooked something else row is mixed in with the ideas, so it's unclear whether I'm picking tonight's dish or reporting what I already ate. When I tapped '1', no bubble from me showed what I'd chosen. Tapping Send with an empty box did nothing, which is fine."},
+    "replies": {"used": true, "score": 4, "why": "Asking what to do with the rocket got three ideas built around it, with clear times. The first one used the most urgent item and said 'need to buy: nothing', which suits a saver. The recipe came straight away after I picked. Too long for me to read on a busy day, and it took about 18 s to answer."},
+    "fridge": {"used": true, "score": 3, "why": "Shelves with emojis look nice and tapping an item shows the use-by date clearly. But it's sorted by shelf, not by what goes off first, so the 2-day items (rocket, spinach) were below the fold and I had to scroll. 'Leftovers, 3 days' on day 1 from a receipt makes no sense. In the item sheet the actions are only status changes (Finished, Froze, Threw away), with no 'cook something with this'. Days are shown in green vs orange, which I can't tell apart well, though the number is printed too."},
+    "quick_check": {"used": false, "score": null, "why": ""},
+    "you": {"used": true, "score": 3, "why": "Settings are simple chips. The streak at 0 is not interesting to me, and there is nothing about money saved or food not wasted, which is why I'd use this."},
+    "receipt": {"used": true, "score": 4, "why": "The + / Add a receipt button opened a clear sheet (Take a photo, Choose a photo, Choose a PDF), and it read 11 items and the total in about 8 s, with a short summary and a Looks right / Something's off check."},
+    "overall": {"used": true, "score": 3, "why": "Dark, tidy, three clear tabs. Getting around is easy, but the most useful thing (what to use first) lives in a small badge and in the chat rather than at the top of the fridge."},
+    "easy_to_learn": {"used": true, "score": 3, "why": "Tabs and the receipt flow were obvious. I had to guess what the 1/2/3 and Ate out/Skipped buttons meant (choose vs report), and what tapping the 'use first' badge would do: it opened the whole fridge, not the rocket. Deciding what to do with a food that's going off can't be done from the food itself, so I had to go back to the chat and type."}
+  },
+  "issues": [
+    {"section": "chat", "severity": "minor", "what": "The 'Add your first receipt' card is still shown right under the 'Done, I found 11 items' reply. I expected it to go away once a receipt was in.", "screenshot": "/home/claude/uitest/run/slot2/006.png"},
+    {"section": "fridge", "severity": "major", "what": "Fridge is grouped by shelf, so the items that go off soonest (rocket, spinach, 2 days) are below the fold. I expected a 'use first' row at the top or a sort by date.", "screenshot": "/home/claude/uitest/run/slot2/008.png"},
+    {"section": "fridge", "severity": "major", "what": "Tapping a food that's about to go off only offers Finished / Opened / Running low / Froze / Threw away. I expected 'What can I cook with this?' to help me use it up.", "screenshot": "/home/claude/uitest/run/slot2/010.png"},
+    {"section": "chat", "severity": "minor", "what": "Tapping the 'in 2 days, use first: Rocket' badge opens the whole fridge at the top, not the rocket or ideas for it.", "screenshot": "/home/claude/uitest/run/slot2/008.png"},
+    {"section": "chat", "severity": "minor", "what": "The answer buttons 1, 2, 3, Ate out, Skipped, Cooked something else sit right under tonight's ideas, so it's unclear whether they choose a dish or report one I've already eaten. After I tapped '1', no bubble from me showed my choice.", "screenshot": "/home/claude/uitest/run/slot2/016.png"},
+    {"section": "fridge", "severity": "minor", "what": "Urgency is shown by colour (green 7 days vs orange 2-3 days), which is hard to tell apart with red-green colour blindness. The number helps, but an icon or label like 'soon' would be clearer.", "screenshot": "/home/claude/uitest/run/slot2/009.png"},
+    {"section": "fridge", "severity": "minor", "what": "A 'Leftovers, 3 days' item appeared on day 1 straight from a supermarket receipt. I never made leftovers.", "screenshot": "/home/claude/uitest/run/slot2/008.png"},
+    {"section": "you", "severity": "minor", "what": "Nothing shows money saved or food not wasted. That's my reason for using the app, and I'd expect to see it next to the streak.", "screenshot": "/home/claude/uitest/run/slot2/023.png"}
+  ],
+  "tasks": [
+    {"task": "find a food that is about to go off and decide what to do with it", "done": true, "actions": 12, "note": "Saw 'Use first: Rocket' in the receipt reply and the top badge. The item sheet had no 'cook with it' option, so I typed in the chat, got ideas and picked penne with ricotta and rocket."},
+    {"task": "find out what you could cook tonight", "done": true, "actions": 5, "note": "The same chat reply gave 3 ideas for tonight and a full recipe after I tapped 1. It took about 18 s to answer."},
+    {"task": "see what is in your fridge and what goes off first", "done": true, "actions": 3, "note": "Fridge tab lists 11 foods by shelf. I had to scroll to find the 2-day items because it isn't sorted by date."}
+  ],
+  "would_keep_using": true,
+  "quote": "The rocket-and-ricotta idea with nothing to buy is exactly what I want, but put what's going off at the top of the fridge so I don't have to hunt for it."
+}

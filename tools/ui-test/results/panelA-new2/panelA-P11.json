@@ -1,0 +1,34 @@
+{
+  "id": "panelA-P11",
+  "sections": {
+    "chat": {"used": true, "score": 3, "why": "Looks nice and the suggestion chips are big enough for my thumb. But old cards pile up with buttons that still look tappable and go stale (the quick check still showed '✓ Yoghurt' after I told Pronto I finished it). A new reply sometimes stopped scrolling halfway, so I only saw the first line of my leftovers answer under a big ideas card. One send hung for 150 seconds."},
+    "replies": {"used": true, "score": 3, "why": "Good when I was specific: 'finished the yoghurt' got a clear 'marked as gone', and the leftovers answer started off useful. But 'had friends over, they ate basically everything' got a generic 'I can help with receipts, tonight's ideas and your fridge'. Telling it about my week got just '👍 Got it.' after 2.5 minutes. Meal ideas say '1 serving' but I live with my partner. A weekly summary popped up that I didn't ask for."},
+    "fridge": {"used": true, "score": 4, "why": "Clear counts, a 'Check these first' section and big food cards. Tapping Tomatoes opened a clean sheet with the use-by date, what's left and obvious buttons (Finished, Threw it away, Ideas). Tomatoes appears twice in the list and I had to scroll to find 'Use first'."},
+    "quick_check": {"used": true, "score": 3, "why": "Tapping 'Used up' is fast, but after each tap the chips reflowed: Salmon's 'Used up' jumped to the next line next to Apples, which made a wrong tap easy. Nothing confirmed it was saved apart from the header counter going down."},
+    "you": {"used": false, "score": null, "why": ""},
+    "receipt": {"used": false, "score": null, "why": ""},
+    "overall": {"used": true, "score": 3, "why": "Feels modern and friendly, and the three tabs are easy to get around. The waits and the free-text replies that don't understand me drag it down. The 'foods to check' number changed (7, 6, 5, 4, 3) without explaining why."},
+    "easy_to_learn": {"used": true, "score": 3, "why": "The fridge and the food sheet needed no instructions. In chat I had to guess how to say things: I needed a second, more formal try ('can you update my fridge?') before the friends-over message did anything. I wasn't sure which 'Used up' belonged to which food after the reflow. I didn't know that 'Ideas with tomatoes' would throw me back to the chat and send a message for me."}
+  },
+  "issues": [
+    {"section": "replies", "severity": "major", "what": "'had friends over last night, they ate basically everything lol' got a generic menu reply. I expected Pronto to offer the quick check or ask what's gone. It only did that after I rephrased it formally.", "screenshot": "/home/claude/uitest/run/slot5/007.png"},
+    {"section": "chat", "severity": "major", "what": "A casual message about my week took 150 seconds to answer and the reply was just '👍 Got it.'. I'd expect a few seconds and a reply that at least acknowledges what I said.", "screenshot": "/home/claude/uitest/run/slot5/013.png"},
+    {"section": "quick_check", "severity": "major", "what": "After tapping 'Used up' for Hummus, the chips reflowed and Salmon's 'Used up' moved to the start of the next row beside Apples, so it's easy to mark the wrong food. Each food's buttons should stay together on its own row.", "screenshot": "/home/claude/uitest/run/slot5/010.png"},
+    {"section": "chat", "severity": "minor", "what": "The earlier quick-check card still shows '✓ Yoghurt' after I said I finished it. Old cards keep live-looking buttons that no longer match the fridge.", "screenshot": "/home/claude/uitest/run/slot5/015.png"},
+    {"section": "replies", "severity": "minor", "what": "Meal ideas are for '1 serving', but I'm in a couple. I expected 2 servings or a question about it.", "screenshot": "/home/claude/uitest/run/slot5/004.png"},
+    {"section": "chat", "severity": "minor", "what": "After my leftovers question the chat stopped with a big ideas card on screen and only the first line of the answer showing. It should scroll to the start of the answer.", "screenshot": "/home/claude/uitest/run/slot5/021.png"},
+    {"section": "chat", "severity": "minor", "what": "An unrequested 'Your week with Pronto' summary and a 'did anything go in the bin' poll appeared in the middle of my question, which cluttered the chat.", "screenshot": "/home/claude/uitest/run/slot5/021.png"},
+    {"section": "fridge", "severity": "minor", "what": "Tomatoes appear twice in the fridge list (under 'Use first' and again further down). It's unclear whether there are two packs.", "screenshot": "/home/claude/uitest/run/slot5/017.png"},
+    {"section": "fridge", "severity": "minor", "what": "'Ideas with tomatoes' closes the fridge, switches to chat and sends a message as me with no warning. Fine, but surprising the first time.", "screenshot": "/home/claude/uitest/run/slot5/019.png"},
+    {"section": "overall", "severity": "minor", "what": "The 'foods to check' header number kept dropping (7, 6, 5, 4, 3), sometimes when I hadn't touched anything related, and nothing says what it counts.", "screenshot": "/home/claude/uitest/run/slot5/007.png"}
+  ],
+  "tasks": [
+    {"task": "tell Pronto you had friends over and they ate a lot", "done": true, "actions": 6, "note": "First casual message wasn't understood. Rephrased, got the quick check, and marked hummus and salmon as used up."},
+    {"task": "say something to Pronto in your own words about your week", "done": true, "actions": 2, "note": "150 s wait for '👍 Got it.'. It works, but it felt like talking to a wall."},
+    {"task": "tell Pronto you finished a food", "done": true, "actions": 3, "note": "'finished the yoghurt' was marked as gone quickly and clearly."},
+    {"task": "find a food that is about to go off and decide what to do with it", "done": true, "actions": 4, "note": "Fridge tab, scroll, Tomatoes, 'Ideas with tomatoes'. Clear sheet, but Tomatoes is listed twice."},
+    {"task": "ask Pronto a cooking question (for example how long leftovers keep)", "done": true, "actions": 2, "note": "Answer came in 8 s and started off sensible, but the view stopped so only its first line was visible. Ran out of actions before scrolling."}
+  ],
+  "would_keep_using": true,
+  "quote": "Carino e il frigo è chiaro, but if I talk to it like a friend it doesn't get me, and waiting two minutes for a thumbs up is a bit much."
+}

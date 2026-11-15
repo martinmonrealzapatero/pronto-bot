@@ -1,0 +1,31 @@
+{
+  "id": "panelA-P02",
+  "sections": {
+    "chat": {"used": true, "score": 3, "why": "Clean layout, the big 'Add a receipt' card and the quick chips are obvious and 44px tall. But 'Choose a photo' in the receipt sheet did nothing at all (sheet just closed, no message), I only got in via 'Take a photo' on my third try. The 'by tomorrow / use first: Rocket' badge pinned under the header is handy. Typed reply took about 39 seconds with no sense of progress, which is long when I'm busy."},
+    "replies": {"used": true, "score": 3, "why": "Receipt read was fast and the summary was short with a clear 'Use first: Rocket, Spinach'. Rocket ideas were sensible and the recipe card with 'You have / You need to buy: nothing' is great for saving money. But the first set was labelled 'Lunch today' when I set Dinner only, it said 'cook by tomorrow' for rocket (a salad leaf), and 'Leftovers' showed up as a receipt item, which makes no sense from a supermarket receipt. The 'tonight' ideas ignored that I had just picked the rocket penne, and still listed rocket and spinach as tomorrow's problem."},
+    "fridge": {"used": true, "score": 4, "why": "Use first row with big tiles and words like 'tomorrow' / '2 days' answers 'what goes off first' in one glance; shelves underneath are nice. Tapping a food gives date, what's left and a clear 'Ideas with rocket' button. Being red-green colour-blind, the red 'tomorrow' and green '6 days' labels look much the same to me, luckily the words carry it. Every urgent item appears twice (Use first and shelf), which made the list feel longer than 11 foods."},
+    "quick_check": {"used": false, "score": null, "why": ""},
+    "you": {"used": true, "score": 3, "why": "Settings are big buttons and easy, Dinner is ticked correctly. Lots of text about streaks I didn't read. Nothing here about money saved or food not wasted, which is the one number I'd care about."},
+    "receipt": {"used": true, "score": 2, "why": "'Choose a photo' silently failed, the obvious way to add a picture from my gallery. 'Take a photo' worked and the result was quick, but I had to guess which option would work."},
+    "overall": {"used": true, "score": 3, "why": "Looks modern and calm, three clear tabs at the bottom. Good once the fridge is filled, but the broken gallery upload and slow typed reply would put me off on day one."},
+    "easy_to_learn": {"used": true, "score": 4, "why": "Almost everything was guessable from the screen: empty fridge pointed me to the chat, tiles say 'Tap one for ideas', recipe numbers 1/2/3 are clear. I had to guess at the receipt sheet (Choose a photo did nothing, tried + and then Take a photo), and I wasn't sure whether picking recipe 1 removed anything from the fridge."}
+  },
+  "issues": [
+    {"section": "receipt", "severity": "blocker", "what": "'Choose a photo' in the add-receipt sheet closed the sheet and did nothing: no picker, no error. Expected my gallery to open. Only 'Take a photo' worked.", "screenshot": "/home/claude/uitest/run/slot2/006.png"},
+    {"section": "replies", "severity": "major", "what": "Meal ideas from the fridge tile were headed 'Lunch today' although my setting is Dinner only.", "screenshot": "/home/claude/uitest/run/slot2/015.png"},
+    {"section": "replies", "severity": "minor", "what": "Receipt summary lists 'Leftovers' as a bought item; a supermarket receipt can't contain leftovers. Expected it to be named as the actual product or left out.", "screenshot": "/home/claude/uitest/run/slot2/009.png"},
+    {"section": "replies", "severity": "major", "what": "After I chose the rocket/spinach penne, asking for tonight's ideas still flagged rocket and spinach as 'Tomorrow' and suggested other dishes, as if my choice was forgotten. Expected it to know what I'm cooking.", "screenshot": "/home/claude/uitest/run/slot2/022.png"},
+    {"section": "chat", "severity": "minor", "what": "Typed question 'what can i cook tonight' took about 39 seconds to answer with no progress hint beyond waiting.", "screenshot": "/home/claude/uitest/run/slot2/021.png"},
+    {"section": "replies", "severity": "minor", "what": "Says rocket must be 'cooked by tomorrow'; rocket is eaten raw, 'use by tomorrow' would be right.", "screenshot": "/home/claude/uitest/run/slot2/015.png"},
+    {"section": "fridge", "severity": "minor", "what": "Urgency is coloured red vs green (tomorrow vs 6 days); for red-green colour-blind users the colours look alike. Words save it, but a shape or icon cue would help.", "screenshot": "/home/claude/uitest/run/slot2/024.png"},
+    {"section": "fridge", "severity": "minor", "what": "Urgent foods appear twice (Use first and their shelf), making the fridge look fuller and confusing the count.", "screenshot": "/home/claude/uitest/run/slot2/024.png"},
+    {"section": "you", "severity": "minor", "what": "No money saved or food saved figure; my goal is saving money and nothing shows it.", "screenshot": "/home/claude/uitest/run/slot2/025.png"}
+  ],
+  "tasks": [
+    {"task": "find a food that is about to go off and decide what to do with it", "done": true, "actions": 17, "note": "Most actions went on getting a receipt in (Choose a photo failed). Once in, the 'use first: Rocket' badge -> Rocket tile -> 'Ideas with rocket' -> picked recipe 1 was quick."},
+    {"task": "find out what you could cook tonight", "done": true, "actions": 3, "note": "Typed it; got three dinner ideas after ~39 s, but they ignored the rocket penne I had just chosen."},
+    {"task": "see what is in your fridge and what goes off first", "done": true, "actions": 2, "note": "Fridge tab shows Use first right at the top; very clear."}
+  ],
+  "would_keep_using": true,
+  "quote": "Once the receipt went in it was handy, but if the gallery button doesn't work on day one most people won't get that far."
+}

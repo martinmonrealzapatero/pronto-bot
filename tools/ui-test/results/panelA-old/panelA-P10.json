@@ -1,0 +1,32 @@
+{
+  "id": "panelA-P10",
+  "sections": {
+    "chat": {"used": true, "score": 3, "why": "Clean, chips are big and easy to hit, the leftovers chip got me an answer with one tap. But the chat opens mid-scroll on an old weekly summary with greyed buttons and the same 'Tonight' block shown twice, so it feels cluttered. The '7 foods to check' badge never updated after I did the check."},
+    "replies": {"used": true, "score": 2, "why": "Leftovers answer only covered the freezer and said 'check the pack label' for the fridge, which is useless for home leftovers (I wanted '3 to 4 days'). Dinner ideas suggested 'Pan of jam and oats' twice in a list of three. Two messages the app itself sent for me ('which meals do I get ideas for?', 'change how many people I cook for') got the generic 'I can help with receipts, tonight's ideas and your fridge' reply."},
+    "fridge": {"used": true, "score": 3, "why": "Food tiles with icons look nice, but the list has duplicates (Oats three times, Jam twice) and the counts disagree: 7 on the chat badge, 16 on the fridge, 6 in the quick check. The ✕ buttons are 26 px, tiny for a thumb."},
+    "quick_check": {"used": true, "score": 4, "why": "Best part: one card at a time, swipe or big Gone / Still here buttons, done in six fast taps. But it asked me about Oats again right after I said Oats were gone, and the end screen said 'Your fridge is up to date' while the page behind still showed 8 to check."},
+    "you": {"used": true, "score": 1, "why": "Servings and Lunch and dinner look like settings rows but just throw you into the chat with a pre-written message, and Pronto doesn't understand its own message. I couldn't change servings or meal times at all. Settings are also below the fold under the streak and 'Going away' cards."},
+    "receipt": {"used": false, "score": null, "why": ""},
+    "overall": {"used": true, "score": 3, "why": "Looks modern and the bottom tabs are clear. Getting around is fine, but numbers disagree between screens and the profile rows are dead ends."},
+    "easy_to_learn": {"used": true, "score": 2, "why": "Chips and the quick check were obvious with no reading. I had to guess why three different 'to check' numbers exist, and the profile rows looked like they'd open a setting but jumped to chat instead, which I'd never guess and which then failed anyway."}
+  },
+  "issues": [
+    {"section": "you", "severity": "blocker", "what": "Tapping 'Servings ›' sends 'change how many people I cook for' to chat, and Pronto replies with the generic fallback. Expected a small picker (1, 2, 3, 4) right on the profile screen.", "screenshot": "/home/claude/uitest/run/slot4/022.png"},
+    {"section": "you", "severity": "blocker", "what": "Tapping 'Lunch and dinner ›' sends 'which meals do I get ideas for?' and Pronto doesn't understand it. Expected a setting for which meals and what time.", "screenshot": "/home/claude/uitest/run/slot4/018.png"},
+    {"section": "replies", "severity": "major", "what": "'How long do leftovers keep?' gives no fridge time and says to check the pack label, which home leftovers don't have. Expected a plain '3 to 4 days in the fridge'.", "screenshot": "/home/claude/uitest/run/slot4/004.png"},
+    {"section": "replies", "severity": "major", "what": "Tonight's ideas list 'Pan of jam and oats' twice out of three, and jam with oats isn't a dinner. Expected three different, real dinner ideas.", "screenshot": "/home/claude/uitest/run/slot4/001.png"},
+    {"section": "fridge", "severity": "major", "what": "Counts disagree: chat badge says 7 foods to check, fridge says 16, quick check covers 6, and the badge still says 7 after the check. Expected one number that updates.", "screenshot": "/home/claude/uitest/run/slot4/005.png"},
+    {"section": "fridge", "severity": "minor", "what": "Duplicate items in the list (Oats x3, Jam x2). Expected them merged.", "screenshot": "/home/claude/uitest/run/slot4/005.png"},
+    {"section": "quick_check", "severity": "minor", "what": "Asked about Oats again (card 4) right after I marked Oats gone (card 2).", "screenshot": "/home/claude/uitest/run/slot4/010.png"},
+    {"section": "quick_check", "severity": "minor", "what": "End screen says 'Your fridge is up to date' while 8 are still to check behind it.", "screenshot": "/home/claude/uitest/run/slot4/013.png"},
+    {"section": "fridge", "severity": "minor", "what": "✕ 'finished' buttons are 26x26 px, too small for a thumb.", "screenshot": "/home/claude/uitest/run/slot4/005.png"},
+    {"section": "chat", "severity": "minor", "what": "Chat opens with an old weekly summary and the same 'Tonight' ideas block twice; feels cluttered.", "screenshot": "/home/claude/uitest/run/slot4/001.png"}
+  ],
+  "tasks": [
+    {"task": "ask Pronto a cooking question (for example how long leftovers keep)", "done": true, "actions": 3, "note": "One tap on the chip, but the answer dodged the fridge time."},
+    {"task": "do the quick check of foods Pronto is unsure about", "done": true, "actions": 9, "note": "Smooth swipe cards, but repeated Oats and the counts didn't match."},
+    {"task": "change something about you (servings, meal times or diet)", "done": false, "actions": 9, "note": "Tried Lunch and dinner and Servings; both bounced to chat and Pronto didn't understand. Ran out of actions."}
+  ],
+  "would_keep_using": false,
+  "quote": "The swipe check is cool, but if I can't even set servings and it tells me to cook jam with oats twice, I'm back to just opening the fridge."
+}

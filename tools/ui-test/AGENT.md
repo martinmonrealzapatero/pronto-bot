@@ -11,7 +11,7 @@ Given at the end of this file (JSON). `slot` is your browser number.
 
 ## How to use the phone (Bash)
 All commands: `python3 /home/claude/uitest/ui.py <command> <slot> ...`
-- `start <slot> <account>`: open the app (do this first, once).
+- `start <slot> <account> <app_url>`: open the app (do this first, once; use the app_url given with your persona).
 - `look <slot>`: see the screen again.
 - `tap <slot> "<label>"` or `tapn <slot> <n>`: tap something listed on screen.
 - `type <slot> "<text>"` then `send <slot>`: write to Pronto.

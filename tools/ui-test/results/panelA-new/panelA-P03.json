@@ -1,0 +1,32 @@
+{
+  "id": "panelA-P03",
+  "sections": {
+    "chat": {"used": true, "score": 3, "why": "Clean dark layout, big buttons, + and send are easy. But the quick chips (cook tonight, what's in my fridge) disappear after the first message, the 'Add your first receipt' card sat there even though I'm supposedly a long-time user, and the 'use first' badge at the top is a nice shortcut I only found by accident. The 1 / 2 / 3 / Ate out buttons under the meal ideas have no question, I had to guess they mean 'which one did I cook'."},
+    "replies": {"used": true, "score": 2, "why": "Before the receipt, Pronto contradicted itself: 'Nothing in your fridge needs using in the next 3 days', then 'your fridge list is empty', then 'your list looks up to date' when I said friends ate a lot. Three answers that hide the real fact: there is nothing in it. After the receipt the dinner ideas were good and used the urgent food first, but they said '1 serving' for a family with kids."},
+    "fridge": {"used": true, "score": 4, "why": "Shelves, colour for urgency, '2 use by tomorrow' at the top: I saw at once what is about to go off. Tap a food, see the date and Froze it, done in two taps with a clear confirmation. The confirmation 'Hide' cross is small (34x38). No 'cook it tonight' option from the food itself, I had to go back to the chat."},
+    "quick_check": {"used": false, "score": null, "why": ""},
+    "you": {"used": true, "score": 3, "why": "Settings are understandable, but 'Cooking for 1 person' was set without ever asking me, which is why ideas were for one. Streak and '0 days in a row' feel like a game I didn't ask for. Long page, a lot of reading."},
+    "receipt": {"used": true, "score": 4, "why": "Add a receipt, Choose a photo, and about 8 seconds later 10 items from Esselunga with what to use first. Fast and right. The follow-up asking for label photos is one more chore, but Skip worked and it told me plainly what skipping means."},
+    "overall": {"used": true, "score": 3, "why": "Looks modern and moves fast. The core loop (receipt, fridge, dinner idea) works once there is data. But it did not know my household, and before the receipt it kept giving confident non-answers, which is exactly what makes me distrust AI apps."},
+    "easy_to_learn": {"used": true, "score": 3, "why": "Tabs and the fridge are obvious. I had to guess: what the 1/2/3 buttons under ideas mean, what 'None / A little / Some / A lot' was answering (the question was scrolled away and I tapped one by mistake), and that the orange 'by tomorrow' box at the top is tappable."}
+  },
+  "issues": [
+    {"section": "replies", "severity": "major", "what": "With an empty fridge Pronto said 'Nothing in your fridge needs using in the next 3 days' and later 'Your list looks up to date'. Both are misleading; it should say clearly that the fridge is empty and offer the receipt.", "screenshot": "/home/claude/uitest/run/slot3/007.png"},
+    {"section": "replies", "severity": "major", "what": "Told Pronto friends came over and ate a lot; it answered 'Your list looks up to date to me' although the list was empty. It did not ask what was eaten.", "screenshot": "/home/claude/uitest/run/slot3/011.png"},
+    {"section": "you", "severity": "major", "what": "Household size defaulted to 1 person and was never asked in onboarding, so dinner ideas were '1 serving' for a family with kids. Expected a question at sign-up or Pronto to ask before giving portions.", "screenshot": "/home/claude/uitest/run/slot3/025.png"},
+    {"section": "chat", "severity": "minor", "what": "Buttons '1 2 3 Ate out Skipped' under meal ideas have no question above them; I had to guess they mean 'which did you cook'.", "screenshot": "/home/claude/uitest/run/slot3/024.png"},
+    {"section": "chat", "severity": "minor", "what": "Summary-question buttons (None / A little / Some / A lot / Stop these summaries) were visible on open with the question scrolled off screen; I tapped 'A lot' without knowing what it answered.", "screenshot": "/home/claude/uitest/run/slot3/001.png"},
+    {"section": "chat", "severity": "minor", "what": "Quick chips like 'What should I cook tonight?' vanish after the first message, so I had to type everything afterwards.", "screenshot": "/home/claude/uitest/run/slot3/007.png"},
+    {"section": "fridge", "severity": "minor", "what": "Food detail sheet offers Finished / Froze it / Threw it away but no 'cook something with this', which is the obvious next step for a food about to go off.", "screenshot": "/home/claude/uitest/run/slot3/019.png"},
+    {"section": "fridge", "severity": "minor", "what": "The 'Hide' cross on the frozen confirmation is 34x38 px, small for a thumb.", "screenshot": "/home/claude/uitest/run/slot3/020.png"}
+  ],
+  "tasks": [
+    {"task": "find a food that is about to go off and decide what to do with it", "done": true, "actions": 6, "note": "Failed at first: fridge was empty (not the long stale list expected for 3 months in). After the receipt, the 'by tomorrow: Cod' badge led to the fridge; I froze the cod in two taps."},
+    {"task": "find out what you could cook tonight", "done": true, "actions": 4, "note": "First try: 'fridge list is empty'. After receipt: three good quick ideas using sausages first, but for 1 serving."},
+    {"task": "tell Pronto you had friends over and they ate a lot", "done": false, "actions": 2, "note": "Pronto replied the list looks up to date, on an empty list. Nothing changed and it didn't ask what was eaten."},
+    {"task": "add a supermarket receipt (photo)", "done": true, "actions": 3, "note": "Smooth: 10 items found, use-first list, skip on the label-photo request worked."},
+    {"task": "just look around and decide if you'd keep this app", "done": true, "actions": 3, "note": "Fridge view is the best part; You page and streaks are noise for me."}
+  ],
+  "would_keep_using": false,
+  "quote": "The fridge screen is nice, but it cooks for one person when I have a family and it told me my empty fridge was up to date, so why would I trust it?"
+}

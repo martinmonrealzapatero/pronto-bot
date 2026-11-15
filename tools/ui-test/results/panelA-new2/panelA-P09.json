@@ -1,0 +1,31 @@
+{
+  "id": "panelA-P09",
+  "sections": {
+    "chat": {"used": true, "score": 3, "why": "Clean layout, the four suggestion buttons and the + / Send are easy to see. But the history is cluttered with the same 'Tonight' card pasted twice, and after I sent my message the suggestion buttons vanished and I sat 150 seconds with no clear sign anything was happening."},
+    "replies": {"used": true, "score": 2, "why": "I told it about a rough week, flatmates eating my food and barely cooking. It only answered 'Got it. I've marked milk as gone.' It ignored everything else, offered no idea and no undo this time. The older replies suggest 'Pan of orange juice and jam' twice as two different options, which is nonsense."},
+    "fridge": {"used": true, "score": 3, "why": "Nice tiles and 'Check these first' sorted by how far past date things are, so the worst stuff is easy to spot. But nearly everything shown is already expired, and for things that are still fine there is no date, so I can't see what goes off next. Apples past their date sit on the counter and aren't in the check list. The 'Okay, nothing changed' toast stays on screen and covers food. 'Finished' is pre-highlighted in green in the food sheet, easy to tap by accident."},
+    "quick_check": {"used": false, "score": null, "why": ""},
+    "you": {"used": true, "score": 3, "why": "Settings are understandable (cooking for, time, going away). A month in and it says 0 days streak and nothing logged, which felt like a slap. The 'Ideas for' buttons sit right under the bottom bar before scrolling."},
+    "receipt": {"used": false, "score": null, "why": ""},
+    "overall": {"used": true, "score": 3, "why": "Looks good, three tabs are obvious. Content lets it down: weird recipe ideas, slow and flat replies, a fridge full of expired stuff with no 'next to go off' view."},
+    "easy_to_learn": {"used": true, "score": 3, "why": "Tabs and tiles were obvious. I had to guess that the red '10 foods to check' badge in the chat jumps to the Fridge tab, and whether chat messages actually change my fridge (only learnt it from the reply). The 'Mark old fresh food as gone' popup was clear. The toast blocking tiles made a tap do nothing with no explanation."}
+  },
+  "issues": [
+    {"section": "replies", "severity": "major", "what": "Free text about my week (flatmates ate my food, barely cooked, milk gone) got only 'I've marked milk as gone'. Expected it to acknowledge the rest, ask what the flatmates took or suggest a quick meal.", "screenshot": "/home/claude/uitest/run/slot3/009.png"},
+    {"section": "replies", "severity": "major", "what": "Reply took about 150 seconds with no visible typing or progress indicator. I would have closed the app.", "screenshot": "/home/claude/uitest/run/slot3/008.png"},
+    {"section": "replies", "severity": "major", "what": "Meal ideas list 'Pan of orange juice and jam' as both option 1 and option 2, and the whole 'Tonight' card is repeated twice in the chat. Not a real meal; expected two different, sensible ideas.", "screenshot": "/home/claude/uitest/run/slot3/001.png"},
+    {"section": "fridge", "severity": "major", "what": "No way to see what goes off next among food still in date: non-expired items show no date on the tile (orange juice just says 'keeps long' after tapping). Expected a 'use soon' row or dates on tiles.", "screenshot": "/home/claude/uitest/run/slot3/014.png"},
+    {"section": "fridge", "severity": "minor", "what": "Apples are 1 day past but sit under 'On the counter' and are not in 'Check these first'; sliced bread says 'still there?' but sits in Cupboard, not the check list. Inconsistent.", "screenshot": "/home/claude/uitest/run/slot3/017.png"},
+    {"section": "fridge", "severity": "minor", "what": "While the 'Mark old fresh food as gone' popup was open, tapping a food tile silently did nothing. After Cancel, the 'Okay, nothing changed' toast stayed on screen through scrolling and closing another sheet, covering tiles. Its close X is 34x38 px.", "screenshot": "/home/claude/uitest/run/slot3/016.png"},
+    {"section": "fridge", "severity": "minor", "what": "In the food sheet 'Finished' is green and looks like the default; easy to remove food by accident when I only wanted the date.", "screenshot": "/home/claude/uitest/run/slot3/015.png"},
+    {"section": "chat", "severity": "minor", "what": "After sending a message the suggestion buttons disappeared and the counter jumped from 10 to 8 foods to check though the reply only mentioned milk. Unclear what else changed.", "screenshot": "/home/claude/uitest/run/slot3/009.png"},
+    {"section": "you", "severity": "minor", "what": "About a month in, the screen says 0 days in a row and 'Nothing logged this week', even though the chat shows I logged 'Ate out'. Felt discouraging and wrong.", "screenshot": "/home/claude/uitest/run/slot3/004.png"}
+  ],
+  "tasks": [
+    {"task": "just look around and decide if you'd keep this app", "done": true, "actions": 5, "note": "Visited all three tabs. Looks nice, but content (recipes, replies) made me doubtful."},
+    {"task": "say something to Pronto in your own words about your week", "done": true, "actions": 3, "note": "Sent it, waited 150 s, got a one-line reply that only handled the milk."},
+    {"task": "see what is in your fridge and what goes off first", "done": true, "actions": 8, "note": "Could see expired stuff sorted, but not what goes off next among good food. Mis-tapped 'Mark old fresh food as gone', cancelled fine."}
+  ],
+  "would_keep_using": false,
+  "quote": "It looks cute, but I waited two and a half minutes to be told it crossed off my milk, and it keeps telling me to cook orange juice with jam."
+}

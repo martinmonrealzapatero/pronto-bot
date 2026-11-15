@@ -1,0 +1,33 @@
+{
+  "id": "panelA-P06",
+  "sections": {
+    "chat": {"used": true, "score": 3, "why": "Clean dark layout, the + / message box / send fit a thumb fine and the suggestion chips are handy. But old answer buttons (the weekly bin question) hang around forever, the chat greys them out after I tapped something else, and the 'Choose a photo' option in the + sheet just did nothing twice. Feedback buttons on the meal ideas (1/2/3/Ate out/Skipped) sit under the bottom tab bar."},
+    "replies": {"used": true, "score": 2, "why": "Meal ideas were genuinely good: three quick dishes using my rocket and spinach, with times. Receipt summary was short and clear. But when I talked about my week (tired, want to eat healthier) it ignored all of it and said my fridge was 'nearly empty' while the header said 5 foods to check. Asking how long cooked rice keeps got a dodge: 'go by your usual guidance', no number, after 18 seconds, even though 'How long do leftovers keep?' is one of its own suggestion chips. 'What's in my fridge?' just gave a link instead of a list."},
+    "fridge": {"used": true, "score": 4, "why": "Best part. 'Check these first' with red 'past date' tiles is obvious, tapping mushrooms showed the date and three clear choices, and Undo appeared right away. Counters were a bit odd: removing one food dropped 'to check' from 5 to 3, and Quick check then said '1 of 4' while the badge said 3."},
+    "quick_check": {"used": true, "score": 3, "why": "Opened by accident. Swipe card for each food is fast and fun, but there's no visible close/X, I had to use the phone's back to get out, and the count (1 of 4) didn't match the '3 to check' badge."},
+    "you": {"used": false, "score": null, "why": ""},
+    "receipt": {"used": true, "score": 3, "why": "Once it went through it was quick and the summary (11 items, use first: rocket, spinach) plus 'Looks right / Something's off' is great. But 'Choose a photo' from the gallery failed silently twice; only 'Take a photo' worked. On the bus I'd normally pick a photo I already took."},
+    "overall": {"used": true, "score": 3, "why": "Looks nice and modern, three tabs are easy to get around one-handed. Waiting 16 to 18 s for replies on a tired evening is long, and the chat and the fridge sometimes disagree about what I have."},
+    "easy_to_learn": {"used": true, "score": 3, "why": "Fridge and meal ideas needed no instructions. I had to guess why 'Choose a photo' did nothing and try three times before finding that 'Take a photo' worked. Had to guess how to leave Quick check. The top-of-chat history still shows the sign-up form text from a month ago, which is confusing."}
+  },
+  "issues": [
+    {"section": "receipt", "severity": "blocker", "what": "'Choose a photo' in the + sheet closes the sheet and nothing happens (no picker, no message), twice in a row. Expected the gallery to open. Only 'Take a photo' worked.", "screenshot": "/home/claude/uitest/run/slot6/022.png"},
+    {"section": "replies", "severity": "major", "what": "Asked how long cooked rice keeps in the fridge; Pronto refused to give any time ('go by your usual guidance'). The app suggests 'How long do leftovers keep?' as a chip, so I expected a real answer like 'about a day or so, eat it soon'.", "screenshot": "/home/claude/uitest/run/slot6/017.png"},
+    {"section": "replies", "severity": "major", "what": "Telling Pronto about my week (tired, eating takeaway, want healthier) got a reply that ignored everything and said my fridge looked nearly empty, while the header badge showed 5 foods to check. Expected some acknowledgement and an easy healthy idea.", "screenshot": "/home/claude/uitest/run/slot6/008.png"},
+    {"section": "chat", "severity": "major", "what": "Rating buttons under the meal ideas (1, 2, 3, Ate out, Skipped) are placed at the very bottom, under the tab bar, so I can't see or tap them without scrolling and risk hitting a tab instead.", "screenshot": "/home/claude/uitest/run/slot6/028.png"},
+    {"section": "chat", "severity": "minor", "what": "The weekly 'Did anything go in the bin?' card appears twice in the chat and its buttons get greyed out as soon as I tap something else, so I couldn't answer it later.", "screenshot": "/home/claude/uitest/run/slot6/002.png"},
+    {"section": "replies", "severity": "minor", "what": "'What's in my fridge?' chip answers with only an 'Open your fridge' button. Expected a short list right in the chat.", "screenshot": "/home/claude/uitest/run/slot6/003.png"},
+    {"section": "fridge", "severity": "minor", "what": "Counters disagree: after removing mushrooms '5 to check' became '3 to check', then Quick check said '1 of 4'.", "screenshot": "/home/claude/uitest/run/slot6/012.png"},
+    {"section": "quick_check", "severity": "minor", "what": "Quick check sheet has no close button; I had to use the phone's back gesture to leave. The toast 'Hide' X is only 34x38 px.", "screenshot": "/home/claude/uitest/run/slot6/013.png"},
+    {"section": "overall", "severity": "minor", "what": "Replies take 9 to 18 seconds; long when tired and on a bus.", "screenshot": "/home/claude/uitest/run/slot6/016.png"}
+  ],
+  "tasks": [
+    {"task": "say something to Pronto in your own words about your week", "done": true, "actions": 3, "note": "Sent fine, but the reply ignored what I said and contradicted the fridge count."},
+    {"task": "find a food that is about to go off and decide what to do with it", "done": true, "actions": 3, "note": "Fridge tab showed past-date foods right away; marked mushrooms 'Threw it away', Undo offered. Nothing was 'about to' go off, everything was already past date."},
+    {"task": "ask Pronto a cooking question (for example how long leftovers keep)", "done": false, "actions": 3, "note": "Asked about cooked rice; got no actual time, just 'freeze it' and 'when in doubt throw it out'."},
+    {"task": "add a supermarket receipt (photo)", "done": true, "actions": 7, "note": "'Choose a photo' failed twice silently; third try with 'Take a photo' worked, 11 items read and summarised."},
+    {"task": "find out what you could cook tonight", "done": true, "actions": 3, "note": "Three quick dishes using rocket and spinach from the receipt. Good."}
+  ],
+  "would_keep_using": true,
+  "quote": "The fridge bit and the dinner ideas are actually useful, but if I can't pick a receipt from my gallery on the bus and it won't even tell me how long rice keeps, I'm just going to google it."
+}

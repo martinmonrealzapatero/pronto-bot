@@ -1,0 +1,33 @@
+{
+  "id": "panelA-P03",
+  "sections": {
+    "chat": {"used": true, "score": 2, "why": "Clean dark layout and big enough buttons, but the history is a mess: three identical 'Your week with Pronto' cards stacked, each still with live None/A little/Some/A lot buttons, and a big 'Add your first receipt' card stuck at the bottom even though I'm supposed to be 3 months in. The starter chips vanished after my first message, so I had to type everything."},
+    "replies": {"used": true, "score": 2, "why": "With an empty fridge Pronto said 'Nothing in your fridge needs using in the next 3 days' and 'Your list looks up to date to me', which is false reassurance. It ignored 'friends over and they ate a lot' completely. After the receipt the cod ideas were decent and quick, but titled 'Lunch today (1 serving)' when my profile says dinner only, and I feed a family."},
+    "fridge": {"used": true, "score": 4, "why": "Once filled it is good: Use first box with Cod/Sausages 'today', shelves, tap a food for a sheet with Finished / Opened / Froze it / Threw it away / Ideas. That is exactly what a waste-less person wants. Small oddity: header says '2 use by tomorrow' while the cards say 'today'. Before the receipt it was simply empty, no history from my 3 months."},
+    "quick_check": {"used": false, "score": null, "why": ""},
+    "you": {"used": true, "score": 3, "why": "Settings are clear and tappable (cooking for, time, ideas for, going away). Streak says 0 days and 1 receipt, which does not match a 3-month user. Long page, I only glanced."},
+    "receipt": {"used": true, "score": 4, "why": "Fast: + then a small menu (Take a photo / Choose a photo / Choose a PDF), read in about 8 s, listed 10 items with total and use-first. The extra 'Something's off / Looks right' then 'quick favour, photograph your labels' is one step too many but has a Skip."},
+    "overall": {"used": true, "score": 3, "why": "Looks modern and the three tabs are obvious. But my account looked brand new: empty fridge, 'first receipt' card, 0 streak. For a 3-month user that kills trust. Fridge sheet and receipt reading are the strong parts."},
+    "easy_to_learn": {"used": true, "score": 3, "why": "Tabs, + button and fridge cards explain themselves. I had to guess what the None/A little/Some/A lot buttons belonged to (had to scroll up to find 'did anything go in the bin'), and there is no visible way to tell Pronto about guests eating food except typing, which it then ignored. The 'today use first: Cod' pill at the top was not obviously tappable until I tried."}
+  },
+  "issues": [
+    {"section": "overall", "severity": "blocker", "what": "Account set up as 3 months in shows an empty fridge, 'Add your first receipt' card, 0-day streak and 1 receipt. Expected my existing long list. Could not do 'find a food about to go off' until I added a new receipt.", "screenshot": "/home/claude/uitest/run/slot3/002.png"},
+    {"section": "replies", "severity": "major", "what": "With an empty fridge, asked what will go bad soon, Pronto answered 'Nothing in your fridge needs using in the next 3 days' instead of saying the list is empty. Next reply then said the list is empty. Inconsistent.", "screenshot": "/home/claude/uitest/run/slot3/006.png"},
+    {"section": "replies", "severity": "major", "what": "'We had friends over yesterday, they ate a lot' got 'Your list looks up to date to me'. Expected it to ask what they ate or offer to clear items. Task not achievable.", "screenshot": "/home/claude/uitest/run/slot3/013.png"},
+    {"section": "chat", "severity": "major", "what": "Three identical 'Your week with Pronto / Nothing logged' summaries stacked, all with active answer buttons. Expected one, and old ones disabled.", "screenshot": "/home/claude/uitest/run/slot3/007.png"},
+    {"section": "chat", "severity": "minor", "what": "'Add your first receipt' card stays pinned under every reply, even after chatting; starter chips disappear after first message.", "screenshot": "/home/claude/uitest/run/slot3/010.png"},
+    {"section": "replies", "severity": "major", "what": "Cod ideas titled 'Lunch today (1 serving)' while profile says Ideas for: Dinner. Serving count of 1 ignores family (profile default 1 person, never asked).", "screenshot": "/home/claude/uitest/run/slot3/025.png"},
+    {"section": "fridge", "severity": "minor", "what": "Counter says '2 use by tomorrow' but Cod and Sausages cards say 'today'. Pick one wording.", "screenshot": "/home/claude/uitest/run/slot3/020.png"},
+    {"section": "replies", "severity": "minor", "what": "Ideas with cod took over 10 s with no typing indicator visible; I thought it had hung.", "screenshot": "/home/claude/uitest/run/slot3/024.png"},
+    {"section": "fridge", "severity": "minor", "what": "Fresh cod bought today is marked use by today with only 'Pronto's estimate'. Cautious, but feels alarmist.", "screenshot": "/home/claude/uitest/run/slot3/022.png"}
+  ],
+  "tasks": [
+    {"task": "find a food that is about to go off and decide what to do with it", "done": true, "actions": 8, "note": "Fridge empty at first and chat falsely said nothing to use; only possible after adding a receipt. Then Use first > Cod > Ideas with cod worked well."},
+    {"task": "find out what you could cook tonight", "done": false, "actions": 3, "note": "Before receipt: 'fridge list is empty'. Later cod ideas came, but labelled lunch, not tonight."},
+    {"task": "tell Pronto you had friends over and they ate a lot", "done": false, "actions": 3, "note": "Pronto said list looks up to date and changed nothing."},
+    {"task": "add a supermarket receipt (photo)", "done": true, "actions": 4, "note": "Smooth, 10 items in about 8 s."},
+    {"task": "just look around and decide if you'd keep this app", "done": true, "actions": 2, "note": "Fridge is nice, chat replies not trustworthy yet."}
+  ],
+  "would_keep_using": false,
+  "quote": "The fridge screen is clever, but when the bot tells me nothing is going off in an empty fridge and ignores my guests, I don't trust it with my food."
+}

@@ -1,0 +1,32 @@
+{
+  "id": "panelA-P06",
+  "sections": {
+    "chat": {"used": true, "score": 3, "why": "Chips at the bottom are handy for one thumb and the + menu for receipts is clear. But my own long message overflowed off the left edge of the screen, scrolling jumps so far I couldn't read the top of a long reply, and after 'What should I cook tonight?' the screen landed on buttons '1 2 3 Ate out' with the actual ideas scrolled out of view."},
+    "replies": {"used": true, "score": 2, "why": "Receipt reading was great (11 items, 'use first: rocket, spinach') and 'finished the bread, mushrooms went in the bin' was understood. But both food-safety questions got a hedge: leftovers 'I don't have a fridge time I can vouch for', reheating rice 'I can't give you a firm answer, so I won't guess'. Those are the most basic questions and it took 15-19 s to say nothing useful. Also bread (eaten) and mushrooms (binned) were both just 'marked as gone'."},
+    "fridge": {"used": true, "score": 4, "why": "Easy to see what's past its date, food sheet shows use-by and what's left, 'Threw it away' with an Undo toast is exactly right. The x buttons on each food are tiny (26 px) for a thumb on a moving bus, and the header badge said 4 to check while the fridge said 5."},
+    "quick_check": {"used": false, "score": null, "why": ""},
+    "you": {"used": false, "score": null, "why": ""},
+    "receipt": {"used": true, "score": 4, "why": "Photo to fridge in about 20 s, clear summary with Looks right / Something's off. Tapping + opens a menu (take photo, choose photo, PDF) which is one extra step but obvious."},
+    "overall": {"used": true, "score": 3, "why": "Looks nice and the three tabs are simple. Slow replies (often 10-19 s of 'Pronto is thinking') are rough when you're tired, and asking 'what's in my fridge' in chat just gives a link to the fridge tab after a wait."},
+    "easy_to_learn": {"used": true, "score": 3, "why": "Fridge and receipt needed no guessing. I had to guess what the '1 2 3' buttons under the dinner ideas meant because the ideas weren't on screen, and whether the '4 foods to check' badge and the fridge's '5 to check' were the same thing. Had to scroll twice to try to read one reply."}
+  },
+  "issues": [
+    {"section": "replies", "severity": "major", "what": "Asked 'can I reheat rice from yesterday' and 'how long do leftovers keep'; both times Pronto refused to give a fridge time and just said 'when in doubt, throw it out'. Expected a plain safe guideline, e.g. eat within a day or two and reheat until piping hot.", "screenshot": "/home/claude/uitest/run/slot6/024.png"},
+    {"section": "chat", "severity": "major", "what": "After tapping 'What should I cook tonight?' the view showed only the buttons '1 2 3 Ate out Skipped...' with the meal ideas scrolled off the top, so the numbers meant nothing. Expected the reply to scroll to its start.", "screenshot": "/home/claude/uitest/run/slot6/029.png"},
+    {"section": "chat", "severity": "major", "what": "My own longer message bubble overflowed past the left edge of the screen, text cut off.", "screenshot": "/home/claude/uitest/run/slot6/015.png"},
+    {"section": "chat", "severity": "minor", "what": "One scroll jumps a whole screen, so I couldn't land on the start of the long leftovers reply (went from the bottom of it straight to messages above it).", "screenshot": "/home/claude/uitest/run/slot6/011.png"},
+    {"section": "overall", "severity": "minor", "what": "Replies are slow: leftovers answer over 10 s, rice answer 19 s, even 'What's in my fridge?' waited several seconds just to show a link to the fridge tab.", "screenshot": "/home/claude/uitest/run/slot6/009.png"},
+    {"section": "fridge", "severity": "minor", "what": "The x 'is finished' buttons on food cards are 26x26 px, too small for one thumb on the bus.", "screenshot": "/home/claude/uitest/run/slot6/005.png"},
+    {"section": "fridge", "severity": "minor", "what": "Chat header badge said '4 foods to check' while the fridge said '5 to check' at the same time.", "screenshot": "/home/claude/uitest/run/slot6/005.png"},
+    {"section": "replies", "severity": "minor", "what": "I said I finished the bread and the mushrooms went in the bin; reply lumped both as 'marked as gone', no difference between eaten and wasted, and the weekly 'did anything go in the bin' question stayed as a separate prompt.", "screenshot": "/home/claude/uitest/run/slot6/015.png"}
+  ],
+  "tasks": [
+    {"task": "say something to Pronto in your own words about your week", "done": true, "actions": 3, "note": "Understood the bread and mushrooms and updated the fridge. Ignored the 'rough week' bit, which is fine."},
+    {"task": "find a food that is about to go off and decide what to do with it", "done": true, "actions": 4, "note": "Fridge tab, tapped courgettes (past 29 Oct), Threw it away, Undo toast. Also binned the cod. Smooth."},
+    {"task": "ask Pronto a cooking question (for example how long leftovers keep)", "done": false, "actions": 5, "note": "Asked twice (leftovers chip and rice in my own words). Got hedges both times, no actual answer."},
+    {"task": "add a supermarket receipt (photo)", "done": true, "actions": 3, "note": "+ then Choose a photo, read in about 20 s, good summary."},
+    {"task": "find out what you could cook tonight", "done": false, "actions": 2, "note": "Reply came but the screen only showed the 1/2/3 buttons, the ideas were off screen and I ran out of actions before scrolling up."}
+  ],
+  "would_keep_using": true,
+  "quote": "The fridge bit and the receipt thing actually work, but if I ask whether my rice is safe and it just says 'when in doubt throw it out' after 20 seconds, I'll just google it."
+}

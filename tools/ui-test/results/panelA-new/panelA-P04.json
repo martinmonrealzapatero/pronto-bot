@@ -1,0 +1,33 @@
+{
+  "id": "panelA-P04",
+  "sections": {
+    "chat":        {"used": true,  "score": 3, "why": "Clean screen, big bubbles, the + and Send are obvious, and the suggestion chips are a nice start. But the chat fills with stuff I didn't say: the 'mark old food as gone' question from the Fridge tab gets copied in, and my Cancel shows up as '👍 Got it.', which reads like it went ahead. Suggestion chips vanished after my first message, and the wait for replies (18 s, then 150 s) is way too long for me."},
+    "replies":     {"used": true,  "score": 2, "why": "I asked how long cooked rice keeps and got 'I don't have a firm number, so I won't guess one'. That's the one thing I wanted, a number. The safety tip after it was fine but generic. 'We finished the feta' worked ('marked feta as gone'), but it took two and a half minutes and there was no Undo, unlike the Fridge tab."},
+    "fridge":      {"used": true,  "score": 4, "why": "Best part. 'Check these first' with red 'past date' tiles is obvious, tapping a food gives a clear card with date, what's left and three plain buttons, and there's an Undo toast. 'Mark old fresh food as gone' asks first and offers 24h undo, good. Downside: 8 of 9 foods are all 'past date', so 'about to go off' just means 'everything is old', with no ranking I could see."},
+    "quick_check": {"used": false, "score": null, "why": ""},
+    "you":         {"used": true,  "score": 3, "why": "Settings are easy to change with big chips. But it's a long scroll, and data/privacy sits at the very bottom, under streak and help stuff. A big '0 days in a row' up top after a month feels like a telling-off, and 'Nothing logged this week yet' stayed there even after I threw out the beef, finished the feta and answered the bin question."},
+    "receipt":     {"used": false, "score": null, "why": ""},
+    "overall":     {"used": true,  "score": 3, "why": "Looks good: dark theme, friendly mascot, three clear tabs. Getting around is easy because there are only three places. But the chat is slow and doesn't feel in sync with the other tabs (my bin answer and actions didn't show on You), so I couldn't trust what the app knows."},
+    "easy_to_learn": {"used": true, "score": 3, "why": "Fridge and the food card made sense straight away. I had to guess whether Cancel had cancelled, because the chat said 'Got it'. I had to guess where data info lives (scrolled twice on You before finding it). And I had to guess whether the 'Did anything go in the bin' buttons were still live, because I tapped 'None' by accident and it was taken with no way back."}
+  },
+  "issues": [
+    {"section": "replies", "severity": "major", "what": "Asked 'how long does cooked rice keep in the fridge?' and Pronto refused to give any number of days. For a common leftovers question I expected a simple answer like '1 day, or freeze it', especially since there's a 'How long do leftovers keep?' chip.", "screenshot": "/home/claude/uitest/run/slot4/005.png"},
+    {"section": "chat", "severity": "major", "what": "Saying 'we finished the feta' took about 150 seconds to get a reply (the rice question took 18 s). For a one-tap job like that I'd have given up and closed the app.", "screenshot": "/home/claude/uitest/run/slot4/015.png"},
+    {"section": "chat", "severity": "major", "what": "Tapping Cancel on 'Mark old fresh food as gone?' in Fridge put the question into the chat and answered it with '👍 Got it.', so it looks like the food was marked gone. I expected Cancel to leave nothing in the chat, or to say 'OK, nothing changed'.", "screenshot": "/home/claude/uitest/run/slot4/013.png"},
+    {"section": "chat", "severity": "minor", "what": "I mis-tapped 'None' on the weekly 'Did anything go in the bin?' question and it saved straight away with no undo or change option.", "screenshot": "/home/claude/uitest/run/slot4/002.png"},
+    {"section": "replies", "severity": "minor", "what": "Marking feta finished through chat gave no Undo button, but doing the same in Fridge did. These should work the same way.", "screenshot": "/home/claude/uitest/run/slot4/015.png"},
+    {"section": "you", "severity": "minor", "what": "'Nothing logged this week yet' and a 0-day streak stayed after I'd thrown away the beef, finished the feta and answered the bin question. Either those don't count, which the screen doesn't explain, or the screen is out of date.", "screenshot": "/home/claude/uitest/run/slot4/012.png"},
+    {"section": "you", "severity": "minor", "what": "'How Pronto uses your data' only shows up after two scrolls, at the very bottom of You. I expected a privacy link closer to the top or in a header menu. The sheet itself was short and clear.", "screenshot": "/home/claude/uitest/run/slot4/018.png"},
+    {"section": "fridge", "severity": "minor", "what": "Almost everything shows 'past date' (8 of 9), so I couldn't find a food that's 'about to' go off. There's no 'use soon' level between fine and too late.", "screenshot": "/home/claude/uitest/run/slot4/007.png"},
+    {"section": "chat", "severity": "minor", "what": "The suggestion chips (cook tonight, 15 minutes, leftovers) disappeared after my first message, and I didn't see a way to bring them back.", "screenshot": "/home/claude/uitest/run/slot4/005.png"}
+  ],
+  "tasks": [
+    {"task": "ask Pronto a cooking question (for example how long leftovers keep)", "done": true, "actions": 3, "note": "Typed a question about cooked rice. Got an answer after 18 s, but it refused to give a number of days."},
+    {"task": "just look around and decide if you'd keep this app", "done": true, "actions": 2, "note": "Looked at You and Fridge. It looks nice and Fridge is clear, but the chat is slow and doesn't line up with the other tabs."},
+    {"task": "find a food that is about to go off and decide what to do with it", "done": true, "actions": 4, "note": "Fridge > Check these first > Minced beef (use by 19 Oct) > Threw it away, then got an Undo toast. Easy. A random mis-tap on 'Mark old fresh food as gone' first, then Cancel."},
+    {"task": "tell Pronto you finished a food", "done": true, "actions": 3, "note": "Typed 'we finished the feta' in chat. It worked, but took about 150 s and had no Undo."},
+    {"task": "find out what Pronto does with your data", "done": true, "actions": 4, "note": "You > scroll twice > How Pronto uses your data. The short sheet was clear, with a link to the full notice."}
+  ],
+  "would_keep_using": false,
+  "quote": "The fridge bit is neat, but I waited two and a half minutes to tell it I ate some feta, and it wouldn't even tell me how long rice lasts. I'm not doing that on a weeknight."
+}

@@ -1,0 +1,34 @@
+{
+  "id": "panelA-P02",
+  "sections": {
+    "chat": {"used": true, "score": 2, "why": "Starts clean with clear quick buttons, but after the receipt the 'Add your first receipt' card stays on screen, the reply with 'Looks right / Something's off' sits half under the header or under the message box, and scrolling jumps from the very top to the very bottom so I never saw the middle of the recipe reply or the '1 2 3' buttons properly. My tap on 'Looks right' landed in the text box instead."},
+    "replies": {"used": true, "score": 4, "why": "Receipt summary was short and useful ('11 items, €18.09, use first: Rocket, Spinach'). Asking what to do with the rocket gave three concrete 15 to 40 minute ideas that use rocket first. But it took 27 seconds, and 'What's in my fridge?' just answered with a link, nothing about what goes off first."},
+    "fridge": {"used": true, "score": 3, "why": "Shelves with icons look nice and the day counts are readable, but it's sorted by shelf, not by date, so the 2-day rocket and spinach are below the fold. Rocket and spinach have the identical icon. Day colours are green vs orange, which I can't tell apart; luckily the number is there. Tapping a food gives a date and status buttons but no 'what can I cook with this', and 'Finished' is pre-highlighted green, easy to hit by mistake. The 26 px ✕ on every tile is tiny and sits right on the tile."},
+    "quick_check": {"used": false, "score": null, "why": ""},
+    "you": {"used": true, "score": 3, "why": "Clear streak and receipt count, 'Going away' is handy. Long explanatory texts I didn't read. Nothing about money saved, which is why I'm here."},
+    "receipt": {"used": true, "score": 4, "why": "Plus button opens a clear sheet (photo, choose photo, PDF), receipt read in seconds into 11 foods on the right shelves. Odd that 'Leftovers' appeared from a supermarket receipt."},
+    "overall": {"used": true, "score": 3, "why": "Good looking dark design and three obvious tabs. Getting around is fine; the chat scrolling and hidden buttons are the main annoyance. The orange 'in 2 days use first: Rocket' badge at the top is the most useful thing in the app."},
+    "easy_to_learn": {"used": true, "score": 3, "why": "Tabs and quick buttons explained themselves. I had to guess where the receipt confirmation buttons went (hidden under the header), what the '1 2 3 / Ate out / Skipped' buttons mean (no question visible above them), and how to get from a food that's going off to a recipe (no button for it, I had to type in the chat)."}
+  },
+  "issues": [
+    {"section": "chat", "severity": "major", "what": "After the receipt was read, the 'Looks right / Something's off' buttons were hidden under the header or the message box; tapping 'Looks right' focused the text field instead. Expected the newest reply to scroll fully into view above the composer.", "screenshot": "/home/claude/uitest/run/slot2/009.png"},
+    {"section": "chat", "severity": "major", "what": "Scrolling jumps all the way to top or bottom; the middle of the recipe reply and the question for the '1 2 3 / Ate out / Skipped' buttons were never readable, so those buttons made no sense.", "screenshot": "/home/claude/uitest/run/slot2/021.png"},
+    {"section": "chat", "severity": "minor", "what": "'Add your first receipt' card and empty-fridge style prompts still shown after a receipt was already added.", "screenshot": "/home/claude/uitest/run/slot2/007.png"},
+    {"section": "fridge", "severity": "major", "what": "Fridge is grouped by shelf, not by date, so the foods going off first (rocket, spinach, 2 days) are below the fold. Expected a 'use first' row at the top.", "screenshot": "/home/claude/uitest/run/slot2/011.png"},
+    {"section": "fridge", "severity": "major", "what": "Food detail sheet for a food about to go off offers only status buttons (Finished, Opened, Froze, Threw away), no 'what can I cook with it'. I had to go to the chat and type.", "screenshot": "/home/claude/uitest/run/slot2/013.png"},
+    {"section": "fridge", "severity": "minor", "what": "'Finished' is pre-highlighted in bright green in the food sheet; a fast tapper will mark food finished by accident. Expected Close or a neutral default.", "screenshot": "/home/claude/uitest/run/slot2/013.png"},
+    {"section": "fridge", "severity": "minor", "what": "Urgency shown by green vs orange day counts, hard for red-green colour-blind users; ✕ buttons are only 26x26 px and overlap the tile corner.", "screenshot": "/home/claude/uitest/run/slot2/012.png"},
+    {"section": "fridge", "severity": "minor", "what": "Rocket and spinach share the same icon; penne shows a plate of spaghetti like the lasagne; 'Leftovers' appears from a supermarket receipt on day 1.", "screenshot": "/home/claude/uitest/run/slot2/012.png"},
+    {"section": "replies", "severity": "minor", "what": "Reply to a typed question took 27 seconds with no clear progress on screen.", "screenshot": "/home/claude/uitest/run/slot2/017.png"},
+    {"section": "replies", "severity": "minor", "what": "'What's in my fridge?' only replies with an 'Open your fridge' link; expected a one-line summary of what goes off first.", "screenshot": "/home/claude/uitest/run/slot2/023.png"},
+    {"section": "you", "severity": "minor", "what": "Download text says the file includes 'messages', while the chat footer says what I send is not stored. Confusing; check against the privacy notice.", "screenshot": "/home/claude/uitest/run/slot2/024.png"},
+    {"section": "you", "severity": "minor", "what": "My goal is saving money but nothing shows spending or food saved; only the receipt total in one chat message.", "screenshot": "/home/claude/uitest/run/slot2/024.png"}
+  ],
+  "tasks": [
+    {"task": "find a food that is about to go off and decide what to do with it", "done": true, "actions": 9, "note": "Had to add a receipt first (fridge empty). Found rocket (2 days) after scrolling the fridge; food sheet had no cooking option so I typed in the chat and got 3 rocket recipes."},
+    {"task": "find out what you could cook tonight", "done": true, "actions": 2, "note": "The rocket question returned 'Tonight (1 serving)' with three ideas; reading them needed awkward scrolling."},
+    {"task": "see what is in your fridge and what goes off first", "done": true, "actions": 3, "note": "Fridge tab shows everything by shelf; what goes off first only clear from the orange badge at the top of the chat, not from the fridge order."}
+  ],
+  "would_keep_using": true,
+  "quote": "The rocket ideas were spot on, but I shouldn't have to hunt under the header for buttons or scroll a shelf to see what's dying first."
+}

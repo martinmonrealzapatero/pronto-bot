@@ -1,0 +1,29 @@
+{
+  "id": "panelA-P10",
+  "sections": {
+    "chat": {"used": true, "score": 2, "why": "Input bar and bottom tabs are clear and big enough. But the chat history is cluttered: the same 'Tonight' ideas card and the same 'Your week with Pronto' bin question each appear twice, so I scroll through repeats. The quick-question chips vanished after I used one, so when I came back to ask for dinner ideas there was nothing to tap and I would have to type."},
+    "replies": {"used": true, "score": 3, "why": "The leftovers answer was short, correct and useful (2 hours to cool, 3 to 4 days in fridge, reheat until steaming). The dinner ideas are bad though: 'Pan of jam and oats' listed twice as idea 1 and 2, which is not a dinner and looks broken."},
+    "fridge": {"used": true, "score": 3, "why": "Days-past labels and the '16 to check' count are clear and the tiles are big. But stale stuff like cod 87 days past was still sitting there, and after the check Oats showed up twice (once 'still there?' and once in Cupboard x2), which confused me."},
+    "quick_check": {"used": true, "score": 4, "why": "Fast and fun: swipe or tap Gone / Still here, big buttons, '1 of 6' progress, a clear 'Thanks, that's all 6' at the end. Downsides: it only takes 6 of the 16 so I had to start it again, and the counter after the first round still said 10 to check with Mushrooms 64 days past left out of the first batch."},
+    "you": {"used": true, "score": 4, "why": "Cooking time chips are obvious, one tap and it saved. The '✓ Saved' message appeared below the fold behind the tab bar so I could not see it confirm, and the chips jumped position when the selection changed."},
+    "receipt": {"used": false, "score": null, "why": ""},
+    "overall": {"used": true, "score": 3, "why": "Looks nice, dark theme, tabs easy to get around. The duplicated messages and the jam-and-oats dinner make it feel unfinished."},
+    "easy_to_learn": {"used": true, "score": 4, "why": "Everything I tried was obvious from the screen: the chip for leftovers, the red '16 foods to check' badge leading to the check, the cooking time chips. Had to guess: why the check stopped at 6 when it said 16, and where the question chips went after first use."}
+  },
+  "issues": [
+    {"section": "replies", "severity": "major", "what": "Dinner ideas list 'Pan of jam and oats' twice as ideas 1 and 2. Duplicate and not a real dinner; I expected 3 different savoury ideas.", "screenshot": "/home/claude/uitest/run/slot4/001.png"},
+    {"section": "chat", "severity": "major", "what": "The same ideas card and the same weekly summary with bin buttons appear twice in the chat history, so there are two sets of None/A little/Some/A lot buttons. Expected each once.", "screenshot": "/home/claude/uitest/run/slot4/001.png"},
+    {"section": "chat", "severity": "minor", "what": "Suggestion chips (What should I cook tonight?, etc.) disappear after tapping one, so on returning to the chat there is no quick way to ask for ideas. Expected them to stay or come back.", "screenshot": "/home/claude/uitest/run/slot4/022.png"},
+    {"section": "quick_check", "severity": "minor", "what": "Badge says 16 foods to check but quick check only does 6, then the page still shows 10 to check and I had to start again. Expected it to go through all, or say '6 of 16'.", "screenshot": "/home/claude/uitest/run/slot4/011.png"},
+    {"section": "fridge", "severity": "minor", "what": "After marking items in the check, Oats appears twice: once under 'Check these first' as 'still there?' and once in Cupboard x2. Confusing which is real.", "screenshot": "/home/claude/uitest/run/slot4/017.png"},
+    {"section": "you", "severity": "minor", "what": "The '✓ Saved' confirmation after changing cooking time shows below the visible area behind the tab bar, so I could not see it saved. Chips also shift position when the tick is added.", "screenshot": "/home/claude/uitest/run/slot4/019.png"}
+  ],
+  "tasks": [
+    {"task": "ask Pronto a cooking question (how long leftovers keep)", "done": true, "actions": 2, "note": "Tapped the ready-made chip, good clear answer."},
+    {"task": "do the quick check of foods Pronto is unsure about", "done": true, "actions": 13, "note": "Did one full round of 6 and part of a second; closed early from impatience. Needed two rounds because it only takes 6 at a time."},
+    {"task": "change something about you (servings, meal times or diet)", "done": true, "actions": 2, "note": "Changed weekday cooking time to 15-30 min, one tap."},
+    {"task": "check dinner ideas afterwards", "done": false, "actions": 2, "note": "Chip was gone, gave up instead of typing."}
+  ],
+  "would_keep_using": true,
+  "quote": "The swipe check is quick and the leftovers answer was spot on, but jam and oats for dinner twice? Dai, no."
+}

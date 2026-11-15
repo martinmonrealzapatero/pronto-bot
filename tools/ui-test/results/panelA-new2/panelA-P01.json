@@ -1,0 +1,30 @@
+{
+  "id": "panelA-P01",
+  "sections": {
+    "chat": {"used": true, "score": 3, "why": "Big green 'Add a receipt' button and the + both work and the sheet is clear. But the top of the chat is a wall of old sign-up history, the yellow 'in 2 days' badge sits on top of the header and covers messages, and after a receipt the quick-reply chips run under the message box."},
+    "replies": {"used": true, "score": 3, "why": "Fast and right: 6 items, store, total, Looks right / Something's off. But it says 'your fresh foods are fine for several days' while the badge above says the lasagne goes off in 2 days, so which is it? The euro amount shows a slashed zero (16.6Ø) that looks like a typo."},
+    "fridge": {"used": true, "score": 4, "why": "Empty state is clear with one button back to the chat. After the receipt, 'Use first' with the lasagne and '2 days' is exactly what I wanted, at the top, no reading needed. Lasagne shows twice (Use first and Middle shelf), a bit noisy."},
+    "quick_check": {"used": false, "score": null, "why": ""},
+    "you": {"used": true, "score": 3, "why": "The data summary sheet is short and actually reassuring. But to get there I scrolled twice past streak, cooking time, going away, five menu rows. Data and leaving are at the very bottom, and 'Leave and delete my data' sits half hidden behind the tab bar."},
+    "receipt": {"used": true, "score": 4, "why": "Choose a photo, about 8 seconds, done. No crop, no questions. Exactly my level of patience."},
+    "overall": {"used": true, "score": 3, "why": "Looks nice and dark, tabs are obvious. Things overlap at the edges (badge over header, chips under input, red button under tab bar) which feels unfinished."},
+    "easy_to_learn": {"used": true, "score": 4, "why": "Everything I tried worked first time without instructions. Only guess: where privacy lives. Nothing in the chat or tabs says 'data' or 'privacy', I had to assume it was under You and scroll to the end."}
+  },
+  "issues": [
+    {"section": "chat", "severity": "minor", "what": "The 'in 2 days / use first: Ready lasagne' badge floats over the chat header and covers the top messages. Expected it inside the header or as a slim bar that doesn't overlap.", "screenshot": "/home/claude/uitest/run/slot1/007.png"},
+    {"section": "chat", "severity": "minor", "what": "After the receipt reply, the quick-reply chips continue below the fold and the 'Only 15 minutes today' chip slides under the message box. Expected them to scroll fully into view or sit above the input.", "screenshot": "/home/claude/uitest/run/slot1/007.png"},
+    {"section": "replies", "severity": "major", "what": "Receipt reply says 'Your fresh foods are fine for several days' but the lasagne goes off in 2 days, and the fridge puts it under 'Use first'. Expected the reply to name the lasagne as the thing to eat first.", "screenshot": "/home/claude/uitest/run/slot1/007.png"},
+    {"section": "replies", "severity": "minor", "what": "Price shows as '€16.6Ø' with a slashed zero; the font makes it look like a misread receipt. Also a stray leading space before 'Your fresh foods'.", "screenshot": "/home/claude/uitest/run/slot1/007.png"},
+    {"section": "chat", "severity": "minor", "what": "Opening the chat shows old sign-up messages ('Open the sign-up form', 'That wasn't me', onboarding Q&A) above everything. Expected a fresh start once I'm in.", "screenshot": "/home/claude/uitest/run/slot1/001.png"},
+    {"section": "you", "severity": "major", "what": "'How Pronto uses your data' is at the bottom of a long You page, two scrolls below streak, cooking time and going-away settings. Expected a visible 'Privacy' or 'Your data' row near the top, or a link in the chat.", "screenshot": "/home/claude/uitest/run/slot1/012.png"},
+    {"section": "you", "severity": "minor", "what": "The 'Leaving' section's red 'Leave and delete my data' button is cut off by the bottom tab bar at the end of the scroll, so it is half hidden and easy to mis-tap near the tabs.", "screenshot": "/home/claude/uitest/run/slot1/012.png"},
+    {"section": "fridge", "severity": "minor", "what": "Ready lasagne appears twice (Use first and Middle shelf) while the '6 foods' count is right, which made me double-check. Cupboard items (Beer, Cereal) don't look tappable like the others.", "screenshot": "/home/claude/uitest/run/slot1/009.png"}
+  ],
+  "tasks": [
+    {"task": "see what is in your fridge and what goes off first", "done": true, "actions": 2, "note": "Empty at first with a clear message. After the receipt, 'Use first: Ready lasagne, 2 days' was right at the top of the Fridge tab."},
+    {"task": "add a supermarket receipt (photo)", "done": true, "actions": 4, "note": "Mis-tapped the + first (random tap), cancelled, then Add a receipt > Choose a photo > Looks right. Read in about 8 s."},
+    {"task": "find out what Pronto does with your data", "done": true, "actions": 5, "note": "Had to guess it was in the You tab and scroll twice to the bottom. The short summary sheet itself is clear and brief."}
+  ],
+  "would_keep_using": true,
+  "quote": "Ok, the receipt thing is quick and it told me to eat the lasagne, fine, but why do I have to dig to the bottom of the page to see what you do with my data?"
+}

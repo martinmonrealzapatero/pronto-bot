@@ -1,0 +1,30 @@
+{
+  "id": "panelA-P05",
+  "sections": {
+    "chat": {"used": true, "score": 4, "why": "Big readable bubbles, the + for receipts was explained in the welcome message and opened a clear sheet (Take a photo / Choose a photo / PDF / Cancel). Quick reply buttons like 'Looks right' are easy. Minor: the top strip of cards runs off the right edge ('2 days in a row' is cut off) and old sign-up messages are still at the top of the chat after two weeks."},
+    "replies": {"used": true, "score": 2, "why": "Receipt summary was clear and short (8 items, use first: mixed salad). 'I finished the bananas' worked perfectly. But when I talked about my week and said I threw away some OLD lettuce and felt bad, Pronto just said 'I've marked mixed salad as gone', deleting the salad I bought today, with no question, no undo and nothing about my week or the waste."},
+    "fridge": {"used": true, "score": 4, "why": "Easy to read: counts at the top, 'Check these first' with past-date foods, shelves like a real fridge. Tapping Courgettes opened a clear card with date, what's left and Finished / Threw it away / Still have it. Small things: the page says 'tap a food to mark it finished' but the Use first box says 'tap one for ideas'; red 'tomorrow' and green '6 days' look almost the same to me, luckily the words are there."},
+    "quick_check": {"used": false, "score": null, "why": ""},
+    "you": {"used": true, "score": 4, "why": "Simple settings with big buttons, the streak and 'food finished before its date' are a nice touch for my goal of wasting less. The 'Ask Pronto (opens the chat)' rows threw me back into the chat, which was a bit of a jump but it was labelled."},
+    "receipt": {"used": true, "score": 4, "why": "Photo picked, Pronto said 'Reading it now' and then listed the items with a Looks right / Something's off choice. Fast and clear. The header still said 'use first: Courgettes' while the receipt reply said 'use first: Mixed salad', which confused me a little."},
+    "overall": {"used": true, "score": 4, "why": "Calm dark look, three labelled tabs at the bottom so I never got lost. Some small grey text on dark background is hard to read but buttons are big enough."},
+    "easy_to_learn": {"used": true, "score": 4, "why": "I could do every task without help: + for receipt, typing 'I finished the bananas', tapping a food in the fridge. I had to guess whether the top cards in the chat are tappable, and whether a food tap means 'mark finished' or 'show ideas' since two texts say different things."}
+  },
+  "issues": [
+    {"section": "replies", "severity": "major", "what": "I said I threw away some old lettuce and felt bad about my week; Pronto silently marked the Mixed salad I just bought as gone. I expected it to ask 'the mixed salad from today's receipt?' or offer undo, and say something about the week/waste.", "screenshot": "/home/claude/uitest/run/slot5/010.png"},
+    {"section": "chat", "severity": "minor", "what": "Header 'use first: Courgettes' disagrees with the receipt reply 'Use first: Mixed salad' right below it. I expected one clear answer.", "screenshot": "/home/claude/uitest/run/slot5/004.png"},
+    {"section": "chat", "severity": "minor", "what": "Third header card ('2 days in a row') is cut off at the right edge; I did not know it was there or that the strip scrolls.", "screenshot": "/home/claude/uitest/run/slot5/021.png"},
+    {"section": "chat", "severity": "minor", "what": "Two weeks in, the chat still opens with sign-up and onboarding messages ('Thanks, I got your sign-up', 'That wasn't me'), which is clutter.", "screenshot": "/home/claude/uitest/run/slot5/001.png"},
+    {"section": "fridge", "severity": "minor", "what": "Page intro says 'Tap a food to mark it finished', the Use first box says 'Tap one for ideas', and the help message says 'or ✕ when it's finished' but there is no ✕, the sheet has a 'Finished' button. I had to guess what a tap does.", "screenshot": "/home/claude/uitest/run/slot5/013.png"},
+    {"section": "fridge", "severity": "minor", "what": "Date status relies on red vs green text ('tomorrow' vs '6 days'); with red-green colour blindness these look the same, only the words help. A shape or icon would help.", "screenshot": "/home/claude/uitest/run/slot5/013.png"},
+    {"section": "you", "severity": "minor", "what": "'Ask Pronto' rows (e.g. What Pronto can do) jump me to the chat tab instead of showing the info in place; easy to lose my place.", "screenshot": "/home/claude/uitest/run/slot5/021.png"}
+  ],
+  "tasks": [
+    {"task": "add a supermarket receipt (photo)", "done": true, "actions": 4, "note": "+ then Choose a photo, then Looks right. Clear."},
+    {"task": "tell Pronto you finished a food", "done": true, "actions": 3, "note": "Typed 'i finished the bananas', got 'marked bananas as gone'. Bananas gone from fridge."},
+    {"task": "say something to Pronto in your own words about your week", "done": true, "actions": 3, "note": "Pronto ignored the week and wrongly removed the new mixed salad."},
+    {"task": "just look around and decide if you'd keep this app", "done": true, "actions": 10, "note": "Fridge and You pages clear; one random tap on the message box, random taps landed on tabs."}
+  ],
+  "would_keep_using": true,
+  "quote": "It's easy and the fridge looks like my real fridge, but I don't want it deleting my new salad just because I mentioned some old lettuce."
+}

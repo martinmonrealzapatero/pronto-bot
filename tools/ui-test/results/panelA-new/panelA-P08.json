@@ -1,0 +1,34 @@
+{
+  "id": "panelA-P08",
+  "sections": {
+    "chat": {"used": true, "score": 3, "why": "Big clear buttons and the + for receipts works, but old setup messages stay at the top, the 'Add your first receipt' card stayed after I had added one, and the buttons under the meal ideas were hidden behind the message box until I scrolled. A floating 'in 2 days / use first: Ready lasagne' pill appeared over the header with no explanation."},
+    "replies": {"used": true, "score": 3, "why": "Receipt reading was fast and the recipe was clear, with 2 servings as I had set. But 'I found 6 items' did not say which ones, so I tapped 'Looks right' without checking. All three dinner ideas were the same courgette plus ricotta, and the row of 1 / 2 / 3 / Ate out / Skipped had no question, so I guessed it meant 'pick one'. Recipe says I 'have' olive oil, which was never on my receipt."},
+    "fridge": {"used": true, "score": 4, "why": "Shelves and emoji make it easy to see what I have, days left is written in words so I don't need the colours, and tapping lasagne showed the date and clear choices with Undo. Lots of scrolling because each shelf shows one big card, and the courgette icon looks like a cucumber."},
+    "quick_check": {"used": false, "score": null, "why": ""},
+    "you": {"used": true, "score": 3, "why": "Changing from 1 to 2 people was easy with + and the tick shows which option is chosen. But nothing told me it was saved, and the top of the page with '0 days in a row' and 'From what you've told me. It's a rough count' confused me before I even reached my settings. Long page."},
+    "receipt": {"used": true, "score": 4, "why": "Plus button, Choose a photo, done in a few seconds. Store and total shown. Would like to see the list of items to check them."},
+    "overall": {"used": true, "score": 3, "why": "Looks modern and friendly, three tabs at the bottom are easy. Dark theme with green buttons is fine for my colour blindness because ticks and words are used too. Some screens have too much text and leftover cards."},
+    "easy_to_learn": {"used": true, "score": 3, "why": "Fridge and receipt I understood without help. I had to guess: what the floating 'in 2 days' pill was, whether my servings change was saved, what the 1/2/3 buttons under the ideas do, and why 'Finished' was already green in the food sheet (looked pre-selected)."}
+  },
+  "issues": [
+    {"section": "chat", "severity": "minor", "what": "The 'Add your first receipt' card is still shown after the receipt was added. Expected it to disappear once I had one.", "screenshot": "/home/claude/uitest/run/slot2/006.png"},
+    {"section": "replies", "severity": "major", "what": "'Done. I found 6 items' with Looks right / Something's off, but the items are not listed, so I cannot actually check. Expected the list of items in the message.", "screenshot": "/home/claude/uitest/run/slot2/006.png"},
+    {"section": "chat", "severity": "minor", "what": "A pill 'in 2 days / use first: Ready lasagne' appeared over the header after confirming the receipt, with no label of what it is and it covers the chat.", "screenshot": "/home/claude/uitest/run/slot2/007.png"},
+    {"section": "replies", "severity": "major", "what": "Seven buttons (1, 2, 3, Ate out, Skipped, Cooked something else...) under the ideas without a question. Mixing 'pick one' and 'what did you eat' made me guess. Expected 'Which one?' first, the rest later.", "screenshot": "/home/claude/uitest/run/slot2/016.png"},
+    {"section": "chat", "severity": "minor", "what": "The answer buttons under the meal ideas were hidden behind the message box and I had to scroll to find them.", "screenshot": "/home/claude/uitest/run/slot2/015.png"},
+    {"section": "replies", "severity": "minor", "what": "All three dinner ideas are courgette with ricotta, barely different. Expected some variety, e.g. something with the peas.", "screenshot": "/home/claude/uitest/run/slot2/015.png"},
+    {"section": "replies", "severity": "minor", "what": "Recipe lists olive oil under 'You have' though it is not in my fridge or cupboard.", "screenshot": "/home/claude/uitest/run/slot2/019.png"},
+    {"section": "you", "severity": "minor", "what": "Changed cooking for 1 to 2 people but no 'Saved' message. Not sure it stuck until the recipe said 2 servings.", "screenshot": "/home/claude/uitest/run/slot2/003.png"},
+    {"section": "you", "severity": "minor", "what": "Text 'From what you've told me. It's a rough count, not an exact one' under an empty streak makes no sense on day 1.", "screenshot": "/home/claude/uitest/run/slot2/002.png"},
+    {"section": "fridge", "severity": "minor", "what": "In the food sheet 'Finished' is already bright green, it looks pre-selected rather than a button. With red-green colour blindness I rely on shape, and it looks like the chosen chip on the You page.", "screenshot": "/home/claude/uitest/run/slot2/010.png"},
+    {"section": "fridge", "severity": "minor", "what": "Undo toast close button 'Hide' is small (34x38).", "screenshot": "/home/claude/uitest/run/slot2/011.png"}
+  ],
+  "tasks": [
+    {"task": "change something about you (servings, meal times or diet)", "done": true, "actions": 2, "note": "Changed cooking for to 2 people. Easy, but no saved message."},
+    {"task": "add a supermarket receipt (photo)", "done": true, "actions": 4, "note": "Quick. Could not see which 6 items were found before confirming."},
+    {"task": "just look around and decide if you'd keep this app", "done": true, "actions": 6, "note": "Looked at fridge, asked for dinner ideas, got a recipe for 2. Would keep it for now."},
+    {"task": "find a food that is about to go off and decide what to do with it", "done": true, "actions": 2, "note": "Lasagne at 2 days was easy to spot (orange text plus '2 days'). Marked it finished, Undo offered."}
+  ],
+  "would_keep_using": true,
+  "quote": "Carina, the fridge with the shelves I like and the receipt was fast, but too many buttons in the chat and I didn't know what I was choosing."
+}

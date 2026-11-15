@@ -1,0 +1,29 @@
+{
+  "id": "panelA-P01",
+  "sections": {
+    "chat":        {"used": true,  "score": 3, "why": "Clean and the + and chips are easy to hit. But there are two 'Add a receipt' buttons (card and +), and the 'Add your first receipt' card stays on screen even after I added a receipt, which made me think it hadn't worked. The 'in 3 days' header chip is big but its meaning ('use first: Ready lasagne') is in tiny text under it."},
+    "replies":     {"used": true,  "score": 3, "why": "Receipt reply was quick and short: 6 items, €16.60, Looks right / Something's off. Good. But 'What's in my fridge?' only answered 'Here's your fridge' with a button. It didn't tell me it was empty or what to eat first, so the chip just cost me an extra tap."},
+    "fridge":      {"used": true,  "score": 3, "why": "Empty state was clear and sent me to the chat. With food in it, it's sorted by shelf, not by urgency: frozen peas sit at the top and the lasagne that goes off in 3 days is below the fold. One item per big shelf box wastes space. To see what goes off first I had to scroll or rely on the chat header chip."},
+    "quick_check": {"used": false, "score": null, "why": ""},
+    "you":         {"used": true,  "score": 3, "why": "Very long page. 'Your data' is at the very bottom, under meals, going away, streak, etc. I had to scroll twice to find it. The 'Your data, in short' sheet itself is great: five short bullets I could skim in seconds."},
+    "receipt":     {"used": true,  "score": 4, "why": "Two taps to pick a photo, read in about 8 seconds, short summary and a confirm button. Fast, which is what I want. Minus one because the 'first receipt' card didn't go away."},
+    "overall":     {"used": true,  "score": 3, "why": "Looks nice, dark theme, big buttons, bottom tabs are obvious. Small annoyances add up: stale card, chat answer that just points elsewhere, fridge not ordered by what to eat first, data buried at the bottom of You."},
+    "easy_to_learn": {"used": true, "score": 4, "why": "Everything I tried worked first time without reading instructions. I had to guess which of the two receipt buttons to use, guess that the 'in 3 days' number meant 'eat the lasagne first', and guess that data settings were at the bottom of the You tab."}
+  },
+  "issues": [
+    {"section": "chat", "severity": "major", "what": "'Add your first receipt' card stays in the chat after a receipt was added. I expected it to disappear or change, otherwise it looks like the upload failed.", "screenshot": "/home/claude/uitest/run/slot1/010.png"},
+    {"section": "replies", "severity": "minor", "what": "Tapping 'What's in my fridge?' replies only 'Here's your fridge' plus a button, even when the fridge is empty. Expected it to say 'empty, add a receipt' or list what to eat first right in the chat.", "screenshot": "/home/claude/uitest/run/slot1/005.png"},
+    {"section": "fridge", "severity": "major", "what": "Fridge is ordered by shelf, so frozen peas are at the top and the food that goes off first (Ready lasagne, 3 days) is below the fold. Expected a 'use first' item or sort by expiry at the top.", "screenshot": "/home/claude/uitest/run/slot1/012.png"},
+    {"section": "chat", "severity": "minor", "what": "Header chip shows 'in 3 days' in large text and 'use first: Ready lasagne' in tiny text. At a glance it reads like a countdown to something unknown. Expected the food name to be the main text.", "screenshot": "/home/claude/uitest/run/slot1/011.png"},
+    {"section": "chat", "severity": "minor", "what": "Two 'Add a receipt' buttons on the same screen (the card and the + by the message box). Had to guess if they do different things.", "screenshot": "/home/claude/uitest/run/slot1/001.png"},
+    {"section": "you", "severity": "minor", "what": "'Your data' is at the very bottom of a long You page; needed two scrolls to find it. Expected it higher or a shorter page.", "screenshot": "/home/claude/uitest/run/slot1/015.png"},
+    {"section": "fridge", "severity": "minor", "what": "Each shelf box holds one small tile with large empty space, so only 2-3 foods fit on the screen.", "screenshot": "/home/claude/uitest/run/slot1/012.png"}
+  ],
+  "tasks": [
+    {"task": "see what is in your fridge and what goes off first", "done": true, "actions": 5, "note": "First via the chat chip, which only linked to the fridge (empty then). After the receipt, the Fridge tab showed items but the one going off first was below the fold; the chat header chip was the quicker answer."},
+    {"task": "add a supermarket receipt (photo)", "done": true, "actions": 4, "note": "Pronto tab, +, Choose a photo, Looks right. Fast. Stale 'first receipt' card remained."},
+    {"task": "find out what Pronto does with your data", "done": true, "actions": 4, "note": "You tab, two scrolls, 'How Pronto uses your data'. Summary sheet was short and clear."}
+  ],
+  "would_keep_using": true,
+  "quote": "Funziona e il riassunto sui dati è chiaro, ma perché devo scorrere per vedere cosa scade prima e perché c'è ancora 'aggiungi il primo scontrino' dopo che l'ho aggiunto?"
+}

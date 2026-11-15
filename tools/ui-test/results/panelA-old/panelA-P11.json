@@ -1,0 +1,33 @@
+{
+  "id": "panelA-P11",
+  "sections": {
+    "chat": {"used": true, "score": 3, "why": "Looks nice and the suggestion chips are handy, but a month in the chat still opens on my onboarding answers and 'add your first receipt' even though I already have food. My own messages get cut off on the left edge. Some Used up buttons sit behind the message bar, so I tapped the text box instead. When I marked salmon as used up the buttons jumped around and the paired chips stopped lining up."},
+    "replies": {"used": true, "score": 3, "why": "The friends over message got a smart quick check list, and 'finished the yoghurt' worked straight away. Meal ideas were fine, but they kept repeating 'If you still have the tomatoes' and took about 15 s. When I talked about my week I only got '👍 Got it.', which felt like nobody was listening. On leftover carbonara it said it wouldn't guess and then fell back on 'if it smells off', even though there's a chip that literally asks how long leftovers keep."},
+    "fridge": {"used": true, "score": 4, "why": "Clear: counters at the top, a 'Check these first' box, ✕ to mark something finished, and a toast with Undo. But the ✕ is tiny (26 px), the toast covers the food cards, 'Apples is finished' sounds wrong, and the counts don't match the chat header (chat said 5 to check, fridge said 4)."},
+    "quick_check": {"used": false, "score": null, "why": ""},
+    "you": {"used": false, "score": null, "why": "Ran out of actions before I got there"},
+    "receipt": {"used": false, "score": null, "why": ""},
+    "overall": {"used": true, "score": 3, "why": "Good looking dark design with three simple tabs. Small layout bugs and counters that disagree make it feel unfinished."},
+    "easy_to_learn": {"used": true, "score": 3, "why": "Typing like I talk to a friend just worked, and the fridge explains itself. I had to guess what '✕ Salmon fillets' meant once the buttons reflowed (marked gone? remove?). I wasn't sure why the header said 'by tomorrow' when the fridge said apples were already past their date. I also had to work out that the hidden Used up buttons needed scrolling first."}
+  },
+  "issues": [
+    {"section": "chat", "severity": "major", "what": "Quick check 'Used up' buttons can sit under the message bar; tapping them hits the text field instead. Expected the list to scroll clear of the composer.", "screenshot": "/home/claude/uitest/run/slot5/011.png"},
+    {"section": "chat", "severity": "major", "what": "My sent messages overflow off the left edge of the screen, so the start of each message is cut off.", "screenshot": "/home/claude/uitest/run/slot5/015.png"},
+    {"section": "chat", "severity": "minor", "what": "After about a month of use the chat still shows the onboarding answers and 'add your first receipt' at the top. Expected it to start from my recent conversation.", "screenshot": "/home/claude/uitest/run/slot5/001.png"},
+    {"section": "chat", "severity": "minor", "what": "After tapping Used up on salmon, the chip pairs reflowed: 'Apples' landed next to '✕ Salmon fillets' and its Used up dropped to the next line. Hard to tell which button goes with which food.", "screenshot": "/home/claude/uitest/run/slot5/013.png"},
+    {"section": "replies", "severity": "major", "what": "Asked how long leftover carbonara keeps and got 'I won't guess' plus a smell test. Expected a simple safe answer like 1 to 2 days, especially since the app offers 'How long do leftovers keep?' as a chip.", "screenshot": "/home/claude/uitest/run/slot5/022.png"},
+    {"section": "replies", "severity": "minor", "what": "Telling Pronto about my week (exams, girlfriend away, lots of pasta and kebab) only got '👍 Got it.'. Expected a short human reply or a quick-dinner nudge.", "screenshot": "/home/claude/uitest/run/slot5/015.png"},
+    {"section": "replies", "severity": "minor", "what": "Meal ideas repeat 'If you still have the tomatoes' on each idea, include the awkward line 'Not sure you still have the tomatoes.', and took about 15 s.", "screenshot": "/home/claude/uitest/run/slot5/006.png"},
+    {"section": "fridge", "severity": "minor", "what": "The chat header said 5 foods to check while the fridge said 4, and marking yoghurt as finished in chat didn't change the header count.", "screenshot": "/home/claude/uitest/run/slot5/018.png"},
+    {"section": "fridge", "severity": "minor", "what": "The ✕ 'finished' buttons are 26 px, small for a thumb. The Undo toast covers the food cards.", "screenshot": "/home/claude/uitest/run/slot5/019.png"}
+  ],
+  "tasks": [
+    {"task": "tell Pronto you had friends over and they ate a lot", "done": true, "actions": 6, "note": "Got a nice quick check list. My first Used up tap missed because it was under the message bar. Salmon worked on the second try."},
+    {"task": "say something to Pronto in your own words about your week", "done": true, "actions": 2, "note": "Only got '👍 Got it.'"},
+    {"task": "tell Pronto you finished a food", "done": true, "actions": 2, "note": "'finished the yoghurt' was marked gone right away"},
+    {"task": "find a food that is about to go off and decide what to do with it", "done": true, "actions": 2, "note": "Fridge tab shows 'Check these first' clearly. Marked rocket gone with ✕ and got an Undo."},
+    {"task": "ask Pronto a cooking question (for example how long leftovers keep)", "done": false, "actions": 3, "note": "Pronto said it wouldn't guess how long carbonara keeps, so no real answer"}
+  ],
+  "would_keep_using": true,
+  "quote": "Carino and telling it 'friends wiped out the fridge' actually works, but if it can't tell me how long carbonara lasts, I'll just ask Google."
+}

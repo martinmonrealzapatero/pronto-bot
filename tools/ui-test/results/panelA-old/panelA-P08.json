@@ -1,0 +1,32 @@
+{
+  "id": "panelA-P08",
+  "sections": {
+    "chat": {"used": true, "score": 2, "why": "The big 'Add your first receipt' card and the four suggestion chips sit on top of the newest messages, so Pronto's answers were hidden under them and I kept scrolling up and down to find what it said. Buttons inside the replies ended up under the card or under the message box; my first 'From now on' tap and my 'Looks right' tap did nothing visible. The card even stayed there after I had sent a receipt."},
+    "replies": {"used": true, "score": 3, "why": "The receipt reply was quick and clear (6 items, Esselunga, 16.60 euro) and 'Done. From now on: 2 servings.' was good. But 'change how many people I cook for' got 'I can help with receipts, tonight's ideas and your fridge', which is no help. 'we are 2, me and my boyfriend' got 'your fridge list is empty' plus a 'Just this once, or from now on?' that didn't say what it was about. When I asked for servings later it also threw meal ideas at me."},
+    "fridge": {"used": true, "score": 4, "why": "Pretty and easy: shelves, food icons, days left under each food. Tapping the lasagne showed the use-by date and simple choices, and 'Froze it' moved it to the freezer with a clear message. The days colour (green 7 days, orange 3 days) is hard for me to tell apart, but the number saves it. The x buttons are tiny (26 px)."},
+    "quick_check": {"used": false, "score": null, "why": ""},
+    "you": {"used": true, "score": 2, "why": "The screen opens with streak boxes and a 'Going away?' card, and the settings I wanted were under the bottom bar so I had to scroll. 'Servings' doesn't show my current number. Tapping it didn't open a setting: it threw me back to the chat and sent a sentence for me that Pronto then didn't understand. I got lost."},
+    "receipt": {"used": true, "score": 3, "why": "Choose a photo and Pronto read it in a few seconds, good. But the 'Looks right / Something's off' buttons were under the message box and my tap went into the text field, so I never confirmed. I also wasn't sure if the receipt counted because the 'Add your first receipt' card was still there."},
+    "overall": {"used": true, "score": 3, "why": "Looks nice and modern, three clear tabs. But the chat jumps around, things hide behind other things, and settings send you into the chat without warning. Hard for someone who gets lost easily."},
+    "easy_to_learn": {"used": true, "score": 2, "why": "Fridge I understood straight away. I had to guess where Pronto's answers were (hidden under the card), what 'Just this once, or from now on?' referred to, whether my receipt was saved, and how to change servings: it took three tries."}
+  },
+  "issues": [
+    {"section": "you", "severity": "major", "what": "Tapping 'Servings' in Your profile jumps to chat and sends 'change how many people I cook for', and Pronto answers 'I can help with receipts, tonight's ideas and your fridge'. I expected a simple picker (1, 2, 3, 4 people) right there, showing my current number.", "screenshot": "/home/claude/uitest/run/slot2/011.png"},
+    {"section": "chat", "severity": "major", "what": "The 'Add your first receipt' card and suggestion chips stay pinned over the latest messages, so new replies are hidden behind them. I expected the newest message to be visible right above the message box.", "screenshot": "/home/claude/uitest/run/slot2/005.png"},
+    {"section": "receipt", "severity": "major", "what": "'Looks right' / 'Something's off' buttons sat behind the message box; tapping 'Looks right' only focused the text field, with no confirmation. Expected the receipt reply to scroll fully into view.", "screenshot": "/home/claude/uitest/run/slot2/018.png"},
+    {"section": "chat", "severity": "major", "what": "My first tap on 'From now on' (button half hidden at the top of the screen) gave no reply and no tick, so I didn't know if anything changed.", "screenshot": "/home/claude/uitest/run/slot2/010.png"},
+    {"section": "replies", "severity": "minor", "what": "'Just this once, or from now on?' with no mention of what (servings? 2 people?). Expected 'Cook for 2 just this once, or from now on?'.", "screenshot": "/home/claude/uitest/run/slot2/017.png"},
+    {"section": "replies", "severity": "minor", "what": "'we are 2, me and my boyfriend' got 'Your fridge list is empty on my side', which had nothing to do with what I said.", "screenshot": "/home/claude/uitest/run/slot2/011.png"},
+    {"section": "chat", "severity": "minor", "what": "'Add your first receipt' card still shown after a receipt was read, which made me doubt it was saved.", "screenshot": "/home/claude/uitest/run/slot2/016.png"},
+    {"section": "fridge", "severity": "minor", "what": "Days left use green vs orange, which I can't tell apart well (red-green colour-blind); an icon or word like 'soon' would help. The x 'finished' buttons are only 26 px.", "screenshot": "/home/claude/uitest/run/slot2/019.png"},
+    {"section": "you", "severity": "minor", "what": "Settings rows (Servings, Cooking time) start under the bottom bar; first screen is streak and holiday cards, so settings are not obvious.", "screenshot": "/home/claude/uitest/run/slot2/002.png"}
+  ],
+  "tasks": [
+    {"task": "change something about you (servings, meal times or diet)", "done": true, "actions": 13, "note": "Servings button sent a chat message that Pronto misunderstood; only worked on the third try by typing 'servings: 2 people' and tapping 'From now on'."},
+    {"task": "add a supermarket receipt (photo)", "done": true, "actions": 6, "note": "Photo read fine (6 items). Mis-tapped Choose a PDF once (random). Could not confirm 'Looks right' because the button was behind the message box."},
+    {"task": "just look around and decide if you'd keep this app", "done": true, "actions": 3, "note": "Fridge is lovely, chat and settings confusing. Would try a few more days."},
+    {"task": "find a food that is about to go off and decide what to do with it", "done": true, "actions": 3, "note": "Ready lasagne, 3 days; tapped it and chose Froze it. Very easy."}
+  ],
+  "would_keep_using": true,
+  "quote": "Il frigo è carino e capisco subito cosa scade, ma nella chat mi perdo: le risposte si nascondono e per dire che siamo in due ci ho messo tre tentativi."
+}

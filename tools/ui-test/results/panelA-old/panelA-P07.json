@@ -1,0 +1,129 @@
+{
+  "id": "panelA-P07",
+  "sections": {
+    "chat": {
+      "used": true,
+      "score": 2,
+      "why": "Bottom tabs are clear and big. But after I tapped something in the profile the app threw me into the chat and the answer was not shown; I had to scroll to find it. My own messages are cut off at the left edge. The '16 foods to check' badge sits over the top of the conversation. The chat is a long pile of old meal lists, so I lose my place."
+    },
+    "replies": {
+      "used": true,
+      "score": 3,
+      "why": "The friends message was understood well: salmon and hummus gone, cheese running low, short and clear. But 'I don't eat pork' was saved as 'Diet: pork', which reads like the opposite. Meal ideas are silly: 'Pan of potatoes and potatoes', 'Pan of jam and cereal' fried in oil. The diet reply took 21 seconds."
+    },
+    "fridge": {
+      "used": true,
+      "score": 2,
+      "why": "I wanted to see what goes off first. Instead 14 to 16 of my 20 foods all say the same 'check', with no dates on the tiles, so I can't tell what is most urgent without opening each one. Duplicates (3 potatoes, 3 mozzarella, 2 apples) with no difference shown. The x buttons are tiny (26 px). The detail sheet is nice and clear. The list did update after my chat message."
+    },
+    "quick_check": {
+      "used": false,
+      "score": null,
+      "why": ""
+    },
+    "you": {
+      "used": true,
+      "score": 3,
+      "why": "Settings are easy to find and big. But 'Allergies and diet' does not open a setting, it sends a question into the chat and leaves the page, which surprised me. There is no screen showing my diet or a way to edit it there."
+    },
+    "receipt": {
+      "used": false,
+      "score": null,
+      "why": ""
+    },
+    "overall": {
+      "used": true,
+      "score": 3,
+      "why": "Looks modern and the three tabs are simple. Red/salmon 'check' text and dates are fine for me because they also have words. Getting moved between pages without asking made me lost. Too many items flagged at once makes it feel like a nag, not a help."
+    },
+    "easy_to_learn": {
+      "used": true,
+      "score": 2,
+      "why": "I had to guess that the diet change happens by typing in chat, and I had to scroll to find the reply. I had to guess which food goes off first, the fridge doesn't say. Telling Pronto about friends was easy because the hint under the text box shows how to talk to it."
+    }
+  },
+  "issues": [
+    {
+      "section": "replies",
+      "severity": "major",
+      "what": "I typed 'I don't eat pork' and it saved 'Diet: pork'. Looks like I eat only pork or that it misread me. Expected 'No pork' or 'Avoid: pork'.",
+      "screenshot": "/home/claude/uitest/run/slot1/010.png"
+    },
+    {
+      "section": "fridge",
+      "severity": "major",
+      "what": "Can't see what goes off first: 16 of 20 foods all marked 'check' with no date on the tile and no order explained. Expected the soonest dates at the top with the date shown.",
+      "screenshot": "/home/claude/uitest/run/slot1/011.png"
+    },
+    {
+      "section": "you",
+      "severity": "major",
+      "what": "Tapping 'Allergies and diet' in the profile jumps to the chat and sends a question in my name instead of opening a settings screen. I expected a page where I can see and change my diet.",
+      "screenshot": "/home/claude/uitest/run/slot1/004.png"
+    },
+    {
+      "section": "chat",
+      "severity": "major",
+      "what": "After arriving in chat, the new reply was not visible; screen stayed on old messages and I had to scroll down to find the answer.",
+      "screenshot": "/home/claude/uitest/run/slot1/005.png"
+    },
+    {
+      "section": "replies",
+      "severity": "major",
+      "what": "Meal ideas are nonsense: 'Pan of potatoes and potatoes', 'Pan of jam and cereal' cooked in oil. Makes me not trust the ideas.",
+      "screenshot": "/home/claude/uitest/run/slot1/001.png"
+    },
+    {
+      "section": "fridge",
+      "severity": "minor",
+      "what": "Same food appears several times (Potatoes x3, Mozzarella x3, Apples x2) with nothing to tell them apart.",
+      "screenshot": "/home/claude/uitest/run/slot1/015.png"
+    },
+    {
+      "section": "fridge",
+      "severity": "minor",
+      "what": "The x 'finished' buttons are 26 px, too small for a thumb and close to the tile, easy to mis-tap.",
+      "screenshot": "/home/claude/uitest/run/slot1/015.png"
+    },
+    {
+      "section": "chat",
+      "severity": "minor",
+      "what": "My own message bubbles are cut off on the left edge of the screen.",
+      "screenshot": "/home/claude/uitest/run/slot1/018.png"
+    },
+    {
+      "section": "replies",
+      "severity": "minor",
+      "what": "Chat says mozzarella 'cook by Tuesday' while the fridge shows mozzarella as past its date. The two screens disagree.",
+      "screenshot": "/home/claude/uitest/run/slot1/016.png"
+    },
+    {
+      "section": "fridge",
+      "severity": "minor",
+      "what": "After I said cheese was running low, mozzarella and ricotta still look the same in the fridge; no 'running low' shown.",
+      "screenshot": "/home/claude/uitest/run/slot1/019.png"
+    }
+  ],
+  "tasks": [
+    {
+      "task": "change something about you (servings, meal times or diet)",
+      "done": true,
+      "actions": 10,
+      "note": "Profile button sent me to chat; I had to scroll to find the reply, then type the diet. Saved but displayed as 'Diet: pork'. Reply took 21 s."
+    },
+    {
+      "task": "see what is in your fridge and what goes off first",
+      "done": false,
+      "actions": 5,
+      "note": "Saw the list easily, but could not tell what goes off first: almost everything says 'check', dates only inside each item."
+    },
+    {
+      "task": "tell Pronto you had friends over and they ate a lot",
+      "done": true,
+      "actions": 4,
+      "note": "Worked well, clear reply, fridge updated (20 to 18 foods)."
+    }
+  ],
+  "would_keep_using": false,
+  "quote": "Talking to it is fine, but when almost everything in my fridge says 'check' and it suggests potatoes with potatoes, I don't feel it helps me waste less."
+}

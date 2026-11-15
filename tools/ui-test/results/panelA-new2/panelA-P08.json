@@ -1,0 +1,30 @@
+{
+  "id": "panelA-P08",
+  "sections": {
+    "chat": {"used": true, "score": 4, "why": "The big 'Add a receipt' card and the + are easy to find, the photo sheet is clear. But the old sign-up answers stay in the chat (it still says 'Under 15 min' after I changed it to 15-30), and the recipe number buttons 1 2 3 sit at the very bottom under the reply, I had to guess they were there."},
+    "replies": {"used": true, "score": 4, "why": "Receipt read fast and right, 6 items with the price. Dinner ideas used 2 servings, so my change worked, and it pushed the lasagne first. Small contradiction: 'your fresh foods are fine for several days' while the badge says lasagne in 2 days. Two of three ideas are basically the same lasagne."},
+    "fridge": {"used": true, "score": 4, "why": "Shelves with pictures, 'Use first' box at the top, tap a food and the choices are plain words (Froze it, Threw it away). Days are written in text so I don't depend on the orange/green colours. But a wrong tap on 'Opened it' can't be undone, and the message box at the bottom stays and covers foods."},
+    "quick_check": {"used": false, "score": null, "why": ""},
+    "you": {"used": true, "score": 4, "why": "Cooking for, + button and time chips are simple and it saves by itself. The '✓ Saved' appears below the screen edge, so I did not see it and was not sure it saved until the recipe said 2 servings. Long page, many things under it."},
+    "receipt": {"used": true, "score": 5, "why": "Three taps: Add a receipt, Choose a photo, Looks right. It read the Esselunga receipt in a few seconds and filled the fridge."},
+    "overall": {"used": true, "score": 4, "why": "Nice dark look, three tabs at the bottom with icons and words, I didn't get lost. Some text is small and grey on dark, and the toasts have tiny close buttons."},
+    "easy_to_learn": {"used": true, "score": 4, "why": "Almost everything worked first try from what the screen showed. Guesses: whether the profile change was saved (confirmation off screen), where the recipe number buttons were (hidden at the bottom), and how to undo 'Opened it' (button disappears, no undo)."}
+  },
+  "issues": [
+    {"section": "fridge", "severity": "major", "what": "I tapped 'Opened it' by mistake. The toast has no Undo and when I reopen the food the 'Opened it' button is gone, so I can't fix it. Expected an Undo in the toast or a way to set it back to unopened.", "screenshot": "/home/claude/uitest/run/slot2/016.png"},
+    {"section": "you", "severity": "minor", "what": "After changing 'Cooking for' to 2 people the '✓ Saved' note appears under the visible screen, so I didn't see any confirmation. Expected a confirmation near what I tapped.", "screenshot": "/home/claude/uitest/run/slot2/003.png"},
+    {"section": "chat", "severity": "minor", "what": "Chat history still shows my sign-up answer 'Under 15 min' even after I changed it to 15-30 in my profile, confusing about which one counts.", "screenshot": "/home/claude/uitest/run/slot2/005.png"},
+    {"section": "chat", "severity": "minor", "what": "Recipe choice buttons (1, 2, 3, Ate out) are under the long reply at the bottom edge, not visible without scrolling; the reply text is cut off behind the message box.", "screenshot": "/home/claude/uitest/run/slot2/012.png"},
+    {"section": "replies", "severity": "minor", "what": "Receipt reply says fresh foods are fine for several days, but the header badge says lasagne goes off in 2 days. Two of the three dinner ideas are the same ready lasagne.", "screenshot": "/home/claude/uitest/run/slot2/012.png"},
+    {"section": "fridge", "severity": "minor", "what": "The confirmation toast stays on screen and covers foods; its close X is small (34x38). Expected it to go away by itself.", "screenshot": "/home/claude/uitest/run/slot2/018.png"},
+    {"section": "fridge", "severity": "minor", "what": "Freshness uses orange vs green day labels; for red-green colour blindness these look alike, only the text tells them apart. The 'Use first' box red border is also hard to see.", "screenshot": "/home/claude/uitest/run/slot2/013.png"}
+  ],
+  "tasks": [
+    {"task": "change something about you (servings, meal times or diet)", "done": true, "actions": 3, "note": "Set cooking for 2 people and 15-30 min. Worked, but the Saved note was off screen."},
+    {"task": "add a supermarket receipt (photo)", "done": true, "actions": 4, "note": "Add a receipt > Choose a photo > Looks right. Very smooth."},
+    {"task": "just look around and decide if you'd keep this app", "done": true, "actions": 6, "note": "Asked for dinner ideas, opened the fridge, scrolled. Would keep it."},
+    {"task": "find a food that is about to go off and decide what to do with it", "done": true, "actions": 4, "note": "Use first showed the lasagne; mis-tapped Opened it (no undo), then Froze it, which moved it to the freezer with a clear message."}
+  ],
+  "would_keep_using": true,
+  "quote": "Carino, la foto dello scontrino funziona subito e vedo cosa scade, ma se tocco il bottone sbagliato non posso tornare indietro."
+}

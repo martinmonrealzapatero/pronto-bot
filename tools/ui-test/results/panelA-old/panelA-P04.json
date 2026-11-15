@@ -1,0 +1,35 @@
+{
+  "id": "panelA-P04",
+  "sections": {
+    "chat": {"used": true, "score": 3, "why": "Clean dark layout, the suggestion chips and + / send are easy to hit, and a typed 'we finished the feta' just worked. But replies are slow (30 s for a simple rice question, 30+ s for 'Only 15 minutes today'), old answer buttons from a summary I'd already answered stay tappable, a stray Undo from the fridge screen shows up inside the chat, and the history still opens on onboarding text like 'add your first receipt' a month in."},
+    "replies": {"used": true, "score": 2, "why": "Finished-food reply was instant-feeling and correct. The rice question got 'I don't have a firm number of days so I won't guess one', which is useless for something that common. The privacy answer was clear but dumped a long raw Google Docs URL into the bubble. 'Only 15 minutes today' made me wait half a minute to say my fridge looks empty and to send a receipt, with no idea at all for tonight."},
+    "fridge": {"used": true, "score": 3, "why": "Food cards with emoji, red 'check' and a detail sheet (use-by date, what's left, Finished / Threw it away / Still have it) made binning the old minced beef quick, and Undo after is nice. But the ✕ buttons are tiny (26x26), 8 of 9 items are flagged so the 'check these first' box is basically the whole list, and the intro paragraph is long."},
+    "quick_check": {"used": false, "score": null, "why": ""},
+    "you": {"used": true, "score": 2, "why": "Settings list is tidy, but the top says 'Nothing logged this week yet' and no streak right after I marked feta finished and threw the beef away. 'Privacy and my data' did not open a page: it threw me back to the chat and sent a message in my name, which lost me. The 'Your data' text says the download contains my 'messages', while the chat says message text isn't kept."},
+    "receipt": {"used": false, "score": null, "why": ""},
+    "overall": {"used": true, "score": 3, "why": "Looks good and the three tabs are obvious. Getting around mostly works, but surprises like a profile menu item jumping to chat and slow AI answers make it feel unreliable for a quick weeknight dinner."},
+    "easy_to_learn": {"used": true, "score": 3, "why": "Tabs, chips and the food detail sheet need no instructions. I had to guess what tapping 'Privacy and my data' would do (it wasn't a page), whether 'Finished' vs ✕ vs 'Threw it away' differ, and whether the 'foods to check' badge would update (it lagged once after the chat edit). The fridge and chat both lead with long explanation text I skipped."}
+  },
+  "issues": [
+    {"section": "replies", "severity": "major", "what": "Asked how long cooked rice keeps; Pronto refused to give any number. Expected a simple rule of thumb like '1 day, freeze otherwise' or a range.", "screenshot": "/home/claude/uitest/run/slot4/005.png"},
+    {"section": "chat", "severity": "major", "what": "Replies take ~30 s (rice question, 'Only 15 minutes today') with only a spinner. For a quick-dinner app this feels broken.", "screenshot": "/home/claude/uitest/run/slot4/023.png"},
+    {"section": "replies", "severity": "major", "what": "'Only 15 minutes today' answered after 30+ s that my fridge looks nearly empty and asked for a receipt, with no meal idea at all, while the Fridge tab still lists 7 foods (pesto, chicken, salmon, courgettes...). Expected at least a quick idea or 'your fridge food is past date, here's a pantry option'.", "screenshot": "/home/claude/uitest/run/slot4/024.png"},
+    {"section": "you", "severity": "major", "what": "Tapping 'Privacy and my data' in You switched to the chat and posted 'how is my data used?' as if I typed it. Expected a privacy page in the You tab; I got lost.", "screenshot": "/home/claude/uitest/run/slot4/018.png"},
+    {"section": "you", "severity": "major", "what": "'Your data' says the download includes 'your answers, fridge list, meals and messages', but the chat footer and Pronto's privacy reply say message text is not stored. These contradict each other.", "screenshot": "/home/claude/uitest/run/slot4/017.png"},
+    {"section": "you", "severity": "minor", "what": "Right after marking feta finished and binning minced beef, You still says 'Nothing logged this week yet' and shows no streak. Expected my actions to count.", "screenshot": "/home/claude/uitest/run/slot4/016.png"},
+    {"section": "replies", "severity": "minor", "what": "Privacy reply pastes a long raw docs.google.com URL into the bubble instead of a short tappable 'Privacy notice' link.", "screenshot": "/home/claude/uitest/run/slot4/020.png"},
+    {"section": "fridge", "severity": "minor", "what": "The ✕ 'is finished' buttons on food cards are 26x26 px, too small for a thumb and close to the card tap area.", "screenshot": "/home/claude/uitest/run/slot4/006.png"},
+    {"section": "fridge", "severity": "minor", "what": "8 of 9 foods sit in 'Check these first' with a long explanation paragraph above; the box stops meaning anything when nearly everything is in it.", "screenshot": "/home/claude/uitest/run/slot4/006.png"},
+    {"section": "chat", "severity": "minor", "what": "After answering 'Did anything go in the bin this week?', the None / A little / Some / A lot buttons on the old message stay active, and an Undo button from the fridge screen appears inside the chat with no context.", "screenshot": "/home/claude/uitest/run/slot4/013.png"},
+    {"section": "chat", "severity": "minor", "what": "Chat history a month in still shows the sign-up and 'Ready when you are: add your first receipt' onboarding messages near the top, which is confusing.", "screenshot": "/home/claude/uitest/run/slot4/013.png"}
+  ],
+  "tasks": [
+    {"task": "ask Pronto a cooking question (for example how long leftovers keep)", "done": true, "actions": 4, "note": "Typed a rice question. Easy to ask, but 30 s wait and the answer refused to give a number."},
+    {"task": "just look around and decide if you'd keep this app", "done": true, "actions": 5, "note": "Looked at fridge, You, and tried 'Only 15 minutes today'. Nice look, but slow and no dinner idea; would not keep it as is."},
+    {"task": "find a food that is about to go off and decide what to do with it", "done": true, "actions": 4, "note": "Fridge badge led straight to past-date foods; tapped minced beef (use by 19 Oct) and chose 'Threw it away'. Clear, with Undo. One mis-tap behind the sheet closed it."},
+    {"task": "tell Pronto you finished a food", "done": true, "actions": 3, "note": "Typed 'we finished the feta' in chat, got 'marked feta as gone'. Worked first time; badge updated a bit later."},
+    {"task": "find out what Pronto does with your data", "done": true, "actions": 4, "note": "Found 'Privacy and my data' in You, but it bounced me to chat and sent a message for me. The answer was understandable but contradicted the 'Your data' download text about messages."}
+  ],
+  "would_keep_using": false,
+  "quote": "It looks great and binning old stuff is easy, but if I wait 30 seconds to hear my fridge is empty instead of getting a dinner idea, I'm just ordering in."
+}

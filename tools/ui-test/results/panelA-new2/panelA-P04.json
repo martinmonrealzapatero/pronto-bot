@@ -1,0 +1,31 @@
+{
+  "id": "panelA-P04",
+  "sections": {
+    "chat": {"used": true, "score": 3, "why": "Clean chat, suggestion chips like 'How long do leftovers keep?' are great for a lazy tapper. But the chips vanish after one use, old onboarding and 'add your first receipt' messages still sit in the history even though I already have foods, and sending a typed message took a very long time to come back."},
+    "replies": {"used": true, "score": 4, "why": "Leftovers answer was short, concrete and useful (2 hours to cool, 3 to 4 days, reheat till steaming). 'we finished the feta' was understood and the fridge updated. Unlike the chicken message it had no Undo button, though."},
+    "fridge": {"used": true, "score": 4, "why": "Check these first section is obvious, foods show 'X days past' in red, tapping one gives clear Threw it away / Finished / Still have it buttons and an Undo toast. The Undo toast stays around too long and its close X is small (34x38)."},
+    "quick_check": {"used": false, "score": null, "why": ""},
+    "you": {"used": true, "score": 3, "why": "Settings are readable but the page is long; the data section is at the very bottom, two scrolls under meal settings and streaks. The weekly card still said 'Nothing logged this week' right after I threw the chicken away, which felt wrong."},
+    "receipt": {"used": false, "score": null, "why": ""},
+    "overall": {"used": true, "score": 3, "why": "Nice dark look, three clear tabs at the bottom. A few inconsistencies (stale counts, old messages, slow reply) make it feel a bit unfinished."},
+    "easy_to_learn": {"used": true, "score": 4, "why": "Fridge and food sheet needed no explanation. I had to guess that 'Your data' lived under the You tab and scroll to the bottom to find it; nothing in chat or the fridge pointed there."}
+  },
+  "issues": [
+    {"section": "chat", "severity": "major", "what": "After typing 'we finished the feta' the reply took well over a minute to arrive with no clear progress; I expected a reply within a few seconds.", "screenshot": "/home/claude/uitest/run/slot4/016.png"},
+    {"section": "chat", "severity": "minor", "what": "Chat history still shows 'Ready when you are: add your first receipt' even though my fridge already has 9 foods; confusing for someone a month in.", "screenshot": "/home/claude/uitest/run/slot4/013.png"},
+    {"section": "chat", "severity": "minor", "what": "Suggestion chips disappear after tapping one and do not come back, so the next question needs typing.", "screenshot": "/home/claude/uitest/run/slot4/004.png"},
+    {"section": "replies", "severity": "minor", "what": "Marking feta finished via chat gave no Undo button, while marking chicken in the fridge did; expected the same safety net both ways.", "screenshot": "/home/claude/uitest/run/slot4/016.png"},
+    {"section": "fridge", "severity": "minor", "what": "Undo toast lingers after closing another food sheet and even follows into chat; its close X is only 34x38 px.", "screenshot": "/home/claude/uitest/run/slot4/010.png"},
+    {"section": "you", "severity": "minor", "what": "Weekly card says 'Nothing logged this week yet' right after I marked chicken as thrown away and answered the bin question.", "screenshot": "/home/claude/uitest/run/slot4/018.png"},
+    {"section": "you", "severity": "minor", "what": "'How Pronto uses your data' is buried at the bottom of the long You page; I had to scroll twice past meal settings to find it.", "screenshot": "/home/claude/uitest/run/slot4/019.png"}
+  ],
+  "tasks": [
+    {"task": "ask Pronto a cooking question (for example how long leftovers keep)", "done": true, "actions": 1, "note": "Tapped the ready-made chip, good clear answer."},
+    {"task": "just look around and decide if you'd keep this app", "done": true, "actions": 2, "note": "Looked at You and Fridge tabs. Would keep it for the fridge view."},
+    {"task": "find a food that is about to go off and decide what to do with it", "done": true, "actions": 2, "note": "Chicken breast 28 days past, threw it away from the food sheet, got Undo."},
+    {"task": "tell Pronto you finished a food", "done": true, "actions": 3, "note": "Typed 'we finished the feta' in chat; worked but slow reply."},
+    {"task": "find out what Pronto does with your data", "done": true, "actions": 3, "note": "Found under You after two scrolls; the short summary is clear."}
+  ],
+  "would_keep_using": true,
+  "quote": "The fridge bit is genuinely handy, but if the chat makes me wait that long again I'll just tap the buttons instead."
+}

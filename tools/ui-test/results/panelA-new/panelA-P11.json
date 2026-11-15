@@ -1,0 +1,33 @@
+{
+  "id": "panelA-P11",
+  "sections": {
+    "chat": {"used": true, "score": 3, "why": "Clean dark layout, big enough chips, + / message / send are obvious and the bottom tabs are clear. But the 'use first' card vanished from the header after I said I finished the tomatoes, old suggestion chips pile up and stay greyed in the history, and 'Pronto is thinking...' sat there for 10+ seconds on a simple dinner request."},
+    "replies": {"used": true, "score": 2, "why": "'Finished the tomatoes' worked perfectly. But 'friends came over and ate everything' got a generic 'I can help with receipts, tonight's ideas and your fridge' brush-off, and my week summary got 'Thanks, noted... nothing changed', it didn't ask what they ate or offer to clear stuff. Dinner ideas repeated 'If you still have the tomatoes' three times. Leftover pasta question got a non-answer ('I don't have a firm fridge time') which is weird for a food app."},
+    "fridge": {"used": true, "score": 4, "why": "Best part. Counts at the top, 'Check these first' grid with emojis, tapping Ricotta showed date, what's left, and three clear choices. 'Threw it away' updated the counts instantly with an Undo. Only odd thing: everything listed was already 'past date', nothing 'about to go off', and the intro text above the grid is a bit long."},
+    "quick_check": {"used": false, "score": null, "why": ""},
+    "you": {"used": true, "score": 3, "why": "Stats and settings are easy to scan and the cooking time chips are nice. But streak says 0 even though I updated my fridge today, and 'Cooking for 1 person' while I live with my partner; I never got asked. Long page, lots of small grey text."},
+    "receipt": {"used": false, "score": null, "why": ""},
+    "overall": {"used": true, "score": 3, "why": "Looks modern and friendly, three tabs are easy to get around. Chat understanding is the weak link: anything that isn't a fridge item or a set phrase gets a canned reply."},
+    "easy_to_learn": {"used": true, "score": 3, "why": "Fridge and You I understood without help. In the chat I had to guess which phrasing Pronto understands: free talk about friends or my week basically didn't register, so I'd have to learn to speak in 'fridge commands'. Also had to guess what '6 foods to check' vs '17 foods' meant and why the count didn't drop after tomatoes went."}
+  },
+  "issues": [
+    {"section": "replies", "severity": "major", "what": "Saying friends came over and ate a lot got a generic capabilities reply. Expected Pronto to ask what got eaten or offer to mark things as gone.", "screenshot": "/home/claude/uitest/run/slot5/007.png"},
+    {"section": "replies", "severity": "minor", "what": "Telling Pronto about my week ('busy with exams, pasta and pizza') got 'I didn't find those foods in your fridge list, so nothing changed', reads like a parser, not a chat. Expected a light acknowledgement or a quick-dinner tip for exam week.", "screenshot": "/home/claude/uitest/run/slot5/011.png"},
+    {"section": "replies", "severity": "major", "what": "Asked how long cooked pasta keeps in the fridge; Pronto said it has no firm time. Expected a simple range (e.g. a few days) plus the safety line.", "screenshot": "/home/claude/uitest/run/slot5/022.png"},
+    {"section": "replies", "severity": "minor", "what": "Dinner ideas repeat 'If you still have the tomatoes' after every recipe, then ask again below. Say it once.", "screenshot": "/home/claude/uitest/run/slot5/008.png"},
+    {"section": "chat", "severity": "minor", "what": "'Pronto is thinking...' took over 10 seconds for 'What should I cook tonight?'. Sending messages also felt slow at times.", "screenshot": "/home/claude/uitest/run/slot5/004.png"},
+    {"section": "chat", "severity": "minor", "what": "Header '6 foods to check' stayed at 6 after I marked tomatoes gone, and the 'today / use first' card just disappeared without explanation.", "screenshot": "/home/claude/uitest/run/slot5/014.png"},
+    {"section": "fridge", "severity": "minor", "what": "Task was to find food 'about to go off' but everything in 'Check these first' was already past date; no 'soon' items, so I couldn't tell what to use next.", "screenshot": "/home/claude/uitest/run/slot5/015.png"},
+    {"section": "fridge", "severity": "minor", "what": "The close (x) on the 'ricotta off your list' toast is 34x38 px, small for a thumb.", "screenshot": "/home/claude/uitest/run/slot5/017.png"},
+    {"section": "you", "severity": "minor", "what": "Streak shows 0 days even after updating the fridge today; and Cooking for says 1 person though I'm a couple, never asked during setup.", "screenshot": "/home/claude/uitest/run/slot5/018.png"}
+  ],
+  "tasks": [
+    {"task": "tell Pronto you had friends over and they ate a lot", "done": false, "actions": 3, "note": "Pronto replied with a generic menu message, nothing changed in the fridge."},
+    {"task": "say something to Pronto in your own words about your week", "done": true, "actions": 3, "note": "Got 'Thanks, noted' but felt robotic."},
+    {"task": "tell Pronto you finished a food", "done": true, "actions": 3, "note": "'finished the tomatoes' -> marked as gone. Worked well."},
+    {"task": "find a food that is about to go off and decide what to do with it", "done": true, "actions": 3, "note": "Fridge tab -> Ricotta (past date) -> Threw it away, Undo offered. Only past-date items shown, none 'about to'."},
+    {"task": "ask Pronto a cooking question (for example how long leftovers keep)", "done": true, "actions": 4, "note": "Asked about cooked pasta; got a vague non-answer."}
+  ],
+  "would_keep_using": true,
+  "quote": "The fridge tab is carino and quick, but when I talk normally Pronto acts like it didn't hear me, and it can't even tell me how long pasta lasts."
+}

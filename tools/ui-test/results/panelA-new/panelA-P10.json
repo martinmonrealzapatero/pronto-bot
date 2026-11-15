@@ -1,0 +1,31 @@
+{
+  "id": "panelA-P10",
+  "sections": {
+    "chat": {"used": true, "score": 2, "why": "Big chips are easy to hit, but the chat is cluttered: the same 'Tonight' ideas card and the same 'Your week with Pronto' bin question appear twice, and the leftovers question sat on 'Pronto is thinking...' for about 15 seconds. For a quick question that's too slow and I nearly left."},
+    "replies": {"used": true, "score": 2, "why": "I asked how long leftovers keep and got freezer advice plus 'I don't have a reliable figure for leftovers kept in the fridge'. The fridge is exactly what I wanted to know. The ideas card also lists 'Pan of jam and oats' twice, which looks broken and isn't a real dinner."},
+    "fridge": {"used": true, "score": 3, "why": "Clean grid with clear 'past date' labels and a big Quick check button. But the counts confuse me: 16 to check, then the check is '1 of 6', and after one card it jumped to 12."},
+    "quick_check": {"used": true, "score": 2, "why": "The Gone / Still here / swipe cards are fast and nice. But it asked about Oats twice (2 of 6 and again 4 of 6). It only asked about cupboard stuff (jam, oats, rice, tuna, beer) and skipped the past-date cod, mozzarella, ricotta, sausages and spinach that the card above says to check first. Then it said 'Your fridge is up to date' with 8 still to check."},
+    "you": {"used": true, "score": 4, "why": "Changing weekday cooking time took one tap and stayed after I switched tabs. No 'saved' message, though, and the chips jump around when the tick is added. The 'Ideas for' row is half hidden behind the tab bar."},
+    "receipt": {"used": false, "score": null, "why": ""},
+    "overall": {"used": true, "score": 3, "why": "Looks good, dark and modern, and the three tabs are obvious. Repeated cards, a slow answer and counts that don't add up make it feel unfinished."},
+    "easy_to_learn": {"used": true, "score": 3, "why": "Chips, tabs and the quick check needed no instructions. I had to guess what '16 foods to check' versus '1 of 6' meant, why past-date fresh food was never in the check, and whether my cooking time change had saved (no confirmation, I went back to check)."}
+  },
+  "issues": [
+    {"section": "replies", "severity": "major", "what": "The leftovers answer says it has no reliable figure for the fridge and only gives freezer times. I expected a simple fridge rule of thumb like '3-4 days in the fridge'.", "screenshot": "/home/claude/uitest/run/slot4/005.png"},
+    {"section": "chat", "severity": "major", "what": "The answer to a suggested-chip question took about 15 seconds ('Pronto is thinking...'). I expected a few seconds for a common question like this.", "screenshot": "/home/claude/uitest/run/slot4/004.png"},
+    {"section": "replies", "severity": "major", "what": "The 'Tonight' ideas show the same idea twice ('Pan of jam and oats' as 1 and 2), and jam and oats isn't a weeknight dinner. I expected three different, real dinner ideas.", "screenshot": "/home/claude/uitest/run/slot4/001.png"},
+    {"section": "chat", "severity": "minor", "what": "The Tonight card and the 'Your week with Pronto' bin question each appear twice in the chat. I expected each to show once.", "screenshot": "/home/claude/uitest/run/slot4/001.png"},
+    {"section": "quick_check", "severity": "major", "what": "Oats was asked twice in one quick check (2 of 6 and again 4 of 6). I said 'Still here' the first time and the dice made me tap 'Gone' the second time, so now my answers contradict each other. I expected each food once.", "screenshot": "/home/claude/uitest/run/slot4/010.png"},
+    {"section": "quick_check", "severity": "major", "what": "The quick check skipped all the past-date fresh foods (cod, mozzarella, ricotta, sausages, spinach, feta, mushrooms) shown under 'Check these first' and only asked about cupboard items. I expected it to start with those.", "screenshot": "/home/claude/uitest/run/slot4/007.png"},
+    {"section": "quick_check", "severity": "major", "what": "At the end it says 'Your fridge is up to date' while the counter behind it still shows 8 to check. I expected the message to match the count.", "screenshot": "/home/claude/uitest/run/slot4/014.png"},
+    {"section": "fridge", "severity": "minor", "what": "The counts don't match: the header says 16 to check, the quick check says 1 of 6, and after one answer the count fell from 16 to 12. I expected the numbers to line up.", "screenshot": "/home/claude/uitest/run/slot4/008.png"},
+    {"section": "you", "severity": "minor", "what": "Changing cooking time gives no 'Saved' confirmation, the chips move around when the tick appears, and the 'Ideas for' chips are half hidden behind the bottom tab bar.", "screenshot": "/home/claude/uitest/run/slot4/017.png"}
+  ],
+  "tasks": [
+    {"task": "ask Pronto a cooking question (for example how long leftovers keep)", "done": true, "actions": 4, "note": "Used the suggested chip. Waited about 15s, and the answer dodged the fridge part."},
+    {"task": "do the quick check of foods Pronto is unsure about", "done": true, "actions": 9, "note": "Finished all 6 cards, but Oats came up twice and the past-date fresh foods were never asked about. One tap meant for 'Gone' landed on 'Mark old fresh food as gone' (my test tool matched the wrong label; nothing visible happened)."},
+    {"task": "change something about you (servings, meal times or diet)", "done": true, "actions": 4, "note": "Changed weekday cooking time from 30-45 to 15-30 min. It stayed after switching tabs, but there was no save message."}
+  ],
+  "would_keep_using": false,
+  "quote": "Bello da vedere, ma mi ha chiesto due volte dell'avena, mi ha proposto marmellata e avena due volte per cena e non sa quanto dura un avanzo in frigo: troppo lento e confuso per le cene veloci."
+}

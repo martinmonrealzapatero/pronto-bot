@@ -1,0 +1,33 @@
+{
+  "id": "panelA-P06",
+  "sections": {
+    "chat": {"used": true, "score": 3, "why": "Message box and + are easy to reach with one thumb, and the bottom tabs are clear. But the chat stacks up clutter. The same weekly summary appears twice, both with their None/A little/Some/A lot buttons. The suggestion chips vanished after one use. And the dinner reply ends in a wall of about 12 buttons, where unlabelled 1/2/3 sit right under a line about mushrooms, so I had to guess what they meant. Long replies open halfway down, so I had to scroll to find the start and the end."},
+    "replies": {"used": true, "score": 3, "why": "The leftover rice answer was short, clear and safe. The dinner ideas were good: quick, used the rocket that needs eating, and fit my under 15 minutes. But when I told it I'd had an exam week, eaten takeaway and wanted to eat healthier, it ignored all of that and said my fridge looked nearly empty, while the header said 5 foods. Every reply took 13 to 19 seconds. The receipt read added a made-up 'Leftovers' item from a blank 0,00 line."},
+    "fridge": {"used": true, "score": 4, "why": "Clear tiles with emoji and 'X days past' in red. Tapping cod opened a tidy sheet with Threw it away / Finished / Still have it, and an Undo afterwards. It was quick and obvious. The only downside is that everything shown was already weeks past, so nothing was 'about to' go off, and the Hide x on the toast is small (34x38)."},
+    "quick_check": {"used": false, "score": null, "why": ""},
+    "you": {"used": false, "score": null, "why": ""},
+    "receipt": {"used": true, "score": 2, "why": "'Choose a photo' did nothing twice: the sheet closed and no picker opened. Only 'Take a photo' worked, on the third try. After that it read the receipt fast and named the store, the total and what to use first, which is nice. But it listed 11 items when the receipt has 10 ('Leftovers' is invented), and 'Looks right' is so easy to tap without checking."},
+    "overall": {"used": true, "score": 3, "why": "Looks nice and modern in dark mode, and the tab bar is easy one-handed. Bugs and noise drag it down: the photo picker does nothing, the summary shows twice, the button walls, and slow replies when I'm tired on the bus."},
+    "easy_to_learn": {"used": true, "score": 3, "why": "Fridge and chat I got with no help. I had to guess what 1/2/3 under the dinner ideas mean (rate a recipe? pick one?), why 'Choose a photo' did nothing (I tried twice, then Take a photo), whether the old greyed summary buttons still work, and what the 'by tomorrow' pill does compared to the '3 foods to check' pill."}
+  },
+  "issues": [
+    {"section": "receipt", "severity": "blocker", "what": "In the + sheet, 'Choose a photo' closed the sheet and opened no picker, twice. I expected my gallery to open. Only 'Take a photo' worked.", "screenshot": "/home/claude/uitest/run/slot6/022.png"},
+    {"section": "receipt", "severity": "major", "what": "The receipt has 10 items, but Pronto reported 11 and added 'Leftovers', apparently from a blank '0,00' line. I expected it to ignore empty lines.", "screenshot": "/home/claude/uitest/run/slot6/024.png"},
+    {"section": "replies", "severity": "major", "what": "I said I'd had a rough exam week, eaten takeaway and wanted to eat healthier. Pronto ignored that and said my fridge looked nearly empty, while the header showed 5 foods to check. I expected it to acknowledge what I said and offer a small step.", "screenshot": "/home/claude/uitest/run/slot6/008.png"},
+    {"section": "chat", "severity": "major", "what": "Under the dinner ideas there is a wall of about 12 buttons. Unlabelled '1 2 3' sit directly under 'Not sure you still have the mushrooms... Tap to tell me', so it reads as if 1/2/3 are about mushrooms. I expected the recipe choice and the stock check to be separate and labelled.", "screenshot": "/home/claude/uitest/run/slot6/028.png"},
+    {"section": "chat", "severity": "minor", "what": "The weekly summary 'Your week with Pronto / Did anything go in the bin' appears twice in a row, each with its own answer buttons.", "screenshot": "/home/claude/uitest/run/slot6/003.png"},
+    {"section": "replies", "severity": "minor", "what": "Replies take 13 to 19 seconds. On the bus that feels very long for a one-line answer.", "screenshot": "/home/claude/uitest/run/slot6/007.png"},
+    {"section": "chat", "severity": "minor", "what": "The suggestion chips (What should I cook tonight?, How long do leftovers keep?) disappeared after I used one and didn't come back, so I had to type everything.", "screenshot": "/home/claude/uitest/run/slot6/013.png"},
+    {"section": "replies", "severity": "minor", "what": "The dinner reply flags the rocket with 'cook by tomorrow', but rocket is a salad leaf; 'use by tomorrow' would read better. The long reply also opens scrolled to the middle.", "screenshot": "/home/claude/uitest/run/slot6/027.png"},
+    {"section": "fridge", "severity": "minor", "what": "The Hide x on the 'Got it, cod: off your list' toast is 34x38 px, too small for a thumb.", "screenshot": "/home/claude/uitest/run/slot6/012.png"}
+  ],
+  "tasks": [
+    {"task": "say something to Pronto in your own words about your week", "done": true, "actions": 3, "note": "Sent fine, but the reply ignored what I said and pushed me to send a receipt."},
+    {"task": "find a food that is about to go off and decide what to do with it", "done": true, "actions": 3, "note": "Fridge tab > cod (24 days past) > Threw it away. Easy, with Undo. All items were already past their date, none 'about to'."},
+    {"task": "ask Pronto a cooking question (for example how long leftovers keep)", "done": true, "actions": 2, "note": "Asked about cooked rice. Clear answer: eat within 1 day, reheat once."},
+    {"task": "add a supermarket receipt (photo)", "done": true, "actions": 6, "note": "'Choose a photo' failed twice, 'Take a photo' worked on the third try. Invented a 'Leftovers' item."},
+    {"task": "find out what you could cook tonight", "done": true, "actions": 3, "note": "Three good quick ideas using rocket, spinach and broccoli, but they end in a confusing wall of buttons."}
+  ],
+  "would_keep_using": true,
+  "quote": "The fridge bit and the dinner ideas are actually handy, but when the photo button does nothing and it ignores me saying I'm wrecked, I just close it."
+}

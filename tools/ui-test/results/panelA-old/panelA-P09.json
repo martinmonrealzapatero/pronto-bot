@@ -1,0 +1,33 @@
+{
+  "id": "panelA-P09",
+  "sections": {
+    "chat": {"used": true, "score": 3, "why": "Looks nice and the suggestion chips are big and easy. But my own long message got cut off on the left edge of the screen, replies take 14-16 seconds, and the header numbers never match the fridge page (6, then 4 'foods to check' while the fridge said 7, then 5)."},
+    "replies": {"used": true, "score": 2, "why": "It understood 'broccoli and milk are dead' and marked them gone, which is cool. But 'what goes off first' gave Tofu, Carrots, Butter 'by today' while the header says Apples, the tofu sheet says past its date since 6 Nov, and earlier the chat said 'Tomorrow: tofu' and carrots 'by Friday'. Meal ideas were 'pan of orange juice and jam' twice and 'pan of milk and carrots' using milk I just said was gone. Nothing about my actual week."},
+    "fridge": {"used": true, "score": 3, "why": "Grouped by shelf with icons, tapping a food opens a clear sheet with date and what's left, and the undo after a mis-tap saved me. But there are duplicates (two Carrots, two Jam, two Orange juice, Kiwi both past-date and 'today'), tofu has a seedling icon, the tile says 'use by tomorrow' while the items say 'today', and there's no simple list sorted by what goes off first."},
+    "quick_check": {"used": false, "score": null, "why": ""},
+    "you": {"used": true, "score": 2, "why": "Clean layout and the streak card is readable. But tapping 'Cooking time' threw me into the chat, sent 'change my cooking time' as me, and Pronto answered it can only help with receipts and fridge. Total dead end. Tapping 'A week' under Going away gave no sign whether anything was set."},
+    "receipt": {"used": false, "score": null, "why": ""},
+    "overall": {"used": true, "score": 3, "why": "Pretty dark design, bottom tabs are obvious enough. But numbers and dates disagree between every screen, so I don't trust any of them."},
+    "easy_to_learn": {"used": true, "score": 3, "why": "Tabs and the fridge cards are obvious. I had to guess: what 'to check' vs 'use by tomorrow' vs 'today' mean, why the header count differs from the fridge, whether 'A week' did anything, and why a settings row opens the chat. The 'Check these first' block is a long paragraph I didn't want to read."}
+  },
+  "issues": [
+    {"section": "you", "severity": "major", "what": "Tapping 'Cooking time ›' in Your meals jumps to chat, sends 'change my cooking time' and Pronto replies it can only help with receipts, tonight's ideas and the fridge. Expected a settings screen to pick a time.", "screenshot": "/home/claude/uitest/run/slot3/011.png"},
+    {"section": "replies", "severity": "major", "what": "'What goes off first' answer (Tofu, Carrots, Butter by today) contradicts the header ('use first: Apples'), the tofu sheet (past its date, Fri 6 Nov), and earlier chat ('Tomorrow: tofu', carrots 'cook by Friday'). Expected one consistent answer.", "screenshot": "/home/claude/uitest/run/slot3/021.png"},
+    {"section": "chat", "severity": "major", "what": "Header 'foods to check' count never matches the fridge page: 6 in chat vs 8 then 7 in fridge; after changes 4 in chat vs 5 in fridge. Expected the same number everywhere.", "screenshot": "/home/claude/uitest/run/slot3/019.png"},
+    {"section": "fridge", "severity": "major", "what": "Duplicate items: Carrots x2, Jam x2, Orange juice x2, Kiwi in 'check' and also 'today' on the counter even after Pronto said it marked kiwi gone. Expected one card per food with a quantity.", "screenshot": "/home/claude/uitest/run/slot3/018.png"},
+    {"section": "replies", "severity": "major", "what": "Meal ideas are nonsense or repeated: 'Pan of orange juice and jam' listed twice as 1 and 2; later 'Pan of milk and carrots' right after I said the milk was dead.", "screenshot": "/home/claude/uitest/run/slot3/001.png"},
+    {"section": "chat", "severity": "minor", "what": "My long message bubble is cut off on the left edge of the screen, can't read the start of what I sent.", "screenshot": "/home/claude/uitest/run/slot3/013.png"},
+    {"section": "fridge", "severity": "minor", "what": "Summary tile says '3 use by tomorrow' but the cards say 'today'; no clear sorted 'goes off first' list on the fridge page, I had to scroll the whole thing and then ask Pronto.", "screenshot": "/home/claude/uitest/run/slot3/017.png"},
+    {"section": "fridge", "severity": "minor", "what": "Tapping a food card in the bottom row (Carrots at the nav bar edge) did nothing; cards sit under the bottom nav. The ✕ buttons are 26px, easy to mis-tap (I removed the frozen pizza by accident).", "screenshot": "/home/claude/uitest/run/slot3/003.png"},
+    {"section": "you", "severity": "minor", "what": "Tapping 'A week' under Going away gave no visible confirmation; I don't know if I'm now 'away'.", "screenshot": "/home/claude/uitest/run/slot3/009.png"},
+    {"section": "chat", "severity": "minor", "what": "Replies took 14-16 seconds with no sense of progress.", "screenshot": "/home/claude/uitest/run/slot3/013.png"},
+    {"section": "fridge", "severity": "minor", "what": "Tofu shown with a seedling/sprout icon, and sliced bread silently moved from 'Check these first' to Cupboard after an unrelated action.", "screenshot": "/home/claude/uitest/run/slot3/004.png"}
+  ],
+  "tasks": [
+    {"task": "just look around and decide if you'd keep this app", "done": true, "actions": 9, "note": "Visited chat, fridge and You. Mis-tapped the pizza ✕ (undo worked) and 'A week' (no feedback). Cooking time setting was a dead end."},
+    {"task": "say something to Pronto in your own words about your week", "done": true, "actions": 2, "note": "It picked out broccoli and milk and marked them gone, ignored the rest. Took 14 s."},
+    {"task": "see what is in your fridge and what goes off first", "done": true, "actions": 9, "note": "Fridge list was easy to find but had duplicates; 'what goes off first' needed scrolling and asking Pronto, and the answers contradicted each other."}
+  ],
+  "would_keep_using": false,
+  "quote": "It's cute and it got that my milk was dead, but every screen tells me a different thing goes off first, so honestly I'd just open the fridge myself."
+}

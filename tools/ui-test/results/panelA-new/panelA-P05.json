@@ -1,0 +1,30 @@
+{
+  "id": "panelA-P05",
+  "sections": {
+    "chat": {"used": true, "score": 4, "why": "The + next to the message box was easy to find and opened a clear sheet with big buttons. Replies came in about 10 seconds with a 'Reading it now' line so I knew it was working. The old onboarding messages and old button rows stay in the history, so scrolling up is a bit cluttered."},
+    "replies": {"used": true, "score": 3, "why": "Receipt summary was short and clear (8 items, use first: mixed salad) and 'I finished the mixed salad' was understood right away. But when I talked about my week it only said 'marked spinach as running low' after I said I threw half of it away, and ignored the flatmates eating my cheese and that I want to waste less. Felt like a form, not someone listening."},
+    "fridge": {"used": true, "score": 4, "why": "Shelves with pictures are easy to read and every colour also has words (past date, still there?, 2 days), which matters to me as I can't tell red from green well. Tapping spinach gave a clear sheet with Threw it away / Finished / Still have it and an Undo after. The intro paragraph in 'Check these first' is long, and I could not tell which foods came from the receipt I just added."},
+    "quick_check": {"used": false, "score": null, "why": ""},
+    "you": {"used": true, "score": 3, "why": "The streak and '3 receipts added' cards are nice. I mis-tapped 'Lunch and dinner' and it changed instantly with no 'saved' message, so I wasn't sure if it counted or how to be sure I'd put it back. Nothing shows food I threw away, even though wasting less is my whole goal."},
+    "receipt": {"used": true, "score": 4, "why": "Choose a photo, wait a few seconds, get a summary with Looks right / Something's off. Easy. Only I couldn't see the list of the 8 items it found without going to the fridge and guessing."},
+    "overall": {"used": true, "score": 4, "why": "Calm dark look, big buttons, three clear tabs at the bottom. Small 'Hide' button on the undo message (34x38). The top chip in the chat said 'use first: Rocket' right after the receipt said 'use first: Mixed salad', which confused me."},
+    "easy_to_learn": {"used": true, "score": 4, "why": "I worked out the receipt, telling it I finished something, and marking food in the fridge without help. I had to guess what the 'today / use first: Rocket' and '3 foods to check' chips at the top of the chat were (they turned out to open the fridge), and which items came from my new receipt."}
+  },
+  "issues": [
+    {"section": "replies", "severity": "major", "what": "I said I threw away half a bag of spinach, flatmates ate my cheese, and I want to waste less. Pronto only replied 'marked spinach as running low'. It ignored the cheese and my goal. I expected it to ask about the cheese or give one tip for using things before they go off.", "screenshot": "/home/claude/uitest/run/slot5/011.png"},
+    {"section": "chat", "severity": "minor", "what": "Header chip still said 'use first: Rocket' just after the receipt reply said 'Use first: Mixed salad'. Two different 'use first' answers on the same screen.", "screenshot": "/home/claude/uitest/run/slot5/005.png"},
+    {"section": "receipt", "severity": "minor", "what": "After the receipt it says 'I found 8 items' but doesn't list them or link to them, and in the fridge nothing marks what is new. I expected a 'See the 8 items' button.", "screenshot": "/home/claude/uitest/run/slot5/004.png"},
+    {"section": "you", "severity": "minor", "what": "Changing 'Ideas for' from Dinner to Lunch and dinner (by mistake) happened with no confirmation or 'saved' note, so I wasn't sure the change, or my fix, was kept.", "screenshot": "/home/claude/uitest/run/slot5/018.png"},
+    {"section": "fridge", "severity": "minor", "what": "The 'Check these first' box starts with a long four-line explanation before the buttons. I skimmed it and still wasn't sure what 'Quick check' vs 'Mark old fresh food as gone' would do.", "screenshot": "/home/claude/uitest/run/slot5/013.png"},
+    {"section": "fridge", "severity": "minor", "what": "The 'Hide' (x) button on the 'spinach: off your list / Undo' message is small (34x38), hard to hit with a thumb.", "screenshot": "/home/claude/uitest/run/slot5/016.png"},
+    {"section": "you", "severity": "minor", "what": "My goal is to waste less but the You page only counts food finished; the spinach I threw away doesn't show anywhere, so I can't see if I'm improving.", "screenshot": "/home/claude/uitest/run/slot5/017.png"}
+  ],
+  "tasks": [
+    {"task": "add a supermarket receipt (photo)", "done": true, "actions": 4, "note": "Plus button, Choose a photo, waited, tapped Looks right. Smooth."},
+    {"task": "tell Pronto you finished a food", "done": true, "actions": 2, "note": "Typed 'I finished the mixed salad', got a clear confirmation."},
+    {"task": "say something to Pronto in your own words about your week", "done": true, "actions": 2, "note": "It replied, but only picked out the spinach and ignored the rest."},
+    {"task": "just look around and decide if you'd keep this app", "done": true, "actions": 10, "note": "Opened the fridge from the top chip, threw away spinach with Undo shown, looked at You page, mis-tapped a setting and put it back."}
+  ],
+  "would_keep_using": true,
+  "quote": "It's easy and calm and the fridge actually makes sense to me, I just wish Pronto listened a bit more when I tell it how my week went."
+}

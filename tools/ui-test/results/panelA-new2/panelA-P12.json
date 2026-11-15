@@ -1,0 +1,31 @@
+{
+  "id": "panelA-P12",
+  "sections": {
+    "chat": {"used": true, "score": 3, "why": "Clean, big tap targets, the + and send are obvious and the receipt sheet was easy. But the chat opens on a leftover onboarding history plus a half-cut 'None / A little / Some / A lot / Stop these summaries' button row with no visible question, and after the receipt a floating 'today, use first: Chicken breast' pill sits over the top of the conversation and covers messages."},
+    "replies": {"used": true, "score": 4, "why": "Short and correct. Rice answer was right and practical. Receipt read all 7 items correctly with the right total in a few seconds. 'Used up the tuna' worked at once. Weak spot: 'finished the milk' on an empty fridge just said 'I couldn't find Milk' with no next step, and 'marked tinned tuna as gone' offers no undo."},
+    "fridge": {"used": true, "score": 4, "why": "Best screen. Counts, a 'Use first' strip and shelves make sense instantly, and tapping a food gives a clear sheet with use-by date, what's left and Finished / Opened / Froze / Threw away. Odd details: tofu shown as a sprout icon, items repeated in 'Use first' and on shelves makes the list feel padded."},
+    "quick_check": {"used": false, "score": null, "why": ""},
+    "you": {"used": true, "score": 4, "why": "'How Pronto uses your data' is easy to find under 'Your data' and the short version is honest and readable in five bullets (who reads it, what's not stored, 48 hours for photos, download/delete). Had to scroll two screens past streak and meal settings to reach it. Streak '0 days' card is a bit gamey for me."},
+    "receipt": {"used": true, "score": 4, "why": "Two taps to pick a photo, read correctly, Looks right / Something's off to confirm. Then an extra ask for label photos, which I skipped; fine but one more interruption."},
+    "overall": {"used": true, "score": 4, "why": "Looks polished, dark theme reads well, three tabs are clear. Felt fast and didn't oversell the AI. Clutter at the top of the chat and the floating pill are the main rough edges."},
+    "easy_to_learn": {"used": true, "score": 4, "why": "Everything I tried worked first go without instructions. Guesses: what the None/A little/Some/A lot buttons at the top of the chat answer (question was cut off), and whether to use the big 'Add a receipt' card or the small +; both are labelled 'Add a receipt' so it was fine. Data info needed two scrolls in You."}
+  },
+  "issues": [
+    {"section": "chat", "severity": "minor", "what": "Chat opens with a row of answer buttons (None, A little, Some, A lot, Stop these summaries) whose question is scrolled out of view, so I can't tell what they answer. Expected the question shown with them or the buttons gone once old.", "screenshot": "/home/claude/uitest/run/slot6/001.png"},
+    {"section": "chat", "severity": "minor", "what": "After adding the receipt a floating 'today / use first: Chicken breast' pill stays pinned under the header and covers the top of the chat. It also lists only chicken while the message said rocket too. Expected it inside the fridge or dismissable.", "screenshot": "/home/claude/uitest/run/slot6/017.png"},
+    {"section": "replies", "severity": "minor", "what": "'finished the milk' with an empty fridge got 'I couldn't find Milk in your fridge list.' and nothing else. Expected a hint like 'add a receipt first' or 'want me to add it?'.", "screenshot": "/home/claude/uitest/run/slot6/007.png"},
+    {"section": "replies", "severity": "minor", "what": "'Got it. I've marked tinned tuna as gone.' has no undo button; if Pronto picked the wrong item I'd have to go to the fridge to fix it.", "screenshot": "/home/claude/uitest/run/slot6/025.png"},
+    {"section": "you", "severity": "minor", "what": "Data info sits two scrolls down under streak and meal settings. Expected 'Your data' nearer the top or linked from the chat footer that says messages aren't stored.", "screenshot": "/home/claude/uitest/run/slot6/010.png"},
+    {"section": "fridge", "severity": "minor", "what": "Tofu shown with a sprout emoji, which looks like a plant, not tofu.", "screenshot": "/home/claude/uitest/run/slot6/020.png"},
+    {"section": "chat", "severity": "minor", "what": "Persona is two weeks in but chat still shows the whole sign-up history and an 'Add your first receipt' card, which feels like a fresh install.", "screenshot": "/home/claude/uitest/run/slot6/004.png"}
+  ],
+  "tasks": [
+    {"task": "ask Pronto a cooking question (for example how long leftovers keep)", "done": true, "actions": 3, "note": "Typed about cooked rice; short, correct answer in 8 s."},
+    {"task": "tell Pronto you finished a food", "done": true, "actions": 6, "note": "First try (milk) failed because fridge was empty, dead-end reply. After the receipt, 'used up the tuna' worked immediately. Fridge sheet also has a Finished button."},
+    {"task": "find out what Pronto does with your data", "done": true, "actions": 4, "note": "You tab, two scrolls, 'How Pronto uses your data' gave a clear 5-bullet summary."},
+    {"task": "add a supermarket receipt (photo)", "done": true, "actions": 5, "note": "+ then Choose a photo; all 7 items and total read correctly; confirmed with Looks right; skipped label photo request."},
+    {"task": "just look around and decide if you'd keep this app", "done": true, "actions": 4, "note": "Fridge screen convinced me; food detail sheet is useful."}
+  ],
+  "would_keep_using": true,
+  "quote": "I expected another hype AI app, but it read my Esselunga receipt right, told me straight what it keeps, and the fridge view might actually stop me binning chicken."
+}

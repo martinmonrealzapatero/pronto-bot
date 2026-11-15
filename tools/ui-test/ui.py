@@ -2,7 +2,7 @@
 """Phone-sized browser for UI test personas. One Chrome per persona, kept
 running between commands (each command reconnects over CDP).
 
-  ui.py start <slot> <account>   open the app as that account (slot 1..20)
+  ui.py start <slot> <account> [app-url]   open the app as that account (slot 1..20)
   ui.py look <slot>              screenshot + list of what is on screen
   ui.py tap <slot> "<label>"     tap a button/link/tab by its visible label
   ui.py tapn <slot> <n>          tap element number n from the last `look`
@@ -83,6 +83,8 @@ def main():
     slot = args[0]
     if cmd == "start":
         acct = args[1]
+        app = args[2] if len(args) > 2 else APP   # e.g. the old app on :8092 for before/after
+        open(f"{sdir(slot)}/app.txt", "w").write(app)
         subprocess.run(["pkill", "-f", f"remote-debugging-port={port(slot)}"])
         prof = f"/tmp/uiprof{slot}"; subprocess.run(["rm", "-rf", prof])
         subprocess.Popen(["/usr/bin/google-chrome", "--headless=new", f"--remote-debugging-port={port(slot)}",
@@ -92,7 +94,7 @@ def main():
         time.sleep(2.5)
         pw, b, pg = page(slot)
         pg.set_viewport_size({"width": W, "height": H})
-        pg.goto(f"{APP}?as={acct}"); time.sleep(4)
+        pg.goto(f"{app}?as={acct}"); time.sleep(4)
         return look(slot, pg)
     if cmd == "stop":
         subprocess.run(["pkill", "-f", f"remote-debugging-port={port(slot)}"]); print("stopped"); return

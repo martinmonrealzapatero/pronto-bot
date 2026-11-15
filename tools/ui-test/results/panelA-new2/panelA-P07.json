@@ -1,0 +1,29 @@
+{
+  "id": "panelA-P07",
+  "sections": {
+    "chat": {"used": true, "score": 2, "why": "The input and bottom tabs are clear, but the chat is a long stack of old idea lists with the same chips (1, 2, 3, Ate out, Skipped...) repeated in every bubble. Scrolling jumps a lot and I could not easily find my own message and the reply that went with it. In the Quick check bubble the chips reflow after each tap, so the 'Used up' buttons end up next to the wrong food."},
+    "replies": {"used": true, "score": 2, "why": "When I said friends ate a lot, Pronto showed a Quick check list, which is the right tool, but it did not say anything back about the friends and gave no idea what was probably eaten. Mozzarella was listed twice with no difference shown. The idea lists have odd recipes ('Pan of potatoes and potatoes', 'Pan of jam and cereal', 'Pan of mozzarella and jam'). It says the potatoes are to 'cook by today' while the fridge says 14 days past, and it suggests mozzarella that is 14 days past its date."},
+    "fridge": {"used": true, "score": 3, "why": "Clear tiles sorted soonest first, and 'X days past' is written in words, so I don't need the red colour (I am red-green colour-blind). But everything is past its date, so it is hard to tell what goes off NEXT. There is no 'still fresh' section that shows the next items to expire. Apples were split between fridge and counter after a quick check, and I don't know why."},
+    "quick_check": {"used": false, "score": null, "why": ""},
+    "you": {"used": true, "score": 3, "why": "Servings, cooking time and lunch/dinner are easy to understand and show '✓ Saved'. But the 'Lunch and dinner' button sat under the bottom tab bar, and my first tap did nothing. I had to scroll and tap again. The streak cards at the top take a lot of space before the settings."},
+    "receipt": {"used": false, "score": null, "why": ""},
+    "overall": {"used": true, "score": 3, "why": "The dark look is calm and the three tabs are easy to find. The chat gets cluttered and confusing quickly, and the replies don't always match what the fridge shows."},
+    "easy_to_learn": {"used": true, "score": 3, "why": "The profile and fridge made sense without help. I had to guess in the Quick check which 'Used up' belonged to which food after the chips moved, and why Mozzarella appeared twice. I had to scroll back and forth to find Pronto's answer to my message. It was not obvious that typing about friends would lead to a tick list."}
+  },
+  "issues": [
+    {"section": "you", "severity": "major", "what": "The 'Lunch and dinner' / 'Dinner' buttons sit partly under the bottom tab bar, so tapping them did nothing until I scrolled. I expected the page to leave room above the tab bar.", "screenshot": "/home/claude/uitest/run/slot1/003.png"},
+    {"section": "chat", "severity": "major", "what": "In the Quick check, after tapping 'Used up' the chips reflow, so each food's ✓ and ✕ buttons no longer line up (e.g. '✕ Used up' now sits next to '✓ Spinach'). I expected each food to keep its own row with its two buttons.", "screenshot": "/home/claude/uitest/run/slot1/016.png"},
+    {"section": "replies", "severity": "major", "what": "To 'had friends over, they ate a lot of my food' Pronto replied only with a generic quick check. It did not say anything back about the friends or suggest which foods were likely eaten.", "screenshot": "/home/claude/uitest/run/slot1/011.png"},
+    {"section": "replies", "severity": "minor", "what": "Mozzarella appears twice in the quick check with no way to tell the two apart, and marking one dropped the 'to check' count by 2 (15 to 13).", "screenshot": "/home/claude/uitest/run/slot1/015.png"},
+    {"section": "replies", "severity": "major", "what": "The meal ideas are nonsense ('Pan of potatoes and potatoes', 'Pan of jam and cereal', 'Pan of mozzarella and jam'). They say potatoes are 'cook by today' and mozzarella 'cook by Wednesday' while the fridge shows them 14 days past their date.", "screenshot": "/home/claude/uitest/run/slot1/013.png"},
+    {"section": "fridge", "severity": "minor", "what": "Everything is listed as past its date, so there is no view of what goes off next among the foods that are still fine. I expected a 'use soon' group for the next few days.", "screenshot": "/home/claude/uitest/run/slot1/007.png"},
+    {"section": "chat", "severity": "minor", "what": "Every idea bubble repeats the same answer chips (1, 2, 3, Ate out, Skipped, Cooked something else, More ideas, Something's missing). This makes the chat very long, and scrolling jumps, so finding my last message took several scrolls.", "screenshot": "/home/claude/uitest/run/slot1/013.png"}
+  ],
+  "tasks": [
+    {"task": "change something about you (servings, meal times or diet)", "done": true, "actions": 4, "note": "Changed Ideas for to 'Lunch and dinner'. The first tap failed because the button was under the tab bar."},
+    {"task": "see what is in your fridge and what goes off first", "done": true, "actions": 2, "note": "Easy to find. Everything shows as past its date, so I could see what is oldest but not what goes off next."},
+    {"task": "tell Pronto you had friends over and they ate a lot", "done": true, "actions": 9, "note": "Typed it and got a quick check, then marked salmon and one mozzarella as used up. The chip layout shifting made this confusing, and Pronto did not reply to what I said in words."}
+  ],
+  "would_keep_using": true,
+  "quote": "The fridge page is useful, but when I tell Pronto my friends ate everything, it just gives me a jumbled tick list and suggests jam with cereal."
+}

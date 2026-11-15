@@ -1,0 +1,34 @@
+{
+  "id": "panelA-P12",
+  "sections": {
+    "chat": {"used": true, "score": 3, "why": "Clean, big buttons, the + and the Add a receipt card both work and the receipt flow is quick (about 8 s). But the top of the chat shows leftover buttons from an old question (None / A little / Some / A lot / Stop these summaries) with no question visible, the first reply took 33 s, and the new 'today, use first' pill sits on top of the messages and covers part of them."},
+    "replies": {"used": true, "score": 3, "why": "Leftovers answer was safe but vague: 'I don't have a firm fridge time for cooked rice' then 'freeze it today', no number of days. 'Finished the milk' was understood and honest (not in your list) but gave no next step. The data answer was a wall of text with a long raw Google Docs link pasted in, not tappable, and called it just 'an AI service' while the You screen names Anthropic's Claude. Receipt summary was short and good."},
+    "fridge": {"used": true, "score": 4, "why": "Best part. Shelves, big tiles, clear dates, 7 foods matched the receipt. Tapping a food gives a tidy sheet with use-by, what's left and Finished / Opened / Froze / Threw away. Minor: 'use by tomorrow: 2' while chicken says today, and tofu has a sprout icon. Nothing about money, which is why I'd use it."},
+    "quick_check": {"used": false, "score": null, "why": ""},
+    "you": {"used": true, "score": 3, "why": "Data card 'Your data, in short' is genuinely clear and names Claude, retention and delete. But the page is long, opens with a 0-day streak I don't care about, and the 'How Pronto uses your data' row is misaligned compared with the rows above it. No savings or waste number for someone whose goal is saving money."},
+    "receipt": {"used": true, "score": 4, "why": "Choose a photo, done in seconds, 7 items, total in euros, use-first called out. Did not list the items in chat so I had to go to Fridge to check before tapping Looks right. Then it immediately asked me to photograph meat labels too, which is extra homework."},
+    "overall": {"used": true, "score": 3, "why": "Looks polished, three tabs are obvious and getting around is easy. Slow first reply, some clutter in the chat and nothing yet that shows me I'm saving money."},
+    "easy_to_learn": {"used": true, "score": 4, "why": "Almost everything was self-explanatory: tabs, fridge tiles ('Tap a food to mark it finished'), receipt picker. I had to guess what the orphan None / A little / Some / A lot buttons at the top of the chat were for, and whether to ask about data in chat or look in You (the two give different answers)."}
+  },
+  "issues": [
+    {"section": "chat", "severity": "minor", "what": "Orphan answer buttons (None, A little, Some, A lot, Stop these summaries) at the top of the chat with their question scrolled away. I expected the question to stay attached or the buttons to go once old.", "screenshot": "/home/claude/uitest/run/slot6/001.png"},
+    {"section": "chat", "severity": "minor", "what": "First reply took 33 seconds with no sense of progress; felt broken.", "screenshot": "/home/claude/uitest/run/slot6/003.png"},
+    {"section": "replies", "severity": "major", "what": "Asked how long cooked rice keeps: no number of days given ('I don't have a firm fridge time'). I expected a simple answer like 'about 1 day, freeze the rest'.", "screenshot": "/home/claude/uitest/run/slot6/003.png"},
+    {"section": "replies", "severity": "major", "what": "Data answer in chat pastes a long raw Google Docs URL as plain text (not a link) and says only 'an AI service', while the You screen says Anthropic's Claude. Expected the same short card as in You, with a tappable 'Read the full notice' button.", "screenshot": "/home/claude/uitest/run/slot6/007.png"},
+    {"section": "replies", "severity": "minor", "what": "'Finished the milk' -> 'I couldn't find Milk in your fridge list.' Dead end; expected an offer like 'add it to your shopping list?'.", "screenshot": "/home/claude/uitest/run/slot6/005.png"},
+    {"section": "receipt", "severity": "minor", "what": "Receipt summary asks Looks right / Something's off without listing the 7 items, so I had to leave the chat to check. Then immediately asks for more label photos.", "screenshot": "/home/claude/uitest/run/slot6/010.png"},
+    {"section": "chat", "severity": "minor", "what": "The 'today, use first: Chicken breast' pill floats over the chat and covers the top message.", "screenshot": "/home/claude/uitest/run/slot6/021.png"},
+    {"section": "fridge", "severity": "minor", "what": "Counter says '2 use by tomorrow' but one of them (chicken) is 'today'; tofu shown with a sprout icon.", "screenshot": "/home/claude/uitest/run/slot6/011.png"},
+    {"section": "you", "severity": "minor", "what": "'How Pronto uses your data' row is indented differently from the other menu rows, looks like a layout bug.", "screenshot": "/home/claude/uitest/run/slot6/017.png"},
+    {"section": "you", "severity": "minor", "what": "No money saved or food wasted number anywhere; the streak takes top spot instead. For my goal (save money) that's the stat I'd want.", "screenshot": "/home/claude/uitest/run/slot6/015.png"}
+  ],
+  "tasks": [
+    {"task": "ask Pronto a cooking question (for example how long leftovers keep)", "done": true, "actions": 2, "note": "Typed about cooked rice; slow (33 s) and no actual number of days."},
+    {"task": "tell Pronto you finished a food", "done": true, "actions": 2, "note": "Understood, but milk wasn't in the list so nothing happened; marking Finished from a fridge tile looks easier."},
+    {"task": "find out what Pronto does with your data", "done": true, "actions": 6, "note": "Chat answer was long with a raw URL; the You > How Pronto uses your data card was the clear one."},
+    {"task": "add a supermarket receipt (photo)", "done": true, "actions": 2, "note": "Fast and accurate, 7 items from Esselunga."},
+    {"task": "just look around and decide if you'd keep this app", "done": true, "actions": 10, "note": "Fridge view is nice; would keep for a couple of weeks to see if it actually cuts what I bin."}
+  ],
+  "would_keep_using": true,
+  "quote": "The fridge screen is actually neat and the receipt thing works, but when I ask a straight question I want a straight answer, not 'when in doubt, throw it out'."
+}

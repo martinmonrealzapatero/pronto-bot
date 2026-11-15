@@ -1,0 +1,34 @@
+{
+  "id": "panelA-P12",
+  "sections": {
+    "chat": {"used": true, "score": 2, "why": "Looks clean, but the big 'Add your first receipt' card and four suggestion chips sit under the newest message every time, so each reply ends up hidden above them. I had to scroll up after every message, and the scroll jumps past the middle of the reply. The card still said 'your first receipt' after two weeks and even after I'd just uploaded one."},
+    "replies": {"used": true, "score": 3, "why": "The privacy answer was honest and short, and the receipt read was good: 7 items, the total, and what to use first. The leftovers answer dodged the question I actually asked (it gave the freezer time, then said it had no fridge time it could vouch for). When I said I finished the milk and eggs, it couldn't find them in my list, and nothing helped me fix that. The privacy reply pasted a huge raw Google Docs link."},
+    "fridge": {"used": true, "score": 4, "why": "Clear and nice to look at. Shelves, days left, a 'use by tomorrow' count, and the chicken highlighted. The ✕ to mark a food finished is tiny (26 px), and tofu shows as a seedling icon, which is odd."},
+    "quick_check": {"used": false, "score": null, "why": ""},
+    "you": {"used": true, "score": 3, "why": "Well organised list (meals, messages, help). But 'Privacy and my data' threw me back into the chat and sent a message for me instead of opening a page, which surprised me. The streak card says 'nothing logged this week' right after I logged something."},
+    "receipt": {"used": true, "score": 4, "why": "The bottom sheet was clear (take a photo, choose a photo, PDF). The upload just worked, and the summary was fast and specific. The follow-up asking for photos of the labels feels like extra homework."},
+    "overall": {"used": true, "score": 3, "why": "Polished dark look and easy tabs. Most of my friction came from the chat hiding its own answers behind the same card."},
+    "easy_to_learn": {"used": true, "score": 3, "why": "Tabs, the + button and the fridge were obvious. I had to guess where Pronto's replies went (behind the card) and why a settings row opened the chat. I also didn't know what 'finished milk' is supposed to do when the milk isn't in my fridge list."}
+  },
+  "issues": [
+    {"section": "chat", "severity": "major", "what": "After every message, the 'Add your first receipt' card and the suggestion chips cover where the new reply lands, so the reply is pushed off screen. I expected the newest reply to be visible without scrolling.", "screenshot": "/home/claude/uitest/run/slot6/004.png"},
+    {"section": "chat", "severity": "minor", "what": "The 'Add your first receipt' card keeps showing for a user two weeks in, and still after a receipt was just added.", "screenshot": "/home/claude/uitest/run/slot6/021.png"},
+    {"section": "chat", "severity": "minor", "what": "Scrolling jumps from the top of a reply straight to the bottom card, so the middle of long replies is hard to read.", "screenshot": "/home/claude/uitest/run/slot6/006.png"},
+    {"section": "replies", "severity": "major", "what": "I asked how long leftovers keep, which means in the fridge for most people. It gave the freezer time and said it had no fridge time it could vouch for. I expected a plain '3 to 4 days in the fridge'.", "screenshot": "/home/claude/uitest/run/slot6/011.png"},
+    {"section": "replies", "severity": "minor", "what": "I said I finished the milk and eggs, and the reply only said they weren't in my fridge list. Nothing offered to add or fix that.", "screenshot": "/home/claude/uitest/run/slot6/018.png"},
+    {"section": "replies", "severity": "minor", "what": "The privacy reply pastes a long raw Google Docs URL instead of a 'Read the full notice' link.", "screenshot": "/home/claude/uitest/run/slot6/017.png"},
+    {"section": "you", "severity": "minor", "what": "Tapping 'Privacy and my data' in the You tab jumps to the chat and sends 'how is my data used?' for me. I expected a privacy page.", "screenshot": "/home/claude/uitest/run/slot6/015.png"},
+    {"section": "you", "severity": "minor", "what": "The streak card said 'Nothing logged this week' right after I told Pronto I finished foods.", "screenshot": "/home/claude/uitest/run/slot6/013.png"},
+    {"section": "fridge", "severity": "minor", "what": "The ✕ to mark a food finished is 26x26 px, which is easy to miss with a thumb.", "screenshot": "/home/claude/uitest/run/slot6/025.png"},
+    {"section": "fridge", "severity": "minor", "what": "Tofu uses a seedling/sprout icon, which reads as 'sprouts'.", "screenshot": "/home/claude/uitest/run/slot6/026.png"}
+  ],
+  "tasks": [
+    {"task": "ask Pronto a cooking question (for example how long leftovers keep)", "done": true, "actions": 7, "note": "The chip worked, but the reply was hidden and took 3 scrolls to read. The answer skipped the fridge time."},
+    {"task": "tell Pronto you finished a food", "done": false, "actions": 5, "note": "Sent the message, but milk and eggs weren't in the fridge list so nothing changed. I couldn't fully read the reply with scrolling."},
+    {"task": "find out what Pronto does with your data", "done": true, "actions": 5, "note": "Found it under You > Help > Privacy and my data. The answer was good but appeared in the chat unexpectedly."},
+    {"task": "add a supermarket receipt (photo)", "done": true, "actions": 4, "note": "Smooth. 7 items found with a 'use first' list."},
+    {"task": "just look around and decide if you'd keep this app", "done": true, "actions": 3, "note": "Fridge view is the best part."}
+  ],
+  "would_keep_using": true,
+  "quote": "The fridge view is actually useful and it didn't lie about my data, but I shouldn't have to dig to see what the bot just said to me."
+}

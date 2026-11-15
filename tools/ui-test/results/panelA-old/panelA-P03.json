@@ -1,0 +1,33 @@
+{
+  "id": "panelA-P03",
+  "sections": {
+    "chat": {"used": true, "score": 2, "why": "Every reply lands behind the big 'Add your first receipt' card and the four suggestion chips, which stay pinned at the bottom even after I added a receipt. I had to scroll up to read anything, and after 'What should I cook tonight?' I only saw the buttons under the idea, not the idea itself. Buttons from old messages slide under the header (I tapped 'A lot' there by accident with no feedback). The red 'by tomorrow' badge then covers the top of the chat."},
+    "replies": {"used": true, "score": 3, "why": "The receipt reply was good: 10 items, price, and 'Use first: Cod, Sausages' in one short message. Freezing the cod got a clear confirmation. But the two 'Your week with Pronto' summaries said the same thing twice, the 'nothing needs using in 3 days' answer was right only because my fridge was empty, and I never got to read the meal idea because the screen hid it."},
+    "fridge": {"used": true, "score": 4, "why": "After the receipt this is the best part: shelves, emoji, coloured days left, '2 use by tomorrow' at the top. Tapping cod gave the date and simple choices; 'Froze it' moved it to a Freezer shelf straight away. The ✕ buttons are tiny (26 px) and sit right on the card, easy to hit by mistake. But I am supposed to be three months in and the fridge was empty at first, so the 'long stale list' I expected was not there."},
+    "quick_check": {"used": false, "score": null, "why": ""},
+    "you": {"used": true, "score": 3, "why": "Opened it twice by mis-tap. Streak and 'nothing logged' boxes are fine but empty and say little. 'Going away' buttons are clear. A lot of text for what it is."},
+    "receipt": {"used": true, "score": 3, "why": "Reading the receipt worked well and fast. Getting there did not: the first time I tapped 'Choose a photo' the sheet closed and nothing happened, I had to open the + again. Afterwards the 'Add your first receipt' card was still there, so I could not tell it had worked until I scrolled."},
+    "overall": {"used": true, "score": 3, "why": "Looks modern and friendly, bottom tabs are clear. The chat screen fights me: pinned cards and chips hide the actual conversation. The fridge is nice."},
+    "easy_to_learn": {"used": true, "score": 3, "why": "Tabs and the fridge I understood without help. I had to guess where Pronto's answers were (hidden behind the receipt card), guess that the receipt had gone through, and try the photo picker twice. Buttons under the header looked tappable but did nothing visible."}
+  },
+  "issues": [
+    {"section": "chat", "severity": "major", "what": "The 'Add your first receipt' card and the 4 suggestion chips sit at the bottom of the chat and cover the newest replies. I asked 'what is about to go bad?' and saw no answer until I scrolled up. Expected the newest reply right above the message box.", "screenshot": "/home/claude/uitest/run/slot3/007.png"},
+    {"section": "chat", "severity": "major", "what": "After asking 'What should I cook tonight?' the screen showed only the buttons at the end of the idea (Cooked something else, More ideas). The idea itself was scrolled off the top. Expected the start of the reply to be in view.", "screenshot": "/home/claude/uitest/run/slot3/026.png"},
+    {"section": "chat", "severity": "minor", "what": "'Add your first receipt' card still shows after I added a receipt, so it looks like the upload failed.", "screenshot": "/home/claude/uitest/run/slot3/016.png"},
+    {"section": "chat", "severity": "minor", "what": "Old weekly-summary buttons (None/A little/Some/A lot) slide under the header and still take taps. I tapped 'A lot' there by accident and got no confirmation at all.", "screenshot": "/home/claude/uitest/run/slot3/002.png"},
+    {"section": "replies", "severity": "minor", "what": "Two identical 'Your week with Pronto: Nothing logged this week' messages in a row, each asking the same bin question.", "screenshot": "/home/claude/uitest/run/slot3/008.png"},
+    {"section": "chat", "severity": "minor", "what": "The big red 'by tomorrow / use first: Sausages' badge overlaps the header and covers chat messages. Useful info but in the way.", "screenshot": "/home/claude/uitest/run/slot3/025.png"},
+    {"section": "receipt", "severity": "major", "what": "First tap on 'Choose a photo' closed the sheet and no photo picker opened. Had to tap + and choose again.", "screenshot": "/home/claude/uitest/run/slot3/014.png"},
+    {"section": "fridge", "severity": "major", "what": "Account is about 3 months in, but the fridge was empty on first open ('Your fridge is empty for now'), so I could not find food about to go off until I added a receipt. Either the test data is missing or old items were lost.", "screenshot": "/home/claude/uitest/run/slot3/003.png"},
+    {"section": "fridge", "severity": "minor", "what": "The ✕ 'finished' buttons are 26 x 26 px and overlap the food card corner; easy to mark something finished by accident.", "screenshot": "/home/claude/uitest/run/slot3/021.png"}
+  ],
+  "tasks": [
+    {"task": "find a food that is about to go off and decide what to do with it", "done": true, "actions": 4, "note": "Blocked at first: fridge empty, and chat said nothing needs using. After the receipt, the fridge showed Cod 'tomorrow'; tapped it, chose 'Froze it', clear confirmation."},
+    {"task": "find out what you could cook tonight", "done": false, "actions": 3, "note": "Tapped the chip, Pronto replied, but the idea was scrolled out of view and I ran out of actions before reading it."},
+    {"task": "tell Pronto you had friends over and they ate a lot", "done": false, "actions": 0, "note": "Ran out of actions."},
+    {"task": "add a supermarket receipt (photo)", "done": true, "actions": 4, "note": "Did it early because the fridge was empty. First picker attempt failed silently; second worked; 10 items read with 'use first' list. Hard to see the result behind the receipt card."},
+    {"task": "just look around and decide if you'd keep this app", "done": true, "actions": 3, "note": "Several mis-taps took me to the profile. Fridge is the reason to keep it; the chat screen is the reason to doubt."}
+  ],
+  "would_keep_using": false,
+  "quote": "The fridge with the shelves is clever, I like it, but I don't want to scroll up every time just to find what the bot answered me."
+}
