@@ -1,0 +1,32 @@
+{
+  "id": "ui1-P09",
+  "sections": {
+    "chat":        {"used": true,  "score": 2, "why": "Telling it I finished the chickpeas worked instantly, which was nice. But every other message, including the app's own 'How long do leftovers keep?' chip, got 'I'm not sure I can help with that from here' (stand-in reply), and the old meal ideas keep stacking up and say 1 serving though we are two."},
+    "fridge":      {"used": true,  "score": 3, "why": "Looks good and the 'check these first' idea is clear, but on a 3 month old list it shows duplicates (Courgettes, Pesto, Tinned tuna twice) and the counts don't match the chat header."},
+    "quick_check": {"used": false, "score": null, "why": ""},
+    "you":         {"used": true,  "score": 2, "why": "Looks like a settings page, but Servings, Allergies and diet and Privacy and my data don't open a setting: they throw me into the chat with a canned question and a dead-end reply. Going away set itself with one tap, though 'I'm back' undid it."},
+    "receipt":     {"used": false, "score": null, "why": ""},
+    "overall":     {"used": true,  "score": 2, "why": "Pretty dark design and big tap targets, but I kept getting bounced from the You tab to the chat without asking, and three of my four tasks ended at the same 'not sure I can help' reply."}
+  },
+  "issues": [
+    {"section": "you", "severity": "blocker", "what": "Tapping 'Servings ›' jumps to the chat, sends 'change how many people I cook for' for me, and the reply is 'I'm not sure I can help with that from here'. I expected a small screen to pick 1, 2, 3 servings right on the You tab. Typing 'we are 2 people' also failed, so I couldn't change servings at all.", "screenshot": "/home/claude/uitest/run/slot3/041.png"},
+    {"section": "you", "severity": "blocker", "what": "'Allergies and diet ›' does the same: sends 'which allergies or diet do you have saved for me?' to chat and gets the dead-end reply. I never saw what was saved or how to change it.", "screenshot": "/home/claude/uitest/run/slot3/046.png"},
+    {"section": "you", "severity": "major", "what": "'Privacy and my data ›' sends 'how is my data used?' to chat and gets 'I'm not sure I can help with that from here'. I expected the privacy notice to open as a page. The only data info I found was the small 'Your data' text on the You tab.", "screenshot": "/home/claude/uitest/run/slot3/051.png"},
+    {"section": "chat", "severity": "major", "what": "The app's own suggestion chip 'How long do leftovers keep?' gets 'I'm not sure I can help with that from here' (stand-in reply). A suggested question should always get a real answer.", "screenshot": "/home/claude/uitest/run/slot3/053.png"},
+    {"section": "you", "severity": "major", "what": "Rows on the You tab move me to another tab with no warning. As someone who gets lost easily, I didn't know where I was or how to get back to the setting. Every settings row should stay on the You tab.", "screenshot": "/home/claude/uitest/run/slot3/041.png"},
+    {"section": "overall", "severity": "minor", "what": "The chat header says '16 foods to check' but the fridge says '23 to check' (27 foods). It also stayed at 16 after I marked chickpeas as gone. I expected one number everywhere.", "screenshot": "/home/claude/uitest/run/slot3/036.png"},
+    {"section": "fridge", "severity": "minor", "what": "Duplicate items on the long list: Courgettes, Pesto and Tinned tuna each appear twice. The ✕ 'is finished' buttons are only 26x26 px.", "screenshot": "/home/claude/uitest/run/slot3/036.png"},
+    {"section": "chat", "severity": "minor", "what": "Meal ideas say 'Tonight (1 serving)' for a couple, and several old 'Tonight' blocks pile up in the history, which is confusing. One idea is 'Pan of chickpeas and beer' even after I said we finished the chickpeas (might be an older block).", "screenshot": "/home/claude/uitest/run/slot3/046.png"},
+    {"section": "chat", "severity": "minor", "what": "A long message of mine ran off the left edge of the screen ('ich allergies or diet...'). The input placeholder 'Type, or talk with 🎤 on your' is also cut off.", "screenshot": "/home/claude/uitest/run/slot3/046.png"},
+    {"section": "you", "severity": "minor", "what": "The Servings row first sits under the bottom tab bar, so I had to scroll to reach it. The streak card says 'Nothing logged this week yet' right after I logged a finished food.", "screenshot": "/home/claude/uitest/run/slot3/039.png"},
+    {"section": "you", "severity": "minor", "what": "One accidental tap on 'Two weeks' set me as away until 28 November with no confirmation. 'I'm back' undid it, so this is only minor.", "screenshot": "/home/claude/uitest/run/slot3/038.png"}
+  ],
+  "tasks": [
+    {"task": "tell Pronto you finished a food", "done": true, "actions": 3, "note": "Typed 'we finished the chickpeas' and got 'I've marked chickpeas as gone'. Easy."},
+    {"task": "change something about you (servings, meal times or diet)", "done": false, "actions": 8, "note": "Tried Servings row, typing in chat, and Allergies and diet row. All went to chat and got the dead-end reply. Gave up after 3 tries."},
+    {"task": "find out what Pronto does with your data", "done": false, "actions": 4, "note": "'Privacy and my data' row sent a question to chat and got a dead-end reply. Ran low on actions so I didn't try again."},
+    {"task": "ask Pronto a cooking question (for example how long leftovers keep)", "done": false, "actions": 2, "note": "Used the app's own leftovers chip and got 'I'm not sure I can help with that from here' (stand-in reply)."}
+  ],
+  "would_keep_using": false,
+  "quote": "Marking food as finished is slick, but every setting I tapped threw me into the chat to be told it can't help, so I'd give up on it."
+}

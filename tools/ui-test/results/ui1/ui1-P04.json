@@ -1,0 +1,30 @@
+{
+  "id": "ui1-P04",
+  "sections": {
+    "chat":        {"used": true,  "score": 2, "why": "Looks tidy and the suggestion chips are big enough, but the app's own chip 'How long do leftovers keep?' gets 'I'm not sure I can help with that from here' (stand-in reply), and my long message bubble was cut off at the left edge."},
+    "fridge":      {"used": true,  "score": 4, "why": "Clear: 'Check these first', tap a food, see date and what's left, 'Threw it away', then an Undo toast. Every warning also has words ('check', 'past its date'), so the red is not the only signal for my eyes. The x buttons are tiny."},
+    "quick_check": {"used": false, "score": null, "why": ""},
+    "you":         {"used": true,  "score": 2, "why": "Layout is clean, but 'Servings' sits right on top of the bottom tab bar on first view, so tapping it twice took me to the Fridge. 'Privacy and my data' did not open a page; it dumped me in chat with a question nobody answered."},
+    "receipt":     {"used": true,  "score": 1, "why": "The + sheet ('Take a photo', 'Choose a photo', 'Choose a PDF') looks fine, but neither photo option ever opened a file picker. I tried three times and could not add my receipt."},
+    "overall":     {"used": true,  "score": 2, "why": "Handsome dark design and easy bottom tabs, but three of my five tasks hit a dead end. For someone already suspicious of AI apps, that is enough to quit."}
+  },
+  "issues": [
+    {"section": "receipt", "severity": "blocker", "what": "After + > 'Choose a photo' (and again with 'Take a photo') no file picker opened: the sheet just closed and no file input appeared. Expected the phone's gallery or camera to open so I could pick receipt-7.png.", "screenshot": "/home/claude/uitest/run/slot4/011.png"},
+    {"section": "you", "severity": "major", "what": "'Privacy and my data' sends 'how is my data used?' into the chat instead of opening a page, and the reply was 'I'm not sure I can help with that from here' (stand-in reply). Typing 'privacy' got the same. Privacy info should be a fixed page that always works, not an AI answer.", "screenshot": "/home/claude/uitest/run/slot4/018.png"},
+    {"section": "you", "severity": "major", "what": "On the You tab before scrolling, the 'Servings' row (y=812) is under the bottom tab bar (y=810). Tapping 'Servings' hit the 'Fridge' tab instead, twice. Expected content to stop above the tab bar, or the page to have bottom padding.", "screenshot": "/home/claude/uitest/run/slot4/023.png"},
+    {"section": "chat", "severity": "major", "what": "The suggested chip 'How long do leftovers keep?' gets a 'can't help' reply (stand-in reply). A button the app offers itself should never lead to a refusal.", "screenshot": "/home/claude/uitest/run/slot4/002.png"},
+    {"section": "chat", "severity": "minor", "what": "My own long message bubble is clipped on the left edge ('many days can I keep cooked pasta in the / ge?'), so I can't read what I sent.", "screenshot": "/home/claude/uitest/run/slot4/004.png"},
+    {"section": "fridge", "severity": "minor", "what": "The x (finished) buttons on food cards are 26x26 px, too small for a thumb and right next to the card that opens details.", "screenshot": "/home/claude/uitest/run/slot4/005.png"},
+    {"section": "fridge", "severity": "minor", "what": "For cod a month past its date, the highlighted green default button is 'Finished', not 'Threw it away'. That nudges me to log it wrong. Colour-blind note: the salmon/red date and the green button look similar to me in tone; the text labels save it.", "screenshot": "/home/claude/uitest/run/slot4/006.png"},
+    {"section": "chat", "severity": "minor", "what": "The weekly 'Did anything go in the bin this week?' card stays in the chat with its buttons pushed half off screen above the header, and the fridge 'Undo' also shows up in chat, which is confusing.", "screenshot": "/home/claude/uitest/run/slot4/001.png"}
+  ],
+  "tasks": [
+    {"task": "ask Pronto a cooking question (for example how long leftovers keep)", "done": false, "actions": 3, "note": "Chip and a typed question both got 'I'm not sure I can help with that from here' (stand-in reply)."},
+    {"task": "find a food that is about to go off and decide what to do with it", "done": true, "actions": 3, "note": "'4 foods to check' > Cod > 'Threw it away' > Undo toast. Smooth."},
+    {"task": "add a supermarket receipt (photo)", "done": false, "actions": 8, "note": "Gave up after 3 tries: no file picker ever opened from 'Choose a photo' or 'Take a photo'."},
+    {"task": "find out what Pronto does with your data", "done": false, "actions": 5, "note": "Found 'Privacy and my data' after scrolling the You tab, but it only posted a question in chat that went unanswered. The only privacy hint I saw was the line under the message box ('read for the answer and not stored')."},
+    {"task": "change something about you (servings, meal times or diet)", "done": false, "actions": 4, "note": "Ran out of actions: 'Servings' was hidden under the tab bar, and tapping it opened the Fridge twice."}
+  ],
+  "would_keep_using": false,
+  "quote": "Bella grafica, ma tap 'Privacy' and it shrugs, tap 'Servings' and I end up in the fridge: for an AI app that wants my receipts, that is not how you earn my trust."
+}

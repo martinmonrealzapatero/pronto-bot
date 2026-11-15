@@ -1,0 +1,28 @@
+{
+  "id": "ui1-P10",
+  "sections": {
+    "chat": {"used": true, "score": 2, "why": "The friends-over message got a 'your list looks up to date' brush-off (stand-in reply), and 'finished the feta and the ricotta' failed with 'couldn't find feta and the ricotta' even though both were on my list. Only one item per message worked."},
+    "fridge": {"used": true, "score": 3, "why": "Clear layout and the food detail sheet is nice, but the x buttons are tiny (26 px) and a food I confirmed as 'still here' kept its red 'check' tag."},
+    "quick_check": {"used": true, "score": 3, "why": "Swipe cards with big Gone / Still here buttons are quick and pleasant. But the badge said 3 to check and the deck said 1 of 5, and afterwards 1 was still left to check."},
+    "you": {"used": true, "score": 2, "why": "The stats and the going-away buttons are fine. 'Privacy and my data' dumped me into chat, asked 'how is my data used?' for me and got 'I'm not sure I can help with that from here'."},
+    "receipt": {"used": false, "score": null, "why": ""},
+    "overall": {"used": true, "score": 3, "why": "Looks polished and the bottom nav is easy to use, but the numbers across screens disagree and go stale, so I don't trust it."}
+  },
+  "issues": [
+    {"section": "you", "severity": "major", "what": "'Privacy and my data' does not open a privacy page. It jumps to chat, auto-sends 'how is my data used?' and Pronto answers 'I'm not sure I can help with that from here' (stand-in reply). Expected a plain screen with the privacy notice and a delete-my-data option.", "screenshot": "/home/claude/uitest/run/slot4/044.png"},
+    {"section": "chat", "severity": "major", "what": "'finished the feta and the ricotta' replied 'I couldn't find feta and the ricotta in your fridge list' although both were listed. The parser seems to treat 'feta and the ricotta' as one food. 'finished the feta' alone worked. Expected it to split on 'and' and mark both gone.", "screenshot": "/home/claude/uitest/run/slot4/039.png"},
+    {"section": "chat", "severity": "minor", "what": "Saying friends came over and ate a lot (naming feta, ricotta, mushrooms as gone) got 'Your list looks up to date to me' and changed nothing (stand-in reply). Expected it to mark them gone or ask which ones were eaten.", "screenshot": "/home/claude/uitest/run/slot4/037.png"},
+    {"section": "quick_check", "severity": "major", "what": "Marked Ready lasagne as 'Still here' in the quick check, but afterwards it stays under 'Check these first' with a red 'check' tag and the counter still says 1 to check. The 'Quick check' button is gone, so there is no obvious way to finish. Expected confirmed foods to leave the check list.", "screenshot": "/home/claude/uitest/run/slot4/033.png"},
+    {"section": "quick_check", "severity": "minor", "what": "The header badge said '3 foods to check' but the quick check deck said '1 of 5' and also asked about Ricotta and Feta, which were not on the check list. Expected the counts to match.", "screenshot": "/home/claude/uitest/run/slot4/027.png"},
+    {"section": "chat", "severity": "minor", "what": "After Pronto confirmed 'I've marked feta as gone', the header still said 'use first: Feta' until I left the screen and came back.", "screenshot": "/home/claude/uitest/run/slot4/041.png"},
+    {"section": "fridge", "severity": "minor", "what": "The x (finished) buttons on food cards are 26x26 px, too small for a thumb and close to the card's own tap area.", "screenshot": "/home/claude/uitest/run/slot4/026.png"},
+    {"section": "chat", "severity": "minor", "what": "The 'Did anything go in the bin this week?' card scrolls away as soon as you send something and you don't see it again, so it's easy to miss.", "screenshot": "/home/claude/uitest/run/slot4/037.png"}
+  ],
+  "tasks": [
+    {"task": "do the quick check of foods Pronto is unsure about", "done": true, "actions": 8, "note": "Swiping worked well, but the lasagne stayed flagged as 'check' after I said it was still here."},
+    {"task": "tell Pronto you had friends over and they ate a lot", "done": false, "actions": 6, "note": "The natural message did nothing (stand-in). Listing two foods failed. Only one food per message worked (feta). Ricotta and mushrooms were never marked gone."},
+    {"task": "just look around and decide if you'd keep this app", "done": true, "actions": 6, "note": "The You page is OK, but the privacy button opening a chat that can't answer put me off."}
+  ],
+  "would_keep_using": false,
+  "quote": "It looks slick, but it can't take 'the feta and the ricotta' in one sentence and the privacy button just shrugs at me, so I'm not trusting it with my family's food."
+}

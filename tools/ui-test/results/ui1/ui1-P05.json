@@ -1,0 +1,35 @@
+{
+  "id": "ui1-P05",
+  "sections": {
+    "chat": {"used": true, "score": 2, "why": "Two of the four suggestion chips the app offers me ('What's in my fridge?' and 'How long do leftovers keep?') answer 'I'm not sure I can help with that from here' (stand-in reply, but the chips are the app's own idea). Recipe ideas appear scrolled past, so I only saw the buttons under them and had to scroll up to find the actual ideas."},
+    "fridge": {"used": true, "score": 4, "why": "Clear: counts at top, 'Check these first' box, tap a food to get use-by date plus Finished / Threw it away / Still have it, and an Undo toast. The x buttons are tiny and I removed chicken by accident, but Undo saved me."},
+    "quick_check": {"used": false, "score": null, "why": ""},
+    "you": {"used": true, "score": 3, "why": "Only looked quickly. Tidy list of settings, easy to read. The welcome message says You has my streak, but the streak is switched off, which confused me a little."},
+    "receipt": {"used": false, "score": null, "why": "Opened the add-receipt sheet by accident and cancelled; the sheet itself was clear."},
+    "overall": {"used": true, "score": 3, "why": "Nice dark look and big tab bar, easy to move between Pronto, Fridge and You. But the chat often doesn't understand me and the top chip still showed food I said was gone, so I don't fully trust it."}
+  },
+  "issues": [
+    {"section": "chat", "severity": "major", "what": "The suggestion chip 'What's in my fridge?' replies 'I'm not sure I can help with that from here'. I expected a list, or at least a link to the Fridge tab. (stand-in reply, but the app suggests this button itself)", "screenshot": "/home/claude/uitest/run/slot5/008.png"},
+    {"section": "chat", "severity": "major", "what": "The chip 'How long do leftovers keep?' and typed questions about how long rice or chicken keep all get 'I'm not sure I can help with that from here'. I gave up on asking a cooking question after 3 tries. (stand-in reply)", "screenshot": "/home/claude/uitest/run/slot5/020.png"},
+    {"section": "chat", "severity": "major", "what": "When I wrote 'I had friends over yesterday and they ate a lot, the lasagne and most cheese is gone', Pronto replied 'I couldn't find I had friends over yesterday and they ate a lot, the lasagne and most cheese in your fridge list', putting my whole sentence back as if it was one food name. That looks broken. I expected it to take out the lasagne and the cheese, or ask which cheese.", "screenshot": "/home/claude/uitest/run/slot5/005.png"},
+    {"section": "chat", "severity": "minor", "what": "'we finished the lasagne and the cheese' only marked the lasagne as gone. The cheese (feta, parmesan) stayed in the fridge, and the next meal ideas used feta and parmesan.", "screenshot": "/home/claude/uitest/run/slot5/007.png"},
+    {"section": "chat", "severity": "minor", "what": "After I said the lasagne was gone, the header chip still said 'today: use first: Ready lasagne' until I left the chat.", "screenshot": "/home/claude/uitest/run/slot5/007.png"},
+    {"section": "chat", "severity": "major", "what": "After tapping 'What should I cook tonight?' the chat scrolls to the bottom of the reply, so I only saw 1/2/3, Ate out, More ideas buttons and no recipes. I had to scroll up to find the ideas. I expected the top of the answer to show.", "screenshot": "/home/claude/uitest/run/slot5/012.png"},
+    {"section": "chat", "severity": "minor", "what": "Meal ideas say 'Tonight (1 serving)' but I cook for a family with kids. Some ideas are strange: 'Pan of feta and cereal', and in the chat history 'Pan of fresh tortellini and fresh tortellini'.", "screenshot": "/home/claude/uitest/run/slot5/013.png"},
+    {"section": "chat", "severity": "minor", "what": "My own long messages are cut off on the left side of the screen. The start of the sentence is hidden.", "screenshot": "/home/claude/uitest/run/slot5/019.png"},
+    {"section": "chat", "severity": "minor", "what": "Older receipt messages show raw code like '<b>Use first:</b>' and '<b>Pantry</b>' instead of bold text (seen in the screen text).", "screenshot": "/home/claude/uitest/run/slot5/001.png"},
+    {"section": "fridge", "severity": "minor", "what": "The x 'is finished' buttons are only 26x26 px, right on the corner of each card. I removed chicken breast by mistake. Undo fixed it, but a bigger target would help.", "screenshot": "/home/claude/uitest/run/slot5/022.png"},
+    {"section": "fridge", "severity": "minor", "what": "Spinach details say 'Use by Sat 7 Nov', but the chat says that receipt was from 11 Nov. A use-by date before the shopping day is confusing.", "screenshot": "/home/claude/uitest/run/slot5/015.png"},
+    {"section": "fridge", "severity": "minor", "what": "The same food appears as separate cards (two Frozen pizza, two Bread, two Cereal) instead of one card with a count.", "screenshot": "/home/claude/uitest/run/slot5/010.png"},
+    {"section": "fridge", "severity": "minor", "what": "The 'Got it, the spinach is off your list' toast with Undo covers the food cards in the middle of the screen.", "screenshot": "/home/claude/uitest/run/slot5/016.png"}
+  ],
+  "tasks": [
+    {"task": "tell Pronto you had friends over and they ate a lot", "done": true, "actions": 4, "note": "The first, natural sentence failed with a strange echo reply. The simpler 'we finished the lasagne and the cheese' removed only the lasagne."},
+    {"task": "see what is in your fridge and what goes off first", "done": true, "actions": 3, "note": "The chat chip didn't help. The Fridge tab worked well, with a clear 'Check these first' section."},
+    {"task": "find out what you could cook tonight", "done": true, "actions": 3, "note": "Got 3 ideas, but I had to scroll up to see them. The ideas were for 1 serving and used cheese my friends had eaten."},
+    {"task": "find a food that is about to go off and decide what to do with it", "done": true, "actions": 3, "note": "Tapping '8 foods to check' opened Fridge. Spinach, then 'Threw it away', with Undo shown. Easy."},
+    {"task": "ask Pronto a cooking question (for example how long leftovers keep)", "done": false, "actions": 5, "note": "Typed 2 questions and used the leftovers chip: all answered 'I'm not sure I can help with that from here'. Gave up after 3 tries."}
+  ],
+  "would_keep_using": true,
+  "quote": "The fridge page is nice and simple, but when I talk to Pronto like a normal person it gets confused, and even its own buttons tell me it can't help."
+}

@@ -1,0 +1,29 @@
+{
+  "id": "ui1-P12",
+  "sections": {
+    "chat":        {"used": true,  "score": 3, "why": "The + button and the receipt sheet are clear and big enough for my thumb, and the reply came fast. But after I tapped Looks right the message showed strange code like <b>Pantry</b>, which looks broken."},
+    "fridge":      {"used": true,  "score": 3, "why": "Nice pictures and the food details sheet with Finished, Froze it, Threw it away is easy. But the little x buttons are tiny for one thumb on the bus, the tiles jump when one goes away, and some foods appear twice (Cooked ham, Oats, Cereal)."},
+    "quick_check": {"used": true,  "score": 4, "why": "Big Gone and Still here buttons, one food at a time, very easy when I am busy. Only problem: Potatoes I said Still here, but it still says check and past its date."},
+    "you":         {"used": false, "score": null, "why": ""},
+    "receipt":     {"used": true,  "score": 3, "why": "Second try worked and it said 6 items and the price, good. First try I picked Choose a photo and nothing happened, no message, the sheet just closed."},
+    "overall":     {"used": true,  "score": 3, "why": "Looks modern and the three tabs at the bottom are easy. A lot of text to read for my English, and the top card 'in 3 days use first' did not take me to the lasagne, only to the top of the fridge, so I had to scroll and search."}
+  },
+  "issues": [
+    {"section": "chat", "severity": "major", "what": "After tapping Looks right, the receipt message shows raw HTML tags '<b>Pantry</b>' (and in an older message '<b>Use first:</b>'). Expected bold text, not code.", "screenshot": "/home/claude/uitest/run/slot6/032.png"},
+    {"section": "receipt", "severity": "major", "what": "First attempt: + then Choose a photo, the sheet closed and no picker or message appeared. No feedback at all. Expected the photo picker or an error telling me what went wrong.", "screenshot": "/home/claude/uitest/run/slot6/029.png"},
+    {"section": "fridge", "severity": "major", "what": "The x 'finished' buttons are 26x26 px, too small for one thumb on a moving bus; easy to hit the wrong food. Expected bigger targets or a swipe.", "screenshot": "/home/claude/uitest/run/slot6/033.png"},
+    {"section": "fridge", "severity": "minor", "what": "Same food listed twice: two Cooked ham tiles in Check these first, and Oats and Cereal twice in Cupboard. Confusing, I don't know which one to remove.", "screenshot": "/home/claude/uitest/run/slot6/033.png"},
+    {"section": "quick_check", "severity": "minor", "what": "I answered Still here for Potatoes in Quick check, but afterwards Potatoes still shows 'check' / past its date in the list. Expected it to leave the check list.", "screenshot": "/home/claude/uitest/run/slot6/039.png"},
+    {"section": "overall", "severity": "minor", "what": "Tapping the header card 'in 3 days, use first: Ready lasagne' opens the Fridge at the top instead of opening the lasagne. I had to scroll and find it myself.", "screenshot": "/home/claude/uitest/run/slot6/039.png"},
+    {"section": "fridge", "severity": "minor", "what": "The confirmation toast ('marked mixed salad as gone', 'lasagne is in your freezer') covers the food tiles at the bottom for a while; the Hide x on it is small (34x38).", "screenshot": "/home/claude/uitest/run/slot6/034.png"},
+    {"section": "fridge", "severity": "minor", "what": "The food sheet for Ready lasagne gives Finished / Froze it / Threw it away, but no 'what can I cook with it' option. For someone who rarely cooks and wants to eat healthier, that is what I needed.", "screenshot": "/home/claude/uitest/run/slot6/041.png"},
+    {"section": "chat", "severity": "minor", "what": "An old 'Did anything go in the bin this week?' card with 5 buttons and 'Keep going / Pause messages' stays in the chat; a lot of buttons to read in my second language.", "screenshot": "/home/claude/uitest/run/slot6/044.png"}
+  ],
+  "tasks": [
+    {"task": "add a supermarket receipt (photo)", "done": true, "actions": 5, "note": "First Choose a photo did nothing with no feedback; second try worked. Confirmation then showed raw <b> tags."},
+    {"task": "tell Pronto you finished a food", "done": true, "actions": 2, "note": "Went to Fridge and tapped the tiny x on Mixed salad; got a clear toast with Undo."},
+    {"task": "find a food that is about to go off and decide what to do with it", "done": true, "actions": 9, "note": "Quick check only covers past-date food. Header card 'use first: Ready lasagne' did not open the lasagne; scrolled, tapped it, chose Froze it. Clear confirmation."}
+  ],
+  "would_keep_using": true,
+  "quote": "It's quick with the big buttons, but the little x is too small on the bus and when it shows code in the message I think it is broken."
+}

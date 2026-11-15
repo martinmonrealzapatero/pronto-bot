@@ -1,0 +1,28 @@
+{
+  "id": "ui2-P01",
+  "sections": {
+    "chat":        {"used": true,  "score": 2, "why": "Opened on an old receipt conversation with a half-hidden empty Pronto bubble. The header chip says 'in 3 days, use first: Butter' while the fridge says the same butter is past its date, so I don't know which to believe."},
+    "fridge":      {"used": true,  "score": 3, "why": "Big tiles with pictures are easy on my eyes and the food sheet (use by, what's left, threw it away / finished) is clear. But the same food shows up both as 'past date' and '3 days', and counts never quite add up."},
+    "quick_check": {"used": true,  "score": 3, "why": "Simple and quick: one food, two big buttons. But it says '1 of 6' when the header promised 17, there is no way to undo a wrong tap, and saying 'Gone' on minced beef x2 left one still in the list."},
+    "you":         {"used": false, "score": null, "why": ""},
+    "receipt":     {"used": false, "score": null, "why": ""},
+    "overall":     {"used": true,  "score": 3, "why": "Nice dark look and big buttons, bottom tabs are easy. But small grey helper text is hard for me to read, and numbers that contradict each other make me distrust it."}
+  },
+  "issues": [
+    {"section": "quick_check", "severity": "major", "what": "Header chip said '17 foods to check' but Quick check only went through 6, then said 'Your fridge is up to date' while the screen behind still showed 11 to check. I expected it to check all of them, or to say 'done 6, 11 still to look at'.", "screenshot": "/home/claude/uitest/run/slot1/076.png"},
+    {"section": "quick_check", "severity": "major", "what": "I tapped Gone on Butter by mistake and there was no Undo or Back on the next card. I expected a small 'Undo' like the chat has.", "screenshot": "/home/claude/uitest/run/slot1/073.png"},
+    {"section": "quick_check", "severity": "minor", "what": "Minced beef was x2; I said Gone but one minced beef stayed 'past date' in the list. I expected 'Gone' to mean all of it, or to be asked 'one or both?'.", "screenshot": "/home/claude/uitest/run/slot1/075.png"},
+    {"section": "fridge", "severity": "major", "what": "Butter appears twice: 'past date' in Check these first and '3 days' on the top shelf, and the chat header says 'in 3 days use first: Butter'. Same food, two answers. I expected one date per food or a clear 'two packs, different dates'.", "screenshot": "/home/claude/uitest/run/slot1/064.png"},
+    {"section": "chat", "severity": "minor", "what": "Header chip still says 'use first: Butter / in 3 days' after I marked butter gone in the check, and the old receipt message still tells me to use minced beef first. Feels stale.", "screenshot": "/home/claude/uitest/run/slot1/079.png"},
+    {"section": "quick_check", "severity": "minor", "what": "The 'Swipe right if it's still here, left if it's gone' hint is small grey text on grey; hard to read without glasses.", "screenshot": "/home/claude/uitest/run/slot1/067.png"},
+    {"section": "chat", "severity": "minor", "what": "When opening chat an empty-looking Pronto bubble with its avatar sits above the suggestion buttons, with the buttons cut off at the top. Looks broken.", "screenshot": "/home/claude/uitest/run/slot1/063.png"}
+  ],
+  "tasks": [
+    {"task": "do the quick check of foods Pronto is unsure about", "done": true, "actions": 13, "note": "Found via the red '17 foods to check' chip then Quick check. Finished 6 cards, one mis-tap with no undo, and the count afterwards still said 11 to check."},
+    {"task": "just look around and decide if you'd keep this app", "done": true, "actions": 3, "note": "Looked at chat and fridge; liked the big pictures, disliked contradictory dates."},
+    {"task": "tell Pronto you finished a food", "done": false, "actions": 0, "note": "Ran out of actions (spent many on random taps blocked by the quick check sheet). The food sheet's 'Finished' button looked like the way to do it."},
+    {"task": "ask Pronto a cooking question (for example how long leftovers keep)", "done": false, "actions": 1, "note": "Reached the chat and saw the 'How long do leftovers keep?' button but ran out of actions before tapping it."}
+  ],
+  "would_keep_using": false,
+  "quote": "Bello da vedere, ma se mi dice che il burro è scaduto e poi che ho ancora tre giorni, a chi devo credere?"
+}

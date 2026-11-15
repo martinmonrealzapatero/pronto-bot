@@ -1,0 +1,32 @@
+{
+  "id": "ui2-P03",
+  "sections": {
+    "chat": {"used": true, "score": 2, "why": "Saying 'i finished the yoghurt' worked straight away, which was nice. But the chat is a long wall of repeated cards (two identical 'Your week' cards, old recipe lists), my message about my week got a check-list instead of an answer, and 'something quick tonight?' got 'I'm not sure I can help with that from here'."},
+    "fridge": {"used": true, "score": 3, "why": "Big tiles and the Quick check cards with Gone / Still here are easy, even for me. But almost everything is red 'past date', which makes me feel guilty rather than helped, and the numbers (34 foods, 29 then 25 then 22 to check) jump around without me understanding why."},
+    "quick_check": {"used": true, "score": 4, "why": "One food at a time with two big buttons, and swiping worked. This is the one part I would actually use when I'm busy."},
+    "you": {"used": true, "score": 3, "why": "Simple buttons, I could pick 'Under 15 min'. No sign it saved, the box still says 'Nothing logged this week' after I logged things, and the next dinner ideas were still all 'about 20 min'."},
+    "receipt": {"used": false, "score": null, "why": ""},
+    "overall": {"used": true, "score": 2, "why": "Looks friendly and the buttons are a good size, but the chat is cluttered and confusing to scroll, and the dinner ideas (yoghurt and yoghurt, jam and penne twice, cereal with passata) make me trust it less, not more."}
+  },
+  "issues": [
+    {"section": "chat", "severity": "major", "what": "Free-text 'something quick tonight?' answered 'I'm not sure I can help with that from here'. This is the main thing I want the app for; expected a quick dinner idea (stand-in reply, but there was no fallback button either since the suggestion chips had disappeared).", "screenshot": "/home/claude/uitest/run/slot3/071.png"},
+    {"section": "chat", "severity": "major", "what": "Meal ideas say 'about 20 min' every time even after I set weekday cooking time to 'Under 15 min' in You. Expected ideas to respect my setting or at least say they can't.", "screenshot": "/home/claude/uitest/run/slot3/078.png"},
+    {"section": "chat", "severity": "major", "what": "Odd or duplicate ideas: 'Pan of yoghurt and yoghurt', 'Pan of jam and penne' listed twice as 1 and 2, 'Pan of cereal and tomato passata'. Also 'If you still have the penne' right after I told Quick check the penne is still here.", "screenshot": "/home/claude/uitest/run/slot3/078.png"},
+    {"section": "chat", "severity": "minor", "what": "Older messages still suggest cooking the yoghurt 'by today' after I said I finished it; the history is not clearly marked as old, so it looks like Pronto forgot.", "screenshot": "/home/claude/uitest/run/slot3/071.png"},
+    {"section": "chat", "severity": "minor", "what": "Two identical 'Your week with Pronto' cards with the same bin question stacked on top of each other. Looks like a bug.", "screenshot": "/home/claude/uitest/run/slot3/059.png"},
+    {"section": "chat", "severity": "minor", "what": "Scrolling the chat jumps between top and bottom chunks; I never managed to see Pronto's reply to my message about my week. Expected to scroll smoothly through the conversation.", "screenshot": "/home/claude/uitest/run/slot3/063.png"},
+    {"section": "chat", "severity": "minor", "what": "My message about my week (busy, flatmate ate my food, need fast dinners) got a Quick check list as reply, nothing about my week or fast dinners (stand-in reply).", "screenshot": "/home/claude/uitest/run/slot3/058.png"},
+    {"section": "chat", "severity": "minor", "what": "Tapping '✓ Ricotta' in the chat check just made the 'Used up' button vanish, with no words like 'OK, kept'. Then in the Fridge ricotta still shows red 'past date'.", "screenshot": "/home/claude/uitest/run/slot3/061.png"},
+    {"section": "fridge", "severity": "minor", "what": "The counter means different things in different places: chat chip said '34 foods to check' then '30' after one item finished; Fridge says 34 foods / 29 to check, and one 'Still here' took it from 29 to 25. Confusing for me.", "screenshot": "/home/claude/uitest/run/slot3/066.png"},
+    {"section": "fridge", "severity": "minor", "what": "Nearly every tile is red 'past date'. For a 3-month-old list this feels like a telling-off; expected a calmer way to clear old stuff.", "screenshot": "/home/claude/uitest/run/slot3/064.png"},
+    {"section": "you", "severity": "minor", "what": "No confirmation after choosing 'Under 15 min', and 'Nothing logged this week yet' stays even after I marked things finished and checked foods.", "screenshot": "/home/claude/uitest/run/slot3/074.png"},
+    {"section": "overall", "severity": "minor", "what": "Pressing back from the Fridge Quick check sheet sent me all the way to the chat instead of just closing the sheet.", "screenshot": "/home/claude/uitest/run/slot3/069.png"}
+  ],
+  "tasks": [
+    {"task": "tell Pronto you finished a food", "done": true, "actions": 3, "note": "Typed 'i finished the yoghurt', got 'Got it. I've marked yoghurt as gone.' Easy."},
+    {"task": "say something to Pronto in your own words about your week", "done": true, "actions": 6, "note": "Message sent but the reply was a check-list of foods, not about my week (stand-in). Could not scroll back to read it properly."},
+    {"task": "just look around and decide if you'd keep this app", "done": true, "actions": 14, "note": "Fridge Quick check is good. Asking for a quick dinner failed once and then gave strange 20-minute ideas despite my 15-minute setting. Probably would not keep it."}
+  ],
+  "would_keep_using": false,
+  "quote": "The little yes/no cards for my food are fine, but when I ask what to cook it tells me jam and penne twice, so why would I bother?"
+}

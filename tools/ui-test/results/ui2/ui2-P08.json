@@ -1,0 +1,30 @@
+{
+  "id": "ui2-P08",
+  "sections": {
+    "chat":        {"used": true,  "score": 2, "why": "Big readable bubbles and a nice help card, but every plain thing I typed got 'I'm not sure I can help with that from here' with no hint what to say instead (stand-in reply, but the dead end is the same)."},
+    "fridge":      {"used": true,  "score": 3, "why": "Empty on day 1 with a clear message and a big button back to the chat. Nothing else I could do there, so I could not mark a food as finished."},
+    "quick_check": {"used": false, "score": null, "why": ""},
+    "you":         {"used": true,  "score": 3, "why": "Changing people from 1 to 2 was easy with big + and - buttons, but nothing said it was saved. Page is long, my data part is far down and some grey text is small for my eyes."},
+    "receipt":     {"used": false, "score": null, "why": ""},
+    "overall":     {"used": true,  "score": 3, "why": "Looks calm and the three tabs at the bottom are easy. Dark background with small grey text is hard to read, and the chat does not understand my simple English."}
+  },
+  "issues": [
+    {"section": "chat", "severity": "major", "what": "I asked 'what you do with my data?' and got 'I'm not sure I can help with that from here', yet the help card lists 'What do you do with my data?' as something to ask. A small wording difference from a non-native speaker should still lead to the privacy summary or at least a button to it.", "screenshot": "/home/claude/uitest/run/slot8/003.png"},
+    {"section": "chat", "severity": "major", "what": "The fallback reply 'I'm not sure I can help with that from here' is a dead end: no suggestion, no button (e.g. 'Open fridge', 'What Pronto can do'). It repeated 4 times in a row. Expected at least a hint of what to say or where to tap.", "screenshot": "/home/claude/uitest/run/slot8/024.png"},
+    {"section": "chat", "severity": "major", "what": "Saying 'I finish the milk' / 'milk finished' on an empty fridge got the generic reply. Expected Pronto to say my fridge is empty and to add a receipt first.", "screenshot": "/home/claude/uitest/run/slot8/016.png"},
+    {"section": "chat", "severity": "major", "what": "Telling Pronto friends came over and ate a lot (two wordings) got the generic reply, no question about what was eaten and nothing about guests.", "screenshot": "/home/claude/uitest/run/slot8/022.png"},
+    {"section": "you", "severity": "minor", "what": "After tapping + to cook for 2 people the number changed but there was no 'Saved' message, so I was not sure it stuck.", "screenshot": "/home/claude/uitest/run/slot8/018.png"},
+    {"section": "you", "severity": "minor", "what": "'Your data' sits near the bottom of a long page under streak and settings; I had to scroll twice. Hard for someone who gets lost. The small grey text under the streak cards is hard to read.", "screenshot": "/home/claude/uitest/run/slot8/007.png"},
+    {"section": "you", "severity": "minor", "what": "Tapping 'What Pronto can do' in You jumped me to the chat and posted 'help' as if I typed it. Surprising to leave the page I was on.", "screenshot": "/home/claude/uitest/run/slot8/010.png"},
+    {"section": "overall", "severity": "minor", "what": "Under the input box the tip text ('Tip: tap the mic... Your messages aren't stored') is very small grey on dark, hard to read with my eyes.", "screenshot": "/home/claude/uitest/run/slot8/001.png"}
+  ],
+  "tasks": [
+    {"task": "find out what Pronto does with your data", "done": true, "actions": 6, "note": "Chat did not understand my question; found it in You > Your data after scrolling. The 'Your data, in short' sheet is clear and big."},
+    {"task": "tell Pronto you finished a food", "done": false, "actions": 5, "note": "Fridge empty on day 1, and the chat replied with the generic 'not sure' to two wordings. Gave up after 3 tries."},
+    {"task": "change something about you (servings, meal times or diet)", "done": true, "actions": 2, "note": "Changed cooking for 1 to 2 people with the + button. Easy, but no saved confirmation."},
+    {"task": "just look around and decide if you'd keep this app", "done": true, "actions": 3, "note": "Looked at chat help, fridge and You. Nice look, but chat felt like it does not understand me."},
+    {"task": "tell Pronto you had friends over and they ate a lot", "done": false, "actions": 4, "note": "Two wordings, both got the generic 'not sure' reply (stand-in reply). No guidance."}
+  ],
+  "would_keep_using": false,
+  "quote": "It looks nice, but when I write normal things it always says it can't help, so I don't know what I should say."
+}

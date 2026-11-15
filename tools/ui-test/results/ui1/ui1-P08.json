@@ -1,0 +1,28 @@
+{
+  "id": "ui1-P08",
+  "sections": {
+    "chat":        {"used": true,  "score": 2, "why": "Saying 'we finished the apples' worked first time and was easy. But the app's own 'How long do leftovers keep?' button gets 'I'm not sure I can help with that from here' (stand-in reply), and the chat is a long scroll of repeated pesto suggestions."},
+    "fridge":      {"used": true,  "score": 3, "why": "Big clear numbers at the top. The x buttons on each food are tiny, and the 'check' warnings use salmon/red text and borders that I can barely tell apart from the rest."},
+    "quick_check": {"used": false, "score": null, "why": ""},
+    "you":         {"used": false, "score": null, "why": ""},
+    "receipt":     {"used": true,  "score": 1, "why": "The 'Add a receipt' sheet looks clear, but 'Take a photo' and 'Choose a photo' (three tries) both just closed the sheet. No picker opened and nothing told me why, so I couldn't add my receipt."},
+    "overall":     {"used": true,  "score": 2, "why": "Dark, tidy look and big bottom tabs. But two of my three jobs went nowhere, and the header kept saying 'use first: Apples' after I'd told it the apples were gone."}
+  },
+  "issues": [
+    {"section": "receipt", "severity": "blocker", "what": "Tapping 'Choose a photo' (3 times) and 'Take a photo' closes the sheet without opening a photo picker and shows no message. I expected my gallery to open, or at least an error saying what went wrong. (May be partly the test phone, but the app gives zero feedback.)", "screenshot": "/home/claude/uitest/run/slot2/036.png"},
+    {"section": "chat", "severity": "major", "what": "The suggested button 'How long do leftovers keep?' answers 'I'm not sure I can help with that from here' (stand-in reply). Typed versions got the same reply. The app shouldn't offer a button for a question it can't answer.", "screenshot": "/home/claude/uitest/run/slot2/028.png"},
+    {"section": "chat", "severity": "major", "what": "After 'Got it. I've marked apples as gone.' the header card still says 'today, use first: Apples'. I expected it to update right away, so now I don't trust it.", "screenshot": "/home/claude/uitest/run/slot2/027.png"},
+    {"section": "chat", "severity": "minor", "what": "Earlier 'marked as gone' messages had an Undo button but the apples one didn't. If I mis-tap, I can't fix it.", "screenshot": "/home/claude/uitest/run/slot2/027.png"},
+    {"section": "chat", "severity": "minor", "what": "The chat repeats the same 'Pan of pesto' card with the same rows of buttons (1, 2, 3, Ate out, Skipped...) again and again, and asks about rocket even after saying rocket was marked gone. Too much to scroll past when I'm tired.", "screenshot": "/home/claude/uitest/run/slot2/025.png"},
+    {"section": "overall", "severity": "minor", "what": "The header says '8 foods to check' but the Fridge tab says '9 to check'. The numbers should match.", "screenshot": "/home/claude/uitest/run/slot2/040.png"},
+    {"section": "fridge", "severity": "minor", "what": "The 'is finished' x buttons on food tiles are 26x26 px, too small for a fast thumb, and right next to the food tile, so a mis-tap could mark the wrong thing as gone.", "screenshot": "/home/claude/uitest/run/slot2/040.png"},
+    {"section": "fridge", "severity": "minor", "what": "'Check these first' tiles only stand out by a salmon/red border and red 'check' text. With red-green colour blindness these look almost the same as normal tiles. An icon or stronger label would help.", "screenshot": "/home/claude/uitest/run/slot2/040.png"}
+  ],
+  "tasks": [
+    {"task": "tell Pronto you finished a food", "done": true, "actions": 2, "note": "Typed 'we finished the apples' and got a clear confirmation. The header didn't update and there was no Undo."},
+    {"task": "ask Pronto a cooking question (for example how long leftovers keep)", "done": false, "actions": 5, "note": "The suggested chip plus two typed questions all got 'I'm not sure I can help with that from here' (stand-in reply). Gave up after 3 tries."},
+    {"task": "add a supermarket receipt (photo)", "done": false, "actions": 6, "note": "The + button opens a clear sheet, but Take a photo and Choose a photo just closed it with no picker and no message. Gave up after 3 tries."}
+  ],
+  "would_keep_using": false,
+  "quote": "It got the apples thing, but it couldn't tell me about leftovers or take my receipt, and I don't have time to keep poking at it with the kids around."
+}

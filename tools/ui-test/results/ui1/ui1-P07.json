@@ -1,0 +1,32 @@
+{
+  "id": "ui1-P07",
+  "sections": {
+    "chat": {"used": true, "score": 2, "why": "Replies keep landing hidden under the sticky header and the 'by tomorrow' badge, so after every tap I had to scroll up to read the answer. Four of my six messages, including the app's own suggested chip about leftovers, got 'I'm not sure I can help with that from here' (stand-in reply, but the flow still dead-ends)."},
+    "fridge": {"used": true, "score": 4, "why": "Clean shelf layout, 12 foods with days left and a clear 'use by tomorrow' count. Only got there by accident, but it is the nicest screen in the app."},
+    "quick_check": {"used": false, "score": null, "why": ""},
+    "you": {"used": true, "score": 2, "why": "Looks like a settings page, but Servings and Lunch and dinner don't open any setting: they throw me back to chat and send a canned sentence that Pronto then can't handle. The Servings row also sits under the tab bar until you scroll."},
+    "receipt": {"used": true, "score": 3, "why": "Once it worked it was quick: 12 Esselunga items and a use-first summary with Looks right / Something's off. But the first two tries from the big 'Add a receipt' card did nothing, and the 'Add your first receipt' card stayed on screen after I'd added one."},
+    "overall": {"used": true, "score": 2, "why": "Good looking dark theme and decent tap sizes, but sticky header elements cover content and buttons, settings are fake shortcuts into chat, and the app ignores that I live alone (suggests 2 servings)."}
+  },
+  "issues": [
+    {"section": "chat", "severity": "major", "what": "After tapping a chip, the reply scrolls up underneath the sticky header and the 'by tomorrow / use first' badge, and the 'Add your first receipt' card plus chips push it out of view. I only saw a sliver like 'Send me a receipt to start.' and had to scroll up each time. Expected the newest reply to sit in view above the chips.", "screenshot": "/home/claude/uitest/run/slot1/034.png"},
+    {"section": "chat", "severity": "major", "what": "The 'by tomorrow' badge in the header overlaps the meal feedback buttons (1, 2, 3, Ate out, Skipped) that scroll beneath it. Tapping 'Skipped' actually hit the badge and threw me into the Fridge tab.", "screenshot": "/home/claude/uitest/run/slot1/053.png"},
+    {"section": "you", "severity": "major", "what": "Servings and 'Lunch and dinner' don't open a setting: they jump to chat, post 'change how many people I cook for' / 'which meals do I get ideas for?' on my behalf, and Pronto answers 'I'm not sure I can help with that from here.' Typing '1 serving please' got the same answer. Expected a simple picker (1, 2, 3, 4) right on the You page.", "screenshot": "/home/claude/uitest/run/slot1/052.png"},
+    {"section": "chat", "severity": "major", "what": "Meal ideas say 'Tonight (2 servings)' even though I live alone, and there is no working way to change it.", "screenshot": "/home/claude/uitest/run/slot1/049.png"},
+    {"section": "receipt", "severity": "major", "what": "The green 'Add a receipt' button in the 'Add your first receipt' card opened the sheet, but 'Choose a photo' from there did nothing twice. It only worked through the + next to the message box.", "screenshot": "/home/claude/uitest/run/slot1/038.png"},
+    {"section": "chat", "severity": "minor", "what": "My longer message bubble runs off the left edge of the screen; the start of each line is cut off ('y week, gym tue...').", "screenshot": "/home/claude/uitest/run/slot1/061.png"},
+    {"section": "chat", "severity": "minor", "what": "The header badge says 'use first: Chicken breast' while the meal idea says the cod is the most urgent item. Pick one.", "screenshot": "/home/claude/uitest/run/slot1/049.png"},
+    {"section": "chat", "severity": "minor", "what": "The suggested chip 'How long do leftovers keep?' gets 'I'm not sure I can help with that from here' (stand-in reply). The app shouldn't offer a question it can't answer.", "screenshot": "/home/claude/uitest/run/slot1/062.png"},
+    {"section": "chat", "severity": "minor", "what": "The 'Add your first receipt' card still shows after a receipt was added, and the hidden 'Skip' button for the label-photo request sits under the header.", "screenshot": "/home/claude/uitest/run/slot1/043.png"},
+    {"section": "you", "severity": "minor", "what": "On the You page the Servings row is hidden behind the bottom tab bar until you scroll.", "screenshot": "/home/claude/uitest/run/slot1/050.png"}
+  ],
+  "tasks": [
+    {"task": "find out what you could cook tonight", "done": true, "actions": 4, "note": "Before the receipt: just 'Send me a receipt to start'. After the receipt: 3 ideas for 2 servings, and I had to scroll up to find them under the header."},
+    {"task": "add a supermarket receipt (photo)", "done": true, "actions": 5, "note": "The card's Add a receipt / Choose a photo failed twice; it worked on the third try through the + button. 12 items read."},
+    {"task": "change something about you (servings, meal times or diet)", "done": false, "actions": 6, "note": "Gave up after 3 tries: Servings and Lunch and dinner bounce to chat and get 'not sure I can help'."},
+    {"task": "say something to Pronto in your own words about your week", "done": false, "actions": 2, "note": "Sent; stand-in reply 'not sure I can help'. Bubble cut off at the left edge."},
+    {"task": "ask Pronto a cooking question (for example how long leftovers keep)", "done": false, "actions": 1, "note": "Used the suggested chip; stand-in reply 'not sure I can help'."}
+  ],
+  "would_keep_using": false,
+  "quote": "The fridge screen is slick, but I can't even tell it I cook for one, half my taps land under that header, and the 'settings' just paste a sentence into a chat that says it can't help."
+}

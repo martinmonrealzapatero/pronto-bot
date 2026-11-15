@@ -1,0 +1,28 @@
+{
+  "id": "ui2-P12",
+  "sections": {
+    "chat":        {"used": true,  "score": 2, "why": "Earlier messages suggest eggs dishes, then when I ask what to cook it says my fridge is nearly empty, and my question about food going bad got 'I'm not sure I can help' (stand-in reply). Same summary with bin buttons shows twice, long and confusing."},
+    "fridge":      {"used": true,  "score": 3, "why": "Big tiles with clear 'past date' labels, tapping a food gives simple Finished / Threw it away buttons and an Undo. But the eggs Pronto calls most urgent are not in my fridge at all, and there is no 'freeze it' or 'cook with it' choice."},
+    "quick_check": {"used": true,  "score": 3, "why": "Gone / Still here / skip is easy and swipe works. But chickpeas came twice with no difference, and at the end it says 'Your fridge is up to date' while the counter still says 8 to check."},
+    "you":         {"used": false, "score": null, "why": ""},
+    "receipt":     {"used": false, "score": null, "why": ""},
+    "overall":     {"used": true,  "score": 3, "why": "Looks nice and the three tabs at the bottom are easy to find. But the app says different things in different places (empty fridge vs 14 foods, eggs urgent vs no eggs, up to date vs 8 to check), so I don't trust it."}
+  },
+  "issues": [
+    {"section": "chat", "severity": "major", "what": "Asked 'What should I cook tonight?' and Pronto said my fridge looks nearly empty, right under a message suggesting egg dishes and with a '14 foods to check' badge on top. Expected ideas from my 15 foods.", "screenshot": "/home/claude/uitest/run/slot13/002.png"},
+    {"section": "fridge", "severity": "major", "what": "Chat says eggs are my most urgent item ('use today: eggs') but eggs appear nowhere on the fridge screen, so I can't mark them or check them. Expected the urgent food at the top of 'Check these first'.", "screenshot": "/home/claude/uitest/run/slot13/019.png"},
+    {"section": "quick_check", "severity": "major", "what": "Quick check covered only 6 'still there?' items and ended with 'Your fridge is up to date' while the counter behind still says 8 to check (all the past-date foods). Expected it to include the past-date foods or not claim everything is up to date.", "screenshot": "/home/claude/uitest/run/slot13/012.png"},
+    {"section": "quick_check", "severity": "minor", "what": "Chickpeas shown twice in a row (card 2 and card 3) with nothing to tell them apart; I thought my tap didn't work. Also the chickpeas picture looks like red beans and orange juice has an apple on the box.", "screenshot": "/home/claude/uitest/run/slot13/008.png"},
+    {"section": "fridge", "severity": "minor", "what": "Food detail only offers Threw it away / Finished / Still have it. For a food about to go off I want 'freeze it' or 'what can I cook with it' to save money. 'Threw it away' is the bright default button, which pushes me to bin food.", "screenshot": "/home/claude/uitest/run/slot13/014.png"},
+    {"section": "chat", "severity": "minor", "what": "The weekly summary with None / A little / Some / A lot buttons appears twice in the chat, and old meal suggestions still mention milk after I marked milk finished. Long scroll of repeated messages, I get lost.", "screenshot": "/home/claude/uitest/run/slot13/001.png"},
+    {"section": "fridge", "severity": "minor", "what": "The 'milk marked as gone' toast with Undo stayed on screen through the whole quick check; its close X is small (34x38).", "screenshot": "/home/claude/uitest/run/slot13/007.png"}
+  ],
+  "tasks": [
+    {"task": "find out what you could cook tonight", "done": true, "actions": 2, "note": "Ideas were there in older messages (eggs and milk pan), but tapping the button gave 'fridge nearly empty', confusing."},
+    {"task": "tell Pronto you finished a food", "done": true, "actions": 3, "note": "Fridge tab, tap Milk, Finished. Easy, with Undo."},
+    {"task": "do the quick check of foods Pronto is unsure about", "done": true, "actions": 7, "note": "Worked, but duplicate chickpeas and 'up to date' with 8 still to check."},
+    {"task": "find a food that is about to go off and decide what to do with it", "done": false, "actions": 6, "note": "Fridge shows only foods already past date; the 'urgent' eggs from chat are missing. Threw away chicken. Asking chat got a stand-in reply 'not sure I can help'."}
+  ],
+  "would_keep_using": false,
+  "quote": "One place says my fridge is empty, other place says 14 foods, it tells me eat eggs but I have no eggs, so who do I believe?"
+}

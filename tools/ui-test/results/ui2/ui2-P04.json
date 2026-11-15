@@ -1,0 +1,29 @@
+{
+  "id": "ui2-P04",
+  "sections": {
+    "chat":        {"used": true,  "score": 2, "why": "Telling it what friends finished worked on the second try, but the leftovers and what-to-cook questions both dead-ended in 'I'm not sure I can help with that from here' (stand-in reply), and the shortcut chips that offered exactly those questions had disappeared by then. 'More ideas' on the old meal card did nothing I could see."},
+    "fridge":      {"used": true,  "score": 3, "why": "The food sheet is clear and 'Froze it' did what I wanted with a plain confirmation. But the 'use first: Bread' badge just dumped me at the top of the fridge with the bread hidden behind the bottom bar."},
+    "quick_check": {"used": false, "score": null, "why": ""},
+    "you":         {"used": true,  "score": 3, "why": "Easy to change 1 person to 2 people and pick cooking time. No sign it saved, and it was set to 1 person even though I live with my partner."},
+    "receipt":     {"used": false, "score": null, "why": ""},
+    "overall":     {"used": true,  "score": 3, "why": "Looks good and the three tabs are obvious. But the header badge keeps changing meaning in the same spot, items behind the tab bar steal taps, and the chat gives up too easily for a quick weeknight helper."}
+  },
+  "issues": [
+    {"section": "fridge", "severity": "major", "what": "Tapping the 'in 2 days, use first: Bread' badge opens the fridge at the top. Bread sits half under the bottom tab bar, and when I tapped it I hit the Pronto tab and was sent back to chat. I expected the badge to open Bread directly, or at least scroll to it and highlight it.", "screenshot": "/home/claude/uitest/run/slot4/050.png"},
+    {"section": "overall", "severity": "minor", "what": "The header badge in the same spot switches between 'in 2 days / use first: Bread' and '2 days in a row'. Two different meanings with the same big number style. I read it as the same thing at a glance.", "screenshot": "/home/claude/uitest/run/slot4/057.png"},
+    {"section": "chat", "severity": "major", "what": "The chips 'What should I cook tonight?' and 'How long do leftovers keep?' vanish after the first message. When I typed the same words, the reply was 'I'm not sure I can help with that from here' (stand-in reply), with no button or way forward. I expected the chips to stay available, or the dead end to offer a next step.", "screenshot": "/home/claude/uitest/run/slot4/066.png"},
+    {"section": "chat", "severity": "major", "what": "Tapping '🔄 More ideas' on the older meal card gave no visible response: no new message, no loading. Either it should work or old cards should be disabled.", "screenshot": "/home/claude/uitest/run/slot4/070.png"},
+    {"section": "chat", "severity": "minor", "what": "'Had friends over, they ate loads' got 'Your list looks up to date to me' (stand-in reply). It should ask what got eaten, maybe with fridge items as tap choices.", "screenshot": "/home/claude/uitest/run/slot4/057.png"},
+    {"section": "fridge", "severity": "minor", "what": "In the food sheet, 'Finished' is pre-highlighted in bright green. For someone tapping fast it looks like the default and could easily remove food by mistake. After 'Froze it' the toast has no Undo, and its close X is small (34x38).", "screenshot": "/home/claude/uitest/run/slot4/053.png"},
+    {"section": "chat", "severity": "minor", "what": "Tapping Send with an empty box does nothing at all, with no hint. That's fine, but the button looks active (bright green) even when there is nothing to send.", "screenshot": "/home/claude/uitest/run/slot4/060.png"},
+    {"section": "you", "severity": "minor", "what": "Changing 'Cooking for' to 2 people shows no saved confirmation.", "screenshot": "/home/claude/uitest/run/slot4/072.png"}
+  ],
+  "tasks": [
+    {"task": "find a food that is about to go off and decide what to do with it", "done": true, "actions": 7, "note": "Badge pointed at bread, but the first tap on Bread hit the tab bar. Scrolled down, opened Bread, chose Froze it."},
+    {"task": "tell Pronto you had friends over and they ate a lot", "done": true, "actions": 5, "note": "A vague message got 'list looks up to date'. Naming the beer and tuna worked."},
+    {"task": "ask Pronto a cooking question (for example how long leftovers keep)", "done": false, "actions": 2, "note": "Both tries: 'I'm not sure I can help with that from here' (stand-in reply). Chip for it was gone."},
+    {"task": "find out what you could cook tonight", "done": false, "actions": 4, "note": "Typed question got the same dead end. Scrolled up to old 'More ideas', which did nothing. Gave up."}
+  ],
+  "would_keep_using": false,
+  "quote": "It froze my bread fine, but when I asked it what to make for dinner it shrugged at me. That's the one thing I wanted it for."
+}

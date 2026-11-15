@@ -1,0 +1,28 @@
+{
+  "id": "ui2-P02",
+  "sections": {
+    "chat":        {"used": true,  "score": 2, "why": "Pronto's own suggestion button 'How long do leftovers keep?' gets 'I'm not sure I can help with that from here' (stand-in reply, but offering a button it can't answer is the real problem). And after a month of using it, it still shows a big 'Add your first receipt' card under every reply."},
+    "fridge":      {"used": true,  "score": 4, "why": "Tap the food, tap Finished, done, with an Undo. Fast and obvious. Only odd thing: my fridge showed just 1 item although the chat says the receipt had 5."},
+    "quick_check": {"used": false, "score": null, "why": ""},
+    "you":         {"used": true,  "score": 4, "why": "The data summary is short and plain, which is what I wanted. But I had to scroll past meal settings and streaks to find it, and it says 'Cooking for 2 people' when I live alone."},
+    "receipt":     {"used": false, "score": null, "why": ""},
+    "overall":     {"used": true,  "score": 3, "why": "Looks clean and the bottom tabs are easy. The chat feels stuck and repeats itself, so I don't trust the 'AI' part much."}
+  },
+  "issues": [
+    {"section": "chat", "severity": "major", "what": "The suggested button 'How long do leftovers keep?' gets 'I'm not sure I can help with that from here'. Typing the question two other ways got the same reply. If the app suggests a question it should answer it, or not show the button. (Partly the stand-in reply.)", "screenshot": "/home/claude/uitest/run/slot2/052.png"},
+    {"section": "chat", "severity": "major", "what": "An 'Add your first receipt' card appears under every reply even though I've been using the app for a month and receipts are already in the chat history. It pushes the conversation up and makes the app look like it forgot me.", "screenshot": "/home/claude/uitest/run/slot2/056.png"},
+    {"section": "chat", "severity": "minor", "what": "The meal ideas say 'Pan of penne and penne' and 'Pan of penne'. That looks broken and makes me trust the suggestions less.", "screenshot": "/home/claude/uitest/run/slot2/050.png"},
+    {"section": "chat", "severity": "minor", "what": "The header numbers don't match. First it said '3 days in a row' and 'in 2 days use first: Tinned tuna', then the You tab said 4 days, and the fridge marked the same tuna 'still there?' instead of showing a date.", "screenshot": "/home/claude/uitest/run/slot2/041.png"},
+    {"section": "fridge", "severity": "minor", "what": "The chat says the receipt had 5 items, but the fridge only listed tinned tuna. I expected to see the other items or a reason they aren't there.", "screenshot": "/home/claude/uitest/run/slot2/042.png"},
+    {"section": "fridge", "severity": "minor", "what": "The close (x) on the 'marked as gone' toast is only 34x38 px, small for a thumb.", "screenshot": "/home/claude/uitest/run/slot2/044.png"},
+    {"section": "you", "severity": "minor", "what": "'Cooking for' is set to 2 people and meal ideas say 2 servings, but I live alone. I never set that, so I expected 1 as the default.", "screenshot": "/home/claude/uitest/run/slot2/045.png"},
+    {"section": "you", "severity": "minor", "what": "'Your data' is at the very bottom of the You tab, under meal settings, trips and streaks. It took two scrolls to find. A skeptical user wants to find it quickly.", "screenshot": "/home/claude/uitest/run/slot2/047.png"}
+  ],
+  "tasks": [
+    {"task": "tell Pronto you finished a food", "done": true, "actions": 3, "note": "Fridge tab, tap tinned tuna, tap Finished. Confirmation and Undo shown. Easy."},
+    {"task": "find out what Pronto does with your data", "done": true, "actions": 4, "note": "You tab, scrolled twice, 'How Pronto uses your data' opened a short, clear summary with a link to the full notice."},
+    {"task": "ask Pronto a cooking question (for example how long leftovers keep)", "done": false, "actions": 6, "note": "Tried the suggestion button and typed two questions. Every time: 'I'm not sure I can help with that from here' (stand-in reply). Gave up after 3 tries."}
+  ],
+  "would_keep_using": false,
+  "quote": "Marking stuff as finished is quick, but it suggests a question and then can't answer it, and it keeps asking for my 'first' receipt, so honestly why would I trust the AI bit?"
+}

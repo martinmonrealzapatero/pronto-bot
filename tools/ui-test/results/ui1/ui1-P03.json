@@ -1,0 +1,27 @@
+{
+  "id": "ui1-P03",
+  "sections": {
+    "chat": {"used": true, "score": 2, "why": "Every time I sent something the big 'Add your first receipt' card and the four chips jumped back to the bottom, so Pronto's answer was hidden and I had to scroll up to find it. Replies were stand-in replies and two of three missed my point."},
+    "fridge": {"used": true, "score": 3, "why": "Clear empty state with one big green button back to chat. Nothing else to do there on day 1."},
+    "quick_check": {"used": false, "score": null, "why": "I never found it. Not in Fridge, not in You, and asking in chat just said my list looks up to date."},
+    "you": {"used": true, "score": 2, "why": "Big readable buttons, but 'Servings' doesn't open a setting: it throws me into chat, sends a message for me, and Pronto answers 'I'm not sure I can help with that from here'. On first load Servings sits half under the tab bar."},
+    "receipt": {"used": true, "score": 1, "why": "The 'Add a receipt' sheet looks nice, but 'Choose a photo' did nothing I could use; three tries and no receipt got in, so my fridge stayed empty."},
+    "overall": {"used": true, "score": 2, "why": "Dark, tidy and big tap targets, and green on dark is fine for my eyes. But the buttons that look like they do something just hand me to a chat that can't do it."}
+  },
+  "issues": [
+    {"section": "receipt", "severity": "blocker", "what": "After tapping + and 'Choose a photo' no file picker came up (the test tool found no file input on the page), so after three tries I could not add a receipt. I expected the gallery to open and my receipt to fill the fridge.", "screenshot": "/home/claude/uitest/run/slot3/013.png"},
+    {"section": "you", "severity": "major", "what": "Tapping 'Servings ›' in You leaves the page, sends 'change how many people I cook for' in chat, and Pronto answers 'I'm not sure I can help with that from here'. Typing 'we are 5' got the same answer. I expected a simple screen with a number to change, or at least a Pronto that understands its own button.", "screenshot": "/home/claude/uitest/run/slot3/024.png"},
+    {"section": "chat", "severity": "major", "what": "After each message the 'Add your first receipt' card and the suggestion chips move back below the conversation, pushing Pronto's newest reply off screen. It looked like Pronto never answered until I scrolled up. The newest reply should be what I see.", "screenshot": "/home/claude/uitest/run/slot3/018.png"},
+    {"section": "quick_check", "severity": "major", "what": "No visible way into the quick check of unsure foods. Asking in chat gave 'Your list looks up to date to me', which is odd when my fridge is empty. If it only shows up after a receipt, say so.", "screenshot": "/home/claude/uitest/run/slot3/032.png"},
+    {"section": "chat", "severity": "minor", "what": "'Friends came for dinner, they ate a lot' got 'Your list looks up to date to me' (stand-in reply), even though the fridge is empty. Nothing asked me what they ate.", "screenshot": "/home/claude/uitest/run/slot3/029.png"},
+    {"section": "you", "severity": "minor", "what": "On first load the 'Servings' row sits right under the bottom tab bar (both around y=810), so a quick thumb can hit the tab instead. I had to scroll first.", "screenshot": "/home/claude/uitest/run/slot3/015.png"},
+    {"section": "chat", "severity": "minor", "what": "With the sheet open, tapping the bottom tabs does nothing and there's no hint why. You have to hit Cancel first.", "screenshot": "/home/claude/uitest/run/slot3/013.png"}
+  ],
+  "tasks": [
+    {"task": "do the quick check of foods Pronto is unsure about", "done": false, "actions": 9, "note": "Looked in Fridge (empty), tried to add the receipt three times so there would be food to check (picker never opened), asked in chat: 'list looks up to date'. Gave up."},
+    {"task": "change something about you (servings, meal times or diet)", "done": false, "actions": 8, "note": "Servings button dropped me into chat, which said it couldn't help. Typing 'we are 5' got the same answer. Nothing was confirmed as changed."},
+    {"task": "tell Pronto you had friends over and they ate a lot", "done": true, "actions": 3, "note": "Message sent, but the reply (stand-in) was hidden under the receipt card and just said the list looks up to date."}
+  ],
+  "would_keep_using": false,
+  "quote": "Bella grafica, ma ogni bottone mi rimanda alla chat e la chat mi dice che non può aiutarmi: I don't have time for this."
+}

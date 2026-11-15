@@ -1,0 +1,29 @@
+{
+  "id": "ui1-P11",
+  "sections": {
+    "chat": {"used": true, "score": 2, "why": "One tap got me ideas fast, but it's for 1 serving when I cook for a family, and 'pan of feta and cereal' or 'tortellini and tortellini' looks broken (stand-in reply, but the plan card still showed it). Scrolling jumped me past the ideas straight to the buttons."},
+    "fridge": {"used": true, "score": 3, "why": "Clear what's past its date in the red box at the top, nice icons. But there's no plain 'goes off first' order for the rest, duplicates (2 frozen pizzas, 2 breads, 2 cereals) and the little x buttons are tiny."},
+    "quick_check": {"used": true, "score": 3, "why": "Swipe cards and big Gone/Still here buttons are quick, good for me. But it said 1 of 6 when the badge said 7, and after 'Your fridge is up to date' there were still 4 to check, including the ones I said were still here."},
+    "you": {"used": false, "score": null, "why": ""},
+    "receipt": {"used": false, "score": null, "why": ""},
+    "overall": {"used": true, "score": 3, "why": "Looks nice and the bottom tabs are easy. Counters and messages don't agree with each other, so I don't trust what it says."}
+  },
+  "issues": [
+    {"section": "chat", "severity": "major", "what": "Meal ideas say 'Tonight (1 serving)' for a family with kids. Expected portions for my household, or a quick way to change it.", "screenshot": "/home/claude/uitest/run/slot5/029.png"},
+    {"section": "chat", "severity": "major", "what": "Ideas pair odd or duplicate items: 'Pan of feta and cereal', 'Pan of fresh tortellini and fresh tortellini', and 'Not sure you still have the fresh tortellini and the fresh tortellini'. Expected the same item never listed twice and cereal never in a pan dish.", "screenshot": "/home/claude/uitest/run/slot5/029.png"},
+    {"section": "chat", "severity": "minor", "what": "One scroll down jumped from the top of the ideas past all of them to the suggestion buttons, so I never actually saw ideas 2 and 3.", "screenshot": "/home/claude/uitest/run/slot5/030.png"},
+    {"section": "quick_check", "severity": "major", "what": "After 'Still here' on Onions and Chicken breast they stay in 'Check these first' with the red 'check' label, and the counter still says 4 to check, while the end card says 'Your fridge is up to date'. Expected confirmed items to leave the check list.", "screenshot": "/home/claude/uitest/run/slot5/041.png"},
+    {"section": "quick_check", "severity": "minor", "what": "Badge says 7 foods to check but the quick check only goes through 6 (Ricotta never came up).", "screenshot": "/home/claude/uitest/run/slot5/034.png"},
+    {"section": "fridge", "severity": "minor", "what": "Same food shows twice: Frozen pizza x2, Bread x2, Cereal x2. Expected one card with a count.", "screenshot": "/home/claude/uitest/run/slot5/032.png"},
+    {"section": "fridge", "severity": "minor", "what": "The x 'finished' buttons are 26x26 px, right on the corner of the food card. Easy to hit the wrong thing when tapping fast.", "screenshot": "/home/claude/uitest/run/slot5/031.png"},
+    {"section": "fridge", "severity": "minor", "what": "Outside the past-date box nothing is sorted by what goes off first; items are grouped by shelf, so I have to read every card to see Feta and Parmesan are 4 days.", "screenshot": "/home/claude/uitest/run/slot5/032.png"},
+    {"section": "quick_check", "severity": "minor", "what": "No 'marked as gone / undo' message after tapping Gone; the card just changes, so a fast mis-tap is silent.", "screenshot": "/home/claude/uitest/run/slot5/036.png"}
+  ],
+  "tasks": [
+    {"task": "find out what you could cook tonight", "done": true, "actions": 3, "note": "Got ideas in one tap, but only for 1 serving and some combos looked broken."},
+    {"task": "see what is in your fridge and what goes off first", "done": true, "actions": 3, "note": "Past-date items clear at top; no clear 'next to go off' order for the rest."},
+    {"task": "do the quick check of foods Pronto is unsure about", "done": true, "actions": 9, "note": "Fast to swipe through, but the counts and 'up to date' message didn't match."}
+  ],
+  "would_keep_using": true,
+  "quote": "Fast enough for a busy night, but don't tell me my fridge is up to date and then still show four things to check, and I'm feeding more than one person."
+}

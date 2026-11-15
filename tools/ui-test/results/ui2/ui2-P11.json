@@ -1,0 +1,30 @@
+{
+  "id": "ui2-P11",
+  "sections": {
+    "chat":        {"used": true,  "score": 2, "why": "Both times I wrote in my own words (that I finished the kiwi, and how my week is going) I got the same 'I'm not sure I can help with that from here' with no button to try next (stand-in reply). The meal ideas also suggest kiwi and cooked ham that aren't in my fridge list, plus odd ones like 'penne and penne'."},
+    "fridge":      {"used": true,  "score": 4, "why": "Big picture cards, clear 'past date' labels in red, and tapping a food opens a sheet with large buttons and an Undo afterwards. Easy for my eyes and fingers."},
+    "quick_check": {"used": false, "score": null, "why": ""},
+    "you":         {"used": true,  "score": 3, "why": "The data summary is short, honest and readable, but I had to scroll two screens to find it. The page also says I cook for 2 people (I live alone) and that nothing was logged this week right after I marked the pesto finished."},
+    "receipt":     {"used": false, "score": null, "why": ""},
+    "overall":     {"used": true,  "score": 3, "why": "Dark screens with large, well spaced buttons are comfortable to read, and the three tabs at the bottom are easy to find. But the chat doesn't understand me and doesn't match my fridge, which makes me trust it less."}
+  },
+  "issues": [
+    {"section": "chat", "severity": "major", "what": "Saying 'I finished the kiwi' in the chat gets 'I'm not sure I can help with that from here' with no next step. I expected it to mark the food gone, or at least offer a button to open the fridge (stand-in reply, but the dead end has no fallback buttons).", "screenshot": "/home/claude/uitest/run/slot12/003.png"},
+    {"section": "chat", "severity": "major", "what": "Meal ideas use kiwi, cooked ham and tortellini ('Use today'), but none of these appear in the Fridge tab (15 foods, no kiwi or ham). Chat and fridge disagree, so I can't tell which one is right.", "screenshot": "/home/claude/uitest/run/slot12/005.png"},
+    {"section": "chat", "severity": "minor", "what": "Writing about my week ('busy week, eat out twice, want something fast') got the same generic dead-end reply; nothing was offered to set a busy week or pick quick meals (stand-in reply).", "screenshot": "/home/claude/uitest/run/slot12/011.png"},
+    {"section": "chat", "severity": "minor", "what": "Old suggestion buttons (1, 2, 3, Ate out) scroll up underneath the fixed header with the '5 foods to check' badge. A tap there did nothing visible, and the badge covers part of the chat.", "screenshot": "/home/claude/uitest/run/slot12/009.png"},
+    {"section": "fridge", "severity": "minor", "what": "The button order in the food sheet changes between foods: Finished comes first for pesto, but Threw it away comes first for milk. Someone who taps by position will press the wrong one; I expected the same order every time.", "screenshot": "/home/claude/uitest/run/slot12/019.png"},
+    {"section": "fridge", "severity": "minor", "what": "The 'Check these first' list only shows foods already past their date or ones Pronto is unsure about. There is no 'about to go off, use soon' group, so I can't plan ahead.", "screenshot": "/home/claude/uitest/run/slot12/004.png"},
+    {"section": "you", "severity": "minor", "what": "'Cooking for 2 people' is preset although I live alone, and the streak card says 'Nothing logged this week' right after I marked the pesto finished.", "screenshot": "/home/claude/uitest/run/slot12/013.png"},
+    {"section": "you", "severity": "minor", "what": "'Your data' is at the very bottom of a long page, below streak settings. A skeptical person looks for it first and should not have to scroll twice to find it.", "screenshot": "/home/claude/uitest/run/slot12/015.png"},
+    {"section": "fridge", "severity": "minor", "what": "The ✕ that closes the 'marked as gone' toast is small (34x38 px) and hard to hit for older fingers.", "screenshot": "/home/claude/uitest/run/slot12/007.png"}
+  ],
+  "tasks": [
+    {"task": "tell Pronto you finished a food", "done": true, "actions": 6, "note": "Typing it in the chat failed (dead-end reply, and the kiwi isn't in the fridge anyway). In the Fridge tab I tapped Pesto, then Finished, and got a clear confirmation with Undo."},
+    {"task": "say something to Pronto in your own words about your week", "done": false, "actions": 3, "note": "The message sent fine, but the reply was the generic 'I'm not sure I can help with that from here' (stand-in reply). One extra tap was a mis-tap on a hidden '2' button."},
+    {"task": "find out what Pronto does with your data", "done": true, "actions": 5, "note": "You tab, two scrolls, then 'How Pronto uses your data' opens a clear five-point summary in large text, with a link to the full notice."},
+    {"task": "find a food that is about to go off and decide what to do with it", "done": false, "actions": 3, "note": "Found the milk (past its date, Mon 9 Nov) and opened its sheet. I decided to throw it away but ran out of actions before tapping the button. There were no 'about to go off' foods, only ones already past their date."}
+  ],
+  "would_keep_using": false,
+  "quote": "The fridge page I can read and use, but when I write to Pronto it doesn't understand me, and it tells me to cook kiwi I don't have, so why should I trust it?"
+}

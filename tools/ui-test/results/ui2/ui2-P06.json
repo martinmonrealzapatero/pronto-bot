@@ -1,0 +1,28 @@
+{
+  "id": "ui2-P06",
+  "sections": {
+    "chat": {"used": true, "score": 2, "why": "Free text about my week and 'what can I cook tonight, something healthy' both got 'I'm not sure I can help with that from here' (stand-in reply), and the handy suggestion chips vanished after my first message, so I had to guess the exact wording. The meal idea card, when it came, listed the same 'Pan of oats and rice' twice for 1 serving."},
+    "fridge": {"used": true, "score": 4, "why": "Clear tiles, past-date items flagged in red, tapping Minced beef gave a simple sheet with Finished / Threw it away and an Undo toast. Quick and honest."},
+    "quick_check": {"used": true, "score": 3, "why": "Appeared in chat after I said friends ate a lot, which is good, but it ignored the minced beef I named, and after tapping 'Used up' on the salad the buttons reflowed so 'Peppers' and its 'Used up' were split across rows, easy to mis-tap."},
+    "you": {"used": true, "score": 3, "why": "Easy to change 'Cooking for' to 2 people, but it was set to 1 although I live as a couple, and there was no sign it saved. 'Nothing logged this week' right after I updated my fridge felt contradictory."},
+    "receipt": {"used": false, "score": null, "why": ""},
+    "overall": {"used": true, "score": 3, "why": "Looks modern and calm, tabs are clear and tap sizes mostly fine. But the chat, which is the main thing, did not understand normal sentences, so as a busy person I spent most effort working around it."}
+  },
+  "issues": [
+    {"section": "chat", "severity": "major", "what": "Suggestion chips ('What should I cook tonight?' etc.) disappear after the first message and never come back, even after switching tabs. Expected them to stay or return under the latest reply.", "screenshot": "/home/claude/uitest/run/slot6/052.png"},
+    {"section": "chat", "severity": "major", "what": "'What can I cook tonight? Something healthy please' got 'I'm not sure I can help with that from here' (stand-in reply); only the exact chip wording worked. Main task of the app failed on a natural phrasing.", "screenshot": "/home/claude/uitest/run/slot6/050.png"},
+    {"section": "chat", "severity": "major", "what": "Meal ideas card shows the same idea twice ('Pan of oats and rice' as 1 and 2) and says 1 serving although I am a couple. Not a healthy or real suggestion; expected two different dishes.", "screenshot": "/home/claude/uitest/run/slot6/054.png"},
+    {"section": "chat", "severity": "minor", "what": "Answer chips '1' and '2' under the ideas are unlabeled and narrow (41-43 px). Not clear they mean 'I cooked idea 1 / 2'.", "screenshot": "/home/claude/uitest/run/slot6/054.png"},
+    {"section": "chat", "severity": "minor", "what": "Tapping 'A little' to the bin question made the buttons disappear but no echo of my answer was shown in the thread, unlike earlier answers that show '✓ Yes'.", "screenshot": "/home/claude/uitest/run/slot6/048.png"},
+    {"section": "quick_check", "severity": "major", "what": "I said salad and minced beef were finished; quick check offered salad and peppers, not the beef. After tapping 'Used up' the row reflowed so 'Peppers' sat next to 'Mixed salad' and its 'Used up' moved to the next line, pairing is now ambiguous.", "screenshot": "/home/claude/uitest/run/slot6/057.png"},
+    {"section": "fridge", "severity": "minor", "what": "The close (x) on the Undo toast is only 34x38 px, and the toast covers the food tiles below.", "screenshot": "/home/claude/uitest/run/slot6/060.png"},
+    {"section": "you", "severity": "minor", "what": "'Cooking for' defaulted to 1 person; after tapping + to 2 there is no 'saved' feedback. 'Nothing logged this week yet' shown right after marking foods finished.", "screenshot": "/home/claude/uitest/run/slot6/062.png"}
+  ],
+  "tasks": [
+    {"task": "say something to Pronto in your own words about your week", "done": false, "actions": 3, "note": "Message sent but reply was 'I'm not sure I can help with that from here' (stand-in reply); nothing acknowledged."},
+    {"task": "find out what you could cook tonight", "done": true, "actions": 7, "note": "Natural question failed, fridge tab had no ideas, chips gone; only worked when I typed the old chip wording exactly. Result was one duplicated idea for 1 serving."},
+    {"task": "tell Pronto you had friends over and they ate a lot", "done": true, "actions": 5, "note": "Pronto opened a quick check (salad, peppers) but missed the beef; I marked beef finished myself in the Fridge tab."}
+  ],
+  "would_keep_using": false,
+  "quote": "I tell it normal things and it says it can't help, then it suggests oats with rice twice; I don't have time to learn the magic words."
+}

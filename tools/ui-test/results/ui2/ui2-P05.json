@@ -1,0 +1,29 @@
+{
+  "id": "ui2-P05",
+  "sections": {
+    "chat": {"used": true, "score": 3, "why": "Clean and readable, the receipt flow in chat is quick. But when I told it friends ate most of the tortellini, hummus and sausages it said my list looks up to date and changed nothing (stand-in reply), and the old onboarding text still says Under 15 min after I changed it."},
+    "fridge": {"used": true, "score": 4, "why": "Shelves, emoji tiles and colour coded days are genuinely nice and the food sheet shows date and what's left clearly. I'd want it to react to what I tell the chat."},
+    "quick_check": {"used": false, "score": null, "why": "Could not find any quick check of unsure foods anywhere: not in Fridge, You, or the What Pronto can do list."},
+    "you": {"used": true, "score": 3, "why": "Settings are easy to change with big buttons, but nothing confirms a change was saved, and one stray tap silently switched my cooking time. The Ideas for row is partly hidden behind the bottom bar."},
+    "receipt": {"used": true, "score": 4, "why": "Photo picker, read in seconds, a clear summary with Use first items and Looks right / Something's off. Fast, which suits me. Looks right just vanished without any acknowledgement."},
+    "overall": {"used": true, "score": 3, "why": "Looks polished and the three tabs are easy to get around. Fridge is the strongest part; chat doesn't act on what I say and a promised feature (quick check) is nowhere to be found."}
+  },
+  "issues": [
+    {"section": "quick_check", "severity": "major", "what": "No quick check of foods Pronto is unsure about can be found, before or after adding a receipt. Expected a visible card or button in Fridge or chat.", "screenshot": "/home/claude/uitest/run/slot5/053.png"},
+    {"section": "chat", "severity": "major", "what": "Told Pronto friends ate most of the tortellini, hummus and sausages; it replied 'Your list looks up to date' and the fridge still shows all three. Expected it to mark them finished or ask which ones (stand-in reply, but the fridge did not change).", "screenshot": "/home/claude/uitest/run/slot5/058.png"},
+    {"section": "you", "severity": "minor", "what": "Changing cooking time or servings saves silently with no confirmation; an accidental tap changed my cooking time without me noticing. Expected a small 'Saved' note or undo.", "screenshot": "/home/claude/uitest/run/slot5/046.png"},
+    {"section": "you", "severity": "minor", "what": "The 'Ideas for' Dinner / Lunch and dinner buttons are cut off behind the bottom tab bar on first view.", "screenshot": "/home/claude/uitest/run/slot5/061.png"},
+    {"section": "chat", "severity": "minor", "what": "'What Pronto can do' says tap the ✕ on a food when it's finished, but fridge tiles have no ✕; you tap the tile and choose Finished.", "screenshot": "/home/claude/uitest/run/slot5/063.png"},
+    {"section": "receipt", "severity": "minor", "what": "After tapping 'Looks right' the buttons disappear with no reply or thanks, so I wasn't sure it registered.", "screenshot": "/home/claude/uitest/run/slot5/051.png"},
+    {"section": "chat", "severity": "minor", "what": "Onboarding answers in chat history still show 'Under 15 min' after I changed it to 15–30 min in You, which looks contradictory.", "screenshot": "/home/claude/uitest/run/slot5/048.png"}
+  ],
+  "tasks": [
+    {"task": "do the quick check of foods Pronto is unsure about", "done": false, "actions": 5, "note": "Looked in Fridge (empty and after receipt), You, and What Pronto can do. Not found; gave up."},
+    {"task": "add a supermarket receipt (photo)", "done": true, "actions": 3, "note": "Add a receipt > Choose a photo > Looks right. 10 items from Esselunga, quick."},
+    {"task": "just look around and decide if you'd keep this app", "done": true, "actions": 4, "note": "Fridge view is lovely; tapped Cod to see its sheet. Would give it a few more days."},
+    {"task": "tell Pronto you had friends over and they ate a lot", "done": true, "actions": 4, "note": "Message sent but fridge unchanged and reply ignored what I said (stand-in reply)."},
+    {"task": "change something about you (servings, meal times or diet)", "done": true, "actions": 2, "note": "Cooking for 1 to 2 people with the + button. Worked, no confirmation."}
+  ],
+  "would_keep_using": true,
+  "quote": "The fridge with its little shelves is charming and the receipt bit is fast, but if I tell it my friends ate the sausages, I expect the sausages to be gone."
+}

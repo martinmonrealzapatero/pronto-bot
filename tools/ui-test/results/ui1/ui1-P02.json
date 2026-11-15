@@ -1,0 +1,31 @@
+{
+  "id": "ui1-P02",
+  "sections": {
+    "chat": {"used": true, "score": 2, "why": "Tonight's idea was a 'pan of oats' for 2 servings when I live alone, and the reply scrolls off so I see buttons, not the idea. My spinach question got 'I'm not sure I can help' (stand-in reply)."},
+    "fridge": {"used": true, "score": 3, "why": "Tiles and the food sheet are clear, but everything says 'check' so I can't see what goes off first, Parmesan is listed twice, and the x buttons are tiny for one thumb on the bus."},
+    "quick_check": {"used": true, "score": 4, "why": "Swipe card with big Gone / Still here buttons is fast and one-thumb friendly, the only part I actually liked."},
+    "you": {"used": true, "score": 2, "why": "After two weeks the streak is a dash and 'nothing logged'. Tapping Servings threw me into chat and sent a message for me, no setting to change."},
+    "receipt": {"used": false, "score": null, "why": ""},
+    "overall": {"used": true, "score": 2, "why": "Dark, nice looking, big bottom tabs, but buttons keep teleporting me to chat, the numbers don't agree, and urgency is shown only with red-ish text I barely tell apart."}
+  },
+  "issues": [
+    {"section": "fridge", "severity": "major", "what": "'Mark old fresh food as gone' on the Fridge tab jumps to the Chat tab to confirm; after Cancel I stay in chat. Expected the confirm to appear right there on the fridge.", "screenshot": "/home/claude/uitest/run/slot2/003.png"},
+    {"section": "fridge", "severity": "major", "what": "All 11 items show the same 'check' label and red border, no order or dates on the tiles, so I can't see what goes off first without opening each one.", "screenshot": "/home/claude/uitest/run/slot2/008.png"},
+    {"section": "fridge", "severity": "minor", "what": "Parmesan appears twice in 'Check these first'.", "screenshot": "/home/claude/uitest/run/slot2/008.png"},
+    {"section": "overall", "severity": "major", "what": "Counts disagree: chat header says 10 foods to check, fridge says 11, Quick check says '1 of 6'. Expected one number everywhere.", "screenshot": "/home/claude/uitest/run/slot2/023.png"},
+    {"section": "overall", "severity": "minor", "what": "Urgency is shown only by salmon/red text and borders (the '10'/'11' counters, 'check', the use-by date) next to green buttons; with red-green colour blindness these look the same as normal text. Needs an icon or a word like 'expired'.", "screenshot": "/home/claude/uitest/run/slot2/006.png"},
+    {"section": "fridge", "severity": "minor", "what": "The x 'finished' buttons are 26x26 px, too small for one thumb on a moving bus, and lower tiles sit under the bottom tab bar, so I hit the Pronto tab instead.", "screenshot": "/home/claude/uitest/run/slot2/021.png"},
+    {"section": "chat", "severity": "major", "what": "After 'What should I cook tonight?' the view lands on the buttons under the reply; the actual idea is scrolled off the top and I had to scroll up to find it.", "screenshot": "/home/claude/uitest/run/slot2/011.png"},
+    {"section": "chat", "severity": "minor", "what": "Idea is 'Pan of oats' for dinner at 2 servings, though I live alone and asked for dinner (stand-in reply, but servings shown are wrong for me).", "screenshot": "/home/claude/uitest/run/slot2/012.png"},
+    {"section": "chat", "severity": "minor", "what": "Unexplained small '1' button next to 'Ate out' and 'Skipped' under the meal idea; no idea what it means.", "screenshot": "/home/claude/uitest/run/slot2/012.png"},
+    {"section": "you", "severity": "major", "what": "Servings in Your profile doesn't show my current value or let me change it; it sends 'change how many people I cook for' to chat and gets 'I'm not sure I can help' (stand-in reply). Expected a simple picker on the page.", "screenshot": "/home/claude/uitest/run/slot2/019.png"},
+    {"section": "you", "severity": "minor", "what": "After about two weeks the page shows a big empty dash and 'Nothing logged this week yet', which feels like the app forgot me.", "screenshot": "/home/claude/uitest/run/slot2/016.png"}
+  ],
+  "tasks": [
+    {"task": "see what is in your fridge and what goes off first", "done": false, "actions": 8, "note": "Saw the list fine, but every item is 'check'/past date with no order; mis-tapped 'Mark old fresh food as gone' and got pulled into chat."},
+    {"task": "find out what you could cook tonight", "done": true, "actions": 7, "note": "Got one idea (pan of oats, 2 servings) after scrolling up to find it; my own spinach question got a stand-in non-answer."},
+    {"task": "just look around and decide if you'd keep this app", "done": true, "actions": 9, "note": "Profile settings dump me into chat; Quick check swipe was the best part."}
+  ],
+  "would_keep_using": false,
+  "quote": "Bello da vedere, but every button throws me back in the chat and it tells me oats for dinner for two, I'm alone on a bus, no thanks."
+}

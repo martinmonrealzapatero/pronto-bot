@@ -1,0 +1,27 @@
+{
+  "id": "ui2-P07",
+  "sections": {
+    "chat":        {"used": true,  "score": 2, "why": "The chat is crowded with old bubbles full of buttons, and tonight's ideas were 'pan of jam and beer' while it told me to use the mozzarella today. When I asked about my data it said it could not help and did not tell me where to look."},
+    "fridge":      {"used": true,  "score": 3, "why": "Big tiles with pictures are easy to see, but the 'past date' labels are tiny and red, and almost everything says past date, which makes me feel bad more than it helps."},
+    "quick_check": {"used": false, "score": null, "why": ""},
+    "you":         {"used": true,  "score": 3, "why": "Big clear rows and the data summary sheet is the best part of the app, but it is a very long page, the small grey section titles are hard for my eyes, and the last rows hide under the bottom bar."},
+    "receipt":     {"used": true,  "score": 4, "why": "Plus, choose a photo, and in a few seconds it told me 13 items, the shop and the total, with 'Looks right' or 'Something's off'. Simple, even with one thumb."},
+    "overall":     {"used": true,  "score": 3, "why": "Dark screen with cream bubbles is pleasant and the buttons are a good size, but small grey text and buttons slipping under the header and bottom bar make it tiring on the bus."}
+  },
+  "issues": [
+    {"section": "chat", "severity": "major", "what": "Dinner ideas were 'Pan of jam and beer', 'Pan of jam and pesto', 'Pan of beer and pesto', right under '⏰ Use today: mozzarella', and none of them used the mozzarella. Same list came back when I asked again. I expected real dishes that use what is about to go off. It also said '1 serving' though I live as a couple (could be stand-in reply, but the pairing looks like it comes from the app itself).", "screenshot": "/home/claude/uitest/run/slot7/003.png"},
+    {"section": "chat", "severity": "major", "what": "Asking 'what you do with my datas?' got 'I'm not sure I can help with that from here.' and nothing else (stand-in reply). Even so, a dead end with no button or hint to 'You > How Pronto uses your data' left me stuck; I expected a link to the data page.", "screenshot": "/home/claude/uitest/run/slot7/011.png"},
+    {"section": "chat", "severity": "minor", "what": "Old bubbles keep all their buttons (1, 2, 3, Ate out, Skipped, Cooked something else, More ideas, Something's missing, Mixed salad, Used up...). One bubble had 13 buttons. It is a wall of choices and I could not tell which ones still mattered.", "screenshot": "/home/claude/uitest/run/slot7/005.png"},
+    {"section": "chat", "severity": "minor", "what": "Buttons that scroll behind the header or under the message box are still tappable on paper but my thumb hit the header or the Fridge tab instead: tapping a recipe number sent me to the Fridge page, and a tap on '✓ Mixed salad' near the top did nothing visible.", "screenshot": "/home/claude/uitest/run/slot7/004.png"},
+    {"section": "fridge", "severity": "minor", "what": "'past date' under each food is very small red text, hard to read without glasses, and 11 of 24 foods are flagged, which feels like nagging. I expected larger text and fewer alarms.", "screenshot": "/home/claude/uitest/run/slot7/004.png"},
+    {"section": "you", "severity": "minor", "what": "Section titles like 'In the chat', 'Your data', 'Leaving' are tiny grey text, and 'Report a problem to Martin' and 'Leave and delete my data' sit under the bottom tab bar until you scroll more. Your data is at the very bottom of a long page; I expected it easier to find.", "screenshot": "/home/claude/uitest/run/slot7/015.png"},
+    {"section": "overall", "severity": "minor", "what": "The hint under the message box ('Tip: tap the mic on your keyboard...') and the labels under the counters ('foods to check', 'use first: Chicken breast') are small grey text, hard for someone who needs larger text.", "screenshot": "/home/claude/uitest/run/slot7/009.png"}
+  ],
+  "tasks": [
+    {"task": "find out what you could cook tonight", "done": true, "actions": 3, "note": "Tapped the 'What should I cook tonight?' button; got three ideas but they were strange (jam and beer) and ignored the mozzarella it said to use today."},
+    {"task": "add a supermarket receipt (photo)", "done": true, "actions": 4, "note": "Plus button, Choose a photo, then Looks right. Easy and quick; counter changed to 10 foods to check."},
+    {"task": "find out what Pronto does with your data", "done": true, "actions": 6, "note": "Asking in the chat failed (stand-in reply, no pointer). Found it in You after two scrolls; the short summary sheet is clear and readable."}
+  ],
+  "would_keep_using": false,
+  "quote": "La foto dello scontrino va benissimo, but pan of jam and beer for dinner? My wife would laugh at me, and the little grey words I cannot read on the bus."
+}

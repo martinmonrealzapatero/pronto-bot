@@ -1,0 +1,33 @@
+{
+  "id": "ui1-P06",
+  "sections": {
+    "chat": {"used": true, "score": 2, "why": "Most of the screen is header, four fixed chips and the input, so the actual conversation gets a thin strip. My own longer messages are cut off on the left edge, and the app's own 'How long do leftovers keep?' chip got 'I'm not sure I can help with that from here' (stand-in reply, but the chip shouldn't be offered if it can't be answered)."},
+    "fridge": {"used": true, "score": 2, "why": "Looks nice, but the tiles show no dates at all, so I can't see what goes off first without opening each one. The x buttons are tiny and the grid reflows after each removal, and the undo toast sits on top of the tiles, so I undid something by accident."},
+    "quick_check": {"used": false, "score": null, "why": ""},
+    "you": {"used": true, "score": 3, "why": "Clean settings list, easy to read. But it says my streak hasn't started and nothing is logged this week, while the chat summary says I kept the kitchen up to date 5 days in a row and added a receipt."},
+    "receipt": {"used": false, "score": null, "why": ""},
+    "overall": {"used": true, "score": 2, "why": "Dark theme looks slick and main buttons are big enough, but small grey text on the tiles and section labels is hard for me to read, and the numbers and dates contradict each other between tabs, so I don't trust it."}
+  },
+  "issues": [
+    {"section": "fridge", "severity": "major", "what": "Potatoes show 'Use by Sat 24 Oct, past its date' (three weeks ago) in the fridge, but the chat keeps suggesting cooking them as 'most urgent, cook by Tuesday/Monday/tomorrow'. Expected the chat to stop suggesting food the fridge says is past date, or both to show the same date.", "screenshot": "/home/claude/uitest/run/slot6/013.png"},
+    {"section": "fridge", "severity": "major", "what": "The 'Got it... Undo' toast covers the second row of tiles; tapping what looked like Mushrooms actually hit Undo and put the potatoes back. Expected the toast not to overlap tappable tiles, or to sit above the nav bar clear of content.", "screenshot": "/home/claude/uitest/run/slot6/014.png"},
+    {"section": "fridge", "severity": "major", "what": "Tiles show only 'check', never a date, so the 'what goes off first' question can't be answered at a glance; everything is just 'past its date' in an unordered grid. Expected a date or 'X days' on each tile, sorted by urgency.", "screenshot": "/home/claude/uitest/run/slot6/005.png"},
+    {"section": "fridge", "severity": "major", "what": "The x 'is finished' buttons are 26x26 px and remove the food in one tap; with the grid reflowing after each removal I lost eggs and mozzarella by mis-taps, and only the last removal can be undone. Expected 44px targets and undo for each.", "screenshot": "/home/claude/uitest/run/slot6/017.png"},
+    {"section": "fridge", "severity": "minor", "what": "'Mark old fresh food as gone' on the Fridge tab throws me over to the Chat tab to confirm. Expected the confirmation to appear right there on the Fridge tab.", "screenshot": "/home/claude/uitest/run/slot6/008.png"},
+    {"section": "fridge", "severity": "minor", "what": "In the food sheet, 'Finished' is the highlighted green default even for food three weeks past its date; 'Threw it away' would be the likelier choice. Also toast grammar: 'The potatoes is off your list'.", "screenshot": "/home/claude/uitest/run/slot6/013.png"},
+    {"section": "fridge", "severity": "minor", "what": "Item names and the 'check' label on tiles are very small; hard to read for someone who needs larger text.", "screenshot": "/home/claude/uitest/run/slot6/002.png"},
+    {"section": "chat", "severity": "major", "what": "My sent message bubble is clipped on the left edge of the screen, so the start of each line is cut off. Expected the bubble to wrap within the screen.", "screenshot": "/home/claude/uitest/run/slot6/026.png"},
+    {"section": "chat", "severity": "major", "what": "The four suggestion chips and the input bar take up most of the screen, leaving only ~150 px to read the conversation. Expected chips to collapse or scroll with the chat.", "screenshot": "/home/claude/uitest/run/slot6/021.png"},
+    {"section": "chat", "severity": "minor", "what": "The built-in chip 'How long do leftovers keep?' gets 'I'm not sure I can help with that from here' (stand-in reply), which is odd for a suggestion the app offers itself.", "screenshot": "/home/claude/uitest/run/slot6/011.png"},
+    {"section": "chat", "severity": "minor", "what": "Raw HTML shows in a message: '<b>Pantry</b> items are noted too.'", "screenshot": "/home/claude/uitest/run/slot6/020.png"},
+    {"section": "you", "severity": "major", "what": "Profile says 'Your streak starts on your second day in a row' and 'Nothing logged this week yet', while the chat weekly summary says '1 receipt added, kitchen kept up to date 5 days in a row'. Expected the same numbers in both places.", "screenshot": "/home/claude/uitest/run/slot6/003.png"}
+  ],
+  "tasks": [
+    {"task": "see what is in your fridge and what goes off first", "done": false, "actions": 4, "note": "Saw the list easily, but no dates on tiles, so couldn't tell what goes off first without opening each item."},
+    {"task": "find a food that is about to go off and decide what to do with it", "done": true, "actions": 3, "note": "Opened Potatoes, saw it was past date, tapped Threw it away. Then a tap under the toast undid it by accident."},
+    {"task": "ask Pronto a cooking question (for example how long leftovers keep)", "done": false, "actions": 4, "note": "Tried both the chip and my own words about rice; got 'I'm not sure I can help with that from here' both times (stand-in reply). My message was clipped on screen."},
+    {"task": "say something to Pronto in your own words about your week", "done": true, "actions": 3, "note": "Sent it; got the same generic 'not sure I can help' (stand-in reply). Bubble clipped again."}
+  ],
+  "would_keep_using": false,
+  "quote": "It looks good, but it tells me my potatoes are three weeks out of date and then tells me to cook them tonight, and I keep deleting stuff by accident because the buttons are tiny."
+}

@@ -1,0 +1,33 @@
+{
+  "id": "ui1-P01",
+  "sections": {
+    "chat": {"used": true, "score": 2, "why": "Every profile and privacy button I tapped dumped me in the chat with a canned message, and Pronto replied 'I'm not sure I can help with that from here' each time (stand-in reply, but the flow itself dead-ends). Suggestions say 'Tonight (1 serving)' for a couple and offer 'pan of pesto and jam'."},
+    "fridge": {"used": true, "score": 3, "why": "Food tiles look nice and the detail sheet (use by, what's left, Finished / Threw it away / Still have it) is clear. But all 17 items just say 'check', so I can't see what goes off first, and there are duplicates (Onions twice, Butter three times)."},
+    "quick_check": {"used": false, "score": null, "why": ""},
+    "you": {"used": true, "score": 2, "why": "The settings list looks tidy, but Servings, Cooking time and Privacy and my data don't open anything on this page. They just send a message to the chat that goes nowhere. After a month in, the streak still shows a dash and says nothing is logged."},
+    "receipt": {"used": false, "score": null, "why": ""},
+    "overall": {"used": true, "score": 2, "why": "Dark, friendly look and a clear bottom bar, but the settings rows don't do what they say and the numbers disagree between screens. I'm annoyed already and this made it worse."}
+  },
+  "issues": [
+    {"section": "you", "severity": "blocker", "what": "Tapping 'Servings ›' switches to the chat and sends 'change how many people I cook for'. Pronto answers 'I'm not sure I can help with that from here.' I expected a simple picker (1, 2, 3, 4) on the You page.", "screenshot": "/home/claude/uitest/run/slot1/011.png"},
+    {"section": "you", "severity": "blocker", "what": "'Cooking time ›' does the same thing: it sends a chat message and gets the same 'can't help' reply. Typing 'we are 2 people, please cook for 2' myself also fails. I couldn't change any setting.", "screenshot": "/home/claude/uitest/run/slot1/019.png"},
+    {"section": "you", "severity": "blocker", "what": "'Privacy and my data ›' sends 'how is my data used?' to the chat and gets 'I'm not sure I can help with that from here.' I expected to read the privacy notice, not a dead end.", "screenshot": "/home/claude/uitest/run/slot1/028.png"},
+    {"section": "you", "severity": "major", "what": "The 'Your data' text says the download includes your 'messages', but the chat box says 'What you send is read for the answer and not stored.' These two can't both be true, and as someone who reads everything it makes me trust neither.", "screenshot": "/home/claude/uitest/run/slot1/009.png"},
+    {"section": "you", "severity": "minor", "what": "On the first view of You, the 'Servings' row sits right underneath the bottom nav bar (both at about y=810), so tapping there hits the nav bar instead. You have to scroll first.", "screenshot": "/home/claude/uitest/run/slot1/008.png"},
+    {"section": "fridge", "severity": "major", "what": "Every item in 'Check these first' just says 'check'. To find what goes off first I have to open each tile one by one. I expected them sorted by date with the date on the tile (e.g. 'expired 31 Oct').", "screenshot": "/home/claude/uitest/run/slot1/022.png"},
+    {"section": "fridge", "severity": "major", "what": "There are duplicate items (Onions x2, Butter x3, Tomato passata x2, Cod in the fridge and the freezer). Mozzarella is still listed even though the chat said 'I've marked mozzarella as gone'. Minced beef from the receipt doesn't appear anywhere.", "screenshot": "/home/claude/uitest/run/slot1/022.png"},
+    {"section": "overall", "severity": "major", "what": "The counts don't agree: the header says '16 foods to check' and the fridge says '17 to check'.", "screenshot": "/home/claude/uitest/run/slot1/012.png"},
+    {"section": "chat", "severity": "major", "what": "The chat says 'Use today: jam, pesto', but cooked ham expired on Sat 31 Oct and isn't mentioned. Pesto is 'cook by tomorrow' in one message and 'cook by today' in the next, with the same three ideas repeated twice. The suggestion 'Pan of pesto and jam' makes no sense.", "screenshot": "/home/claude/uitest/run/slot1/007.png"},
+    {"section": "chat", "severity": "major", "what": "Suggestions say 'Tonight (1 serving)' for a two-person household, and I can't change it (see the Servings blocker).", "screenshot": "/home/claude/uitest/run/slot1/007.png"},
+    {"section": "chat", "severity": "minor", "what": "In the page text, the receipt reply contains raw '<b>Use first:</b>' and '<b>Pantry</b>' tags. I couldn't scroll to that bubble to confirm whether the tags actually show on screen.", "screenshot": "/home/claude/uitest/run/slot1/028.png"},
+    {"section": "fridge", "severity": "minor", "what": "The ✕ buttons on food tiles are only 26x26 px and sit right next to the tile, which is easy to mis-tap. Removing a food by accident is a bad mistake to make.", "screenshot": "/home/claude/uitest/run/slot1/022.png"},
+    {"section": "overall", "severity": "minor", "what": "The 'Add a receipt' + button is clear, but it's the same + that the label-photo request points to. That's fine. Note: I opened it only by a random mis-tap and cancelled.", "screenshot": "/home/claude/uitest/run/slot1/029.png"}
+  ],
+  "tasks": [
+    {"task": "change something about you (servings, meal times or diet)", "done": false, "actions": 8, "note": "Tried Servings, then Cooking time, then typing it in chat. All three times the reply was 'I'm not sure I can help with that from here.' Gave up after 3 tries."},
+    {"task": "see what is in your fridge and what goes off first", "done": true, "actions": 6, "note": "I reached the fridge (first by a random tap on '16 foods to check') and could see the list, but every tile says 'check'. I only learned the cooked ham expired 31 Oct by opening its tile. The 'what goes off first' part was only half answered."},
+    {"task": "find out what Pronto does with your data", "done": false, "actions": 4, "note": "'Privacy and my data' sent a chat message and got the 'can't help' reply. The only info I found was the small print under the chat box and the 'Your data' blurb, and those two contradict each other about messages."}
+  ],
+  "would_keep_using": false,
+  "quote": "Every button in my settings just throws me back to the chat to be told it can't help, so why have the buttons at all?"
+}
