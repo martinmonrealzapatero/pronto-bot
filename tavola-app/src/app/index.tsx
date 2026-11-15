@@ -84,7 +84,7 @@ export default function Home() {
     const picking = how === "pdf" ? pickPdf() : pickPhoto(how === "camera");
     setAdding(false);
     const file = await picking;
-    if (file) await feed.upload(file.type, file.base64).catch(() => {});
+    if (file) await feed.upload(file.type, file.base64).then(() => feed.loadKitchen()).catch(() => {});
   }
 
   // The conversation: Pronto's messages, with what you typed this visit in between.

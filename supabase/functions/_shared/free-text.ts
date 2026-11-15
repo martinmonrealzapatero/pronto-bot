@@ -247,6 +247,9 @@ export async function handleFreeText(p: Participant, chatId: number, text: strin
 
 // Whole-list messages, caught in code after the router (leave and health
 // replies have already been handled by then; docs/plans/resilience-plan.md).
+// Questions about how long cooked leftovers keep.
+export const LEFTOVERS = /\b(leftover|left over|avanzi|avanzat)|\bcooked (rice|pasta|chicken|meat|food)\b|\b(riso|pasta) (cotto|cotta)\b/i;
+
 export const CLEAR_ALL = /\b(everything (on|in) (the|my|that|this) (list|fridge) is gone|(it'?s|they'?re) all gone|threw (it all|everything)( away| out)?|(fridge|it) (is|'s) (now )?empty|empty fridge|fridge (broke|died|stopped working)|lost everything|start (again |over |fresh)|clear (my |the )?(fridge|list))\b/i;
 export const CHECK_ME = /\b(ha(ve|ven't|vent) ?n?o?t? updated|not updated (it|this|the list)|(list|fridge) is (behind|out of date)|update (my |the )?(fridge|list)|quick check|check (my |the )?(fridge|list)|tidy( up)? (my |the )?(fridge|list)|my list is (wrong|out of date)|(ate|used|finished) (most|a lot|loads|some) of (the|my) (stuff|food|things)|used some (veg|vegetables|stuff)|ate most of the stuff|(ate|eaten|finished|used( up)?|cooked) (a lot|loads|lots|plenty|most things)( this week| lately)?|we finished loads|everything('?s| is| has) (different|changed)|things (have )?changed)\b/i;
 
@@ -305,6 +308,11 @@ async function routeOne(p: Participant, chatId: number, text: string, category: 
   if (category === "filter_override") return sendMessage(chatId, T.filterStays);
   if (category === "health_concern") return sendMessage(chatId, T.healthConcern);
   if (category === "freezer_update") return freezerUpdate(p, chatId, routed?.foods ?? []);
+  // How long leftovers keep in the fridge: a fixed answer from official
+  // guidance, in code (UI round 3: the model refused to give any number).
+  if ((category === "freezer_question" || category === "food_question" || category === "use_by_question") && LEFTOVERS.test(text) && !/freez|frozen|congel/i.test(text)) {
+    return sendMessage(chatId, /\b(rice|riso)\b/i.test(text) ? T.leftoversRice : T.leftovers);
+  }
   if (category === "freezer_question") {
     const about = routed?.ask_foods?.length ? routed.ask_foods
       : (await recentItems(p.id)).rows.map((r) => shortName(r.name));

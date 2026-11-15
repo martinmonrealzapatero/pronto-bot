@@ -363,6 +363,7 @@ async function recheckPrices(participantId: string, blocks: unknown[], x: Extrac
 
 export type Saved = {
   foodCount: number;
+  names?: string[];
   store: string;
   total: number;
   totalOk: boolean; // adds up within 2 cents
@@ -445,6 +446,7 @@ export async function saveReading(participantId: string, receiptId: string, x: E
   return {
     pastDate: past.length ? { on: purchased, names: [...new Set(past.map((l) => mask(l.name)))] } : undefined,
     foodCount: food.reduce((s, l) => s + Math.max(1, l.pack_count || 1), 0),
+    names: food.map((l) => l.name),
     store,
     total: x.total_eur,
     totalOk: check.ok,
@@ -462,6 +464,8 @@ export async function saveReading(participantId: string, receiptId: string, x: E
 // The confirmation message (scripts section 2), in Telegram HTML.
 export function confirmationText(s: Saved): string {
   const parts = [`Done. I found ${s.foodCount} items from ${escapeHtml(s.store)} (€${s.total.toFixed(2)}).`];
+  // The foods themselves, so "Looks right" can actually be checked (UI round 3).
+  if (s.names?.length) parts.push(`\n${s.names.slice(0, 15).map(escapeHtml).join(", ")}${s.names.length > 15 ? ` and ${s.names.length - 15} more` : ""}.\n`);
   if (s.useFirst.length) parts.push(`<b>Use first:</b> ${s.useFirst.map(escapeHtml).join(", ")}.`);
   // Honest about what was bought: no food named that may not be on this receipt (11 November).
   if (s.hasFresh) parts.push(s.useFirst.length ? "Your other fresh foods are fine for several days." : "Your fresh foods are fine for several days.");

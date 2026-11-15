@@ -191,6 +191,10 @@ export const T = {
   addNeedsReceipt: "I add food from receipts. Send me the receipt (or a photo of it), and I'll add everything on it.",
   cookingQuestionFailed: "I'm not sure about that one. Follow the pack instructions, and cook meat and eggs until there's no pink left.",
   chatAck: "👍 Got it.",
+  clearKept: "Okay, nothing changed. Your list is as it was.",
+  // Official guidance (USDA FSIS "Leftovers and food safety"; NHS on reheating rice). Not medical advice.
+  leftovers: "Cooked leftovers: cool them within 2 hours, keep them in the fridge, and eat them within 3 to 4 days. Freeze what you won't eat by then. Reheat until steaming hot all the way through. When in doubt, throw it out.",
+  leftoversRice: "Cooked rice: cool it quickly (within an hour if you can), keep it in the fridge and eat it within 1 day. Reheat it only once, until steaming hot. If you won't eat it tomorrow, freeze it. When in doubt, throw it out.",
   hello: "Hi! 👋 Ask me what to cook, tell me what you've finished, or add a receipt and I'll update your fridge.",
   streakHow: "Your streak counts the days in a row that you keep your kitchen up to date: adding a receipt, tapping an idea, answering one of my questions, or marking a food as finished, opened or frozen. Just opening the app doesn't count. One missed day a week is forgiven, and days you're away don't count against you.",
   openAvoided: "My answer mentioned something on your avoid list, so I've held it back. To check whether a product is safe for you, read the allergens on its label, or ask a pharmacist.",
@@ -316,6 +320,8 @@ export const T = {
   cookedOther: "Cooked something else",
   // Approved by Martin, 1 November 2026.
   mayHaveNote: (names: string) => `Needs ${names}, which I think you may have.`,
+  // What the number buttons are for (UI round 3: people had to guess).
+  ideasPick: "Cooking one of these? Tap its number for the recipe. Ate something else? Tell me with the buttons below.",
   ideasDisclaimer: "Ideas can be wrong: always check use-by dates and allergens on the pack.",
   mealNoted: "Good choice! Here's the recipe:",
   cookedButton: "✅ Cooked",

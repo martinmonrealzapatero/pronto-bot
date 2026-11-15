@@ -24,7 +24,7 @@ const niceDay = (iso: string) =>
 // pausing and reporting are conversations). Servings, cooking time and meals
 // are changed right here (UI round 1: doing those through the chat confused people).
 const GROUPS: [string, [string, string][]][] = [
-  ["In the chat", [
+  ["Ask Pronto (opens the chat)", [
     ["Allergies and diet", "which allergies or diet do you have saved for me?"],
     ["Pause messages", "pause messages for a while"],
     ["What Pronto can do", "help"],
@@ -61,6 +61,10 @@ export default function Profile() {
   useEffect(() => { feed.refresh().catch(() => {}); }, []);
   const [download, setDownload] = useState<"" | "busy" | "done" | string>("");
   const [privacy, setPrivacy] = useState(false);
+  const [saved, setSaved] = useState(false);
+  // Every settings change says "Saved" for a moment (UI round 3: no feedback).
+  const save = (change: Parameters<typeof feed.setSettings>[0]) =>
+    feed.setSettings(change).then(() => { setSaved(true); setTimeout(() => setSaved(false), 2500); }).catch(() => {});
 
   // A copy of everything Pronto holds about you, made now and saved straight
   // to this device. Nothing is kept on the server.
@@ -122,15 +126,16 @@ export default function Profile() {
           <T kind="heading">Your meals</T>
           <T kind="small">Cooking for</T>
           <View style={{ flexDirection: "row", alignItems: "center", gap: space(3) }}>
-            <Action label="−" disabled={busy || feed.settings.servings <= 1} onPress={() => feed.setSettings({ servings: feed.settings!.servings - 1 }).catch(() => {})} hint="One person fewer" />
+            <Action label="−" disabled={busy || feed.settings.servings <= 1} onPress={() => save({ servings: feed.settings!.servings - 1 })} hint="One person fewer" />
             <Text style={s.mid} accessibilityLiveRegion="polite">{feed.settings.servings} {feed.settings.servings === 1 ? "person" : "people"}</Text>
-            <Action label="+" disabled={busy || feed.settings.servings >= 8} onPress={() => feed.setSettings({ servings: feed.settings!.servings + 1 }).catch(() => {})} hint="One person more" />
+            <Action label="+" disabled={busy || feed.settings.servings >= 8} onPress={() => save({ servings: feed.settings!.servings + 1 })} hint="One person more" />
           </View>
           <T kind="small">Cooking time on weekdays</T>
-          <Choice options={COOK} value={feed.settings.cook_minutes} disabled={busy} onPick={(v) => feed.setSettings({ cook_minutes: v }).catch(() => {})} />
+          <Choice options={COOK} value={feed.settings.cook_minutes} disabled={busy} onPick={(v) => save({ cook_minutes: v })} />
           <T kind="small">Ideas for</T>
           <Choice options={[["Dinner", "dinner_only"], ["Lunch and dinner", "lunch_and_dinner"]]} value={feed.settings.meals} disabled={busy}
-            onPick={(v) => feed.setSettings({ meals: v }).catch(() => {})} />
+            onPick={(v) => save({ meals: v })} />
+          {saved && <Text style={{ color: color.mint }} accessibilityLiveRegion="polite">✓ Saved</Text>}
         </Card>
       )}
 

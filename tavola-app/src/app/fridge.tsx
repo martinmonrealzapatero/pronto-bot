@@ -33,7 +33,7 @@ const day = (iso: string) =>
 // The short date line under a square: few characters, colour for how soon.
 function chip(i: Item): { text: string; tone: string } {
   if (i.storage === "freezer") return { text: "frozen", tone: color.frozen };
-  if (i.days_left !== null && i.days_left < 0) return { text: "past date", tone: color.today };
+  if (i.days_left !== null && i.days_left < 0) return { text: i.days_left === -1 ? "1 day past" : `${-i.days_left} days past`, tone: color.today };
   if (i.belief === "probably_gone" || i.belief === "unsure") return { text: "still there?", tone: color.soon };
   if (i.days_left === null) return { text: "", tone: color.muted };
   if (i.days_left === 0) return { text: "today", tone: color.today };
@@ -101,8 +101,11 @@ export default function Fridge() {
   const past = all.filter((i) => i.storage !== "freezer" && i.belief !== "sure" && ((i.days_left !== null && i.days_left < 0) || i.belief === "probably_gone"));
   const unsure = all.filter((i) => i.belief === "unsure" && i.storage !== "freezer").length;
   const pastIds = new Set(past.map((i) => i.id));
+  // "Use first": what goes off in the next 3 days, wherever it is, soonest
+  // first (UI round 3: the top complaint was having to hunt for it).
+  const soon = all.filter((i) => i.storage !== "freezer" && !pastIds.has(i.id) && i.days_left !== null && i.days_left >= 0 && i.days_left <= 3 && i.belief !== "probably_gone");
   const at = (where: Spot) => all.filter((i) => spot(i) === where && !pastIds.has(i.id));
-  const soon = all.filter((i) => i.storage !== "freezer" && i.days_left !== null && i.days_left >= 0 && i.days_left <= 1).length;
+  const byTomorrow = all.filter((i) => i.storage !== "freezer" && i.days_left !== null && i.days_left >= 0 && i.days_left <= 1).length;
   // Same food bought more than once: one square with the count, soonest first
   // (UI round 1: "Butter ×3 as three squares" and no order were the top complaints).
   const squares = (list: Item[]) => {
@@ -133,7 +136,7 @@ export default function Fridge() {
         {all.length > 0 && (
           <View style={s.chips}>
             <Chip value={all.length} label={all.length === 1 ? "food" : "foods"} />
-            {soon > 0 && <Chip value={soon} label="use by tomorrow" tone={color.today} />}
+            {byTomorrow > 0 && <Chip value={byTomorrow} label="use by tomorrow" tone={color.today} />}
             {past.length > 0 && <Chip value={past.length} label="to check" tone={color.today} />}
             {freezer.length > 0 && <Chip value={freezer.length} label="in the freezer" tone={color.frozen} />}
           </View>
@@ -168,6 +171,14 @@ export default function Fridge() {
               </View>
             )}
             {squares(past)}
+          </View>
+        )}
+
+        {soon.length > 0 && (
+          <View style={[s.check, { marginTop: space(6) }]} accessibilityLabel="Use first">
+            <T kind="heading" style={{ marginBottom: space(1) }}>Use first</T>
+            <T kind="small" style={{ marginBottom: space(3) }}>Goes off in the next 3 days. Tap one for ideas.</T>
+            {squares(soon)}
           </View>
         )}
 
@@ -259,6 +270,13 @@ export default function Fridge() {
                 <Action key={what} kind={n === 0 ? "strong" : "plain"} label={label} disabled={!!feed.busy} onPress={() => change(open, what)} />
               ))}
             </View>
+            {/* Food going off soon: the obvious next question is what to cook with it. */}
+            {open.storage !== "freezer" && open.days_left !== null && open.days_left <= 3 && (
+              <View style={{ marginTop: space(3) }}>
+                <Action label={`Ideas with ${open.name.toLowerCase()}`} hint="Asks Pronto in the chat"
+                  onPress={() => { const n = open.name; setOpen(null); feed.say(`What can I cook with the ${n.toLowerCase()}?`).catch(() => {}); router.navigate("/"); }} />
+              </View>
+            )}
             <View style={{ marginTop: space(3) }}>
               <Action kind="quiet" label="Close" onPress={() => setOpen(null)} />
             </View>

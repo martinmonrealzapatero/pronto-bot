@@ -351,7 +351,7 @@ function ideasText(slot: Slot, servings: number, options: Option[], tomorrow = f
       : "";
     return `${n + 1}. ${o.emoji} <b>${escapeHtml(o.title)}</b>, about ${o.minutes} min.\n<i>${escapeHtml(o.note ?? sentence(o.reason))}</i>${buy}`;
   });
-  return `<b>${T.ideasHeader(slot, servings, tomorrow)}</b>\n\n${lines.join("\n\n")}\n\n${T.ideasDisclaimer}`;
+  return `<b>${T.ideasHeader(slot, servings, tomorrow)}</b>\n\n${lines.join("\n\n")}\n\n${T.ideasPick}\n${T.ideasDisclaimer}`;
 }
 
 function ideasButtons(suggestionId: string, count: number) {

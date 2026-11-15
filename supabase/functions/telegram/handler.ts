@@ -474,7 +474,7 @@ async function handleCallback(cb: any) {
       return sendMessage(chatId, what === "all" ? T.clearAsk : T.clearOldAsk, clearAskKeyboard(what));
     }
     await editKeyboard(chatId, messageId, []);
-    if (what === "n") return sendMessage(chatId, T.chatAck);
+    if (what === "n") return sendMessage(chatId, T.clearKept);
     if (what === "u") return sendMessage(chatId, T.clearUndone(await undoClear(p.id)));
     if (what === "y") {
       const ids = await clearFresh(p.id, scope === "old");

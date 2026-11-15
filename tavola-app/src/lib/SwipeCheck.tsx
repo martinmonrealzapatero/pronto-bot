@@ -10,14 +10,18 @@ import { FoodIcon } from "./FoodIcon";
 import { Action, T } from "./ui";
 import { color, font, glow, radius, size, space } from "./theme";
 
-const ORDER: Record<string, number> = { probably_gone: 0, unsure: 2, probably: 3 };
+const ORDER: Record<string, number> = { probably_gone: 1, unsure: 2, probably: 3 };
 
-// The foods worth asking about, most doubtful first.
+// The foods worth asking about: past-date fresh food first, then the ones
+// Pronto doubts most. One card per food name (UI round 3: oats came up twice).
 export function swipeCandidates(items: Item[]): Item[] {
-  const rank = (i: Item) => (i.days_left !== null && i.days_left < 0 ? 1 : ORDER[i.belief ?? ""] ?? 9);
+  const fresh = (i: Item) => i.storage !== "pantry" && i.storage !== "freezer";
+  const rank = (i: Item) => (i.days_left !== null && i.days_left < 0 && i.belief !== "sure" ? (fresh(i) ? 0 : 1) : ORDER[i.belief ?? ""] ?? 9);
+  const seen = new Set<string>();
   return items
     .filter((i) => i.storage !== "freezer" && rank(i) < 9)
-    .sort((a, b) => rank(a) - rank(b))
+    .sort((a, b) => rank(a) - rank(b) || (a.days_left ?? 0) - (b.days_left ?? 0))
+    .filter((i) => { const k = i.name.toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; })
     .slice(0, 6);
 }
 
@@ -61,15 +65,16 @@ export function SwipeCheck({ foods, onAnswer, onClose }: {
         {done ? (
           <View style={{ alignItems: "center", gap: space(3) }}>
             <Text style={{ fontSize: 40 }} importantForAccessibility="no">✅</Text>
-            <T kind="title" style={{ textAlign: "center" }}>Your fridge is up to date</T>
+            <T kind="title" style={{ textAlign: "center" }}>Thanks, that's {foods.length === 1 ? "it" : `all ${foods.length}`}</T>
             <T kind="small" style={{ textAlign: "center" }}>
-              {gone ? `${gone} ${gone === 1 ? "food" : "foods"} marked as gone. ` : ""}Tonight's ideas will only use what you have.
+              {gone ? `${gone} marked as gone. ` : "All still there. "}Ideas will use what you really have.
             </T>
             <Action kind="strong" label="Done" onPress={onClose} />
           </View>
         ) : (
           <>
             <T kind="small" style={{ textAlign: "center" }}>{`${n + 1} of ${foods.length} · Still in your kitchen?`}</T>
+            <Action kind="quiet" label="Close" onPress={onClose} />
             <Animated.View
               {...pan.panHandlers}
               accessible accessibilityLabel={`${food.name}. Still in your kitchen?`}
