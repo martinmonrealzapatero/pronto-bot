@@ -117,10 +117,19 @@ def main():
         else: pg.keyboard.type(args[1])
         return look(slot, pg, "Typed.")
     if cmd == "send":
+        before = pg.evaluate("() => document.body.innerText")
         btn = pg.get_by_role("button", name="Send")
         if btn.count(): btn.last.click()
         else: pg.keyboard.press("Enter")
-        time.sleep(6); return look(slot, pg, "Sent (waited 6 s for a reply).")
+        # Wait for Pronto's answer: the screen changes, then stays still for 3 s
+        # (up to 150 s: in live mode a Claude helper writes the reply).
+        t0 = time.time(); last = before; still = 0.0; changed = False
+        while time.time() - t0 < 150:
+            time.sleep(1); now = pg.evaluate("() => document.body.innerText")
+            if now != last: last = now; still = 0.0; changed = changed or now != before
+            else: still += 1
+            if changed and still >= 3 and "One moment" not in now: break
+        return look(slot, pg, f"Sent (reply after {int(time.time() - t0)} s).")
     if cmd == "scroll":
         pg.mouse.move(W / 2, H / 2); pg.mouse.wheel(0, 600 if args[1] == "down" else -600); time.sleep(0.8)
         return look(slot, pg)

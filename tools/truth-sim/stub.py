@@ -174,6 +174,35 @@ def answer(r):
     note(f"other {r['purpose']}: {sysmsg[:80]} | {text[:120]}")
     return minimal(schema)
 
+# Live mode for UI tests (uitest/RUNBOOK.md): while /home/claude/uitest/llm/ON
+# exists, every request except reading receipts goes to a Claude helper
+# (pending/ -> done/). After 120 s without an answer the stub answers and the
+# fallback is logged, so results can say how many replies were the stub's.
+LIVE = "/home/claude/uitest/llm"
+forwarded = {}
+
+def live_answer(i, r):
+    if not os.path.exists(f"{LIVE}/ON") or r["purpose"] == "receipt_read": return None, False
+    os.makedirs(f"{LIVE}/pending", exist_ok=True); os.makedirs(f"{LIVE}/done", exist_ok=True)
+    if i not in forwarded:
+        with open(f"{LIVE}/pending/{i}.tmp", "w") as fh: json.dump(r, fh, ensure_ascii=False)
+        os.replace(f"{LIVE}/pending/{i}.tmp", f"{LIVE}/pending/{i}.json"); forwarded[i] = time.time()
+        return None, True
+    if os.path.exists(f"{LIVE}/done/{i}.json"):
+        try:
+            v = json.load(open(f"{LIVE}/done/{i}.json")); forwarded.pop(i, None)
+            with open(f"{LIVE}/answered.log", "a") as fh: fh.write(f"{i} live\n")
+            return v, False
+        except Exception as e:
+            note(f"live {i}: {e}")
+    if time.time() - forwarded[i] > 120:
+        forwarded.pop(i, None)
+        try: os.remove(f"{LIVE}/pending/{i}.json")
+        except OSError: pass
+        with open(f"{LIVE}/answered.log", "a") as fh: fh.write(f"{i} fallback\n")
+        return None, False
+    return None, True
+
 def loop():
     os.makedirs(RES, exist_ok=True)
     while True:
@@ -183,7 +212,9 @@ def loop():
             i = f[:-5]
             try:
                 r = json.load(open(f"{REQ}/{f}"))
-                v = answer(r)
+                v, waiting = live_answer(i, r)
+                if waiting: continue
+                if v is None: v = answer(r)
                 err = simqueue.validate(r["schema"], v)
                 if err: note(f"schema {i}: {err}"); v = minimal(r["schema"])
                 with open(f"{RES}/{i}.tmp", "w") as fh: json.dump({"text": json.dumps(v, ensure_ascii=False)}, fh)
