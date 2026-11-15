@@ -91,15 +91,14 @@ export function beliefOf(i: BeliefItem, dil: number, now = Date.now(), servings 
   if (i.status === "low") p *= 0.6;
   else if (i.status === "partly") p *= 0.85;
   if (i.is_staple) p *= 0.9; // eaten at breakfast too, without a word
-  return { p: calibrate(p, i.food_group), belief: bucket(calibrate(p, i.food_group)) };
+  return { p, belief: bucket(p) };
 }
 
-// The fade above was too quick: in the simulation (round 4, 5,500 foods),
-// foods Pronto gave a 50% chance were there 79% of the time. This maps the
-// raw chance onto what was really seen (Platt scaling, fitted on seeds 201
-// to 203). Raw and cured meat are left as they are: they were not
-// under-estimated. To be fitted again on pilot answers (check_answer events
-// carry the chance Pronto gave).
+// Not used (round 4, measured and switched off): in the simulation the fade
+// is too quick (foods given 50% were there 79% of the time), but making
+// Pronto more confident put more gone foods into ideas (+19% misses) for 5%
+// fewer questions. Kept to refit on pilot answers (check_answer events carry
+// the chance Pronto gave).
 const CAL_A = 0.99, CAL_B = 0.745;
 export function calibrate(p: number, group: string): number {
   if (group === "raw_meat" || group === "cured_meat") return p;
