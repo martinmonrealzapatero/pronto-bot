@@ -480,7 +480,7 @@ export const T = {
   openFridge: "Open your fridge",
 
   // Kitchen changes by tap in the app (no AI call).
-  binned: (name: string) => `Got it. The ${name} is off your list.`,
+  binned: (name: string) => `Got it, ${name}: off your list.`,
   undo: "↩️ Undo",
   undone: (name: string) => `OK, the ${name} is back on your list.`,
   undoTooLate: "That one can't be put back any more. Add it again with a receipt, or tell me what you have.",

@@ -557,7 +557,10 @@ async function fridgeUpdate(p: Participant, chatId: number, foods: { name: strin
   const missing: string[] = [];
   const already: string[] = [];
   for (const change of ["gone", "low"]) {
-    const names = foods.filter((f) => f.change === change).map((f) => f.name.trim()).filter(Boolean).slice(0, 5);
+    // "the feta and the ricotta" as one name: split it (UI round 1).
+    const names = foods.filter((f) => f.change === change)
+      .flatMap((f) => f.name.split(/\s*(?:,|\band\b|\be\b|&)\s*/i))
+      .map((n) => n.replace(/^(the|some|all the|il|la|lo|i|gli|le)\s+/i, "").trim()).filter(Boolean).slice(0, 6);
     if (!names.length) continue;
     const found = await findItems(p.id, names);
     for (const m of found.missing) {

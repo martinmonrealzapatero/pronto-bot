@@ -83,14 +83,21 @@ export async function kitchenChange(p: P, chatId: number, itemId: string, change
   // veg), and the date was Pronto's guess, not the label: usable for 2 more
   // days, so it can come back into ideas. Raw meat and fish, fresh pasta,
   // ready meals and soft dairy stay out (resilience plan, M8).
-  const [row] = await sql`select shelf_life_source, name from items where id = ${it.id}`;
-  const lowRisk = ["bread", "fruit_veg_hardy"].includes(it.food_group) ||
-    (it.food_group === "dairy" && /parmesan|parmigiano|grana|pecorino|hard cheese|cheddar|emmental/i.test(row?.name ?? ""));
-  if (it.past && lowRisk && row?.shelf_life_source !== "pack_date") {
-    await sql`update items set est_use_by = (now() at time zone ${tz})::date + 2 where id = ${it.id}`;
-    return sendMessage(chatId, T.leftKept(r.name));
-  }
+  if (it.past && await keepLowRisk(it.id, tz)) return sendMessage(chatId, T.leftKept(r.name));
   return sendMessage(chatId, it.past && !["pantry", "drink"].includes(it.food_group) ? T.keptPastDate(r.name) : T.leftKept(r.name));
+}
+
+// Past its estimated date but low risk (bread, hard cheese, sturdy fruit and
+// veg) and the date was Pronto's guess, not the label: 2 more days. Used by
+// "still have it" here and by the quick swipe in the app.
+export async function keepLowRisk(itemId: string, tz: string): Promise<boolean> {
+  const [row] = await sql`select shelf_life_source, name, food_group from items where id = ${itemId}`;
+  if (!row) return false;
+  const lowRisk = ["bread", "fruit_veg_hardy"].includes(row.food_group) ||
+    (row.food_group === "dairy" && /parmesan|parmigiano|grana|pecorino|hard cheese|cheddar|emmental/i.test(row.name ?? ""));
+  if (!lowRisk || row.shelf_life_source === "pack_date") return false;
+  await sql`update items set est_use_by = (now() at time zone ${tz})::date + 2 where id = ${itemId} and est_use_by < (now() at time zone ${tz})::date`;
+  return true;
 }
 
 // [Undo] under "marked as gone": back to what it was, within 30 minutes.

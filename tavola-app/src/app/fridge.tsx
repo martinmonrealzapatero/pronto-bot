@@ -17,7 +17,9 @@ import { color, font, glow, radius, size, space, urgency } from "../lib/theme";
 // What can be said about a food, depending on where it is and its date.
 function choices(i: Item): [string, Change][] {
   if (i.storage === "freezer") return [["Took it out", "took_out"], ["Finished", "finished"], ["Threw it away", "binned"]];
-  if ((i.days_left !== null && i.days_left < 0) || i.belief === "probably_gone" || i.belief === "unsure") return [["Finished", "finished"], ["Threw it away", "binned"], ["Still have it", "still_have"]];
+  // Past its date, throwing it away is the likelier answer, so it comes first.
+  if (i.days_left !== null && i.days_left < 0) return [["Threw it away", "binned"], ["Finished", "finished"], ["Still have it", "still_have"]];
+  if (i.belief === "probably_gone" || i.belief === "unsure") return [["Finished", "finished"], ["Threw it away", "binned"], ["Still have it", "still_have"]];
   const out: [string, Change][] = [["Finished", "finished"]];
   if (i.status === "full") out.push(["Opened it", "opened"]);
   if (i.status !== "low") out.push(["Running low", "low"]);
@@ -31,7 +33,7 @@ const day = (iso: string) =>
 // The short date line under a square: few characters, colour for how soon.
 function chip(i: Item): { text: string; tone: string } {
   if (i.storage === "freezer") return { text: "frozen", tone: color.frozen };
-  if (i.days_left !== null && i.days_left < 0) return { text: "check", tone: color.today };
+  if (i.days_left !== null && i.days_left < 0) return { text: "past date", tone: color.today };
   if (i.belief === "probably_gone" || i.belief === "unsure") return { text: "still there?", tone: color.soon };
   if (i.days_left === null) return { text: "", tone: color.muted };
   if (i.days_left === 0) return { text: "today", tone: color.today };
@@ -43,18 +45,18 @@ function chip(i: Item): { text: string; tone: string } {
 // is never split across two lines in the middle of the word.
 function fit(name: string) {
   const longest = Math.max(...name.split(/\s+/).map((w) => w.length));
-  if (name.length > 16) return { fontSize: 10, lineHeight: 12 };
-  return longest >= 11 ? { fontSize: 10, lineHeight: 13 } : longest >= 9 ? { fontSize: 11, lineHeight: 14 } : null;
+  if (name.length > 16) return { fontSize: 12, lineHeight: 14 };
+  return longest >= 11 ? { fontSize: 12, lineHeight: 14 } : longest >= 9 ? { fontSize: 13, lineHeight: 16 } : null;
 }
 
-function Square({ item, onOpen, onDone, busy }: { item: Item; onOpen: () => void; onDone: () => void; busy: boolean }) {
+function Square({ item, onOpen }: { item: Item; onOpen: () => void }) {
   const c = chip(item);
   const u = item.storage === "freezer" ? "frozen" : urgency(item.days_left).label;
   const hot = c.tone === color.today;
   return (
     <View style={s.square}>
       <Pressable
-        accessibilityRole="button" accessibilityLabel={`${item.name}${u ? `, ${u}` : ""}`} accessibilityHint="Shows its date and what's left"
+        accessibilityRole="button" accessibilityLabel={`${item.name}${u ? `, ${u}` : ""}`} accessibilityHint="Mark it finished, or see its date and what's left"
         onPress={onOpen}
         style={({ pressed, focused }: any) => [s.squareBody, glow.panel, hot && s.hot, pressed && { opacity: 0.75, transform: [{ scale: 0.97 }] }, ringRound(focused)]}
       >
@@ -62,12 +64,6 @@ function Square({ item, onOpen, onDone, busy }: { item: Item; onOpen: () => void
         <Text style={[s.name, fit(item.name)]} numberOfLines={2}>{item.name}</Text>
         {!!c.text && <Text style={[s.chip, { color: c.tone }]}>{c.text}</Text>}
         {item.packs > 1 && <Text style={s.packs} importantForAccessibility="no">×{item.packs}</Text>}
-      </Pressable>
-      <Pressable
-        accessibilityRole="button" accessibilityLabel={`${item.name} is finished`} disabled={busy}
-        onPress={onDone} hitSlop={10} style={({ pressed, focused }: any) => [s.done, pressed && { backgroundColor: color.mint }, ring(focused)]}
-      >
-        <Text style={s.doneText}>✕</Text>
       </Pressable>
     </View>
   );
@@ -101,16 +97,26 @@ export default function Fridge() {
   const answer = since === null ? undefined : feed.items.filter((m) => m.id > since).slice(-1)[0];
   const all = items ?? [];
   // Past its date, or Pronto thinks it's probably gone: checked first.
-  const past = all.filter((i) => i.storage !== "freezer" && ((i.days_left !== null && i.days_left < 0) || i.belief === "probably_gone"));
+  // (A food you just said you still have stays in its place, marked "past date".)
+  const past = all.filter((i) => i.storage !== "freezer" && i.belief !== "sure" && ((i.days_left !== null && i.days_left < 0) || i.belief === "probably_gone"));
   const unsure = all.filter((i) => i.belief === "unsure" && i.storage !== "freezer").length;
   const pastIds = new Set(past.map((i) => i.id));
   const at = (where: Spot) => all.filter((i) => spot(i) === where && !pastIds.has(i.id));
   const soon = all.filter((i) => i.storage !== "freezer" && i.days_left !== null && i.days_left >= 0 && i.days_left <= 1).length;
-  const squares = (list: Item[]) => (
-    <View style={s.grid}>
-      {list.map((i) => <Square key={i.id} item={i} busy={!!feed.busy} onOpen={() => setOpen(i)} onDone={() => change(i, "finished")} />)}
-    </View>
-  );
+  // Same food bought more than once: one square with the count, soonest first
+  // (UI round 1: "Butter ×3 as three squares" and no order were the top complaints).
+  const squares = (list: Item[]) => {
+    const groups = new Map<string, Item[]>();
+    for (const i of list) { const k = `${i.name.toLowerCase()}|${i.storage}`; groups.set(k, [...(groups.get(k) ?? []), i]); }
+    const soonest = (xs: Item[]) => xs.slice().sort((a, b) => (a.days_left ?? 999) - (b.days_left ?? 999))[0];
+    const tiles = [...groups.values()].map((xs) => ({ ...soonest(xs), packs: xs.reduce((n, x) => n + Math.max(1, x.packs ?? 1), 0) }))
+      .sort((a, b) => (a.days_left ?? 999) - (b.days_left ?? 999));
+    return (
+      <View style={s.grid}>
+        {tiles.map((i) => <Square key={i.id} item={i} onOpen={() => setOpen(i)} />)}
+      </View>
+    );
+  };
   const freezer = at("freezer"), counter = at("counter"), pantry = at("pantry");
   const inFridge = SPOTS.filter((sp) => at(sp.key).length > 0);
 
@@ -121,7 +127,7 @@ export default function Fridge() {
         <Badge label="Your fridge" />
         <T kind="hero" style={{ marginTop: space(3) }}>What you have</T>
         {all.length > 0 && (
-          <T kind="small" style={{ marginTop: space(2) }}>Tap a food for its date and what's left. Tap ✕ when it's finished.</T>
+          <T kind="small" style={{ marginTop: space(2) }}>Tap a food to mark it finished, or to see its date and what's left.</T>
         )}
 
         {all.length > 0 && (
@@ -154,11 +160,11 @@ export default function Fridge() {
         {past.length > 0 && (
           <View style={[s.check, { marginTop: space(6) }]}>
             <T kind="heading">Check these first</T>
-            <T kind="small" style={{ marginBottom: space(3) }}>Their date has passed, or I haven't heard about them for a while. Tap ✕ if they're gone, or tap one if you still have it. Dates are estimates unless they came from the label, so check the pack. When in doubt, throw it out.</T>
+            <T kind="small" style={{ marginBottom: space(3) }}>Past their date, or I haven't heard about them in a while. Soonest first. Dates are estimates unless they came from the label: when in doubt, throw it out.</T>
             {past.length + unsure >= 3 && (
               <View style={[s.cardActions, { marginTop: 0, marginBottom: space(4) }]}>
                 <Action kind="strong" label="Quick check" hint="Ten seconds: swipe through the foods I'm least sure of" onPress={() => setSwiping(swipeCandidates(all))} />
-                <Action kind="quiet" label="Mark old fresh food as gone" onPress={() => feed.clearOld().then(() => router.navigate("/")).catch(() => {})} />
+                <Action kind="quiet" label="Mark old fresh food as gone" onPress={() => { if (since === null) setSince(feed.items.length ? feed.items[feed.items.length - 1].id : 0); feed.clearOld().catch(() => {}); }} />
               </View>
             )}
             {squares(past)}
@@ -263,25 +269,21 @@ export default function Fridge() {
   );
 }
 
-const SQUARE = 84;
+const SQUARE = 100;
 const s = StyleSheet.create({
   cardActions: { flexDirection: "row", flexWrap: "wrap", gap: space(2), marginTop: space(4) },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: space(2), marginTop: space(5) },
   grid: { flexDirection: "row", flexWrap: "wrap", gap: space(2) },
-  square: { width: SQUARE, paddingTop: 8, paddingRight: 8 },
+  square: { width: SQUARE },
   squareBody: {
     height: SQUARE + 14, borderRadius: radius.m, backgroundColor: color.glass, borderWidth: 1, borderColor: color.edge,
     alignItems: "center", justifyContent: "center", paddingHorizontal: 4, gap: 2,
   },
   hot: { borderColor: "rgba(255,138,115,0.6)" },
   icon: { height: 36, justifyContent: "center", marginBottom: 2 },
-  name: { fontFamily: font.body, fontSize: size.xs, lineHeight: 15, color: color.text, textAlign: "center" },
+  name: { fontFamily: font.body, fontSize: size.s, lineHeight: 17, color: color.text, textAlign: "center" },
   chip: { fontFamily: font.bodyBold, fontSize: 12, lineHeight: 14 },
   packs: { position: "absolute", left: 7, top: 5, fontFamily: font.bodyBold, fontSize: 11, color: color.muted },
-  done: {
-    position: "absolute", top: 0, right: 0, width: 26, height: 26, borderRadius: 13, backgroundColor: color.deep,
-    borderWidth: 1, borderColor: color.edgeStrong, alignItems: "center", justifyContent: "center",
-  },
   doneText: { fontFamily: font.bodyBold, fontSize: 12, lineHeight: 14, color: color.text },
   place: { fontFamily: font.bodyBold, fontSize: size.xs, color: color.muted, marginBottom: space(2), letterSpacing: 0.2 },
   check: { borderRadius: radius.l, borderWidth: 1, borderColor: "rgba(255,138,115,0.35)", backgroundColor: "rgba(255,138,115,0.05)", padding: space(4) },

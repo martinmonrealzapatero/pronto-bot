@@ -25,7 +25,7 @@ import { APP_CHAT_BASE, feed, inAppRequest, processAuthDeletions, saveUpload } f
 import { shortName } from "../_shared/fridge-view.ts";
 import { logEvent } from "../_shared/events.ts";
 import { sendMessage } from "../_shared/telegram.ts";
-import { changeAllowed } from "../_shared/kitchen.ts";
+import { changeAllowed, keepLowRisk } from "../_shared/kitchen.ts";
 import { weekLines, weekOff, weekSummary, rhythmLine } from "../_shared/week.ts";
 import { T } from "../_shared/texts.ts";
 import { exportData } from "../_shared/owner.ts";
@@ -181,7 +181,8 @@ Deno.serve(async (req) => {
 
     switch (body.action) {
       case "me": {
-        const [p] = await sql`select status, code, case when away_until >= current_date then to_char(away_until, 'YYYY-MM-DD') end as away_until from participants where id = ${pid}`;
+        const [p] = await sql`select status, code, case when away_until >= current_date then to_char(away_until, 'YYYY-MM-DD') end as away_until,
+          default_servings, weekday_cook_minutes, meal_slots from participants where id = ${pid}`;
         return json({
           status: p?.status ?? "left",
           // Approved, but the setup taps (time zone, meals, cooking time, breakfast)
@@ -193,6 +194,8 @@ Deno.serve(async (req) => {
           week_on: !(await weekOff(pid).catch(() => false)),
           // The last day away, if the person said they're away and it hasn't passed.
           away_until: p?.away_until ?? null,
+          // Settings shown and changed on the You screen.
+          settings: { servings: p?.default_servings ?? 1, cook_minutes: p?.weekday_cook_minutes ?? 30, meals: p?.meal_slots ?? "dinner_only" },
         });
       }
       case "feed":
@@ -275,7 +278,11 @@ Deno.serve(async (req) => {
         if (!it || it.person !== "approved") return json({ error: "food not found" }, 404);
         if (it.status !== "gone") {
           const before = await chanceOf(pid, id);
-          if (body.have === true) await confirmHave(pid, id); else await confirmGone(pid, id);
+          if (body.have === true) {
+            await confirmHave(pid, id);
+            const [tz] = await sql`select time_zone from participants where id = ${pid}`;
+            await keepLowRisk(id, tz?.time_zone ?? "Europe/Rome");
+          } else await confirmGone(pid, id);
           await logEvent(pid, "check_answer", { answer: body.have === true ? "have" : "gone", where: "swipe", ...before });
         }
         return json({ status: "approved", items: await kitchen(pid) });
@@ -335,6 +342,32 @@ Deno.serve(async (req) => {
         return reply(newIds);
       }
 
+      case "settings": {
+        // Servings, cooking time and which meals, changed on the You screen
+        // (UI round 1: doing this through the chat confused people). Allergies
+        // and diet are not here: they need the consent wording in the chat.
+        const [p] = await sql`select status from participants where id = ${pid}`;
+        if (p?.status !== "approved") return json({ error: "not available" }, 403);
+        if (body.servings !== undefined) {
+          const n = Number(body.servings);
+          if (!Number.isInteger(n) || n < 1 || n > 8) return json({ error: "servings must be 1 to 8" }, 400);
+          await sql`update participants set default_servings = ${n} where id = ${pid}`;
+          await logEvent(pid, "settings_changed", { field: "servings" });
+        }
+        if (body.cook_minutes !== undefined) {
+          const m = Number(body.cook_minutes);
+          if (!T.cookOptions.some(([, x]) => x === m)) return json({ error: "unknown cooking time" }, 400);
+          await sql`update participants set weekday_cook_minutes = ${m} where id = ${pid}`;
+          await logEvent(pid, "settings_changed", { field: "cook_time" });
+        }
+        if (body.meals !== undefined) {
+          if (body.meals !== "dinner_only" && body.meals !== "lunch_and_dinner") return json({ error: "unknown meals" }, 400);
+          await sql`update participants set meal_slots = ${body.meals} where id = ${pid}`;
+          await logEvent(pid, "settings_changed", { field: "meals" });
+        }
+        const [q] = await sql`select default_servings, weekday_cook_minutes, meal_slots from participants where id = ${pid}`;
+        return json({ settings: { servings: q.default_servings, cook_minutes: q.weekday_cook_minutes, meals: q.meal_slots } });
+      }
       case "prefs": {
         // "Your week" on Today and the Sunday summary: one switch for both.
         if (typeof body.week !== "boolean") return json({ error: "nothing to change" }, 400);

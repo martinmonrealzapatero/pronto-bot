@@ -37,14 +37,28 @@ export default function Home() {
     }
   }, []);
   useEffect(() => void load(), [load]);
+  // New messages: show the start of the first new one, not the bottom of the
+  // last (UI round 1: the idea itself scrolled off the top, only its buttons showed).
+  const tops = useRef(new Map<string, number>());
+  const lastSeen = useRef<number | null>(null);
   const count = feed.items.length + feed.mine.length;
-  useEffect(() => { setTimeout(() => scroll.current?.scrollToEnd({ animated: true }), 60); }, [count, feed.busy]);
+  useEffect(() => {
+    setTimeout(() => {
+      const prev = lastSeen.current;
+      const firstNew = prev === null ? null : feed.items.find((m) => m.id > prev);
+      const y = firstNew ? tops.current.get(`p${firstNew.id}`) : undefined;
+      if (y !== undefined && prev !== null) scroll.current?.scrollTo({ y: Math.max(0, y - 12), animated: true });
+      else scroll.current?.scrollToEnd({ animated: true });
+      if (feed.items.length) lastSeen.current = feed.items[feed.items.length - 1].id;
+    }, 120);
+  }, [count, feed.busy]);
 
   const approved = feed.status === "approved";
   const paused = feed.status === "paused";
   const items = feed.kitchen ?? [];
   const dated = items.filter((i) => i.days_left !== null && i.storage !== "freezer");
-  const past = dated.filter((i) => i.days_left! < 0);
+  // Same rule as the Fridge tab's "to check", so the numbers agree.
+  const past = items.filter((i) => i.storage !== "freezer" && i.belief !== "sure" && ((i.days_left !== null && i.days_left < 0) || i.belief === "probably_gone"));
   const urgent = dated.filter((i) => i.days_left! >= 0 && i.days_left! <= 3).sort((a, b) => a.days_left! - b.days_left!)[0];
   const setup = approved && feed.setup;
   // [Continue] is only for coming back to an unfinished setup later (its
@@ -62,11 +76,14 @@ export default function Home() {
     const v = t.trim();
     if (!v || busy) return;
     setText("");
-    feed.say(v).catch(() => setText(v));
+    feed.say(v).then(() => feed.loadKitchen()).catch(() => setText(v));
   }
   async function add(how: "camera" | "photo" | "pdf") {
+    // Open the picker first, inside the tap: some browsers block a picker
+    // opened after the sheet has closed (UI round 1: "nothing happened").
+    const picking = how === "pdf" ? pickPdf() : pickPhoto(how === "camera");
     setAdding(false);
-    const file = how === "pdf" ? await pickPdf() : await pickPhoto(how === "camera");
+    const file = await picking;
     if (file) await feed.upload(file.type, file.base64).catch(() => {});
   }
 
@@ -119,7 +136,9 @@ export default function Home() {
           )}
 
           {thread.map((t) => t.kind === "pronto"
-            ? <Message key={`p${t.m.id}`} item={t.m} busy={busy} onTap={(b) => feed.tap(t.m, b).then(() => feed.loadKitchen()).catch(() => {})} />
+            ? <View key={`p${t.m.id}`} onLayout={(e) => tops.current.set(`p${t.m.id}`, e.nativeEvent.layout.y)}>
+                <Message item={t.m} busy={busy} onTap={(b) => feed.tap(t.m, b).then(() => feed.loadKitchen()).catch(() => {})} />
+              </View>
             : <Mine key={`m${t.key}`} text={t.text} />)}
 
           {paused && (
@@ -160,7 +179,9 @@ export default function Home() {
           )}
           {!!feed.error && <T style={{ color: color.danger, marginTop: space(3) }}>{feed.error}</T>}
 
-          {approved && !busy && !setup && (
+          {/* Ways to start, only before you've said anything this visit: once
+              you're talking they'd push Pronto's answers off the screen. */}
+          {approved && !busy && !setup && feed.mine.length === 0 && (
             <View style={s.starters}>
               {STARTERS.map((q) => <Action key={q} kind="quiet" label={q} onPress={() => send(q)} />)}
             </View>
@@ -175,7 +196,7 @@ export default function Home() {
               <Text style={s.plus}>+</Text>
             </Pressable>
             <TextInput
-              style={s.input} value={text} onChangeText={setText} placeholder="Type, or talk with 🎤 on your keyboard"
+              style={s.input} value={text} onChangeText={setText} placeholder="Message Pronto"
               placeholderTextColor={color.faint} onSubmitEditing={() => send()} returnKeyType="send"
               accessibilityLabel="Message to Pronto" maxLength={2000}
             />
@@ -184,7 +205,7 @@ export default function Home() {
               <Text style={[s.plus, { color: color.night }]}>↑</Text>
             </Pressable>
           </View>
-          <T kind="small" style={[styles.column, s.note]}>Say it like you would to a friend: "we finished the cheese and the eggs". What you send is read for the answer and not stored.</T>
+          <T kind="small" style={[styles.column, s.note]}>Tip: tap 🎤 on your keyboard and just say it. Your messages aren't stored.</T>
         </View>
       </View>
 

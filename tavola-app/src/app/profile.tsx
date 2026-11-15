@@ -4,7 +4,7 @@
 // deletes everything); the answer appears in the chat. The "Your week"
 // switch and going away are done directly.
 import { useEffect, useState } from "react";
-import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Linking, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { router } from "expo-router";
 import { call, devMode, supabase } from "../lib/api";
 import { useFeed } from "../lib/feed";
@@ -20,25 +20,35 @@ function lastDay(daysAway: number) {
 const niceDay = (iso: string) =>
   new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }).format(new Date(`${iso}T12:00:00Z`));
 
-// Each row asks Pronto. The answer (and any follow-up question) appears in the chat.
+// These rows ask Pronto in the chat (allergies need the consent wording there;
+// pausing and reporting are conversations). Servings, cooking time and meals
+// are changed right here (UI round 1: doing those through the chat confused people).
 const GROUPS: [string, [string, string][]][] = [
-  ["Your meals", [
-    ["Servings", "change how many people I cook for"],
-    ["Cooking time", "change my cooking time"],
-    ["Lunch and dinner", "which meals do I get ideas for?"],
+  ["In the chat", [
     ["Allergies and diet", "which allergies or diet do you have saved for me?"],
-  ]],
-  ["Messages", [["Pause messages", "pause messages for a while"]]],
-  ["Help", [
+    ["Pause messages", "pause messages for a while"],
     ["What Pronto can do", "help"],
     ["Report a problem to Martin", "report"],
-    ["Privacy and my data", "how is my data used?"],
   ]],
 ];
+const COOK: [string, number][] = [["Under 15 min", 15], ["15–30 min", 30], ["30–45 min", 45], ["45+ min", 60]];
+const NOTICE = "https://docs.google.com/document/d/1-HeVTWSOZcJ80nyId_J9o_QSiGiHvZl-7rmJ91tElW0/edit?usp=sharing";
 
-function Row({ label, onPress, disabled }: { label: string; onPress: () => void; disabled?: boolean }) {
+// A choice row: the options as buttons, the current one marked.
+function Choice<V>({ options, value, onPick, disabled }: { options: [string, V][]; value: V; onPick: (v: V) => void; disabled?: boolean }) {
   return (
-    <Pressable accessibilityRole="button" accessibilityHint="Asks Pronto in the chat" disabled={disabled} onPress={onPress}
+    <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space(2) }}>
+      {options.map(([label, v]) => (
+        <Action key={label} kind={v === value ? "strong" : "quiet"} label={v === value ? `✓ ${label}` : label}
+          disabled={disabled} onPress={() => v !== value && onPick(v)} />
+      ))}
+    </View>
+  );
+}
+
+function Row({ label, onPress, disabled, hint = "Opens the chat with Pronto" }: { label: string; onPress: () => void; disabled?: boolean; hint?: string }) {
+  return (
+    <Pressable accessibilityRole="button" accessibilityHint={hint} disabled={disabled} onPress={onPress}
       style={({ pressed, focused }: any) => [s.row, pressed && { backgroundColor: color.glassStrong }, ringRound(focused), disabled && { opacity: 0.45 }]}>
       <Text style={s.rowText}>{label}</Text>
       <Text style={s.chevron} importantForAccessibility="no">›</Text>
@@ -50,6 +60,7 @@ export default function Profile() {
   const feed = useFeed();
   useEffect(() => { feed.refresh().catch(() => {}); }, []);
   const [download, setDownload] = useState<"" | "busy" | "done" | string>("");
+  const [privacy, setPrivacy] = useState(false);
 
   // A copy of everything Pronto holds about you, made now and saved straight
   // to this device. Nothing is kept on the server.
@@ -79,16 +90,15 @@ export default function Profile() {
 
   return (
     <ScrollView style={styles.page} contentContainerStyle={[styles.column, { paddingTop: space(14) }]}>
-      <Badge label="You" />
-      <T kind="hero" style={{ marginTop: space(3) }}>Your kitchen</T>
+      <T kind="hero">You</T>
       {busy ? <Busy label={feed.busy} /> : null}
       {!!feed.error && <T style={{ color: color.danger, marginTop: space(3) }}>{feed.error}</T>}
 
       {approved && week && (
         <View style={s.bento}>
           <Card label="Your streak" style={streak >= 2 ? [s.tile, glow.mint, { borderColor: "rgba(123,227,162,0.35)" }] : s.tile}>
-            <Text style={[s.big, { color: streak >= 2 ? color.mint : color.text }]}>{streak >= 2 ? streak : "–"}</Text>
-            <T kind="small">{streak >= 2 ? "days in a row with your fridge up to date" : "Your streak starts on your second day in a row"}</T>
+            <Text style={[s.big, { color: streak >= 2 ? color.mint : color.text }]}>{streak >= 2 ? streak : streak}</Text>
+            <T kind="small">{streak >= 2 ? "days in a row with your fridge up to date" : "days in a row. Update your fridge two days running to start a streak."}</T>
           </Card>
           <Card label="This week" style={s.tile}>
             {week.lines.length > 0 ? week.lines.map((l) => {
@@ -105,6 +115,23 @@ export default function Profile() {
       )}
       {approved && week && (
         <T kind="small" style={{ marginTop: space(3) }}>{week.note} One missed day a week is forgiven, and days away don't count.</T>
+      )}
+
+      {approved && feed.settings && (
+        <Card style={{ marginTop: space(8), gap: space(3) }}>
+          <T kind="heading">Your meals</T>
+          <T kind="small">Cooking for</T>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: space(3) }}>
+            <Action label="−" disabled={busy || feed.settings.servings <= 1} onPress={() => feed.setSettings({ servings: feed.settings!.servings - 1 }).catch(() => {})} hint="One person fewer" />
+            <Text style={s.mid} accessibilityLiveRegion="polite">{feed.settings.servings} {feed.settings.servings === 1 ? "person" : "people"}</Text>
+            <Action label="+" disabled={busy || feed.settings.servings >= 8} onPress={() => feed.setSettings({ servings: feed.settings!.servings + 1 }).catch(() => {})} hint="One person more" />
+          </View>
+          <T kind="small">Cooking time on weekdays</T>
+          <Choice options={COOK} value={feed.settings.cook_minutes} disabled={busy} onPick={(v) => feed.setSettings({ cook_minutes: v }).catch(() => {})} />
+          <T kind="small">Ideas for</T>
+          <Choice options={[["Dinner", "dinner_only"], ["Lunch and dinner", "lunch_and_dinner"]]} value={feed.settings.meals} disabled={busy}
+            onPick={(v) => feed.setSettings({ meals: v }).catch(() => {})} />
+        </Card>
       )}
 
       {approved && (
@@ -159,7 +186,8 @@ export default function Profile() {
       <View style={{ marginTop: space(8) }}>
         <Text style={s.group}>Your data</Text>
         <View style={[s.list, glow.panel, { padding: space(4), gap: space(3) }]}>
-          <T kind="small">A file with everything Pronto holds about you: your answers, fridge list, meals and messages. It's made when you ask and goes only to this device.</T>
+          <Row label="How Pronto uses your data" hint="Shows a short summary" onPress={() => setPrivacy(true)} />
+          <T kind="small">A file with everything Pronto holds about you: your answers, fridge list, meals and Pronto's messages to you. It's made when you ask and goes only to this device.</T>
           <View style={{ alignItems: "flex-start" }}>
             <Action label={download === "busy" ? "Preparing your file…" : "Download my data"} disabled={download === "busy"} onPress={downloadData} />
           </View>
@@ -173,11 +201,33 @@ export default function Profile() {
         <Action kind="danger" label="Leave and delete my data" disabled={busy} onPress={() => ask("I want to leave the pilot and delete my data")} />
         {!devMode && <Action kind="quiet" label="Sign out on this device" onPress={() => supabase.auth.signOut().then(() => router.navigate("/"))} />}
       </View>
+      <Modal visible={privacy} transparent animationType="slide" onRequestClose={() => setPrivacy(false)}>
+        <Pressable style={s.scrim} onPress={() => setPrivacy(false)} accessibilityLabel="Close" />
+        <View style={[s.sheet, glow.panel]} accessibilityViewIsModal>
+          <T kind="title">Your data, in short</T>
+          <View style={{ gap: space(3), marginTop: space(4) }}>
+            <T>• An AI service (Anthropic's Claude) reads your receipts and messages so Pronto can reply.</T>
+            <T>• Your messages aren't stored: only what kind of request each was.</T>
+            <T>• Receipt photos are deleted within 48 hours. Your fridge list is kept until 60 days after the pilot ends.</T>
+            <T>• Allergies and diet are saved only with your consent, encrypted.</T>
+            <T>• Download a copy any time below, or leave and delete everything.</T>
+          </View>
+          <View style={{ gap: space(3), marginTop: space(6) }}>
+            <Action kind="strong" label="Read the full privacy notice" onPress={() => Linking.openURL(NOTICE)} />
+            <Action kind="quiet" label="Close" onPress={() => setPrivacy(false)} />
+          </View>
+        </View>
+      </Modal>
     </ScrollView>
   );
 }
 
 const s = StyleSheet.create({
+  scrim: { flex: 1, backgroundColor: "rgba(0,0,0,0.6)" },
+  sheet: {
+    position: "absolute", left: 0, right: 0, bottom: 0, backgroundColor: color.deep, borderTopLeftRadius: radius.xl, borderTopRightRadius: radius.xl,
+    borderWidth: 1, borderColor: color.edge, padding: space(6), paddingBottom: space(10), width: "100%", maxWidth: 620, alignSelf: "center",
+  },
   bento: { flexDirection: "row", gap: space(3), marginTop: space(6), flexWrap: "wrap" },
   tile: { flex: 1, minWidth: 150, gap: space(2) },
   big: { fontFamily: font.display, fontSize: size.giant, lineHeight: 66, letterSpacing: -2.5 },

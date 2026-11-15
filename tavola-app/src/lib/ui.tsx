@@ -30,7 +30,8 @@ const text = StyleSheet.create({
 
 // Pronto writes a little HTML (<b>, <i>) and line breaks; shown as styled text.
 export function Rich({ value, html, on = "dark" }: { value: string; html: boolean; on?: "dark" | "cream" }) {
-  if (!html) return <T on={on}>{value}</T>;
+  // Some messages carry <b> without being marked as HTML: show them styled, never as raw tags.
+  if (!html && !/<\/?[bi]>/.test(value)) return <T on={on}>{value}</T>;
   const parts: { s: string; b: boolean; i: boolean }[] = [];
   let b = false, i = false;
   for (const piece of value.split(/(<\/?[bi]>)/)) {
@@ -189,7 +190,7 @@ export const styles = StyleSheet.create({
     paddingVertical: space(3.5), paddingHorizontal: space(4), gap: space(3),
   },
   mine: {
-    maxWidth: 420, backgroundColor: color.glassStrong, borderColor: color.edge, borderWidth: 1,
+    maxWidth: "85%", flexShrink: 1, backgroundColor: color.glassStrong, borderColor: color.edge, borderWidth: 1,
     borderRadius: radius.l, borderBottomRightRadius: 6, paddingVertical: space(3), paddingHorizontal: space(4),
   },
   buttons: { flexDirection: "row", flexWrap: "wrap", gap: space(2) },
