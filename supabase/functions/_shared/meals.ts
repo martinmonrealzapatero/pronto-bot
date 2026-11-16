@@ -156,7 +156,14 @@ export async function sendIdeas(
   const known = filtered.filter((i) => belief.get(i.id)?.belief !== "probably_gone");
   const firm = known.filter((i) => ["sure", "probably"].includes(belief.get(i.id)?.belief ?? "sure"));
   const firmFresh = firm.filter((i) => !["pantry", "drink"].includes(i.food_group) && !i.is_staple);
-  const safe = firmFresh.length >= 4 ? firm : known;
+  let safe = firmFresh.length >= 4 ? firm : known;
+  // A food the person names ("what can I cook with the rocket?") is always
+  // offered, hedged if Pronto is unsure (UI round 4: rocket was left out).
+  const asked = (opts.request ?? "").toLowerCase();
+  if (asked) {
+    const named = known.filter((i) => !safe.includes(i) && i.name.toLowerCase().split(/\s+/).some((w) => w.length > 3 && asked.includes(w)));
+    if (named.length) safe = [...named, ...safe];
+  }
   const unsureIds = new Set(safe.filter((i) => belief.get(i.id)?.belief === "unsure").map((i) => i.id));
 
   // "Tartare with a raw yolk", "steak rare": said plainly once, instead of
