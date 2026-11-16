@@ -41,8 +41,20 @@ Extra ideas:
 - Improvement ideas are not auto-built: Claude groups them into themes in a weekly digest for Martin, who picks.
 - Measure it: how many reports, how many reproduced, how long to fix, did the reporter keep using the app.
 
-## Open questions for Martin
+## Decisions (16 Nov 2026)
 
-- OK to change the privacy notice so reports (and maybe ideas) are kept up to 30 days?
-- One-tap approval on Telegram before going live: OK, or does he really want no human step?
+- **Privacy notice: Martin approved changing it** so bug reports are kept (proposal: up to 30 days, then deleted). The exact new wording is shown to Martin before it goes live, and people already signed up are told about the change (and asked to agree again, since the pilot runs on consent).
+- **Approval: tiered, as Martin wants.**
+  - Simple bugs go live automatically, without Martin, only when ALL of these hold:
+    1. The bug was reproduced on the test setup before the fix, and no longer happens after it.
+    2. All automatic tests pass, plus a short simulation check that nothing else got worse.
+    3. The change is small and stays outside the protected areas below.
+    4. After going live, a quick check on the live app; if anything looks wrong, it is undone automatically.
+  - Martin is told afterwards on Telegram: what was fixed, for whom, with an "Undo" button.
+  - **Always needs Martin first (critical):** the allergen and diet filter, food safety rules (for example raw meat, tartare, leftovers advice), privacy, encryption, deletion, consent, secrets, sign-in, anything about money, database changes that remove or reshape data, changes to what the privacy notice promises, or a bug affecting many people at once.
+  - "100% sure" is replaced by these checks: if any check fails or is unclear, it waits for Martin.
+
+## Open questions for Martin (remaining)
+
+- Should free-text improvement ideas also be kept (same 30 days), or only as categories?
 - Daily run time (a quiet hour, for example 3am Rome)?
