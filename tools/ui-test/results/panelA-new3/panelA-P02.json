@@ -1,0 +1,31 @@
+{
+  "id": "panelA-P02",
+  "sections": {
+    "chat": {"used": true, "score": 3, "why": "Starter buttons are clear and the + for receipts is easy to find. But after I asked for rocket ideas the reply landed out of view with no typing indicator, so I waited 15 seconds thinking nothing happened until I scrolled. Under the ideas there is a wall of 11 buttons (1, 2, 3, Ate out, Skipped, Cooked something else, More ideas, Something's missing, two Spinach/Rocket pairs) that I had to guess my way through. The floating 'by tomorrow' badge sits on top of the chat and covers messages."},
+    "replies": {"used": true, "score": 2, "why": "The receipt summary was quick and right (11 items, use first rocket and spinach), and the penne recipe was good, saying I need to buy nothing. But I tapped 'Ideas with rocket' and none of the three ideas used rocket; it called the leftovers my 'most urgent item' when the rocket goes off tomorrow. It also asked whether I still have rocket and spinach minutes after I scanned the receipt."},
+    "fridge": {"used": true, "score": 4, "why": "Clear: count of foods, '2 use by tomorrow', a Use first row, then shelves. Tapping a food gives the date and simple Finished / Threw it away / Still have it buttons. Text labels like 'tomorrow' and '6 days' saved me, since the red, amber and green colours look alike to me. Odd that fresh items said 'still there?' right after I bought them, and that the chat badge said 'by tomorrow' while the tile said 'still there?'."},
+    "quick_check": {"used": false, "score": null, "why": ""},
+    "you": {"used": true, "score": 3, "why": "Glanced only. Settings are plain and the buttons are a good size. Nothing about money saved, which is the one thing I care about; a streak counter doesn't interest me."},
+    "receipt": {"used": true, "score": 4, "why": "Photo, then 'Looks right', done in a few seconds. Fast and accurate apart from a 'Leftovers' item that can't really come from a supermarket receipt."},
+    "overall": {"used": true, "score": 3, "why": "Looks tidy and the three tabs are obvious. The good parts are let down by the main promise failing: I asked what to do with the food going off and it gave me ideas without that food."},
+    "easy_to_learn": {"used": true, "score": 3, "why": "Fridge, receipt and tabs needed no instructions. I had to guess what the 1 / 2 / 3 buttons meant (they pick an idea, but the ideas were scrolled out of sight), had to scroll to find the reply, and the Hide cross on the toast is tiny (34x38)."}
+  },
+  "issues": [
+    {"section": "replies", "severity": "major", "what": "Tapped 'Ideas with rocket' on the rocket card; all three ideas left out rocket, and the reply called the leftovers the most urgent item even though rocket goes off tomorrow. I expected at least one rocket dish.", "screenshot": "/home/claude/uitest/run/slot2/013.png"},
+    {"section": "chat", "severity": "major", "what": "After I asked for ideas, the chat stayed still with no typing indicator for over 15 seconds; the reply had already arrived below the fold. I expected it to scroll to the new reply or show that Pronto is typing.", "screenshot": "/home/claude/uitest/run/slot2/011.png"},
+    {"section": "chat", "severity": "minor", "what": "11 buttons stacked under one reply. '1 2 3' has no label, so I guessed it meant 'pick idea 1/2/3', and the ideas themselves were scrolled away. I expected fewer buttons, or the dish names on them.", "screenshot": "/home/claude/uitest/run/slot2/017.png"},
+    {"section": "replies", "severity": "minor", "what": "Right after I scanned the receipt, Pronto and the fridge asked whether I still have rocket and spinach ('still there?'). I bought them minutes ago, so I expected it not to ask.", "screenshot": "/home/claude/uitest/run/slot2/007.png"},
+    {"section": "chat", "severity": "minor", "what": "The floating 'by tomorrow / use first: Rocket' badge is pinned over the top of the chat and covers messages as you scroll.", "screenshot": "/home/claude/uitest/run/slot2/012.png"},
+    {"section": "fridge", "severity": "minor", "what": "Urgency is shown in red, amber and green, which look the same to a red-green colour-blind person. The text labels save it, but the red outline on the 'tomorrow' tile tells me nothing.", "screenshot": "/home/claude/uitest/run/slot2/021.png"},
+    {"section": "fridge", "severity": "minor", "what": "The cross that closes the confirmation toast is 34x38 px, too small for a quick thumb.", "screenshot": "/home/claude/uitest/run/slot2/016.png"},
+    {"section": "receipt", "severity": "minor", "what": "The receipt read in an item called 'Leftovers', which can't come from a supermarket receipt.", "screenshot": "/home/claude/uitest/run/slot2/005.png"},
+    {"section": "you", "severity": "minor", "what": "My goal is to save money, but nothing shows money saved or food not wasted; there is only a streak.", "screenshot": "/home/claude/uitest/run/slot2/022.png"}
+  ],
+  "tasks": [
+    {"task": "find a food that is about to go off and decide what to do with it", "done": true, "actions": 10, "note": "Found rocket by tomorrow straight away and kept it on the list. The rocket ideas didn't include rocket, so the decision on what to do with it came from me, not the app."},
+    {"task": "find out what you could cook tonight", "done": true, "actions": 4, "note": "Picked idea 2 (penne with broccoli and ricotta); I got a full recipe with nothing to buy. I had to guess what '2' meant."},
+    {"task": "see what is in your fridge and what goes off first", "done": true, "actions": 3, "note": "The Fridge tab shows it clearly: Use first row, then shelves with days left."}
+  ],
+  "would_keep_using": true,
+  "quote": "The fridge view is handy and the recipe needed nothing new from the shop, but if I ask what to do with my rocket, don't give me three dishes without rocket."
+}

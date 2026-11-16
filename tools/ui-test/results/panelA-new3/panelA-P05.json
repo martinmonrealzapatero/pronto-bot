@@ -1,0 +1,32 @@
+{
+  "id": "panelA-P05",
+  "sections": {
+    "chat":        {"used": true,  "score": 3, "why": "Calm dark screen, big readable buttons and handy suggestion chips. But the '+' for receipts is a bare icon, old cards pile up with chips that still look tappable, and when I tapped 'Used up' next to Spinach the chips reshuffled so 'Used up' ended up sitting alone on its own row with no confirmation message. I had to scroll up to remember what the card was even about."},
+    "replies":     {"used": true,  "score": 2, "why": "I told Pronto my flatmates ate my food and I keep throwing away salad and want to waste less. It ignored all of it and just showed a 'Quick check' list. Recipe ideas were odd ('Pan of sausages and jam', 'Pan of milk and onions'). The 'What Pronto can do' help reply was clear and useful though."},
+    "fridge":      {"used": true,  "score": 3, "why": "Nice tiles with icons and words like '2 days past' and 'still there?', so I don't depend on red/green colour. The food sheet with 'Threw it away / Finished / Still have it' is easy. But it says 8 foods and I only see a few, with Milk and Courgettes shown twice, and 'Threw it away' is filled bright green so it looks already chosen."},
+    "quick_check": {"used": false, "score": null, "why": ""},
+    "you":         {"used": true,  "score": 3, "why": "Simple settings with ticks on the chosen options (good for my colour-blindness). 'Going away?' is a nice touch. But it says 'Nothing logged this week yet' right after I marked spinach used up, which made me wonder if it saved."},
+    "receipt":     {"used": false, "score": null, "why": "Tried three times: '+' opens a sheet with Take a photo / Choose a photo / Choose a PDF, but 'Choose a photo' just closed the sheet and no photo picker ever opened. Never got to send the receipt."},
+    "overall":     {"used": true,  "score": 3, "why": "Looks friendly and calm, three clear tabs at the bottom. But the main thing I came for (adding my receipt) did not work, and numbers disagree between screens (header says use Courgettes first, the chat says sausages are urgent, fridge shows sausages 2 days past)."},
+    "easy_to_learn": {"used": true, "score": 3, "why": "Tabs and food sheet were obvious. I had to guess that the '+' meant receipts (only learnt it from an old welcome message), guess whether 'Used up' had worked since only a tiny counter changed (3 to 2 foods to check), and I didn't know which tile at the top did what."}
+  },
+  "issues": [
+    {"section": "receipt", "severity": "blocker", "what": "Tapping '+' then 'Choose a photo' closes the sheet but no photo picker opens (tried 3 times). I expected my phone's gallery to open so I could pick the receipt.", "screenshot": "/home/claude/uitest/run/slot5/003.png"},
+    {"section": "replies", "severity": "major", "what": "I wrote about my week (flatmates eating my food, throwing away salad, wanting to waste less). Pronto ignored it and replied only with a generic Quick check list. Expected at least an acknowledgement and a tip about using salad sooner.", "screenshot": "/home/claude/uitest/run/slot5/011.png"},
+    {"section": "chat", "severity": "major", "what": "After tapping '✕ Used up' next to Spinach, there is no message saying it was done; the chips just reflow so Spinach shows '✕' and a lone 'Used up' chip sits under Rocket, so it's unclear which food it belongs to. Expected a short 'Got it, spinach is gone' and the row to disappear.", "screenshot": "/home/claude/uitest/run/slot5/007.png"},
+    {"section": "replies", "severity": "minor", "what": "Meal ideas like 'Pan of sausages and jam' and 'Pan of milk and onions' sound strange and not like real dinners.", "screenshot": "/home/claude/uitest/run/slot5/008.png"},
+    {"section": "fridge", "severity": "minor", "what": "Header says 8 foods but I can see only about 5, with Milk and Courgettes listed twice (in Use first and again on shelves). Confusing count.", "screenshot": "/home/claude/uitest/run/slot5/013.png"},
+    {"section": "fridge", "severity": "minor", "what": "In the food sheet, 'Threw it away' is filled bright green, so it looks already selected (or like the recommended choice). Expected all three options to look equal.", "screenshot": "/home/claude/uitest/run/slot5/020.png"},
+    {"section": "overall", "severity": "minor", "what": "Mixed signals on what's urgent: header says 'use first: Courgettes', chat says sausages must be cooked today, fridge shows sausages 2 days past.", "screenshot": "/home/claude/uitest/run/slot5/012.png"},
+    {"section": "you", "severity": "minor", "what": "'Nothing logged this week yet' shown right after I marked spinach as used up, so I doubted it was saved.", "screenshot": "/home/claude/uitest/run/slot5/014.png"},
+    {"section": "chat", "severity": "minor", "what": "Chips in older chat cards scroll up under the sticky header and can't be tapped; a tap there did nothing or jumped me to the Fridge tab unexpectedly.", "screenshot": "/home/claude/uitest/run/slot5/012.png"}
+  ],
+  "tasks": [
+    {"task": "add a supermarket receipt (photo)", "done": false, "actions": 5, "note": "Found the '+' only thanks to the welcome message. 'Choose a photo' never opened a picker after 3 tries; gave up."},
+    {"task": "tell Pronto you finished a food", "done": true, "actions": 2, "note": "Tapped 'Used up' next to Spinach. It worked (count went 3 to 2, spinach gone from fridge) but there was no confirmation and the chips reshuffled confusingly."},
+    {"task": "say something to Pronto in your own words about your week", "done": true, "actions": 3, "note": "Message sent and reply came in ~13 s, but the reply ignored what I said."},
+    {"task": "just look around and decide if you'd keep this app", "done": true, "actions": 10, "note": "Fridge, You and help were understandable; one mis-tap took me to Fridge unexpectedly, another did nothing."}
+  ],
+  "would_keep_using": false,
+  "quote": "It looks friendly and I'd like it to help me waste less, but if I can't even add my receipt and it doesn't listen when I tell it about my week, I'd probably drift back to just checking the fridge myself."
+}

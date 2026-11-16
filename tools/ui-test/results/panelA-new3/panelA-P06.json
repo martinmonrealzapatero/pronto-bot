@@ -1,0 +1,33 @@
+{
+  "id": "panelA-P06",
+  "sections": {
+    "chat": {"used": true, "score": 3, "why": "Thumb friendly: + and send are where my thumb is, quick reply chips are big, the receipt sheet is clear. But the old weekly summary shows twice with the same bin buttons, tapping an old summary button did nothing I could see, and the long meal reply opens halfway down, so I had to work out where it started."},
+    "replies": {"used": true, "score": 2, "why": "The rice answer was spot on. Everything else was off: I told it about a rough exam week and wanting to eat better, and it answered that my fridge looked nearly empty while the header said 5 foods to check. It invented 'Leftovers' from a blank line on my receipt, refused to remove it when I told it plainly, then put those fake leftovers at the top of tonight's ideas. It says rocket and spinach must be used first, but none of the three ideas uses them."},
+    "fridge": {"used": true, "score": 4, "why": "Easy to read: past date foods first, clear '24 days past' labels, the food sheet with Threw it away, Finished and Still have it is obvious, and there's an undo. The Quick check swipe cards worked first time. Downside: 'Still here' is the bright default button even for cod 24 days past, and the to check count dropped by two when I removed one item because tuna moved to a Cupboard section."},
+    "quick_check": {"used": true, "score": 4, "why": "Swipe left or right with buttons as a backup and a '1 of 4' counter. Fast with one thumb. Highlighting 'Still here' on food that's long gone feels wrong."},
+    "you": {"used": false, "score": null, "why": ""},
+    "receipt": {"used": true, "score": 3, "why": "Upload was easy and fast, and it got 10 of 11 items right with the total. Then it added a phantom 'Leftovers' item from an empty 0,00 line, and the 'Something's off' fix flow couldn't remove it even after I explained."},
+    "overall": {"used": true, "score": 3, "why": "Looks nice and the three tabs are obvious. The header tile 'by tomorrow / use first: Rocket' reads back to front (huge 'by tomorrow', tiny food name). The fridge screen is solid, but the chat brain gets things wrong I'd actually care about."},
+    "easy_to_learn": {"used": true, "score": 4, "why": "I never needed instructions: + for receipts, Fridge tab, tap a food, swipe cards were all obvious. I had to guess what the 'by tomorrow' header tile meant, and how to word a receipt correction after 'Something's off' (my plain wording failed)."}
+  },
+  "issues": [
+    {"section": "receipt", "severity": "major", "what": "A blank '0,00' line on the receipt became a food called 'Leftovers'. I expected it to be skipped.", "screenshot": "/home/claude/uitest/run/slot6/024.png"},
+    {"section": "replies", "severity": "major", "what": "After 'Something's off' I said 'there's no leftovers, that line was empty, remove it'. Pronto said it re-read the receipt, the list stays the same, and asked me again which item. I expected it to remove Leftovers.", "screenshot": "/home/claude/uitest/run/slot6/028.png"},
+    {"section": "replies", "severity": "major", "what": "Tonight's first idea is the phantom 'Leftovers', marked as my most urgent item. The ideas also skip the rocket and spinach that Pronto itself flagged as use first.", "screenshot": "/home/claude/uitest/run/slot6/030.png"},
+    {"section": "replies", "severity": "major", "what": "I wrote about my week (exams, pasta and kebab, want to eat better, too tired to cook). Pronto ignored all of it and said my fridge looks nearly empty, while the header showed '5 foods to check'. I expected a short acknowledgement and a low-effort healthy nudge.", "screenshot": "/home/claude/uitest/run/slot6/011.png"},
+    {"section": "chat", "severity": "minor", "what": "The weekly summary with the None / A little / Some / A lot buttons shows up twice. Tapping 'A little' on the copy under the header gave no feedback at all.", "screenshot": "/home/claude/uitest/run/slot6/008.png"},
+    {"section": "chat", "severity": "minor", "what": "The long meal reply loads scrolled to the middle, so the top (what it's answering) is cut off and I had to scroll back up.", "screenshot": "/home/claude/uitest/run/slot6/030.png"},
+    {"section": "overall", "severity": "minor", "what": "The header tile shows 'by tomorrow' huge and 'use first: Rocket' tiny. The food name is the important part, so I had to read it twice.", "screenshot": "/home/claude/uitest/run/slot6/024.png"},
+    {"section": "quick_check", "severity": "minor", "what": "'Still here' is the bright green default even for cod 24 days past. Expected neutral buttons, or 'Gone' highlighted for long-expired fresh food.", "screenshot": "/home/claude/uitest/run/slot6/015.png"},
+    {"section": "fridge", "severity": "minor", "what": "The 'Hide' (x) on the undo toast is 34x38 px, small for a thumb on a bus. The 'to check' count went 5 to 3 after removing one food (tuna moved to Cupboard) with no explanation.", "screenshot": "/home/claude/uitest/run/slot6/014.png"}
+  ],
+  "tasks": [
+    {"task": "say something to Pronto in your own words about your week", "done": true, "actions": 3, "note": "Sent fine, but the reply ignored what I said and contradicted the fridge count."},
+    {"task": "find a food that is about to go off and decide what to do with it", "done": true, "actions": 3, "note": "Fridge tab, tapped Mushrooms (18 days past), Threw it away, undo offered. Also swiped cod away in Quick check. Easy."},
+    {"task": "ask Pronto a cooking question (for example how long leftovers keep)", "done": true, "actions": 2, "note": "Asked about cooked rice and got a clear, safe answer."},
+    {"task": "add a supermarket receipt (photo)", "done": true, "actions": 6, "note": "Upload easy, but a phantom 'Leftovers' item was added and I could not get it removed."},
+    {"task": "find out what you could cook tonight", "done": true, "actions": 2, "note": "Got 3 quick ideas, but the first uses the fake leftovers and none use the use-first rocket and spinach."}
+  ],
+  "would_keep_using": true,
+  "quote": "The fridge bit is actually handy on the bus, but it made up leftovers I don't have and then wouldn't let me delete them, so I'm not sure I trust its dinner ideas."
+}

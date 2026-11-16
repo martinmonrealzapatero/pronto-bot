@@ -1,0 +1,32 @@
+{
+  "id": "panelA-P04",
+  "sections": {
+    "chat": {"used": true, "score": 2, "why": "Layout is clean and the suggestion chips are handy, but telling Pronto I finished the feta took 150 seconds to get a reply (the rice question took 13 s). With no sign of progress I would have closed the app long before. Pop-ups from the Fridge screen also get copied into the chat ('Mark the fresh food...', 'Okay, nothing changed'), which clutters it."},
+    "replies": {"used": true, "score": 4, "why": "The rice answer was short, safe and useful (eat within 1 day, reheat once, freeze otherwise). 'Got it. I've marked feta as gone.' was exactly right and the fridge updated."},
+    "fridge": {"used": true, "score": 3, "why": "Easy to see what's old and Quick check with swipe/Gone/Still here is quick. But everything says '22-28 days past', so nothing is 'about to go off' and I couldn't see any tip on what to DO with a food, only gone or still here. Counter says 8 to check but Quick check says '1 of 6'. After I removed minced beef, a stale toast 'Okay, nothing changed. Your list is as it was.' was still sitting over the list."},
+    "quick_check": {"used": true, "score": 3, "why": "Fast and clear buttons; swipe worked. But the card count (6) didn't match the '8 to check' counter, and there was no confirmation that an item was removed."},
+    "you": {"used": true, "score": 4, "why": "Settings are plain and tappable. The data section is far down the page, but once found, 'Your data, in short' was clear and short."},
+    "receipt": {"used": false, "score": null, "why": ""},
+    "overall": {"used": true, "score": 3, "why": "Looks nice and the three tabs are obvious. Speed of the chat is the dealbreaker for someone impatient, and the fridge is full of month-old food that makes the app feel stale."},
+    "easy_to_learn": {"used": true, "score": 4, "why": "Tabs, chips and buttons explain themselves. I had to guess where 'about to go off' lives (only 'past' items, no 'soon' section) and the data info is at the bottom of You under the fold. The 'Mark old fresh food as gone' button sits right under Quick check and I hit it by accident, though the confirm with 24 h undo saved me."}
+  },
+  "issues": [
+    {"section": "chat", "severity": "blocker", "what": "Reply to 'we finished the feta' took 150 s with no progress indicator. Expected a reply in a few seconds; a simple 'finished X' should be handled in code instantly.", "screenshot": "/home/claude/uitest/run/slot4/018.png"},
+    {"section": "fridge", "severity": "major", "what": "Stale toast 'Okay, nothing changed. Your list is as it was.' from an earlier Cancel stays on screen after I had removed minced beef in Quick check, which tells me the opposite of what happened.", "screenshot": "/home/claude/uitest/run/slot4/015.png"},
+    {"section": "fridge", "severity": "major", "what": "No 'going off soon' view or advice on what to do with a food (cook it today, freeze it). Only past-date items and gone/still here. Expected a 'use soon' list with a 'what can I make with this' option.", "screenshot": "/home/claude/uitest/run/slot4/006.png"},
+    {"section": "quick_check", "severity": "minor", "what": "Counter shows '8 to check' but Quick check says '1 of 6'. Expected the same number.", "screenshot": "/home/claude/uitest/run/slot4/012.png"},
+    {"section": "fridge", "severity": "minor", "what": "'Mark old fresh food as gone' sits directly under Quick check and is easy to hit by mistake; the confirmation saved it, but its close X is only 34x38 px.", "screenshot": "/home/claude/uitest/run/slot4/010.png"},
+    {"section": "chat", "severity": "minor", "what": "Fridge pop-up messages are copied into the chat history, cluttering it with things I never said in chat.", "screenshot": "/home/claude/uitest/run/slot4/018.png"},
+    {"section": "chat", "severity": "minor", "what": "Weekly-summary answer buttons (None/A little...) stay in the element list hidden under the header after answering; could be tapped by accident.", "screenshot": "/home/claude/uitest/run/slot4/002.png"},
+    {"section": "you", "severity": "minor", "what": "'How Pronto uses your data' is at the very bottom of a long You page; someone who gets lost may not scroll that far.", "screenshot": "/home/claude/uitest/run/slot4/020.png"}
+  ],
+  "tasks": [
+    {"task": "ask Pronto a cooking question (for example how long leftovers keep)", "done": true, "actions": 3, "note": "Typed rice question, good answer in 13 s."},
+    {"task": "just look around and decide if you'd keep this app", "done": true, "actions": 3, "note": "Visited Fridge and You. Undecided, leaning no because of chat speed."},
+    {"task": "find a food that is about to go off and decide what to do with it", "done": true, "actions": 6, "note": "Only past-date foods shown. Used Quick check, skipped chicken by mis-tap, swiped minced beef to gone. Accidentally opened bulk 'mark gone' and cancelled."},
+    {"task": "tell Pronto you finished a food", "done": true, "actions": 3, "note": "Said 'we finished the feta' in chat; correct, but reply took 150 s."},
+    {"task": "find out what Pronto does with your data", "done": true, "actions": 2, "note": "You tab, 'How Pronto uses your data': clear short summary."}
+  ],
+  "would_keep_using": false,
+  "quote": "It's cute and the answers are fine, but I'm not waiting two and a half minutes for it to tick off a bit of feta."
+}

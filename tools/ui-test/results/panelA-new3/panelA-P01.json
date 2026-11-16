@@ -1,0 +1,29 @@
+{
+  "id": "panelA-P01",
+  "sections": {
+    "chat": {"used": true, "score": 3, "why": "Clean and dark, the green 'Add a receipt' card is obvious on day 1. But the + button and the card button open the same sheet, and the first time I picked 'Choose a photo' nothing happened and the sheet just vanished. The suggestion chips slide under the message box after the receipt reply, and the old sign-up messages are still sitting at the top of the chat."},
+    "replies": {"used": true, "score": 3, "why": "Short and to the point: 6 items, the shop, the total, then 'Looks right' or 'Something's off'. That part is good. But it says 'your fresh foods are fine for several days' while the badge right above it says the lasagne goes off in 2 days, so which is it? I also didn't read the long welcome and onboarding messages."},
+    "fridge": {"used": true, "score": 4, "why": "The empty state told me exactly what to do and had a button to get there. Once it was filled, 'Use first' with 'Ready lasagne, 2 days' was the first thing I saw, which is what I wanted. Shelves and the freezer are easy to scan. Small things: the intro says tapping a food marks it finished, the Use first box says tapping gives ideas, and beer and cereal count as 'foods' in my 'fridge'."},
+    "quick_check": {"used": false, "score": null, "why": ""},
+    "you": {"used": true, "score": 3, "why": "Everything is on one very long page. Streak, cooking time, holidays, settings links, then data right at the bottom, and I had to scroll twice to find it. The 'Leave and delete my data' button sits right on top of the tab bar. The data sheet itself is great: five bullets, plain words, and it names Claude."},
+    "receipt": {"used": true, "score": 3, "why": "When it worked it was fast (about 8 seconds) and correct, with a clear confirm step. But the first 'Choose a photo' tap opened no picker and gave no message, so I had to do the whole thing again."},
+    "overall": {"used": true, "score": 3, "why": "Looks modern, and the three tabs are easy. I got all three tasks done in about 16 actions, but a dead tap on the main feature and a long settings page annoyed me on day one."},
+    "easy_to_learn": {"used": true, "score": 3, "why": "Fridge and receipt were obvious from the screen. I had to guess that the data info was hidden at the bottom of 'You' rather than its own tab or a link near the top. I had to try the photo picker twice. I wasn't sure whether tapping a fridge food would delete it ('mark it finished') or show ideas."}
+  },
+  "issues": [
+    {"section": "receipt", "severity": "major", "what": "First tap on 'Choose a photo' (from the 'Add a receipt' card) opened no photo picker. The sheet closed with no message. It only worked on the second try via the + button. Expected the picker every time, or an error saying why not.", "screenshot": "/home/claude/uitest/run/slot1/008.png"},
+    {"section": "replies", "severity": "minor", "what": "Receipt reply says 'Your fresh foods are fine for several days' while the header badge says the lasagne must be used in 2 days. Expected the reply to name the lasagne as the thing to eat first.", "screenshot": "/home/claude/uitest/run/slot1/010.png"},
+    {"section": "chat", "severity": "minor", "what": "After the receipt reply, the suggestion chips are cut off behind the message box ('Only 15 minutes today' half hidden). Expected them to scroll fully into view.", "screenshot": "/home/claude/uitest/run/slot1/010.png"},
+    {"section": "chat", "severity": "minor", "what": "The 'Add a receipt' card button and the + button do the same thing, and the + is labelled 'Add a receipt' for screen readers but looks like a generic attach button. Two entry points to one sheet felt redundant.", "screenshot": "/home/claude/uitest/run/slot1/001.png"},
+    {"section": "fridge", "severity": "minor", "what": "Conflicting tap hints: the top says 'Tap a food to mark it finished', the Use first box says 'Tap one for ideas'. I was afraid to tap in case it removed the food.", "screenshot": "/home/claude/uitest/run/slot1/012.png"},
+    {"section": "you", "severity": "major", "what": "'How Pronto uses your data' is at the very bottom of a long You page, below streak, cooking time, holidays and four settings rows. It needed two scrolls to find. Expected it higher up, or a privacy link in the chat header.", "screenshot": "/home/claude/uitest/run/slot1/015.png"},
+    {"section": "you", "severity": "minor", "what": "'Leave and delete my data' button sits at y=794, overlapping the bottom tab bar (y=810). Easy to hit by accident or impossible to hit cleanly.", "screenshot": "/home/claude/uitest/run/slot1/015.png"}
+  ],
+  "tasks": [
+    {"task": "see what is in your fridge and what goes off first", "done": true, "actions": 2, "note": "At first the fridge was empty, with a clear message. After the receipt, 'Use first: Ready lasagne, 2 days' was right at the top. Also shown as a badge in the chat header."},
+    {"task": "add a supermarket receipt (photo)", "done": true, "actions": 6, "note": "The first 'Choose a photo' did nothing. It worked on the second try via +. Read in about 8 s, 6 items, confirmed with 'Looks right'."},
+    {"task": "find out what Pronto does with your data", "done": true, "actions": 4, "note": "Had to open You and scroll twice to reach 'Your data'. The summary sheet is short and clear."}
+  ],
+  "would_keep_using": true,
+  "quote": "Ok, the fridge thing is actually useful, but if the photo button ignores me again on the first try I'm deleting it."
+}
