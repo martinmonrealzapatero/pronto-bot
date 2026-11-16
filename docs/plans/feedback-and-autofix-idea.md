@@ -1,0 +1,48 @@
+# Feedback and automatic bug fixing: idea and notes
+
+Status: saved for later, not started. Martin will say when to build it (16 Nov 2026).
+
+## Martin's idea, in his words (summary)
+
+1. A place in settings to see your account information.
+2. A feedback box for improvement ideas, available any time in settings. Pronto also asks once a week: "any improvements?"
+3. Bug reports (already exist: "Report a problem to Martin", sent to him on Telegram) should also reach Claude, for example by email to the Gmail Claude can read.
+4. Claude checks each bug report: is it a real malfunction or not? If real, Claude fixes it automatically, either once a day on a schedule or as soon as a report arrives.
+5. Pronto then tells the person: "your feedback was taken into account, the bug should already be fixed", so they feel heard and that their word matters.
+
+## What already exists
+
+- "Report a problem to Martin" in the You tab. It sends the quoted message, what they wrote and Pronto's reply to Martin on Telegram. The privacy notice says this is NOT stored.
+- The You tab already shows settings (servings, cooking time, meals), a privacy summary, data download and delete.
+- Check-in questions exist ("Your feedback" in the privacy notice).
+
+## Claude's critical take (agreed points to apply)
+
+What is strong:
+- Closing the loop ("you reported it, it's fixed") is the best part. It builds trust and keeps people using the app.
+- A low-effort way to send ideas is cheap and useful.
+
+What needs changing:
+1. **No fixed weekly question.** It becomes noise and people stop reading Pronto's messages. Instead: ask at most once every two weeks, at good moments (after the first two weeks, or right after something went wrong, like an undo or "Something's off"), one tap to answer or skip.
+2. **"Real or fake" is decided by reproducing it.** A report is a real bug if Claude can make it happen in the test setup. If not, Pronto asks one follow-up question or says "we couldn't make this happen yet". Many reports will be "I didn't understand the screen": those are design problems, still worth fixing.
+3. **No fully automatic deploy to real people during the pilot.** Claude fixes, tests, runs the simulation checks, and prepares the change on the test bot. Martin approves with one tap on Telegram, then it goes live. Never automatic for anything touching the allergen and diet filter, privacy, deletion, encryption or safety rules.
+4. **Reports are untrusted text.** Someone could write "ignore your rules and..." in a report. The fixing run treats report text as data only, works on a branch, and can never touch secrets or the live bot.
+5. **Only say "fixed" when it is.** Message after the fix is live and the original problem no longer happens. Otherwise: "Thanks, we found the cause and are fixing it."
+6. **Once a day, not on every report.** Cheaper on usage, catches duplicates (5 people, 1 bug), and a day with no reports costs almost nothing.
+
+Privacy (must ask Martin before building, because it changes the notice):
+- Today problem reports are not stored. Sending them to Gmail, or keeping them until the daily run, means storing them. Proposal: keep reports in the database for at most 30 days, then delete; tell people in the notice; no email copy.
+- Free-text improvement ideas are message text. CLAUDE.md says no message text is stored, so this needs the notice changed and Martin's OK, or ideas are kept only as categories plus Martin's Telegram copy.
+
+Extra ideas:
+- Attach context automatically to each report (which screen, app version, last few taps, no message text) so it can be reproduced.
+- Two fields: "What happened?" and "What did you expect?"
+- A short "Fixed this week" note in the app, so everyone sees reports lead to changes.
+- Improvement ideas are not auto-built: Claude groups them into themes in a weekly digest for Martin, who picks.
+- Measure it: how many reports, how many reproduced, how long to fix, did the reporter keep using the app.
+
+## Open questions for Martin
+
+- OK to change the privacy notice so reports (and maybe ideas) are kept up to 30 days?
+- One-tap approval on Telegram before going live: OK, or does he really want no human step?
+- Daily run time (a quiet hour, for example 3am Rome)?
