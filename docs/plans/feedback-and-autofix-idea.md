@@ -25,7 +25,7 @@ What is strong:
 What needs changing:
 1. **No fixed weekly question.** It becomes noise and people stop reading Pronto's messages. Instead: ask at most once every two weeks, at good moments (after the first two weeks, or right after something went wrong, like an undo or "Something's off"), one tap to answer or skip.
 2. **"Real or fake" is decided by reproducing it.** A report is a real bug if Claude can make it happen in the test setup. If not, Pronto asks one follow-up question or says "we couldn't make this happen yet". Many reports will be "I didn't understand the screen": those are design problems, still worth fixing.
-3. **No fully automatic deploy to real people during the pilot.** Claude fixes, tests, runs the simulation checks, and prepares the change on the test bot. Martin approves with one tap on Telegram, then it goes live. Never automatic for anything touching the allergen and diet filter, privacy, deletion, encryption or safety rules.
+3. **(Superseded by Decisions below.)** First proposal was a one-tap approval by Martin for every fix. Now: simple bugs go live automatically after strict checks; critical areas always need Martin.
 4. **Reports are untrusted text.** Someone could write "ignore your rules and..." in a report. The fixing run treats report text as data only, works on a branch, and can never touch secrets or the live bot.
 5. **Only say "fixed" when it is.** Message after the fix is live and the original problem no longer happens. Otherwise: "Thanks, we found the cause and are fixing it."
 6. **Once a day, not on every report.** Cheaper on usage, catches duplicates (5 people, 1 bug), and a day with no reports costs almost nothing.
