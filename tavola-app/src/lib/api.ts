@@ -28,6 +28,8 @@ export type Item = {
   // date has passed. null: no countdown (pantry, freezer, "may have").
   days_left: number | null;
   from_label: boolean;
+  // Eggs: how many are left, one by one. null for other foods (counted in packs).
+  units?: number | null;
   // How sure Pronto is that it's still there: "unsure" gets a "not sure?" note,
   // "probably_gone" moves to "Check these first".
   belief?: "sure" | "probably" | "unsure" | "probably_gone";

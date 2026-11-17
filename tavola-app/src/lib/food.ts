@@ -133,7 +133,7 @@ export const SPOTS: { key: Spot; label: string }[] = [
 
 // How much is left, in plain words.
 export function amount(i: Item): string {
-  const packs = i.packs > 1 ? `${i.packs} packs` : "1 pack";
+  const packs = i.units != null ? `${i.units} ${i.units === 1 ? "egg" : "eggs"}` : i.packs > 1 ? `${i.packs} packs` : "1 pack";
   const state: Record<string, string> = { full: "unopened", partly: "opened", low: "running low", may_have: "you may have some" };
   return state[i.status] ? `${packs}, ${state[i.status]}` : packs;
 }

@@ -113,11 +113,20 @@ async function firstSignUp(authId: string): Promise<{ chat: number; pid: string 
   return { chat, pid: made?.id ?? null };
 }
 
+// Eggs left: what the person set, or the number on the pack ("Organic eggs 6",
+// "UOVA X10") times the packs, or 6 a pack when the receipt doesn't say.
+function eggsLeft(r: { units_left: number | null; name: string; raw_text: string | null; pack_count: number }): number {
+  if (r.units_left !== null && r.units_left !== undefined) return r.units_left;
+  const m = `${r.name} ${r.raw_text ?? ""}`.match(/(?:\bx\s*|\b)(4|6|8|10|12|15|18|20|24|30)\b/i);
+  return (m ? Number(m[1]) : 6) * Math.max(1, r.pack_count || 1);
+}
+
 async function kitchen(pid: string) {
   const belief = await beliefs(pid);
   const rows = await sql`
     select i.id, i.name, i.food_group, i.storage, i.status, i.est_use_by::text as use_by, i.pack_count,
       i.frozen_at::date::text as frozen, i.shelf_life_source = 'pack_date' as from_label, i.is_staple,
+      i.units_left, i.raw_text,
       (i.est_use_by - (now() at time zone coalesce(p.time_zone, 'Europe/Rome'))::date)::int as days_left
     from items i join participants p on p.id = i.participant_id
     where i.participant_id = ${pid} and i.status <> 'gone'
@@ -132,6 +141,8 @@ async function kitchen(pid: string) {
     // How sure Pronto is that it's still there (belief.ts): "unsure" gets a
     // small mark, "probably_gone" moves to "Check these first".
     belief: belief.get(r.id)?.belief ?? "sure",
+    // Eggs are counted one by one; everything else by packs.
+    units: r.food_group === "eggs" ? eggsLeft(r as any) : null,
   }));
 }
 
@@ -325,6 +336,32 @@ Deno.serve(async (req) => {
           returning i.id`;
         if (!it) return json({ error: "food not found" }, 404);
         await logEvent(pid, "date_set", { where: "app" });
+        return json({ status: "approved", items: await kitchen(pid) });
+      }
+
+      case "set_count": {
+        // How many are left: eggs one by one, other foods by packs. Zero
+        // means finished, done like the Finished tap. No AI call.
+        const id = String(body.id ?? ""), n = Number(body.count);
+        if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) return json({ error: "food not found" }, 400);
+        if (!Number.isInteger(n) || n < 0 || n > 99) return json({ error: "That number doesn't look right." }, 400);
+        const [it] = await sql`
+          select i.food_group, i.status, i.storage, p.status as person from items i join participants p on p.id = i.participant_id
+          where i.id = ${id} and i.participant_id = ${pid}`;
+        if (!it || it.person !== "approved" || it.status === "gone") return json({ error: "food not found" }, 404);
+        if (n === 0) {
+          const { newIds } = await run({
+            callback_query: { id: `app:${updateId()}`, from, data: `ka:finished:${id}`, message: { message_id: -1, chat: chatRef, text: "" } },
+          });
+          return json({ status: "approved", feed: await feed(pid, newIds), items: await kitchen(pid) });
+        }
+        if (it.food_group === "eggs") {
+          await sql`update items set units_left = ${n}, checked_at = now(),
+            status = case when status = 'full' then 'partly' else status end where id = ${id}`;
+        } else {
+          await sql`update items set pack_count = ${n}, checked_at = now() where id = ${id}`;
+        }
+        await logEvent(pid, "count_set", { where: "app", eggs: it.food_group === "eggs" });
         return json({ status: "approved", items: await kitchen(pid) });
       }
 

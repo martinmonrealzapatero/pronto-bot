@@ -4,6 +4,7 @@
 set -e
 psql -q -h /tmp -p 54329 -U postgres -d postgres -c "select pg_terminate_backend(pid) from pg_stat_activity where datname='pronto' and pid <> pg_backend_pid()" > /dev/null
 pg_restore -h /tmp -p 54329 -U postgres -d pronto --clean --if-exists -j 4 /home/claude/uitest/stages.dump 2> /tmp/restore.err || true
+psql -q -h /tmp -p 54329 -U postgres -d pronto -f /home/claude/pronto-bot/supabase/migrations/20261117110000_items_units_left.sql
 psql -q -h /tmp -p 54329 -U postgres -d pronto -c "delete from auth_deletions where auth_user_id::text like '00000000-0000-4000-8000-0000000%'"
 for id in "$@"; do
   seed=$(python3 -c "import json;print([p['dice_seed'] for p in json.load(open('/home/claude/uitest/results/panelA/personas.json')) if p['id']=='$id'][0])")

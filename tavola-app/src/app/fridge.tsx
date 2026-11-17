@@ -78,6 +78,8 @@ export default function Fridge() {
   // Editing the use-by date in the food card: the date being set, before Save.
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState<string | null>(null);
+  // Changing how many are left: eggs one by one, foods bought in several packs by pack.
+  const [counting, setCounting] = useState<number | null>(null);
   const [since, setSince] = useState<number | null>(null);
   const [swiping, setSwiping] = useState<Item[] | null>(null);
   const items = feed.kitchen;
@@ -122,7 +124,7 @@ export default function Fridge() {
       .sort((a, b) => (a.days_left ?? 999) - (b.days_left ?? 999));
     return (
       <View style={s.grid}>
-        {tiles.map((i) => <Square key={i.id} item={i} onOpen={() => { setEditing(false); setOpen(i); }} />)}
+        {tiles.map((i) => <Square key={i.id} item={i} onOpen={() => { setEditing(false); setCounting(null); setOpen(i); }} />)}
       </View>
     );
   };
@@ -243,7 +245,7 @@ export default function Fridge() {
         <SwipeCheck foods={swiping} onAnswer={(i, have) => feed.swipe(i, have)} onClose={() => { setSwiping(null); load(); }} />
       )}
       <Modal visible={!!open} transparent animationType="slide" onRequestClose={() => setOpen(null)}>
-        <Pressable style={s.scrim} onPress={() => { setOpen(null); setEditing(false); }} accessibilityLabel="Close" />
+        <Pressable style={s.scrim} onPress={() => { setOpen(null); setEditing(false); setCounting(null); }} accessibilityLabel="Close" />
         {open && (
           <View style={[s.sheet, glow.panel]} accessibilityViewIsModal>
             <View style={{ flexDirection: "row", alignItems: "center", gap: space(4) }}>
@@ -290,6 +292,25 @@ export default function Fridge() {
                 </View>
               )
             )}
+            {open.storage !== "freezer" && (open.units != null || open.packs > 1) && (
+              counting === null ? (
+                <View style={{ marginTop: space(3), flexDirection: "row", alignItems: "center", gap: space(2) }}>
+                  <T kind="small" style={{ flex: 1 }}>{open.units != null ? "Used some eggs?" : "Used one of the packs?"}</T>
+                  <Action kind="quiet" label="Change how many" onPress={() => setCounting(open.units ?? open.packs)} />
+                </View>
+              ) : (
+                <View style={{ marginTop: space(3), gap: space(2) }} accessibilityLabel="How many are left">
+                  <T kind="small">{open.units != null ? "Eggs left" : "Packs left"}</T>
+                  <View style={{ flexDirection: "row", alignItems: "center", gap: space(2) }}>
+                    <Action kind="plain" label="−" onPress={() => setCounting(Math.max(0, counting - 1))} />
+                    <Text style={[s.factValue, { flex: 1, textAlign: "center" }]} accessibilityLiveRegion="polite">{counting}</Text>
+                    <Action kind="plain" label="+" onPress={() => setCounting(Math.min(99, counting + 1))} />
+                  </View>
+                  <Action kind="strong" label={counting === 0 ? "Save: all used up" : "Save"} disabled={!!feed.busy}
+                    onPress={() => feed.setCount(open, counting).then(() => { setCounting(null); setOpen(null); }).catch(() => {})} />
+                </View>
+              )
+            )}
             <View style={s.actions}>
               {choices(open).map(([label, what], n) => (
                 <Action key={what} kind={n === 0 ? "strong" : "plain"} label={label} disabled={!!feed.busy} onPress={() => change(open, what)} />
@@ -303,7 +324,7 @@ export default function Fridge() {
               </View>
             )}
             <View style={{ marginTop: space(3) }}>
-              <Action kind="quiet" label="Close" onPress={() => { setOpen(null); setEditing(false); }} />
+              <Action kind="quiet" label="Close" onPress={() => { setOpen(null); setEditing(false); setCounting(null); }} />
             </View>
           </View>
         )}
