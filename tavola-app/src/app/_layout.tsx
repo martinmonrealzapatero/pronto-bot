@@ -11,16 +11,20 @@ import SignIn from "../lib/sign-in";
 import { useFeed } from "../lib/feed";
 import { Avatar, T, styles, ring, ringRound } from "../lib/ui";
 
-// Three places, like the apps people already know: Pronto (the chat is home),
-// the fridge, and you. Adding a receipt lives in the chat's + button.
+// Three places, each "yours" (Martin, 17 November: it should feel personal),
+// and a + in the middle to add a receipt from anywhere.
 const TABS = [
-  { href: "/", label: "Pronto", say: "Chat with Pronto" },
-  { href: "/fridge", label: "Fridge", say: "Your fridge" },
-  { href: "/profile", label: "You", say: "Your profile" },
+  { href: "/", label: "My Pronto", say: "Chat with Pronto" },
+  { href: "/fridge", label: "My fridge", say: "Your fridge" },
+  { href: "/receipt", label: "Add receipt", say: "Add a receipt" },
+  { href: "/profile", label: "My profile", say: "Your profile" },
 ] as const;
 
 function Icon({ href, on }: { href: string; on: boolean }) {
   if (href === "/") return <View style={{ opacity: on ? 1 : 0.7 }}><Avatar size={26} /></View>;
+  if (href === "/receipt") return (
+    <View style={s.plus} importantForAccessibility="no"><Text style={s.plusText}>+</Text></View>
+  );
   return (
     <Text style={[s.icon, { opacity: on ? 1 : 0.6 }]} importantForAccessibility="no">{href === "/fridge" ? "🧊" : "👤"}</Text>
   );
@@ -32,7 +36,7 @@ function TabBar() {
   return (
     <View style={[s.bar, glow.tabBar, { paddingBottom: Math.max(insets.bottom, space(2)) }]} accessibilityRole="tablist">
       {TABS.map((t) => {
-        const on = t.href === "/" ? path === "/" || path === "/receipt" : path.startsWith(t.href);
+        const on = t.href === "/" ? path === "/" : path.startsWith(t.href);
         return (
           <Pressable key={t.href} accessibilityRole="tab" accessibilityLabel={t.say} accessibilityState={{ selected: on }}
             onPress={() => router.navigate(t.href)}
@@ -99,5 +103,7 @@ const s = StyleSheet.create({
   tab: { flex: 1, alignItems: "center", gap: 3, minHeight: 52, justifyContent: "center", maxWidth: 160 },
   icon: { fontSize: 22, lineHeight: 26 },
   tabText: { fontFamily: font.body, fontSize: size.xs, color: color.muted },
+  plus: { width: 30, height: 30, borderRadius: 15, backgroundColor: color.mint, alignItems: "center", justifyContent: "center" },
+  plusText: { fontFamily: font.bodyBold, fontSize: 22, lineHeight: 24, color: color.ink ?? "#0b1210" },
   dot: { width: 4, height: 4, borderRadius: 2, backgroundColor: "transparent" },
 });

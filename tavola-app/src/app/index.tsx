@@ -24,6 +24,8 @@ const STARTERS = ["What should I cook tonight?", "What's in my fridge?", "Only 1
 
 export default function Home() {
   const feed = useFeed();
+  // What was done in the Fridge stays in the Fridge: the chat shows only the conversation.
+  const chatItems = feed.items.filter((m) => !m.quiet);
   const [text, setText] = useState("");
   const [adding, setAdding] = useState(false);
   const scroll = useRef<ScrollViewInstance>(null);
@@ -41,15 +43,15 @@ export default function Home() {
   // last (UI round 1: the idea itself scrolled off the top, only its buttons showed).
   const tops = useRef(new Map<string, number>());
   const lastSeen = useRef<number | null>(null);
-  const count = feed.items.length + feed.mine.length;
+  const count = chatItems.length + feed.mine.length;
   useEffect(() => {
     setTimeout(() => {
       const prev = lastSeen.current;
-      const firstNew = prev === null ? null : feed.items.find((m) => m.id > prev);
+      const firstNew = prev === null ? null : chatItems.find((m) => m.id > prev);
       const y = firstNew ? tops.current.get(`p${firstNew.id}`) : undefined;
       if (y !== undefined && prev !== null) scroll.current?.scrollTo({ y: Math.max(0, y - 12), animated: true });
       else scroll.current?.scrollToEnd({ animated: true });
-      if (feed.items.length) lastSeen.current = feed.items[feed.items.length - 1].id;
+      if (chatItems.length) lastSeen.current = chatItems[chatItems.length - 1].id;
     }, 120);
   }, [count, feed.busy]);
 
@@ -65,9 +67,9 @@ export default function Home() {
   // question may have scrolled away or expired). While you're answering, the
   // questions themselves are the next step, so the card stays out of the way.
   const [started, setStarted] = useState(false);
-  const last = feed.items[feed.items.length - 1];
+  const last = chatItems[chatItems.length - 1];
   const justNow = !!last && Date.now() - new Date(last.at).getTime() < 30 * 60 * 1000;
-  const setupAsked = started || justNow || feed.items.slice(-3).some((m) => m.buttons.flat().some((b) => /^(tz:|m:|c:|b:|bd:)/.test(b.data ?? "")));
+  const setupAsked = started || justNow || chatItems.slice(-3).some((m) => m.buttons.flat().some((b) => /^(tz:|m:|c:|b:|bd:)/.test(b.data ?? "")));
   const firstReceipt = approved && !setup && feed.kitchen !== null && items.length === 0;
   const streak = feed.week?.run ? feed.week.run.match(/\d+/)?.[0] : null;
   const busy = !!feed.busy;
@@ -88,7 +90,7 @@ export default function Home() {
   }
 
   // The conversation: Pronto's messages, with what you typed this visit in between.
-  const recent = feed.items.slice(-30);
+  const recent = chatItems.slice(-30);
   const thread: ({ kind: "pronto"; m: FeedItem } | { kind: "mine"; text: string; key: number })[] = [];
   for (const m of recent) {
     for (const x of feed.mine.filter((x) => x.after < m.id && !thread.some((t) => t.kind === "mine" && t.key === x.key))) {
@@ -123,7 +125,7 @@ export default function Home() {
         </View>
 
         <ScrollView ref={scroll} style={{ flex: 1 }} contentContainerStyle={[styles.column, { paddingTop: space(2), paddingBottom: space(6) }]}>
-          {feed.items.length === 0 && !busy && (
+          {chatItems.length === 0 && !busy && (
             <View style={s.hello}>
               <Image source={prontoFull} style={s.mascot} accessibilityLabel="Pronto, a smiling fridge in a chef's hat" />
               <T kind="title" style={{ textAlign: "center" }}>Hi, I'm Pronto.</T>

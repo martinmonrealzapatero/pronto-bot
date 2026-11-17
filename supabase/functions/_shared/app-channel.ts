@@ -48,7 +48,7 @@ async function participantFor(chatId: number): Promise<string | null> {
   return p?.id ?? null;
 }
 
-export type FeedItem = { id: number; text: string; buttons: { text: string; data?: string; url?: string }[][]; html: boolean; at: string };
+export type FeedItem = { id: number; text: string; buttons: { text: string; data?: string; url?: string }[][]; html: boolean; at: string; quiet?: boolean };
 
 // The Telegram-shaped calls Pronto makes, answered for an app user.
 export async function appTelegram(method: string, body: Record<string, any>) {
@@ -90,16 +90,22 @@ export async function appTelegram(method: string, body: Record<string, any>) {
 const appButtons = (rows: any[][] | undefined) =>
   (rows ?? []).map((row) => row.map((b) => (typeof b?.text === "string" ? { ...b, text: forApp(b.text) } : b)));
 
+// Messages that belong to the Fridge only: never listed in the chat.
+export async function quiet(pid: string, ids: number[]) {
+  if (ids.length) await sql`update app_messages set quiet = true where participant_id = ${pid} and id = any(${ids})`;
+}
+
 export async function feed(pid: string, ids: number[] | null, afterId = 0): Promise<FeedItem[]> {
   const rows = ids
-    ? await sql`select id, payload, updated_at from app_messages where participant_id = ${pid} and id = any(${ids}) order by id`
-    : await sql`select id, payload, updated_at from app_messages where participant_id = ${pid} and id > ${afterId} order by id`;
+    ? await sql`select id, payload, updated_at, quiet from app_messages where participant_id = ${pid} and id = any(${ids}) order by id`
+    : await sql`select id, payload, updated_at from app_messages where participant_id = ${pid} and id > ${afterId} and not quiet order by id`;
   const out: FeedItem[] = [];
   for (const r of rows) {
     const m = JSON.parse((await decrypt(r.payload)) ?? "{}");
     out.push({
       id: Number(r.id), text: m.text ?? "", html: !!m.html, at: new Date(r.updated_at).toISOString(),
       buttons: (m.buttons ?? []).map((row: any[]) => row.map((b) => ({ text: b.text, data: b.callback_data, url: b.url }))),
+      ...(r.quiet ? { quiet: true } : {}),
     });
   }
   return out;

@@ -20,7 +20,7 @@ export const supabase = createClient(URL || "http://localhost", KEY || "local", 
 export const devMode = !!DEV_USER;
 
 export type Button = { text: string; data?: string; url?: string };
-export type FeedItem = { id: number; text: string; html: boolean; at: string; buttons: Button[][] };
+export type FeedItem = { id: number; text: string; html: boolean; at: string; buttons: Button[][]; quiet?: boolean };
 export type Item = {
   id: string; name: string; group: string; storage: string; status: string;
   use_by: string | null; packs: number; frozen: string | null;

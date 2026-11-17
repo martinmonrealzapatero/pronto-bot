@@ -21,7 +21,7 @@ import { sql } from "../_shared/db.ts";
 import { logError } from "../_shared/log.ts";
 import { handleUpdate, nextSetupStep } from "../telegram/handler.ts";
 import { awayChange } from "../_shared/free-text.ts";
-import { APP_CHAT_BASE, feed, inAppRequest, processAuthDeletions, saveUpload } from "../_shared/app-channel.ts";
+import { APP_CHAT_BASE, feed, inAppRequest, processAuthDeletions, quiet, saveUpload } from "../_shared/app-channel.ts";
 import { shortName } from "../_shared/fridge-view.ts";
 import { logEvent } from "../_shared/events.ts";
 import { sendMessage } from "../_shared/telegram.ts";
@@ -232,6 +232,8 @@ Deno.serve(async (req) => {
             reply_markup: { inline_keyboard: mine.buttons.map((row) => row.map((b) => (b.url ? { text: b.text, url: b.url } : { text: b.text, callback_data: b.data }))) },
           } },
         });
+        const [q] = await sql`select quiet from app_messages where id = ${id} and participant_id = ${pid}`;
+        if (q?.quiet) await quiet(pid, newIds);
         return reply([...new Set([id, ...newIds])]);
       }
 
@@ -300,6 +302,7 @@ Deno.serve(async (req) => {
       }
       case "clear_old": {
         const { newIds } = await inAppRequest(() => sendMessage(chat, T.clearOldAsk, clearAskKeyboard("old")));
+        await quiet(pid, newIds);
         return reply(newIds);
       }
 
@@ -317,6 +320,7 @@ Deno.serve(async (req) => {
         const { newIds } = await run({
           callback_query: { id: `app:${updateId()}`, from, data: `ka:${change}:${id}`, message: { message_id: -1, chat: chatRef, text: "" } },
         });
+        await quiet(pid, newIds);
         return json({ status: "approved", feed: await feed(pid, newIds), items: await kitchen(pid) });
       }
 
@@ -353,6 +357,7 @@ Deno.serve(async (req) => {
           const { newIds } = await run({
             callback_query: { id: `app:${updateId()}`, from, data: `ka:finished:${id}`, message: { message_id: -1, chat: chatRef, text: "" } },
           });
+          await quiet(pid, newIds);
           return json({ status: "approved", feed: await feed(pid, newIds), items: await kitchen(pid) });
         }
         if (it.food_group === "eggs") {

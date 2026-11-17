@@ -124,11 +124,12 @@ export function spot(i: Item): Spot {
 }
 
 export const SPOTS: { key: Spot; label: string }[] = [
-  { key: "top", label: "Top shelf" },
-  { key: "middle", label: "Middle shelf" },
-  { key: "bottom", label: "Bottom shelf" },
-  { key: "drawer", label: "Fruit and veg drawer" },
-  { key: "door", label: "Door" },
+  // Each shelf says what's on it (Martin, 17 November).
+  { key: "top", label: "Top shelf · dairy and eggs" },
+  { key: "middle", label: "Middle shelf · cheese, ham, sauces and ready food" },
+  { key: "bottom", label: "Bottom shelf · raw meat and fish" },
+  { key: "drawer", label: "Drawer · fruit and veg" },
+  { key: "door", label: "Door · drinks" },
 ];
 
 // How much is left, in plain words.
