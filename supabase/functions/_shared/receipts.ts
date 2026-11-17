@@ -21,6 +21,8 @@ const STAPLE_KINDS = [
   "cured_meat", "cheese", "milk", "spreads", "",
 ];
 const STORAGE = ["fridge", "freezer", "pantry", "counter"];
+// The app's bundled food pictures (tavola-app/src/lib/icons.ts).
+export const ICON_KEYS = ["🥨", "🍿", "🛍️", "🍘", "🥑", "🥓", "🍌", "🧺", "🫘", "🍺", "🫑", "🧃", "🫐", "🥣", "🍞", "🥦", "🧈", "🥫", "🥕", "🧀", "🍒", "🍫", "🥥", "🍚", "🍪", "🥐", "🥒", "🥩", "💧", "🌽", "🥚", "🍆", "🐟", "🫓", "🍽️", "🧄", "🥛", "🍇", "🌿", "🍯", "☕", "🌶️", "🍨", "🎃", "🥝", "🥬", "🍋", "🥭", "🍈", "🍄", "🫒", "🧅", "🦪", "🫛", "🍑", "🥜", "🍐", "🍍", "🍕", "🍲", "🥔", "🍗", "🍎", "🧂", "🌱", "🌾", "🍰", "🦐", "🍝", "🦑", "🍓", "🥙", "🍊", "🍵", "🍅", "🍉", "🍷"];
 
 // Shelf life: see shelf-life.ts (one strategy for every food). SHELF_DAYS is
 // the cautious fallback when the reading gives no estimate.
@@ -60,6 +62,7 @@ export type Line = {
   discount_eur: number;
   storage: string;
   keeps_days?: number; // how long this product usually keeps unopened, from purchase
+  icon?: string; // one of ICON_KEYS
   confidence: number;
   staple_kind: string;
   question: string;
@@ -83,6 +86,7 @@ Rules:
 - Attach each discount line to the item above it, as discount_eur (a positive number). Merge repeated items into one line with pack_count, and price_eur as the sum of their prices.
 - raw_text is the line as printed. name is a short, plain English name without the brand or store name, at most 4 words (for example "Pumpkin ravioli", "Minced beef", "Coconut skyr"). Never invent sizes or weights.
 - Assign one food_group and a storage place, where most people in Italy keep it. Anything sold in the chilled aisle goes in the fridge (for example piadina, wraps, fresh pasta, skyr, yoghurt, cheese, ham, chilled fish and meat), and so do berries, grapes, cherries, salad and most fresh vegetables. Fruit that keeps fine at room temperature (apples, pears, citrus, kiwis, bananas, avocados, stone fruit), potatoes, onions, garlic and bakery loaves go on the counter. Use pantry for dry, tinned, jarred or bottled goods that keep closed at room temperature. Use freezer only when the line says the product is frozen (SURGELATO, SURG., CONGELATO, FROZEN) or it is sold only frozen (ice cream, frozen vegetables); fresh fish, meat and fruit are never freezer otherwise.
+- icon: the one picture from the list in the schema that best shows what this food is (taralli or crackers 🥨, crisps and snacks 🍿, nuts 🥜, biscuits 🍪, rice cakes 🍘). If none fits, 🛍️. Never a picture of a different food.
 - keeps_days: how many days this exact product usually keeps unopened after purchase, kept where you said, judged from how it is sold (vacuum-packed or whole cured meat keeps weeks; sliced at the counter a few days; protective-atmosphere bread, piadina and fresh filled pasta keep weeks; raw meat and fish a few days). Use the short end of the usual range.
 - staple_kind: if the item is a typical breakfast or snack food, say which (for example skyr or yoghurt is yoghurt_or_skyr, milk is milk); otherwise an empty string.
 - total_eur is the total printed on the receipt (TOTALE). If no total line is printed (for example the top half of a long receipt), total_eur is 0. Never add up the lines yourself. purchased_on is the purchase date printed on the receipt (usually near the top or bottom, for example 22/10/2026), written as YYYY-MM-DD, or an empty string only if no date is printed.
@@ -115,6 +119,7 @@ const SCHEMA = {
           discount_eur: { type: "number" },
           storage: { type: "string", enum: STORAGE },
           keeps_days: { type: "integer" },
+          icon: { type: "string", enum: ICON_KEYS },
           confidence: { type: "number" },
           staple_kind: { type: "string", enum: STAPLE_KINDS },
           question: { type: "string" },
@@ -133,7 +138,7 @@ const SCHEMA = {
         },
         required: [
           "raw_text", "name", "food_group", "pack_count", "price_eur", "discount_eur",
-          "storage", "keeps_days", "confidence", "staple_kind", "question", "options",
+          "storage", "keeps_days", "icon", "confidence", "staple_kind", "question", "options",
         ],
         additionalProperties: false,
       },
@@ -410,6 +415,11 @@ export async function saveReading(participantId: string, receiptId: string, x: E
     : new Set<string>();
 
   const reported = await reportedFor(keys);
+  // Where this person keeps foods they moved before (latest choice per name).
+  const habits = new Map<string, string>();
+  for (const r of await sql`
+    select distinct on (lower(name)) lower(name) as name, storage from items
+    where participant_id = ${participantId} and storage_by_person order by lower(name), created_at desc`) habits.set(r.name, r.storage);
   await sql`delete from items where receipt_id = ${receiptId}`;
   const extractedText = lines
     .map((l) => `${mask(l.raw_text)}  ${l.price_eur.toFixed(2)}${l.discount_eur ? `  -${l.discount_eur.toFixed(2)}` : ""}`)
@@ -424,6 +434,10 @@ export async function saveReading(participantId: string, receiptId: string, x: E
       extracted_text = ${extractedText}
     where id = ${receiptId}`;
 
+  const placeFor = (l: Line, confidence: number): string => {
+    const kept = habits.get(mask(l.name).toLowerCase());
+    return kept && ["fruit_veg_hardy", "bread", "eggs"].includes(l.food_group) ? kept : storageFor(l.food_group, frozenOnlyIfSaid(l), confidence);
+  };
   const useFirst: string[] = [];
   const discounted: string[] = [];
   const daysFor: number[] = [];
@@ -449,13 +463,13 @@ export async function saveReading(participantId: string, receiptId: string, x: E
       insert into items (
         receipt_id, participant_id, raw_text, name, food_group, pack_count, pack_size, size_source,
         storage, est_use_by, shelf_life_source, price_eur, discount_eur, status, stock_basis,
-        is_staple, staple_kind, confidence
+        is_staple, staple_kind, confidence, icon
       ) values (
         ${receiptId}, ${participantId}, ${raw}, ${mask(l.name)}, ${l.food_group}, ${Math.max(1, l.pack_count || 1)},
         ${size}, ${size ? "printed" : "unknown"},
-        ${storageFor(l.food_group, frozenOnlyIfSaid(l), confidence)}, ${useBy}, 'category_default',
+        ${placeFor(l, confidence)}, ${useBy}, 'category_default',
         ${l.price_eur}, ${l.discount_eur || 0}, 'full', 'known',
-        ${!!staple}, ${l.staple_kind || null}, ${confidence}
+        ${!!staple}, ${l.staple_kind || null}, ${confidence}, ${l.icon && ICON_KEYS.includes(l.icon) ? l.icon : null}
       ) returning id`;
     // Staples are never "use first"; their stock is only ever "may have".
     if (!staple && FRESH_GROUPS.includes(l.food_group) && days <= USE_FIRST_DAYS) useFirst.push(mask(l.name));

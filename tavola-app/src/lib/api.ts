@@ -30,6 +30,8 @@ export type Item = {
   from_label: boolean;
   // Eggs: how many are left, one by one. null for other foods (counted in packs).
   units?: number | null;
+  // The picture picked while reading the receipt (one of the bundled icons), or null.
+  icon?: string | null;
   // How sure Pronto is that it's still there: "unsure" gets a "not sure?" note,
   // "probably_gone" moves to "Check these first".
   belief?: "sure" | "probably" | "unsure" | "probably_gone";

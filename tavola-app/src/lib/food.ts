@@ -81,7 +81,10 @@ const BY_NAME: [RegExp, string][] = [
   [/\bolio\b|\boil\b/i, "🫒"],
   [/\bsale\b|\bsalt\b/i, "🧂"],
   [/frutta secca|noci|\bnuts?\b|mandorl|almond|nocciol|hazelnut|arachid|peanut|pistacch|anacard|cashew/i, "🥜"],
-  [/patatin|chips|crisps/i, "🥔"],
+  // Snacks each get their own picture (Martin, 17 November).
+  [/taralli|tarallin|cracker|grissin|breadstick|pretzel|salatin|friselle/i, "🥨"],
+  [/patatin|chips|crisps|\bsnacks?\b|popcorn|pop corn|nachos|tortilla chips|fonzies|pringles/i, "🍿"],
+  [/gallett|rice cake|corn cake/i, "🍘"],
 ];
 
 // Words that mean a fruit, for the fallback below: an unknown fruit must
@@ -101,10 +104,15 @@ const BY_GROUP: Record<string, string> = {
   fruit_veg_hardy: "🧺", dairy: "🧀", eggs: "🥚", bread: "🍞", pantry: "🥫", drink: "🧃",
 };
 
+// The picture chosen while reading the receipt comes first; then the name;
+// when nothing fits, a neutral shopping bag, never a specific wrong picture
+// (Martin, 17 November: taralli showed a tomato tin).
 export function emoji(i: Item): string {
+  if (i.icon) return i.icon;
   for (const [re, e] of BY_NAME) if (re.test(i.name)) return e;
   if (FRUIT.test(i.name)) return "🧺";
-  return BY_GROUP[i.group] ?? "🍽️";
+  if (i.group === "pantry") return "🛍️";
+  return BY_GROUP[i.group] ?? "🛍️";
 }
 
 // Where a food sits, like in a real kitchen: the freezer on top, fridge
@@ -123,13 +131,14 @@ export function spot(i: Item): Spot {
   return "middle";
 }
 
-export const SPOTS: { key: Spot; label: string }[] = [
-  // Each shelf says what's on it (Martin, 17 November).
-  { key: "top", label: "Top shelf · dairy and eggs" },
-  { key: "middle", label: "Middle shelf · cheese, ham, sauces and ready food" },
-  { key: "bottom", label: "Bottom shelf · raw meat and fish" },
-  { key: "drawer", label: "Drawer · fruit and veg" },
-  { key: "door", label: "Door · drinks" },
+// Signposts: each section says what's in it first, where it is second, so
+// people know where to look (Martin, 17 November: a design ideal for the app).
+export const SPOTS: { key: Spot; label: string; where: string }[] = [
+  { key: "top", label: "Dairy and eggs", where: "top shelf" },
+  { key: "middle", label: "Ready food, cheese, ham and sauces", where: "middle shelf" },
+  { key: "bottom", label: "Meat and fish", where: "bottom shelf" },
+  { key: "drawer", label: "Fruit and veg", where: "drawer" },
+  { key: "door", label: "Drinks", where: "door" },
 ];
 
 // How much is left, in plain words.

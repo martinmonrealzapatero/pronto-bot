@@ -4,9 +4,9 @@
 // it for its date and what's left, or tap ✕ when it's finished. Pronto does
 // the change in code, at once, and its reply (with Undo) floats above the tabs.
 import { useCallback, useRef, useState } from "react";
-import { AccessibilityInfo, Animated, Image, Modal, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
+import { AccessibilityInfo, Animated, Image, Modal, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { router, useFocusEffect } from "expo-router";
-import { Change, Item } from "../lib/api";
+import { call, Change, Item } from "../lib/api";
 import { useFeed } from "../lib/feed";
 import { amount, Spot, spot, SPOTS } from "../lib/food";
 import { FoodIcon } from "../lib/FoodIcon";
@@ -80,6 +80,18 @@ export default function Fridge() {
   const [draft, setDraft] = useState<string | null>(null);
   // Changing how many are left: eggs one by one, foods bought in several packs by pack.
   const [counting, setCounting] = useState<number | null>(null);
+  // Food search (Martin, 17 November): still here, or when it was finished.
+  const [query, setQuery] = useState("");
+  const [found, setFound] = useState<{ id: string; name: string; here: boolean; storage: string; gone_on: string | null }[] | null>(null);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const search = (q: string) => {
+    setQuery(q);
+    if (timer.current) clearTimeout(timer.current);
+    if (q.trim().length < 2) { setFound(null); return; }
+    timer.current = setTimeout(() => {
+      call<{ found: typeof found }>("search", { q }).then((r) => setFound(r.found ?? [])).catch(() => setFound([]));
+    }, 250);
+  };
   const [since, setSince] = useState<number | null>(null);
   const [swiping, setSwiping] = useState<Item[] | null>(null);
   const items = feed.kitchen;
@@ -150,6 +162,33 @@ export default function Fridge() {
           </View>
         )}
 
+        <TextInput value={query} onChangeText={search} placeholder="Search a food" placeholderTextColor={color.muted}
+          accessibilityLabel="Search a food" returnKeyType="search" autoCorrect={false}
+          style={s.search} />
+        {found !== null && (
+          <View style={[s.check, { marginTop: space(3) }]} accessibilityLiveRegion="polite">
+            {found.length === 0 ? (
+              <View style={{ gap: space(3) }}>
+                <T kind="small">{`No "${query.trim()}" in your kitchen, and not finished recently.`}</T>
+                <Action kind="plain" label={`I have ${query.trim().toLowerCase()}: add it`} hint="Tells Pronto in the chat"
+                  onPress={() => { const q = query.trim(); search(""); feed.say(`I also have ${q}`).catch(() => {}); router.navigate("/"); }} />
+              </View>
+            ) : found.map((f) => {
+              const live = all.find((i) => i.id === f.id);
+              const where = f.storage === "freezer" ? "in the freezer" : f.storage === "counter" ? "on the counter" : f.storage === "pantry" ? "in the cupboard" : "in the fridge";
+              const when = f.gone_on ? new Date(`${f.gone_on}T12:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short" }) : "";
+              return (
+                <Pressable key={f.id} accessibilityRole={live ? "button" : undefined} disabled={!live}
+                  onPress={() => { if (live) { setEditing(false); setCounting(null); setOpen(live); } }}
+                  style={({ focused }: any) => [{ paddingVertical: space(2) }, ring(focused)]}>
+                  <Text style={s.factValue}>{f.name}</Text>
+                  <T kind="small">{f.here ? `Still here, ${where}. Tap for its date.` : `Finished or thrown away${when ? ` on ${when}` : ""}.`}</T>
+                </Pressable>
+              );
+            })}
+          </View>
+        )}
+
         {feed.busy ? <Busy label={feed.busy} /> : null}
         {!!feed.error && <T style={{ color: color.danger, marginTop: space(3) }}>{feed.error}</T>}
 
@@ -205,7 +244,7 @@ export default function Fridge() {
                 const box = sp.key === "drawer" ? s.drawer : sp.key === "door" ? s.door : [s.shelf, !last && glow.shelfEdge, last && { borderBottomWidth: 0 }];
                 return (
                   <View key={sp.key} style={box as any}>
-                    <Text style={s.place}>{sp.label}</Text>
+                    <Text style={s.place}>{sp.label} <Text style={s.where}>· {sp.where}</Text></Text>
                     {squares(at(sp.key))}
                   </View>
                 );
@@ -216,13 +255,13 @@ export default function Fridge() {
 
         {counter.length > 0 && (
           <View style={[s.cupboard, glow.panel, { marginTop: space(6) }]} accessibilityLabel="On the counter">
-            <Text style={s.place}>On the counter</Text>
+            <Text style={s.place}>Fruit, bread and veg <Text style={s.where}>· on the counter</Text></Text>
             {squares(counter)}
           </View>
         )}
         {pantry.length > 0 && (
           <View style={[s.cupboard, glow.panel, { marginTop: space(4) }]} accessibilityLabel="Cupboard">
-            <Text style={s.place}>Cupboard</Text>
+            <Text style={s.place}>Pasta, tins and snacks <Text style={s.where}>· cupboard</Text></Text>
             {squares(pantry)}
           </View>
         )}
@@ -323,6 +362,14 @@ export default function Fridge() {
                   onPress={() => { const n = open.name; setOpen(null); feed.say(`What can I cook with the ${n.toLowerCase()}?`).catch(() => {}); router.navigate("/"); }} />
               </View>
             )}
+            {/* Keep it where you keep it: remembered for your next receipt (Martin, 17 November). */}
+            {["fruit_veg_hardy", "bread", "eggs"].includes(open.group) && (open.storage === "counter" || open.storage === "fridge") && (
+              <View style={{ marginTop: space(3) }}>
+                <Action kind="plain" label={open.storage === "fridge" ? "I keep it on the counter" : "I keep it in the fridge"}
+                  hint="Pronto remembers for next time"
+                  onPress={() => { const it = open; setOpen(null); feed.move(it, it.storage === "fridge" ? "counter" : "fridge").catch(() => {}); }} />
+              </View>
+            )}
             <View style={{ marginTop: space(3) }}>
               <Action kind="quiet" label="Close" onPress={() => { setOpen(null); setEditing(false); setCounting(null); }} />
             </View>
@@ -349,7 +396,10 @@ const s = StyleSheet.create({
   chip: { fontFamily: font.bodyBold, fontSize: 12, lineHeight: 14 },
   packs: { position: "absolute", left: 7, top: 5, fontFamily: font.bodyBold, fontSize: 11, color: color.muted },
   doneText: { fontFamily: font.bodyBold, fontSize: 12, lineHeight: 14, color: color.text },
-  place: { fontFamily: font.bodyBold, fontSize: size.xs, color: color.muted, marginBottom: space(2), letterSpacing: 0.2 },
+  place: { fontFamily: font.bodyBold, fontSize: size.s, color: color.text, marginBottom: space(2), letterSpacing: 0.2 },
+  where: { fontFamily: font.body, fontSize: size.xs, color: color.muted },
+  search: { marginTop: space(4), minHeight: 48, borderRadius: radius.m, borderWidth: 1, borderColor: color.edgeStrong,
+    paddingHorizontal: space(4), color: color.text, fontFamily: font.body, fontSize: size.m, backgroundColor: color.glass },
   check: { borderRadius: radius.l, borderWidth: 1, borderColor: "rgba(255,138,115,0.35)", backgroundColor: "rgba(255,138,115,0.05)", padding: space(4) },
   fridge: { backgroundColor: "#101A17", borderRadius: radius.xl, borderWidth: 1, borderColor: color.edge, padding: space(3) },
   shelf: { paddingVertical: space(3), borderBottomWidth: 1, borderBottomColor: "rgba(214,240,255,0.22)" },

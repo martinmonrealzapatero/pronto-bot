@@ -114,6 +114,24 @@ async function firstSignUp(authId: string): Promise<{ chat: number; pid: string 
   return { chat, pid: made?.id ?? null };
 }
 
+// "mozarela" finds Mozzarella: each word typed must start a word of the food,
+// or be one letter away from one.
+function matchesFood(q: string, text: string): boolean {
+  const words = text.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+  const near = (a: string, b: string) => {
+    if (Math.abs(a.length - b.length) > 1) return false;
+    let i = 0, j = 0, edits = 0;
+    while (i < a.length && j < b.length) {
+      if (a[i] === b[j]) { i++; j++; continue; }
+      if (++edits > 1) return false;
+      if (a.length > b.length) i++; else if (b.length > a.length) j++; else { i++; j++; }
+    }
+    return edits + (a.length - i) + (b.length - j) <= 1;
+  };
+  return q.split(" ").filter(Boolean).every((t) => words.some((w) =>
+    w.startsWith(t) || (t.length >= 4 && (near(t, w) || near(t, w.slice(0, t.length))))));
+}
+
 // Eggs left: what the person set, or the number on the pack ("Organic eggs 6",
 // "UOVA X10") times the packs, or 6 a pack when the receipt doesn't say.
 function eggsLeft(r: { units_left: number | null; name: string; raw_text: string | null; pack_count: number }): number {
@@ -127,7 +145,7 @@ async function kitchen(pid: string) {
   const rows = await sql`
     select i.id, i.name, i.food_group, i.storage, i.status, i.est_use_by::text as use_by, i.pack_count,
       i.frozen_at::date::text as frozen, i.shelf_life_source = 'pack_date' as from_label, i.is_staple,
-      i.units_left, i.raw_text,
+      i.units_left, i.raw_text, i.icon,
       (i.est_use_by - (now() at time zone coalesce(p.time_zone, 'Europe/Rome'))::date)::int as days_left
     from items i join participants p on p.id = i.participant_id
     where i.participant_id = ${pid} and i.status <> 'gone'
@@ -145,6 +163,7 @@ async function kitchen(pid: string) {
     belief: belief.get(r.id)?.belief ?? "sure",
     // Eggs are counted one by one; everything else by packs.
     units: r.food_group === "eggs" ? eggsLeft(r as any) : null,
+    icon: r.icon ?? null,
   }));
 }
 
@@ -343,6 +362,44 @@ Deno.serve(async (req) => {
         if (!it) return json({ error: "food not found" }, 404);
         await recordDate(id, date);
         await logEvent(pid, "date_set", { where: "app" });
+        return json({ status: "approved", items: await kitchen(pid) });
+      }
+
+      case "search": {
+        // Find a food: still here (and where), or finished in the last 60 days.
+        // Matches the English name and the Italian receipt line, forgiving small typos.
+        const q = String(body.q ?? "").toLowerCase().replace(/[^\p{L}\p{N} ]/gu, " ").trim().slice(0, 40);
+        if (q.length < 2) return json({ found: [] });
+        const rows = await sql`
+          select id, name, raw_text, status, storage, food_group, coalesce(used_at, checked_at)::date::text as gone_on
+          from items where participant_id = ${pid}
+            and (status <> 'gone' or coalesce(used_at, checked_at) > now() - interval '60 days')
+          order by status = 'gone', coalesce(used_at, checked_at) desc nulls last limit 400`;
+        const found = rows.filter((r) => matchesFood(q, `${r.name} ${r.raw_text ?? ""}`)).slice(0, 20)
+          .map((r) => ({ id: r.id, name: r.name, here: r.status !== "gone", storage: r.storage, gone_on: r.status === "gone" ? r.gone_on : null }));
+        await logEvent(pid, "food_searched", { found: found.length });
+        return json({ found });
+      }
+
+      case "move": {
+        // Keep a food on the counter or in the fridge (fruit, veg, bread, eggs):
+        // remembered for the person's next receipt. The date follows the place:
+        // cool keeps fruit and veg about twice as long, warm about half.
+        const id = String(body.id ?? ""), to = String(body.to ?? "");
+        if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id) || !["counter", "fridge"].includes(to)) return json({ error: "food not found" }, 400);
+        const [it] = await sql`
+          select i.storage, i.food_group, i.est_use_by::text as use_by, i.shelf_life_source from items i join participants p on p.id = i.participant_id
+          where i.id = ${id} and i.participant_id = ${pid} and p.status = 'approved' and i.status <> 'gone'
+            and i.food_group in ('fruit_veg_hardy', 'bread', 'eggs') and i.storage in ('counter', 'fridge')`;
+        if (!it) return json({ error: "This food stays where it is." }, 404);
+        if (it.storage !== to) {
+          const factor = it.food_group === "fruit_veg_hardy" && it.shelf_life_source !== "pack_date" ? (to === "fridge" ? 2 : 0.5) : 1;
+          await sql`update items set storage = ${to}, storage_by_person = true,
+            est_use_by = case when est_use_by is null or ${factor}::float = 1 then est_use_by
+              else current_date + greatest(1, round(greatest(0, est_use_by - current_date) * ${factor}::float))::int end
+            where id = ${id}`;
+          await logEvent(pid, "food_moved", { to });
+        }
         return json({ status: "approved", items: await kitchen(pid) });
       }
 
