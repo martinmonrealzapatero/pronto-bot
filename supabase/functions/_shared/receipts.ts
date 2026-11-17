@@ -40,8 +40,11 @@ const SHORT_KEEPERS: [RegExp, number][] = [
   [/\b(avocad)/i, 3], [/\b(kiwi)/i, 4], [/\b(banan)/i, 4], [/\b(peach|pesc|nectarin|apricot|albicocc|plum|prugn|mango|papaya|fig|fichi|cachi|kaki|persimmon)/i, 4],
 ];
 export function shelfDays(foodGroup: string, name: string): number {
-  for (const [re, d] of SHORT_KEEPERS) if (re.test(name)) return Math.min(d, SHELF_DAYS[foodGroup] ?? d);
-  if (foodGroup === "fruit_veg_hardy") for (const [re, d] of LONG_KEEPERS) if (re.test(name)) return d;
+  // Fresh fruit and veg only: "apricot juice" or "steam baby potatoes" keep their group's days.
+  if (foodGroup === "fruit_veg_hardy") {
+    for (const [re, d] of SHORT_KEEPERS) if (re.test(name)) return d;
+    for (const [re, d] of LONG_KEEPERS) if (re.test(name)) return d;
+  }
   return SHELF_DAYS[foodGroup] ?? 3;
 }
 const USE_FIRST_DAYS = 2;
