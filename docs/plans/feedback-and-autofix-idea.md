@@ -54,7 +54,9 @@ Extra ideas:
   - **Always needs Martin first (critical):** the allergen and diet filter, food safety rules (for example raw meat, tartare, leftovers advice), privacy, encryption, deletion, consent, secrets, sign-in, anything about money, database changes that remove or reshape data, changes to what the privacy notice promises, or a bug affecting many people at once.
   - "100% sure" is replaced by these checks: if any check fails or is unclear, it waits for Martin.
 
+- **Free-text improvement ideas: kept** (17 Nov), same rules as bug reports: up to 30 days, deleted with the account, covered in the new privacy notice wording. Only the text the person types into the feedback box; never their chat messages.
+- **Daily run: in the cloud** as a scheduled task (Martin's laptop can be off). It uses Martin's Claude subscription usage; a day with no reports costs almost nothing.
+
 ## Open questions for Martin (remaining)
 
-- Should free-text improvement ideas also be kept (same 30 days), or only as categories?
-- Daily run time (a quiet hour, for example 3am Rome)?
+- Exact daily run time (proposal: 3am Rome).
