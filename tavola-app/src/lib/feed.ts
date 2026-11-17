@@ -15,6 +15,7 @@ let setup = false;
 let awayUntil: string | null = null;
 export type Settings = { servings: number; cook_minutes: number; meals: string };
 let settings: Settings | null = null;
+let tour = false;
 let items: Item[] | null = null;
 // Set when the person has left: Pronto's last words, shown once on a plain page.
 let left = "";
@@ -29,7 +30,7 @@ function merge(feed: FeedItem[]) {
   shared = [...byId.values()].sort((a, b) => a.id - b.id);
 }
 
-type Reply = { feed?: FeedItem[]; status?: string; left?: string; items?: Item[]; week?: Week; week_on?: boolean; setup?: boolean; away_until?: string | null; settings?: Settings };
+type Reply = { tour?: boolean; feed?: FeedItem[]; status?: string; left?: string; items?: Item[]; week?: Week; week_on?: boolean; setup?: boolean; away_until?: string | null; settings?: Settings };
 
 export function useFeed() {
   const [, setTick] = useState(0);
@@ -54,6 +55,7 @@ export function useFeed() {
       if (out.setup !== undefined) setup = out.setup;
       if (out.away_until !== undefined) awayUntil = out.away_until;
       if (out.settings) settings = out.settings;
+      if (typeof out.tour === "boolean") tour = out.tour;
       if (out.status === "left") left = out.left || GOODBYE;
       emit();
     } catch (e: any) {
@@ -78,6 +80,7 @@ export function useFeed() {
     setup,
     awayUntil,
     settings,
+    tour,
     kitchen: items,
     left,
     busy,
@@ -109,6 +112,9 @@ export function useFeed() {
     }),
     setWeek: (on: boolean) => run("Saving…", () => call("prefs", { week: on })),
     // Servings, cooking time, which meals: saved straight away, no chat.
+    // The first-use tour: finished or skipped (step reached), or shown again.
+    tourDone: (step: number) => run("", () => call("tour", { step })),
+    tourAgain: () => run("", () => call("tour", { again: true })),
     setSettings: (change: Partial<Settings>) => run("Saving…", () => call("settings", change)),
     // The Fridge card: a quick check, or marking old fresh food as gone. The
     // question arrives in the chat, where it is answered.

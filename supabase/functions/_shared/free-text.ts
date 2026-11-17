@@ -939,7 +939,11 @@ async function useByAnswer(p: Participant, chatId: number, foods: string[]) {
       where participant_id = ${p.id} and status <> 'gone' and storage = 'fridge' and not is_staple
         and est_use_by <= (now() at time zone ${tz})::date + 3
       order by est_use_by`;
-    if (!rows.length) return sendMessage(chatId, T.nothingDueSoon);
+    if (!rows.length) {
+      // An empty list is said plainly, not as "nothing goes off soon" (UI panel).
+      const [any] = await sql`select 1 from items where participant_id = ${p.id} and status <> 'gone' limit 1`;
+      return sendMessage(chatId, any ? T.nothingDueSoon : T.fridgeEmpty);
+    }
   } else {
     const found = await findItems(p.id, foods);
     rows = found.rows;

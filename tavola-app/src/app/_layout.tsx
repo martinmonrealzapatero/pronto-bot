@@ -10,6 +10,7 @@ import { color, font, glow, size, space } from "../lib/theme";
 import SignIn from "../lib/sign-in";
 import { useFeed } from "../lib/feed";
 import { Avatar, T, styles, ring, ringRound } from "../lib/ui";
+import { Tour } from "../lib/Tour";
 
 // Three places, each "yours" (Martin, 17 November: it should feel personal),
 // and a + in the middle to add a receipt from anywhere.
@@ -86,6 +87,7 @@ export default function Root() {
           <>
             <View style={{ flex: 1 }}><Slot /></View>
             <TabBar />
+            <Tour />
           </>
         ) : (
           <SignIn />

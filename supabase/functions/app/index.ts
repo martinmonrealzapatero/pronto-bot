@@ -179,7 +179,8 @@ async function week(pid: string) {
   if (await weekOff(pid)) return null;
   const [p] = await sql`select coalesce(time_zone, 'Europe/Rome') as tz from participants where id = ${pid}`;
   const w = await weekSummary(pid, p.tz);
-  return { lines: weekLines(w), run: rhythmLine(w), note: T.weekSource };
+  // used / used_eur / meals: the "Saved this week" box on My profile.
+  return { lines: weekLines(w), run: rhythmLine(w), note: T.weekSource, used: w.used, used_eur: Math.round(w.usedEur), meals: w.meals };
 }
 
 Deno.serve(async (req) => {
@@ -214,8 +215,10 @@ Deno.serve(async (req) => {
     switch (body.action) {
       case "me": {
         const [p] = await sql`select status, code, case when away_until >= current_date then to_char(away_until, 'YYYY-MM-DD') end as away_until,
-          default_servings, weekday_cook_minutes, meal_slots from participants where id = ${pid}`;
+          default_servings, weekday_cook_minutes, meal_slots, tour_done_at is not null as tour_done from participants where id = ${pid}`;
         return json({
+          // The first-use tour runs once per person (saved on the account).
+          tour: p?.status === "approved" && !p?.tour_done,
           status: p?.status ?? "left",
           // Approved, but the setup taps (time zone, meals, cooking time, breakfast)
           // aren't finished: ideas can't be scheduled until they are, so the app says so.
@@ -363,6 +366,14 @@ Deno.serve(async (req) => {
         await recordDate(id, date);
         await logEvent(pid, "date_set", { where: "app" });
         return json({ status: "approved", items: await kitchen(pid) });
+      }
+
+      case "tour": {
+        // done: the tour was finished or skipped; again: show it once more (My profile).
+        const again = body.again === true;
+        await sql`update participants set tour_done_at = ${again ? null : sql`now()`} where id = ${pid}`;
+        await logEvent(pid, again ? "tour_again" : "tour_done", { step: Math.max(0, Math.min(5, Number(body.step ?? 0))) });
+        return json({ tour: again });
       }
 
       case "search": {

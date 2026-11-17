@@ -94,26 +94,29 @@ export default function Profile() {
 
   return (
     <ScrollView style={styles.page} contentContainerStyle={[styles.column, { paddingTop: space(14), paddingBottom: space(28) }]}>
-      <T kind="hero">You</T>
+      <T kind="hero">My profile</T>
       {busy ? <Busy label={feed.busy} /> : null}
       {!!feed.error && <T style={{ color: color.danger, marginTop: space(3) }}>{feed.error}</T>}
 
       {approved && week && (
         <View style={s.bento}>
           <Card label="Your streak" style={streak >= 2 ? [s.tile, glow.mint, { borderColor: "rgba(123,227,162,0.35)" }] : s.tile}>
-            <Text style={[s.big, { color: streak >= 2 ? color.mint : color.text }]}>{streak >= 2 ? streak : streak}</Text>
-            <T kind="small">{streak >= 2 ? "days in a row with your fridge up to date" : "days in a row. Update your fridge two days running to start a streak."}</T>
+            {/* A flame like Duolingo's streak (Martin, 17 November). */}
+            <View style={{ flexDirection: "row", alignItems: "center", gap: space(2) }}>
+              <Text style={{ fontSize: 34, opacity: streak >= 2 ? 1 : 0.35 }} importantForAccessibility="no">🔥</Text>
+              <Text style={[s.big, { color: streak >= 2 ? color.mint : color.text }]}>{streak}</Text>
+            </View>
+            <T kind="small">{streak >= 2 ? "days in a row keeping your fridge up to date" : "Update your fridge two days running to start a streak."}</T>
           </Card>
-          <Card label="This week" style={s.tile}>
-            {week.lines.length > 0 ? week.lines.map((l) => {
-              const [n, ...rest] = l.split(" ");
-              return (
-                <View key={l}>
-                  <Text style={s.mid}>{n}</Text>
-                  <T kind="small">{rest.join(" ")}</T>
-                </View>
-              );
-            }) : <T kind="small">Nothing logged this week yet, and that's fine.</T>}
+          <Card label="Saved this week" style={s.tile}>
+            <T kind="small">Saved this week</T>
+            {(week as any).used > 0 ? (
+              <>
+                <Text style={[s.mid, { color: color.mint }]}>{(week as any).used_eur >= 1 ? `€${(week as any).used_eur}` : (week as any).used}</Text>
+                <T kind="small">{`${(week as any).used} ${(week as any).used === 1 ? "food" : "foods"} used before ${(week as any).used === 1 ? "it" : "they"} went off`}</T>
+              </>
+            ) : <T kind="small" style={{ marginTop: space(2) }}>Use a food before its date and it counts here.</T>}
+            {(week as any).meals > 0 && <T kind="small" style={{ marginTop: space(2) }}>{`${(week as any).meals} ${(week as any).meals === 1 ? "meal" : "meals"} cooked at home`}</T>}
           </Card>
         </View>
       )}
@@ -192,6 +195,7 @@ export default function Profile() {
         <Text style={s.group}>Your data</Text>
         <View style={[s.list, glow.panel, { padding: space(4), gap: space(3) }]}>
           <Row label="How Pronto uses your data" hint="Shows a short summary" onPress={() => setPrivacy(true)} />
+          <Row label="Show the tour again" hint="Three quick steps on how Pronto works" onPress={() => { feed.tourAgain().then(() => router.navigate("/")).catch(() => {}); }} />
           <T kind="small">A file with everything Pronto holds about you: your answers, fridge list, meals and Pronto's messages to you. It's made when you ask and goes only to this device.</T>
           <View style={{ alignItems: "flex-start" }}>
             <Action label={download === "busy" ? "Preparing your file…" : "Download my data"} disabled={download === "busy"} onPress={downloadData} />
