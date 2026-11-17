@@ -30,6 +30,9 @@ function choices(i: Item): [string, Change][] {
 const day = (iso: string) =>
   new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" }).format(new Date(`${iso}T12:00:00Z`));
 
+// A date moved by n days (YYYY-MM-DD, calendar days, no time zone).
+const shift = (iso: string, n: number) => new Date(Date.parse(`${iso}T12:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
+
 // The short date line under a square: few characters, colour for how soon.
 function chip(i: Item): { text: string; tone: string } {
   if (i.storage === "freezer") return { text: "frozen", tone: color.frozen };
@@ -72,6 +75,9 @@ function Square({ item, onOpen }: { item: Item; onOpen: () => void }) {
 export default function Fridge() {
   const feed = useFeed();
   const [open, setOpen] = useState<Item | null>(null);
+  // Editing the use-by date in the food card: the date being set, before Save.
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState<string | null>(null);
   const [since, setSince] = useState<number | null>(null);
   const [swiping, setSwiping] = useState<Item[] | null>(null);
   const items = feed.kitchen;
@@ -116,7 +122,7 @@ export default function Fridge() {
       .sort((a, b) => (a.days_left ?? 999) - (b.days_left ?? 999));
     return (
       <View style={s.grid}>
-        {tiles.map((i) => <Square key={i.id} item={i} onOpen={() => setOpen(i)} />)}
+        {tiles.map((i) => <Square key={i.id} item={i} onOpen={() => { setEditing(false); setOpen(i); }} />)}
       </View>
     );
   };
@@ -237,7 +243,7 @@ export default function Fridge() {
         <SwipeCheck foods={swiping} onAnswer={(i, have) => feed.swipe(i, have)} onClose={() => { setSwiping(null); load(); }} />
       )}
       <Modal visible={!!open} transparent animationType="slide" onRequestClose={() => setOpen(null)}>
-        <Pressable style={s.scrim} onPress={() => setOpen(null)} accessibilityLabel="Close" />
+        <Pressable style={s.scrim} onPress={() => { setOpen(null); setEditing(false); }} accessibilityLabel="Close" />
         {open && (
           <View style={[s.sheet, glow.panel]} accessibilityViewIsModal>
             <View style={{ flexDirection: "row", alignItems: "center", gap: space(4) }}>
@@ -263,7 +269,26 @@ export default function Fridge() {
               </View>
             </View>
             {open.storage !== "freezer" && open.use_by && open.days_left !== null && (
-              <T kind="small" style={{ marginTop: space(3) }}>{open.from_label ? "Date from the label." : "Pronto's estimate. The date on the pack comes first."}</T>
+              editing ? (
+                <View style={{ marginTop: space(3), gap: space(2) }} accessibilityLabel="Edit the use-by date">
+                  <T kind="small">Use by</T>
+                  <View style={{ flexDirection: "row", alignItems: "center", gap: space(2) }}>
+                    <Action kind="plain" label="− 1 day" onPress={() => setDraft(shift(draft!, -1))} />
+                    <Text style={[s.factValue, { flex: 1, textAlign: "center" }]} accessibilityLiveRegion="polite">{day(draft!)}</Text>
+                    <Action kind="plain" label="+ 1 day" onPress={() => setDraft(shift(draft!, 1))} />
+                  </View>
+                  <View style={{ flexDirection: "row", gap: space(2) }}>
+                    <View style={{ flex: 1 }}><Action kind="plain" label="+ 1 week" onPress={() => setDraft(shift(draft!, 7))} /></View>
+                    <View style={{ flex: 1 }}><Action kind="strong" label="Save date" disabled={!!feed.busy}
+                      onPress={() => feed.setDate(open, draft!).then(() => { setEditing(false); setOpen(null); }).catch(() => {})} /></View>
+                  </View>
+                </View>
+              ) : (
+                <View style={{ marginTop: space(3), flexDirection: "row", alignItems: "center", gap: space(2) }}>
+                  <T kind="small" style={{ flex: 1 }}>{open.from_label ? "Your date." : "Pronto's estimate. The date on the pack comes first."}</T>
+                  <Action kind="quiet" label="Edit date" onPress={() => { setDraft(open.use_by!); setEditing(true); }} />
+                </View>
+              )
             )}
             <View style={s.actions}>
               {choices(open).map(([label, what], n) => (
@@ -278,7 +303,7 @@ export default function Fridge() {
               </View>
             )}
             <View style={{ marginTop: space(3) }}>
-              <Action kind="quiet" label="Close" onPress={() => setOpen(null)} />
+              <Action kind="quiet" label="Close" onPress={() => { setOpen(null); setEditing(false); }} />
             </View>
           </View>
         )}

@@ -27,6 +27,23 @@ export const SHELF_DAYS: Record<string, number> = {
   raw_meat: 1, cured_meat: 3, fresh_pasta: 3, chilled_ready: 3, steam_veg: 3, leafy: 2,
   fruit_veg_hardy: 7, dairy: 7, eggs: 21, bread: 3, pantry: 180, drink: 180,
 };
+// Hardy vegetables kept cool and dark last much longer than the group's
+// week (USDA FoodKeeper: potatoes 1-2 months cool and dark, 1-2 weeks warm;
+// whole onions 1-2 months). Short end of the warm-kitchen range.
+const LONG_KEEPERS: [RegExp, number][] = [
+  [/\b(potato|patat)/i, 14], [/\b(onion|cipoll|shallot|scalogn)/i, 21], [/\b(garlic|aglio)/i, 21],
+];
+// Fruit that ripens on the counter goes off sooner than a week (Martin,
+// 17 Nov: the kiwi and avocado were nearly gone before Pronto warned).
+// Ripe avocado 2-3 days; ripe kiwi, peaches, mango about 3-5 days.
+const SHORT_KEEPERS: [RegExp, number][] = [
+  [/\b(avocad)/i, 3], [/\b(kiwi)/i, 4], [/\b(banan)/i, 4], [/\b(peach|pesc|nectarin|apricot|albicocc|plum|prugn|mango|papaya|fig|fichi|cachi|kaki|persimmon)/i, 4],
+];
+export function shelfDays(foodGroup: string, name: string): number {
+  for (const [re, d] of SHORT_KEEPERS) if (re.test(name)) return Math.min(d, SHELF_DAYS[foodGroup] ?? d);
+  if (foodGroup === "fruit_veg_hardy") for (const [re, d] of LONG_KEEPERS) if (re.test(name)) return d;
+  return SHELF_DAYS[foodGroup] ?? 3;
+}
 const USE_FIRST_DAYS = 2;
 // Foods that go off within days or weeks (not tins, dry goods or drinks).
 const FRESH_GROUPS = FOOD_GROUPS.filter((g) => !["pantry", "drink"].includes(g));
@@ -419,7 +436,7 @@ export async function saveReading(participantId: string, receiptId: string, x: E
     const raw = mask(l.raw_text);
     const size = printedSize(l.raw_text);
     const staple = l.staple_kind && breakfast.includes(l.staple_kind) ? l.staple_kind : null;
-    const useBy = addDays(purchased, SHELF_DAYS[l.food_group] ?? 3);
+    const useBy = addDays(purchased, shelfDays(l.food_group, `${l.name} ${l.raw_text}`));
     const confidence = Math.max(0, Math.min(1, l.confidence ?? 0.5));
     if (confidence < 0.8) lowConfidence++;
     const [item] = await sql`
@@ -435,7 +452,7 @@ export async function saveReading(participantId: string, receiptId: string, x: E
         ${!!staple}, ${l.staple_kind || null}, ${confidence}
       ) returning id`;
     // Staples are never "use first"; their stock is only ever "may have".
-    if (!staple && (SHELF_DAYS[l.food_group] ?? 3) <= USE_FIRST_DAYS) useFirst.push(mask(l.name));
+    if (!staple && shelfDays(l.food_group, `${l.name} ${l.raw_text}`) <= USE_FIRST_DAYS) useFirst.push(mask(l.name));
     if (!oneTap && l.question && l.options?.length >= 2 && !known.has(keys[i])) {
       oneTap = { itemId: item.id, question: l.question, options: l.options.slice(0, 3), key: keys[i] };
     }

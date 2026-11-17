@@ -309,6 +309,25 @@ Deno.serve(async (req) => {
         return json({ status: "approved", feed: await feed(pid, newIds), items: await kitchen(pid) });
       }
 
+      case "set_date": {
+        // The person's own use-by date for one food (from the pack, or what
+        // they know). Their date replaces Pronto's estimate. No AI call.
+        const id = String(body.id ?? ""), date = String(body.date ?? "");
+        if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) return json({ error: "food not found" }, 400);
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || isNaN(Date.parse(`${date}T12:00:00Z`))) return json({ error: "That date doesn't look right." }, 400);
+        const days = (Date.parse(`${date}T12:00:00Z`) - Date.now()) / 86_400_000;
+        if (days < -60 || days > 730) return json({ error: "That date doesn't look right." }, 400);
+        const [it] = await sql`
+          update items i set est_use_by = ${date}, shelf_life_source = 'pack_date'
+          from participants p
+          where i.id = ${id} and i.participant_id = ${pid} and p.id = i.participant_id
+            and p.status = 'approved' and i.status <> 'gone' and i.storage <> 'freezer'
+          returning i.id`;
+        if (!it) return json({ error: "food not found" }, 404);
+        await logEvent(pid, "date_set", { where: "app" });
+        return json({ status: "approved", items: await kitchen(pid) });
+      }
+
       case "setup": {
         // [Continue] on Today: the current setup question again (it may have
         // left the feed after 7 days). Nothing typed, so nothing can be misread.
