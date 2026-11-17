@@ -2,7 +2,7 @@
 // Run from supabase/functions:
 //   ANTHROPIC_API_KEY=test deno test --allow-env --allow-read tests/
 // Test data is made up; no real receipts or personal data.
-import { assertEquals } from "jsr:@std/assert@1.0.13";
+import { assert, assertEquals } from "jsr:@std/assert@1.0.13";
 import {
   changedFields, decodeRefs, dictionaryKey, encodeRefs, Line, mask, printedSize, reconcile, validDate,
 } from "../_shared/receipts.ts";
@@ -715,4 +715,19 @@ Deno.test("calibrate: raises mid chances, keeps order, leaves raw meat alone", a
   for (let i = 1; i < xs.length; i++) if (!(xs[i] > xs[i - 1])) throw new Error("order");
   if (!(calibrate(0.5, "dairy") > 0.7)) throw new Error("mid");
   assertEquals(calibrate(0.4, "raw_meat"), 0.4);
+});
+
+// Martin's real message, 17 Nov: opened foods must stay in the fridge.
+import { isOpened, openedFoods } from "../_shared/verbs.ts";
+Deno.test("opened foods are kept apart from what was eaten", () => {
+  const a = openedFoods("Last night I ate dinner and had the spicy chicken wings, opened the rocket, and opened the cherry tomatoes");
+  assertEquals(a.opened, ["rocket", "cherry tomatoes"]);
+  assert(/chicken wings/.test(a.rest) && !/rocket|tomato/.test(a.rest));
+  assertEquals(openedFoods("opened the rocket and the tomatoes").opened, ["rocket", "tomatoes"]);
+  assertEquals(openedFoods("I finished the milk and opened the yoghurt").opened, ["yoghurt"]);
+  assert(/milk/.test(openedFoods("I finished the milk and opened the yoghurt").rest));
+  assertEquals(openedFoods("ho aperto la rucola e ho finito il latte").opened, ["rucola"]);
+  assertEquals(openedFoods("had pasta with chicken").opened, []);
+  assert(isOpened("Cherry tomatoes 250g", ["cherry tomatoes"]));
+  assert(!isOpened("Spicy chicken wings", ["rocket", "cherry tomatoes"]));
 });

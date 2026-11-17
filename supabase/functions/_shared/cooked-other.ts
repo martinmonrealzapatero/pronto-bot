@@ -26,7 +26,7 @@ const MAX_OPTIONS = 6;
 const MAX_PICKS = 3;
 
 const SYSTEM = `Someone cooked a meal at home and says what they made. Match it to the numbered list of foods in their kitchen.
-Return one entry for each food they most likely used, with "all" if the meal probably used up the whole pack and "some" if part of it.
+Return one entry for each food they most likely used, with "all" if the meal probably used up the whole pack and "some" if part of it. A food they only say they opened is not used: leave it out.
 One food they used is one pack. If several foods on the list could be that one food (for example "pasta" and the list has penne, fusilli and farfalle), put all of those numbers in options for that one entry. Never split one food across several packs.
 If only one food on the list fits, options has just that number.
 food: a short plain word for that food, for example "pasta" or "cheese".

@@ -1,0 +1,71 @@
+# Martin's requests to action next time (saved 17 Nov 2026)
+
+Martin is out of usage. When he says to continue, start here. Add new requests below as he sends them.
+
+## To do
+
+1. **Check the last server deploy** (run 44057414951, shelf-life rules only for fresh fruit and veg, so "Apricot juice" isn't given 4 days). Redeploy if it didn't finish.
+2. **Profile page, top two boxes** (Martin likes everything below them; keep it as is):
+   - Left (streak): add a flame like Duolingo's streak.
+   - Right: its purpose isn't clear. Give it a plain title (for example "This week you saved") and one clear line ("1 food used before it went off, about €4"). Move "receipts added" out of this box.
+3. **Feedback box and automatic bug fixing**: see docs/plans/feedback-and-autofix-idea.md (decisions made, only the run time is open).
+4. **Pronto's replies** (top complaints in the UI panel):
+   - It ignores most of a message about someone's week.
+   - "Friends ate a lot" should ask what was eaten.
+   - Blank receipt lines must not become a food ("Leftovers").
+   - Slow replies.
+   - Empty fridge: say so plainly.
+5. **"Opened" must never remove a food (Martin's real test, 17 Nov, high priority).** He wrote: "Last night I ate dinner and had the spicy chicken wings, opened the rocket, and opened the cherry tomatoes." Pronto removed all three. Expected: the wings were eaten, so they're gone (or ask "all of them?"); the rocket and tomatoes are marked opened, still in the fridge. Then Pronto asked a vague "What should I change?".
+   - Fix in code, not only in the prompt: each food keeps the verb said about it. Only finished, ate all, threw away or ran out means gone. Opened, used some or had some means opened or running low.
+   - Add tests with this exact sentence and variants, Italian included. Check the 3-month simulation for the same mistake.
+   - When unsure, keep the food and ask one specific question ("Did you finish the rocket, or is some left?"), never a vague "What should I change?".
+   - Lesson: catch this kind of mistake in testing before Martin does. Add mixed-verb messages to the simulated people.
+6. **Discounted food near its date (Martin, 17 Nov).** His red shrimp tails were bought at a discount because they expire tomorrow; Pronto put them in the freezer (the avocado too). Plan:
+   - Use the discount lines already read from the receipt: a big discount (about 30% or more) on fresh food means "probably near its date". Keep it in the fridge, set the date to tomorrow, and ask once: "The shrimp tails were discounted. Is that because they're near their date?"
+   - One short line after a receipt with such items, plus a line in the help: "Bought something marked down? Tell me its date, or tap the food and Edit date."
+   - Never assume freezer for chilled fresh fish or meat unless the receipt says frozen ("SURGELATO", "CONGELATO").
+7. **Estimates are far too short (Martin, 17 Nov).** About 20 foods showed "today" or "2 days"; his meat really expires on the 21st. Our defaults are the cautious short end (raw meat 1 day, ready food 3), so "Use first" cries wolf. Plan, which touches food safety, so Martin agrees it first:
+   - Packaged supermarket food gets typical pack-date lengths (for example packaged raw meat about 4 to 6 days, fresh filled pasta about 2 weeks, ready soups about a week), still labelled "estimate, the pack date comes first".
+   - Cured meat sold whole or vacuum-packed (speck, prosciutto/jamón, salami, bresaola in a piece) keeps weeks, often about a month, closed (Martin's speck example). Only freshly sliced deli meat keeps a few days. Tell them apart from the receipt line (for example "TRANCIO", "SOTTOVUOTO", "AFFETTATO").
+   - After each receipt, a quick date check for raw meat and fish only: swipe through and tap the date on the pack (Today, Tomorrow, +2, +4, +6, other).
+   - Answer from Martin needed: OK to make the estimates longer like this?
+   - **Martin's direction (17 Nov): no special rules for special cases. One general strategy for every food.** Proposed strategy (replaces the per-food rules above, including the kiwi/potato lists added on 17 Nov):
+     1. Estimate per product, not per category: the receipt reading already sees the exact line ("SPECK ALTO ADIGE 250G SOTTOVUOTO"). It also returns the typical unopened life for that product as sold, how it's packed, and how sure it is. No extra AI call.
+     2. Safety limits in code, by risk: **raw meat and fish never above 4 days without a pack date (Martin decided, 17 Nov)**; anything unsure takes the shorter end. With the pack date (Edit date, chat, label photo), the pack date wins.
+     3. Learn from every correction: when anyone sets a date (Edit date, chat, label photo), keep "this product, so many days after purchase" with no link to the person, and use it for everyone the next time that product appears. The pilot shops at the same supermarket, so it improves fast. **Martin approved tracking it (17 Nov)**; add one sentence to the privacy notice ("When you correct a date, Pronto keeps how long that product lasts, not linked to you"), shown to Martin first.
+        - **Martin's rule:** the estimate only moves after **10 corrections** of the same product (10 edits, not necessarily 10 people). Fewer than 10: keep the safe estimate (4 days for raw meat and fish).
+        - Claude's safety additions, agreed in spirit ("stay on the safe side"): move to the short end of what people reported (for example, if 9 say 6 days and 1 says 4, use 4 or 5, not 6), never the most common value. Move in small steps, at most 1 day per 10 corrections. Any new correction shorter than the estimate pulls it back down at once. The person's own pack date always wins.
+     4. General signals: a big discount means "near its date"; opening a food shortens its remaining life.
+     5. Ask only when it matters: one tap, only for high-risk foods with a wide range.
+8. **Where food is kept follows the person, not a fixed rule (Martin, 17 Nov).** Martin keeps apples, kiwis, clementines, bananas and raw potatoes on the counter; Pronto put apples, clementines and grapes in the fridge. Research: grapes belong in the fridge; apples and citrus are fine either way (about a week on the counter, weeks in the fridge); kiwis ripen on the counter. Plan, as one general strategy:
+   - Default place from the product, as now, but fruit that is fine either way defaults to the counter.
+   - Let people move a food (tap it, then "Keep on the counter / in the fridge"). Pronto remembers each person's habit and uses it the next time they buy that food.
+   - The estimate follows the place (counter shorter, fridge longer).
+   - Two potato tiles are correct: "Steam baby potatoes" are a cooked, chilled product (fridge); "Potatoes" are raw (counter). The "×2" raw potatoes are from two receipts, one old.
+9. **Wrong food pictures (Martin, 17 Nov): taralli show a tomato tin.** The picture comes from matching words in the name; anything unmatched in the cupboard falls back to a tin. General fix, no per-food rules:
+   - When reading the receipt, the AI also picks the picture from our list of available icons (it already knows taralli are a crunchy snack like picos). No extra call.
+   - When nothing fits, show a neutral picture (for example a shopping bag), never a specific wrong one like a tin.
+   - Add a few missing icons from the same free Fluent set. **Each kind gets its own (Martin, 17 Nov):** crackers and taralli 🥨, crisps and snacks a chips bag, nuts 🥜, biscuits 🍪.
+   - **Piadina and protein bread show no date (Martin, 17 Nov).** Cause: bread and other breakfast staples get no countdown ("may have"). Fix: every fresh food gets a date estimate, staples included, cautious. Packaged piadina (protective atmosphere) keeps weeks closed, but only a few days once opened. Packaged bread keeps about a week, less once opened. Use the per-product estimate (item 7), and when a pack is opened, switch to the short "once opened" life. Ask Martin for his pack date if it helps calibrate.
+   - **Martin (17 Nov): for bread, opened is about the same as closed.** Decision: opening shortens the life only by risk. Low-risk dry bakery (bread, piadina, crackers): opening changes nothing, or at most caps it at about a week. High-risk (meat, fish, dairy, ready meals, fresh pasta): opening shortens it to a few days. Martin will send the real pack dates of his piadina and protein bread (and the purchase day) to check the estimates.
+10. **Reaching people while Pronto is a web app (Martin, 17 Nov).** How do participants get Pronto's messages and reminders?
+   - Web push already exists in the code but is switched off: it needs the VAPID keys (still waiting on Martin). It works on Android in Chrome. On iPhone it only works after "Add to Home Screen" (iOS 16.4 or later); in plain Safari it doesn't.
+   - So: a short, friendly "Add Pronto to your Home Screen" guide at sign-up (with pictures for iPhone and Android), then ask for notification permission at a good moment (after the first receipt, not on the first screen).
+   - Backup channels for people who don't enable it: Telegram (the bot already exists, so they can choose it at sign-up) or a weekly email reminder (needs consent and a privacy notice line).
+   - Check the pilot's real phones (likely mostly iPhone among Bocconi students) and decide with Martin which channel is the default.
+11. **Signposts: people should know where to look (Martin, 17 Nov). A design ideal for the whole app.**
+   - Fridge sections lead with what's in them, in big text, and the place second, in small text. For example "Dairy and eggs" (top shelf), "Meat and fish" (bottom shelf), "Fruit and veg" (drawer), "Ready meals, cheese and sauces", "Drinks" (door), "Cupboard: pasta, tins, snacks". Today's labels ("Top shelf · dairy and eggs", published 17 Nov) put the place first; swap them.
+   - Optional: small filter chips at the top of My fridge ("Protein", "Veg", "Quick meals") that jump to the right section.
+   - Apply everywhere: every screen and group gets a short, plain label saying what's there, so nobody has to hunt (profile sections, chat suggestions, settings). Check it in each UI review: "can someone find X in one look?"
+12. **Food search (Martin's idea, 17 Nov).** A search field at the top of My fridge: type a food, see whether it's still there (and where), or when it was finished or thrown away (last 60 days). Search as you type, forgiving spelling, Italian and English names. If nothing is found: "Not in your fridge. Add it?" Uses data already kept, so no privacy change.
+13. **First-use tutorial (Martin's idea, 17 Nov).** 3 short steps, with Skip: add a receipt (+), My fridge (Use first, tap a food), ask Pronto. Shown as tips pointing at the real buttons, not slides, and laid out for every screen size (on small screens the tip sits at the bottom, centred). Shown only on the first login; done or skipped is saved on the participant's account in the database (tutorial_done_at), not in the browser. "Show the tour again" in My profile. Measure it: share who finish it, and whether easy_to_learn scores rise in the panel.
+14. **Test accounts**: repair the "3 months in" accounts (they start almost empty). Then rerun the 12-person panel.
+
+## Done on 17 Nov (published)
+
+- Edit date on each food (estimate stays the default).
+- Potatoes, onions and garlic keep longer. Avocado, kiwi, banana and stone fruit are flagged sooner.
+- Change how many eggs (or packs) are left; 0 = finished.
+- Fridge actions no longer post in the chat; the reply shows in the Fridge with Undo.
+- Tabs: My Pronto, My fridge, + Add receipt, My profile.
+- Shelves say what's on them.

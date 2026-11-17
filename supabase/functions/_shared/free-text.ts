@@ -18,6 +18,7 @@ import { clearAskKeyboard, missingKeyboard, quickCheck, repairKeyboard } from ".
 import { T } from "./texts.ts";
 import { openOneTap, applyOneTap, processReceipt } from "./receipt-flow.ts";
 import { moveOpenedToFridge } from "./opened.ts";
+import { isOpened, openedFoods } from "./verbs.ts";
 import { dietChange, hasPendingChange } from "./diet-change.ts";
 import { cookedOtherAnswer } from "./cooked-other.ts";
 import { lastReplies, offerReport, startReport } from "./report.ts";
@@ -298,7 +299,12 @@ async function routeOne(p: Participant, chatId: number, text: string, category: 
   }
 
   if (category === "fridge_update") {
-    return fridgeUpdate(p, chatId, (routed?.foods ?? []).filter((f: { change: string }) => ["gone", "low", "opened", "count", "add", "set_date", "back"].includes(f.change)));
+    // The person's own words decide: a food they said they opened is never taken off.
+    const { opened } = openedFoods(text);
+    const foods = (routed?.foods ?? [])
+      .filter((f: { change: string }) => ["gone", "low", "opened", "count", "add", "set_date", "back"].includes(f.change))
+      .map((f: { name: string; change: string }) => (f.change === "gone" || f.change === "low") && isOpened(f.name, opened) ? { ...f, change: "opened" } : f);
+    return fridgeUpdate(p, chatId, foods);
   }
   // "I had pasta and chicken wings last night": the same as [Cooked something
   // else]: which pack, some or all, then [Sounds right] [Not quite].
@@ -826,6 +832,18 @@ async function mealEaten(p: Participant, chatId: number, text: string) {
       ...((h?.breakfast_foods ?? []) as { name: string }[]).map((f) => f.name),
     ];
     if (usual.length) said = `Breakfast: ${usual.join(" and ")}`;
+  }
+  // "had the wings, opened the rocket": the opened foods stay, marked opened;
+  // only the rest of the message counts as eaten.
+  const { opened, rest } = openedFoods(said);
+  if (opened.length) {
+    const lines = await markOpened(p, opened);
+    if (lines.length) await sendMessage(chatId, lines.join("\n"));
+    if (!/\p{L}{3,}/u.test(rest.replace(/\b(last night|yesterday|today|ieri|stasera|i ate dinner|for dinner|for lunch)\b/gi, ""))) {
+      await logEvent(p.id, "meal_eaten_message");
+      return;
+    }
+    said = rest;
   }
   await logEvent(p.id, "meal_eaten_message");
   const [pp] = await sql`select default_servings from participants where id = ${p.id}`;
