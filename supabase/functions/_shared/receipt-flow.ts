@@ -2,6 +2,7 @@
 // confirmation and at most 2 questions. Used by the bot and by the hourly
 // job (which retries a reading that failed).
 import { sql } from "./db.ts";
+import { recordDate } from "./shelf-life.ts";
 import { editKeyboard, escapeHtml, Keyboard, sendMessage, tellOwner } from "./telegram.ts";
 import { logEvent } from "./events.ts";
 import { T } from "./texts.ts";
@@ -77,6 +78,7 @@ export async function applyLabelDates(
       continue;
     }
     await sql`update items set est_use_by = ${d.use_by}, shelf_life_source = 'pack_date' where id = ${d.id} and participant_id = ${p.id}`;
+    await recordDate(d.id, d.use_by);
     lines.push(T.labelDate(name, byWhen(d.use_by, tz)));
     saved.push(d);
   }
@@ -96,6 +98,7 @@ export async function labelOddTap(pid: string, chatId: number, messageId: number
   if (choice !== "y" || !/^\d{8}$/.test(ymd ?? "")) return sendMessage(chatId, T.labelOddKept(name), undefined, true);
   const day = `${ymd.slice(0, 4)}-${ymd.slice(4, 6)}-${ymd.slice(6)}`;
   await sql`update items set est_use_by = ${day}, shelf_life_source = 'pack_date' where id = ${it.id}`;
+  await recordDate(it.id, day);
   await logEvent(pid, "label_date_confirmed");
   return sendMessage(chatId, T.labelDate(name, byWhen(day, tz)), undefined, true);
 }

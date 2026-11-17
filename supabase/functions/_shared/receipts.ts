@@ -10,6 +10,7 @@ import { downloadFile, escapeHtml } from "./telegram.ts";
 import { logError } from "./log.ts";
 import { T } from "./texts.ts";
 import { onDate } from "./fridge-view.ts";
+import { estimateDays, FALLBACK_DAYS, learnedDays, nearDateDiscount, reportedFor } from "./shelf-life.ts";
 
 export const FOOD_GROUPS = [
   "raw_meat", "cured_meat", "fresh_pasta", "chilled_ready", "steam_veg", "leafy",
@@ -21,32 +22,9 @@ const STAPLE_KINDS = [
 ];
 const STORAGE = ["fridge", "freezer", "pantry", "counter"];
 
-// Starter shelf-life defaults in days, the shorter end of each window
-// (master plan). A printed date always overrides these.
-export const SHELF_DAYS: Record<string, number> = {
-  raw_meat: 1, cured_meat: 3, fresh_pasta: 3, chilled_ready: 3, steam_veg: 3, leafy: 2,
-  fruit_veg_hardy: 7, dairy: 7, eggs: 21, bread: 3, pantry: 180, drink: 180,
-};
-// Hardy vegetables kept cool and dark last much longer than the group's
-// week (USDA FoodKeeper: potatoes 1-2 months cool and dark, 1-2 weeks warm;
-// whole onions 1-2 months). Short end of the warm-kitchen range.
-const LONG_KEEPERS: [RegExp, number][] = [
-  [/\b(potato|patat)/i, 14], [/\b(onion|cipoll|shallot|scalogn)/i, 21], [/\b(garlic|aglio)/i, 21],
-];
-// Fruit that ripens on the counter goes off sooner than a week (Martin,
-// 17 Nov: the kiwi and avocado were nearly gone before Pronto warned).
-// Ripe avocado 2-3 days; ripe kiwi, peaches, mango about 3-5 days.
-const SHORT_KEEPERS: [RegExp, number][] = [
-  [/\b(avocad)/i, 3], [/\b(kiwi)/i, 4], [/\b(banan)/i, 4], [/\b(peach|pesc|nectarin|apricot|albicocc|plum|prugn|mango|papaya|fig|fichi|cachi|kaki|persimmon)/i, 4],
-];
-export function shelfDays(foodGroup: string, name: string): number {
-  // Fresh fruit and veg only: "apricot juice" or "steam baby potatoes" keep their group's days.
-  if (foodGroup === "fruit_veg_hardy") {
-    for (const [re, d] of SHORT_KEEPERS) if (re.test(name)) return d;
-    for (const [re, d] of LONG_KEEPERS) if (re.test(name)) return d;
-  }
-  return SHELF_DAYS[foodGroup] ?? 3;
-}
+// Shelf life: see shelf-life.ts (one strategy for every food). SHELF_DAYS is
+// the cautious fallback when the reading gives no estimate.
+export const SHELF_DAYS: Record<string, number> = FALLBACK_DAYS;
 const USE_FIRST_DAYS = 2;
 // Foods that go off within days or weeks (not tins, dry goods or drinks).
 const FRESH_GROUPS = FOOD_GROUPS.filter((g) => !["pantry", "drink"].includes(g));
@@ -57,6 +35,15 @@ const ALWAYS_CHILLED = ["raw_meat", "cured_meat", "fresh_pasta", "chilled_ready"
 // Where an item is kept. If in doubt, the fridge (Martin, November 2026): a
 // chilled food, a place we don't know, or an item the reading wasn't sure
 // about never ends up in the pantry. The freezer is kept as read.
+// Fresh fish, meat and produce go in the freezer only when the receipt says
+// frozen (Martin, 17 November: discounted shrimp tails and an avocado were
+// put in the freezer).
+export function frozenOnlyIfSaid(l: { storage: string; food_group: string; raw_text: string; name: string }): string {
+  if (l.storage !== "freezer") return l.storage;
+  if (/surg|congel|frozen|gelat|ice cream/i.test(`${l.raw_text} ${l.name}`)) return "freezer";
+  return ["raw_meat", "fruit_veg_hardy", "leafy", "chilled_ready", "dairy", "bread", "fresh_pasta", "cured_meat"].includes(l.food_group) ? "fridge" : "freezer";
+}
+
 export function storageFor(foodGroup: string, storage: string, confidence: number): string {
   if (storage === "freezer") return "freezer";
   if (!STORAGE.includes(storage) || ALWAYS_CHILLED.includes(foodGroup) || confidence < 0.8) return "fridge";
@@ -72,6 +59,7 @@ export type Line = {
   price_eur: number;
   discount_eur: number;
   storage: string;
+  keeps_days?: number; // how long this product usually keeps unopened, from purchase
   confidence: number;
   staple_kind: string;
   question: string;
@@ -94,7 +82,8 @@ Rules:
 - Return every line that has a price, including non-food lines such as bags (food_group "non_food"). Drop loyalty-point lines that have no price.
 - Attach each discount line to the item above it, as discount_eur (a positive number). Merge repeated items into one line with pack_count, and price_eur as the sum of their prices.
 - raw_text is the line as printed. name is a short, plain English name without the brand or store name, at most 4 words (for example "Pumpkin ravioli", "Minced beef", "Coconut skyr"). Never invent sizes or weights.
-- Assign one food_group and a storage place. If in doubt, choose fridge: better safe than sorry. Anything sold in the chilled aisle goes in the fridge (for example piadina, wraps, fresh pasta, skyr, yoghurt, cheese, ham), and so do tomatoes, berries and most fresh fruit and vegetables. Use pantry only for dry, tinned, jarred or bottled goods that keep closed at room temperature, and counter only for loaves from the bakery, bananas, potatoes, onions and garlic.
+- Assign one food_group and a storage place, where most people in Italy keep it. Anything sold in the chilled aisle goes in the fridge (for example piadina, wraps, fresh pasta, skyr, yoghurt, cheese, ham, chilled fish and meat), and so do berries, grapes, cherries, salad and most fresh vegetables. Fruit that keeps fine at room temperature (apples, pears, citrus, kiwis, bananas, avocados, stone fruit), potatoes, onions, garlic and bakery loaves go on the counter. Use pantry for dry, tinned, jarred or bottled goods that keep closed at room temperature. Use freezer only when the line says the product is frozen (SURGELATO, SURG., CONGELATO, FROZEN) or it is sold only frozen (ice cream, frozen vegetables); fresh fish, meat and fruit are never freezer otherwise.
+- keeps_days: how many days this exact product usually keeps unopened after purchase, kept where you said, judged from how it is sold (vacuum-packed or whole cured meat keeps weeks; sliced at the counter a few days; protective-atmosphere bread, piadina and fresh filled pasta keep weeks; raw meat and fish a few days). Use the short end of the usual range.
 - staple_kind: if the item is a typical breakfast or snack food, say which (for example skyr or yoghurt is yoghurt_or_skyr, milk is milk); otherwise an empty string.
 - total_eur is the total printed on the receipt (TOTALE). If no total line is printed (for example the top half of a long receipt), total_eur is 0. Never add up the lines yourself. purchased_on is the purchase date printed on the receipt (usually near the top or bottom, for example 22/10/2026), written as YYYY-MM-DD, or an empty string only if no date is printed.
 - Read prices digit by digit; the sum of line prices minus discounts should equal the total. If it does not, look again at unclear prices before answering.
@@ -125,6 +114,7 @@ const SCHEMA = {
           price_eur: { type: "number" },
           discount_eur: { type: "number" },
           storage: { type: "string", enum: STORAGE },
+          keeps_days: { type: "integer" },
           confidence: { type: "number" },
           staple_kind: { type: "string", enum: STAPLE_KINDS },
           question: { type: "string" },
@@ -143,7 +133,7 @@ const SCHEMA = {
         },
         required: [
           "raw_text", "name", "food_group", "pack_count", "price_eur", "discount_eur",
-          "storage", "confidence", "staple_kind", "question", "options",
+          "storage", "keeps_days", "confidence", "staple_kind", "question", "options",
         ],
         additionalProperties: false,
       },
@@ -391,6 +381,7 @@ export type Saved = {
   difference: number;
   lowConfidence: number;
   useFirst: string[];
+  discounted?: string[];
   // An old receipt: fresh items whose date, counted from the purchase date, has passed.
   pastDate?: { on: string; names: string[] };
   hasFresh: boolean;
@@ -418,6 +409,7 @@ export async function saveReading(participantId: string, receiptId: string, x: E
     ? new Set((await sql`select key from product_dictionary where key = any(${keys})`).map((r) => r.key))
     : new Set<string>();
 
+  const reported = await reportedFor(keys);
   await sql`delete from items where receipt_id = ${receiptId}`;
   const extractedText = lines
     .map((l) => `${mask(l.raw_text)}  ${l.price_eur.toFixed(2)}${l.discount_eur ? `  -${l.discount_eur.toFixed(2)}` : ""}`)
@@ -433,13 +425,24 @@ export async function saveReading(participantId: string, receiptId: string, x: E
     where id = ${receiptId}`;
 
   const useFirst: string[] = [];
+  const discounted: string[] = [];
+  const daysFor: number[] = [];
   let oneTap: Saved["oneTap"] = null;
   let lowConfidence = 0;
   for (const [i, l] of food.entries()) {
     const raw = mask(l.raw_text);
     const size = printedSize(l.raw_text);
     const staple = l.staple_kind && breakfast.includes(l.staple_kind) ? l.staple_kind : null;
-    const useBy = addDays(purchased, shelfDays(l.food_group, `${l.name} ${l.raw_text}`));
+    // One strategy for every food (shelf-life.ts): the reading's estimate for
+    // this product, safety limits by risk, a big discount means "near its date",
+    // and many people's corrections, applied slowly.
+    let days = learnedDays(estimateDays(l.food_group, l.keeps_days), reported.get(keys[i]) ?? []);
+    if (nearDateDiscount(l.food_group, l.price_eur, l.discount_eur || 0)) {
+      days = Math.min(days, 1);
+      discounted.push(mask(l.name));
+    }
+    daysFor[i] = days;
+    const useBy = addDays(purchased, days);
     const confidence = Math.max(0, Math.min(1, l.confidence ?? 0.5));
     if (confidence < 0.8) lowConfidence++;
     const [item] = await sql`
@@ -450,19 +453,19 @@ export async function saveReading(participantId: string, receiptId: string, x: E
       ) values (
         ${receiptId}, ${participantId}, ${raw}, ${mask(l.name)}, ${l.food_group}, ${Math.max(1, l.pack_count || 1)},
         ${size}, ${size ? "printed" : "unknown"},
-        ${storageFor(l.food_group, l.storage, confidence)}, ${useBy}, 'category_default',
+        ${storageFor(l.food_group, frozenOnlyIfSaid(l), confidence)}, ${useBy}, 'category_default',
         ${l.price_eur}, ${l.discount_eur || 0}, 'full', 'known',
         ${!!staple}, ${l.staple_kind || null}, ${confidence}
       ) returning id`;
     // Staples are never "use first"; their stock is only ever "may have".
-    if (!staple && shelfDays(l.food_group, `${l.name} ${l.raw_text}`) <= USE_FIRST_DAYS) useFirst.push(mask(l.name));
+    if (!staple && FRESH_GROUPS.includes(l.food_group) && days <= USE_FIRST_DAYS) useFirst.push(mask(l.name));
     if (!oneTap && l.question && l.options?.length >= 2 && !known.has(keys[i])) {
       oneTap = { itemId: item.id, question: l.question, options: l.options.slice(0, 3), key: keys[i] };
     }
   }
 
   const todayIso = new Date().toISOString().slice(0, 10);
-  const past = food.filter((l) => FRESH_GROUPS.includes(l.food_group) && addDays(purchased, SHELF_DAYS[l.food_group] ?? 3) < todayIso);
+  const past = food.filter((l, i) => FRESH_GROUPS.includes(l.food_group) && addDays(purchased, daysFor[i] ?? 3) < todayIso);
   return {
     pastDate: past.length ? { on: purchased, names: [...new Set(past.map((l) => mask(l.name)))] } : undefined,
     foodCount: food.reduce((s, l) => s + Math.max(1, l.pack_count || 1), 0),
@@ -474,6 +477,7 @@ export async function saveReading(participantId: string, receiptId: string, x: E
     difference: check.difference,
     lowConfidence,
     useFirst,
+    discounted,
     hasFresh: food.some((l) => ["fresh_pasta", "chilled_ready", "steam_veg", "fruit_veg_hardy", "dairy"].includes(l.food_group)),
     hasPantry: food.some((l) => ["pantry", "drink"].includes(l.food_group)),
     highRiskNeedingLabel: food.some((l, i) => HIGH_RISK.includes(l.food_group) && !known.has(keys[i])),
@@ -487,6 +491,8 @@ export function confirmationText(s: Saved): string {
   // The foods themselves, so "Looks right" can actually be checked (UI round 3).
   if (s.names?.length) parts.push(`\n${s.names.slice(0, 15).map(escapeHtml).join(", ")}${s.names.length > 15 ? ` and ${s.names.length - 15} more` : ""}.\n`);
   if (s.useFirst.length) parts.push(`<b>Use first:</b> ${s.useFirst.map(escapeHtml).join(", ")}.`);
+  // Discounted fresh food is often near its date (Martin, 17 November).
+  if (s.discounted?.length) parts.push(`${s.discounted.map(escapeHtml).join(", ")} ${s.discounted.length === 1 ? "was" : "were"} discounted, so I set ${s.discounted.length === 1 ? "it" : "them"} to tomorrow. If the pack says otherwise, tap the food in My fridge and Edit date.`);
   // Honest about what was bought: no food named that may not be on this receipt (11 November).
   if (s.hasFresh) parts.push(s.useFirst.length ? "Your other fresh foods are fine for several days." : "Your fresh foods are fine for several days.");
   if (s.hasPantry) parts.push("<b>Pantry</b> items are noted too.");

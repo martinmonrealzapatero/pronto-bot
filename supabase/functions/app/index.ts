@@ -26,6 +26,7 @@ import { shortName } from "../_shared/fridge-view.ts";
 import { logEvent } from "../_shared/events.ts";
 import { sendMessage } from "../_shared/telegram.ts";
 import { changeAllowed, keepLowRisk } from "../_shared/kitchen.ts";
+import { recordDate } from "../_shared/shelf-life.ts";
 import { weekLines, weekOff, weekSummary, rhythmLine } from "../_shared/week.ts";
 import { T } from "../_shared/texts.ts";
 import { exportData } from "../_shared/owner.ts";
@@ -136,7 +137,8 @@ async function kitchen(pid: string) {
     use_by: r.use_by, packs: r.pack_count, frozen: r.frozen,
     // Days until its date in the person's own time zone (negative: the date has passed).
     // Pantry food and drinks keep, and breakfast staples are only "may have": no countdown for those.
-    days_left: ["pantry", "drink"].includes(r.food_group) || r.is_staple || r.storage === "freezer" ? null : r.days_left,
+    // Every fresh food shows a date, staples included (Martin, 17 November: piadina and bread had none).
+    days_left: ["pantry", "drink"].includes(r.food_group) || r.storage === "freezer" ? null : r.days_left,
     from_label: !!r.from_label,
     // How sure Pronto is that it's still there (belief.ts): "unsure" gets a
     // small mark, "probably_gone" moves to "Check these first".
@@ -339,6 +341,7 @@ Deno.serve(async (req) => {
             and p.status = 'approved' and i.status <> 'gone' and i.storage <> 'freezer'
           returning i.id`;
         if (!it) return json({ error: "food not found" }, 404);
+        await recordDate(id, date);
         await logEvent(pid, "date_set", { where: "app" });
         return json({ status: "approved", items: await kitchen(pid) });
       }

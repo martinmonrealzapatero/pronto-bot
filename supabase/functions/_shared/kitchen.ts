@@ -12,6 +12,7 @@ import { Keyboard, sendMessage } from "./telegram.ts";
 import { logEvent } from "./events.ts";
 import { byWhen, shortName } from "./fridge-view.ts";
 import { moveOpenedToFridge } from "./opened.ts";
+import { shortenOnOpen } from "./shelf-life.ts";
 import { rememberItems } from "./recent.ts";
 import { freezerTap } from "./freezer.ts";
 import { stockAnswer } from "./stock.ts";
@@ -67,6 +68,7 @@ export async function kitchenChange(p: P, chatId: number, itemId: string, change
     await sql`update items set status = 'partly', opened_at = coalesce(opened_at, now()), checked_at = now()
       where id = ${it.id} and participant_id = ${p.id} and status = 'full'`;
     const moved = await moveOpenedToFridge([it.id]);
+    await shortenOnOpen([it.id]);
     await rememberItems(p.id, [it.id]);
     if (!moved.length) return sendMessage(chatId, T.openedNoted(name));
     const [r] = await sql`select est_use_by from items where id = ${it.id}`;

@@ -731,3 +731,28 @@ Deno.test("opened foods are kept apart from what was eaten", () => {
   assert(isOpened("Cherry tomatoes 250g", ["cherry tomatoes"]));
   assert(!isOpened("Spicy chicken wings", ["rocket", "cherry tomatoes"]));
 });
+
+// One shelf-life strategy for every food (Martin, 17 Nov).
+import { estimateDays, learnedDays, nearDateDiscount } from "../_shared/shelf-life.ts";
+import { frozenOnlyIfSaid } from "../_shared/receipts.ts";
+Deno.test("shelf life: per-product estimate within safety limits", () => {
+  assertEquals(estimateDays("raw_meat", 6), 4); // raw meat and fish: never above 4 days without a pack date
+  assertEquals(estimateDays("cured_meat", 30), 30); // vacuum-packed speck keeps weeks
+  assertEquals(estimateDays("bread", 21), 21); // packaged piadina
+  assertEquals(estimateDays("leafy", undefined), 2); // no estimate: cautious fallback
+  assertEquals(estimateDays("dairy", 0), 7);
+});
+Deno.test("shelf life: corrections move slowly, only after 10, never above the latest", () => {
+  assertEquals(learnedDays(4, [6, 6, 6, 6, 6, 6, 6, 6, 6]), 4); // 9: no change
+  assertEquals(learnedDays(4, [6, 6, 6, 6, 6, 6, 6, 6, 6, 6]), 5); // 10: one day more, not 6
+  assertEquals(learnedDays(4, [3, 6, 6, 6, 6, 6, 6, 6, 6, 6]), 3); // newest is shorter: pulled down
+  assertEquals(learnedDays(7, [4, 4, 4, 5, 5, 5, 5, 5, 5, 5]), 4); // reports shorter than the estimate: short end
+});
+Deno.test("shelf life: discounts and the freezer", () => {
+  assert(nearDateDiscount("raw_meat", 6, 2.4));
+  assert(!nearDateDiscount("raw_meat", 6, 0.5));
+  assert(!nearDateDiscount("pantry", 6, 3));
+  assertEquals(frozenOnlyIfSaid({ storage: "freezer", food_group: "raw_meat", raw_text: "CODE GAMBERI ROSSI", name: "Red shrimp tails" }), "fridge");
+  assertEquals(frozenOnlyIfSaid({ storage: "freezer", food_group: "raw_meat", raw_text: "GAMBERI SURGELATI", name: "Frozen prawns" }), "freezer");
+  assertEquals(frozenOnlyIfSaid({ storage: "freezer", food_group: "fruit_veg_hardy", raw_text: "AVOCADO", name: "Avocado" }), "fridge");
+});
