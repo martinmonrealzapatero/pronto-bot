@@ -86,6 +86,7 @@ Rules:
 - Attach each discount line to the item above it, as discount_eur (a positive number). Merge repeated items into one line with pack_count, and price_eur as the sum of their prices.
 - raw_text is the line as printed. name is a short, plain English name without the brand or store name, at most 4 words (for example "Pumpkin ravioli", "Minced beef", "Coconut skyr"). Never invent sizes or weights.
 - Assign one food_group and a storage place, where most people in Italy keep it. Anything sold in the chilled aisle goes in the fridge (for example piadina, wraps, fresh pasta, skyr, yoghurt, cheese, ham, chilled fish and meat), and so do berries, grapes, cherries, salad and most fresh vegetables. Fruit that keeps fine at room temperature (apples, pears, citrus, kiwis, bananas, avocados, stone fruit), potatoes, onions, garlic and bakery loaves go on the counter. Use pantry for dry, tinned, jarred or bottled goods that keep closed at room temperature. Use freezer only when the line says the product is frozen (SURGELATO, SURG., CONGELATO, FROZEN) or it is sold only frozen (ice cream, frozen vegetables); fresh fish, meat and fruit are never freezer otherwise.
+- Always fill icon and keeps_days for every food line.
 - icon: the one picture from the list in the schema that best shows what this food is (taralli or crackers 🥨, crisps and snacks 🍿, nuts 🥜, biscuits 🍪, rice cakes 🍘). If none fits, 🛍️. Never a picture of a different food.
 - keeps_days: how many days this exact product usually keeps unopened after purchase, kept where you said, judged from how it is sold (vacuum-packed or whole cured meat keeps weeks; sliced at the counter a few days; protective-atmosphere bread, piadina and fresh filled pasta keep weeks; raw meat and fish a few days). Use the short end of the usual range.
 - staple_kind: if the item is a typical breakfast or snack food, say which (for example skyr or yoghurt is yoghurt_or_skyr, milk is milk); otherwise an empty string.
@@ -138,7 +139,7 @@ const SCHEMA = {
         },
         required: [
           "raw_text", "name", "food_group", "pack_count", "price_eur", "discount_eur",
-          "storage", "keeps_days", "icon", "confidence", "staple_kind", "question", "options",
+          "storage", "confidence", "staple_kind", "question", "options",
         ],
         additionalProperties: false,
       },
