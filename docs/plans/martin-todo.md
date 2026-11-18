@@ -70,15 +70,21 @@ Martin is out of usage. When he says to continue, start here. Add new requests b
 - My profile: "Meals I cooked" (with dates) and "My favourite meals" (⭐ after cooking); favourites shape ideas.
 - Report tab (⚠️) with screenshot upload; sent to Martin on Telegram, nothing stored.
 - Follow-ups understood ("Number 1 but with broccoli", replies to Pronto's last message).
-- Privacy notice draft for these changes: docs/plans/privacy-notice-changes-18nov.md (needs Martin's OK).
 - Push notification keys created and saved in Supabase secrets (18 Nov, run 44300638827). Never run the deploy with push_keys=make again: new keys would break everyone's existing notifications.
 - **Renew the deploy token by about 14 Feb 2027** (Supabase token "github-deploy Pronto-test", 90 days, made 18 Nov). Same permissions: Edge Functions, Edge Function secrets, Database (read and write), Pronto test project only.
-- Next for notifications: Home Screen guide and the permission prompt (not built yet).
+
+## Done 18 Nov, third round (live 18 Nov afternoon)
+
+- **Feedback and auto-fix (item 3) built.** Reports (Report tab) and ideas ("Ideas to make Pronto better" in My profile) are kept 30 days in the `feedback` table (no screenshots; those go to Martin on Telegram only), deleted with the account. Scheduled task "Pronto nightly fix run" at 2:40 Rome (moved from 3:00 to avoid the on-the-hour queue) follows tools/fixrun/PLAYBOOK.md: reproduce with a test, fix simple non-critical bugs, deploy, mark the report; critical areas go to Martin. Between 8 and 11 each person gets "Thanks to your report, we fixed it…" and Martin gets one summary on Telegram. Martin turned off model training on his Claude account (18 Nov).
+- **Notifications:** offer appears on My Pronto after the first receipt (with "Not now" for a week) and always in My profile → Notifications. iPhone: a 3-step "Add to Home Screen" guide (needs Safari; sign in again in the Home Screen app). Web app now has a manifest and its own icon (plate, fork and knife), so it opens as an app from the Home Screen. Publishing: tavola-app/scripts/publish-web.sh.
+- **Privacy notice, 18 Nov version** published as a new Google Doc (https://docs.google.com/document/d/1Jg6wtO-D-xuG0njaSMWndX9wRJY1cxWzh8o3rlbUszY/edit) and linked from the app. **Martin: update the link in the Tally sign-up form** (it still points to the 13 Nov doc).
+- **Going away:** buttons "The weekend" (Saturday and Sunday, even if tapped on a weekday), "1 week", "Choose the day I'm back".
+- **Bread dates bug:** Martin's protein bread and piadina (bought 17 Nov, before the new estimates went live) still had the old 2-day estimate. Set to his pack dates (8 Dec, 19 Dec), saved as his own dates so the next purchase uses them.
+- Still open: rerun the 12-person panel on the latest version; old items from before 18 Nov keep their old estimates (e.g. apricot juice 3 days, two pestos past date).
 
 ## Decided 18 Nov (to build)
 
 - **Date learning is personal, not shared (Martin):** people buy different brands and shops, and rebuy what they like. When a person corrects a product's date, Pronto uses that for *their* next purchase of the same product straight away (no 10-correction wait). It's their own item data, deleted with the account; check the privacy notice wording. Safety: raw meat and fish still capped at 4 days unless they enter the date of that pack. The anonymous shared table (settings.learn_dates) stays off; drop it.
-- **Notifications:** Claude may generate the VAPID keys itself and save them straight into Supabase secrets without showing them (waiting for Martin's OK).
 
 ## Done on 17 and 18 Nov (published 18 Nov)
 
