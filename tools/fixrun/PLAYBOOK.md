@@ -83,15 +83,11 @@ or AI call needed) that fails now. Read the code the report points at
 4. Merge into `principles-and-app`, push, and deploy the server:
    `gh workflow run deploy.yml --ref principles-and-app -R martinmonrealzapatero/pronto-bot`
    then `gh run watch <id> --exit-status`. Never pass `push_keys`.
-5. If the app changed, publish it:
+5. If the app changed, publish it (clone martinmonrealzapatero/tavola next to
+   pronto-bot first if it's missing):
    ```bash
-   cd tavola-app
-   EXPO_NO_DOTENV=1 EXPO_OFFLINE=1 EXPO_PUBLIC_SUPABASE_URL=https://icriegnfvpktzfllagnt.supabase.co \
-   EXPO_PUBLIC_SUPABASE_ANON_KEY=sb_publishable_tFp_RQFfXrXitVyGlKWuPQ_ZVsqXfJR \
-   npx expo export -p web --output-dir dist-prod
-   # clone martinmonrealzapatero/tavola next to pronto-bot if missing; then in it:
-   # remove everything except .git, README.md and .nojekyll, copy dist-prod/. in,
-   # cp index.html 404.html, commit and push to main.
+   cd tavola-app && npm ci
+   PUBLISH_MESSAGE="Fix run <date>: <neutral summary>" bash scripts/publish-web.sh ../../tavola
    ```
 6. Check after going live: the deploy run succeeded, and the function logs
    (Supabase connector, get_logs for edge functions) show no new errors in

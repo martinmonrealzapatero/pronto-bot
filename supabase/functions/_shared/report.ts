@@ -106,18 +106,23 @@ export async function appReport(p: { id: string; code: string }, r: { what: stri
   await sql`
     insert into feedback (participant_id, kind, what, expected, screen, pronto_reply, has_screenshot)
     values (${p.id}, 'bug', ${r.what.slice(0, 1000)}, ${r.expected.slice(0, 600) || null}, ${r.screen.slice(0, 40) || null}, ${last}, ${!!r.image?.length})`;
-  if (!OWNER_ID) return;
-  await sendMessage(Number(OWNER_ID), lines.join("\n\n"));
-  if (r.image?.length) await sendPhotoBytes(Number(OWNER_ID), r.image, r.type ?? "image/jpeg", `Screenshot from ${p.code}`).catch(() => sendMessage(Number(OWNER_ID), "(The screenshot couldn't be sent.)"));
   await logEvent(p.id, "problem_reported", { where: "app", screenshot: !!r.image?.length });
+  if (!OWNER_ID) return;
+  // The report is saved; if Telegram fails, Martin still sees it in the
+  // morning summary, so the person isn't told it failed (and doesn't resend).
+  await sendMessage(Number(OWNER_ID), lines.join("\n\n")).catch((e) => console.error("report: Telegram copy failed", e?.message));
+  if (r.image?.length) {
+    await sendPhotoBytes(Number(OWNER_ID), r.image, r.type ?? "image/jpeg", `Screenshot from ${p.code}`)
+      .catch(() => sendMessage(Number(OWNER_ID), "(The screenshot couldn't be sent.)").catch(() => {}));
+  }
 }
 
 // "Ideas to make Pronto better" (My profile). Kept 30 days like reports, and
 // sent to Martin. Ideas are never built automatically: Martin picks.
 export async function appIdea(p: { id: string; code: string }, idea: string) {
   await sql`insert into feedback (participant_id, kind, what) values (${p.id}, 'idea', ${idea.slice(0, 1000)})`;
-  if (OWNER_ID) await sendMessage(Number(OWNER_ID), `💡 Idea from ${p.code}: "${idea.slice(0, 1000)}"`);
   await logEvent(p.id, "idea_sent", { where: "app" });
+  if (OWNER_ID) await sendMessage(Number(OWNER_ID), `💡 Idea from ${p.code}: "${idea.slice(0, 1000)}"`).catch((e) => console.error("idea: Telegram copy failed", e?.message));
 }
 
 // Morning follow-up (Martin, 18 November): once the 3am run has fixed a bug,

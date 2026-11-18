@@ -9,6 +9,7 @@ import { router } from "expo-router";
 import { call, devMode, supabase } from "../lib/api";
 import { useFeed } from "../lib/feed";
 import { StreakCard } from "../lib/Streak";
+import PushPrompt from "../lib/push";
 import { Action, Badge, Busy, Card, T, styles, ring, ringRound } from "../lib/ui";
 import { color, font, glow, radius, size, space } from "../lib/theme";
 
@@ -230,6 +231,15 @@ export default function Profile() {
           </View>
         </View>
       </View>
+
+      {approved && (
+        <View style={{ marginTop: space(8) }}>
+          <Text style={s.group}>Notifications</Text>
+          <View style={[s.list, glow.panel, { padding: space(4), gap: space(3) }]}>
+            <PushPrompt where="profile" />
+          </View>
+        </View>
+      )}
 
       {approved && <IdeaBox />}
 

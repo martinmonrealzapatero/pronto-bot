@@ -86,8 +86,9 @@ export function useFeed() {
     busy,
     error,
     refresh: () => run("Checking for news…", async () => {
-      const out = await call<Reply & { push_key: string | null }>("me");
+      const out = await call<Reply & { push_key: string | null; has_receipt?: boolean }>("me");
       pushKey = out.push_key;
+      hasReceipt = !!out.has_receipt;
       return out;
     }),
     loadKitchen: () => run("", () => call<Reply>("kitchen")),
@@ -132,3 +133,4 @@ export function useFeed() {
 }
 
 export let pushKey: string | null = null;
+export let hasReceipt = false;

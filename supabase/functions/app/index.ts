@@ -230,6 +230,8 @@ Deno.serve(async (req) => {
           setup: p?.status === "approved" && !(await setupDone(pid)),
           feed: await feed(pid, null, Math.max(0, Number(body.after ?? 0))),
           push_key: Deno.env.get("VAPID_PUBLIC_KEY") ?? null,
+          // The notification offer waits until the first receipt is in.
+          has_receipt: !!(await sql`select 1 from receipts where participant_id = ${pid} limit 1`).length,
           week: p?.status === "approved" ? await week(pid).catch(() => null) : null,
           week_on: !(await weekOff(pid).catch(() => false)),
           // The last day away, if the person said they're away and it hasn't passed.
