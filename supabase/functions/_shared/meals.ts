@@ -18,6 +18,9 @@ import { beliefs, ideasCheck, missingButton, questionBudget } from "./belief.ts"
 import { expiryLine } from "./expiry.ts";
 import { byWhen, shortName } from "./fridge-view.ts";
 import { logError } from "./log.ts";
+import { planFor, planLine } from "./plan.ts";
+import type { Plan } from "./plan-core.ts";
+import { freezeButtons } from "./freezer.ts";
 
 type P = {
   id: string; telegram_chat_id: number; time_zone: string | null;
@@ -41,7 +44,7 @@ Always suggest 4 different meals for the given meal and servings, each within th
 Rules:
 - Write everything in English, even if the request is in Italian or another language.
 - Use only foods from the list, by number, plus salt, pepper, oil and water. Never anything else, unless buying is allowed below; then put each extra food in to_buy. Otherwise to_buy is empty.
-- At least one meal must use the most urgent food (fewest days left).
+- If a plan is given, every meal is built around one of its main foods for tonight (Pronto plans the whole week so nothing goes off, and any of these keeps the plan working), and uses the sides it lists where they fit. Without a plan, at least one meal must use the most urgent food (fewest days left).
 - Portions are rough estimates of what is left: the main foods of a meal must have about enough portions for the servings (or be combined so together they do).
 - Meat and eggs are always fully cooked. Never suggest raw meat or beef tartare served raw. For dishes usually made with raw egg (tiramisu, mousse, mayonnaise), only an egg-free version or one with cooked eggs, and say so in the title.
 - Avoid the recent dishes listed.
@@ -198,6 +201,13 @@ export async function sendIdeas(
   const recent = await sql`
     select dish_name from meal_log
     where participant_id = ${p.id} and logged_at > now() - interval '3 days' and dish_name is not null`;
+  // The use-up plan (plan-core.ts, Martin 18 Nov): tonight's ideas are built
+  // around foods that keep the whole week working. Not for breakfast, and not
+  // when they asked about a particular food.
+  const plan: Plan | null = slot !== "breakfast" && !askedFor.length
+    ? await planFor(p as any, safe as any).catch((e) => { logError("plan", e); return null; })
+    : null;
+  const planIds = new Set((plan?.tonight ?? []).map((i) => i.id));
 
   const list = safe
     .map((i, n) => {
@@ -211,7 +221,9 @@ export async function sendIdeas(
   const user = [
     `Meal: ${slot}${opts.tomorrow ? " (tomorrow)" : ""}. Servings: ${servings}. Cooking time: up to ${minutes} minutes.`,
     slot === "breakfast" ? "Breakfast: simple morning food (for example yoghurt with fruit, eggs on toast, porridge), from their usual breakfast foods where possible. No raw meat or fish dishes; ham or eggs are fine." : "",
-    urgent ? `Most urgent food: ${safe.indexOf(urgent)}.` : "",
+    plan && planIds.size
+      ? `Plan: build each meal around one of these main foods: ${[...planIds].map((id) => safe.findIndex((i) => i.id === id)).join(", ")}.${plan.tonightSides.length ? ` Sides due now, use where they fit: ${plan.tonightSides.map((i) => safe.findIndex((x) => x.id === i.id)).filter((n) => n >= 0).join(", ")}.` : ""}`
+      : urgent ? `Most urgent food: ${safe.indexOf(urgent)}.` : "",
     recent.length ? `Recent dishes: ${recent.map((r) => r.dish_name).join(", ")}.` : "",
     favourites.length ? `Their favourite dishes: ${favourites.join(", ")}. When their food allows one that isn't a recent dish, make it one of the ideas (at most one per message).` : "",
     opts.request ? `Request: ${opts.request}` : "",
@@ -252,6 +264,12 @@ export async function sendIdeas(
       safe, blocked, urgent, !!opts.allowBuying,
     );
   }
+  // All ideas follow the plan (Martin: all 3). If none does, the ideas still go out.
+  if (planIds.size) {
+    const onPlan = options.filter((o) => o.item_ids.some((id) => planIds.has(id)));
+    if (onPlan.length < options.length) await logEvent(p.id, "ideas_off_plan", { kept: onPlan.length, of: options.length });
+    if (onPlan.length) options = onPlan;
+  }
   options.sort((a, b) => Number(b.uses_urgent) - Number(a.uses_urgent));
   // Ideas with the food they asked about come first, and if some do, only those
   // (Martin's panel: "ideas with rocket" gave lasagne without rocket).
@@ -278,7 +296,7 @@ export async function sendIdeas(
     const unsure = safe.filter((i) => o.item_ids.includes(i.id) && unsureIds.has(i.id)).map((i) => shortName(i.name).toLowerCase());
     if (unsure.length) o.hedge = T.ifStillHave(unsure.join(" and the "));
   }
-  const sent = await sendOptions(p, slot, servings, tz, chosen, urgent, !!opts.request, !!opts.scheduled, !!opts.tomorrow, opts.lead);
+  const sent = await sendOptions(p, slot, servings, tz, chosen, urgent, !!opts.request, !!opts.scheduled, !!opts.tomorrow, opts.lead, plan);
   const usedFrozen = frozenAsked.filter((i) => chosen.some((o) => o.item_ids.includes(i.id)));
   if (usedFrozen.length) await sendMessage(p.telegram_chat_id, T.askedFrozen(usedFrozen.map((i) => shortName(i.name).toLowerCase()).join(" and ")));
   return sent;
@@ -335,7 +353,7 @@ function checkOptions(
 
 async function sendOptions(
   p: P, slot: Slot, servings: number, tz: string, chosen: Option[], urgent: Item | null, onRequest: boolean,
-  scheduled = false, tomorrow = false, lead?: string,
+  scheduled = false, tomorrow = false, lead?: string, plan: Plan | null = null,
 ): Promise<boolean> {
   const chatId = p.telegram_chat_id;
   chosen.forEach((o, n) => {
@@ -356,6 +374,18 @@ async function sendOptions(
   const due = await expiryLine(p.id, tz);
   let text = `${lead ? `${escapeHtml(lead)}\n\n` : ""}${due ? `${due}\n\n` : ""}${ideasText(slot, servings, chosen, tomorrow)}`;
   const buttons = ideasButtons(s.id, chosen.length);
+  // The plan in a line, and what to freeze today because it won't fit before
+  // its date (Martin: suggest freezing when there's more than can be eaten).
+  if (plan) {
+    const line = planLine(plan, tz);
+    if (line) text += `\n\n${escapeHtml(line)}`;
+    const freeze = plan.freeze.filter((i) => !chosen.some((o) => o.item_ids.includes(i.id)));
+    if (freeze.length) {
+      text += `\n${T.planFreeze(freeze.map((i) => escapeHtml(shortName(i.name).toLowerCase())).join(" and the "))}`;
+      buttons.push(...(freezeButtons(freeze.slice(0, 3)).slice(0, -1) as typeof buttons));
+      await logEvent(p.id, "plan_freeze_offered", { items: freeze.length });
+    }
+  }
   // The evening message may carry one "take it out tonight" heads-up
   // (scripts section 8), so there is still only one scheduled message.
   const thaw = scheduled && slot === "dinner" ? await defrostCandidate(p.id, tz) : null;

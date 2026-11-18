@@ -1,17 +1,17 @@
-// Fridge: your food, laid out like a real fridge seen at night with the door
-// open. The freezer on top, glass shelves, the fruit and veg drawer and the
-// door, then the counter and the cupboard. Each food is a frosted square: tap
-// it for its date and what's left, or tap ✕ when it's finished. Pronto does
-// the change in code, at once, and its reply (with Undo) floats above the tabs.
-import { useCallback, useRef, useState } from "react";
-import { AccessibilityInfo, Animated, Image, Modal, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+// My fridge (condensed 18 Nov, docs/evals/fridge-review-18nov.md): the plan
+// so nothing goes off, then "Use first" as big squares (due in 3 days), then
+// everything else as short rows by kind, the cupboard folded. Each food shows
+// once. Tap any food for its date and what to do with it; Pronto does the
+// change in code, at once, and its reply (with Undo) floats above the tabs.
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Modal, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { router, useFocusEffect } from "expo-router";
 import { call, Change, Item } from "../lib/api";
 import { useFeed } from "../lib/feed";
-import { amount, jumpTo, PLACES, Spot, spot, SPOTS } from "../lib/food";
+import { amount, Spot, spot, SPOTS } from "../lib/food";
 import { FoodIcon } from "../lib/FoodIcon";
 import { SwipeCheck, swipeCandidates } from "../lib/SwipeCheck";
-import { Action, Badge, Busy, Chip, Message, T, styles, ring, ringRound } from "../lib/ui";
+import { Action, Busy, Message, T, styles, ring, ringRound } from "../lib/ui";
 import { color, font, glow, radius, size, space, urgency } from "../lib/theme";
 
 // What can be said about a food, depending on where it is and its date.
@@ -48,8 +48,8 @@ function chip(i: Item): { text: string; tone: string } {
 // is never split across two lines in the middle of the word.
 function fit(name: string) {
   const longest = Math.max(...name.split(/\s+/).map((w) => w.length));
-  if (name.length > 16) return { fontSize: 12, lineHeight: 14 };
-  return longest >= 11 ? { fontSize: 12, lineHeight: 14 } : longest >= 9 ? { fontSize: 13, lineHeight: 16 } : null;
+  if (name.length > 16 || longest >= 10) return { fontSize: 11, lineHeight: 13 };
+  return null;
 }
 
 function Square({ item, onOpen }: { item: Item; onOpen: () => void }) {
@@ -63,7 +63,7 @@ function Square({ item, onOpen }: { item: Item; onOpen: () => void }) {
         onPress={onOpen}
         style={({ pressed, focused }: any) => [s.squareBody, glow.panel, hot && s.hot, pressed && { opacity: 0.75, transform: [{ scale: 0.97 }] }, ringRound(focused)]}
       >
-        <View style={s.icon}><FoodIcon item={item} px={34} /></View>
+        <View style={s.icon}><FoodIcon item={item} px={26} /></View>
         <Text style={[s.name, fit(item.name)]} numberOfLines={2}>{item.name}</Text>
         {!!c.text && <Text style={[s.chip, { color: c.tone }]}>{c.text}</Text>}
         {item.packs > 1 && <Text style={s.packs} importantForAccessibility="no">×{item.packs}</Text>}
@@ -71,6 +71,22 @@ function Square({ item, onOpen }: { item: Item; onOpen: () => void }) {
     </View>
   );
 }
+
+// A short row for food that isn't urgent: picture, name, date words.
+function Row({ item, onOpen }: { item: Item; onOpen: () => void }) {
+  const c = chip(item);
+  return (
+    <Pressable accessibilityRole="button" accessibilityLabel={`${item.name}${c.text ? `, ${c.text}` : ""}`} onPress={onOpen}
+      style={({ pressed, focused }: any) => [s.row, pressed && { opacity: 0.7 }, ring(focused)]}>
+      <View style={s.rowIcon}><FoodIcon item={item} px={24} /></View>
+      <Text style={s.rowName} numberOfLines={1}>{item.name}{item.packs > 1 ? <Text style={s.rowPacks}>  ×{item.packs}</Text> : null}</Text>
+      {!!c.text && <Text style={[s.rowDate, { color: c.tone }]}>{c.text}</Text>}
+    </Pressable>
+  );
+}
+
+type PlanFood = { id: string; name: string };
+type PlanView = { days: { day: number; label: string; main: PlanFood[]; sides: PlanFood[] }[]; freeze: PlanFood[]; later: PlanFood[]; at_risk: PlanFood[] } | null;
 
 export default function Fridge() {
   const feed = useFeed();
@@ -95,17 +111,14 @@ export default function Fridge() {
   const [since, setSince] = useState<number | null>(null);
   const [swiping, setSwiping] = useState<Item[] | null>(null);
   const items = feed.kitchen;
+  // The use-up plan (same as tonight's ideas), fetched again whenever the food changes.
+  const [plan, setPlan] = useState<PlanView>(null);
+  useEffect(() => { call<{ plan: PlanView }>("plan").then((r) => setPlan(r.plan ?? null)).catch(() => {}); }, [items]);
+  // Groups folded shut; the cupboard and drinks start folded (they keep).
+  const [folded, setFolded] = useState<Set<string>>(new Set(["pantry", "door"]));
+  const fold = (k: string) => setFolded((f) => { const n = new Set(f); n.has(k) ? n.delete(k) : n.add(k); return n; });
 
-  // The one moment of motion: the fridge light comes on when you open it.
-  const light = useRef(new Animated.Value(0)).current;
-  useFocusEffect(useCallback(() => {
-    feed.loadKitchen().catch(() => {});
-    light.setValue(0);
-    AccessibilityInfo.isReduceMotionEnabled().then((still) => {
-      if (still) light.setValue(1);
-      else Animated.timing(light, { toValue: 1, duration: 700, useNativeDriver: false }).start();
-    }).catch(() => light.setValue(1));
-  }, []));
+  useFocusEffect(useCallback(() => { feed.loadKitchen().catch(() => {}); }, []));
   const load = useCallback(() => feed.loadKitchen().catch(() => {}), []);
 
   async function change(item: Item, what: Change) {
@@ -124,7 +137,18 @@ export default function Fridge() {
   // "Use first": what goes off in the next 3 days, wherever it is, soonest
   // first (UI round 3: the top complaint was having to hunt for it).
   const soon = all.filter((i) => i.storage !== "freezer" && !pastIds.has(i.id) && i.days_left !== null && i.days_left >= 0 && i.days_left <= 3 && i.belief !== "probably_gone");
-  const at = (where: Spot) => all.filter((i) => spot(i) === where && !pastIds.has(i.id));
+  const soonIds = new Set(soon.map((i) => i.id));
+  // Each food shows once: what's in Use first isn't repeated in its group.
+  const at = (where: Spot) => all.filter((i) => spot(i) === where && !pastIds.has(i.id) && !soonIds.has(i.id));
+  const open_ = (i: Item) => { setEditing(false); setCounting(null); setOpen(i); };
+  const rows = (list: Item[]) => {
+    const groups = new Map<string, Item[]>();
+    for (const i of list) { const k = `${i.name.toLowerCase()}|${i.storage}`; groups.set(k, [...(groups.get(k) ?? []), i]); }
+    const soonest = (xs: Item[]) => xs.slice().sort((a, b) => (a.days_left ?? 999) - (b.days_left ?? 999))[0];
+    const tiles = [...groups.values()].map((xs) => ({ ...soonest(xs), packs: xs.reduce((n, x) => n + Math.max(1, x.packs ?? 1), 0) }))
+      .sort((a, b) => (a.days_left ?? 999) - (b.days_left ?? 999) || a.name.localeCompare(b.name));
+    return <View>{tiles.map((i) => <Row key={i.id} item={i} onOpen={() => open_(i)} />)}</View>;
+  };
   const byTomorrow = all.filter((i) => i.storage !== "freezer" && i.days_left !== null && i.days_left >= 0 && i.days_left <= 1).length;
   // Same food bought more than once: one square with the count, soonest first
   // (UI round 1: "Butter ×3 as three squares" and no order were the top complaints).
@@ -140,43 +164,25 @@ export default function Fridge() {
       </View>
     );
   };
-  const freezer = at("freezer"), counter = at("counter"), pantry = at("pantry");
-  const inFridge = SPOTS.filter((sp) => at(sp.key).length > 0);
-  // Signposts (Martin, 17-18 November): one chip per section that has food,
-  // in the order they appear, with how many foods are in it. Tap to jump there.
-  const sections = [PLACES[0], ...SPOTS, PLACES[1], PLACES[2]].filter((sp) => at(sp.key).length > 0);
+  // Named by what's in them, no shelf words (review, 18 Nov).
+  const groups = [
+    { key: "freezer" as Spot, label: "Freezer" },
+    ...SPOTS.map((sp) => ({ key: sp.key, label: sp.label })),
+    { key: "counter" as Spot, label: "On the counter" },
+    { key: "pantry" as Spot, label: "Cupboard: pasta, tins and snacks" },
+  ].filter((g) => at(g.key).length > 0);
 
   return (
     <View style={{ flex: 1, backgroundColor: color.night }}>
       <ScrollView style={{ flex: 1 }} contentContainerStyle={[styles.column, { paddingTop: space(14), paddingBottom: space(28) }]}
         refreshControl={<RefreshControl refreshing={false} onRefresh={load} tintColor={color.mint} />}>
-        <Badge label="Your fridge" />
-        <T kind="hero" style={{ marginTop: space(3) }}>What you have</T>
+        <T kind="hero">My fridge</T>
         {all.length > 0 && (
-          <T kind="small" style={{ marginTop: space(2) }}>Tap a food to mark it finished, or to see its date and what's left.</T>
-        )}
-
-        {all.length > 0 && (
-          <View style={s.chips}>
-            <Chip value={all.length} label={all.length === 1 ? "food" : "foods"} />
-            {byTomorrow > 0 && <Chip value={byTomorrow} label="use by tomorrow" tone={color.today} />}
-            {past.length > 0 && <Chip value={past.length} label="to check" tone={color.today} />}
-          </View>
-        )}
-        {sections.length > 1 && (
-          <View style={{ marginTop: space(4) }}>
-            <Text style={s.jumpLabel}>Jump to</Text>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space(2), paddingVertical: space(1) }}>
-              {sections.map((sp) => (
-                <Pressable key={sp.key} accessibilityRole="button" accessibilityLabel={`${sp.short}, ${at(sp.key).length} foods`}
-                  accessibilityHint="Scrolls to that section" onPress={() => jumpTo(sp.key)}
-                  style={({ pressed, focused }: any) => [s.jump, pressed && { opacity: 0.7 }, ringRound(focused)]}>
-                  <Text style={[s.jumpText, sp.key === "freezer" && { color: color.frozen }]}>{sp.short}</Text>
-                  <Text style={s.jumpCount}>{at(sp.key).length}</Text>
-                </Pressable>
-              ))}
-            </ScrollView>
-          </View>
+          <T kind="small" style={{ marginTop: space(1) }}>
+            {`${all.length} ${all.length === 1 ? "food" : "foods"}`}
+            {byTomorrow > 0 ? <Text style={{ color: color.today }}>{` · ${byTomorrow} to use by tomorrow`}</Text> : null}
+            {past.length > 0 ? <Text style={{ color: color.today }}>{` · ${past.length} to check`}</Text> : null}
+          </T>
         )}
 
         <TextInput value={query} onChangeText={search} placeholder="Search a food" placeholderTextColor={color.muted}
@@ -238,48 +244,64 @@ export default function Fridge() {
           </View>
         )}
 
+        {/* The plan so nothing goes off (plan-core.ts), the same one tonight's ideas follow. */}
+        {plan && (plan.days.length > 0 || plan.freeze.length > 0) && (
+          <View style={[s.plan, { marginTop: space(6) }]} accessibilityLabel="Plan so nothing goes off">
+            <T kind="heading" style={{ marginBottom: space(1) }}>Plan so nothing goes off</T>
+            <T kind="small" style={{ marginBottom: space(3) }}>Tonight's ideas follow it. It changes as you cook.</T>
+            {plan.days.map((d) => (
+              <View key={d.day} style={s.planRow}>
+                <Text style={[s.planDay, d.day === 0 && { color: color.mint }]}>{d.label}</Text>
+                <Text style={s.planFood}>
+                  {d.main.map((f) => f.name).join(" and ")}
+                  {d.sides.length ? <Text style={s.planSides}>{` with ${d.sides.map((f) => f.name.toLowerCase()).join(" and ")}`}</Text> : null}
+                </Text>
+              </View>
+            ))}
+            {plan.freeze.map((f) => {
+              const it = all.find((i) => i.id === f.id);
+              return (
+                <View key={f.id} style={[s.planRow, { alignItems: "center" }]}>
+                  <Text style={[s.planDay, { color: color.frozen }]}>Freeze today</Text>
+                  <Text style={[s.planFood, { flex: 1 }]}>{f.name}</Text>
+                  {it && <Action kind="plain" label="Freeze" hint={`Moves the ${f.name.toLowerCase()} to the freezer`} disabled={!!feed.busy} onPress={() => change(it, "froze")} />}
+                </View>
+              );
+            })}
+            {(plan.later.length > 0 || plan.at_risk.length > 0) && (
+              <T kind="small" style={{ marginTop: space(2) }}>
+                {`No meal for ${[...plan.later, ...plan.at_risk].map((f) => f.name.toLowerCase()).join(" or ")} before its date yet. ${plan.later.length ? "If that doesn't change, freeze it a day or two before." : ""}`.trim()}
+              </T>
+            )}
+          </View>
+        )}
+
         {soon.length > 0 && (
           <View style={[s.check, { marginTop: space(6) }]} accessibilityLabel="Use first">
             <T kind="heading" style={{ marginBottom: space(1) }}>Use first</T>
-            <T kind="small" style={{ marginBottom: space(3) }}>Goes off in the next 3 days. Tap one for ideas.</T>
+            <T kind="small" style={{ marginBottom: space(3) }}>Goes off in the next 3 days.</T>
             {squares(soon)}
           </View>
         )}
 
-        <Animated.View style={{ opacity: light.interpolate({ inputRange: [0, 1], outputRange: [0.35, 1] }) }}>
-          {freezer.length > 0 && (
-            <View nativeID="spot-freezer" style={[s.freezer, glow.freezer, { marginTop: space(6) }]} accessibilityLabel="Freezer">
-              <Text style={[s.place, { color: color.frozen }]}>Freezer</Text>
-              {squares(freezer)}
-            </View>
-          )}
-
-          {inFridge.length > 0 && (
-            <View style={[s.fridge, glow.cabinet, { marginTop: freezer.length ? space(2) : space(6) }]} accessibilityLabel="Fridge">
-              {inFridge.map((sp, n) => {
-                const last = n === inFridge.length - 1;
-                const box = sp.key === "drawer" ? s.drawer : sp.key === "door" ? s.door : [s.shelf, !last && glow.shelfEdge, last && { borderBottomWidth: 0 }];
-                return (
-                  <View key={sp.key} nativeID={`spot-${sp.key}`} style={box as any}>
-                    <Text style={s.place}>{sp.label} <Text style={s.where}>· {sp.where}</Text></Text>
-                    {squares(at(sp.key))}
-                  </View>
-                );
-              })}
-            </View>
-          )}
-        </Animated.View>
-
-        {counter.length > 0 && (
-          <View nativeID="spot-counter" style={[s.cupboard, glow.panel, { marginTop: space(6) }]} accessibilityLabel="On the counter">
-            <Text style={s.place}>Fruit, bread and veg <Text style={s.where}>· on the counter</Text></Text>
-            {squares(counter)}
-          </View>
-        )}
-        {pantry.length > 0 && (
-          <View nativeID="spot-pantry" style={[s.cupboard, glow.panel, { marginTop: space(4) }]} accessibilityLabel="Cupboard">
-            <Text style={s.place}>Pasta, tins and snacks <Text style={s.where}>· cupboard</Text></Text>
-            {squares(pantry)}
+        {/* Everything else, by kind, as short rows. Each group folds; the cupboard starts folded. */}
+        {groups.length > 0 && (
+          <View style={{ marginTop: space(6) }}>
+            {groups.map((g) => {
+              const list = at(g.key);
+              const shut = folded.has(g.key);
+              return (
+                <View key={g.key} nativeID={`spot-${g.key}`} style={s.group}>
+                  <Pressable accessibilityRole="button" accessibilityState={{ expanded: !shut }}
+                    accessibilityLabel={`${g.label}, ${list.length} ${list.length === 1 ? "food" : "foods"}`} onPress={() => fold(g.key)}
+                    style={({ focused }: any) => [s.groupHead, ring(focused)]}>
+                    <Text style={[s.place, { marginBottom: 0, flex: 1 }, g.key === "freezer" && { color: color.frozen }]}>{g.label}</Text>
+                    <Text style={s.where}>{list.length}  {shut ? "▸" : "▾"}</Text>
+                  </Pressable>
+                  {!shut && rows(list)}
+                </View>
+              );
+            })}
           </View>
         )}
       </ScrollView>
@@ -397,9 +419,21 @@ export default function Fridge() {
   );
 }
 
-const SQUARE = 100;
+const SQUARE = 72; // 4 per row on a phone (review, 18 Nov)
 const s = StyleSheet.create({
   cardActions: { flexDirection: "row", flexWrap: "wrap", gap: space(2), marginTop: space(4) },
+  plan: { borderRadius: radius.l, borderWidth: 1, borderColor: "rgba(123,227,162,0.35)", backgroundColor: "rgba(123,227,162,0.05)", padding: space(4) },
+  planRow: { flexDirection: "row", gap: space(3), paddingVertical: space(2), borderTopWidth: 1, borderTopColor: color.edge },
+  planDay: { width: 104, fontFamily: font.bodyBold, fontSize: size.s, color: color.text },
+  planFood: { flex: 1, fontFamily: font.body, fontSize: size.s, color: color.text },
+  planSides: { color: color.muted },
+  group: { borderRadius: radius.l, borderWidth: 1, borderColor: color.edge, backgroundColor: color.glass, paddingHorizontal: space(3), marginBottom: space(3) },
+  groupHead: { flexDirection: "row", alignItems: "center", minHeight: 48 },
+  row: { flexDirection: "row", alignItems: "center", gap: space(3), minHeight: 44, borderTopWidth: 1, borderTopColor: color.edge },
+  rowIcon: { width: 28, alignItems: "center" },
+  rowName: { flex: 1, fontFamily: font.body, fontSize: size.s, color: color.text },
+  rowPacks: { fontFamily: font.bodyBold, fontSize: 12, color: color.muted },
+  rowDate: { fontFamily: font.bodyBold, fontSize: 12 },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: space(2), marginTop: space(5) },
   jumpLabel: { fontFamily: font.bodyBold, fontSize: size.xs, color: color.muted, marginBottom: space(1) },
   jump: { flexDirection: "row", alignItems: "center", gap: space(2), borderRadius: 999, borderWidth: 1, borderColor: "rgba(123,227,162,0.45)",
@@ -409,13 +443,13 @@ const s = StyleSheet.create({
   grid: { flexDirection: "row", flexWrap: "wrap", gap: space(2) },
   square: { width: SQUARE },
   squareBody: {
-    height: SQUARE + 14, borderRadius: radius.m, backgroundColor: color.glass, borderWidth: 1, borderColor: color.edge,
+    height: SQUARE + 16, borderRadius: radius.m, backgroundColor: color.glass, borderWidth: 1, borderColor: color.edge,
     alignItems: "center", justifyContent: "center", paddingHorizontal: 4, gap: 2,
   },
   hot: { borderColor: "rgba(255,138,115,0.6)" },
-  icon: { height: 36, justifyContent: "center", marginBottom: 2 },
-  name: { fontFamily: font.body, fontSize: size.s, lineHeight: 17, color: color.text, textAlign: "center" },
-  chip: { fontFamily: font.bodyBold, fontSize: 12, lineHeight: 14 },
+  icon: { height: 28, justifyContent: "center", marginBottom: 1 },
+  name: { fontFamily: font.body, fontSize: 12, lineHeight: 14, color: color.text, textAlign: "center" },
+  chip: { fontFamily: font.bodyBold, fontSize: 11, lineHeight: 13 },
   packs: { position: "absolute", left: 7, top: 5, fontFamily: font.bodyBold, fontSize: 11, color: color.muted },
   doneText: { fontFamily: font.bodyBold, fontSize: 12, lineHeight: 14, color: color.text },
   place: { fontFamily: font.bodyBold, fontSize: size.s, color: color.text, marginBottom: space(2), letterSpacing: 0.2 },

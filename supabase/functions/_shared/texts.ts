@@ -497,6 +497,8 @@ export const T = {
   // Weekly email (weekly-email.ts): the one message before the first email.
   emailNews: "📧 New: if Pronto can't send you notifications, or you haven't used it for 3 days, it will email you on Sunday evening the foods to use up that week. Nothing else, and no email in weeks with nothing to use up.\n\nDon't want it? Tap below, or later in My profile, then Notifications.",
   emailNo: "No emails, thanks",
+  // Use-up plan (plan.ts): foods with no home meal before their date.
+  planFreeze: (names: string) => `🧊 That's more than you'll eat in time: freeze the ${names} today and it keeps for months.`,
   emailStopped: "OK, no emails. You can turn them on again in My profile, then Notifications.",
   weekOn: "Weekly summaries are on. The next one comes on Sunday evening.",
 

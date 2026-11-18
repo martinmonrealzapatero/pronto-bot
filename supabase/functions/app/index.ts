@@ -29,6 +29,7 @@ import { changeAllowed, keepLowRisk } from "../_shared/kitchen.ts";
 import { appIdea, appReport } from "../_shared/report.ts";
 import { weekLines, weekOff, weekSummary, rhythmLine } from "../_shared/week.ts";
 import { EmailMode, emailOn, modeOf, setEmailMode } from "../_shared/weekly-email.ts";
+import { planFor } from "../_shared/plan.ts";
 import { T } from "../_shared/texts.ts";
 import { exportData } from "../_shared/owner.ts";
 import { beliefs, chanceOf, clearAskKeyboard, confirmGone, confirmHave, quickCheck } from "../_shared/belief.ts";
@@ -315,6 +316,24 @@ Deno.serve(async (req) => {
 
       case "kitchen":
         return json({ items: await kitchen(pid) });
+
+      // The use-up plan for My fridge (plan-core.ts): the next home meals by
+      // day with their main food, and what to freeze. Same plan as tonight's ideas.
+      case "plan": {
+        const [p] = await sql`select id, time_zone, default_servings, meal_slots, status from participants where id = ${pid}`;
+        if (p?.status !== "approved") return json({ plan: null });
+        const plan = await planFor(p as any);
+        const tz = p.time_zone ?? "Europe/Rome";
+        const label = (n: number) => n === 0 ? "Tonight" : n === 1 ? "Tomorrow"
+          : new Intl.DateTimeFormat("en-GB", { timeZone: tz, weekday: "long" }).format(new Date(Date.now() + n * 86400000));
+        const food = (i: { id: string; name: string }) => ({ id: i.id, name: shortName(i.name) });
+        return json({ plan: {
+          days: plan.meals.slice(0, 5).map((m) => ({ day: m.day, label: label(m.day), main: m.main.map(food), sides: m.sides.map(food) })),
+          freeze: plan.freeze.map(food),
+          later: plan.freezeLater.map(food),
+          at_risk: plan.atRisk.map(food),
+        } });
+      }
 
       // The Fridge card (resilience plan): a quick check of the foods Pronto
       // is unsure of, or "Mark old fresh food as gone", both answered in chat.

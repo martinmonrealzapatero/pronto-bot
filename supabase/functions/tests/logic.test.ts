@@ -813,3 +813,26 @@ Deno.test("weekly email: soonest first, at most 12 lines", () => {
   assert(!t.includes("Saturday"));
   assert(t.includes("turn") || t.includes("Turn off"));
 });
+
+// --- Use-up plan -----------------------------------------------------------------
+import { makePlan, mealDays } from "../_shared/plan-core.ts";
+
+Deno.test("plan: earliest date first, every main food has a meal, nothing to freeze when it fits", () => {
+  const t = "2026-11-18";
+  const d = (n: number) => new Date(Date.parse(`${t}T00:00:00Z`) + n * 864e5);
+  const it = (name: string, g: string, n: number) => ({ id: name, name, food_group: g, est_use_by: d(n), portions: 1 });
+  const p = makePlan([it("Beef burgers", "raw_meat", 3), it("Minced beef", "raw_meat", 3), it("Tortellini", "fresh_pasta", 4), it("Rocket", "leafy", 0)], t, 1, mealDays(1, 1));
+  assertEquals(p.meals.map((m) => m.main[0].name), ["Beef burgers", "Minced beef", "Tortellini"]);
+  assertEquals(p.freeze.length + p.freezeLater.length, 0);
+  assertEquals(p.tonightSides.map((i) => i.name), ["Rocket"]);
+  assert(p.tonight.length === 3);
+});
+
+Deno.test("plan: more meat than dinners before the date means freeze one today", () => {
+  const t = "2026-11-18";
+  const d = (n: number) => new Date(Date.parse(`${t}T00:00:00Z`) + n * 864e5);
+  const it = (name: string, n: number) => ({ id: name, name, food_group: "raw_meat", est_use_by: d(n), portions: 1 });
+  const p = makePlan([it("Burgers", 1), it("Mince", 1), it("Chicken", 2), it("Pork", 2)], t, 1, mealDays(1, 1));
+  assertEquals(p.meals.length, 3);
+  assertEquals(p.freeze.length, 1);
+});
