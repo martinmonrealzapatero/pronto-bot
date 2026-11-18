@@ -81,6 +81,7 @@ function Row({ item, onOpen }: { item: Item; onOpen: () => void }) {
       <View style={s.rowIcon}><FoodIcon item={item} px={24} /></View>
       <Text style={s.rowName} numberOfLines={1}>{item.name}{item.packs > 1 ? <Text style={s.rowPacks}>  ×{item.packs}</Text> : null}</Text>
       {!!c.text && <Text style={[s.rowDate, { color: c.tone }]}>{c.text}</Text>}
+      <Text style={s.rowMore} importantForAccessibility="no">›</Text>
     </Pressable>
   );
 }
@@ -138,8 +139,9 @@ export default function Fridge() {
   // first (UI round 3: the top complaint was having to hunt for it).
   const soon = all.filter((i) => i.storage !== "freezer" && !pastIds.has(i.id) && i.days_left !== null && i.days_left >= 0 && i.days_left <= 3 && i.belief !== "probably_gone");
   const soonIds = new Set(soon.map((i) => i.id));
-  // Each food shows once: what's in Use first isn't repeated in its group.
-  const at = (where: Spot) => all.filter((i) => spot(i) === where && !pastIds.has(i.id) && !soonIds.has(i.id));
+  // Every food is in its group (panel, 18 Nov: people looked for the beef under
+  // Meat and didn't find it); Use first only picks out the urgent ones on top.
+  const at = (where: Spot) => all.filter((i) => spot(i) === where && !pastIds.has(i.id));
   const open_ = (i: Item) => { setEditing(false); setCounting(null); setOpen(i); };
   const rows = (list: Item[]) => {
     const groups = new Map<string, Item[]>();
@@ -184,6 +186,7 @@ export default function Fridge() {
             {past.length > 0 ? <Text style={{ color: color.today }}>{` · ${past.length} to check`}</Text> : null}
           </T>
         )}
+        {all.length > 0 && <T kind="small" style={{ marginTop: space(1) }}>Tap a food for its date, or to mark it finished.</T>}
 
         <TextInput value={query} onChangeText={search} placeholder="Search a food" placeholderTextColor={color.muted}
           accessibilityLabel="Search a food" returnKeyType="search" autoCorrect={false}
@@ -248,14 +251,11 @@ export default function Fridge() {
         {plan && (plan.days.length > 0 || plan.freeze.length > 0) && (
           <View style={[s.plan, { marginTop: space(6) }]} accessibilityLabel="Plan so nothing goes off">
             <T kind="heading" style={{ marginBottom: space(1) }}>Plan so nothing goes off</T>
-            <T kind="small" style={{ marginBottom: space(3) }}>Tonight's ideas follow it. It changes as you cook.</T>
+            <T kind="small" style={{ marginBottom: space(3) }}>A suggestion, soonest date first. Tonight's ideas follow it, and it updates as you cook or freeze.</T>
             {plan.days.map((d) => (
               <View key={d.day} style={s.planRow}>
                 <Text style={[s.planDay, d.day === 0 && { color: color.mint }]}>{d.label}</Text>
-                <Text style={s.planFood}>
-                  {d.main.map((f) => f.name).join(" and ")}
-                  {d.sides.length ? <Text style={s.planSides}>{` with ${d.sides.map((f) => f.name.toLowerCase()).join(" and ")}`}</Text> : null}
-                </Text>
+                <Text style={s.planFood}>{d.main.map((f) => f.name).join(" and ")}</Text>
               </View>
             ))}
             {plan.freeze.map((f) => {
@@ -268,6 +268,9 @@ export default function Fridge() {
                 </View>
               );
             })}
+            {plan.freeze.length === 0 && plan.later.length === 0 && plan.at_risk.length === 0 && (
+              <T kind="small" style={{ marginTop: space(2) }}>Everything fits before its date: nothing to freeze.</T>
+            )}
             {(plan.later.length > 0 || plan.at_risk.length > 0) && (
               <T kind="small" style={{ marginTop: space(2) }}>
                 {`No meal for ${[...plan.later, ...plan.at_risk].map((f) => f.name.toLowerCase()).join(" or ")} before its date yet. ${plan.later.length ? "If that doesn't change, freeze it a day or two before." : ""}`.trim()}
@@ -296,9 +299,11 @@ export default function Fridge() {
                     accessibilityLabel={`${g.label}, ${list.length} ${list.length === 1 ? "food" : "foods"}`} onPress={() => fold(g.key)}
                     style={({ focused }: any) => [s.groupHead, ring(focused)]}>
                     <Text style={[s.place, { marginBottom: 0, flex: 1 }, g.key === "freezer" && { color: color.frozen }]}>{g.label}</Text>
-                    <Text style={s.where}>{list.length}  {shut ? "▸" : "▾"}</Text>
+                    <Text style={s.foldWord}>{shut ? `Show ${list.length} ▸` : "Hide ▾"}</Text>
                   </Pressable>
-                  {!shut && rows(list)}
+                  {shut ? (
+                    <Text style={s.preview} numberOfLines={1} onPress={() => fold(g.key)}>{list.map((i) => i.name).join(", ")}</Text>
+                  ) : rows(list)}
                 </View>
               );
             })}
@@ -434,6 +439,9 @@ const s = StyleSheet.create({
   rowName: { flex: 1, fontFamily: font.body, fontSize: size.s, color: color.text },
   rowPacks: { fontFamily: font.bodyBold, fontSize: 12, color: color.muted },
   rowDate: { fontFamily: font.bodyBold, fontSize: 12 },
+  rowMore: { fontFamily: font.body, fontSize: size.m, color: color.muted, marginLeft: -space(1) },
+  foldWord: { fontFamily: font.bodyBold, fontSize: size.xs, color: color.mint },
+  preview: { fontFamily: font.body, fontSize: size.xs, color: color.muted, marginTop: -space(2), paddingBottom: space(3) },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: space(2), marginTop: space(5) },
   jumpLabel: { fontFamily: font.bodyBold, fontSize: size.xs, color: color.muted, marginBottom: space(1) },
   jump: { flexDirection: "row", alignItems: "center", gap: space(2), borderRadius: 999, borderWidth: 1, borderColor: "rgba(123,227,162,0.45)",

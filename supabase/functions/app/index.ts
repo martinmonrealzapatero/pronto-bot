@@ -324,8 +324,9 @@ Deno.serve(async (req) => {
         if (p?.status !== "approved") return json({ plan: null });
         const plan = await planFor(p as any);
         const tz = p.time_zone ?? "Europe/Rome";
-        const label = (n: number) => n === 0 ? "Tonight" : n === 1 ? "Tomorrow"
-          : new Intl.DateTimeFormat("en-GB", { timeZone: tz, weekday: "long" }).format(new Date(Date.now() + n * 86400000));
+        const wd = (n: number, style: "long" | "short") => new Intl.DateTimeFormat("en-GB", { timeZone: tz, weekday: style }).format(new Date(Date.now() + n * 86400000));
+        // "Tomorrow (Thu)": the panel couldn't tell which day "Friday" was from "Tomorrow".
+        const label = (n: number) => n === 0 ? "Tonight" : n === 1 ? `Tomorrow (${wd(1, "short")})` : wd(n, "long");
         const food = (i: { id: string; name: string }) => ({ id: i.id, name: shortName(i.name) });
         return json({ plan: {
           days: plan.meals.slice(0, 5).map((m) => ({ day: m.day, label: label(m.day), main: m.main.map(food), sides: m.sides.map(food) })),
