@@ -208,6 +208,17 @@ export async function runJobs(only: string | null = null) {
     // Weekly email (weekly-email.ts): Sunday 18:00-21:00 in each person's time
     // zone, once. Separate from the loop above so it also reaches people who
     // have gone quiet in the app (that's its point).
+    // Martin's test of the evening ideas (settings.ideas_test): dinner ideas
+    // now, with the notification, whatever the time; then cleared.
+    if (!only) {
+      const [t] = await sql`
+        with old as (select ideas_test as pid from settings where ideas_test is not null for update)
+        update settings set ideas_test = null from old returning old.pid`;
+      if (t?.pid) {
+        const [p] = await sql`select * from participants where id = ${t.pid} and status = 'approved'`;
+        if (p && await each("ideas test", () => sendIdeas(p, "dinner"))) done.ideasSent++;
+      }
+    }
     if (!only) {
       const [t] = await sql`
         with old as (select weekly_email_test as pid from settings where weekly_email_test is not null for update)
