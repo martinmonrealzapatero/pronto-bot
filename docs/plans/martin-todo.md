@@ -61,6 +61,18 @@ Martin is out of usage. When he says to continue, start here. Add new requests b
 13. **First-use tutorial (Martin's idea, 17 Nov).** 3 short steps, with Skip: add a receipt (+), My fridge (Use first, tap a food), ask Pronto. Shown as tips pointing at the real buttons, not slides, and laid out for every screen size (on small screens the tip sits at the bottom, centred). Shown only on the first login; done or skipped is saved on the participant's account in the database (tutorial_done_at), not in the browser. "Show the tour again" in My profile. Measure it: share who finish it, and whether easy_to_learn scores rise in the panel.
 14. **Test accounts**: repair the "3 months in" accounts (they start almost empty). Then rerun the 12-person panel.
 
+## Done 18 Nov, second round (live 18 Nov)
+
+- Personal date learning: shorter date applies at once, longer one after 2 corrections (the shorter of the 2); raw meat and fish still capped at 4 days without a pack date.
+- Shrimp-type case: foods asked for are used even if frozen, and Pronto asks if they're defrosted.
+- Pieces vs packs fixed for piadina-type foods.
+- Fresh chat on each visit (after 4 hours away or a new day), with "Earlier messages".
+- My profile: "Meals I cooked" (with dates) and "My favourite meals" (⭐ after cooking); favourites shape ideas.
+- Report tab (⚠️) with screenshot upload; sent to Martin on Telegram, nothing stored.
+- Follow-ups understood ("Number 1 but with broccoli", replies to Pronto's last message).
+- Privacy notice draft for these changes: docs/plans/privacy-notice-changes-18nov.md (needs Martin's OK).
+- **Blocked:** push keys. The deploy token can't write Supabase secrets (missing edge_functions_secrets_write). Martin to add that permission, then run the deploy with push_keys=make.
+
 ## Decided 18 Nov (to build)
 
 - **Date learning is personal, not shared (Martin):** people buy different brands and shops, and rebuy what they like. When a person corrects a product's date, Pronto uses that for *their* next purchase of the same product straight away (no 10-correction wait). It's their own item data, deleted with the account; check the privacy notice wording. Safety: raw meat and fish still capped at 4 days unless they enter the date of that pack. The anonymous shared table (settings.learn_dates) stays off; drop it.
