@@ -61,6 +61,12 @@ Martin is out of usage. When he says to continue, start here. Add new requests b
 13. **First-use tutorial (Martin's idea, 17 Nov).** 3 short steps, with Skip: add a receipt (+), My fridge (Use first, tap a food), ask Pronto. Shown as tips pointing at the real buttons, not slides, and laid out for every screen size (on small screens the tip sits at the bottom, centred). Shown only on the first login; done or skipped is saved on the participant's account in the database (tutorial_done_at), not in the browser. "Show the tour again" in My profile. Measure it: share who finish it, and whether easy_to_learn scores rise in the panel.
 14. **Test accounts**: repair the "3 months in" accounts (they start almost empty). Then rerun the 12-person panel.
 
+## Done on 17 and 18 Nov (published 18 Nov)
+
+- Items 2, 4 (mostly), 5, 6, 7, 8, 9, 11, 12, 13 above are built, plus: streak freezes like Duolingo (start with 1, +1 per 7 days in a row, max 2, used automatically on a missed day) and a Duolingo-inspired streak card, week row and daily celebration; pieces vs packs from the person's own words (asks "3 pieces or 3 packs?" when unclear); bread and piadina estimates from Martin's real packs (protein bread 21 days, piadina 32 days).
+- Learning from 10+ date corrections is built but OFF (settings.learn_dates) until Martin approves the privacy-notice sentence.
+- Still open: item 3 (feedback and auto-fix), item 10 (notifications: VAPID keys), finishing the 12-person panel (6 of 12 done: receipt clearly better; replies the weak spot).
+
 ## Done on 17 Nov (published)
 
 - Edit date on each food (estimate stays the default).
