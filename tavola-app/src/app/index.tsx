@@ -26,7 +26,7 @@ const STARTERS = ["What should I cook tonight?", "What's in my fridge?", "Only 1
 // hours ago or on another day (so only unread messages show); otherwise the
 // start kept from this visit. Browser storage is
 // only a convenience here: without it, every visit starts fresh.
-const AWAY_MS = 4 * 3600 * 1000;
+const AWAY_MS = 1 * 3600 * 1000; // Martin, 18 Nov: an hour away starts a fresh chat
 function sessionStart(): string | null {
   const now = new Date();
   try {
