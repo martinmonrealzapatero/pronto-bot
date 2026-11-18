@@ -119,7 +119,7 @@ export default function Profile() {
         </View>
       )}
       {approved && week && (
-        <T kind="small" style={{ marginTop: space(3) }}>{week.note} One missed day a week is forgiven, and days away don't count.</T>
+        <T kind="small" style={{ marginTop: space(3) }}>{week.note} A missed day uses a streak freeze, and days away don't count.</T>
       )}
 
       {approved && feed.settings && (

@@ -108,7 +108,7 @@ const s = StyleSheet.create({
   card: { backgroundColor: color.glass, borderRadius: radius.l, borderWidth: 1, borderColor: color.edgeStrong, padding: space(5) },
   number: { fontFamily: font.display, fontSize: 52, lineHeight: 58, color: FLAME, marginTop: space(1) },
   label: { fontFamily: font.bodyBold, fontSize: size.l, color: FLAME, marginTop: -2 },
-  week: { flexDirection: "row", marginTop: space(4) },
+  week: { flexDirection: "row", alignSelf: "stretch", marginTop: space(4) },
   col: { flex: 1, alignItems: "center" },
   letter: { fontFamily: font.bodyBold, fontSize: size.xs, color: color.muted, marginBottom: space(1) },
   cell: { height: 36, alignSelf: "stretch", alignItems: "center", justifyContent: "center" },
