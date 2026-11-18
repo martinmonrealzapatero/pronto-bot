@@ -39,28 +39,41 @@ export function weekStart(at: Date, timeZone: string): string {
 //   it was last night (an unfinished day is never a miss).
 // - Days away (the person said "I'm away until…") are skipped: they neither
 //   count nor break the run.
-// - One missed day in any 7 is forgiven. A second miss within 7 days ends the
-//   run quietly; a run that ended is never mentioned.
+// - Missed days use a streak freeze (see streak()). A run that ended is never mentioned.
 export function addDays(day: string, n: number): string {
   const d = new Date(`${day}T12:00:00Z`);
   d.setUTCDate(d.getUTCDate() + n);
   return d.toISOString().slice(0, 10);
 }
 
-export function streak(activeDays: string[], awayDays: string[], today: string): { days: number; today: boolean } {
+// Streak freezes, like Duolingo's (Martin, 18 November), instead of "one
+// missed day a week is forgiven": you hold up to 2 freezes, start with 1 and
+// earn 1 more for every 7 days in a row. A missed day uses one automatically
+// (the day shows as frozen); with none left, the run starts again. Days away
+// are skipped, and today not done yet is never a miss.
+export const MAX_FREEZES = 2;
+export function streak(activeDays: string[], awayDays: string[], today: string):
+  { days: number; today: boolean; freezes: number; frozen: string[] } {
   const active = new Set(activeDays), away = new Set(awayDays);
-  const now = active.has(today);
-  let days = 0;
-  let forgivenAt: number | null = null;
-  for (let n = now ? 0 : 1; n < 3650; n++) {
-    const d = addDays(today, -n);
-    if (active.has(d)) days++;
-    else if (away.has(d)) continue;
-    else if (days > 0 && (forgivenAt === null || n - forgivenAt >= 7)) forgivenAt = n;
-    else if (days === 0 && n <= 2 && forgivenAt === null) forgivenAt = n; // yesterday missed: the run before it still stands
-    else break;
+  const first = [...active].filter((d) => d <= today).sort()[0];
+  let days = 0, freezes = 1;
+  const frozen: string[] = [];
+  if (first) {
+    for (let d = first; d <= today; d = addDays(d, 1)) {
+      if (active.has(d)) {
+        days++;
+        if (days % 7 === 0 && freezes < MAX_FREEZES) freezes++;
+      } else if (away.has(d) || d === today) {
+        continue;
+      } else if (days > 0 && freezes > 0) {
+        freezes--;
+        frozen.push(d);
+      } else {
+        days = 0;
+      }
+    }
   }
-  return { days, today: now };
+  return { days, today: active.has(today), freezes, frozen };
 }
 
 export type Week = {
@@ -70,6 +83,8 @@ export type Week = {
   days: number; // days in a row the kitchen was kept up to date (0 or 1: not shown)
   today: boolean; // something was done today
   receipts?: number; // receipts added this week
+  weekDays?: { day: string; state: "done" | "frozen" | "away" | "today" | "later" | "missed" }[]; // this week, Monday first
+  freezes?: number; // streak freezes held (0 to 2)
 };
 
 // The words shown in the app and in the Sunday message. One place, so both
@@ -134,5 +149,11 @@ export async function weekSummary(pid: string, timeZone: string, now = new Date(
   const awayDays: string[] = [];
   for (const a of aways) for (let k = 0; k <= Math.min(a.n, 60); k++) awayDays.push(addDays(a.d, k));
   const r = streak(active.map((x) => x.d as string), awayDays, today);
-  return { meals: Math.max(0, m.meals), used: u.used, usedEur: Number(u.eur), days: r.days, today: r.today, receipts: rc.n };
+  // This week, Monday to Sunday, for the streak row on My profile.
+  const done = new Set(active.map((x) => x.d as string)), away = new Set(awayDays), iced = new Set(r.frozen);
+  const weekDays = Array.from({ length: 7 }, (_, k) => {
+    const d = addDays(monday, k);
+    return { day: d, state: (done.has(d) ? "done" : iced.has(d) ? "frozen" : away.has(d) ? "away" : d === today ? "today" : d > today ? "later" : "missed") as "done" | "frozen" | "away" | "today" | "later" | "missed" };
+  });
+  return { meals: Math.max(0, m.meals), used: u.used, usedEur: Number(u.eur), days: r.days, today: r.today, receipts: rc.n, weekDays, freezes: r.freezes };
 }

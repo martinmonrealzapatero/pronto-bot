@@ -164,7 +164,8 @@ async function kitchen(pid: string) {
     // small mark, "probably_gone" moves to "Check these first".
     belief: belief.get(r.id)?.belief ?? "sure",
     // Eggs are counted one by one; everything else by packs.
-    units: r.food_group === "eggs" ? eggsLeft(r as any) : null,
+    // Single pieces left: eggs always; other foods once someone said pieces ("3 piadine left").
+    units: r.food_group === "eggs" ? eggsLeft(r as any) : r.units_left ?? null,
     icon: r.icon ?? null,
   }));
 }
@@ -182,7 +183,8 @@ async function week(pid: string) {
   const [p] = await sql`select coalesce(time_zone, 'Europe/Rome') as tz from participants where id = ${pid}`;
   const w = await weekSummary(pid, p.tz);
   // used / used_eur / meals: the "Saved this week" box on My profile.
-  return { lines: weekLines(w), run: rhythmLine(w), note: T.weekSource, used: w.used, used_eur: Math.round(w.usedEur), meals: w.meals };
+  return { lines: weekLines(w), run: rhythmLine(w), note: T.weekSource, used: w.used, used_eur: Math.round(w.usedEur), meals: w.meals,
+    streak: w.days, streak_today: w.today, week_days: w.weekDays, freezes: w.freezes ?? 0 };
 }
 
 Deno.serve(async (req) => {
@@ -433,7 +435,7 @@ Deno.serve(async (req) => {
           await quiet(pid, newIds);
           return json({ status: "approved", feed: await feed(pid, newIds), items: await kitchen(pid) });
         }
-        if (it.food_group === "eggs") {
+        if (it.food_group === "eggs" || body.unit === "pieces") {
           await sql`update items set units_left = ${n}, checked_at = now(),
             status = case when status = 'full' then 'partly' else status end where id = ${id}`;
         } else {

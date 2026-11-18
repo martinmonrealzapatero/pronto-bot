@@ -1,0 +1,122 @@
+// The streak, in the spirit of Duolingo's (Martin, 18 November): a big flame
+// and number, this week as a row of days where days in a row join into one
+// bar, and a short celebration the first time each day the streak grows.
+// Our own flame (Fluent emoji, MIT) and colours; no one else's artwork.
+import { useEffect, useRef, useState } from "react";
+import { Animated, Image, Modal, StyleSheet, Text, View } from "react-native";
+import type { DayState, Week } from "./api";
+import { ICONS } from "./icons";
+import { Action, T } from "./ui";
+import { color, font, radius, size, space } from "./theme";
+
+const FLAME = "#F28C38";
+const ICE = "#9ED8F5";
+const LETTERS = ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"];
+
+export function Flame({ size: px, dim }: { size: number; dim?: boolean }) {
+  return <Image source={ICONS["🔥"]} style={{ width: px, height: px, opacity: dim ? 0.35 : 1 }} accessibilityIgnoresInvertColors importantForAccessibility="no" />;
+}
+
+// Mon to Sun. A run of done days is one rounded bar with a tick per day.
+export function WeekRow({ days }: { days: { day: string; state: DayState }[] }) {
+  return (
+    <View style={s.week} accessibilityLabel={days.map((d, i) => `${LETTERS[i]} ${d.state === "done" ? "done" : d.state === "frozen" ? "covered by a streak freeze" : d.state === "away" ? "away" : d.state === "today" ? "today, not yet" : d.state === "later" ? "later" : "missed"}`).join(", ")}>
+      {days.map((d, i) => {
+        const on = d.state === "done";
+        const prev = i > 0 && days[i - 1].state === "done", next = i < 6 && days[i + 1].state === "done";
+        return (
+          <View key={d.day} style={s.col}>
+            <Text style={[s.letter, d.state === "today" || (on && d.day === days.find((x) => x.state === "today")?.day) ? { color: FLAME } : null]}>{LETTERS[i]}</Text>
+            <View style={s.cell}>
+              {on && <View style={[s.bar, { left: prev ? 0 : 6, right: next ? 0 : 6, borderTopLeftRadius: prev ? 0 : 18, borderBottomLeftRadius: prev ? 0 : 18, borderTopRightRadius: next ? 0 : 18, borderBottomRightRadius: next ? 0 : 18 }]} />}
+              {!on && d.state !== "frozen" && <View style={[s.dot, d.state === "today" && { borderWidth: 2, borderColor: FLAME }, d.state === "away" && { opacity: 0.4 }]} />}
+              {d.state === "frozen" && <View style={[s.dot, { backgroundColor: ICE, alignItems: "center", justifyContent: "center" }]}><Text style={{ fontSize: 15 }}>🧊</Text></View>}
+              {on && <Text style={s.tick}>✓</Text>}
+            </View>
+          </View>
+        );
+      })}
+    </View>
+  );
+}
+
+export function StreakCard({ week }: { week: NonNullable<Week> }) {
+  const n = week.streak ?? 0;
+  const days = week.week_days ?? [];
+  return (
+    <View style={s.card} accessibilityRole="summary" accessibilityLabel={`${n} day streak`}>
+      <View style={{ alignItems: "center" }}>
+        <Flame size={72} dim={n < 1} />
+        <Text style={s.number}>{n}</Text>
+        <Text style={s.label}>{n === 1 ? "day streak" : "day streak"}</Text>
+      </View>
+      {days.length === 7 && <WeekRow days={days} />}
+      <T kind="small" style={{ textAlign: "center", marginTop: space(3) }}>
+        {n >= 2 ? `You kept your fridge up to date ${n} days in a row.` : n === 1 ? "Good start. Update your fridge again tomorrow to keep it going." : "Add a receipt, answer a question or mark a food today to start your streak."}
+      </T>
+      {!week.streak_today && n >= 1 && <T kind="small" style={{ textAlign: "center", color: FLAME, marginTop: space(1) }}>Not done today yet: one tap keeps it alive.</T>}
+      {/* Streak freezes: a missed day uses one automatically (Martin, 18 November). */}
+      <View style={s.freezes} accessibilityLabel={`${week.freezes ?? 0} of 2 streak freezes`}>
+        {[0, 1].map((k) => (
+          <View key={k} style={[s.freeze, k < (week.freezes ?? 0) ? { backgroundColor: ICE } : { borderWidth: 1, borderStyle: "dashed", borderColor: color.edgeStrong }]}>
+            <Text style={{ fontSize: 16, opacity: k < (week.freezes ?? 0) ? 1 : 0.3 }}>🧊</Text>
+          </View>
+        ))}
+        <T kind="small" style={{ flex: 1 }}>
+          {(week.freezes ?? 0) > 0 ? `${week.freezes} streak ${week.freezes === 1 ? "freeze" : "freezes"}: a missed day won't break your streak.` : "No streak freezes left. Keep going 7 days in a row to earn one."}
+        </T>
+      </View>
+    </View>
+  );
+}
+
+// Once a day, when the streak has just grown: a short celebration.
+export function StreakCelebration({ week }: { week: Week }) {
+  const [show, setShow] = useState(false);
+  const pop = useRef(new Animated.Value(0.6)).current;
+  const n = week?.streak ?? 0;
+  useEffect(() => {
+    if (!week?.streak_today || n < 1) return;
+    const key = `pronto-streak-${new Date().toISOString().slice(0, 10)}`;
+    try {
+      if (globalThis.localStorage?.getItem(key)) return;
+      globalThis.localStorage?.setItem(key, "1");
+    } catch { return; }
+    setShow(true);
+    Animated.spring(pop, { toValue: 1, friction: 4, useNativeDriver: true }).start();
+  }, [week?.streak_today, n]);
+  if (!show || !week) return null;
+  return (
+    <Modal transparent animationType="fade" visible onRequestClose={() => setShow(false)}>
+      <View style={s.scrim}>
+        <View style={s.party}>
+          <Animated.View style={{ transform: [{ scale: pop }] }}><Flame size={110} /></Animated.View>
+          <Text style={[s.number, { fontSize: 64 }]}>{n}</Text>
+          <Text style={s.label}>day streak</Text>
+          {(week.week_days?.length ?? 0) === 7 && <WeekRow days={week.week_days!} />}
+          <T style={{ textAlign: "center", marginTop: space(3) }}>{n === 1 ? "Your streak has started. See you tomorrow!" : `${n} days in a row keeping your fridge up to date.`}</T>
+          <View style={{ alignSelf: "stretch", marginTop: space(5) }}>
+            <Action kind="strong" label="Keep going" onPress={() => setShow(false)} />
+          </View>
+        </View>
+      </View>
+    </Modal>
+  );
+}
+
+const s = StyleSheet.create({
+  card: { backgroundColor: color.glass, borderRadius: radius.l, borderWidth: 1, borderColor: color.edgeStrong, padding: space(5) },
+  number: { fontFamily: font.display, fontSize: 52, lineHeight: 58, color: FLAME, marginTop: space(1) },
+  label: { fontFamily: font.bodyBold, fontSize: size.l, color: FLAME, marginTop: -2 },
+  week: { flexDirection: "row", marginTop: space(4) },
+  col: { flex: 1, alignItems: "center" },
+  letter: { fontFamily: font.bodyBold, fontSize: size.xs, color: color.muted, marginBottom: space(1) },
+  cell: { height: 36, alignSelf: "stretch", alignItems: "center", justifyContent: "center" },
+  bar: { position: "absolute", top: 0, bottom: 0, backgroundColor: FLAME },
+  dot: { width: 30, height: 30, borderRadius: 15, backgroundColor: color.glassStrong },
+  tick: { color: "#fff", fontFamily: font.bodyBold, fontSize: 18 },
+  freezes: { flexDirection: "row", alignItems: "center", gap: space(2), marginTop: space(4) },
+  freeze: { width: 32, height: 32, borderRadius: 10, alignItems: "center", justifyContent: "center" },
+  scrim: { flex: 1, backgroundColor: "rgba(0,0,0,0.6)", alignItems: "center", justifyContent: "center", padding: space(5) },
+  party: { width: "100%", maxWidth: 420, backgroundColor: color.deep, borderRadius: radius.l, borderWidth: 1, borderColor: color.edgeStrong, padding: space(6), alignItems: "center" },
+});

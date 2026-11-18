@@ -160,10 +160,9 @@ export async function sendIdeas(
   // A food the person names ("what can I cook with the rocket?") is always
   // offered, hedged if Pronto is unsure (UI round 4: rocket was left out).
   const asked = (opts.request ?? "").toLowerCase();
-  if (asked) {
-    const named = known.filter((i) => !safe.includes(i) && i.name.toLowerCase().split(/\s+/).some((w) => w.length > 3 && asked.includes(w)));
-    if (named.length) safe = [...named, ...safe];
-  }
+  const askedFor = asked ? known.filter((i) => i.name.toLowerCase().split(/[^\p{L}]+/u).some((w) => w.length > 3 && asked.includes(w))) : [];
+  if (askedFor.length) safe = [...askedFor.filter((i) => !safe.includes(i)), ...safe];
+  const askedIds = new Set(askedFor.map((i) => i.id));
   const unsureIds = new Set(safe.filter((i) => belief.get(i.id)?.belief === "unsure").map((i) => i.id));
 
   // "Tartare with a raw yolk", "steak rare": said plainly once, instead of
@@ -197,6 +196,7 @@ export async function sendIdeas(
     urgent ? `Most urgent food: ${safe.indexOf(urgent)}.` : "",
     recent.length ? `Recent dishes: ${recent.map((r) => r.dish_name).join(", ")}.` : "",
     opts.request ? `Request: ${opts.request}` : "",
+    askedFor.length ? `They asked about ${askedFor.map((i) => shortName(i.name).toLowerCase()).join(", ")}: every idea uses it (list it in item_ids).` : "",
     opts.longer ? "They have more time today: dishes that take longer (oven, slow-cooked, homemade) are welcome." : "",
     opts.avoid?.length ? `Do not suggest these dishes again: ${opts.avoid.join(", ")}.` : "",
     opts.allowBuying
@@ -234,6 +234,12 @@ export async function sendIdeas(
     );
   }
   options.sort((a, b) => Number(b.uses_urgent) - Number(a.uses_urgent));
+  // Ideas with the food they asked about come first, and if some do, only those
+  // (Martin's panel: "ideas with rocket" gave lasagne without rocket).
+  if (askedIds.size) {
+    const withIt = options.filter((o) => o.item_ids.some((id) => askedIds.has(id)));
+    if (withIt.length) options = withIt;
+  }
   // Never the same idea twice in one message (UI round 3: "Pan of jam and
   // oats" as 1 and 2). Same name, or the same set of foods, counts as the same.
   const seen = new Set<string>();

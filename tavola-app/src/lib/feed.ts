@@ -123,7 +123,7 @@ export function useFeed() {
     // The quick swipe: one food still here or gone, straight to the list, no chat message.
     // The person's own use-by date for one food (YYYY-MM-DD).
     // How many are left (eggs one by one, other foods in packs). 0 = finished.
-    setCount: (item: Item, count: number) => run("Saving…", () => call("set_count", { id: item.id, count })),
+    setCount: (item: Item, count: number) => run("Saving…", () => call("set_count", { id: item.id, count, unit: item.units != null ? "pieces" : "packs" })),
     // Keep a food on the counter or in the fridge; remembered for next time.
     move: (item: Item, to: "counter" | "fridge") => run("Moving…", () => call("move", { id: item.id, to })),
     setDate: (item: Item, date: string) => run("Saving…", () => call("set_date", { id: item.id, date })),

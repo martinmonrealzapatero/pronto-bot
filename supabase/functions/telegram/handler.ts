@@ -32,7 +32,7 @@ import {
   applyLabelDates, applyOneTap, clearState, labelOddTap, continueSaved, halfButtons, keepOneCopy, labelSkipButton, processReceipt, setState,
 } from "../_shared/receipt-flow.ts";
 import { FRIDGE_TABS, fridgePage, shortName } from "../_shared/fridge-view.ts";
-import { applySetting, breakfastKeyboard, feedbackTap, leftCheck, leftTap, fridgeTap, handleCommand, handleFreeText, otherRequest, leaveNow, pauseNow, sendHelp } from "../_shared/free-text.ts";
+import { applyCount, applySetting, breakfastKeyboard, feedbackTap, leftCheck, leftTap, fridgeTap, handleCommand, handleFreeText, otherRequest, leaveNow, pauseNow, sendHelp } from "../_shared/free-text.ts";
 import { lowFridgeTap, silenceTap } from "../_shared/quiet.ts";
 import { weeklyTap } from "../_shared/weekly.ts";
 import { kitchenChange, kitchenUndo } from "../_shared/kitchen.ts";
@@ -544,6 +544,14 @@ async function handleCallback(cb: any) {
   if (data.startsWith("ka:")) {
     const [, change, itemId] = data.split(":");
     return kitchenChange(p, chatId, itemId, change);
+  }
+  // Pieces or packs? The answer to that one short question.
+  if (data.startsWith("cu:")) {
+    await editKeyboard(chatId, messageId, []);
+    const [, itemId, n, unit] = data.split(":");
+    const [it] = await sql`select name from items where id = ${itemId} and participant_id = ${p.id} and status <> 'gone'`;
+    if (!it || !["pieces", "packs"].includes(unit)) return;
+    return sendMessage(chatId, await applyCount(p.id, itemId, Math.max(0, Math.min(99, Number(n) || 0)), unit as "pieces" | "packs", shortName(it.name)));
   }
   if (data.startsWith("ku:")) {
     await editKeyboard(chatId, messageId, []);

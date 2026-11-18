@@ -11,6 +11,7 @@ import SignIn from "../lib/sign-in";
 import { useFeed } from "../lib/feed";
 import { Avatar, T, styles, ring, ringRound } from "../lib/ui";
 import { Tour } from "../lib/Tour";
+import { StreakCelebration } from "../lib/Streak";
 
 // Three places, each "yours" (Martin, 17 November: it should feel personal),
 // and a + in the middle to add a receipt from anywhere.
@@ -88,6 +89,7 @@ export default function Root() {
             <View style={{ flex: 1 }}><Slot /></View>
             <TabBar />
             <Tour />
+            <StreakCelebrationGate />
           </>
         ) : (
           <SignIn />
@@ -109,3 +111,9 @@ const s = StyleSheet.create({
   plusText: { fontFamily: font.bodyBold, fontSize: 22, lineHeight: 24, color: color.ink ?? "#0b1210" },
   dot: { width: 4, height: 4, borderRadius: 2, backgroundColor: "transparent" },
 });
+
+// The streak celebration, anywhere in the app, but never on top of the tour.
+function StreakCelebrationGate() {
+  const feed = useFeed();
+  return feed.tour ? null : <StreakCelebration week={feed.week} />;
+}

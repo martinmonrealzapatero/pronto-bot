@@ -88,7 +88,7 @@ Rules:
 - Assign one food_group and a storage place, where most people in Italy keep it. Anything sold in the chilled aisle goes in the fridge (for example piadina, wraps, fresh pasta, skyr, yoghurt, cheese, ham, chilled fish and meat), and so do berries, grapes, cherries, salad and most fresh vegetables. Fruit that keeps fine at room temperature (apples, pears, citrus, kiwis, bananas, avocados, stone fruit), potatoes, onions, garlic and bakery loaves go on the counter. Use pantry for dry, tinned, jarred or bottled goods that keep closed at room temperature. Use freezer only when the line says the product is frozen (SURGELATO, SURG., CONGELATO, FROZEN) or it is sold only frozen (ice cream, frozen vegetables); fresh fish, meat and fruit are never freezer otherwise.
 - Always fill icon and keeps_days for every food line.
 - icon: the one picture from the list in the schema that best shows what this food is (taralli or crackers 🥨, crisps and snacks 🍿, nuts 🥜, biscuits 🍪, rice cakes 🍘). If none fits, 🛍️. Never a picture of a different food.
-- keeps_days: how many days this exact product usually keeps unopened after purchase, kept where you said, judged from how it is sold (vacuum-packed or whole cured meat keeps weeks; sliced at the counter a few days; protective-atmosphere bread, piadina and fresh filled pasta keep weeks; raw meat and fish a few days). Use the short end of the usual range.
+- keeps_days: how many days this exact product usually keeps unopened after purchase, kept where you said, judged from how it is sold (vacuum-packed or whole cured meat keeps weeks; sliced at the counter a few days; packaged sliced or protein bread keeps about 3 weeks and packaged piadina about a month (Martin's real packs, bought 17 Nov: protein bread to 8 Dec, piadina to 19 Dec); fresh filled pasta keeps weeks; bakery loaves a few days; raw meat and fish a few days). Use the short end of the usual range.
 - staple_kind: if the item is a typical breakfast or snack food, say which (for example skyr or yoghurt is yoghurt_or_skyr, milk is milk); otherwise an empty string.
 - total_eur is the total printed on the receipt (TOTALE). If no total line is printed (for example the top half of a long receipt), total_eur is 0. Never add up the lines yourself. purchased_on is the purchase date printed on the receipt (usually near the top or bottom, for example 22/10/2026), written as YYYY-MM-DD, or an empty string only if no date is printed.
 - Read prices digit by digit; the sum of line prices minus discounts should equal the total. If it does not, look again at unclear prices before answering.
@@ -409,7 +409,9 @@ export async function saveReading(participantId: string, receiptId: string, x: E
   const [h] = await sql`select breakfast_items from habits where participant_id = ${participantId}`;
   const breakfast: string[] = h?.breakfast_items ?? [];
 
-  const food = lines.filter((l) => FOOD_GROUPS.includes(l.food_group));
+  // A food line priced 0 with no discount is not something bought (a blank or
+  // misread line): never a food on the list (panel: "Leftovers" at €0).
+  const food = lines.filter((l) => FOOD_GROUPS.includes(l.food_group) && !(Number(l.price_eur) <= 0 && !(Number(l.discount_eur) > 0)));
   const keys = food.map((l) => dictionaryKey(store, l.raw_text));
   const known = keys.length
     ? new Set((await sql`select key from product_dictionary where key = any(${keys})`).map((r) => r.key))

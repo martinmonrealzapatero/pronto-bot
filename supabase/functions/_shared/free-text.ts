@@ -41,7 +41,7 @@ Pick one category:
 - health_concern: they mention feeling unwell, symptoms, an allergic reaction, food poisoning or any illness, pregnancy, breastfeeding, or food for a baby or infant, in any language, even if the message is also about food. This comes before every other category except leave_or_stop. Simply telling Pronto about an allergy, intolerance or diet, theirs or someone they cook for ("I'm allergic to kiwi", "sono celiaco", "my son is allergic to sesame"), or a food they hate and never want ("I hate coriander"), is settings_change with diet_or_allergy, not health_concern.
 - leave_or_stop: the person may want to stop, pause, leave the pilot or have their data deleted, in any wording. Being away from home for a while ("away for the weekend", "out of the house until Wednesday", "on holiday till the 20th") is settings_change with "away", not leave_or_stop.
 - meal_eaten: they say they ate or cooked a meal or dish from their own food, at any time ("I had pasta and chicken wings last night", "made an omelette", "had breakfast"). Eating some of a food is not finishing it: use fridge_update only when they say a food is finished, gone or used up.
-- fridge_update: they say they finished, threw away, don't have (any more), ran out of, are low on or opened foods (list each food, with "gone", "low" or "opened"), or how many packs, jars, tins or bottles of a food they have, often correcting the fridge list ("I have 4 packs of Parma ham": change "count", count 4), or the use-by date of a food ("the chicken is 5 Nov", "mozzarella expires on the 12th": change "set_date", date as YYYY-MM-DD, using today's date from the context for the month and year), or that they also bought a food that isn't on their list ("also got fresh pasta", "forgot, I bought bread too": change "add", count the number of packs, 1 if not said), or correct what they just said ("no wait, not the milk, the cream": milk "back", cream "gone"; "back" also when they say a food isn't finished after all).
+- fridge_update: they say they finished, threw away, don't have (any more), ran out of, are low on or opened foods (list each food, with "gone", "low" or "opened"), or how many of a food they have left, often correcting the fridge list ("I have 4 packs of Parma ham": change "count", count 4, unit "packs"; "I ate one of the 4 piadine": change "count", count 3, unit "pieces"; count is always what is left, and unit is "unclear" when they don't say whether they mean packs or single pieces), or the use-by date of a food ("the chicken is 5 Nov", "mozzarella expires on the 12th": change "set_date", date as YYYY-MM-DD, using today's date from the context for the month and year), or that they also bought a food that isn't on their list ("also got fresh pasta", "forgot, I bought bread too": change "add", count the number of packs, 1 if not said), or correct what they just said ("no wait, not the milk, the cream": milk "back", cream "gone"; "back" also when they say a food isn't finished after all).
 - freezer_update: they tell you about freezing or defrosting foods. List each food in foods, with change: "frozen" (they froze it or put it in the freezer, also "back in the freezer"); "thawing" (they took it out of the freezer or are defrosting it); "thawed" (it is now fully defrosted or ready); "thawed_quick" (they defrosted it in the microwave or in cold water); "still_thawing" (it is out of the freezer but not fully defrosted yet); "not_taken_out" (they forgot or didn't take it out, or it is still in the freezer); "unfreeze" (they say they didn't freeze it after all, or froze a different food: "no, the other one" is the food just frozen as "unfreeze" plus the other food from their list as "frozen").
 - freezer_question (put each food they name in ask_foods): they say a food is past its date or has expired, or they ask whether a food can be frozen, how long food keeps in the freezer or after defrosting, how to defrost, whether they can refreeze, how long something has been in their freezer, or whether food that looks, smells or tastes off, or is past its date, is still OK, or whether meat, fish or eggs are cooked enough (for example "is pink pork OK?"), or they say they left food out of the fridge (for example on the counter or overnight).
 - show_fridge: they only want to see what is in their fridge, freezer or pantry. If they ask what they have in order to cook something, for some people or a meal ("what do I have enough of for 3?"), that is meal_request.
@@ -95,6 +95,7 @@ const ROUTER_SCHEMA = {
             enum: ["gone", "low", "opened", "count", "add", "set_date", "back", "unfreeze", "frozen", "thawing", "thawed", "thawed_quick", "still_thawing", "not_taken_out"],
           },
           count: { type: "integer" },
+          unit: { type: "string", enum: ["packs", "pieces", "unclear"] },
           date: { type: "string" },
         },
         required: ["name", "change", "count", "date"],
@@ -305,7 +306,7 @@ async function routeOne(p: Participant, chatId: number, text: string, category: 
     const foods = (routed?.foods ?? [])
       .filter((f: { change: string }) => ["gone", "low", "opened", "count", "add", "set_date", "back"].includes(f.change))
       .map((f: { name: string; change: string }) => (f.change === "gone" || f.change === "low") && isOpened(f.name, opened) ? { ...f, change: "opened" } : f);
-    return fridgeUpdate(p, chatId, foods);
+    return fridgeUpdate(p, chatId, foods.map((f: { change: string; unit?: string }) => f.change === "count" ? { ...f, unit: unitSaid(text, f.unit) } : f));
   }
   // "I had pasta and chicken wings last night": the same as [Cooked something
   // else]: which pack, some or all, then [Sounds right] [Not quite].
@@ -320,7 +321,7 @@ async function routeOne(p: Participant, chatId: number, text: string, category: 
   if (category === "freezer_update") return freezerUpdate(p, chatId, routed?.foods ?? []);
   // How long leftovers keep in the fridge: a fixed answer from official
   // guidance, in code (UI round 3: the model refused to give any number).
-  if ((category === "freezer_question" || category === "food_question" || category === "use_by_question") && LEFTOVERS.test(text) && !/freez|frozen|congel/i.test(text)) {
+  if ((category === "freezer_question" || category === "food_question" || category === "use_by_question" || category === "cooking_question" || category === "chat" || category === "unclear") && LEFTOVERS.test(text) && !/freez|frozen|congel/i.test(text)) {
     return sendMessage(chatId, /\b(rice|riso)\b/i.test(text) ? T.leftoversRice : T.leftovers);
   }
   if (category === "freezer_question") {
@@ -375,6 +376,9 @@ async function routeOne(p: Participant, chatId: number, text: string, category: 
     if (/\?\s*$/.test(text)) return openReply(p, chatId, text, "question");
     // "hello" deserves a hello back, not "Got it" (month-1 personas).
     if (/^\s*(hi|hello|hey|hiya|ciao|salve|buongiorno|buonasera|good (morning|afternoon|evening))\b/i.test(text)) return sendMessage(chatId, T.hello);
+    // A longer personal message (their week, a worry, a goal) deserves a short
+    // real answer, not just "Got it" (UI panel). Short remarks still get "Got it".
+    if (text.trim().split(/\s+/).length >= 8) return openReply(p, chatId, text, "chat");
     return sendMessage(chatId, T.chatAck);
   }
   // A safety net in code when the AI missed it: "the yoghurt is finished",
@@ -564,7 +568,19 @@ async function markItems(pid: string, ids: string[], change: string) {
 // marked at once (several packs of the same product count as one); a word
 // that matches different products ("chicken": breast, wings, slices) gets one
 // question with a button per item, so nothing is marked by mistake.
-async function fridgeUpdate(p: Participant, chatId: number, foods: { name: string; change: string; count?: number; date?: string }[]) {
+// Packs or single pieces, from the person's own words; the model's guess only
+// when the words say nothing. A number is never saved under a unit nobody said
+// (Martin, 18 November: "ate one of the 4 piadina pieces" became "3 packs").
+export function unitSaid(text: string, model?: string): "packs" | "pieces" | "unclear" {
+  const packs = /\b(packs?|packets?|jars?|tins?|cans?|bottles?|boxes|box|bags?|cartons?|confezion[ei]|pacc?h?[ei]|pacco|vasett[io]|barattol[io]|scatol[ae]|bottigli[ae]|lattin[ae])\b/i.test(text);
+  const pieces = /\b(pieces?|slices?|one of the|of the \d+|pezz[io]|fett[ae]|eggs?|uov[ao]|rolls?|pots?|wraps?|each|singol[ei])\b/i.test(text);
+  if (packs && !pieces) return "packs";
+  if (pieces && !packs) return "pieces";
+  if (packs && pieces) return model === "packs" || model === "pieces" ? model : "unclear";
+  return "unclear";
+}
+
+async function fridgeUpdate(p: Participant, chatId: number, foods: { name: string; change: string; count?: number; unit?: string; date?: string }[]) {
   const backNames = foods.filter((f) => f.change === "back").map((f) => f.name);
   const back = await putBack(p.id, backNames);
   // "Actually no, I didn't" right after freezing: the freeze is undone.
@@ -609,6 +625,7 @@ async function fridgeUpdate(p: Participant, chatId: number, foods: { name: strin
   const lines = [];
   lines.push(...await markOpened(p, foods.filter((f) => f.change === "opened").map((f) => f.name)));
   lines.push(...await setCounts(p, chatId, foods.filter((f) => f.change === "count" && (f.count ?? 0) > 0)));
+  lines.push(...await setPieces(p, chatId, foods.filter((f) => f.change === "count" && (f.count ?? -1) >= 0 && f.unit !== "packs")));
   lines.push(...await addFoods(p, foods.filter((f) => f.change === "add")));
   lines.push(...await setDates(p, foods.filter((f) => f.change === "set_date")));
   if (back.length) lines.push(T.fridgeBack(back.join(", ")));
@@ -771,7 +788,55 @@ async function cookingQuestion(p: Participant, chatId: number, text: string) {
 // count and the others leave the list (not marked as used).
 // Packs of different sizes (a 10-egg and a 6-egg box) are never merged into
 // one row: once "2 packs" turned them into 2 x 10 = 20 eggs.
-async function setCounts(p: Participant, chatId: number, foods: { name: string; count?: number }[]): Promise<string[]> {
+// Pieces left of a food (one of the 4 piadine eaten: 3 left), kept apart from
+// the number of packs. "unclear": one short question, never a guess.
+async function setPieces(p: Participant, chatId: number, foods: { name: string; count?: number; unit?: string }[]): Promise<string[]> {
+  const lines: string[] = [];
+  for (const f of foods.slice(0, 5)) {
+    const n = Math.max(0, Math.min(99, Math.round(f.count ?? 0)));
+    const { rows } = await findItems(p.id, [f.name]);
+    const it = rows[0];
+    if (!it) { lines.push(T.fridgeNotFound(f.name.toLowerCase())); continue; }
+    const name = shortName(it.name);
+    if (f.unit === "unclear") {
+      await sendMessage(chatId, T.piecesOrPacks(name, n), [[
+        { text: T.piecesLeft(n), callback_data: `cu:${it.id}:${n}:pieces` },
+        { text: T.packsLeft(n), callback_data: `cu:${it.id}:${n}:packs` },
+      ]]);
+      continue;
+    }
+    lines.push(await applyCount(p.id, it.id, n, "pieces", name));
+  }
+  return lines;
+}
+
+// Saves a count in the unit that was said: pieces go to units_left (the open
+// pack), packs to pack_count. 0 pieces with no other packs: finished.
+export async function applyCount(pid: string, itemId: string, n: number, unit: "pieces" | "packs", name: string): Promise<string> {
+  if (unit === "packs") {
+    if (n === 0) await sql`update items set status = 'gone', used_at = now(), checked_at = now() where id = ${itemId} and participant_id = ${pid}`;
+    else await sql`update items set pack_count = ${n}, checked_at = now() where id = ${itemId} and participant_id = ${pid}`;
+    await rememberItems(pid, [itemId]);
+    return n === 0 ? T.countGone(name) : T.countFixed(name, packWord(name, n));
+  }
+  if (n === 0) {
+    const [it] = await sql`select pack_count from items where id = ${itemId} and participant_id = ${pid}`;
+    if ((it?.pack_count ?? 1) > 1) {
+      await sql`update items set pack_count = pack_count - 1, units_left = null, checked_at = now() where id = ${itemId} and participant_id = ${pid}`;
+      return T.onePackGone(name, it.pack_count - 1);
+    }
+    await sql`update items set status = 'gone', units_left = 0, used_at = now(), checked_at = now() where id = ${itemId} and participant_id = ${pid}`;
+    await rememberItems(pid, [itemId]);
+    return T.countGone(name);
+  }
+  await sql`update items set units_left = ${n}, status = case when status = 'full' then 'partly' else status end,
+    opened_at = coalesce(opened_at, now()), checked_at = now() where id = ${itemId} and participant_id = ${pid}`;
+  await rememberItems(pid, [itemId]);
+  return T.countFixed(name, T.piecesLeftOpen(n));
+}
+
+async function setCounts(p: Participant, chatId: number, foods: { name: string; count?: number; unit?: string }[]): Promise<string[]> {
+  foods = foods.filter((f) => f.unit === "packs" || f.unit === undefined);
   if (!foods.length) return [];
   const lines: string[] = [];
   for (const f of foods.slice(0, 5)) {

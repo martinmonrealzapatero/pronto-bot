@@ -4,6 +4,7 @@
 // the fallback when a picture is missing.
 /* eslint-disable @typescript-eslint/no-require-imports */
 export const ICONS: Record<string, number> = {
+  "🔥": require("../../assets/food/fire.png"),
   "🥨": require("../../assets/food/pretzel.png"),
   "🍿": require("../../assets/food/popcorn.png"),
   "🛍️": require("../../assets/food/shopping-bags.png"),

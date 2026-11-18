@@ -37,7 +37,12 @@ export type Item = {
   belief?: "sure" | "probably" | "unsure" | "probably_gone";
 };
 // "Your week": the same words as the Sunday summary. null when switched off.
-export type Week = { lines: string[]; run: string; note: string } | null;
+export type DayState = "done" | "frozen" | "away" | "today" | "later" | "missed";
+export type Week = {
+  lines: string[]; run: string; note: string;
+  used?: number; used_eur?: number; meals?: number;
+  streak?: number; streak_today?: boolean; freezes?: number; week_days?: { day: string; state: DayState }[];
+} | null;
 export type Change = "finished" | "binned" | "low" | "opened" | "froze" | "took_out" | "still_have";
 
 export class SignedOut extends Error {}

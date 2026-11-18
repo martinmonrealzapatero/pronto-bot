@@ -528,17 +528,24 @@ Deno.test("week: starts on Monday in the person's own time zone", () => {
 });
 
 Deno.test("streak: counts days, and today unfinished is never a miss", () => {
-  assertEquals(streak([], [], "2026-11-13"), { days: 0, today: false });
-  assertEquals(streak(["2026-11-13"], [], "2026-11-13"), { days: 1, today: true });
-  assertEquals(streak(["2026-11-12", "2026-11-11"], [], "2026-11-13"), { days: 2, today: false });
+  assertEquals(streak([], [], "2026-11-13").days, 0);
+  assertEquals(streak(["2026-11-13"], [], "2026-11-13").days, 1);
+  assertEquals(streak(["2026-11-13"], [], "2026-11-13").today, true);
+  assertEquals(streak(["2026-11-12", "2026-11-11"], [], "2026-11-13").days, 2);
   assertEquals(streak(["2026-11-13", "2026-11-12", "2026-11-11"], [], "2026-11-13").days, 3);
 });
 
-Deno.test("streak: one missed day in 7 is forgiven, a second ends it; days away are skipped", () => {
-  // Missed the 11th only: forgiven.
-  assertEquals(streak(["2026-11-13", "2026-11-12", "2026-11-10", "2026-11-09"], [], "2026-11-13").days, 4);
-  // Missed the 11th and the 8th (within 7 days): the run is 13, 12, 10, 9.
-  assertEquals(streak(["2026-11-13", "2026-11-12", "2026-11-10", "2026-11-09", "2026-11-07"], [], "2026-11-13").days, 4);
+Deno.test("streak: a missed day uses a freeze (start with 1, +1 per 7 days, max 2); days away are skipped", () => {
+  // Missed the 11th only: the freeze covers it.
+  const one = streak(["2026-11-13", "2026-11-12", "2026-11-10", "2026-11-09"], [], "2026-11-13");
+  assertEquals(one.days, 4);
+  assertEquals(one.frozen, ["2026-11-11"]);
+  assertEquals(one.freezes, 0);
+  // Missed the 8th and the 11th, only one freeze: the run restarts after the 11th.
+  assertEquals(streak(["2026-11-13", "2026-11-12", "2026-11-10", "2026-11-09", "2026-11-07"], [], "2026-11-13").days, 2);
+  // 7 days in a row earn a second freeze: two misses are covered.
+  const week = ["2026-11-01", "2026-11-02", "2026-11-03", "2026-11-04", "2026-11-05", "2026-11-06", "2026-11-07", "2026-11-09", "2026-11-11"];
+  assertEquals(streak(week, [], "2026-11-11").days, 9);
   // Away 5 to 11 November: neither counts nor breaks.
   const away = ["2026-11-05", "2026-11-06", "2026-11-07", "2026-11-08", "2026-11-09", "2026-11-10", "2026-11-11"];
   assertEquals(streak(["2026-11-13", "2026-11-12", "2026-11-04", "2026-11-03"], away, "2026-11-13").days, 4);
@@ -755,4 +762,14 @@ Deno.test("shelf life: discounts and the freezer", () => {
   assertEquals(frozenOnlyIfSaid({ storage: "freezer", food_group: "raw_meat", raw_text: "CODE GAMBERI ROSSI", name: "Red shrimp tails" }), "fridge");
   assertEquals(frozenOnlyIfSaid({ storage: "freezer", food_group: "raw_meat", raw_text: "GAMBERI SURGELATI", name: "Frozen prawns" }), "freezer");
   assertEquals(frozenOnlyIfSaid({ storage: "freezer", food_group: "fruit_veg_hardy", raw_text: "AVOCADO", name: "Avocado" }), "fridge");
+});
+
+// Pieces or packs, from the person's own words (Martin, 18 Nov).
+import { unitSaid } from "../_shared/free-text.ts";
+Deno.test("count unit: pieces vs packs, never guessed", () => {
+  assertEquals(unitSaid("I ate one of the 4 piadina pieces", "packs"), "pieces");
+  assertEquals(unitSaid("I have 2 packs of ham left"), "packs");
+  assertEquals(unitSaid("only 3 eggs left"), "pieces");
+  assertEquals(unitSaid("we have 3 piadine left"), "unclear");
+  assertEquals(unitSaid("3 yoghurt pots left from the pack", "pieces"), "pieces");
 });

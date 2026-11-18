@@ -12,7 +12,7 @@ import { sql } from "./db.ts";
 // The most days an estimate may give a food without a pack date, by group.
 export const MAX_DAYS: Record<string, number> = {
   raw_meat: 4, fresh_pasta: 21, chilled_ready: 10, steam_veg: 10, leafy: 7, cured_meat: 60,
-  fruit_veg_hardy: 30, dairy: 45, eggs: 28, bread: 30, pantry: 730, drink: 730,
+  fruit_veg_hardy: 30, dairy: 45, eggs: 28, bread: 35, pantry: 730, drink: 730,
 };
 // Used only when the reading gives no estimate: the short end for the group.
 export const FALLBACK_DAYS: Record<string, number> = {

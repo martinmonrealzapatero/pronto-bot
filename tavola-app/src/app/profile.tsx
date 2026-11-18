@@ -8,6 +8,7 @@ import { Linking, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View
 import { router } from "expo-router";
 import { call, devMode, supabase } from "../lib/api";
 import { useFeed } from "../lib/feed";
+import { StreakCard } from "../lib/Streak";
 import { Action, Badge, Busy, Card, T, styles, ring, ringRound } from "../lib/ui";
 import { color, font, glow, radius, size, space } from "../lib/theme";
 
@@ -99,16 +100,13 @@ export default function Profile() {
       {!!feed.error && <T style={{ color: color.danger, marginTop: space(3) }}>{feed.error}</T>}
 
       {approved && week && (
+        <View style={{ marginTop: space(5) }}>
+          <StreakCard week={week} />
+        </View>
+      )}
+      {approved && week && (
         <View style={s.bento}>
-          <Card label="Your streak" style={streak >= 2 ? [s.tile, glow.mint, { borderColor: "rgba(123,227,162,0.35)" }] : s.tile}>
-            {/* A flame like Duolingo's streak (Martin, 17 November). */}
-            <View style={{ flexDirection: "row", alignItems: "center", gap: space(2) }}>
-              <Text style={{ fontSize: 34, opacity: streak >= 2 ? 1 : 0.35 }} importantForAccessibility="no">🔥</Text>
-              <Text style={[s.big, { color: streak >= 2 ? color.mint : color.text }]}>{streak}</Text>
-            </View>
-            <T kind="small">{streak >= 2 ? "days in a row keeping your fridge up to date" : "Update your fridge two days running to start a streak."}</T>
-          </Card>
-          <Card label="Saved this week" style={s.tile}>
+          <Card label="Saved this week" style={[s.tile, { flex: 1 }]}>
             <T kind="small">Saved this week</T>
             {(week as any).used > 0 ? (
               <>

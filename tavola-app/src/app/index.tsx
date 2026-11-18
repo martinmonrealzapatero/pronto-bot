@@ -71,7 +71,7 @@ export default function Home() {
   const justNow = !!last && Date.now() - new Date(last.at).getTime() < 30 * 60 * 1000;
   const setupAsked = started || justNow || chatItems.slice(-3).some((m) => m.buttons.flat().some((b) => /^(tz:|m:|c:|b:|bd:)/.test(b.data ?? "")));
   const firstReceipt = approved && !setup && feed.kitchen !== null && items.length === 0;
-  const streak = feed.week?.run ? feed.week.run.match(/\d+/)?.[0] : null;
+  const streak = (feed.week?.streak ?? 0) >= 1 ? feed.week!.streak : null;
   const busy = !!feed.busy;
 
   function send(t = text) {
@@ -119,7 +119,7 @@ export default function Home() {
                   onPress={() => router.navigate("/fridge")} hint="Opens your fridge" />
               )}
               {past.length > 0 && <Chip value={past.length} label={past.length === 1 ? "food to check" : "foods to check"} tone={color.today} onPress={() => router.navigate("/fridge")} hint="Opens your fridge" />}
-              {streak && <Chip value={streak} label="days in a row" tone={color.mint} onPress={() => router.navigate("/profile")} hint="Opens your profile" />}
+              {streak && <Chip value={`🔥 ${streak}`} label="day streak" tone={"#F28C38"} onPress={() => router.navigate("/profile")} hint="Opens your streak" />}
             </ScrollView>
           )}
         </View>

@@ -334,12 +334,12 @@ export default function Fridge() {
             {open.storage !== "freezer" && (open.units != null || open.packs > 1) && (
               counting === null ? (
                 <View style={{ marginTop: space(3), flexDirection: "row", alignItems: "center", gap: space(2) }}>
-                  <T kind="small" style={{ flex: 1 }}>{open.units != null ? "Used some eggs?" : "Used one of the packs?"}</T>
+                  <T kind="small" style={{ flex: 1 }}>{open.units != null ? (open.group === "eggs" ? "Used some eggs?" : "Used some pieces?") : "Used one of the packs?"}</T>
                   <Action kind="quiet" label="Change how many" onPress={() => setCounting(open.units ?? open.packs)} />
                 </View>
               ) : (
                 <View style={{ marginTop: space(3), gap: space(2) }} accessibilityLabel="How many are left">
-                  <T kind="small">{open.units != null ? "Eggs left" : "Packs left"}</T>
+                  <T kind="small">{open.units != null ? (open.group === "eggs" ? "Eggs left" : "Pieces left") : "Packs left"}</T>
                   <View style={{ flexDirection: "row", alignItems: "center", gap: space(2) }}>
                     <Action kind="plain" label="−" onPress={() => setCounting(Math.max(0, counting - 1))} />
                     <Text style={[s.factValue, { flex: 1, textAlign: "center" }]} accessibilityLiveRegion="polite">{counting}</Text>
