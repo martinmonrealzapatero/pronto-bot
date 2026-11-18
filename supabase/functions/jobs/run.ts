@@ -24,6 +24,7 @@ import { weeklySummary } from "../_shared/weekly.ts";
 import { withoutPush } from "../_shared/app-channel.ts";
 import { feedbackLine, fixRunSummary } from "../_shared/report.ts";
 import { emailOn, weeklyEmail } from "../_shared/weekly-email.ts";
+import { cleanSentCopies } from "../_shared/mail-cleanup.ts";
 
 const OWNER_ID = Deno.env.get("OWNER_TELEGRAM_ID") ?? "";
 
@@ -43,7 +44,7 @@ async function each<R>(where: string, task: () => Promise<R>): Promise<R | null>
 export async function runJobs(only: string | null = null) {
   const done = {
     nudged: 0, expired: 0, fileRefsCleared: 0, retried: 0, ideasSent: 0, assumedCooked: 0,
-    silenceChecks: 0, weekliesSent: 0, emptyListNudges: 0, feedbackReplies: 0, emailsSent: 0,
+    silenceChecks: 0, weekliesSent: 0, emptyListNudges: 0, feedbackReplies: 0, emailsSent: 0, mailCopiesDeleted: 0,
   };
   try {
     // While Pronto is paused, nothing goes out to participants; deletions
@@ -262,6 +263,15 @@ export async function runJobs(only: string | null = null) {
     }
 
     if (!only) {
+      // 4:00 Rome, once a day (the job runs every 15 minutes): the pilot
+      // Gmail's own copies of sign-in codes and weekly emails, older than a
+      // day, are deleted for good (mail-cleanup.ts).
+      const rome = localMinutes("Europe/Rome");
+      if (rome >= 4 * 60 && rome < 4 * 60 + 15) {
+        const r = await cleanSentCopies();
+        if (r.ok) done.mailCopiesDeleted = r.deleted ?? 0;
+        else logError("jobs: mail clean-up", new Error(r.error));
+      }
       // Reports and ideas: deleted after 30 days.
       await sql`delete from feedback where created_at < now() - interval '30 days'`;
       await sql`delete from processed_updates where received_at < now() - interval '7 days'`;
