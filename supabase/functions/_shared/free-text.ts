@@ -19,7 +19,7 @@ import { T } from "./texts.ts";
 import { openOneTap, applyOneTap, processReceipt } from "./receipt-flow.ts";
 import { moveOpenedToFridge } from "./opened.ts";
 import { isOpened, openedFoods } from "./verbs.ts";
-import { recordDate, shortenOnOpen } from "./shelf-life.ts";
+import { shortenOnOpen } from "./shelf-life.ts";
 import { dietChange, hasPendingChange } from "./diet-change.ts";
 import { cookedOtherAnswer } from "./cooked-other.ts";
 import { lastReplies, offerReport, startReport } from "./report.ts";
@@ -707,7 +707,6 @@ async function setDates(p: Participant, foods: { name: string; date?: string }[]
     await sql`update items set est_use_by = ${day}, shelf_life_source = 'pack_date'
       where id = any(${same.map((r) => r.id)}::uuid[]) and participant_id = ${p.id}`;
     await rememberItems(p.id, same.map((r) => r.id), {}, "dated");
-    for (const r of same) await recordDate(r.id, day);
     lines.push(T.dateSet(shortName(same[0].name), byWhen(day, p.time_zone ?? "Europe/Rome")));
   }
   await logEvent(p.id, "date_set_by_message", { items: lines.length });

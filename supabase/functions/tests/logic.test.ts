@@ -740,7 +740,7 @@ Deno.test("opened foods are kept apart from what was eaten", () => {
 });
 
 // One shelf-life strategy for every food (Martin, 17 Nov).
-import { estimateDays, learnedDays, nearDateDiscount } from "../_shared/shelf-life.ts";
+import { estimateDays, nearDateDiscount } from "../_shared/shelf-life.ts";
 import { frozenOnlyIfSaid } from "../_shared/receipts.ts";
 Deno.test("shelf life: per-product estimate within safety limits", () => {
   assertEquals(estimateDays("raw_meat", 6), 4); // raw meat and fish: never above 4 days without a pack date
@@ -748,12 +748,6 @@ Deno.test("shelf life: per-product estimate within safety limits", () => {
   assertEquals(estimateDays("bread", 21), 21); // packaged piadina
   assertEquals(estimateDays("leafy", undefined), 2); // no estimate: cautious fallback
   assertEquals(estimateDays("dairy", 0), 7);
-});
-Deno.test("shelf life: corrections move slowly, only after 10, never above the latest", () => {
-  assertEquals(learnedDays(4, [6, 6, 6, 6, 6, 6, 6, 6, 6]), 4); // 9: no change
-  assertEquals(learnedDays(4, [6, 6, 6, 6, 6, 6, 6, 6, 6, 6]), 5); // 10: one day more, not 6
-  assertEquals(learnedDays(4, [3, 6, 6, 6, 6, 6, 6, 6, 6, 6]), 3); // newest is shorter: pulled down
-  assertEquals(learnedDays(7, [4, 4, 4, 5, 5, 5, 5, 5, 5, 5]), 4); // reports shorter than the estimate: short end
 });
 Deno.test("shelf life: discounts and the freezer", () => {
   assert(nearDateDiscount("raw_meat", 6, 2.4));

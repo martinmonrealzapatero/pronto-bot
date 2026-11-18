@@ -8,7 +8,7 @@ import { AccessibilityInfo, Animated, Image, Modal, Pressable, RefreshControl, S
 import { router, useFocusEffect } from "expo-router";
 import { call, Change, Item } from "../lib/api";
 import { useFeed } from "../lib/feed";
-import { amount, Spot, spot, SPOTS } from "../lib/food";
+import { amount, jumpTo, PLACES, Spot, spot, SPOTS } from "../lib/food";
 import { FoodIcon } from "../lib/FoodIcon";
 import { SwipeCheck, swipeCandidates } from "../lib/SwipeCheck";
 import { Action, Badge, Busy, Chip, Message, T, styles, ring, ringRound } from "../lib/ui";
@@ -142,6 +142,9 @@ export default function Fridge() {
   };
   const freezer = at("freezer"), counter = at("counter"), pantry = at("pantry");
   const inFridge = SPOTS.filter((sp) => at(sp.key).length > 0);
+  // Signposts (Martin, 17-18 November): one chip per section that has food,
+  // in the order they appear, with how many foods are in it. Tap to jump there.
+  const sections = [PLACES[0], ...SPOTS, PLACES[1], PLACES[2]].filter((sp) => at(sp.key).length > 0);
 
   return (
     <View style={{ flex: 1, backgroundColor: color.night }}>
@@ -158,7 +161,21 @@ export default function Fridge() {
             <Chip value={all.length} label={all.length === 1 ? "food" : "foods"} />
             {byTomorrow > 0 && <Chip value={byTomorrow} label="use by tomorrow" tone={color.today} />}
             {past.length > 0 && <Chip value={past.length} label="to check" tone={color.today} />}
-            {freezer.length > 0 && <Chip value={freezer.length} label="in the freezer" tone={color.frozen} />}
+          </View>
+        )}
+        {sections.length > 1 && (
+          <View style={{ marginTop: space(4) }}>
+            <Text style={s.jumpLabel}>Jump to</Text>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space(2), paddingVertical: space(1) }}>
+              {sections.map((sp) => (
+                <Pressable key={sp.key} accessibilityRole="button" accessibilityLabel={`${sp.short}, ${at(sp.key).length} foods`}
+                  accessibilityHint="Scrolls to that section" onPress={() => jumpTo(sp.key)}
+                  style={({ pressed, focused }: any) => [s.jump, pressed && { opacity: 0.7 }, ringRound(focused)]}>
+                  <Text style={[s.jumpText, sp.key === "freezer" && { color: color.frozen }]}>{sp.short}</Text>
+                  <Text style={s.jumpCount}>{at(sp.key).length}</Text>
+                </Pressable>
+              ))}
+            </ScrollView>
           </View>
         )}
 
@@ -231,7 +248,7 @@ export default function Fridge() {
 
         <Animated.View style={{ opacity: light.interpolate({ inputRange: [0, 1], outputRange: [0.35, 1] }) }}>
           {freezer.length > 0 && (
-            <View style={[s.freezer, glow.freezer, { marginTop: space(6) }]} accessibilityLabel="Freezer">
+            <View nativeID="spot-freezer" style={[s.freezer, glow.freezer, { marginTop: space(6) }]} accessibilityLabel="Freezer">
               <Text style={[s.place, { color: color.frozen }]}>Freezer</Text>
               {squares(freezer)}
             </View>
@@ -243,7 +260,7 @@ export default function Fridge() {
                 const last = n === inFridge.length - 1;
                 const box = sp.key === "drawer" ? s.drawer : sp.key === "door" ? s.door : [s.shelf, !last && glow.shelfEdge, last && { borderBottomWidth: 0 }];
                 return (
-                  <View key={sp.key} style={box as any}>
+                  <View key={sp.key} nativeID={`spot-${sp.key}`} style={box as any}>
                     <Text style={s.place}>{sp.label} <Text style={s.where}>· {sp.where}</Text></Text>
                     {squares(at(sp.key))}
                   </View>
@@ -254,13 +271,13 @@ export default function Fridge() {
         </Animated.View>
 
         {counter.length > 0 && (
-          <View style={[s.cupboard, glow.panel, { marginTop: space(6) }]} accessibilityLabel="On the counter">
+          <View nativeID="spot-counter" style={[s.cupboard, glow.panel, { marginTop: space(6) }]} accessibilityLabel="On the counter">
             <Text style={s.place}>Fruit, bread and veg <Text style={s.where}>· on the counter</Text></Text>
             {squares(counter)}
           </View>
         )}
         {pantry.length > 0 && (
-          <View style={[s.cupboard, glow.panel, { marginTop: space(4) }]} accessibilityLabel="Cupboard">
+          <View nativeID="spot-pantry" style={[s.cupboard, glow.panel, { marginTop: space(4) }]} accessibilityLabel="Cupboard">
             <Text style={s.place}>Pasta, tins and snacks <Text style={s.where}>· cupboard</Text></Text>
             {squares(pantry)}
           </View>
@@ -384,6 +401,11 @@ const SQUARE = 100;
 const s = StyleSheet.create({
   cardActions: { flexDirection: "row", flexWrap: "wrap", gap: space(2), marginTop: space(4) },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: space(2), marginTop: space(5) },
+  jumpLabel: { fontFamily: font.bodyBold, fontSize: size.xs, color: color.muted, marginBottom: space(1) },
+  jump: { flexDirection: "row", alignItems: "center", gap: space(2), borderRadius: 999, borderWidth: 1, borderColor: "rgba(123,227,162,0.45)",
+    paddingVertical: space(2), paddingHorizontal: space(3), backgroundColor: "rgba(123,227,162,0.08)" },
+  jumpText: { fontFamily: font.bodyBold, fontSize: size.s, color: color.mint },
+  jumpCount: { fontFamily: font.body, fontSize: size.xs, color: color.muted },
   grid: { flexDirection: "row", flexWrap: "wrap", gap: space(2) },
   square: { width: SQUARE },
   squareBody: {

@@ -10,7 +10,7 @@ import { downloadFile, escapeHtml } from "./telegram.ts";
 import { logError } from "./log.ts";
 import { T } from "./texts.ts";
 import { onDate } from "./fridge-view.ts";
-import { estimateDays, FALLBACK_DAYS, learnedDays, myDatesFor, nearDateDiscount, personalDays, reportedFor } from "./shelf-life.ts";
+import { estimateDays, FALLBACK_DAYS, myDatesFor, nearDateDiscount, personalDays } from "./shelf-life.ts";
 
 export const FOOD_GROUPS = [
   "raw_meat", "cured_meat", "fresh_pasta", "chilled_ready", "steam_veg", "leafy",
@@ -417,7 +417,6 @@ export async function saveReading(participantId: string, receiptId: string, x: E
     ? new Set((await sql`select key from product_dictionary where key = any(${keys})`).map((r) => r.key))
     : new Set<string>();
 
-  const reported = await reportedFor(keys);
   const mine = await myDatesFor(participantId, food.map((l) => l.raw_text ?? ""));
   // Where this person keeps foods they moved before (latest choice per name).
   const habits = new Map<string, string>();
@@ -454,7 +453,7 @@ export async function saveReading(participantId: string, receiptId: string, x: E
     // One strategy for every food (shelf-life.ts): the reading's estimate for
     // this product, safety limits by risk, a big discount means "near its date",
     // and many people's corrections, applied slowly.
-    let days = learnedDays(estimateDays(l.food_group, l.keeps_days), reported.get(keys[i]) ?? []);
+    let days = estimateDays(l.food_group, l.keeps_days);
     days = personalDays(l.food_group, days, mine.get((l.raw_text ?? "").toUpperCase()) ?? []);
     if (nearDateDiscount(l.food_group, l.price_eur, l.discount_eur || 0)) {
       days = Math.min(days, 1);

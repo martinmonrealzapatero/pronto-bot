@@ -118,7 +118,10 @@ export function emoji(i: Item): string {
 // Where a food sits, like in a real kitchen: the freezer on top, fridge
 // shelves, the drawer for fruit and vegetables, the door for drinks, then the
 // counter and the cupboard.
-export type Spot = "freezer" | "top" | "middle" | "bottom" | "drawer" | "door" | "counter" | "pantry";
+// Inside the fridge each kind of food has exactly one section, so nothing
+// appears in two places (Martin, 18 November: cheese was listed under both
+// "Dairy" and "Ready food", ham apart from "Meat and fish").
+export type Spot = "freezer" | "top" | "middle" | "bread" | "bottom" | "drawer" | "door" | "counter" | "pantry";
 
 export function spot(i: Item): Spot {
   if (i.storage === "freezer") return "freezer";
@@ -126,20 +129,36 @@ export function spot(i: Item): Spot {
   if (i.storage === "pantry") return "pantry";
   if (i.group === "drink") return "door";
   if (["leafy", "fruit_veg_hardy", "steam_veg"].includes(i.group)) return "drawer";
-  if (i.group === "raw_meat") return "bottom"; // raw meat lowest, so nothing drips onto ready food
-  if (["dairy", "eggs"].includes(i.group)) return "top";
-  return "middle";
+  // Raw meat and fish lowest, so nothing drips onto ready food; cold cuts
+  // (ham, speck, salami) are meat too, so they live in the same section.
+  if (["raw_meat", "cured_meat"].includes(i.group)) return "bottom";
+  if (["dairy", "eggs"].includes(i.group)) return "top"; // all cheese is dairy
+  if (i.group === "bread") return "bread";
+  return "middle"; // fresh pasta, ready meals, soups, sauces, pesto
 }
 
 // Signposts: each section says what's in it first, where it is second, so
 // people know where to look (Martin, 17 November: a design ideal for the app).
-export const SPOTS: { key: Spot; label: string; where: string }[] = [
-  { key: "top", label: "Dairy and eggs", where: "top shelf" },
-  { key: "middle", label: "Ready food, cheese, ham and sauces", where: "middle shelf" },
-  { key: "bottom", label: "Meat and fish", where: "bottom shelf" },
-  { key: "drawer", label: "Fruit and veg", where: "drawer" },
-  { key: "door", label: "Drinks", where: "door" },
+export const SPOTS: { key: Spot; label: string; short: string; where: string }[] = [
+  { key: "top", label: "Dairy, cheese and eggs", short: "Dairy and eggs", where: "top shelf" },
+  { key: "middle", label: "Ready meals, fresh pasta and sauces", short: "Ready meals", where: "middle shelf" },
+  { key: "bread", label: "Bread and wraps", short: "Bread", where: "middle shelf" },
+  { key: "bottom", label: "Meat, fish and cold cuts", short: "Meat and fish", where: "bottom shelf" },
+  { key: "drawer", label: "Fruit and veg", short: "Fruit and veg", where: "drawer" },
+  { key: "door", label: "Drinks", short: "Drinks", where: "door" },
 ];
+// Outside the fridge: places, each with what's usually there.
+export const PLACES: { key: Spot; label: string; short: string; where: string }[] = [
+  { key: "freezer", label: "Freezer", short: "Freezer", where: "" },
+  { key: "counter", label: "Fruit, bread and veg", short: "Counter", where: "on the counter" },
+  { key: "pantry", label: "Pasta, tins and snacks", short: "Cupboard", where: "cupboard" },
+];
+
+// Jumping to a section (the chips at the top of My fridge). Web only.
+export function jumpTo(key: string) {
+  if (typeof document === "undefined") return;
+  document.getElementById(`spot-${key}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
+}
 
 // How much is left, in plain words.
 export function amount(i: Item): string {

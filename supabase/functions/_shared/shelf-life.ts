@@ -4,8 +4,9 @@
 //  2. Code applies safety limits by risk: raw meat and fish never more than
 //     4 days without a pack date (Martin's decision).
 //  3. A big discount on fresh food means it is probably near its date.
-//  4. Corrections from many people move an estimate, slowly and only after
-//     10 of them, and only when settings.learn_dates is on.
+//  4. Each person's own corrected dates guide their next purchase of the
+//     same product (personalDays). Nothing is shared between people
+//     (Martin, 18 November: the shared version was removed).
 // The person's own pack date always wins.
 import { sql } from "./db.ts";
 
@@ -43,41 +44,6 @@ export async function shortenOnOpen(ids: string[]) {
     await sql`update items set est_use_by = least(coalesce(est_use_by, current_date + ${days}::int), current_date + ${days}::int)
       where id = any(${ids}::uuid[]) and food_group = ${group} and storage <> 'freezer'`;
   }
-}
-
-// A date someone gave for a food: remembered for the product only.
-export async function recordDate(itemId: string, useBy: string) {
-  const [s] = await sql`select learn_dates from settings`;
-  if (!s?.learn_dates) return;
-  const [r] = await sql`
-    select r.store, i.raw_text, (${useBy}::date - r.purchased_at::date) as days
-    from items i join receipts r on r.id = i.receipt_id where i.id = ${itemId}`;
-  if (!r?.raw_text || r.days === null || r.days < 0 || r.days > 730) return;
-  const norm = (x: string) => x.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
-  await sql`insert into product_shelf_life (key, days) values (${`${norm(r.store ?? "")}|${norm(r.raw_text)}`}, ${r.days})`;
-}
-
-// What corrections say, applied safely: nothing before 10; then the short end
-// of what was reported, at most 1 day more per 10 corrections, and never above
-// the most recent correction.
-export function learnedDays(estimate: number, reported: number[] /* newest first */): number {
-  if (reported.length < 10) return estimate;
-  const sorted = [...reported].sort((a, b) => a - b);
-  const shortEnd = sorted[Math.floor(sorted.length * 0.2)];
-  const step = Math.floor(reported.length / 10);
-  let days = shortEnd < estimate ? shortEnd : Math.min(shortEnd, estimate + step);
-  days = Math.min(days, reported[0]);
-  return Math.max(1, days);
-}
-
-export async function reportedFor(keys: string[]): Promise<Map<string, number[]>> {
-  const out = new Map<string, number[]>();
-  if (!keys.length) return out;
-  const [s] = await sql`select learn_dates from settings`;
-  if (!s?.learn_dates) return out;
-  const rows = await sql`select key, days from product_shelf_life where key = any(${keys}) order by created_at desc`;
-  for (const r of rows) out.set(r.key, [...(out.get(r.key) ?? []), r.days].slice(0, 100));
-  return out;
 }
 
 // Personal learning (Martin, 18 November): people rebuy the products they like,

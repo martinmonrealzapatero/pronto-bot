@@ -26,7 +26,6 @@ import { shortName } from "../_shared/fridge-view.ts";
 import { logEvent } from "../_shared/events.ts";
 import { sendMessage } from "../_shared/telegram.ts";
 import { changeAllowed, keepLowRisk } from "../_shared/kitchen.ts";
-import { recordDate } from "../_shared/shelf-life.ts";
 import { appIdea, appReport } from "../_shared/report.ts";
 import { weekLines, weekOff, weekSummary, rhythmLine } from "../_shared/week.ts";
 import { T } from "../_shared/texts.ts";
@@ -372,7 +371,6 @@ Deno.serve(async (req) => {
             and p.status = 'approved' and i.status <> 'gone' and i.storage <> 'freezer'
           returning i.id`;
         if (!it) return json({ error: "food not found" }, 404);
-        await recordDate(id, date);
         await logEvent(pid, "date_set", { where: "app" });
         return json({ status: "approved", items: await kitchen(pid) });
       }
