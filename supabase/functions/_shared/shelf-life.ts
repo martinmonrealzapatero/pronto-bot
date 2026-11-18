@@ -79,3 +79,32 @@ export async function reportedFor(keys: string[]): Promise<Map<string, number[]>
   for (const r of rows) out.set(r.key, [...(out.get(r.key) ?? []), r.days].slice(0, 100));
   return out;
 }
+
+// Personal learning (Martin, 18 November): people rebuy the products they like,
+// from their own shop, so their own corrected dates are the best guide for
+// their next purchase of the same product. Safe in one direction only:
+//  - a correction that makes the date shorter applies from the next purchase;
+//  - a longer date needs 2 corrections, and then the shorter of the 2 is used;
+//  - raw meat and fish never go above 4 days without the pack's own date.
+export function personalDays(group: string, estimate: number, mine: number[] /* newest first */): number {
+  if (!mine.length) return estimate;
+  let days = estimate;
+  if (mine[0] < estimate) days = mine[0];
+  else if (mine.length >= 2 && mine[1] > estimate) days = Math.min(mine[0], mine[1]);
+  if (group === "raw_meat") days = Math.min(days, MAX_DAYS.raw_meat);
+  return Math.max(1, days);
+}
+
+// Their own corrected dates for these products (days after purchase, newest first).
+export async function myDatesFor(pid: string, rawTexts: string[]): Promise<Map<string, number[]>> {
+  const out = new Map<string, number[]>();
+  if (!rawTexts.length) return out;
+  const rows = await sql`
+    select upper(i.raw_text) as k, (i.est_use_by - r.purchased_at::date) as days
+    from items i join receipts r on r.id = i.receipt_id
+    where i.participant_id = ${pid} and i.shelf_life_source = 'pack_date' and i.est_use_by is not null
+      and upper(i.raw_text) = any(${rawTexts.map((t) => t.toUpperCase())})
+    order by i.created_at desc limit 200`;
+  for (const r of rows) if (r.days >= 0 && r.days <= 730) out.set(r.k, [...(out.get(r.k) ?? []), r.days].slice(0, 5));
+  return out;
+}

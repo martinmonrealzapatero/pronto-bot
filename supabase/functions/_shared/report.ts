@@ -6,7 +6,7 @@
 // person writes; the report goes to Martin's Telegram and is not stored.
 import { sql } from "./db.ts";
 import { decrypt, encrypt } from "./crypto.ts";
-import { editKeyboard, sendMessage } from "./telegram.ts";
+import { editKeyboard, sendMessage, sendPhotoBytes } from "./telegram.ts";
 import { logEvent } from "./events.ts";
 import { T } from "./texts.ts";
 import { clearState, setState } from "./receipt-flow.ts";
@@ -90,4 +90,20 @@ export async function finishReport(p: { id: string; code: string }, chatId: numb
   if (OWNER_ID) await sendMessage(Number(OWNER_ID), lines.join("\n\n"));
   await logEvent(p.id, "problem_reported", { quoted: !!quote });
   return sendMessage(chatId, T.reportSent);
+}
+
+// The Report tab in the app (Martin, 18 November): what happened, what they
+// expected, which screen, and an optional screenshot. Sent to Martin on
+// Telegram like every report; nothing here is stored by us.
+export async function appReport(p: { id: string; code: string }, r: { what: string; expected: string; screen: string; image?: Uint8Array; type?: string }) {
+  const replies = await lastReplies(p.id);
+  const lines = [`⚠️ Problem report from ${p.code} (app)`];
+  lines.push(`What happened: "${r.what.slice(0, 1000)}"`);
+  if (r.expected) lines.push(`What they expected: "${r.expected.slice(0, 600)}"`);
+  if (r.screen) lines.push(`Screen: ${r.screen.slice(0, 40)}`);
+  if (replies.length) lines.push(`Pronto's last reply: "${replies.slice(-1)[0].replace(/<[^>]+>/g, "").slice(0, 800)}"`);
+  if (!OWNER_ID) return;
+  await sendMessage(Number(OWNER_ID), lines.join("\n\n"));
+  if (r.image?.length) await sendPhotoBytes(Number(OWNER_ID), r.image, r.type ?? "image/jpeg", `Screenshot from ${p.code}`).catch(() => sendMessage(Number(OWNER_ID), "(The screenshot couldn't be sent.)"));
+  await logEvent(p.id, "problem_reported", { where: "app", screenshot: !!r.image?.length });
 }

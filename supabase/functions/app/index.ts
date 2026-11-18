@@ -27,6 +27,7 @@ import { logEvent } from "../_shared/events.ts";
 import { sendMessage } from "../_shared/telegram.ts";
 import { changeAllowed, keepLowRisk } from "../_shared/kitchen.ts";
 import { recordDate } from "../_shared/shelf-life.ts";
+import { appReport } from "../_shared/report.ts";
 import { weekLines, weekOff, weekSummary, rhythmLine } from "../_shared/week.ts";
 import { T } from "../_shared/texts.ts";
 import { exportData } from "../_shared/owner.ts";
@@ -370,6 +371,37 @@ Deno.serve(async (req) => {
         await recordDate(id, date);
         await logEvent(pid, "date_set", { where: "app" });
         return json({ status: "approved", items: await kitchen(pid) });
+      }
+
+      case "report": {
+        // The Report tab: sent to Martin, not stored. A screenshot is optional
+        // (jpeg, png or webp, at most about 5 MB).
+        const what = String(body.what ?? "").trim();
+        if (what.length < 3) return json({ error: "Tell us briefly what went wrong." }, 400);
+        let image: Uint8Array | undefined;
+        const type = String(body.media_type ?? "");
+        if (body.base64) {
+          if (!/^image\/(jpeg|png|webp)$/.test(type)) return json({ error: "Screenshots can be a photo or PNG." }, 400);
+          if (String(body.base64).length > 7_000_000) return json({ error: "That screenshot is too big." }, 400);
+          image = Uint8Array.from(atob(String(body.base64)), (c) => c.charCodeAt(0));
+        }
+        const [me] = await sql`select id, code from participants where id = ${pid}`;
+        await appReport(me as { id: string; code: string }, { what, expected: String(body.expected ?? "").trim(), screen: String(body.screen ?? ""), image, type });
+        return json({ ok: true });
+      }
+
+      case "meals": {
+        // My profile: meals cooked (newest first, last 90 days) and favourites.
+        // fav: save or unsave one meal as a favourite.
+        if (typeof body.fav === "string" && /^[0-9a-f-]{36}$/i.test(body.fav)) {
+          await sql`update meal_log set favourite = ${body.on !== false} where id = ${body.fav} and participant_id = ${pid}`;
+          await logEvent(pid, body.on !== false ? "favourite_saved" : "favourite_removed", { where: "app" });
+        }
+        const rows = await sql`
+          select id, dish_name, (logged_at at time zone 'Europe/Rome')::date::text as day, favourite from meal_log
+          where participant_id = ${pid} and dish_name is not null and logged_at > now() - interval '90 days'
+          order by logged_at desc limit 60`;
+        return json({ meals: rows.map((r) => ({ id: r.id, dish: r.dish_name, day: r.day, favourite: r.favourite })) });
       }
 
       case "tour": {

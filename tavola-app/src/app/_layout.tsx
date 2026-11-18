@@ -12,6 +12,7 @@ import { useFeed } from "../lib/feed";
 import { Avatar, T, styles, ring, ringRound } from "../lib/ui";
 import { Tour } from "../lib/Tour";
 import { StreakCelebration } from "../lib/Streak";
+import { setReportFrom } from "./report";
 
 // Three places, each "yours" (Martin, 17 November: it should feel personal),
 // and a + in the middle to add a receipt from anywhere.
@@ -20,10 +21,15 @@ const TABS = [
   { href: "/fridge", label: "My fridge", say: "Your fridge" },
   { href: "/receipt", label: "Add receipt", say: "Add a receipt" },
   { href: "/profile", label: "My profile", say: "Your profile" },
+  // During the pilot, reporting a problem has its own tab (Martin, 18 November).
+  { href: "/report", label: "Report", say: "Report a problem" },
 ] as const;
 
 function Icon({ href, on }: { href: string; on: boolean }) {
   if (href === "/") return <View style={{ opacity: on ? 1 : 0.7 }}><Avatar size={26} /></View>;
+  if (href === "/report") return (
+    <View style={[s.plus, { backgroundColor: "rgba(242,140,56,0.18)" }]} importantForAccessibility="no"><Text style={{ fontSize: 16 }}>⚠️</Text></View>
+  );
   if (href === "/receipt") return (
     <View style={s.plus} importantForAccessibility="no"><Text style={s.plusText}>+</Text></View>
   );
@@ -41,7 +47,7 @@ function TabBar() {
         const on = t.href === "/" ? path === "/" : path.startsWith(t.href);
         return (
           <Pressable key={t.href} accessibilityRole="tab" accessibilityLabel={t.say} accessibilityState={{ selected: on }}
-            onPress={() => router.navigate(t.href)}
+            onPress={() => { if (t.href === "/report") setReportFrom(path); router.navigate(t.href); }}
             style={({ focused }: any) => [s.tab, ringRound(focused)]}>
             <Icon href={t.href} on={on} />
             <Text style={[s.tabText, on && { color: color.text, fontFamily: font.bodyBold }]}>{t.label}</Text>

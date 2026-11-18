@@ -545,6 +545,14 @@ async function handleCallback(cb: any) {
     const [, change, itemId] = data.split(":");
     return kitchenChange(p, chatId, itemId, change);
   }
+  // ⭐ Save to favourites, under a cooked meal.
+  if (data.startsWith("fv:")) {
+    await editKeyboard(chatId, messageId, []);
+    const [m] = await sql`update meal_log set favourite = true where id = ${data.slice(3)} and participant_id = ${p.id} returning dish_name`;
+    if (!m) return;
+    await logEvent(p.id, "favourite_saved");
+    return sendMessage(chatId, T.favouriteSaved(m.dish_name ?? "it"));
+  }
   // Pieces or packs? The answer to that one short question.
   if (data.startsWith("cu:")) {
     await editKeyboard(chatId, messageId, []);
@@ -664,7 +672,8 @@ async function handleCallback(cb: any) {
     if (choice === "again") return recipeAgain(p, suggestionId);
     const title = await confirmCooked(p.id, suggestionId, false);
     if (!title) return;
-    await sendMessage(chatId, `✓ ${title}\n${T.cookedNoted}`);
+    const [log] = await sql`select id from meal_log where participant_id = ${p.id} order by logged_at desc limit 1`;
+    await sendMessage(chatId, `✓ ${title}\n${T.cookedNoted}`, log ? [[{ text: T.saveFavourite, callback_data: `fv:${log.id}` }]] : undefined);
     const [s] = await sql`select options, tapped_option from suggestions where id = ${suggestionId}`;
     return askStock(p, chatId);
   }

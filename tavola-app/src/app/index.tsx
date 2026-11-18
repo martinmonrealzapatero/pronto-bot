@@ -22,10 +22,42 @@ const WAITING: Record<string, string> = {
 
 const STARTERS = ["What should I cook tonight?", "What's in my fridge?", "Only 15 minutes today", "How long do leftovers keep?"];
 
+// When this visit's chat starts: the last time they looked, if that was over 4
+// hours ago or on another day (so only unread messages show); otherwise the
+// start kept from this visit. Browser storage is
+// only a convenience here: without it, every visit starts fresh.
+const AWAY_MS = 4 * 3600 * 1000;
+function sessionStart(): string | null {
+  const now = new Date();
+  try {
+    const store = globalThis.localStorage;
+    const last = Number(store?.getItem("pronto-last-seen") ?? 0);
+    const kept = store?.getItem("pronto-session-start");
+    const sameDay = last && new Date(last).toDateString() === now.toDateString();
+    // A new visit starts after the last time they looked, so messages Pronto
+    // sent while they were away (tonight's ideas) still show, unread.
+    const start = kept && sameDay && now.getTime() - last < AWAY_MS ? kept : last ? new Date(last).toISOString() : now.toISOString();
+    store?.setItem("pronto-session-start", start);
+    store?.setItem("pronto-last-seen", String(now.getTime()));
+    return start;
+  } catch {
+    return now.toISOString();
+  }
+}
+function touch() {
+  try { globalThis.localStorage?.setItem("pronto-last-seen", String(Date.now())); } catch { /* fine */ }
+}
+
 export default function Home() {
   const feed = useFeed();
-  // What was done in the Fridge stays in the Fridge: the chat shows only the conversation.
-  const chatItems = feed.items.filter((m) => !m.quiet);
+  // A fresh chat after a few hours away or on a new day (Martin, 18 Nov, like
+  // Snapchat); "Earlier messages" brings the history back. What was done in
+  // the Fridge stays in the Fridge: the chat shows only the conversation.
+  const [since] = useState(sessionStart);
+  const [showEarlier, setShowEarlier] = useState(false);
+  const fresh = feed.items.filter((m) => !m.quiet && (showEarlier || !since || m.at >= since));
+  const hidden = feed.items.filter((m) => !m.quiet).length - fresh.length;
+  const chatItems = fresh;
   const [text, setText] = useState("");
   const [adding, setAdding] = useState(false);
   const scroll = useRef<ScrollViewInstance>(null);
@@ -78,6 +110,7 @@ export default function Home() {
     const v = t.trim();
     if (!v || busy) return;
     setText("");
+    touch();
     feed.say(v).then(() => feed.loadKitchen()).catch(() => setText(v));
   }
   async function add(how: "camera" | "photo" | "pdf") {
@@ -124,12 +157,19 @@ export default function Home() {
           )}
         </View>
 
-        <ScrollView ref={scroll} style={{ flex: 1 }} contentContainerStyle={[styles.column, { paddingTop: space(2), paddingBottom: space(6) }]}>
+        <ScrollView ref={scroll} style={{ flex: 1 }} onScroll={touch} scrollEventThrottle={2000} contentContainerStyle={[styles.column, { paddingTop: space(2), paddingBottom: space(6) }]}>
+          {hidden > 0 && !showEarlier && (
+            <View style={{ alignItems: "center", marginBottom: space(3) }}>
+              <Action kind="quiet" label="Earlier messages" hint={`Shows ${hidden} older ${hidden === 1 ? "message" : "messages"}`} onPress={() => setShowEarlier(true)} />
+            </View>
+          )}
           {chatItems.length === 0 && !busy && (
             <View style={s.hello}>
               <Image source={prontoFull} style={s.mascot} accessibilityLabel="Pronto, a smiling fridge in a chef's hat" />
-              <T kind="title" style={{ textAlign: "center" }}>Hi, I'm Pronto.</T>
-              <T style={{ textAlign: "center", color: color.muted }}>I read your supermarket receipts, keep your fridge list, and suggest what to cook from what you already have.</T>
+              <T kind="title" style={{ textAlign: "center" }}>{hidden > 0 ? "Hi again!" : "Hi, I'm Pronto."}</T>
+              <T style={{ textAlign: "center", color: color.muted }}>{hidden > 0
+                ? "Ask what to cook, tell me what you ate or opened, or add a receipt with +."
+                : "I read your supermarket receipts, keep your fridge list, and suggest what to cook from what you already have."}</T>
             </View>
           )}
 

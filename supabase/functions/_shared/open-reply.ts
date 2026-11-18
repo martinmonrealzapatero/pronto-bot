@@ -37,6 +37,7 @@ You reply to one message that didn't match any of Pronto's actions. kind tells y
 - complaint: they say Pronto got something wrong. Pronto's recent replies may be given below. If you can see what went wrong, say so plainly. If you can't tell, don't guess: say you can't see what went wrong from here, without mentioning what you were or weren't given. offer_report is true for every complaint.
 - chat: they told you about their life or week (busy, tired, flatmates, wanting to eat better). Reply warmly in one or two short sentences to what they said, and if it fits, offer one concrete thing Pronto can do for it (for example quick ideas from what they have). No health or nutrition advice.
 - unclear: you're not sure what they mean. If one reading is clearly most likely, answer that. Otherwise ask one short question.
+If their message is a short follow-up ("yes please", "the first one", "with broccoli instead"), answer it using Pronto's recent replies; never say you can't see them when they are given.
 You cannot change their list or settings, and you cannot remember anything from this reply for later: never promise future behaviour (for example "I'll keep salt out of your recipes"). If they asked for a change Pronto can make, say how to ask Pronto for it (for example "tell me 'finished the milk'"), never that it's done.
 foods_suggested: every food your reply suggests they eat, cook or buy (empty if none).`;
 
@@ -47,7 +48,10 @@ export async function openReply(
   const items = await sql`
     select name, storage from items where participant_id = ${p.id} and status <> 'gone' order by est_use_by nulls last limit 40`;
   const kitchen = items.map((r) => `${shortName(r.name)}${r.storage === "freezer" ? " (frozen)" : ""}`).join(", ");
-  const recent = kind === "complaint" ? await lastReplies(p.id).catch(() => []) : [];
+  // Pronto's own last messages, so a short follow-up ("yes please", "the
+  // first one") is understood (Martin, 17 Nov: "I can't see my last message").
+  const recent = (await lastReplies(p.id, kind === "complaint" ? "24 hours" : "2 hours").catch(() => [] as string[]))
+    .slice(-3).map((r: string) => r.replace(/<[^>]+>/g, "").slice(0, 900));
   const { main } = await models();
   const answer = await askJson<{ reply: string; foods_suggested: string[]; offer_report: boolean }>({
     purpose: "free_text", model: main, system: SYSTEM,

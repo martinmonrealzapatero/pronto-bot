@@ -182,6 +182,8 @@ export const T = {
   labelMore: (names: string) => `Still to check: ${names}. Send ${names.includes(",") ? "those labels" : "that label"} too, or tap Skip.`,
   labelNotMatched: "I can see a food label, but I couldn't match its date to anything on your list. Send a receipt first, then the label.",
   countFixed: (name: string, count: string) => `Got it: ${name} · ${count}.`,
+  // A frozen food asked for by name (USDA: thaw in the fridge, or sealed in cold water and cook straight away).
+  askedFrozen: (names: string) => `The ${names} ${/s\b/.test(names) ? "are" : "is"} in your freezer. Already defrosted? Then go ahead. If not: in the sealed bag in cold water for about 30 minutes, then cook straight away. Tell me "defrosted the ${names}" and I'll update your list.`,
   countGone: (name: string) => `Got it: ${name} is finished, off your list.`,
   piecesOrPacks: (name: string, n: number) => `${name}: do you mean ${n} ${n === 1 ? "piece" : "pieces"} left, or ${n} ${n === 1 ? "pack" : "packs"}?`,
   piecesLeft: (n: number) => `${n} ${n === 1 ? "piece" : "pieces"}`,
@@ -353,6 +355,8 @@ export const T = {
   buyLine: (items: string) => `Buy: ${items}`,
   backButton: "↩️ Back",
   cookedNoted: "Great, enjoy! I've noted it and updated your fridge.",
+  saveFavourite: "⭐ Save to favourites",
+  favouriteSaved: (dish: string) => `⭐ Saved: ${dish}. I'll suggest it again when you have the food for it. Your favourites are in My profile.`,
   // Approved by Martin, 1 November 2026.
   recipeRetry: "I couldn't get the recipe just now. Tap to try again.",
   tryAgain: "🔁 Try again",

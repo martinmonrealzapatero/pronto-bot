@@ -39,6 +39,20 @@ jobs:
             -H "Content-Type: application/json" --data @body.json)
           echo "HTTP $code"
           test "$code" -lt 300 || { head -c 500 out.json; exit 1; }
+      # Push notification keys (VAPID), made once here and saved straight into
+      # Supabase's secrets. The values never appear in logs, the repo or chat.
+      - name: Push keys (once)
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          if supabase secrets list --project-ref "$PROJECT_REF" | grep -q VAPID_PRIVATE_KEY; then echo "Push keys already set"; exit 0; fi
+          npx --yes web-push@3.6.7 generate-vapid-keys --json > /tmp/vapid.json
+          pub=$(jq -r .publicKey /tmp/vapid.json); priv=$(jq -r .privateKey /tmp/vapid.json)
+          echo "::add-mask::$priv"
+          printf 'VAPID_PUBLIC_KEY=%s\nVAPID_PRIVATE_KEY=%s\nVAPID_SUBJECT=%s\nAPP_ORIGIN=%s\n' "$pub" "$priv" "https://martinmonrealzapatero.github.io/tavola/" "https://martinmonrealzapatero.github.io" > /tmp/push.env
+          supabase secrets set --env-file /tmp/push.env --project-ref "$PROJECT_REF" > /dev/null
+          rm -f /tmp/vapid.json /tmp/push.env
+          echo "Push keys set"
       - name: Deploy functions
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}

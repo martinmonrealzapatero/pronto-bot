@@ -60,6 +60,13 @@ function Row({ label, onPress, disabled, hint = "Opens the chat with Pronto" }: 
 export default function Profile() {
   const feed = useFeed();
   useEffect(() => { feed.refresh().catch(() => {}); }, []);
+  // Meals cooked and favourites (Martin, 18 November).
+  const [meals, setMeals] = useState<{ id: string; dish: string; day: string; favourite: boolean }[]>([]);
+  const [allMeals, setAllMeals] = useState(false);
+  const loadMeals = (extra: Record<string, unknown> = {}) =>
+    call<{ meals: typeof meals }>("meals", extra).then((r) => setMeals(r.meals ?? [])).catch(() => {});
+  useEffect(() => { loadMeals(); }, []);
+  const favourites = [...new Map(meals.filter((m) => m.favourite).map((m) => [m.dish.toLowerCase(), m])).values()];
   const [download, setDownload] = useState<"" | "busy" | "done" | string>("");
   const [privacy, setPrivacy] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -122,9 +129,44 @@ export default function Profile() {
         <T kind="small" style={{ marginTop: space(3) }}>{week.note} A missed day uses a streak freeze, and days away don't count.</T>
       )}
 
+      {approved && (
+        <Card style={{ marginTop: space(6), gap: space(2) }} label="My favourite meals">
+          <T kind="heading">⭐ My favourite meals</T>
+          {favourites.length === 0
+            ? <T kind="small">After you cook something, tap "⭐ Save to favourites". Pronto will suggest your favourites when you have the food for them.</T>
+            : favourites.map((m) => (
+              <View key={m.id} style={s.mealRow}>
+                <Text style={[s.mealName, { flex: 1 }]}>{m.dish}</Text>
+                <Action kind="quiet" label="Remove" hint={`Removes ${m.dish} from favourites`} onPress={() => loadMeals({ fav: m.id, on: false })} />
+              </View>
+            ))}
+        </Card>
+      )}
+      {approved && (
+        <Card style={{ marginTop: space(4), gap: space(2) }} label="Meals I cooked">
+          <T kind="heading">🍳 Meals I cooked</T>
+          {meals.length === 0
+            ? <T kind="small">Meals you cook from Pronto's ideas, or tell Pronto about, show up here with the date.</T>
+            : (allMeals ? meals : meals.slice(0, 6)).map((m) => (
+              <View key={m.id} style={s.mealRow}>
+                <View style={{ flex: 1 }}>
+                  <Text style={s.mealName}>{m.dish}</Text>
+                  <T kind="small">{new Date(`${m.day}T12:00:00Z`).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" })}</T>
+                </View>
+                <Pressable accessibilityRole="button" accessibilityLabel={m.favourite ? `Remove ${m.dish} from favourites` : `Save ${m.dish} to favourites`}
+                  onPress={() => loadMeals({ fav: m.id, on: !m.favourite })} hitSlop={10}
+                  style={({ focused }: any) => [{ padding: space(2) }, ring(focused)]}>
+                  <Text style={{ fontSize: 22, opacity: m.favourite ? 1 : 0.35 }}>⭐</Text>
+                </Pressable>
+              </View>
+            ))}
+          {meals.length > 6 && !allMeals && <Action kind="quiet" label={`Show all ${meals.length}`} onPress={() => setAllMeals(true)} />}
+        </Card>
+      )}
+
       {approved && feed.settings && (
         <Card style={{ marginTop: space(8), gap: space(3) }}>
-          <T kind="heading">Your meals</T>
+          <T kind="heading">Meal settings</T>
           <T kind="small">Cooking for</T>
           <View style={{ flexDirection: "row", alignItems: "center", gap: space(3) }}>
             <Action label="−" disabled={busy || feed.settings.servings <= 1} onPress={() => save({ servings: feed.settings!.servings - 1 })} hint="One person fewer" />
@@ -230,6 +272,8 @@ export default function Profile() {
 }
 
 const s = StyleSheet.create({
+  mealRow: { flexDirection: "row", alignItems: "center", gap: space(2), paddingVertical: space(1) },
+  mealName: { fontFamily: font.bodyBold, fontSize: size.m, color: color.text },
   scrim: { flex: 1, backgroundColor: "rgba(0,0,0,0.6)" },
   sheet: {
     position: "absolute", left: 0, right: 0, bottom: 0, backgroundColor: color.deep, borderTopLeftRadius: radius.xl, borderTopRightRadius: radius.xl,

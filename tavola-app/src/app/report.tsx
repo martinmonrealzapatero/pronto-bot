@@ -1,0 +1,87 @@
+// Report a problem (Martin, 18 November: its own tab during the pilot). What
+// happened, what you expected, and an optional screenshot. It goes to Martin
+// on Telegram so he can fix it; Pronto doesn't keep it.
+import { useState } from "react";
+import { Image, ScrollView, StyleSheet, TextInput, View } from "react-native";
+import { router } from "expo-router";
+import { call } from "../lib/api";
+import { pickPhoto, Picked } from "../lib/receipt";
+import { Action, Busy, Card, T, styles } from "../lib/ui";
+import { color, font, radius, size, space } from "../lib/theme";
+
+// The screen they were on before opening this tab (set by the tab bar).
+export let reportFrom = "";
+export function setReportFrom(path: string) { reportFrom = path; }
+
+export default function Report() {
+  const [what, setWhat] = useState("");
+  const [expected, setExpected] = useState("");
+  const [shot, setShot] = useState<Picked>(null);
+  const [state, setState] = useState<"idle" | "sending" | "sent" | "error">("idle");
+  const [error, setError] = useState("");
+
+  const send = async () => {
+    setState("sending");
+    try {
+      await call("report", { what, expected, screen: reportFrom || "unknown", ...(shot ? { media_type: shot.type, base64: shot.base64 } : {}) });
+      setState("sent");
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "It didn't send. Try again.");
+      setState("error");
+    }
+  };
+
+  if (state === "sent") {
+    return (
+      <ScrollView contentContainerStyle={[styles.column, { paddingTop: space(14) }]}>
+        <T kind="hero">Thank you!</T>
+        <T style={{ marginTop: space(3) }}>Martin has your report and will look at it. If it's a bug, Pronto will tell you once it's fixed.</T>
+        <View style={{ marginTop: space(6), gap: space(3) }}>
+          <Action kind="strong" label="Back to Pronto" onPress={() => { setWhat(""); setExpected(""); setShot(null); setState("idle"); router.navigate("/"); }} />
+          <Action kind="quiet" label="Report something else" onPress={() => { setWhat(""); setExpected(""); setShot(null); setState("idle"); }} />
+        </View>
+      </ScrollView>
+    );
+  }
+
+  return (
+    <ScrollView contentContainerStyle={[styles.column, { paddingTop: space(14), paddingBottom: space(28) }]} keyboardShouldPersistTaps="handled">
+      <T kind="hero">Report a problem</T>
+      <T kind="small" style={{ marginTop: space(2) }}>Something wrong, confusing or broken? Tell Martin here. It goes to him only, so he can fix it, and Pronto doesn't keep it.</T>
+
+      <Card style={{ marginTop: space(5), gap: space(2) }}>
+        <T kind="heading">What went wrong?</T>
+        <TextInput value={what} onChangeText={setWhat} multiline placeholder="For example: I said I opened the rocket and it disappeared from my fridge"
+          placeholderTextColor={color.muted} accessibilityLabel="What went wrong" style={s.box} maxLength={1000} />
+        <T kind="heading" style={{ marginTop: space(3) }}>What did you expect? <T kind="small">(optional)</T></T>
+        <TextInput value={expected} onChangeText={setExpected} multiline placeholder="For example: the rocket should stay, marked as opened"
+          placeholderTextColor={color.muted} accessibilityLabel="What did you expect" style={[s.box, { minHeight: 70 }]} maxLength={600} />
+        <T kind="heading" style={{ marginTop: space(3) }}>Screenshot <T kind="small">(optional, helps a lot)</T></T>
+        {shot ? (
+          <View style={{ gap: space(2) }}>
+            <Image source={{ uri: `data:${shot.type};base64,${shot.base64}` }} style={s.preview} accessibilityLabel="Your screenshot" resizeMode="contain" />
+            <Action kind="quiet" label="Remove screenshot" onPress={() => setShot(null)} />
+          </View>
+        ) : (
+          <Action kind="plain" label="📷 Add a screenshot" hint="Choose a picture from your phone"
+            onPress={() => pickPhoto(false).then((p) => p && setShot(p)).catch(() => {})} />
+        )}
+      </Card>
+
+      {state === "error" && <T style={{ color: color.danger, marginTop: space(3) }}>{error}</T>}
+      {state === "sending" ? <Busy label="Sending to Martin…" /> : (
+        <View style={{ marginTop: space(5) }}>
+          <Action kind="strong" label="Send to Martin" disabled={what.trim().length < 3} onPress={send} />
+        </View>
+      )}
+    </ScrollView>
+  );
+}
+
+const s = StyleSheet.create({
+  box: {
+    minHeight: 110, borderRadius: radius.m, borderWidth: 1, borderColor: color.edgeStrong, backgroundColor: color.glass,
+    padding: space(3), color: color.text, fontFamily: font.body, fontSize: size.m, textAlignVertical: "top",
+  },
+  preview: { width: "100%", height: 260, borderRadius: radius.m, backgroundColor: color.glass },
+});

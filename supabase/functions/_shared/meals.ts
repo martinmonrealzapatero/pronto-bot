@@ -145,6 +145,10 @@ export async function sendIdeas(
            or i.food_group in ('pantry', 'drink'))
     order by i.est_use_by nulls last`;
   const blocked = await blocklist(p.id);
+  // Meals they saved as favourites: ideas lean towards them (Martin, 18 Nov).
+  const favourites: string[] = (await sql`
+    select dish_name, max(logged_at) as at from meal_log where participant_id = ${p.id} and favourite and dish_name is not null
+    group by dish_name order by at desc limit 10`).map((r) => r.dish_name as string);
   // Ingredients of a planned meal not yet confirmed as cooked are kept for it.
   const reserved = await reservedItemIds(p.id);
   const filtered = items.filter((i) => !reserved.has(i.id) && !isBlocked(`${i.name} ${i.raw_text ?? ""}`, blocked));
@@ -161,6 +165,20 @@ export async function sendIdeas(
   // offered, hedged if Pronto is unsure (UI round 4: rocket was left out).
   const asked = (opts.request ?? "").toLowerCase();
   const askedFor = asked ? known.filter((i) => i.name.toLowerCase().split(/[^\p{L}]+/u).some((w) => w.length > 3 && asked.includes(w))) : [];
+  // A frozen food they ask for ("a quick recipe with the shrimp") is used too,
+  // as if defrosted, and the message asks if it is (Martin, 17 Nov). Same
+  // allergy and diet filter in code as every other food.
+  const frozenAsked: Item[] = [];
+  if (asked && !askedFor.length) {
+    const frozen: Item[] = await sql`
+      select id, name, raw_text, food_group, storage, est_use_by, is_staple, pack_size, pack_count, est_left
+      from items where participant_id = ${p.id} and status <> 'gone' and storage = 'freezer'`;
+    for (const i of frozen) {
+      if (isBlocked(`${i.name} ${i.raw_text ?? ""}`, blocked)) continue;
+      if (i.name.toLowerCase().split(/[^\p{L}]+/u).some((w) => w.length > 3 && asked.includes(w))) frozenAsked.push(i);
+    }
+    askedFor.push(...frozenAsked);
+  }
   if (askedFor.length) safe = [...askedFor.filter((i) => !safe.includes(i)), ...safe];
   const askedIds = new Set(askedFor.map((i) => i.id));
   const unsureIds = new Set(safe.filter((i) => belief.get(i.id)?.belief === "unsure").map((i) => i.id));
@@ -195,6 +213,7 @@ export async function sendIdeas(
     slot === "breakfast" ? "Breakfast: simple morning food (for example yoghurt with fruit, eggs on toast, porridge), from their usual breakfast foods where possible. No raw meat or fish dishes; ham or eggs are fine." : "",
     urgent ? `Most urgent food: ${safe.indexOf(urgent)}.` : "",
     recent.length ? `Recent dishes: ${recent.map((r) => r.dish_name).join(", ")}.` : "",
+    favourites.length ? `Their favourite dishes: ${favourites.join(", ")}. When their food allows one that isn't a recent dish, make it one of the ideas (at most one per message).` : "",
     opts.request ? `Request: ${opts.request}` : "",
     askedFor.length ? `They asked about ${askedFor.map((i) => shortName(i.name).toLowerCase()).join(", ")}: every idea uses it (list it in item_ids).` : "",
     opts.longer ? "They have more time today: dishes that take longer (oven, slow-cooked, homemade) are welcome." : "",
@@ -259,7 +278,10 @@ export async function sendIdeas(
     const unsure = safe.filter((i) => o.item_ids.includes(i.id) && unsureIds.has(i.id)).map((i) => shortName(i.name).toLowerCase());
     if (unsure.length) o.hedge = T.ifStillHave(unsure.join(" and the "));
   }
-  return sendOptions(p, slot, servings, tz, chosen, urgent, !!opts.request, !!opts.scheduled, !!opts.tomorrow, opts.lead);
+  const sent = await sendOptions(p, slot, servings, tz, chosen, urgent, !!opts.request, !!opts.scheduled, !!opts.tomorrow, opts.lead);
+  const usedFrozen = frozenAsked.filter((i) => chosen.some((o) => o.item_ids.includes(i.id)));
+  if (usedFrozen.length) await sendMessage(p.telegram_chat_id, T.askedFrozen(usedFrozen.map((i) => shortName(i.name).toLowerCase()).join(" and ")));
+  return sent;
 }
 
 // "Garlic-free Prawn Pesto Trofie" → "Prawn Pesto Trofie": a dish name says
@@ -534,7 +556,7 @@ const RECIPE_SCHEMA = {
 
 // Returns false if no recipe could be written safely.
 export async function sendRecipe(
-  p: { id: string; telegram_chat_id: number }, o: Option, servings: number, suggestionId: string,
+  p: { id: string; telegram_chat_id: number }, o: Option, servings: number, suggestionId: string, tweak?: string,
 ): Promise<"sent" | "unavailable" | "blocked"> {
   const items: Item[] = await sql`
     select id, name, raw_text, food_group, storage, est_use_by, is_staple from items
@@ -542,6 +564,7 @@ export async function sendRecipe(
   if (!items.length) return "blocked";
   const { main } = await models();
   const blocked = await blocklist(p.id);
+  const kitchenNames = tweak ? (await sql`select name from items where participant_id = ${p.id} and status <> 'gone' and storage <> 'freezer'`).map((r) => shortName(r.name).toLowerCase()) : [];
   // Items to buy (only after "I'm open to buying a few things") are part of the recipe.
   const toBuy = o.to_buy ?? [];
   const foods = [...items.map((i) => `- ${shortName(i.name)}`), ...toBuy.map((b) => `- ${b.item} (to buy)`)].join("\n");
@@ -550,7 +573,7 @@ export async function sendRecipe(
       purpose: "daily_ideas",
       model: main,
       system: RECIPE_SYSTEM,
-      user: `Dish: ${o.title}\nServings: ${servings}\nCooking time: about ${o.minutes} minutes\nFoods:\n${foods}${extra}`,
+      user: `Dish: ${o.title}\nServings: ${servings}\nCooking time: about ${o.minutes} minutes\nFoods:\n${foods}${tweak ? `\nThe person asked for this change: ${tweak.slice(0, 200)}. Make it if the food they name is in their kitchen (${kitchenNames.slice(0, 40).join(", ")}) or a basic like salt, oil or water; otherwise keep the dish and say in the first step that it isn't on their list.` : ""}${extra}`,
       schema: RECIPE_SCHEMA,
       effort: "low",
       maxTokens: 4000,
@@ -579,7 +602,7 @@ export async function sendRecipe(
   const [row] = await sql`select options from suggestions where id = ${suggestionId}`;
   const index = ((row?.options ?? []) as Option[]).findIndex((x) => x.title === o.title);
   const kept = index >= 0 ? (row.options[index] as Option & { recipe?: Recipe; recipe_servings?: number }) : null;
-  const reuse = kept?.recipe && kept.recipe_servings === servings && passes(kept.recipe) ? kept.recipe : null;
+  const reuse = !tweak && kept?.recipe && kept.recipe_servings === servings && passes(kept.recipe) ? kept.recipe : null;
   let recipe: Recipe | null = reuse ?? await write("");
   if (!passes(recipe)) {
     await logEvent(p.id, "recipe_rewritten");

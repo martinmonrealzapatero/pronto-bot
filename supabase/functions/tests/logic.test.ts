@@ -773,3 +773,24 @@ Deno.test("count unit: pieces vs packs, never guessed", () => {
   assertEquals(unitSaid("we have 3 piadine left"), "unclear");
   assertEquals(unitSaid("3 yoghurt pots left from the pack", "pieces"), "pieces");
 });
+
+// Ideas by number, with a change (Martin's video, 17 Nov).
+import { ideaNumber } from "../_shared/free-text.ts";
+Deno.test("idea by number, with an optional change", () => {
+  assertEquals(ideaNumber("Number 1 but replace the spinach with broccoli"), { idea: 1, tweak: "replace the spinach with broccoli" });
+  assertEquals(ideaNumber("2"), { idea: 2, tweak: "" });
+  assertEquals(ideaNumber("the second one please"), { idea: 2, tweak: "" });
+  assertEquals(ideaNumber("3 eggs left"), null);
+  assertEquals(ideaNumber("I ate 2 apples"), null);
+});
+
+// Personal date learning (Martin, 18 Nov): shorter at once, longer after 2.
+import { personalDays } from "../_shared/shelf-life.ts";
+Deno.test("personal dates: shorter at once, longer only after 2, raw meat capped", () => {
+  assertEquals(personalDays("bread", 21, []), 21);
+  assertEquals(personalDays("bread", 21, [14]), 14); // one shorter correction: used
+  assertEquals(personalDays("bread", 21, [32]), 21); // one longer: not yet
+  assertEquals(personalDays("bread", 21, [32, 30]), 30); // two longer: the shorter of the two
+  assertEquals(personalDays("bread", 21, [32, 18]), 21); // mixed: keep the estimate
+  assertEquals(personalDays("raw_meat", 4, [7, 7]), 4); // raw meat: never above 4 without the pack date
+});

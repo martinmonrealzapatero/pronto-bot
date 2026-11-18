@@ -28,6 +28,18 @@ export async function telegram(method: string, body: Record<string, unknown>) {
   return data.result;
 }
 
+// Sends a photo (a problem report's screenshot), from memory: never stored by us.
+export async function sendPhotoBytes(chatId: number, bytes: Uint8Array, type: string, caption?: string) {
+  const form = new FormData();
+  form.append("chat_id", String(chatId));
+  form.append("photo", new Blob([bytes as BlobPart], { type }), type === "image/png" ? "screenshot.png" : "screenshot.jpg");
+  if (caption) form.append("caption", caption.slice(0, 1000));
+  const res = await fetch(`https://api.telegram.org/bot${TOKEN}/sendPhoto`, { method: "POST", body: form }).catch(() => null);
+  const data = res ? await res.json().catch(() => ({})) : {};
+  if (!data.ok) throw new Error(`Telegram sendPhoto: failed with status ${res?.status ?? "network"}`);
+  return data.result;
+}
+
 // Sends a text file (for example a data export), built in memory.
 export async function sendDocument(chatId: number, filename: string, content: string, caption?: string) {
   const form = new FormData();

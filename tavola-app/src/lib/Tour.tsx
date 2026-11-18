@@ -11,7 +11,7 @@ import { useFeed } from "./feed";
 import { Action, T } from "./ui";
 import { color, font, glow, radius, size, space } from "./theme";
 
-// tab: which of the four tabs the arrow points at (0 My Pronto, 1 My fridge, 2 Add receipt, 3 My profile).
+// tab: which of the four tabs the arrow points at (0 My Pronto, 1 My fridge, 2 Add receipt, 3 My profile, 4 Report).
 const STEPS = [
   { tab: 2, go: "/", title: "1 · Add a receipt", text: "Tap + and take a photo of your supermarket receipt. Pronto fills your fridge for you." },
   { tab: 1, go: "/fridge", title: "2 · My fridge", text: "See what you have. \"Use first\" is at the top. Tap any food to change its date, count or mark it finished." },
@@ -43,7 +43,7 @@ export function Tour() {
               setN(n + 1);
             }} />
         </View>
-        <View style={[s.arrow, { left: `${(step.tab + 0.5) * 25}%` }]} />
+        <View style={[s.arrow, { left: `${(step.tab + 0.5) * 20}%` }]} />
       </View>
     </View>
   );

@@ -128,8 +128,8 @@ async function routerContext(p: Participant) {
   const lines: string[] = [`Today is ${new Date().toISOString().slice(0, 10)}.`];
   // What Pronto itself said last (its own words, kept 24 hours), so an answer
   // to its question ("now or later?") is understood as one.
-  const said = (await lastReplies(p.id, "30 minutes")).slice(-1)[0];
-  if (said) lines.push(`Pronto's last message: "${said.replace(/<[^>]+>/g, "").slice(0, 300)}"`);
+  const said = (await lastReplies(p.id, "2 hours")).slice(-2);
+  for (const t of said) lines.push(`Pronto said earlier: "${t.replace(/<[^>]+>/g, "").slice(0, 600)}"`);
   const { rows, action } = await recentItems(p.id);
   const defrosting = await sql`
     select name from items where participant_id = ${p.id} and status <> 'gone' and storage = 'fridge' and thawed_at is not null`;
@@ -212,6 +212,12 @@ async function typedOneTap(p: Participant, chatId: number, text: string): Promis
 
 export async function handleFreeText(p: Participant, chatId: number, text: string, forwarded = false, pre: Routed | null = null) {
   if (!pre && !forwarded && p.status === "approved" && await typedOneTap(p, chatId, text)) return;
+  // "Number 1 but with broccoli" right after ideas: that idea, with the change.
+  const byNumber = !pre && !forwarded && p.status === "approved" ? ideaNumber(text) : null;
+  if (byNumber && await latestSuggestionToday(p.id, p.time_zone ?? "Europe/Rome")) {
+    await logEvent(p.id, "idea_by_number", { tweak: !!byNumber.tweak });
+    return recipeRequest(p, chatId, byNumber.idea, text, undefined, byNumber.tweak || undefined);
+  }
   const routed = pre ?? await route(p, text);
   const category = routed?.category ?? "unclear";
   await logEvent(p.id, "free_text_request", { category });
@@ -956,7 +962,19 @@ async function putBack(pid: string, names: string[]): Promise<string[]> {
 }
 
 // "Can I see the recipe for the second one?": the same as tapping that idea.
-async function recipeRequest(p: Participant, chatId: number, idea: number, text: string, meal?: string) {
+// "Number 1 but replace the spinach with broccoli": the idea by its number,
+// with the change asked for (Martin's video, 17 Nov). Caught in code.
+export function ideaNumber(text: string): { idea: number; tweak: string } | null {
+  const m = text.match(/^\s*(?:(?:the\s+)?(?:number|option|idea|recipe|no\.?|n\.?|#)\s*)?([1-3])(?:st|nd|rd)?\b[\s,.:-]*(.*)$/i)
+    ?? text.match(/^\s*(?:the\s+)?(first|second|third)\s+(?:one|idea|option)?\b[\s,.:-]*(.*)$/i);
+  if (!m) return null;
+  const idea = /^\d$/.test(m[1]) ? Number(m[1]) : ["first", "second", "third"].indexOf(m[1].toLowerCase()) + 1;
+  const tweak = m[2].replace(/^(but|and|please|with)\b\s*/i, "").trim();
+  if (tweak && !/^(but|and|please|with)?\s*(replace|swap|instead|without|no |add|more|less|change|use|but|with)/i.test(m[2].trim())) return tweak.length < 3 ? { idea, tweak: "" } : null;
+  return { idea, tweak };
+}
+
+async function recipeRequest(p: Participant, chatId: number, idea: number, text: string, meal?: string, tweak?: string) {
   const sid = await latestSuggestionToday(p.id, p.time_zone ?? "Europe/Rome");
   if (!sid || !(idea >= 1 && idea <= 3)) return sendIdeas(p as any, slotFor(p, meal), { request: text });
   const [s] = await sql`select options, servings, tapped_option, outcome from suggestions where id = ${sid}`;
@@ -965,7 +983,7 @@ async function recipeRequest(p: Participant, chatId: number, idea: number, text:
     : await ideasTap(p.id, sid, String(idea));
   if (!result.ok || !result.option) return sendMessage(chatId, T.ideaAlreadyChosen);
   if (!again) await sendMessage(chatId, `✓ ${result.title}\n${T.mealNoted}`);
-  const sent = await sendRecipe(p, result.option, result.servings ?? 1, sid);
+  const sent = await sendRecipe(p, result.option, result.servings ?? 1, sid, tweak);
   if (sent !== "sent") return recipeNotSent(p.id, chatId, sid, sent);
 }
 
