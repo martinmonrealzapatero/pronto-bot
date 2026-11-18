@@ -36,6 +36,7 @@ import { applyCount, applySetting, breakfastKeyboard, feedbackTap, leftCheck, le
 import { reviveTap } from "../_shared/history.ts";
 import { lowFridgeTap, silenceTap } from "../_shared/quiet.ts";
 import { weeklyTap } from "../_shared/weekly.ts";
+import { emailTap } from "../_shared/weekly-email.ts";
 import { kitchenChange, kitchenUndo } from "../_shared/kitchen.ts";
 
 const OWNER_ID = Deno.env.get("OWNER_TELEGRAM_ID") ?? "";
@@ -542,6 +543,10 @@ async function handleCallback(cb: any) {
     return lowFridgeTap(p.id, chatId, data);
   }
   if (data.startsWith("wb:") || data === "wk:off") return weeklyTap(p.id, chatId, messageId, data);
+  if (data === "em:off") {
+    await editKeyboard(chatId, messageId, []);
+    return emailTap(p.id, chatId, data);
+  }
   if (data.startsWith("ka:")) {
     const [, change, itemId] = data.split(":");
     return kitchenChange(p, chatId, itemId, change);

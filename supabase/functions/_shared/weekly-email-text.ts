@@ -32,7 +32,7 @@ export function emailText(items: UseUp[], todayWeekday: number): string {
     "",
     `Open Pronto for ideas that use them up: ${APP_URL}`,
     "",
-    "You get this email because you turned it on. To stop it, open My profile, then Notifications, then Weekly email, and tap Turn off.",
+    "Pronto sends this when it can't reach you with notifications, or when you asked for it every week. To stop it, open My profile, then Notifications, then Weekly email, and tap Turn off.",
     "",
     "Pronto (Project Tavola)",
   ].join("\n");

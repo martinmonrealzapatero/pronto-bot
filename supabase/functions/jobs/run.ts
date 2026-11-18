@@ -23,7 +23,7 @@ import { emptyListNudge, hasFoodToCook, quietState, sendSilenceCheck } from "../
 import { weeklySummary } from "../_shared/weekly.ts";
 import { withoutPush } from "../_shared/app-channel.ts";
 import { feedbackLine, fixRunSummary } from "../_shared/report.ts";
-import { emailOn, weeklyEmail } from "../_shared/weekly-email.ts";
+import { announceEmail, emailOn, emailRecipients, weeklyEmail } from "../_shared/weekly-email.ts";
 import { cleanSentCopies } from "../_shared/mail-cleanup.ts";
 
 const OWNER_ID = Deno.env.get("OWNER_TELEGRAM_ID") ?? "";
@@ -205,9 +205,9 @@ export async function runJobs(only: string | null = null) {
       await each("lunch check", () => withoutPush(() => lunchCheck(p)));
     }
 
-    // Weekly email, for people who turned it on (weekly-email.ts): Sunday
-    // 18:00-21:00 in their time zone, once. Separate from the loop above so it
-    // also reaches people who have gone quiet in the app (that's its point).
+    // Weekly email (weekly-email.ts): Sunday 18:00-21:00 in each person's time
+    // zone, once. Separate from the loop above so it also reaches people who
+    // have gone quiet in the app (that's its point).
     if (!only) {
       const [t] = await sql`
         with old as (select weekly_email_test as pid from settings where weekly_email_test is not null for update)
@@ -218,10 +218,16 @@ export async function runJobs(only: string | null = null) {
       }
     }
     if (!paused && await emailOn()) {
-      const opted: any[] = await sql`
-        select id, time_zone, status, auth_user_id, away_until, away_from from participants
-        where weekly_email_at is not null and status = 'approved'
-          and (${only}::uuid is null or id = ${only})`;
+      // First, once: the message in the app telling people about it (not in quiet hours).
+      const toTell: any[] = await sql`
+        select id, telegram_chat_id, weekly_email_stop_at, coalesce(time_zone, 'Europe/Rome') as tz from participants
+        where status = 'approved' and auth_user_id is not null and weekly_email_stop_at is null
+          and (${only}::uuid is null or id = ${only})
+          and not exists (select 1 from events e where e.participant_id = participants.id and e.event = 'email_announced')`;
+      for (const p of toTell) {
+        if (!inQuietHours(p.tz)) await each("email news", () => announceEmail(p));
+      }
+      const opted: any[] = await emailRecipients(only);
       for (const p of opted) {
         if (await each("weekly email", () => weeklyEmail(p))) done.emailsSent++;
       }

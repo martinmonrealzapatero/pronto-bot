@@ -270,12 +270,16 @@ export default function Profile() {
               <View style={[s.divider, { paddingTop: space(3), gap: space(3) }]}>
                 <T kind="heading">Weekly email</T>
                 <T kind="small">
-                  {feed.email.on
-                    ? `On. Every Sunday evening, an email${feed.email.address ? ` to ${feed.email.address}` : ""} with the foods to use up this week. No email when there's nothing to use up.`
-                    : "Off. Turn it on to get an email every Sunday evening with the foods to use up this week. Handy if you don't use notifications."}
+                  {feed.email.mode === "off"
+                    ? "Off. Pronto won't email you."
+                    : feed.email.mode === "on"
+                      ? `Every week. On Sunday evening, an email${feed.email.address ? ` to ${feed.email.address}` : ""} with the foods to use up that week.`
+                      : `Only when needed. If Pronto can't send you notifications, or you haven't used it for 3 days, it emails you${feed.email.address ? ` at ${feed.email.address}` : ""} on Sunday evening with the foods to use up that week.`}
                 </T>
-                <View style={{ alignItems: "flex-start" }}>
-                  <Action kind="quiet" label={feed.email.on ? "Turn off" : "Turn on"} disabled={busy} onPress={() => feed.setEmail(!feed.email?.on).catch(() => {})} />
+                <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space(2) }}>
+                  {feed.email.mode !== "on" && <Action kind="quiet" label="Every week" disabled={busy} onPress={() => feed.setEmail("on").catch(() => {})} />}
+                  {feed.email.mode !== "auto" && <Action kind="quiet" label="Only when needed" disabled={busy} onPress={() => feed.setEmail("auto").catch(() => {})} />}
+                  {feed.email.mode !== "off" && <Action kind="quiet" label="Turn off" disabled={busy} onPress={() => feed.setEmail("off").catch(() => {})} />}
                 </View>
               </View>
             )}

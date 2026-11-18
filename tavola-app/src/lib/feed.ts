@@ -12,7 +12,7 @@ let status = "";
 let week: Week = null;
 let weekOn = true;
 // The weekly email switch (null: not offered in the pilot yet).
-export type EmailPref = { on: boolean; address: string | null } | null;
+export type EmailPref = { mode: "auto" | "on" | "off"; address: string | null } | null;
 let email: EmailPref = null;
 let setup = false;
 let awayUntil: string | null = null;
@@ -120,7 +120,7 @@ export function useFeed() {
       return { ...(await call<Reply>("me")), feed: out.feed };
     }),
     setWeek: (on: boolean) => run("Saving…", () => call("prefs", { week: on })),
-    setEmail: (on: boolean) => run("Saving…", () => call("prefs", { email: on })),
+    setEmail: (mode: "auto" | "on" | "off") => run("Saving…", () => call("prefs", { email: mode })),
     // Servings, cooking time, which meals: saved straight away, no chat.
     // The first-use tour: finished or skipped (step reached), or shown again.
     tourDone: (step: number) => run("", () => call("tour", { step })),
