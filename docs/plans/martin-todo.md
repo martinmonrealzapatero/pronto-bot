@@ -71,7 +71,9 @@ Martin is out of usage. When he says to continue, start here. Add new requests b
 - Report tab (⚠️) with screenshot upload; sent to Martin on Telegram, nothing stored.
 - Follow-ups understood ("Number 1 but with broccoli", replies to Pronto's last message).
 - Privacy notice draft for these changes: docs/plans/privacy-notice-changes-18nov.md (needs Martin's OK).
-- **Blocked:** push keys. The deploy token can't write Supabase secrets (missing edge_functions_secrets_write). Martin to add that permission, then run the deploy with push_keys=make.
+- Push notification keys created and saved in Supabase secrets (18 Nov, run 44300638827). Never run the deploy with push_keys=make again: new keys would break everyone's existing notifications.
+- **Renew the deploy token by about 14 Feb 2027** (Supabase token "github-deploy Pronto-test", 90 days, made 18 Nov). Same permissions: Edge Functions, Edge Function secrets, Database (read and write), Pronto test project only.
+- Next for notifications: Home Screen guide and the permission prompt (not built yet).
 
 ## Decided 18 Nov (to build)
 
