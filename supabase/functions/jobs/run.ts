@@ -23,6 +23,7 @@ import { emptyListNudge, hasFoodToCook, quietState, sendSilenceCheck } from "../
 import { weeklySummary } from "../_shared/weekly.ts";
 import { withoutPush } from "../_shared/app-channel.ts";
 import { feedbackLine, fixRunSummary } from "../_shared/report.ts";
+import { emailOn, weeklyEmail } from "../_shared/weekly-email.ts";
 
 const OWNER_ID = Deno.env.get("OWNER_TELEGRAM_ID") ?? "";
 
@@ -42,7 +43,7 @@ async function each<R>(where: string, task: () => Promise<R>): Promise<R | null>
 export async function runJobs(only: string | null = null) {
   const done = {
     nudged: 0, expired: 0, fileRefsCleared: 0, retried: 0, ideasSent: 0, assumedCooked: 0,
-    silenceChecks: 0, weekliesSent: 0, emptyListNudges: 0, feedbackReplies: 0,
+    silenceChecks: 0, weekliesSent: 0, emptyListNudges: 0, feedbackReplies: 0, emailsSent: 0,
   };
   try {
     // While Pronto is paused, nothing goes out to participants; deletions
@@ -201,6 +202,28 @@ export async function runJobs(only: string | null = null) {
       // 15:00, dinner-only people: "Did you have lunch at home today?"
       // In the app this waits in the feed without a notification of its own.
       await each("lunch check", () => withoutPush(() => lunchCheck(p)));
+    }
+
+    // Weekly email, for people who turned it on (weekly-email.ts): Sunday
+    // 18:00-21:00 in their time zone, once. Separate from the loop above so it
+    // also reaches people who have gone quiet in the app (that's its point).
+    if (!only) {
+      const [t] = await sql`
+        with old as (select weekly_email_test as pid from settings where weekly_email_test is not null for update)
+        update settings set weekly_email_test = null from old returning old.pid`;
+      if (t?.pid) {
+        const [p] = await sql`select id, time_zone, status, auth_user_id from participants where id = ${t.pid}`;
+        if (p && await each("weekly email test", () => weeklyEmail(p, new Date(), true))) done.emailsSent++;
+      }
+    }
+    if (!paused && await emailOn()) {
+      const opted: any[] = await sql`
+        select id, time_zone, status, auth_user_id, away_until, away_from from participants
+        where weekly_email_at is not null and status = 'approved'
+          and (${only}::uuid is null or id = ${only})`;
+      for (const p of opted) {
+        if (await each("weekly email", () => weeklyEmail(p))) done.emailsSent++;
+      }
     }
 
     // Follow-up on reports and ideas (Martin, 18 November): sent from 10:30

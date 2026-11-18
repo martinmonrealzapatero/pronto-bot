@@ -266,6 +266,19 @@ export default function Profile() {
           <Text style={s.group}>Notifications</Text>
           <View style={[s.list, glow.panel, { padding: space(4), gap: space(3) }]}>
             <PushPrompt where="profile" />
+            {feed.email && (
+              <View style={[s.divider, { paddingTop: space(3), gap: space(3) }]}>
+                <T kind="heading">Weekly email</T>
+                <T kind="small">
+                  {feed.email.on
+                    ? `On. Every Sunday evening, an email${feed.email.address ? ` to ${feed.email.address}` : ""} with the foods to use up this week. No email when there's nothing to use up.`
+                    : "Off. Turn it on to get an email every Sunday evening with the foods to use up this week. Handy if you don't use notifications."}
+                </T>
+                <View style={{ alignItems: "flex-start" }}>
+                  <Action kind="quiet" label={feed.email.on ? "Turn off" : "Turn on"} disabled={busy} onPress={() => feed.setEmail(!feed.email?.on).catch(() => {})} />
+                </View>
+              </View>
+            )}
           </View>
         </View>
       )}

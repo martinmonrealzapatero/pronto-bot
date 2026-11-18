@@ -799,3 +799,17 @@ Deno.test("feedback: fixed, built and not reproduced each get one line; others n
   assertEquals(feedbackLine({ kind: "bug", status: "needs_martin", what: "Login", fix_note: null }), null);
   assertEquals(feedbackLine({ kind: "bug", status: "new", what: "Login", fix_note: null }), null);
 });
+
+// --- Weekly email words --------------------------------------------------------
+import { dayWord, emailText } from "../_shared/weekly-email-text.ts";
+
+Deno.test("weekly email: days said from Sunday", () => {
+  assertEquals([0, 1, 2, 6].map((d) => dayWord(d, 0)), ["today", "tomorrow", "Tuesday", "Saturday"]);
+});
+
+Deno.test("weekly email: soonest first, at most 12 lines", () => {
+  const t = emailText(Array.from({ length: 14 }, (_, i) => ({ name: `Food ${i}`, days_left: i % 7 })), 0);
+  assert(t.includes("and 2 more in the app"));
+  assert(!t.includes("Saturday"));
+  assert(t.includes("turn") || t.includes("Turn off"));
+});

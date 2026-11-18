@@ -11,6 +11,9 @@ let mine: MineItem[] = [];
 let status = "";
 let week: Week = null;
 let weekOn = true;
+// The weekly email switch (null: not offered in the pilot yet).
+export type EmailPref = { on: boolean; address: string | null } | null;
+let email: EmailPref = null;
 let setup = false;
 let awayUntil: string | null = null;
 let awayFrom: string | null = null;
@@ -31,7 +34,7 @@ function merge(feed: FeedItem[]) {
   shared = [...byId.values()].sort((a, b) => a.id - b.id);
 }
 
-type Reply = { tour?: boolean; feed?: FeedItem[]; status?: string; left?: string; items?: Item[]; week?: Week; week_on?: boolean; setup?: boolean; away_until?: string | null; away_from?: string | null; settings?: Settings };
+type Reply = { tour?: boolean; feed?: FeedItem[]; status?: string; left?: string; items?: Item[]; week?: Week; week_on?: boolean; email?: EmailPref; setup?: boolean; away_until?: string | null; away_from?: string | null; settings?: Settings };
 
 export function useFeed() {
   const [, setTick] = useState(0);
@@ -53,6 +56,7 @@ export function useFeed() {
       if (out.items) items = out.items;
       if (out.week !== undefined) week = out.week;
       if (out.week_on !== undefined) weekOn = out.week_on;
+      if (out.email !== undefined) email = out.email;
       if (out.setup !== undefined) setup = out.setup;
       if (out.away_until !== undefined) awayUntil = out.away_until;
       if (out.away_until !== undefined) awayFrom = out.away_from ?? null;
@@ -79,6 +83,7 @@ export function useFeed() {
     status,
     week,
     weekOn,
+    email,
     setup,
     awayUntil,
     awayFrom,
@@ -115,6 +120,7 @@ export function useFeed() {
       return { ...(await call<Reply>("me")), feed: out.feed };
     }),
     setWeek: (on: boolean) => run("Saving…", () => call("prefs", { week: on })),
+    setEmail: (on: boolean) => run("Saving…", () => call("prefs", { email: on })),
     // Servings, cooking time, which meals: saved straight away, no chat.
     // The first-use tour: finished or skipped (step reached), or shown again.
     tourDone: (step: number) => run("", () => call("tour", { step })),

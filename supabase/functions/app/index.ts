@@ -28,6 +28,7 @@ import { sendMessage } from "../_shared/telegram.ts";
 import { changeAllowed, keepLowRisk } from "../_shared/kitchen.ts";
 import { appIdea, appReport } from "../_shared/report.ts";
 import { weekLines, weekOff, weekSummary, rhythmLine } from "../_shared/week.ts";
+import { emailOn } from "../_shared/weekly-email.ts";
 import { T } from "../_shared/texts.ts";
 import { exportData } from "../_shared/owner.ts";
 import { beliefs, chanceOf, clearAskKeyboard, confirmGone, confirmHave, quickCheck } from "../_shared/belief.ts";
@@ -176,6 +177,14 @@ async function setupDone(pid: string) {
   return !!e;
 }
 
+// The weekly email switch on My profile: null while Martin hasn't switched the
+// option on; otherwise whether it's on, and the sign-in address it goes to.
+async function emailState(authId: string, on: boolean) {
+  if (!(await emailOn())) return null;
+  const [u] = await sql`select email from auth.users where id = ${authId}`;
+  return { on, address: u?.email ?? null };
+}
+
 // "Your week" for the Today screen: the same words as the Sunday summary.
 // null when the person switched it off.
 async function week(pid: string) {
@@ -220,7 +229,8 @@ Deno.serve(async (req) => {
       case "me": {
         const [p] = await sql`select status, code, case when away_until >= current_date then to_char(away_until, 'YYYY-MM-DD') end as away_until,
           case when away_until >= current_date and away_from > current_date then to_char(away_from, 'YYYY-MM-DD') end as away_from,
-          default_servings, weekday_cook_minutes, meal_slots, tour_done_at is not null as tour_done from participants where id = ${pid}`;
+          default_servings, weekday_cook_minutes, meal_slots, tour_done_at is not null as tour_done,
+          weekly_email_at is not null as email_on from participants where id = ${pid}`;
         return json({
           // The first-use tour runs once per person (saved on the account).
           tour: p?.status === "approved" && !p?.tour_done,
@@ -234,6 +244,8 @@ Deno.serve(async (req) => {
           has_receipt: !!(await sql`select 1 from receipts where participant_id = ${pid} limit 1`).length,
           week: p?.status === "approved" ? await week(pid).catch(() => null) : null,
           week_on: !(await weekOff(pid).catch(() => false)),
+          // Weekly email (opt-in): shown only once Martin switched it on for the pilot.
+          email: p?.status === "approved" ? await emailState(authId, !!p?.email_on) : null,
           // The last day away, if the person said they're away and it hasn't passed.
           away_until: p?.away_until ?? null,
           away_from: p?.away_from ?? null,
@@ -550,6 +562,16 @@ Deno.serve(async (req) => {
         return json({ settings: { servings: q.default_servings, cook_minutes: q.weekday_cook_minutes, meals: q.meal_slots } });
       }
       case "prefs": {
+        // The weekly email: on or off (the time it was turned on is kept as the opt-in).
+        if (typeof body.email === "boolean") {
+          const [p] = await sql`select status, weekly_email_at is not null as is_on from participants where id = ${pid}`;
+          if (p?.status !== "approved" || !(await emailOn())) return json({ error: "not available" }, 403);
+          if (p.is_on !== body.email) {
+            await sql`update participants set weekly_email_at = ${body.email ? sql`now()` : null} where id = ${pid}`;
+            await logEvent(pid, body.email ? "email_on" : "email_off");
+          }
+          return json({ email: await emailState(authId, body.email) });
+        }
         // "Your week" on Today and the Sunday summary: one switch for both.
         if (typeof body.week !== "boolean") return json({ error: "nothing to change" }, 400);
         if ((await weekOff(pid)) === body.week) await logEvent(pid, body.week ? "week_on" : "week_off");
