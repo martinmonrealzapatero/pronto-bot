@@ -90,6 +90,11 @@ Martin is out of usage. When he says to continue, start here. Add new requests b
 - Usage rules for Claude added to CLAUDE.md ("Keeping Martin's Claude subscription usage low").
 - Still open: rerun the 12-person panel on the latest version.
 
+## Done 18 Nov, evening (live)
+
+- **Use-up plan (Martin: Pronto must be a strategic planner so nothing is wasted).** Martin's answers: freeze when there's too much; home meals learned from logs (never below 70 %, 100 % until 10 days of history); all 3 ideas follow the plan; a short plan shown. Code: _shared/plan-core.ts (pure planner, earliest date first, freeze the meat or pasta that can't fit, "freeze today" only when its date is 2 days away), plan.ts (loading, home rate, after 21:00 starts tomorrow), meals.ts (ideas built around the plan's foods for tonight; evening message adds "🗓 So nothing goes off: …" and "🧊 freeze the … today" with Freeze buttons). New principle in principles.ts: think ahead like a planner. Tests in logic.test.ts.
+- **My fridge condensed** (review: docs/evals/fridge-review-18nov.md, with a 4-person simulated panel: all preferred the new one, 2-3 → 4 out of 5). Plan card on top, Use first as small squares (4 per row), everything else as short rows by kind, cupboard and drinks folded with a preview, no shelf words or jump row. Test rig for screenshots with real data: /home/claude/rig (mock.py + shot.py), rebuilt each session.
+
 ## Decided 18 Nov (to build)
 
 - **Date learning is personal, not shared (Martin):** people buy different brands and shops, and rebuy what they like. When a person corrects a product's date, Pronto uses that for *their* next purchase of the same product straight away (no 10-correction wait). It's their own item data, deleted with the account; check the privacy notice wording. Safety: raw meat and fish still capped at 4 days unless they enter the date of that pack. The anonymous shared table (settings.learn_dates) stays off; drop it.

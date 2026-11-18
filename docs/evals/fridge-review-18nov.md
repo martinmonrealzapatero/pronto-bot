@@ -60,3 +60,33 @@ alone); search with "add it"; "Check these first" for past dates; the toast with
    one tap opens it.
 6. A screen reader announces each row as "<food>, <date words>" and each group header with its count.
 7. With the keyboard alone, one can reach every food, open its sheet and close it.
+
+## Result and simulated panel (18 Nov, evening)
+
+Built and published. Page height with Martin's 35 foods: 3,700 px before, 2,826 px after (about
+4.4 to 3.3 phone screens; 2,420 px before every food went back into its group, see below).
+
+Panel: 4 simulated pilot users (student 22, father 47, international student 25, retiree 68), the
+same 4 tasks on both versions from screenshots. Tasks: what to cook tonight and the next days; how long
+the eggs have; anything to freeze or use soon; do I have tuna.
+
+| | Old overall | New overall | Prefer |
+|---|---|---|---|
+| Giulia, 22 | 2 | 4 | new |
+| Roberto, 47 | 3 | 4 | new |
+| Arjun, 25 | 2.5 | 4 | new |
+| Franca, 68 | 2 | 4 | new |
+
+"What to cook" went from 2-3 to 5 for all four. Tuna (folded cupboard) stayed the weakest: 2-3.
+Fixed after the panel, all four or three of four raised it:
+- Foods in Use first were missing from their groups ("I looked for the beef under Meat"): every
+  food is in its group again; Use first only picks out the urgent ones on top.
+- "Tap a food to mark it finished" was gone and rows didn't look tappable: hint line back, › on rows.
+- Folded groups hid what's inside: "Show 7 ▸" / "Hide ▾" in words, and a one-line preview of the
+  names when folded.
+- "It changes as you cook" was unclear and the plan felt like an order: now "A suggestion, soonest
+  date first…"; side pairings ("burgers with passata") removed from the card.
+- Nothing said whether to freeze: "Everything fits before its date: nothing to freeze."
+- Couldn't tell which day "Friday" was: "Tomorrow (Thu)".
+Not changed: two beef dinners in a row (both dated Saturday; swapping would push one to its last
+day). Caveat: simulated people judging screenshots, not real participants tapping.
