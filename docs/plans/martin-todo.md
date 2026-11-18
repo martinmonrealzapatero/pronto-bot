@@ -80,7 +80,8 @@ Martin is out of usage. When he says to continue, start here. Add new requests b
 - **Privacy notice, 18 Nov version** published as a new Google Doc (https://docs.google.com/document/d/1Jg6wtO-D-xuG0njaSMWndX9wRJY1cxWzh8o3rlbUszY/edit) and linked from the app. **Martin: update the link in the Tally sign-up form** (it still points to the 13 Nov doc).
 - **Going away:** buttons "The weekend" (Saturday and Sunday, even if tapped on a weekday), "1 week", "Choose the day I'm back".
 - **Bread dates bug:** Martin's protein bread and piadina (bought 17 Nov, before the new estimates went live) still had the old 2-day estimate. Set to his pack dates (8 Dec, 19 Dec), saved as his own dates so the next purchase uses them.
-- Still open: rerun the 12-person panel on the latest version; old items from before 18 Nov keep their old estimates (e.g. apricot juice 3 days, two pestos past date).
+- Old items re-estimated (18 Nov, Martin's yes): apricot juice (long-life brick) to May 2027; clementines and apples moved to the counter (his habit) with 26 and 30 Nov; potatoes 7 Dec. The two Rana pestos (bought 1 Nov) stay past date: the 10-day safety cap for chilled food applies, so Martin checks the packs and uses Edit date.
+- Still open: rerun the 12-person panel on the latest version.
 
 ## Decided 18 Nov (to build)
 
