@@ -203,8 +203,9 @@ export async function runJobs(only: string | null = null) {
       await each("lunch check", () => withoutPush(() => lunchCheck(p)));
     }
 
-    // Morning follow-up on reports and ideas (Martin, 18 November): sent
-    // between 8:00 and 11:00 in the person's time zone, once each.
+    // Follow-up on reports and ideas (Martin, 18 November): sent from 10:30
+    // (not earlier, so nobody is bothered first thing) until 13:00 in the
+    // person's time zone, once each.
     const answered: any[] = await sql`
       select f.id, f.kind, f.status, f.what, f.fix_note, p.id as pid, p.telegram_chat_id,
              coalesce(p.time_zone, 'Europe/Rome') as tz
@@ -214,7 +215,7 @@ export async function runJobs(only: string | null = null) {
         and (${only}::uuid is null or p.id = ${only})`;
     for (const f of paused ? [] : answered) {
       const m = localMinutes(f.tz);
-      if (m < 8 * 60 || m >= 11 * 60) continue;
+      if (m < 10 * 60 + 30 || m >= 13 * 60) continue;
       const line = feedbackLine(f);
       await sql`update feedback set notified_at = now() where id = ${f.id}`;
       if (line && await each("feedback reply", () => sendMessage(f.telegram_chat_id, line))) {

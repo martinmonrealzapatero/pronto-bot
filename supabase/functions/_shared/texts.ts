@@ -257,6 +257,11 @@ export const T = {
   onePackGone: (name: string, left: number) => `Got it, one pack of ${name} finished. ${left} left.`,
   fridgeLow: (names: string) => `Got it. I've marked ${names} as running low.`,
   fridgeNotFound: (names: string) => `I couldn't find ${names} in your fridge list.`,
+  // A later word beats an earlier tap (history.ts, Martin 18 November).
+  revived: (name: string, day: string) => `You'd marked the ${name} as finished or thrown away on ${day}, so I've put it back on your list.`,
+  goneEarlier: (name: string, day: string) => `The ${name} isn't on your list: it was marked as finished or thrown away on ${day}. Still have it? Tap below.`,
+  stillHaveIt: (name: string) => `🔄 I still have the ${name}`,
+  revivedTap: (name: string) => `OK, the ${name} is back on your list.`,
   fridgeAlreadyGone: (names: string) => `${names.charAt(0).toUpperCase() + names.slice(1)}: already marked as finished.`,
   fridgeEmpty: "Your fridge list is empty on my side. Send me a receipt to start.",
   // Settings changes (scripts section 5b).

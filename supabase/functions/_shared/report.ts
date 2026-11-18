@@ -125,9 +125,9 @@ export async function appIdea(p: { id: string; code: string }, idea: string) {
   if (OWNER_ID) await sendMessage(Number(OWNER_ID), `💡 Idea from ${p.code}: "${idea.slice(0, 1000)}"`).catch((e) => console.error("idea: Telegram copy failed", e?.message));
 }
 
-// Morning follow-up (Martin, 18 November): once the 3am run has fixed a bug,
-// or Martin has built an idea, the person hears about it between 8 and 11 in
-// their own time zone, once. "Couldn't reproduce" also gets one honest line.
+// Follow-up (Martin, 18 November): once the night run has fixed a bug, or
+// Martin has built an idea, the person hears about it from 10:30 in their own
+// time zone, once. "Couldn't reproduce" also gets one honest line.
 export function feedbackLine(f: { kind: string; status: string; what: string; fix_note: string | null }): string | null {
   const about = f.what.length > 70 ? f.what.slice(0, 67).trimEnd() + "…" : f.what;
   if (f.status === "fixed") return T.feedbackFixed(about, f.fix_note);

@@ -113,7 +113,7 @@ Only mark `fixed` when the fix is live and the new test passes.
 Append a short entry to `docs/fixrun-log.md` (date, report ids, status, what
 changed, commit), commit and push it.
 
-The jobs function then sends, between 8 and 11 in the morning: each person
+The jobs function then sends, from 10:30 in the morning: each person
 their line ("Thanks to your report, we fixed it..."), and Martin one summary.
 
 ## 5. Finish

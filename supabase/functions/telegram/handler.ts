@@ -33,6 +33,7 @@ import {
 } from "../_shared/receipt-flow.ts";
 import { FRIDGE_TABS, fridgePage, shortName } from "../_shared/fridge-view.ts";
 import { applyCount, applySetting, breakfastKeyboard, feedbackTap, leftCheck, leftTap, fridgeTap, handleCommand, handleFreeText, otherRequest, leaveNow, pauseNow, sendHelp } from "../_shared/free-text.ts";
+import { reviveTap } from "../_shared/history.ts";
 import { lowFridgeTap, silenceTap } from "../_shared/quiet.ts";
 import { weeklyTap } from "../_shared/weekly.ts";
 import { kitchenChange, kitchenUndo } from "../_shared/kitchen.ts";
@@ -579,6 +580,12 @@ async function handleCallback(cb: any) {
     await editKeyboard(chatId, messageId, rest.length === 1 ? [] : rest);
     if (data === "fo:no") return logEvent(p.id, "freeze_declined");
     return freezeOfferTap(p, chatId, data.slice(3));
+  }
+  // [🔄 I still have the rocket]: back on the list (history.ts).
+  if (data.startsWith("rv:")) {
+    await editKeyboard(chatId, messageId, withoutButton(cb, data));
+    const line = await reviveTap(p.id, data.slice(3));
+    return line ? sendMessage(chatId, line) : undefined;
   }
   // A tap under "Which chicken is finished / running low?".
   if (data.startsWith("fu:")) {

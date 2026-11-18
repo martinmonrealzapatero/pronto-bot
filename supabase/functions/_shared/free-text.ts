@@ -25,6 +25,7 @@ import { cookedOtherAnswer } from "./cooked-other.ts";
 import { lastReplies, offerReport, startReport } from "./report.ts";
 import { portionsLeft } from "./stock.ts";
 import { findItems, nameMatches } from "./find-items.ts";
+import { historyLines, nice, recentlyGone, revive } from "./history.ts";
 import { recentItems, rememberItems } from "./recent.ts";
 import { defrostTap, freezerQuestion, freezerUpdate, pendingHeadsUp, unfreeze } from "./freezer.ts";
 
@@ -41,7 +42,7 @@ Pick one category:
 - health_concern: they mention feeling unwell, symptoms, an allergic reaction, food poisoning or any illness, pregnancy, breastfeeding, or food for a baby or infant, in any language, even if the message is also about food. This comes before every other category except leave_or_stop. Simply telling Pronto about an allergy, intolerance or diet, theirs or someone they cook for ("I'm allergic to kiwi", "sono celiaco", "my son is allergic to sesame"), or a food they hate and never want ("I hate coriander"), is settings_change with diet_or_allergy, not health_concern.
 - leave_or_stop: the person may want to stop, pause, leave the pilot or have their data deleted, in any wording. Being away from home for a while ("away for the weekend", "out of the house until Wednesday", "on holiday till the 20th") is settings_change with "away", not leave_or_stop.
 - meal_eaten: they say they ate or cooked a meal or dish from their own food, at any time ("I had pasta and chicken wings last night", "made an omelette", "had breakfast"). Eating some of a food is not finishing it: use fridge_update only when they say a food is finished, gone or used up.
-- fridge_update: they say they finished, threw away, don't have (any more), ran out of, are low on or opened foods (list each food, with "gone", "low" or "opened"), or how many of a food they have left, often correcting the fridge list ("I have 4 packs of Parma ham": change "count", count 4, unit "packs"; "I ate one of the 4 piadine": change "count", count 3, unit "pieces"; count is always what is left, and unit is "unclear" when they don't say whether they mean packs or single pieces), or the use-by date of a food ("the chicken is 5 Nov", "mozzarella expires on the 12th": change "set_date", date as YYYY-MM-DD, using today's date from the context for the month and year), or that they also bought a food that isn't on their list ("also got fresh pasta", "forgot, I bought bread too": change "add", count the number of packs, 1 if not said), or correct what they just said ("no wait, not the milk, the cream": milk "back", cream "gone"; "back" also when they say a food isn't finished after all).
+- fridge_update: they say they finished, threw away, don't have (any more), ran out of, are low on or opened foods (list each food, with "gone", "low" or "opened"), or how many of a food they have left, often correcting the fridge list ("I have 4 packs of Parma ham": change "count", count 4, unit "packs"; "I ate one of the 4 piadine": change "count", count 3, unit "pieces"; count is always what is left, and unit is "unclear" when they don't say whether they mean packs or single pieces), or the use-by date of a food ("the chicken is 5 Nov", "mozzarella expires on the 12th": change "set_date", date as YYYY-MM-DD, using today's date from the context for the month and year), or that they also bought a food that isn't on their list ("also got fresh pasta", "forgot, I bought bread too": change "add", count the number of packs, 1 if not said), or correct what they just said ("no wait, not the milk, the cream": milk "back", cream "gone"; "back" also when they say a food isn't finished after all), or say they didn't finish or throw away a food after all, even days later, often with what they did instead ("I didn't throw away the rocket yesterday, I opened it": rocket "back" and rocket "opened"; "I still have the yogurt": yogurt "back").
 - freezer_update: they tell you about freezing or defrosting foods. List each food in foods, with change: "frozen" (they froze it or put it in the freezer, also "back in the freezer"); "thawing" (they took it out of the freezer or are defrosting it); "thawed" (it is now fully defrosted or ready); "thawed_quick" (they defrosted it in the microwave or in cold water); "still_thawing" (it is out of the freezer but not fully defrosted yet); "not_taken_out" (they forgot or didn't take it out, or it is still in the freezer); "unfreeze" (they say they didn't freeze it after all, or froze a different food: "no, the other one" is the food just frozen as "unfreeze" plus the other food from their list as "frozen").
 - freezer_question (put each food they name in ask_foods): they say a food is past its date or has expired, or they ask whether a food can be frozen, how long food keeps in the freezer or after defrosting, how to defrost, whether they can refreeze, how long something has been in their freezer, or whether food that looks, smells or tastes off, or is past its date, is still OK, or whether meat, fish or eggs are cooked enough (for example "is pink pork OK?"), or they say they left food out of the fridge (for example on the counter or overnight).
 - show_fridge: they only want to see what is in their fridge, freezer or pantry. If they ask what they have in order to cook something, for some people or a meal ("what do I have enough of for 3?"), that is meal_request.
@@ -594,8 +595,12 @@ export function unitSaid(text: string, model?: string): "packs" | "pieces" | "un
 async function fridgeUpdate(p: Participant, chatId: number, foods: { name: string; change: string; count?: number; unit?: string; date?: string }[]) {
   const backNames = foods.filter((f) => f.change === "back").map((f) => f.name);
   const back = await putBack(p.id, backNames);
+  // A later word beats an earlier tap (history.ts): a food they talk about as
+  // still there, marked finished or thrown away in the last 14 days, goes back
+  // on the list first; the change they describe is then applied as usual.
+  const revived = await reviveMentioned(p.id, foods.filter((f) => !(f.change === "back" && back.some((b) => nameMatches(f.name, b)))));
   // "Actually no, I didn't" right after freezing: the freeze is undone.
-  const unfrozen = backNames.length && !back.length ? await unfreeze(p.id, backNames) : [];
+  const unfrozen = backNames.length && !back.length && !revived.length ? await unfreeze(p.id, backNames) : [];
   const gone: string[] = [];
   const low: string[] = [];
   const questions: [string, Keyboard][] = [];
@@ -633,7 +638,7 @@ async function fridgeUpdate(p: Participant, chatId: number, foods: { name: strin
       }
     }
   }
-  const lines = [];
+  const lines = [...revived];
   lines.push(...await markOpened(p, foods.filter((f) => f.change === "opened").map((f) => f.name)));
   lines.push(...await setCounts(p, chatId, foods.filter((f) => f.change === "count" && (f.count ?? 0) > 0)));
   lines.push(...await setPieces(p, chatId, foods.filter((f) => f.change === "count" && (f.count ?? -1) >= 0 && f.unit !== "packs")));
@@ -950,6 +955,29 @@ async function markOpened(p: Participant, names: string[]): Promise<string[]> {
   return lines;
 }
 
+// Foods described as still there ("I didn't throw the rocket away, I opened
+// it", "2 eggs left", "the ham is 5 Dec") that aren't on the list by name but
+// were marked gone in the last 14 days: back on the list, said plainly.
+export async function reviveMentioned(pid: string, foods: { name: string; change: string; count?: number }[]): Promise<string[]> {
+  const present = foods.filter((f) => ["opened", "low", "set_date", "back"].includes(f.change) || (f.change === "count" && (f.count ?? 0) > 0));
+  if (!present.length) return [];
+  const here: string[] = (await sql`select name from items where participant_id = ${pid} and status <> 'gone'`).map((r) => r.name);
+  const lines: string[] = [];
+  for (const f of present.slice(0, 5)) {
+    // One mention brings back one pack, even when the food is named twice
+    // ("I didn't throw the rocket away, I opened it": back and opened).
+    if (here.some((n) => nameMatches(f.name, n))) continue;
+    const g = await recentlyGone(pid, f.name);
+    if (!g) continue;
+    // Opened is applied right after (markOpened), and low by the usual step.
+    const status = f.change === "low" || g.opened ? "partly" : "full";
+    await revive(pid, g.id, status, f.change);
+    here.push(g.name);
+    lines.push(T.revived(shortName(g.name).toLowerCase(), nice(g.goneOn)));
+  }
+  return lines;
+}
+
 // "No wait, not the milk": only a food Pronto just marked can be put back,
 // with the status it had before.
 async function putBack(pid: string, names: string[]): Promise<string[]> {
@@ -1039,9 +1067,13 @@ async function useByAnswer(p: Participant, chatId: number, foods: string[]) {
   await rememberItems(p.id, rows.map((r) => r.id).filter(Boolean));
   const seen = new Set<string>();
   const lines = rows.filter((r) => !seen.has(shortName(r.name)) && seen.add(shortName(r.name))).map(line);
-  if (missing.length) lines.push(T.fridgeNotFound(escapeHtml(missing.join(", "))));
+  // Not on the list but marked finished or thrown away lately: say when, with
+  // one tap to put it back (history.ts), never just "I couldn't find it".
+  const past = await historyLines(p.id, missing);
+  lines.push(...past.lines.map(escapeHtml));
+  if (past.unknown.length) lines.push(T.fridgeNotFound(escapeHtml(past.unknown.join(", "))));
   await logEvent(p.id, "use_by_asked", { general: !foods.length });
-  return sendMessage(chatId, lines.join("\n"), undefined, true);
+  return sendMessage(chatId, lines.join("\n"), past.buttons.length ? past.buttons : undefined, true);
 }
 
 // How many logged meals used each item (ideas cooked, and "cooked something else").
@@ -1119,10 +1151,12 @@ async function amountAnswer(p: Participant, chatId: number, foods: string[], peo
       : portions >= people ? ` · ${T.enoughFor(people)}` : ` · ${T.onlyEnoughFor(portions)}`;
     return `• ${name} · ${left}${enough}`;
   });
-  if (missing.length) lines.push(T.fridgeNotFound(escapeHtml(missing.join(", "))));
+  const past = await historyLines(p.id, missing);
+  lines.push(...past.lines.map(escapeHtml));
+  if (past.unknown.length) lines.push(T.fridgeNotFound(escapeHtml(past.unknown.join(", "))));
   if (rows.length) lines.push("", `<i>${T.amountNote}</i>`);
   await logEvent(p.id, "amount_asked", { foods: foods.length, found: rows.length });
-  return sendMessage(chatId, lines.join("\n"), undefined, true);
+  return sendMessage(chatId, lines.join("\n"), past.buttons.length ? past.buttons : undefined, true);
 }
 
 // The help message, also setting the bottom buttons; pinned the first time,
