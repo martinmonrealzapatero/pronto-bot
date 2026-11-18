@@ -1,6 +1,7 @@
 // Report a problem (Martin, 18 November: its own tab during the pilot). What
 // happened, what you expected, and an optional screenshot. It goes to Martin
-// on Telegram so he can fix it; Pronto doesn't keep it.
+// on Telegram so he can fix it, and is kept 30 days (without the screenshot)
+// for the nightly fix run.
 import { useState } from "react";
 import { Image, ScrollView, StyleSheet, TextInput, View } from "react-native";
 import { router } from "expo-router";
@@ -35,7 +36,7 @@ export default function Report() {
     return (
       <ScrollView contentContainerStyle={[styles.column, { paddingTop: space(14) }]}>
         <T kind="hero">Thank you!</T>
-        <T style={{ marginTop: space(3) }}>Martin has your report and will look at it. If it's a bug, Pronto will tell you once it's fixed.</T>
+        <T style={{ marginTop: space(3) }}>We have your report. We work on reports overnight, and if it's fixed, Pronto will tell you the next morning.</T>
         <View style={{ marginTop: space(6), gap: space(3) }}>
           <Action kind="strong" label="Back to Pronto" onPress={() => { setWhat(""); setExpected(""); setShot(null); setState("idle"); router.navigate("/"); }} />
           <Action kind="quiet" label="Report something else" onPress={() => { setWhat(""); setExpected(""); setShot(null); setState("idle"); }} />
@@ -47,7 +48,7 @@ export default function Report() {
   return (
     <ScrollView contentContainerStyle={[styles.column, { paddingTop: space(14), paddingBottom: space(28) }]} keyboardShouldPersistTaps="handled">
       <T kind="hero">Report a problem</T>
-      <T kind="small" style={{ marginTop: space(2) }}>Something wrong, confusing or broken? Tell Martin here. It goes to him only, so he can fix it, and Pronto doesn't keep it.</T>
+      <T kind="small" style={{ marginTop: space(2) }}>Something wrong, confusing or broken? Tell us here. Martin gets it, and we keep what you write for 30 days so we can fix it. Please don't include private details, in the text or the screenshot.</T>
 
       <Card style={{ marginTop: space(5), gap: space(2) }}>
         <T kind="heading">What went wrong?</T>

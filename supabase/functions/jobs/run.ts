@@ -22,6 +22,9 @@ import { expiryAlert } from "../_shared/expiry.ts";
 import { emptyListNudge, hasFoodToCook, quietState, sendSilenceCheck } from "../_shared/quiet.ts";
 import { weeklySummary } from "../_shared/weekly.ts";
 import { withoutPush } from "../_shared/app-channel.ts";
+import { feedbackLine, fixRunSummary } from "../_shared/report.ts";
+
+const OWNER_ID = Deno.env.get("OWNER_TELEGRAM_ID") ?? "";
 
 
 // Runs one person's task. A failure (for example someone who blocked the
@@ -39,7 +42,7 @@ async function each<R>(where: string, task: () => Promise<R>): Promise<R | null>
 export async function runJobs(only: string | null = null) {
   const done = {
     nudged: 0, expired: 0, fileRefsCleared: 0, retried: 0, ideasSent: 0, assumedCooked: 0,
-    silenceChecks: 0, weekliesSent: 0, emptyListNudges: 0,
+    silenceChecks: 0, weekliesSent: 0, emptyListNudges: 0, feedbackReplies: 0,
   };
   try {
     // While Pronto is paused, nothing goes out to participants; deletions
@@ -199,7 +202,43 @@ export async function runJobs(only: string | null = null) {
       await each("lunch check", () => withoutPush(() => lunchCheck(p)));
     }
 
+    // Morning follow-up on reports and ideas (Martin, 18 November): sent
+    // between 8:00 and 11:00 in the person's time zone, once each.
+    const answered: any[] = await sql`
+      select f.id, f.kind, f.status, f.what, f.fix_note, p.id as pid, p.telegram_chat_id,
+             coalesce(p.time_zone, 'Europe/Rome') as tz
+      from feedback f join participants p on p.id = f.participant_id
+      where f.notified_at is null and f.handled_at is not null
+        and f.status in ('fixed', 'built', 'not_reproduced') and p.status = 'approved'
+        and (${only}::uuid is null or p.id = ${only})`;
+    for (const f of paused ? [] : answered) {
+      const m = localMinutes(f.tz);
+      if (m < 8 * 60 || m >= 11 * 60) continue;
+      const line = feedbackLine(f);
+      await sql`update feedback set notified_at = now() where id = ${f.id}`;
+      if (line && await each("feedback reply", () => sendMessage(f.telegram_chat_id, line))) {
+        await logEvent(f.pid, "feedback_reply_sent", { status: f.status });
+        done.feedbackReplies++;
+      }
+    }
+
+    // Martin's morning summary of the 3am fix run (8:00-11:00 Rome), once.
+    if (!only && OWNER_ID) {
+      const m = localMinutes("Europe/Rome");
+      if (m >= 8 * 60 && m < 11 * 60) {
+        const night: any[] = await sql`
+          select f.id, f.status, f.what, f.fix_note, p.code from feedback f join participants p on p.id = f.participant_id
+          where f.handled_at is not null and f.owner_told_at is null order by f.handled_at`;
+        if (night.length) {
+          await sql`update feedback set owner_told_at = now() where id = any(${night.map((f) => f.id)})`;
+          await each("fix run summary", () => sendMessage(Number(OWNER_ID), fixRunSummary(night)));
+        }
+      }
+    }
+
     if (!only) {
+      // Reports and ideas: deleted after 30 days.
+      await sql`delete from feedback where created_at < now() - interval '30 days'`;
       await sql`delete from processed_updates where received_at < now() - interval '7 days'`;
       await sql`delete from conversation_state where expires_at < now()`;
       // Pronto's own replies are kept 24 hours, for problem reports only.

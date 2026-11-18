@@ -27,7 +27,7 @@ import { logEvent } from "../_shared/events.ts";
 import { sendMessage } from "../_shared/telegram.ts";
 import { changeAllowed, keepLowRisk } from "../_shared/kitchen.ts";
 import { recordDate } from "../_shared/shelf-life.ts";
-import { appReport } from "../_shared/report.ts";
+import { appIdea, appReport } from "../_shared/report.ts";
 import { weekLines, weekOff, weekSummary, rhythmLine } from "../_shared/week.ts";
 import { T } from "../_shared/texts.ts";
 import { exportData } from "../_shared/owner.ts";
@@ -374,7 +374,8 @@ Deno.serve(async (req) => {
       }
 
       case "report": {
-        // The Report tab: sent to Martin, not stored. A screenshot is optional
+        // The Report tab: sent to Martin and kept 30 days for the fix run
+        // (the screenshot only goes to Martin). A screenshot is optional
         // (jpeg, png or webp, at most about 5 MB).
         const what = String(body.what ?? "").trim();
         if (what.length < 3) return json({ error: "Tell us briefly what went wrong." }, 400);
@@ -387,6 +388,15 @@ Deno.serve(async (req) => {
         }
         const [me] = await sql`select id, code from participants where id = ${pid}`;
         await appReport(me as { id: string; code: string }, { what, expected: String(body.expected ?? "").trim(), screen: String(body.screen ?? ""), image, type });
+        return json({ ok: true });
+      }
+
+      case "idea": {
+        // "Ideas to make Pronto better" (My profile): kept 30 days, sent to Martin.
+        const idea = String(body.idea ?? "").trim();
+        if (idea.length < 3) return json({ error: "Tell us your idea in a few words." }, 400);
+        const [me] = await sql`select id, code from participants where id = ${pid}`;
+        await appIdea(me as { id: string; code: string }, idea);
         return json({ ok: true });
       }
 

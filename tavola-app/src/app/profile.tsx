@@ -4,7 +4,7 @@
 // deletes everything); the answer appears in the chat. The "Your week"
 // switch and going away are done directly.
 import { useEffect, useState } from "react";
-import { Linking, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Linking, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { router } from "expo-router";
 import { call, devMode, supabase } from "../lib/api";
 import { useFeed } from "../lib/feed";
@@ -231,6 +231,8 @@ export default function Profile() {
         </View>
       </View>
 
+      {approved && <IdeaBox />}
+
       <View style={{ marginTop: space(8) }}>
         <Text style={s.group}>Your data</Text>
         <View style={[s.list, glow.panel, { padding: space(4), gap: space(3) }]}>
@@ -257,6 +259,7 @@ export default function Profile() {
           <View style={{ gap: space(3), marginTop: space(4) }}>
             <T>• An AI service (Anthropic's Claude) reads your receipts and messages so Pronto can reply.</T>
             <T>• Your messages aren't stored: only what kind of request each was.</T>
+            <T>• Problem reports and ideas you send us are kept for 30 days so we can fix and improve Pronto, then deleted.</T>
             <T>• Receipt photos are deleted within 48 hours. Your fridge list is kept until 60 days after the pilot ends.</T>
             <T>• Allergies and diet are saved only with your consent, encrypted.</T>
             <T>• Download a copy any time below, or leave and delete everything.</T>
@@ -271,7 +274,47 @@ export default function Profile() {
   );
 }
 
+// Ideas to make Pronto better (Martin, 16-18 November): any time, one box.
+// Sent to Martin and kept 30 days; Martin picks which ones to build, and the
+// person hears from Pronto when theirs is in the app.
+function IdeaBox() {
+  const [idea, setIdea] = useState("");
+  const [state, setState] = useState<"" | "busy" | "sent" | string>("");
+  const send = () => {
+    setState("busy");
+    call("idea", { idea }).then(() => { setIdea(""); setState("sent"); })
+      .catch((e) => setState(e instanceof Error ? e.message : "It didn't send. Try again."));
+  };
+  return (
+    <View style={{ marginTop: space(8) }}>
+      <Text style={s.group}>Ideas to make Pronto better</Text>
+      <View style={[s.list, glow.panel, { padding: space(4), gap: space(3) }]}>
+        {state === "sent" ? (
+          <>
+            <T>Thank you! Martin reads every idea. If yours gets built, Pronto will tell you.</T>
+            <View style={{ alignItems: "flex-start" }}><Action kind="quiet" label="Send another idea" onPress={() => setState("")} /></View>
+          </>
+        ) : (
+          <>
+            <T kind="small">What would make Pronto more useful for you? Something broken goes in the Report tab instead.</T>
+            <TextInput value={idea} onChangeText={setIdea} multiline maxLength={1000} placeholder="For example: let me plan meals for the whole week"
+              placeholderTextColor={color.muted} accessibilityLabel="Your idea" style={s.ideaBox} />
+            {!!state && state !== "busy" && <T kind="small" style={{ color: color.danger }}>{state}</T>}
+            <View style={{ alignItems: "flex-start" }}>
+              <Action label={state === "busy" ? "Sending…" : "Send idea"} disabled={state === "busy" || idea.trim().length < 3} onPress={send} />
+            </View>
+          </>
+        )}
+      </View>
+    </View>
+  );
+}
+
 const s = StyleSheet.create({
+  ideaBox: {
+    minHeight: 90, borderRadius: radius.m, borderWidth: 1, borderColor: color.edgeStrong, backgroundColor: color.glass,
+    padding: space(3), color: color.text, fontFamily: font.body, fontSize: size.m, textAlignVertical: "top",
+  },
   mealRow: { flexDirection: "row", alignItems: "center", gap: space(2), paddingVertical: space(1) },
   mealName: { fontFamily: font.bodyBold, fontSize: size.m, color: color.text },
   scrim: { flex: 1, backgroundColor: "rgba(0,0,0,0.6)" },

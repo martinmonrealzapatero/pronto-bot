@@ -794,3 +794,14 @@ Deno.test("personal dates: shorter at once, longer only after 2, raw meat capped
   assertEquals(personalDays("bread", 21, [32, 18]), 21); // mixed: keep the estimate
   assertEquals(personalDays("raw_meat", 4, [7, 7]), 4); // raw meat: never above 4 without the pack date
 });
+
+// Morning follow-up on reports (Martin, 18 November).
+import { feedbackLine } from "../_shared/report.ts";
+Deno.test("feedback: fixed, built and not reproduced each get one line; others none", () => {
+  const fixed = feedbackLine({ kind: "bug", status: "fixed", what: "Opened rocket disappeared", fix_note: "Opened foods now stay in your fridge." });
+  assert(fixed?.includes("we fixed it") && fixed.includes("Opened foods now stay"));
+  assert(feedbackLine({ kind: "idea", status: "built", what: "Dark mode", fix_note: null })?.includes("is now in Pronto"));
+  assert(feedbackLine({ kind: "bug", status: "not_reproduced", what: "x".repeat(200), fix_note: null })?.includes("…"));
+  assertEquals(feedbackLine({ kind: "bug", status: "needs_martin", what: "Login", fix_note: null }), null);
+  assertEquals(feedbackLine({ kind: "bug", status: "new", what: "Login", fix_note: null }), null);
+});

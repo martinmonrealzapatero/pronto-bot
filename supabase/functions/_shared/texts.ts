@@ -499,6 +499,12 @@ export const T = {
   undo: "↩️ Undo",
   undone: (name: string) => `OK, the ${name} is back on your list.`,
   undoTooLate: "That one can't be put back any more. Add it again with a receipt, or tell me what you have.",
+  feedbackFixed: (about: string, note: string | null) =>
+    `🛠️ Thanks to your report ("${about}"), we fixed it.${note ? " " + note : ""} Thank you for helping make Pronto better!`,
+  ideaBuilt: (about: string, note: string | null) =>
+    `💡 Your idea ("${about}") is now in Pronto.${note ? " " + note : ""} Thank you!`,
+  feedbackNotReproduced: (about: string) =>
+    `About your report ("${about}"): we couldn't make it happen on our side yet. If it happens again, a screenshot in the Report tab helps a lot.`,
   keptPastDate: (name: string) =>
     `Thanks, the ${name} stays on your list. My date for it has passed: check the pack, and when in doubt, throw it out.`,
 };
