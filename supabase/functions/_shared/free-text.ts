@@ -471,21 +471,26 @@ const SETTING_COLUMNS: Record<string, string> = {
 };
 
 // "I'm away for the weekend": no scheduled messages until they're back.
-export async function awayChange(p: Participant, chatId: number, raw: string) {
+export async function awayChange(p: Participant, chatId: number, raw: string, fromDay: string | null = null) {
   if (raw.trim().toLowerCase() === "back") {
-    await sql`update participants set away_until = null where id = ${p.id}`;
+    await sql`update participants set away_until = null, away_from = null where id = ${p.id}`;
     await logEvent(p.id, "away_ended");
     return sendMessage(chatId, T.welcomeHome);
   }
   const day = /^\d{4}-\d{2}-\d{2}$/.test(raw.trim()) ? raw.trim() : null;
   const days = day ? (new Date(`${day}T12:00:00Z`).getTime() - Date.now()) / 86400000 : NaN;
   if (!day || !(days > -1 && days <= 60)) return sendMessage(chatId, T.awayWhen);
-  await sql`update participants set away_until = ${day} where id = ${p.id}`;
-  await logEvent(p.id, "away_set", { days: Math.round(days) });
+  // A later start ("The weekend" on a Wednesday): only a valid day between today and the last day.
+  const from = fromDay && /^\d{4}-\d{2}-\d{2}$/.test(fromDay) && fromDay <= day ? fromDay : null;
+  const startIn = from ? Math.round((new Date(`${from}T12:00:00Z`).getTime() - Date.now()) / 86400000) : 0;
+  const later = from && startIn >= 1 ? from : null;
+  await sql`update participants set away_until = ${day}, away_from = ${later} where id = ${p.id}`;
+  await logEvent(p.id, "away_set", { days: Math.round(days), ...(later ? { from: startIn } : {}) });
   // The day after the last day away, when messages start again.
   const back = new Date(`${day}T12:00:00Z`);
   back.setUTCDate(back.getUTCDate() + 1);
-  return sendMessage(chatId, T.awaySet(new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "short", timeZone: "UTC" }).format(back)));
+  const nice = (d: Date) => new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "short", timeZone: "UTC" }).format(d);
+  return sendMessage(chatId, later ? T.awaySetLater(nice(new Date(`${later}T12:00:00Z`)), nice(back)) : T.awaySet(nice(back)));
 }
 
 // The setup breakfast question, also used to change it later by message.

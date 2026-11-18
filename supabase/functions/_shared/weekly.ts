@@ -40,7 +40,7 @@ export function isSunday(timeZone: string, now = new Date()): boolean {
   return new Intl.DateTimeFormat("en-GB", { timeZone, weekday: "long" }).format(now) === "Sunday";
 }
 
-type P = { id: string; telegram_chat_id: number; time_zone: string; approved_at: Date | null; status?: string; away_until?: Date | string | null };
+type P = { id: string; telegram_chat_id: number; time_zone: string; approved_at: Date | null; status?: string; away_until?: Date | string | null; away_from?: Date | string | null };
 
 // From the background job, in the Sunday evening send window. Once a week;
 // not in someone's first days, and not if they switched it off.
@@ -48,7 +48,9 @@ export async function weeklySummary(p: P, now = new Date()): Promise<boolean> {
   if (!isSunday(p.time_zone, now)) return false;
   // Paused or left: no summary (the jobs already skip them; this keeps it true for any caller).
   if (p.status && p.status !== "approved") return false;
-  if (p.away_until && new Date(p.away_until).toISOString().slice(0, 10) >= new Intl.DateTimeFormat("en-CA", { timeZone: p.time_zone }).format(now)) return false;
+  const localDay = new Intl.DateTimeFormat("en-CA", { timeZone: p.time_zone }).format(now);
+  if (p.away_until && new Date(p.away_until).toISOString().slice(0, 10) >= localDay
+    && (!p.away_from || new Date(p.away_from).toISOString().slice(0, 10) <= localDay)) return false;
   if (!p.approved_at || now.getTime() - new Date(p.approved_at).getTime() < 5 * 86_400_000) return false;
   const monday = weekStart(now, p.time_zone);
   const [sent] = await sql`

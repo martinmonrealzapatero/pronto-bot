@@ -13,6 +13,7 @@ let week: Week = null;
 let weekOn = true;
 let setup = false;
 let awayUntil: string | null = null;
+let awayFrom: string | null = null;
 export type Settings = { servings: number; cook_minutes: number; meals: string };
 let settings: Settings | null = null;
 let tour = false;
@@ -30,7 +31,7 @@ function merge(feed: FeedItem[]) {
   shared = [...byId.values()].sort((a, b) => a.id - b.id);
 }
 
-type Reply = { tour?: boolean; feed?: FeedItem[]; status?: string; left?: string; items?: Item[]; week?: Week; week_on?: boolean; setup?: boolean; away_until?: string | null; settings?: Settings };
+type Reply = { tour?: boolean; feed?: FeedItem[]; status?: string; left?: string; items?: Item[]; week?: Week; week_on?: boolean; setup?: boolean; away_until?: string | null; away_from?: string | null; settings?: Settings };
 
 export function useFeed() {
   const [, setTick] = useState(0);
@@ -54,6 +55,7 @@ export function useFeed() {
       if (out.week_on !== undefined) weekOn = out.week_on;
       if (out.setup !== undefined) setup = out.setup;
       if (out.away_until !== undefined) awayUntil = out.away_until;
+      if (out.away_until !== undefined) awayFrom = out.away_from ?? null;
       if (out.settings) settings = out.settings;
       if (typeof out.tour === "boolean") tour = out.tour;
       if (out.status === "left") left = out.left || GOODBYE;
@@ -79,6 +81,7 @@ export function useFeed() {
     weekOn,
     setup,
     awayUntil,
+    awayFrom,
     settings,
     tour,
     kitchen: items,
@@ -106,8 +109,8 @@ export function useFeed() {
     resume: () => run("Starting again…", () => call("resume")),
     continueSetup: () => run("One moment…", () => call("setup")),
     // Going away: the last day away (YYYY-MM-DD), or "back". Then the state again.
-    away: (until: string) => run("Saving…", async () => {
-      const out = await call<Reply>("away", { until });
+    away: (until: string, from?: string) => run("Saving…", async () => {
+      const out = await call<Reply>("away", { until, ...(from ? { from } : {}) });
       if (out.feed) merge(out.feed);
       return { ...(await call<Reply>("me")), feed: out.feed };
     }),

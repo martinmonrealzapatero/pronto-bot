@@ -14,11 +14,23 @@ import { Action, Badge, Busy, Card, T, styles, ring, ringRound } from "../lib/ui
 import { color, font, glow, radius, size, space } from "../lib/theme";
 
 // The last day away, from today, as YYYY-MM-DD in this phone's calendar.
-function lastDay(daysAway: number) {
-  const d = new Date();
-  d.setDate(d.getDate() + daysAway - 1);
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+// Going away (Martin, 18 November): people say the day they're back. The
+// server takes the last day away, so that is the day before.
+const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+function plusDays(base: string | null, n: number) {
+  const d = base ? new Date(`${base}T12:00:00`) : new Date();
+  d.setDate(d.getDate() + n);
+  return iso(d);
 }
+// "The weekend": Saturday and Sunday, back on Monday. On a Saturday or Sunday
+// it starts today; on a weekday it starts on the coming Saturday.
+function weekend() {
+  const d = new Date(), wd = d.getDay(); // 0 Sunday … 6 Saturday
+  const from = wd === 6 || wd === 0 ? iso(d) : plusDays(null, 6 - wd);
+  const back = plusDays(null, wd === 0 ? 1 : 8 - wd);
+  return { from, back };
+}
+const lastDayBefore = (back: string) => plusDays(back, -1);
 const niceDay = (iso: string) =>
   new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }).format(new Date(`${iso}T12:00:00Z`));
 
@@ -34,7 +46,7 @@ const GROUPS: [string, [string, string][]][] = [
   ]],
 ];
 const COOK: [string, number][] = [["Under 15 min", 15], ["15–30 min", 30], ["30–45 min", 45], ["45+ min", 60]];
-const NOTICE = "https://docs.google.com/document/d/1-HeVTWSOZcJ80nyId_J9o_QSiGiHvZl-7rmJ91tElW0/edit?usp=sharing";
+const NOTICE = "https://docs.google.com/document/d/1Jg6wtO-D-xuG0njaSMWndX9wRJY1cxWzh8o3rlbUszY/edit?usp=sharing";
 
 // A choice row: the options as buttons, the current one marked.
 function Choice<V>({ options, value, onPick, disabled }: { options: [string, V][]; value: V; onPick: (v: V) => void; disabled?: boolean }) {
@@ -71,6 +83,7 @@ export default function Profile() {
   const [download, setDownload] = useState<"" | "busy" | "done" | string>("");
   const [privacy, setPrivacy] = useState(false);
   const [saved, setSaved] = useState(false);
+  const [backOn, setBackOn] = useState<string | null>(null);
   // Every settings change says "Saved" for a moment (UI round 3: no feedback).
   const save = (change: Parameters<typeof feed.setSettings>[0]) =>
     feed.setSettings(change).then(() => { setSaved(true); setTimeout(() => setSaved(false), 2500); }).catch(() => {});
@@ -188,20 +201,36 @@ export default function Profile() {
           <T kind="heading">Going away?</T>
           {feed.awayUntil ? (
             <>
-              <T>Away until {niceDay(feed.awayUntil)}. No ideas or reminders until you're back, and your streak waits for you.</T>
+              <T>{feed.awayFrom ? `Away from ${niceDay(feed.awayFrom)}` : `Away until ${niceDay(feed.awayUntil)}`}, back on {niceDay(plusDays(feed.awayUntil, 1))}. No ideas or reminders while you're away, and your streak waits for you.</T>
               <View style={{ alignItems: "flex-start", marginTop: space(2) }}>
-                <Action label="I'm back" disabled={busy} onPress={() => feed.away("back").catch(() => {})} />
+                <Action label={feed.awayFrom ? "Cancel this trip" : "I'm back"} disabled={busy} onPress={() => feed.away("back").catch(() => {})} />
               </View>
             </>
           ) : (
             <>
               <T kind="small">Pronto stops ideas and reminders while you're away, and your streak is paused.</T>
-              <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space(2), marginTop: space(2) }}>
-                {([["A few days", 3], ["A week", 7], ["Two weeks", 14]] as [string, number][]).map(([label, n]) => (
-                  <Action key={label} label={label} disabled={busy} onPress={() => feed.away(lastDay(n)).catch(() => {})} />
-                ))}
-              </View>
-              <T kind="small">Other dates: tell Pronto, for example "I'm away until the 20th".</T>
+              {backOn ? (
+                <View style={{ marginTop: space(2), gap: space(2) }} accessibilityLabel="Choose the day you're back">
+                  <T kind="small">I'm back on</T>
+                  <View style={{ flexDirection: "row", alignItems: "center", gap: space(2) }}>
+                    <Action kind="plain" label="− 1 day" disabled={backOn <= plusDays(null, 1)} onPress={() => setBackOn(plusDays(backOn, -1))} />
+                    <T style={{ flex: 1, textAlign: "center", fontWeight: "700" }}>{niceDay(backOn)}</T>
+                    <Action kind="plain" label="+ 1 day" onPress={() => setBackOn(plusDays(backOn, 1))} />
+                  </View>
+                  <View style={{ flexDirection: "row", gap: space(2) }}>
+                    <View style={{ flex: 1 }}><Action kind="plain" label="+ 1 week" onPress={() => setBackOn(plusDays(backOn, 7))} /></View>
+                    <View style={{ flex: 1 }}><Action kind="strong" label="Save" disabled={busy}
+                      onPress={() => feed.away(lastDayBefore(backOn)).then(() => setBackOn(null)).catch(() => {})} /></View>
+                  </View>
+                  <View style={{ alignItems: "flex-start" }}><Action kind="quiet" label="Cancel" onPress={() => setBackOn(null)} /></View>
+                </View>
+              ) : (
+                <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space(2), marginTop: space(2) }}>
+                  <Action label="The weekend" hint={`Saturday and Sunday, back on ${niceDay(weekend().back)}`} disabled={busy} onPress={() => { const w = weekend(); feed.away(lastDayBefore(w.back), w.from).catch(() => {}); }} />
+                  <Action label="1 week" hint={`Back on ${niceDay(plusDays(null, 7))}`} disabled={busy} onPress={() => feed.away(lastDayBefore(plusDays(null, 7))).catch(() => {})} />
+                  <Action label="Choose the day I'm back" disabled={busy} onPress={() => setBackOn(plusDays(null, 3))} />
+                </View>
+              )}
             </>
           )}
         </Card>

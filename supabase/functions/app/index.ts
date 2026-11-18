@@ -220,6 +220,7 @@ Deno.serve(async (req) => {
     switch (body.action) {
       case "me": {
         const [p] = await sql`select status, code, case when away_until >= current_date then to_char(away_until, 'YYYY-MM-DD') end as away_until,
+          case when away_until >= current_date and away_from > current_date then to_char(away_from, 'YYYY-MM-DD') end as away_from,
           default_servings, weekday_cook_minutes, meal_slots, tour_done_at is not null as tour_done from participants where id = ${pid}`;
         return json({
           // The first-use tour runs once per person (saved on the account).
@@ -236,6 +237,7 @@ Deno.serve(async (req) => {
           week_on: !(await weekOff(pid).catch(() => false)),
           // The last day away, if the person said they're away and it hasn't passed.
           away_until: p?.away_until ?? null,
+          away_from: p?.away_from ?? null,
           // Settings shown and changed on the You screen.
           settings: { servings: p?.default_servings ?? 1, cook_minutes: p?.weekday_cook_minutes ?? 30, meals: p?.meal_slots ?? "dinner_only" },
         });
@@ -518,7 +520,8 @@ Deno.serve(async (req) => {
         if (until !== "back" && !/^\d{4}-\d{2}-\d{2}$/.test(until)) return json({ error: "Pick a day." }, 400);
         const [person] = await sql`select * from participants where id = ${pid} and status = 'approved'`;
         if (!person) return json({ error: "Only once you're in the pilot." }, 403);
-        const { newIds } = await inAppRequest(() => awayChange(person as any, chat, until));
+        const from = typeof body.from === "string" ? body.from : null;
+        const { newIds } = await inAppRequest(() => awayChange(person as any, chat, until, from));
         return reply(newIds);
       }
 

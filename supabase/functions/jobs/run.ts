@@ -146,7 +146,8 @@ export async function runJobs(only: string | null = null) {
       // "I'm away until Wednesday": no ideas, lunch question or warnings; the
       // breakfast rate still runs.
       const localToday = new Intl.DateTimeFormat("en-CA", { timeZone: p.time_zone }).format(new Date());
-      const away = p.away_until && new Date(p.away_until).toISOString().slice(0, 10) >= localToday;
+      const away = p.away_until && new Date(p.away_until).toISOString().slice(0, 10) >= localToday
+        && (!p.away_from || new Date(p.away_from).toISOString().slice(0, 10) <= localToday);
       if (away) {
         await each("daily decay", () => dailyDecay(p.id, p.time_zone));
         continue;

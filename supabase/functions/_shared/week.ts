@@ -144,10 +144,11 @@ export async function weekSummary(pid: string, timeZone: string, now = new Date(
     from events where participant_id = ${pid} and event = any(${UPKEEP_EVENTS}) and at > now() - interval '400 days'`;
   // Days away: each "away until" the person set, from the day they said it.
   const aways = await sql`
-    select to_char(at at time zone ${timeZone}, 'YYYY-MM-DD') as d, coalesce((props->>'days')::int, 0) as n
+    select to_char(at at time zone ${timeZone}, 'YYYY-MM-DD') as d, coalesce((props->>'days')::int, 0) as n,
+      coalesce((props->>'from')::int, 0) as f
     from events where participant_id = ${pid} and event = 'away_set' and at > now() - interval '400 days'`;
   const awayDays: string[] = [];
-  for (const a of aways) for (let k = 0; k <= Math.min(a.n, 60); k++) awayDays.push(addDays(a.d, k));
+  for (const a of aways) for (let k = Math.max(0, a.f); k <= Math.min(a.n, 60); k++) awayDays.push(addDays(a.d, k));
   const r = streak(active.map((x) => x.d as string), awayDays, today);
   // This week, Monday to Sunday, for the streak row on My profile.
   const done = new Set(active.map((x) => x.d as string)), away = new Set(awayDays), iced = new Set(r.frozen);

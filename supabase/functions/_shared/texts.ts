@@ -241,6 +241,7 @@ export const T = {
   datesEstimated: "Dates are estimates: check the pack.",
   itemsCount: (n: number) => `${n} item${n === 1 ? "" : "s"}`,
   awaySet: (back: string) => `Got it, enjoy! No meal ideas or reminders until ${back}. Tell me "I'm back" if you're home sooner.`,
+  awaySetLater: (from: string, back: string) => `Got it! From ${from}, no meal ideas or reminders until you're back on ${back}. Enjoy, and tell me "I'm back" if plans change.`,
   awayWhen: "When will you be back? For example \"back on Wednesday\" or \"away for the weekend\".",
   welcomeHome: "Welcome back! Meal ideas and reminders are on again.",
   enoughFor: (n: number) => `probably enough for ${n}`,
@@ -517,7 +518,7 @@ export const APP_T: Partial<Record<keyof typeof T, string>> = {
   privacyMessages: "I don't keep the text of your messages, only what kind of request each one was. I can't share anything about other people in the pilot. For a copy of everything I hold about you, use You, then Download my data. To contact Martin, see the privacy notice.",
   // Matches the app version of the notice: the app keeps the photo, encrypted, up to 48 hours.
   privacy:
-    "Short version: we read your receipts with an AI service, keep the list of items until 60 days after the pilot ends, and keep the receipt photo, encrypted, for at most 48 hours. Full notice: https://docs.google.com/document/d/1-HeVTWSOZcJ80nyId_J9o_QSiGiHvZl-7rmJ91tElW0/edit?usp=sharing. To leave and delete everything, just tell me.",
+    "Short version: we read your receipts with an AI service, keep the list of items until 60 days after the pilot ends, and keep the receipt photo, encrypted, for at most 48 hours. Full notice: https://docs.google.com/document/d/1Jg6wtO-D-xuG0njaSMWndX9wRJY1cxWzh8o3rlbUszY/edit?usp=sharing. To leave and delete everything, just tell me.",
   youreIn:
     "You're in! 🎉 Add a photo or PDF of your latest supermarket receipt whenever you're ready (the + next to the message box). No need to hide anything: I remove card digits and loyalty numbers from what I keep. You can still cover them if you'd rather.",
   buttonsHint: "This chat is home: ask me anything here, and + adds a receipt. Fridge shows your food, and You has your streak and settings.",
