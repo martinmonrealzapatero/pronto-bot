@@ -85,7 +85,9 @@ Martin is out of usage. When he says to continue, start here. Add new requests b
 - Shared date learning removed from the code (Martin, 18 Nov). Dropping its empty table (product_shelf_life, settings.learn_dates) is waiting for Martin's yes on the Supabase prompt; harmless until then.
 - **A later word beats an earlier tap (Martin, 18 Nov, rocket bug):** general rule in _shared/history.ts. A food marked finished or thrown away in the last 14 days comes back on the list when the person describes it as still there (opened, low, a count, a date, "I didn't throw it away"), and Pronto says so with the earlier date. Questions ("do I have rocket?") answer with the history and a [🔄 I still have the …] button instead of "I couldn't find it". Martin's rocket restored as opened.
 - Report follow-ups to participants now go out from 10:30 (Martin: not earlier). Martin's own summary stays 8:00-11:00.
-- Still open: rerun the 12-person panel on the latest version; decide the reminder channel for people without notifications.
+- **Reminder channel decided (Martin, 18 Nov): A + C.** No extra channel by default, plus an opt-in weekly email (Sunday evening: what to use up this week). Not built yet: waiting on Martin to create a Gmail app password for the pilot's Gmail account and save it in Supabase → Edge Functions → Secrets as GMAIL_APP_PASSWORD (never in chat). Then: opt-in switch in My profile → Notifications, weekly send from the jobs function over Gmail (port 465), one line in the privacy notice (Martin pastes it into the Google Doc).
+- Usage rules for Claude added to CLAUDE.md ("Keeping Martin's Claude subscription usage low").
+- Still open: rerun the 12-person panel on the latest version.
 
 ## Decided 18 Nov (to build)
 
