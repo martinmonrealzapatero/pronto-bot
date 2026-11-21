@@ -113,3 +113,11 @@ Martin is out of usage. When he says to continue, start here. Add new requests b
 - Fridge actions no longer post in the chat; the reply shows in the Fridge with Undo.
 - Tabs: My Pronto, My fridge, + Add receipt, My profile.
 - Shelves say what's on them.
+
+## Redesign, 21 Nov (built, NOT live yet)
+
+Commit d8efb7c on branch principles-and-app. White and green look; tabs Home, Kitchen, Pronto, Profile, Report.
+Home: food photo, "What do you feel like eating tonight?", when + mood (Anything, Quick, Light, My way with typed words), dishes as photo cards (dishes.tsx), dish page (dish.tsx), Cook with me with timers (cook.tsx). Kitchen: groups as picture buttons of the foods inside; plan folded. Profile: sections open on tap, streak card on top. Pronto: the chat, with the chef-hat fridge face.
+New server action `dishes` (app/index.tsx). Dish photos bundled in tavola-app/assets/dishes (Pexels/Unsplash, see SOURCE.md); dishes without a matching photo show their food picture on green.
+To go live (needs Martin's yes): 1) run "Deploy to test" on branch principles-and-app (server first: the new Home needs `dishes`), 2) publish the web app (scripts/publish-web.sh).
+Later: real photo per dish from Unsplash/Pexels needs an API key and one line in the privacy notice (the photo service would see dish names and the person's phone loads the image from it).
