@@ -70,6 +70,26 @@ function Row({ label, onPress, disabled, hint = "Opens the chat with Pronto" }: 
   );
 }
 
+// A section as one button (redesign, 21 Nov): title and a one-line summary;
+// the details open on tap, so the page isn't a wall of boxes.
+function Fold({ icon, title, sub, children }: { icon: string; title: string; sub: string; children: React.ReactNode }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <View style={[s.fold, glow.panel]}>
+      <Pressable accessibilityRole="button" accessibilityState={{ expanded: open }} accessibilityLabel={`${title}. ${sub}`} onPress={() => setOpen(!open)}
+        style={({ pressed, focused }: any) => [s.foldHead, pressed && { backgroundColor: color.glassStrong }, ringRound(focused)]}>
+        <View style={s.foldIcon}><Text style={{ fontSize: 20 }} importantForAccessibility="no">{icon}</Text></View>
+        <View style={{ flex: 1 }}>
+          <Text style={s.foldTitle}>{title}</Text>
+          <Text style={s.foldSub} numberOfLines={1}>{sub}</Text>
+        </View>
+        <Text style={s.chevron} importantForAccessibility="no">{open ? "▾" : "›"}</Text>
+      </Pressable>
+      {open && <View style={s.foldBody}>{children}</View>}
+    </View>
+  );
+}
+
 export default function Profile() {
   const feed = useFeed();
   useEffect(() => { feed.refresh().catch(() => {}); }, []);
@@ -108,7 +128,7 @@ export default function Profile() {
     }
   };
 
-  const ask = (words: string) => { router.navigate("/"); feed.say(words).catch(() => {}); };
+  const ask = (words: string) => { router.navigate("/pronto"); feed.say(words).catch(() => {}); };
   const approved = feed.status === "approved";
   const busy = !!feed.busy;
   const streak = feed.week?.run ? Number(feed.week.run.match(/\d+/)?.[0] ?? 0) : 0;
@@ -143,9 +163,10 @@ export default function Profile() {
         <T kind="small" style={{ marginTop: space(3) }}>{week.note} A missed day uses a streak freeze, and days away don't count.</T>
       )}
 
+      <Text style={[s.group, { marginTop: space(8) }]}>Tap a section to open it</Text>
       {approved && (
-        <Card style={{ marginTop: space(6), gap: space(2) }} label="My favourite meals">
-          <T kind="heading">⭐ My favourite meals</T>
+        <Fold icon="⭐" title="My meals" sub={meals.length ? `${meals.length} cooked · ${favourites.length} ${favourites.length === 1 ? "favourite" : "favourites"}` : "What you cooked and your favourites"}>
+          <T kind="heading">My favourite meals</T>
           {favourites.length === 0
             ? <T kind="small">After you cook something, tap "⭐ Save to favourites". Pronto will suggest your favourites when you have the food for them.</T>
             : favourites.map((m) => (
@@ -154,11 +175,7 @@ export default function Profile() {
                 <Action kind="quiet" label="Remove" hint={`Removes ${m.dish} from favourites`} onPress={() => loadMeals({ fav: m.id, on: false })} />
               </View>
             ))}
-        </Card>
-      )}
-      {approved && (
-        <Card style={{ marginTop: space(4), gap: space(2) }} label="Meals I cooked">
-          <T kind="heading">🍳 Meals I cooked</T>
+          <T kind="heading" style={{ marginTop: space(3) }}>Meals I cooked</T>
           {meals.length === 0
             ? <T kind="small">Meals you cook from Pronto's ideas, or tell Pronto about, show up here with the date.</T>
             : (allMeals ? meals : meals.slice(0, 6)).map((m) => (
@@ -175,12 +192,11 @@ export default function Profile() {
               </View>
             ))}
           {meals.length > 6 && !allMeals && <Action kind="quiet" label={`Show all ${meals.length}`} onPress={() => setAllMeals(true)} />}
-        </Card>
+        </Fold>
       )}
 
       {approved && feed.settings && (
-        <Card style={{ marginTop: space(8), gap: space(3) }}>
-          <T kind="heading">Meal settings</T>
+        <Fold icon="🍽️" title="Meals and servings" sub={`For ${feed.settings.servings} · up to ${feed.settings.cook_minutes} min · ${feed.settings.meals === "dinner_only" ? "dinner" : "lunch and dinner"}`}>
           <T kind="small">Cooking for</T>
           <View style={{ flexDirection: "row", alignItems: "center", gap: space(3) }}>
             <Action label="−" disabled={busy || feed.settings.servings <= 1} onPress={() => save({ servings: feed.settings!.servings - 1 })} hint="One person fewer" />
@@ -193,12 +209,11 @@ export default function Profile() {
           <Choice options={[["Dinner", "dinner_only"], ["Lunch and dinner", "lunch_and_dinner"]]} value={feed.settings.meals} disabled={busy}
             onPick={(v) => save({ meals: v })} />
           {saved && <Text style={{ color: color.mint }} accessibilityLiveRegion="polite">✓ Saved</Text>}
-        </Card>
+        </Fold>
       )}
 
       {approved && (
-        <Card style={{ marginTop: space(8) }}>
-          <T kind="heading">Going away?</T>
+        <Fold icon="🧳" title="Going away?" sub={feed.awayUntil ? `Away until ${niceDay(feed.awayUntil)}` : "Pause ideas and keep your streak"}>
           {feed.awayUntil ? (
             <>
               <T>{feed.awayFrom ? `Away from ${niceDay(feed.awayFrom)}` : `Away until ${niceDay(feed.awayUntil)}`}, back on {niceDay(plusDays(feed.awayUntil, 1))}. No ideas or reminders while you're away, and your streak waits for you.</T>
@@ -233,23 +248,21 @@ export default function Profile() {
               )}
             </>
           )}
-        </Card>
+        </Fold>
       )}
 
       {GROUPS.map(([title, rows]) => (
-        <View key={title} style={{ marginTop: space(8) }}>
-          <Text style={s.group}>{title}</Text>
-          <View style={[s.list, glow.panel]}>
+        <Fold key={title} icon="💬" title="Allergies, diet and help" sub="Ask Pronto in the chat">
+          <View>
             {rows.map(([label, words], n) => (
               <View key={label} style={n > 0 && s.divider}><Row label={label} disabled={busy} onPress={() => ask(words)} /></View>
             ))}
           </View>
-        </View>
+        </Fold>
       ))}
 
-      <View style={{ marginTop: space(8) }}>
-        <Text style={s.group}>Your week and streak</Text>
-        <View style={[s.list, glow.panel, { padding: space(4), gap: space(3) }]}>
+      <Fold icon="📅" title="Your week and streak" sub={feed.weekOn ? "On" : "Off"}>
+        <View style={{ gap: space(3) }}>
           <T kind="small">
             {feed.weekOn
               ? "On. You see your numbers and streak here, and Pronto adds a short summary on Sunday evening."
@@ -259,12 +272,11 @@ export default function Profile() {
             <Action kind="quiet" label={feed.weekOn ? "Turn off" : "Turn on"} disabled={busy} onPress={() => feed.setWeek(!feed.weekOn).catch(() => {})} />
           </View>
         </View>
-      </View>
+      </Fold>
 
       {approved && (
-        <View style={{ marginTop: space(8) }}>
-          <Text style={s.group}>Notifications</Text>
-          <View style={[s.list, glow.panel, { padding: space(4), gap: space(3) }]}>
+        <Fold icon="🔔" title="Notifications" sub="Dinner ideas and the weekly email">
+          <View style={{ gap: space(3) }}>
             <PushPrompt where="profile" />
             {feed.email && (
               <View style={[s.divider, { paddingTop: space(3), gap: space(3) }]}>
@@ -284,16 +296,15 @@ export default function Profile() {
               </View>
             )}
           </View>
-        </View>
+        </Fold>
       )}
 
-      {approved && <IdeaBox />}
+      {approved && <Fold icon="💡" title="Ideas to make Pronto better" sub="Tell Martin what would help"><IdeaBox /></Fold>}
 
-      <View style={{ marginTop: space(8) }}>
-        <Text style={s.group}>Your data</Text>
-        <View style={[s.list, glow.panel, { padding: space(4), gap: space(3) }]}>
+      <Fold icon="🔒" title="Privacy and my data" sub="See, download or delete it">
+        <View style={{ gap: space(3) }}>
           <Row label="How Pronto uses your data" hint="Shows a short summary" onPress={() => setPrivacy(true)} />
-          <Row label="Show the tour again" hint="Three quick steps on how Pronto works" onPress={() => { feed.tourAgain().then(() => router.navigate("/")).catch(() => {}); }} />
+          <Row label="Show the tour again" hint="Three quick steps on how Pronto works" onPress={() => { feed.tourAgain().then(() => router.navigate("/pronto")).catch(() => {}); }} />
           <T kind="small">A file with everything Pronto holds about you: your answers, fridge list, meals and Pronto's messages to you. It's made when you ask and goes only to this device.</T>
           <View style={{ alignItems: "flex-start" }}>
             <Action label={download === "busy" ? "Preparing your file…" : "Download my data"} disabled={download === "busy"} onPress={downloadData} />
@@ -301,12 +312,12 @@ export default function Profile() {
           {download === "done" && <T kind="small">Downloaded. Check your downloads folder.</T>}
           {download && download !== "busy" && download !== "done" && <T kind="small" style={{ color: color.danger }}>{download}</T>}
         </View>
-      </View>
+      </Fold>
 
       <View style={{ marginTop: space(8), gap: space(3), alignItems: "flex-start" }}>
         <Text style={s.group}>Leaving</Text>
         <Action kind="danger" label="Leave and delete my data" disabled={busy} onPress={() => ask("I want to leave the pilot and delete my data")} />
-        {!devMode && <Action kind="quiet" label="Sign out on this device" onPress={() => supabase.auth.signOut().then(() => router.navigate("/"))} />}
+        {!devMode && <Action kind="quiet" label="Sign out on this device" onPress={() => supabase.auth.signOut().then(() => router.navigate("/pronto"))} />}
       </View>
       <Modal visible={privacy} transparent animationType="slide" onRequestClose={() => setPrivacy(false)}>
         <Pressable style={s.scrim} onPress={() => setPrivacy(false)} accessibilityLabel="Close" />
@@ -367,13 +378,19 @@ function IdeaBox() {
 }
 
 const s = StyleSheet.create({
+  fold: { marginTop: space(3), backgroundColor: "#FFFFFF", borderRadius: radius.l, borderWidth: 1, borderColor: color.edge, overflow: "hidden" },
+  foldHead: { flexDirection: "row", alignItems: "center", gap: space(3), minHeight: 64, paddingHorizontal: space(4), paddingVertical: space(3) },
+  foldIcon: { width: 44, height: 44, borderRadius: 14, backgroundColor: color.leaf, alignItems: "center", justifyContent: "center" },
+  foldTitle: { fontFamily: font.bodyBold, fontSize: size.m, color: color.text },
+  foldSub: { fontFamily: font.body, fontSize: size.xs, color: color.muted, marginTop: 2 },
+  foldBody: { paddingHorizontal: space(4), paddingBottom: space(4), gap: space(2) },
   ideaBox: {
     minHeight: 90, borderRadius: radius.m, borderWidth: 1, borderColor: color.edgeStrong, backgroundColor: color.glass,
     padding: space(3), color: color.text, fontFamily: font.body, fontSize: size.m, textAlignVertical: "top",
   },
   mealRow: { flexDirection: "row", alignItems: "center", gap: space(2), paddingVertical: space(1) },
   mealName: { fontFamily: font.bodyBold, fontSize: size.m, color: color.text },
-  scrim: { flex: 1, backgroundColor: "rgba(0,0,0,0.6)" },
+  scrim: { flex: 1, backgroundColor: "rgba(18,32,26,0.45)" },
   sheet: {
     position: "absolute", left: 0, right: 0, bottom: 0, backgroundColor: color.deep, borderTopLeftRadius: radius.xl, borderTopRightRadius: radius.xl,
     borderWidth: 1, borderColor: color.edge, padding: space(6), paddingBottom: space(10), width: "100%", maxWidth: 620, alignSelf: "center",

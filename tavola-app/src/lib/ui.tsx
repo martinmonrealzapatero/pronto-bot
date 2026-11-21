@@ -67,14 +67,14 @@ export function Action({ label, onPress, kind = "plain", disabled, on = "dark", 
         style,
       ]}
     >
-      <Text style={[styles.actionText, cream ? { color: color.ink } : kind === "strong" ? { color: color.night } : kind === "danger" ? { color: color.danger } : null]}>{label}</Text>
+      <Text style={[styles.actionText, cream ? { color: color.ink } : kind === "strong" ? { color: color.onMint } : kind === "danger" ? { color: color.danger } : null]}>{label}</Text>
     </Pressable>
   );
 }
 
 export function Avatar({ size: s = 36 }: { size?: number }) {
   return (
-    <View style={[{ width: s, height: s, borderRadius: s / 2, backgroundColor: color.pronto, overflow: "hidden" }, glow.pronto]} importantForAccessibility="no">
+    <View style={[{ width: s, height: s, borderRadius: s / 2, backgroundColor: color.pronto, overflow: "hidden", borderWidth: 2, borderColor: "#CDEBD8" }, glow.pronto]} importantForAccessibility="no">
       <Image source={face} style={{ width: s, height: s }} accessibilityIgnoresInvertColors />
     </View>
   );
@@ -180,17 +180,17 @@ export const styles = StyleSheet.create({
   strong: { borderColor: color.mint, backgroundColor: color.mint },
   quiet: { borderColor: color.edge, backgroundColor: "transparent" },
   danger: { borderColor: "rgba(255,138,115,0.45)", backgroundColor: "rgba(255,138,115,0.06)" },
-  onCream: { borderColor: "rgba(31,42,38,0.35)", backgroundColor: "rgba(255,255,255,0.55)" },
+  onCream: { borderColor: color.edgeStrong, backgroundColor: color.leaf },
   focus: { outlineStyle: "solid", outlineWidth: 3, outlineColor: color.mint, outlineOffset: 2 } as any,
   focusRound: { outlineStyle: "solid", outlineWidth: 3, outlineColor: color.mint, borderRadius: radius.m } as any,
   actionText: { fontFamily: font.bodyBold, fontSize: size.s, color: color.text },
   row: { flexDirection: "row", alignItems: "flex-end", gap: space(2), marginTop: space(4) },
   bubble: {
-    flexShrink: 1, maxWidth: 480, backgroundColor: color.cream, borderRadius: radius.l, borderBottomLeftRadius: 6,
+    flexShrink: 1, maxWidth: 480, backgroundColor: color.cream, borderWidth: 1, borderColor: color.edge, borderRadius: radius.l, borderBottomLeftRadius: 6,
     paddingVertical: space(3.5), paddingHorizontal: space(4), gap: space(3),
   },
   mine: {
-    maxWidth: "85%", flexShrink: 1, backgroundColor: color.glassStrong, borderColor: color.edge, borderWidth: 1,
+    maxWidth: "85%", flexShrink: 1, backgroundColor: color.leaf, borderColor: "#CDEBD8", borderWidth: 1,
     borderRadius: radius.l, borderBottomRightRadius: 6, paddingVertical: space(3), paddingHorizontal: space(4),
   },
   buttons: { flexDirection: "row", flexWrap: "wrap", gap: space(2) },

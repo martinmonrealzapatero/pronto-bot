@@ -11,11 +11,11 @@ import { useFeed } from "./feed";
 import { Action, T } from "./ui";
 import { color, font, glow, radius, size, space } from "./theme";
 
-// tab: which of the four tabs the arrow points at (0 My Pronto, 1 My fridge, 2 Add receipt, 3 My profile, 4 Report).
+// tab: which tab the arrow points at (0 Home, 1 Kitchen, 2 Pronto, 3 Profile, 4 Report).
 const STEPS = [
-  { tab: 2, go: "/", title: "1 · Add a receipt", text: "Tap + and take a photo of your supermarket receipt. Pronto fills your fridge for you." },
-  { tab: 1, go: "/fridge", title: "2 · My fridge", text: "See what you have. \"Use first\" is at the top. Tap any food to change its date, count or mark it finished." },
-  { tab: 0, go: "/", title: "3 · Talk to Pronto", text: "Type or say what you ate, opened or threw away, or ask what to cook tonight." },
+  { tab: 1, go: "/fridge", title: "1 · Add a receipt", text: "In Kitchen, tap Add a receipt and take a photo of your supermarket receipt. Pronto fills your kitchen for you." },
+  { tab: 0, go: "/", title: "2 · What to eat", text: "On Home, say when and how you feel. Pronto shows dishes from your food, with the recipe and a step-by-step mode." },
+  { tab: 2, go: "/pronto", title: "3 · Talk to Pronto", text: "Type or say what you ate, opened or threw away, or ask anything about your food." },
 ];
 const TAB_BAR = 64;
 

@@ -1,32 +1,39 @@
-// Tavola's look: "the kitchen at night". A dark, quiet shell lit from inside
+// Tavola's look (redesign, 21 Nov): white and clean, green as the theme in
+// several tones, big food photos. Formerly "the kitchen at night". A dark, quiet shell lit from inside
 // like an open fridge, with Pronto's own colours (his cream body, the green
 // he was drawn on) as the warm, living part. Every value lives here; screens
 // never hard-code colours, sizes or glows.
 import { Platform, ViewStyle } from "react-native";
 
 export const color = {
-  night: "#0C1311", // page ground: green-black, from Pronto's backdrop in the dark
-  deep: "#121B18", // raised surface
-  glass: "rgba(240,248,244,0.06)", // frosted panel fill
-  glassStrong: "rgba(240,248,244,0.10)",
-  edge: "rgba(240,248,244,0.12)", // thin glass border
-  edgeStrong: "rgba(240,248,244,0.22)",
-  text: "#F2F6F3", // main text (17:1 on night)
-  muted: "rgba(242,246,243,0.70)", // secondary text (8.7:1 on night, 6.8:1 on glass)
-  faint: "rgba(242,246,243,0.56)", // small print (6:1 on night, 4.6:1 on glass)
-  cream: "#F3E9D2", // Pronto's body: his speech bubbles
-  ink: "#1F2A26", // text on cream (12:1)
-  inkMuted: "#4E5A55", // secondary text on cream (6:1)
-  pronto: "#2FA34A", // Pronto's green: avatar ground, glows
-  mint: "#7BE3A2", // accent on dark: the streak, focus, main buttons (12:1)
-  lamp: "#FFC98B", // warm kitchen-lamp light (only as glow)
-  // How soon a food must be used. All at least 4.5:1 on night and on deep.
-  today: "#FF8A73",
-  soon: "#F5BE63",
-  fine: "#7BE3A2",
-  frozen: "#8FD0F7",
-  danger: "#FF8A73",
+  night: "#F6F9F7", // page ground: off-white with a hint of green
+  deep: "#FFFFFF", // raised surface: sheets, cards
+  glass: "#FFFFFF", // panel fill
+  glassStrong: "#EEF4F0", // pressed / selected fill
+  edge: "#E3EAE6", // thin border
+  edgeStrong: "#CBD6D0",
+  text: "#12201A", // main text (16:1 on white)
+  muted: "#4E5C55", // secondary text (6.9:1 on white)
+  faint: "#5F6C66", // small print (5.6:1 on white)
+  cream: "#FFFFFF", // Pronto's speech bubbles
+  ink: "#12201A", // text on bubbles
+  inkMuted: "#4E5C55",
+  pronto: "#E4F4EA", // ground behind Pronto's face
+  mint: "#13703F", // the green: main buttons, accents (6.3:1 with white text)
+  onMint: "#FFFFFF", // text on the green
+  leaf: "#E4F4EA", // light green fill: chips, selected tabs
+  lamp: "#FFC98B", // warm light (only as glow)
+  // How soon a food must be used. All at least 4.5:1 on white.
+  today: "#B42318",
+  soon: "#8A5300",
+  fine: "#13703F",
+  frozen: "#1D6FA3",
+  danger: "#B42318",
   shelf: "#FFFFFF",
+  // The streak's warm colours (on white or flameTint).
+  flame: "#F28C38",
+  flameText: "#9A4308",
+  flameTint: "#FFF4EA",
 };
 
 export const font = {
@@ -48,41 +55,19 @@ export const radius = { s: 10, m: 16, l: 22, xl: 28, pill: 999 };
 export const web = (style: Record<string, string>): ViewStyle => (Platform.OS === "web" ? (style as ViewStyle) : {});
 
 export const glow = {
-  // A glass panel: frosted fill, thin edge, a faint inner light at the top.
-  panel: web({
-    backgroundImage: "linear-gradient(180deg, rgba(240,248,244,0.09) 0%, rgba(240,248,244,0.04) 100%)",
-    backdropFilter: "blur(14px)",
-    boxShadow: "inset 0 1px 0 rgba(255,255,255,0.08), 0 12px 32px rgba(0,0,0,0.35)",
-  }),
-  // The cozy kitchen behind the chat: a warm lamp from above, Pronto's green
-  // low on the left, and a faint tiled wall.
-  kitchen: web({
-    backgroundImage: [
-      "radial-gradient(110% 50% at 50% 14%, rgba(255,201,139,0.26) 0%, rgba(255,190,120,0.10) 38%, rgba(255,201,139,0) 68%)",
-      "radial-gradient(55% 35% at 100% 70%, rgba(255,170,110,0.10) 0%, rgba(255,170,110,0) 70%)",
-      "radial-gradient(60% 40% at 0% 100%, rgba(47,163,74,0.20) 0%, rgba(47,163,74,0) 70%)",
-      "linear-gradient(rgba(255,236,210,0.035) 1px, transparent 1px)",
-      "linear-gradient(90deg, rgba(255,236,210,0.035) 1px, transparent 1px)",
-    ].join(", "),
-    backgroundSize: "auto, auto, auto, 44px 44px, 44px 44px",
-    backgroundPosition: "center, center, center, -1px -1px, -1px -1px",
-  }),
-  // Inside the fridge: cold white light from the top.
-  cabinet: web({
-    backgroundImage: "radial-gradient(90% 55% at 50% 0%, rgba(214,240,255,0.16) 0%, rgba(214,240,255,0.03) 60%, rgba(214,240,255,0) 100%)",
-    boxShadow: "inset 0 0 0 1px rgba(240,248,244,0.10), inset 0 24px 60px rgba(214,240,255,0.05), 0 24px 60px rgba(0,0,0,0.45)",
-  }),
-  freezer: web({
-    backgroundImage: "radial-gradient(90% 80% at 50% 0%, rgba(143,208,247,0.20) 0%, rgba(143,208,247,0.04) 70%)",
-    boxShadow: "inset 0 0 0 1px rgba(143,208,247,0.22), 0 18px 40px rgba(0,0,0,0.4)",
-  }),
-  // The edge of a glass shelf catching the light.
-  shelfEdge: web({ boxShadow: "0 1px 0 rgba(214,240,255,0.25), 0 6px 18px rgba(214,240,255,0.06)" }),
-  pronto: web({ boxShadow: "0 0 0 2px rgba(123,227,162,0.35), 0 0 24px rgba(47,163,74,0.45)" }),
-  cream: web({ boxShadow: "0 8px 24px rgba(0,0,0,0.35)" }),
-  mint: web({ boxShadow: "0 0 24px rgba(123,227,162,0.35)" }),
-  tabBar: web({ backdropFilter: "blur(18px)", backgroundImage: "linear-gradient(180deg, rgba(12,19,17,0.72), rgba(12,19,17,0.92))" }),
+  // A white card with a soft green-grey shadow.
+  panel: web({ boxShadow: "0 4px 18px rgba(11,74,48,0.07)" }),
+  // Behind the chat: a soft green wash at the top.
+  kitchen: web({ backgroundImage: "linear-gradient(180deg, #EEF7F1 0%, #F6F9F7 240px)" }),
+  cabinet: web({ boxShadow: "0 4px 18px rgba(11,74,48,0.07)" }),
+  freezer: web({ backgroundImage: "linear-gradient(180deg, #E3F1FA 0%, #FFFFFF 100%)" }),
+  shelfEdge: web({}),
+  pronto: web({ boxShadow: "0 0 0 2px #CDEBD8" }),
+  cream: web({ boxShadow: "0 2px 10px rgba(11,74,48,0.08)" }),
+  mint: web({ boxShadow: "0 4px 14px rgba(19,112,63,0.22)" }),
+  tabBar: web({ boxShadow: "0 8px 28px rgba(11,74,48,0.16)" }),
 };
+
 
 // How soon a food must be used, in words and colour. The days come from
 // Pronto (the person's own time zone), never from this device's clock.

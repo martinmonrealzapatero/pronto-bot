@@ -26,7 +26,7 @@ export function WeekRow({ days }: { days: { day: string; state: DayState }[] }) 
         const prev = i > 0 && days[i - 1].state === "done", next = i < 6 && days[i + 1].state === "done";
         return (
           <View key={d.day} style={s.col}>
-            <Text style={[s.letter, d.state === "today" || (on && d.day === days.find((x) => x.state === "today")?.day) ? { color: FLAME } : null]}>{LETTERS[i]}</Text>
+            <Text style={[s.letter, d.state === "today" || (on && d.day === days.find((x) => x.state === "today")?.day) ? { color: color.flameText } : null]}>{LETTERS[i]}</Text>
             <View style={s.cell}>
               {on && <View style={[s.bar, { left: prev ? 0 : 6, right: next ? 0 : 6, borderTopLeftRadius: prev ? 0 : 18, borderBottomLeftRadius: prev ? 0 : 18, borderTopRightRadius: next ? 0 : 18, borderBottomRightRadius: next ? 0 : 18 }]} />}
               {!on && d.state !== "frozen" && <View style={[s.dot, d.state === "today" && { borderWidth: 2, borderColor: FLAME }, d.state === "away" && { opacity: 0.4 }]} />}
@@ -45,16 +45,19 @@ export function StreakCard({ week }: { week: NonNullable<Week> }) {
   const days = week.week_days ?? [];
   return (
     <View style={s.card} accessibilityRole="summary" accessibilityLabel={`${n} day streak`}>
-      <View style={{ alignItems: "center" }}>
-        <Flame size={72} dim={n < 1} />
-        <Text style={s.number}>{n}</Text>
-        <Text style={s.label}>{n === 1 ? "day streak" : "day streak"}</Text>
+      {/* Redesign (Martin, 21 Nov): the streak gets more room, warm and on top. */}
+      <View style={{ flexDirection: "row", alignItems: "center", gap: space(4) }}>
+        <Flame size={88} dim={n < 1} />
+        <View>
+          <Text style={s.number}>{n}</Text>
+          <Text style={s.label}>day streak</Text>
+        </View>
       </View>
       {days.length === 7 && <WeekRow days={days} />}
-      <T kind="small" style={{ textAlign: "center", marginTop: space(3) }}>
+      <T kind="small" style={{ marginTop: space(3), color: "#6B4100" }}>
         {n >= 2 ? `You kept your fridge up to date ${n} days in a row.` : n === 1 ? "Good start. Update your fridge again tomorrow to keep it going." : "Add a receipt, answer a question or mark a food today to start your streak."}
       </T>
-      {!week.streak_today && n >= 1 && <T kind="small" style={{ textAlign: "center", color: FLAME, marginTop: space(1) }}>Not done today yet: one tap keeps it alive.</T>}
+      {!week.streak_today && n >= 1 && <T kind="small" style={{ color: color.flameText, fontFamily: font.bodyBold, marginTop: space(1) }}>Not done today yet: one tap keeps it alive.</T>}
       {/* Streak freezes: a missed day uses one automatically (Martin, 18 November). */}
       <View style={s.freezes} accessibilityLabel={`${week.freezes ?? 0} of 2 streak freezes`}>
         {[0, 1].map((k) => (
@@ -105,18 +108,18 @@ export function StreakCelebration({ week }: { week: Week }) {
 }
 
 const s = StyleSheet.create({
-  card: { backgroundColor: color.glass, borderRadius: radius.l, borderWidth: 1, borderColor: color.edgeStrong, padding: space(5) },
-  number: { fontFamily: font.display, fontSize: 52, lineHeight: 58, color: FLAME, marginTop: space(1) },
-  label: { fontFamily: font.bodyBold, fontSize: size.l, color: FLAME, marginTop: -2 },
+  card: { backgroundColor: color.flameTint, borderRadius: radius.xl, padding: space(5) },
+  number: { fontFamily: font.display, fontSize: 60, lineHeight: 62, color: color.flameText, letterSpacing: -2 },
+  label: { fontFamily: font.bodyBold, fontSize: size.l, color: color.text, marginTop: -2 },
   week: { flexDirection: "row", alignSelf: "stretch", marginTop: space(4) },
   col: { flex: 1, alignItems: "center" },
   letter: { fontFamily: font.bodyBold, fontSize: size.xs, color: color.muted, marginBottom: space(1) },
   cell: { height: 36, alignSelf: "stretch", alignItems: "center", justifyContent: "center" },
   bar: { position: "absolute", top: 0, bottom: 0, backgroundColor: FLAME },
-  dot: { width: 30, height: 30, borderRadius: 15, backgroundColor: color.glassStrong },
-  tick: { color: "#fff", fontFamily: font.bodyBold, fontSize: 18 },
+  dot: { width: 30, height: 30, borderRadius: 15, backgroundColor: "#FBE3CC" },
+  tick: { color: "#FFFFFF", fontFamily: font.bodyBold, fontSize: 18 },
   freezes: { flexDirection: "row", alignItems: "center", gap: space(2), marginTop: space(4) },
   freeze: { width: 32, height: 32, borderRadius: 10, alignItems: "center", justifyContent: "center" },
-  scrim: { flex: 1, backgroundColor: "rgba(0,0,0,0.6)", alignItems: "center", justifyContent: "center", padding: space(5) },
+  scrim: { flex: 1, backgroundColor: "rgba(18,32,26,0.45)", alignItems: "center", justifyContent: "center", padding: space(5) },
   party: { width: "100%", maxWidth: 420, backgroundColor: color.deep, borderRadius: radius.l, borderWidth: 1, borderColor: color.edgeStrong, padding: space(6), alignItems: "center" },
 });

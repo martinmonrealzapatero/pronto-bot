@@ -16,6 +16,7 @@
 //   resume                   messages back on after a pause
 //   prefs   { week }         "Your week" and the Sunday summary on or off
 //   push    { subscription } where to send "something new is waiting"
+//   dishes  { ask? }         today's ideas as data (Home and dish screens); ask makes new ones first
 import "../_shared/edge-runtime.ts";
 import { sql } from "../_shared/db.ts";
 import { logError } from "../_shared/log.ts";
@@ -30,6 +31,7 @@ import { appIdea, appReport } from "../_shared/report.ts";
 import { weekLines, weekOff, weekSummary, rhythmLine } from "../_shared/week.ts";
 import { EmailMode, emailOn, modeOf, setEmailMode } from "../_shared/weekly-email.ts";
 import { planFor } from "../_shared/plan.ts";
+import { latestSuggestionToday, sendIdeas } from "../_shared/meals.ts";
 import { T } from "../_shared/texts.ts";
 import { exportData } from "../_shared/owner.ts";
 import { beliefs, chanceOf, clearAskKeyboard, confirmGone, confirmHave, quickCheck } from "../_shared/belief.ts";
@@ -316,6 +318,60 @@ Deno.serve(async (req) => {
 
       case "kitchen":
         return json({ items: await kitchen(pid) });
+
+      // Home and the dish screens (redesign, 21 Nov): today's ideas as data,
+      // so the app can show them as photo cards. With ask, new ideas are made
+      // first, the same way as asking in the chat (same filters, same checks).
+      // The typed "My way" words go to the model only, never stored or logged.
+      case "dishes": {
+        const [p] = await sql`select * from participants where id = ${pid}`;
+        if (p?.status !== "approved") return json({ dishes: null });
+        const tz = p.time_zone ?? "Europe/Rome";
+        const ask = body.ask && typeof body.ask === "object" ? body.ask as Record<string, unknown> : null;
+        let newIds: number[] = [];
+        if (ask) {
+          const [{ n }] = await sql`select count(*)::int as n from events where participant_id = ${pid} and event = 'app_dishes_asked' and at > now() - interval '1 day'`;
+          if (n >= 15) return json({ error: "That's a lot of ideas for one day. Try again tomorrow, or ask Pronto in the chat." }, 429);
+          const when = ["tonight", "lunch", "tomorrow"].includes(String(ask.when)) ? String(ask.when) : "tonight";
+          const mood = ["any", "quick", "light", "custom"].includes(String(ask.mood)) ? String(ask.mood) : "any";
+          const typed = mood === "custom" ? String(ask.text ?? "").replace(/\s+/g, " ").trim().slice(0, 300) : "";
+          const request = mood === "quick" ? "Something quick, ready in about 20 minutes."
+            : mood === "light" ? "Something light and fresh."
+            : typed ? `How I feel today: ${typed}` : undefined;
+          await logEvent(pid, "app_dishes_asked", { when, mood });
+          const out = await inAppRequest(() => sendIdeas(p as any, when === "lunch" ? "lunch" : "dinner", {
+            ...(request ? { request } : {}),
+            ...(mood === "quick" ? { minutes: 20 } : {}),
+            ...(when !== "tonight" ? { tomorrow: true } : {}),
+          }));
+          newIds = out.newIds;
+        }
+        const sid = await latestSuggestionToday(pid, tz);
+        if (!sid) return json({ dishes: null, feed: newIds.length ? await feed(pid, newIds) : [] });
+        const [s] = await sql`select id, slot, servings, options, tapped_option, outcome, sent_at from suggestions where id = ${sid}`;
+        const opts = (s.options ?? []) as any[];
+        const ids = [...new Set(opts.flatMap((o) => o.item_ids ?? []))];
+        const names = new Map<string, { name: string; icon: string | null }>(
+          (ids.length ? await sql`select id, name, icon from items where id = any(${ids}::uuid[])` : [])
+            .map((r: any) => [r.id, { name: shortName(r.name), icon: r.icon ?? null }]),
+        );
+        // The messages carrying this suggestion's buttons, so the app can tap them.
+        const recent = await sql`select id from app_messages where participant_id = ${pid} order by id desc limit 40`;
+        const msgs = await feed(pid, recent.map((r) => Number(r.id)));
+        const withData = (d: string) => msgs.filter((m) => m.buttons.flat().some((b) => b.data === d)).map((m) => m.id).pop() ?? null;
+        return json({
+          feed: newIds.length ? await feed(pid, newIds) : [],
+          dishes: {
+            id: s.id, slot: s.slot, servings: s.servings, outcome: s.outcome, chosen: s.tapped_option,
+            ideas_msg: withData(`s:${s.id}:1`), recipe_msg: withData(`k:${s.id}:cooked`),
+            options: opts.map((o, i) => ({
+              n: i + 1, title: o.title, emoji: o.emoji, minutes: o.minutes, note: o.note ?? o.reason ?? "",
+              uses: (o.item_ids ?? []).map((id: string) => names.get(id)).filter(Boolean),
+              to_buy: o.to_buy ?? [], recipe: o.recipe ?? null,
+            })),
+          },
+        });
+      }
 
       // The use-up plan for My fridge (plan-core.ts): the next home meals by
       // day with their main food, and what to freeze. Same plan as tonight's ideas.

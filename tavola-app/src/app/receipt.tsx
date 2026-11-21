@@ -40,7 +40,7 @@ export default function Receipt() {
       </View>
       {answers.length > 0 && (
         <View style={{ marginTop: space(6), alignItems: "flex-start" }}>
-          <Action kind="quiet" label="Back to the chat" onPress={() => router.navigate("/")} />
+          <Action kind="quiet" label="Back to the chat" onPress={() => router.navigate("/pronto")} />
         </View>
       )}
     </ScrollView>

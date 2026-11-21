@@ -38,7 +38,7 @@ export default function Report() {
         <T kind="hero">Thank you!</T>
         <T style={{ marginTop: space(3) }}>We have your report. We work on reports overnight, and if it's fixed, Pronto will tell you the next morning.</T>
         <View style={{ marginTop: space(6), gap: space(3) }}>
-          <Action kind="strong" label="Back to Pronto" onPress={() => { setWhat(""); setExpected(""); setShot(null); setState("idle"); router.navigate("/"); }} />
+          <Action kind="strong" label="Back to Pronto" onPress={() => { setWhat(""); setExpected(""); setShot(null); setState("idle"); router.navigate("/pronto"); }} />
           <Action kind="quiet" label="Report something else" onPress={() => { setWhat(""); setExpected(""); setShot(null); setState("idle"); }} />
         </View>
       </ScrollView>

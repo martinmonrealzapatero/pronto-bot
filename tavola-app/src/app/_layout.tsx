@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Image, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { Slot, router, usePathname } from "expo-router";
 import { SafeAreaProvider, useSafeAreaInsets } from "react-native-safe-area-context";
 import { useFonts } from "expo-font";
@@ -9,33 +9,30 @@ import { devMode, supabase } from "../lib/api";
 import { color, font, glow, size, space } from "../lib/theme";
 import SignIn from "../lib/sign-in";
 import { useFeed } from "../lib/feed";
-import { Avatar, T, styles, ring, ringRound } from "../lib/ui";
+import { Avatar, T, styles, ringRound } from "../lib/ui";
+import { ICONS } from "../lib/icons";
 import { Tour } from "../lib/Tour";
 import { StreakCelebration } from "../lib/Streak";
 import { setReportFrom } from "./report";
 
-// Three places, each "yours" (Martin, 17 November: it should feel personal),
-// and a + in the middle to add a receipt from anywhere.
+// Redesign (Martin, 21 Nov): Home asks what you feel like eating and shows
+// dishes; Kitchen holds the food (and Add a receipt); Pronto is the chat;
+// Profile has the streak and settings. Report stays during the pilot (18 Nov).
 const TABS = [
-  { href: "/", label: "My Pronto", say: "Chat with Pronto" },
-  { href: "/fridge", label: "My fridge", say: "Your fridge" },
-  { href: "/receipt", label: "Add receipt", say: "Add a receipt" },
-  { href: "/profile", label: "My profile", say: "Your profile" },
-  // During the pilot, reporting a problem has its own tab (Martin, 18 November).
+  { href: "/", label: "Home", say: "Home: what to eat" },
+  { href: "/fridge", label: "Kitchen", say: "Your kitchen" },
+  { href: "/pronto", label: "Pronto", say: "Chat with Pronto" },
+  { href: "/profile", label: "Profile", say: "Your profile" },
   { href: "/report", label: "Report", say: "Report a problem" },
 ] as const;
+// Screens reached from Home belong to the Home tab.
+const HOME = ["/", "/dishes", "/dish", "/cook"];
 
 function Icon({ href, on }: { href: string; on: boolean }) {
-  if (href === "/") return <View style={{ opacity: on ? 1 : 0.7 }}><Avatar size={26} /></View>;
-  if (href === "/report") return (
-    <View style={[s.plus, { backgroundColor: "rgba(242,140,56,0.18)" }]} importantForAccessibility="no"><Text style={{ fontSize: 16 }}>⚠️</Text></View>
-  );
-  if (href === "/receipt") return (
-    <View style={s.plus} importantForAccessibility="no"><Text style={s.plusText}>+</Text></View>
-  );
-  return (
-    <Text style={[s.icon, { opacity: on ? 1 : 0.6 }]} importantForAccessibility="no">{href === "/fridge" ? "🧊" : "👤"}</Text>
-  );
+  if (href === "/pronto") return <View style={{ opacity: on ? 1 : 0.8 }}><Avatar size={26} /></View>;
+  const pic = href === "/" ? ICONS["🍽️"] : href === "/fridge" ? ICONS["🧺"] : null;
+  if (pic) return <Image source={pic} style={{ width: 24, height: 24, opacity: on ? 1 : 0.75 }} importantForAccessibility="no" />;
+  return <Text style={[s.icon, { opacity: on ? 1 : 0.7 }]} importantForAccessibility="no">{href === "/report" ? "⚠️" : "👤"}</Text>;
 }
 
 function TabBar() {
@@ -44,14 +41,13 @@ function TabBar() {
   return (
     <View style={[s.bar, glow.tabBar, { paddingBottom: Math.max(insets.bottom, space(2)) }]} accessibilityRole="tablist">
       {TABS.map((t) => {
-        const on = t.href === "/" ? path === "/" : path.startsWith(t.href);
+        const on = t.href === "/" ? HOME.includes(path) : path.startsWith(t.href);
         return (
           <Pressable key={t.href} accessibilityRole="tab" accessibilityLabel={t.say} accessibilityState={{ selected: on }}
             onPress={() => { if (t.href === "/report") setReportFrom(path); router.navigate(t.href); }}
-            style={({ focused }: any) => [s.tab, ringRound(focused)]}>
+            style={({ focused }: any) => [s.tab, on && s.tabOn, ringRound(focused)]}>
             <Icon href={t.href} on={on} />
-            <Text style={[s.tabText, on && { color: color.text, fontFamily: font.bodyBold }]}>{t.label}</Text>
-            <View style={[s.dot, on && { backgroundColor: color.mint }]} />
+            <Text style={[s.tabText, on && { color: "#0B4A30", fontFamily: font.bodyBold }]}>{t.label}</Text>
           </Pressable>
         );
       })}
@@ -107,15 +103,13 @@ export default function Root() {
 
 const s = StyleSheet.create({
   bar: {
-    flexDirection: "row", borderTopWidth: 1, borderTopColor: color.edge, backgroundColor: "rgba(12,19,17,0.94)",
-    paddingTop: space(2), justifyContent: "space-around",
+    flexDirection: "row", borderTopWidth: 1, borderTopColor: color.edge, backgroundColor: "#FFFFFF",
+    paddingTop: space(2), paddingHorizontal: space(2), justifyContent: "space-around",
   },
-  tab: { flex: 1, alignItems: "center", gap: 3, minHeight: 52, justifyContent: "center", maxWidth: 160 },
-  icon: { fontSize: 22, lineHeight: 26 },
+  tab: { flex: 1, alignItems: "center", gap: 2, minHeight: 52, justifyContent: "center", maxWidth: 120, borderRadius: 22, marginHorizontal: 2 },
+  tabOn: { backgroundColor: color.leaf },
+  icon: { fontSize: 20, lineHeight: 24 },
   tabText: { fontFamily: font.body, fontSize: size.xs, color: color.muted },
-  plus: { width: 30, height: 30, borderRadius: 15, backgroundColor: color.mint, alignItems: "center", justifyContent: "center" },
-  plusText: { fontFamily: font.bodyBold, fontSize: 22, lineHeight: 24, color: color.ink ?? "#0b1210" },
-  dot: { width: 4, height: 4, borderRadius: 2, backgroundColor: "transparent" },
 });
 
 // The streak celebration, anywhere in the app, but never on top of the tour.

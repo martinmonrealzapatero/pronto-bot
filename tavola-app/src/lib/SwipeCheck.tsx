@@ -97,7 +97,7 @@ export function SwipeCheck({ foods, onAnswer, onClose }: {
 }
 
 const s = StyleSheet.create({
-  scrim: { ...StyleSheet.absoluteFill, backgroundColor: "rgba(0,0,0,0.55)" },
+  scrim: { ...StyleSheet.absoluteFill, backgroundColor: "rgba(18,32,26,0.45)" },
   sheet: { position: "absolute", left: 0, right: 0, bottom: 0, padding: space(6), paddingBottom: space(10), gap: space(4), backgroundColor: color.deep, borderTopLeftRadius: radius.xl, borderTopRightRadius: radius.xl },
   card: { alignSelf: "center", width: 240, minHeight: 230, borderRadius: radius.l, alignItems: "center", justifyContent: "center", gap: space(3), padding: space(5), backgroundColor: color.glassStrong },
   name: { fontFamily: font.display, fontSize: size.l, color: color.text, textAlign: "center" },
