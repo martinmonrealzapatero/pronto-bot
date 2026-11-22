@@ -114,11 +114,12 @@ Martin is out of usage. When he says to continue, start here. Add new requests b
 - Tabs: My Pronto, My fridge, + Add receipt, My profile.
 - Shelves say what's on them.
 
-## Redesign, 21 Nov (built, NOT live yet)
+## Redesign, 21-22 Nov (LIVE since 22 Nov, 21:00)
 
 Branch principles-and-app (latest commit below). White and green look; floating tab bar with line icons: Home, Kitchen, Pronto, Profile, Report (Report marked "Only during the pilot").
 22 Nov, from Martin's comments on the mockup: bottom bar, Profile, chat and Kitchen rebuilt to match the mockup (no emoji icons; Kitchen = title, search, Use first button holding the plan and checks, group buttons, Add a receipt).
 Home: food photo, "What do you feel like eating tonight?", when + mood (Anything, Quick, Light, My way with typed words), dishes as photo cards (dishes.tsx), dish page (dish.tsx), Cook with me with timers (cook.tsx). Kitchen: groups as picture buttons of the foods inside; plan folded. Profile: sections open on tap, streak card on top. Pronto: the chat, with the chef-hat fridge face.
 New server action `dishes` (app/index.tsx). Dish photos bundled in tavola-app/assets/dishes (Pexels/Unsplash, see SOURCE.md); dishes without a matching photo show their food picture on green.
-To go live (needs Martin's yes): 1) run "Deploy to test" on branch principles-and-app (server first: the new Home needs `dishes`), 2) publish the web app (scripts/publish-web.sh).
+Went live 22 Nov with Martin's yes: server deploy run 45063648075, web app commit e5767a4 on the tavola site. Also live: plan shows the next two meals with all their foods (tonight follows today's real ideas), streak counts only kitchen changes, "Streak freezes" wording, "See the dishes" button on ideas in the chat.
+Open: Martin to say whether the Kitchen group alternative (canvas artboard 5b) is worth building.
 Later: real photo per dish from Unsplash/Pexels needs an API key and one line in the privacy notice (the photo service would see dish names and the person's phone loads the image from it).
