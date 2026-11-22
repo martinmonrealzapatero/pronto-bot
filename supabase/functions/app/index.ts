@@ -384,8 +384,38 @@ Deno.serve(async (req) => {
         // "Tomorrow (Thu)": the panel couldn't tell which day "Friday" was from "Tomorrow".
         const label = (n: number) => n === 0 ? "Tonight" : n === 1 ? `Tomorrow (${wd(1, "short")})` : wd(n, "long");
         const food = (i: { id: string; name: string }) => ({ id: i.id, name: shortName(i.name) });
+        // Tonight follows today's real ideas (Martin, 22 Nov): when Pronto has
+        // suggested dishes today, tonight's row lists only the planned foods
+        // those dishes use (plus any other food they use that goes off within
+        // 2 days), and names the chosen dish, so the plan never promises a
+        // food the ideas don't cook.
+        const sid = await latestSuggestionToday(pid, tz);
+        let tonight: { dish: string | null; foods: { id: string; name: string }[] } | null = null;
+        if (sid) {
+          const [sg] = await sql`select options, tapped_option, slot from suggestions where id = ${sid}`;
+          const opts = ((sg?.options ?? []) as any[]);
+          const pick = sg?.tapped_option ? opts[sg.tapped_option - 1] : null;
+          const used = new Set<string>((pick ? [pick] : opts).flatMap((o) => o.item_ids ?? []));
+          const day0 = plan.meals.find((m) => m.day === 0);
+          const planned = [...(day0?.main ?? []), ...(day0?.sides ?? []), ...plan.tonight, ...plan.tonightSides].filter((i) => used.has(i.id));
+          const extra = used.size ? await sql`
+            select id, name from items where id = any(${[...used]}::uuid[]) and participant_id = ${pid} and status <> 'gone'
+              and est_use_by is not null and est_use_by <= (now() at time zone ${tz})::date + 2` : [];
+          const seen = new Set<string>();
+          const foods = ([...planned, ...extra] as { id: string; name: string }[]).filter((i) => !seen.has(i.id) && seen.add(i.id)).map(food);
+          if (foods.length || pick) tonight = { dish: pick?.title ?? null, foods };
+        }
+        const days = plan.meals.slice(0, 5).map((m) => ({ day: m.day, label: label(m.day), main: m.main.map(food), sides: m.sides.map(food) }));
+        if (tonight) {
+          const row = { day: 0, label: "Tonight", main: tonight.foods, sides: [] as { id: string; name: string }[], dish: tonight.dish };
+          const i = days.findIndex((d) => d.day === 0);
+          if (i >= 0) days[i] = row; else days.unshift(row);
+          // A food now cooked tonight isn't planned again later in the week.
+          const ids = new Set(tonight.foods.map((f) => f.id));
+          for (const d of days) if (d.day > 0) { d.main = d.main.filter((f) => !ids.has(f.id)); d.sides = d.sides.filter((f) => !ids.has(f.id)); }
+        }
         return json({ plan: {
-          days: plan.meals.slice(0, 5).map((m) => ({ day: m.day, label: label(m.day), main: m.main.map(food), sides: m.sides.map(food) })),
+          days: days.filter((d) => d.day === 0 || d.main.length || d.sides.length),
           freeze: plan.freeze.map(food),
           later: plan.freezeLater.map(food),
           at_risk: plan.atRisk.map(food),

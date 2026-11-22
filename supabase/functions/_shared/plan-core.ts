@@ -16,7 +16,9 @@
 // 4. Tonight's ideas may use any main food whose swap into tonight keeps the
 //    whole plan working (so whichever idea is picked, the week still works).
 // 5. Sides (veg, leaves, opened sauces) due within 3 days go with the meals
-//    before their dates.
+//    before their dates, up to 3 a meal. Fruit and veg that keep (avocado,
+//    peppers…) join as sides once they're due within 2 days (Martin, 22 Nov:
+//    a ripe avocado belongs in tonight's plan).
 
 export type PlanItem = {
   id: string; name: string; food_group: string; est_use_by: Date | string | null;
@@ -124,10 +126,11 @@ export function makePlan(items: PlanItem[], today: string, servings: number, day
     if (!t0Unit || t0Unit.due >= days[n]) tonight.push(u.item);
   });
   // Without a plan for tonight (nothing due), any free day keeps the rest working.
-  const sides = items.filter((i) => isSide(i) && (dueOf(i) ?? 99) >= 0 && (dueOf(i) ?? 99) <= 3)
+  const sides = items.filter((i) => (isSide(i) && (dueOf(i) ?? 99) >= 0 && (dueOf(i) ?? 99) <= 3)
+      || (!i.is_staple && i.food_group === "fruit_veg_hardy" && (dueOf(i) ?? 99) >= 0 && (dueOf(i) ?? 99) <= 2))
     .sort((a, b) => (dueOf(a) ?? 0) - (dueOf(b) ?? 0));
   for (const s of sides) {
-    const m = meals.find((x) => x.day <= (dueOf(s) ?? 0) && x.sides.length < 2);
+    const m = meals.find((x) => x.day <= (dueOf(s) ?? 0) && x.sides.length < 3);
     if (m) m.sides.push(s);
   }
   meals.sort((a, b) => a.day - b.day);

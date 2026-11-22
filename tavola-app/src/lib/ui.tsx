@@ -111,6 +111,13 @@ export function Message({ item, onTap, busy, plain }: { item: FeedItem; onTap: (
       <Avatar />
       <View style={[styles.bubble, glow.cream]}>
         <Rich value={item.text} html={item.html} on="cream" />
+        {/* Dish ideas: open them as photo cards (Martin, 22 Nov: the main way to show them). */}
+        {buttons.some((b) => /^s:[^:]+:1$/.test(b.data ?? "")) && (
+          <Pressable accessibilityRole="button" accessibilityLabel="See these dishes with photos" onPress={() => router.navigate("/dishes")}
+            style={({ pressed, focused }: any) => [styles.seeDishes, pressed && { opacity: 0.85 }, ring(focused)]}>
+            <Text style={styles.seeDishesText}>See the dishes  ›</Text>
+          </Pressable>
+        )}
         {buttons.length > 0 && (
           <View style={styles.buttons}>
             {buttons.map((b, n) => <Action key={n} on="cream" label={b.text} disabled={busy && !leaves(b)} onPress={() => press(b, onTap)} />)}
@@ -185,6 +192,8 @@ export const styles = StyleSheet.create({
   focusRound: { outlineStyle: "solid", outlineWidth: 3, outlineColor: color.mint, borderRadius: radius.m } as any,
   actionText: { fontFamily: font.bodyBold, fontSize: size.s, color: color.text },
   row: { flexDirection: "row", alignItems: "flex-end", gap: space(2), marginTop: space(4) },
+  seeDishes: { minHeight: 48, borderRadius: radius.pill, backgroundColor: color.mint, alignItems: "center", justifyContent: "center", paddingHorizontal: space(5) },
+  seeDishesText: { fontFamily: font.bodyBold, fontSize: size.m, color: color.onMint },
   bubble: {
     flexShrink: 1, maxWidth: 480, backgroundColor: "#FFFFFF", borderRadius: 20, borderBottomLeftRadius: 6,
     paddingVertical: space(3.5), paddingHorizontal: space(4), gap: space(3),

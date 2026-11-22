@@ -48,7 +48,7 @@ export function StreakCard({ week, onUpdate }: { week: NonNullable<Week>; onUpda
   const days = week.week_days ?? [];
   const freezes = week.freezes ?? 0;
   return (
-    <View style={s.card} accessibilityRole="summary" accessibilityLabel={`${n} day streak, ${freezes} of 2 streak freezes`}>
+    <View style={s.card} accessibilityRole="summary" accessibilityLabel={`${n} day streak, ${freezes} of 2 streak freezes. A day counts when you change your kitchen.`}>
       <View style={{ flexDirection: "row", alignItems: "center", gap: space(3) }}>
         <Flame size={72} dim={n < 1} />
         <View>
@@ -56,7 +56,7 @@ export function StreakCard({ week, onUpdate }: { week: NonNullable<Week>; onUpda
           <Text style={s.label}>day streak</Text>
         </View>
         <View style={{ marginLeft: "auto", alignItems: "flex-end" }}>
-          <Text style={s.small}>FREEZES</Text>
+          <Text style={s.small}>STREAK FREEZES</Text>
           <Text style={s.freezeCount}>{`${freezes} of 2`}</Text>
         </View>
       </View>
@@ -77,11 +77,11 @@ export function StreakCard({ week, onUpdate }: { week: NonNullable<Week>; onUpda
         </View>
       )}
       <T kind="small" style={{ marginTop: space(3), color: "#6B4100" }}>
-        {!week.streak_today && n >= 1 ? "Not done today yet: one update keeps it alive."
+        {!week.streak_today && n >= 1 ? "Not done today yet: one change to your kitchen keeps it alive."
           : n >= 2 ? `You kept your kitchen up to date ${n} days in a row.` : n === 1 ? "Good start. Update your kitchen again tomorrow to keep it going."
           : "Add a receipt, answer a question or mark a food today to start your streak."}
       </T>
-      {freezes > 0 && <T kind="small" style={{ color: "#6B4100" }}>A missed day uses a freeze, so it won't break your streak.</T>}
+      <T kind="small" style={{ color: "#6B4100" }}>{freezes > 0 ? "A missed day uses a streak freeze, so it won't break your streak. " : ""}You earn a streak freeze for every 7 days in a row.</T>
       {!week.streak_today && onUpdate && (
         <Pressable accessibilityRole="button" onPress={onUpdate} style={({ pressed, focused }: any) => [s.update, pressed && { opacity: 0.85 }, ring(focused)]}>
           <Text style={s.updateText}>Update my kitchen</Text>

@@ -165,7 +165,8 @@ export default function Profile() {
       {approved && week && (
         <View style={{ marginTop: space(5) }}>
           <Fold icon="leaf" title="This week you saved"
-            sub={(week as any).used > 0 ? `${(week as any).used_eur >= 1 ? `€${(week as any).used_eur} · ` : ""}${(week as any).used} ${(week as any).used === 1 ? "food" : "foods"} used in time${(week as any).meals > 0 ? ` · ${(week as any).meals} ${(week as any).meals === 1 ? "meal" : "meals"} at home` : ""}` : "Use a food before its date and it counts here"}>
+            sub={(week as any).used > 0 ? `${(week as any).used_eur >= 1 ? `€${(week as any).used_eur} of food not wasted · ` : ""}${(week as any).used} ${(week as any).used === 1 ? "food" : "foods"} used in time` : "Food you use before it goes off counts here"}>
+            <T kind="small">{"What this means: food you used up before its date, so it didn't end up in the bin. The amount is roughly what that food cost you."}</T>
             {(week as any).used > 0 ? (
               <>
                 <Text style={[s.mid, { color: color.mint }]}>{(week as any).used_eur >= 1 ? `€${(week as any).used_eur}` : (week as any).used}</Text>
@@ -173,7 +174,7 @@ export default function Profile() {
               </>
             ) : <T kind="small">Use a food before its date and it counts here.</T>}
             {(week as any).meals > 0 && <T kind="small">{`${(week as any).meals} ${(week as any).meals === 1 ? "meal" : "meals"} cooked at home`}</T>}
-            <T kind="small" style={{ marginTop: space(2) }}>{week.note} A missed day uses a streak freeze, and days away don't count.</T>
+            <T kind="small" style={{ marginTop: space(2) }}>{week.note} Your streak counts the days you change your kitchen: add a receipt, mark a food, or cook from it.</T>
           </Fold>
         </View>
       )}

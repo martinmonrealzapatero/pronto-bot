@@ -16,9 +16,12 @@ import { sql } from "./db.ts";
 
 // Things the person did themselves that keep their kitchen list true.
 // Pronto's own guesses (a meal assumed cooked after 12 hours) never count.
+// Only days the person changed their kitchen count (Martin, 22 Nov): adding
+// food, marking or correcting it, answering a check about it, or cooking
+// (which uses foods up). Choosing an idea, eating out or skipping doesn't.
 export const UPKEEP_EVENTS = [
   "receipt_received", "confirm_ok", "photo_received",
-  "option_tapped", "cooked_confirmed", "cooked_other", "meal_eaten_message", "ate_out", "skipped",
+  "cooked_confirmed", "cooked_other", "meal_eaten_message",
   "fridge_updated", "kitchen_item", "item_binned", "opened_by_message", "freeze_done", "freezer_update", "defrost_done",
   "stock_answer", "left_check_answer", "lunch_check_answer", "bin_answer",
   "check_answer", "item_cleared", "missing_marked",

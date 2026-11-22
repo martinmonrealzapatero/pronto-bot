@@ -87,7 +87,7 @@ function Row({ item, onOpen }: { item: Item; onOpen: () => void }) {
 }
 
 type PlanFood = { id: string; name: string };
-type PlanView = { days: { day: number; label: string; main: PlanFood[]; sides: PlanFood[] }[]; freeze: PlanFood[]; later: PlanFood[]; at_risk: PlanFood[] } | null;
+type PlanView = { days: { day: number; label: string; main: PlanFood[]; sides: PlanFood[]; dish?: string | null }[]; freeze: PlanFood[]; later: PlanFood[]; at_risk: PlanFood[] } | null;
 
 // Each group's colour behind its pictures (redesign, 21 Nov).
 const PLACE: Partial<Record<Spot, string>> = { freezer: "Frozen", counter: "On the counter", pantry: "In the cupboard", door: "Fridge door" };
@@ -124,7 +124,7 @@ export default function Fridge() {
   useEffect(() => { call<{ plan: PlanView }>("plan").then((r) => setPlan(r.plan ?? null)).catch(() => {}); }, [items]);
   // Which group is open (null: the buttons). The plan starts folded (21 Nov: buttons first, details on tap).
   const [shown, setShown] = useState<Spot | null>(null);
-  const [planOpen, setPlanOpen] = useState(true);
+  const [planOpen, setPlanOpen] = useState(false);
   const [useOpen, setUseOpen] = useState(false);
 
   useFocusEffect(useCallback(() => { feed.loadKitchen().catch(() => {}); }, []));
@@ -284,20 +284,30 @@ export default function Fridge() {
             {/* The plan so nothing goes off (plan-core.ts), the same one tonight's ideas follow. */}
             {plan && (plan.days.length > 0 || plan.freeze.length > 0) && (
               <View style={{ marginTop: space(5) }} accessibilityLabel="Plan so nothing goes off">
-                <Pressable accessibilityRole="button" accessibilityState={{ expanded: planOpen }} onPress={() => setPlanOpen(!planOpen)}
-                  style={({ focused }: any) => [{ flexDirection: "row", alignItems: "center" }, ring(focused)]}>
-                  <T kind="heading" style={{ flex: 1 }}>Plan so nothing goes off</T>
-                  <Text style={s.foldWord}>{planOpen ? "Hide ▾" : "Show ▸"}</Text>
-                </Pressable>
-                {!planOpen && <T kind="small">{plan.freeze.length ? `${plan.freeze.length} to freeze today · ` : ""}{plan.days[0] ? `${plan.days[0].label}: ${plan.days[0].main.map((f) => f.name).join(" and ")}` : "Tap to see it"}</T>}
-                {planOpen && <T kind="small" style={{ marginBottom: space(3), marginTop: space(1) }}>A suggestion, soonest date first. Tonight's ideas follow it, and it updates as you cook or freeze.</T>}
-                {planOpen && plan.days.map((d) => (
-                  <View key={d.day} style={s.planRow}>
-                    <Text style={[s.planDay, d.day === 0 && { color: color.mint }]}>{d.label}</Text>
-                    <Text style={s.planFood}>{d.main.map((f) => f.name).join(" and ")}</Text>
-                  </View>
-                ))}
-                {planOpen && plan.freeze.map((f) => {
+                {/* The next two meals with every food they use (Martin, 22 Nov);
+                    tonight follows today's real ideas (app/index.ts, plan). */}
+                <T kind="heading">Plan so nothing goes off</T>
+                <T kind="small" style={{ marginBottom: space(3), marginTop: space(1) }}>Your next meals, soonest date first. Tonight's dishes follow it.</T>
+                {(planOpen ? plan.days : plan.days.slice(0, 2)).map((d) => {
+                  const foods = [...d.main, ...d.sides].map((f) => f.name);
+                  const list = foods.length > 1 ? `${foods.slice(0, -1).join(", ")} and ${foods[foods.length - 1]}` : foods[0] ?? "";
+                  return (
+                    <View key={d.day} style={s.planRow}>
+                      <Text style={[s.planDay, d.day === 0 && { color: color.mint }]}>{d.label}</Text>
+                      <View style={{ flex: 1 }}>
+                        {!!d.dish && <Text style={[s.planFood, { fontFamily: font.bodyBold }]}>{d.dish}</Text>}
+                        <Text style={s.planFood}>{d.dish ? `with your ${list.toLowerCase()}` : list || "Any of tonight's dishes"}</Text>
+                      </View>
+                    </View>
+                  );
+                })}
+                {plan.days.length > 2 && (
+                  <Pressable accessibilityRole="button" accessibilityState={{ expanded: planOpen }} onPress={() => setPlanOpen(!planOpen)}
+                    style={({ focused }: any) => [{ paddingVertical: space(2) }, ring(focused)]}>
+                    <Text style={s.foldWord}>{planOpen ? "Show less ▴" : `The rest of the week (${plan.days.length - 2} more) ▾`}</Text>
+                  </Pressable>
+                )}
+                {plan.freeze.map((f) => {
                   const it = all.find((i) => i.id === f.id);
                   return (
                     <View key={f.id} style={[s.planRow, { alignItems: "center" }]}>
@@ -307,10 +317,10 @@ export default function Fridge() {
                     </View>
                   );
                 })}
-                {planOpen && plan.freeze.length === 0 && plan.later.length === 0 && plan.at_risk.length === 0 && (
+                {plan.freeze.length === 0 && plan.later.length === 0 && plan.at_risk.length === 0 && (
                   <T kind="small" style={{ marginTop: space(2) }}>Everything fits before its date: nothing to freeze.</T>
                 )}
-                {planOpen && (plan.later.length > 0 || plan.at_risk.length > 0) && (
+                {(plan.later.length > 0 || plan.at_risk.length > 0) && (
                   <T kind="small" style={{ marginTop: space(2) }}>
                     {`No meal for ${[...plan.later, ...plan.at_risk].map((f) => f.name.toLowerCase()).join(" or ")} before its date yet. ${plan.later.length ? "If that doesn't change, freeze it a day or two before." : ""}`.trim()}
                   </T>

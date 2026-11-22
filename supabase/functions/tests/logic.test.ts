@@ -817,6 +817,16 @@ Deno.test("weekly email: soonest first, at most 12 lines", () => {
 // --- Use-up plan -----------------------------------------------------------------
 import { makePlan, mealDays } from "../_shared/plan-core.ts";
 
+Deno.test("plan: a ripe avocado joins tonight as a side; one that keeps doesn't (Martin, 22 Nov)", () => {
+  const t = "2026-11-22";
+  const d = (n: number) => new Date(Date.parse(`${t}T00:00:00Z`) + n * 864e5);
+  const it = (name: string, g: string, n: number) => ({ id: name, name, food_group: g, est_use_by: d(n), portions: 1 });
+  const p = makePlan([it("Minced beef", "raw_meat", 1), it("Avocado", "fruit_veg_hardy", 0), it("Spinach", "leafy", 1), it("Potatoes", "fruit_veg_hardy", 20)], t, 1, mealDays(1, 1));
+  assertEquals(p.meals[0].main.map((i) => i.name), ["Minced beef"]);
+  assertEquals(p.meals[0].sides.map((i) => i.name), ["Avocado", "Spinach"]);
+  assertEquals(p.tonightSides.map((i) => i.name), ["Avocado", "Spinach"]);
+});
+
 Deno.test("plan: earliest date first, every main food has a meal, nothing to freeze when it fits", () => {
   const t = "2026-11-18";
   const d = (n: number) => new Date(Date.parse(`${t}T00:00:00Z`) + n * 864e5);
