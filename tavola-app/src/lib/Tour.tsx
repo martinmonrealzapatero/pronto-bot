@@ -11,13 +11,13 @@ import { useFeed } from "./feed";
 import { Action, T } from "./ui";
 import { color, font, glow, radius, size, space } from "./theme";
 
-// tab: which tab the arrow points at (0 Home, 1 Kitchen, 2 Pronto, 3 Profile, 4 Report).
+// tab: which tab the arrow points at (0 Home, 1 Kitchen, 2 Pronto, 3 Profile).
 const STEPS = [
   { tab: 1, go: "/fridge", title: "1 · Add a receipt", text: "In Kitchen, tap Add a receipt and take a photo of your supermarket receipt. Pronto fills your kitchen for you." },
   { tab: 0, go: "/", title: "2 · What to eat", text: "On Home, say when and how you feel. Pronto shows dishes from your food, with the recipe and a step-by-step mode." },
   { tab: 2, go: "/pronto", title: "3 · Talk to Pronto", text: "Type or say what you ate, opened or threw away, or ask anything about your food." },
 ];
-const TAB_BAR = 64;
+const TAB_BAR = 84; // the floating bar and its margin
 
 export function Tour() {
   const feed = useFeed();

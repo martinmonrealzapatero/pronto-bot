@@ -10,47 +10,43 @@ import { color, font, glow, size, space } from "../lib/theme";
 import SignIn from "../lib/sign-in";
 import { useFeed } from "../lib/feed";
 import { Avatar, T, styles, ringRound } from "../lib/ui";
-import { ICONS } from "../lib/icons";
 import { Tour } from "../lib/Tour";
 import { StreakCelebration } from "../lib/Streak";
-import { setReportFrom } from "./report";
 
 // Redesign (Martin, 21 Nov): Home asks what you feel like eating and shows
 // dishes; Kitchen holds the food (and Add a receipt); Pronto is the chat;
-// Profile has the streak and settings. Report stays during the pilot (18 Nov).
+// Profile has the streak and settings. Martin, 22 Nov: the bar as in the
+// mockup, a floating white pill with line icons, no emoji, four tabs. Report
+// a problem moved into Profile.
 const TABS = [
-  { href: "/", label: "Home", say: "Home: what to eat" },
-  { href: "/fridge", label: "Kitchen", say: "Your kitchen" },
-  { href: "/pronto", label: "Pronto", say: "Chat with Pronto" },
-  { href: "/profile", label: "Profile", say: "Your profile" },
-  { href: "/report", label: "Report", say: "Report a problem" },
+  { href: "/", label: "Home", say: "Home: what to eat", icon: require("../../assets/tabs/home.png") },
+  { href: "/fridge", label: "Kitchen", say: "Your kitchen", icon: require("../../assets/tabs/kitchen.png") },
+  { href: "/pronto", label: "Pronto", say: "Chat with Pronto", icon: require("../../assets/tabs/pronto.png") },
+  { href: "/profile", label: "Profile", say: "Your profile", icon: require("../../assets/tabs/profile.png") },
 ] as const;
-// Screens reached from Home belong to the Home tab.
+// Screens reached from a tab belong to it.
 const HOME = ["/", "/dishes", "/dish", "/cook"];
-
-function Icon({ href, on }: { href: string; on: boolean }) {
-  if (href === "/pronto") return <View style={{ opacity: on ? 1 : 0.8 }}><Avatar size={26} /></View>;
-  const pic = href === "/" ? ICONS["🍽️"] : href === "/fridge" ? ICONS["🧺"] : null;
-  if (pic) return <Image source={pic} style={{ width: 24, height: 24, opacity: on ? 1 : 0.75 }} importantForAccessibility="no" />;
-  return <Text style={[s.icon, { opacity: on ? 1 : 0.7 }]} importantForAccessibility="no">{href === "/report" ? "⚠️" : "👤"}</Text>;
-}
+const PROFILE = ["/profile", "/report"];
 
 function TabBar() {
   const path = usePathname();
   const insets = useSafeAreaInsets();
   return (
-    <View style={[s.bar, glow.tabBar, { paddingBottom: Math.max(insets.bottom, space(2)) }]} accessibilityRole="tablist">
-      {TABS.map((t) => {
-        const on = t.href === "/" ? HOME.includes(path) : path.startsWith(t.href);
-        return (
-          <Pressable key={t.href} accessibilityRole="tab" accessibilityLabel={t.say} accessibilityState={{ selected: on }}
-            onPress={() => { if (t.href === "/report") setReportFrom(path); router.navigate(t.href); }}
-            style={({ focused }: any) => [s.tab, on && s.tabOn, ringRound(focused)]}>
-            <Icon href={t.href} on={on} />
-            <Text style={[s.tabText, on && { color: "#0B4A30", fontFamily: font.bodyBold }]}>{t.label}</Text>
-          </Pressable>
-        );
-      })}
+    <View style={[s.wrap, { paddingBottom: Math.max(insets.bottom, space(3)) }]}>
+      <View style={[s.bar, glow.tabBar]} accessibilityRole="tablist">
+        {TABS.map((t) => {
+          const on = t.href === "/" ? HOME.includes(path) : t.href === "/profile" ? PROFILE.some((x) => path.startsWith(x)) : path.startsWith(t.href);
+          const tint = on ? "#0B4A30" : color.muted;
+          return (
+            <Pressable key={t.href} accessibilityRole="tab" accessibilityLabel={t.say} accessibilityState={{ selected: on }}
+              onPress={() => router.navigate(t.href)}
+              style={({ focused }: any) => [s.tab, on && s.tabOn, ringRound(focused)]}>
+              <Image source={t.icon} style={{ width: 22, height: 22, tintColor: tint }} importantForAccessibility="no" />
+              <Text style={[s.tabText, { color: tint }, on && { fontFamily: font.bodyBold }]}>{t.label}</Text>
+            </Pressable>
+          );
+        })}
+      </View>
     </View>
   );
 }
@@ -102,14 +98,14 @@ export default function Root() {
 }
 
 const s = StyleSheet.create({
+  wrap: { backgroundColor: color.night, paddingTop: space(2), paddingHorizontal: space(4) },
   bar: {
-    flexDirection: "row", borderTopWidth: 1, borderTopColor: color.edge, backgroundColor: "#FFFFFF",
-    paddingTop: space(2), paddingHorizontal: space(2), justifyContent: "space-around",
+    flexDirection: "row", alignItems: "center", justifyContent: "space-around", backgroundColor: "#FFFFFF",
+    borderRadius: 34, minHeight: 68, paddingHorizontal: 6, width: "100%", maxWidth: 520, alignSelf: "center",
   },
-  tab: { flex: 1, alignItems: "center", gap: 2, minHeight: 52, justifyContent: "center", maxWidth: 120, borderRadius: 22, marginHorizontal: 2 },
+  tab: { alignItems: "center", gap: 2, minHeight: 52, minWidth: 64, justifyContent: "center", borderRadius: 26, paddingHorizontal: space(3) },
   tabOn: { backgroundColor: color.leaf },
-  icon: { fontSize: 20, lineHeight: 24 },
-  tabText: { fontFamily: font.body, fontSize: size.xs, color: color.muted },
+  tabText: { fontFamily: font.body, fontSize: 12 },
 });
 
 // The streak celebration, anywhere in the app, but never on top of the tour.
