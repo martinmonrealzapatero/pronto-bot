@@ -1,15 +1,15 @@
 // Home (redesign, Martin 21 Nov, in the style of the Marriott app with
 // Careem's round categories): a big food photo, a question ("What do you
 // feel like eating tonight?"), when and a mood, then a few dishes from the
-// person's kitchen as photo cards (dishes.tsx). The photo is the top dish
-// when there are ideas today, so it matches what's in the kitchen.
+// person's kitchen as photo cards (dishes.tsx). The photo changes each time
+// the app opens (Martin, 22 Nov).
 import { useCallback, useEffect, useState } from "react";
 import { Image, ImageBackground, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { router, useFocusEffect } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { SignedOut, supabase } from "../lib/api";
 import { useFeed } from "../lib/feed";
-import { Ask, HERO, MOOD, photoFor, useDishes } from "../lib/dishes";
+import { Ask, HERO, MOOD, useCook, useDishes } from "../lib/dishes";
 import { FoodIcon } from "../lib/FoodIcon";
 import { Avatar, Busy, T, ring, ringRound } from "../lib/ui";
 import { color, font, radius, size, space, web } from "../lib/theme";
@@ -48,9 +48,10 @@ export default function Home() {
   // "Use first": what goes off soonest, as small pictures under the question.
   const soon = items.filter((i) => i.storage !== "freezer" && i.days_left !== null && i.days_left >= 0 && i.days_left <= 3)
     .sort((a, b) => a.days_left! - b.days_left!).slice(0, 3);
-  const top = d.dishes?.options?.[0];
-  const hero = (top && photoFor(top.title)) || HERO;
+  const session = useCook();
+  const hero = HERO;
   const ready = !!d.dishes?.options?.length && d.dishes.outcome !== "cooked";
+  const cooking = !!session && session.sid === d.dishes?.id && d.dishes?.outcome !== "cooked";
   const busy = !!d.busy;
   const custom = mood === "custom";
 
@@ -80,7 +81,7 @@ export default function Home() {
   return (
     <ScrollView style={{ flex: 1, backgroundColor: color.night }} contentContainerStyle={{ flexGrow: 1 }} keyboardShouldPersistTaps="handled">
       <ImageBackground source={hero} style={{ minHeight: 720, flexGrow: 1 }} resizeMode="cover"
-        accessibilityLabel={top ? `Photo of a dish like ${top.title}` : "A colourful bowl of fresh food"}>
+        accessibilityLabel="A photo of fresh food">
         <View style={[s.shade, web({ backgroundImage: "linear-gradient(180deg, rgba(5,28,17,0.55) 0%, rgba(5,28,17,0.12) 20%, rgba(5,28,17,0.25) 34%, rgba(5,28,17,0.78) 52%, rgba(5,28,17,0.92) 100%)" })]} />
         <View style={[s.top, { paddingTop: insets.top + space(4) }]}>
           <Text style={s.brand}>Tavola</Text>
@@ -100,10 +101,10 @@ export default function Home() {
           <Text style={s.question} accessibilityRole="header">{QUESTION[when]}</Text>
 
           {ready && !busy && (
-            <Pressable accessibilityRole="button" onPress={() => router.navigate("/dishes")}
+            <Pressable accessibilityRole="button" onPress={() => (cooking ? router.navigate({ pathname: "/cook", params: { n: String(session!.n) } }) : router.navigate("/dishes"))}
               style={({ focused }: any) => [s.readyCard, ring(focused)]}>
               <View style={{ flex: 1 }}>
-                <Text style={s.readyTitle}>{d.dishes!.chosen ? "Your dish for today" : `${d.dishes!.options.length} ideas ready from your kitchen`}</Text>
+                <Text style={s.readyTitle}>{cooking ? `Back to cooking · step ${session!.step + 1} of ${session!.steps}` : d.dishes!.chosen ? "Your dish for today" : `${d.dishes!.options.length} ideas ready from your kitchen`}</Text>
                 <Text style={s.readySub} numberOfLines={1}>{d.dishes!.chosen ? d.dishes!.options[d.dishes!.chosen - 1]?.title : d.dishes!.options.map((o) => o.title).join(" · ")}</Text>
               </View>
               <Text style={s.readyArrow}>›</Text>

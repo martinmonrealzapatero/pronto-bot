@@ -2,40 +2,41 @@
 // big text for a kitchen, a timer when a step gives minutes, and at the end
 // the finished dish with "I cooked it" (Pronto marks the foods as used, the
 // same button as under the recipe in the chat) or "Not today".
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { stepMinutes, useDishes } from "../lib/dishes";
+import { cookSession, stepMinutes, timeLeft, useCook, useDishes } from "../lib/dishes";
+import { stopSound, unlockSound } from "../lib/CookBar";
 import { DishPicture } from "../lib/DishPicture";
 import { Action, Busy, T, ring } from "../lib/ui";
 import { color, font, radius, size, space } from "../lib/theme";
 
-function Timer({ minutes }: { minutes: number }) {
-  const [left, setLeft] = useState(minutes * 60);
-  const [running, setRunning] = useState(false);
-  const tick = useRef<ReturnType<typeof setInterval> | null>(null);
-  useEffect(() => { setLeft(minutes * 60); setRunning(false); }, [minutes]);
-  useEffect(() => {
-    if (!running) return;
-    tick.current = setInterval(() => setLeft((x) => (x <= 1 ? (setRunning(false), 0) : x - 1)), 1000);
-    return () => { if (tick.current) clearInterval(tick.current); };
-  }, [running]);
+// The step's timer lives in the cooking session (dishes.ts), so it keeps
+// running if you leave this screen, and CookBar rings when it's done.
+function Timer({ step, minutes, note }: { step: number; minutes: number; note: string }) {
+  const session = useCook();
+  const t = session?.timer?.step === step ? session.timer : null;
+  const total = minutes * 60;
+  const left = t ? timeLeft(t) : total;
+  const running = !!t?.endsAt && left > 0;
   const mm = Math.floor(left / 60), ss = left % 60;
+  const start = () => { unlockSound(); cookSession.setTimer({ step, note, total, left, endsAt: Date.now() + left * 1000 }); };
+  const pause = () => cookSession.setTimer({ step, note, total, left, endsAt: null });
   return (
     <View style={s.timer}>
-      <View>
-        <Text style={s.timerNote}>{left === 0 ? "Time's up: check it" : running ? "Timer running" : "Timer"}</Text>
+      <View style={{ flex: 1, minWidth: 0 }}>
+        <Text style={s.timerNote}>{left === 0 ? "Time's up: check it" : running ? "Running · you can leave" : "Rings when it's done"}</Text>
         <Text style={s.timerValue} accessibilityRole="timer">{`${mm}:${ss < 10 ? "0" : ""}${ss}`}</Text>
       </View>
       <View style={{ flexDirection: "row", gap: space(2) }}>
-        <Pressable accessibilityRole="button" accessibilityLabel="Reset timer" onPress={() => { setRunning(false); setLeft(minutes * 60); }}
+        <Pressable accessibilityRole="button" accessibilityLabel="Reset timer" onPress={() => { stopSound(); cookSession.setTimer(null); }}
           style={({ focused }: any) => [s.timerBtn, { backgroundColor: "transparent", borderWidth: 1.5, borderColor: "rgba(255,255,255,0.5)" }, ring(focused)]}>
           <Text style={{ color: "#FFFFFF", fontSize: 18 }}>↺</Text>
         </Pressable>
-        <Pressable accessibilityRole="button" disabled={left === 0} onPress={() => setRunning((r) => !r)}
+        <Pressable accessibilityRole="button" onPress={() => (left === 0 ? (stopSound(), cookSession.setTimer(null)) : running ? pause() : start())}
           style={({ focused }: any) => [s.timerBtn, { paddingHorizontal: space(5), width: undefined }, ring(focused)]}>
-          <Text style={s.timerBtnText}>{running ? "Pause" : "Start"}</Text>
+          <Text style={s.timerBtnText}>{left === 0 ? "Stop" : running ? "Pause" : "Start"}</Text>
         </Pressable>
       </View>
     </View>
@@ -46,11 +47,15 @@ export default function Cook() {
   const d = useDishes();
   const insets = useSafeAreaInsets();
   const { n } = useLocalSearchParams<{ n: string }>();
-  const [step, setStep] = useState(0);
+  const session = useCook();
   const [done, setDone] = useState<"" | "asking" | "cooked" | "later">("");
   useEffect(() => { if (!d.loaded) d.load().catch(() => {}); }, []);
   const dish = d.dishes?.options.find((o) => String(o.n) === String(n));
   const recipe = dish?.recipe;
+  // Opening Cook with me starts (or resumes) today's cooking session.
+  useEffect(() => {
+    if (dish && recipe && d.dishes) cookSession.start(d.dishes.id, dish.n, dish.title, Math.min(recipe.steps.length, 8));
+  }, [dish?.n, !!recipe]);
 
   if (!dish || !recipe) {
     return (
@@ -62,6 +67,10 @@ export default function Cook() {
   }
 
   const steps = recipe.steps.slice(0, 8);
+  // Pick up where you left off (Martin, 22 Nov).
+  const mine = !!session && session.sid === d.dishes!.id && session.n === dish.n;
+  const step = mine ? Math.min(session!.step, steps.length - 1) : 0;
+  const setStep = (x: number) => { cookSession.start(d.dishes!.id, dish.n, dish.title, steps.length); cookSession.step(x); };
   const last = steps.length - 1;
   const mins = stepMinutes(steps[step] ?? "");
 
@@ -77,8 +86,8 @@ export default function Cook() {
               {d.busy ? <Busy label={d.busy} on="cream" /> : (
                 <>
                   <Action kind="strong" label="I cooked it" hint="Pronto marks these foods as used"
-                    onPress={() => d.cooked()?.then(() => setDone("cooked")).catch(() => {})} />
-                  <Action label="Not today" hint="Keeps the foods in your kitchen" onPress={() => d.notToday()?.then(() => setDone("later")).catch(() => {})} />
+                    onPress={() => d.cooked()?.then(() => { cookSession.end(); setDone("cooked"); }).catch(() => {})} />
+                  <Action label="Not today" hint="Keeps the foods in your kitchen" onPress={() => d.notToday()?.then(() => { cookSession.end(); setDone("later"); }).catch(() => {})} />
                 </>
               )}
               {!!d.error && <T style={{ color: color.danger }}>{d.error}</T>}
@@ -89,7 +98,7 @@ export default function Cook() {
               <View style={s.ok}><Text style={s.okText}>{done === "cooked"
                 ? `Nice work! The ${dish.uses.slice(0, 4).map((u) => u.name.toLowerCase()).join(", ")} ${dish.uses.length === 1 ? "is" : "are"} marked as used in your kitchen. Pronto's note is in the chat.`
                 : "No problem: the foods stay in your kitchen and the ideas are back on Home."}</Text></View>
-              <Action kind="strong" label="Back to Home" onPress={() => { setDone(""); setStep(0); router.navigate("/"); }} />
+              <Action kind="strong" label="Back to Home" onPress={() => { setDone(""); router.navigate("/"); }} />
             </View>
           )}
         </View>
@@ -115,7 +124,8 @@ export default function Cook() {
       </View>
 
       <ScrollView contentContainerStyle={s.body}>
-        {step === 0 && <DishPicture dish={dish} height={200} round={22} />}
+        {(step === 0 || step === last) && <DishPicture dish={dish} height={step === last ? 260 : 200} round={22} />}
+        {step === last && <Text style={s.small}>How it could look</Text>}
         <Text style={s.stepLabel}>{`STEP ${step + 1}`}</Text>
         <Text style={s.stepText} accessibilityRole="header">{steps[step]}</Text>
         {step === 0 && recipe.ingredients.length > 0 && (
@@ -124,7 +134,7 @@ export default function Cook() {
             {recipe.ingredients.map((i) => <T key={i.name} kind="small">{`${i.name} · ${i.amount}`}</T>)}
           </View>
         )}
-        {mins !== null && <Timer key={step} minutes={mins} />}
+        {mins !== null && <Timer step={step} minutes={mins} note={steps[step]} />}
         {step === last && !!recipe.doneness && (
           <View style={s.tip}><Text style={s.tipText}>{`✓ ${recipe.doneness}`}</Text></View>
         )}

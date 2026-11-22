@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { setReportFrom } from "./report";
+import { CookBar } from "../lib/CookBar";
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { Slot, router, usePathname } from "expo-router";
 import { SafeAreaProvider, useSafeAreaInsets } from "react-native-safe-area-context";
@@ -86,6 +87,7 @@ export default function Root() {
         ) : signedIn ? (
           <>
             <View style={{ flex: 1 }}><Slot /></View>
+            <CookBar />
             <TabBar />
             <Tour />
             <StreakCelebrationGate />
