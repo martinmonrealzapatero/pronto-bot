@@ -1,15 +1,15 @@
 // The chat with Pronto (its own tab since the redesign, 21 Nov; Home is now
-// the dishes). Pronto's face is his mascot, a smiling fridge in a chef's hat. At the top: who
-// Pronto is and the few numbers worth a glance (use first, foods to check,
-// the streak). Then the conversation, and any one thing to do next as a card
-// in it. At the bottom: + for a receipt, a box to type, and Send.
+// the dishes). Pronto's face is his mascot, a smiling fridge in a chef's hat.
+// As in the mockup (22 Nov): Pronto at the top, the conversation on light
+// green (Pronto in white, you in green), and any one thing to do next as a
+// card in it. At the bottom: + for a receipt, a box to type, and Send.
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Image, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, ScrollViewInstance, StyleSheet, Text, TextInput, View } from "react-native";
 import { router } from "expo-router";
 import { FeedItem, SignedOut, supabase } from "../lib/api";
 import { useFeed } from "../lib/feed";
 import { pickPdf, pickPhoto } from "../lib/receipt";
-import { Action, Avatar, Busy, Card, Chip, Message, Mine, T, prontoFull, styles, ring, ringRound } from "../lib/ui";
+import { Action, Avatar, Busy, Card, Message, Mine, T, prontoFull, styles, ring, ringRound } from "../lib/ui";
 import { color, font, glow, radius, size, space, urgency } from "../lib/theme";
 import PushPrompt from "../lib/push";
 
@@ -90,11 +90,6 @@ export default function Chat() {
 
   const approved = feed.status === "approved";
   const paused = feed.status === "paused";
-  const items = feed.kitchen ?? [];
-  const dated = items.filter((i) => i.days_left !== null && i.storage !== "freezer");
-  // Same rule as the Fridge tab's "to check", so the numbers agree.
-  const past = items.filter((i) => i.storage !== "freezer" && i.belief !== "sure" && ((i.days_left !== null && i.days_left < 0) || i.belief === "probably_gone"));
-  const urgent = dated.filter((i) => i.days_left! >= 0 && i.days_left! <= 3).sort((a, b) => a.days_left! - b.days_left!)[0];
   const setup = approved && feed.setup;
   // [Continue] is only for coming back to an unfinished setup later (its
   // question may have scrolled away or expired). While you're answering, the
@@ -103,8 +98,7 @@ export default function Chat() {
   const last = chatItems[chatItems.length - 1];
   const justNow = !!last && Date.now() - new Date(last.at).getTime() < 30 * 60 * 1000;
   const setupAsked = started || justNow || chatItems.slice(-3).some((m) => m.buttons.flat().some((b) => /^(tz:|m:|c:|b:|bd:)/.test(b.data ?? "")));
-  const firstReceipt = approved && !setup && feed.kitchen !== null && items.length === 0;
-  const streak = (feed.week?.streak ?? 0) >= 1 ? feed.week!.streak : null;
+  const firstReceipt = approved && !setup && feed.kitchen !== null && (feed.kitchen ?? []).length === 0;
   const busy = !!feed.busy;
 
   function send(t = text) {
@@ -136,26 +130,16 @@ export default function Chat() {
 
   return (
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: color.night }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
-      <View style={[{ flex: 1 }, glow.kitchen]}>
-        {/* Who you're talking to, and the numbers worth a glance. */}
+      <View style={{ flex: 1, backgroundColor: "#F1F6F3" }}>
+        {/* Who you're talking to (mockup, Martin 22 Nov: no number chips here). */}
         <View style={s.header}>
           <View style={[styles.column, s.headerRow]}>
             <Avatar size={52} />
             <View style={{ flex: 1 }}>
               <Text style={s.name}>Pronto</Text>
-              <T kind="small">Your kitchen helper</T>
+              <T kind="small">Your kitchen helper · here to help</T>
             </View>
           </View>
-          {approved && (urgent || past.length > 0 || streak) && (
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={[s.chips]}>
-              {urgent && (
-                <Chip value={urgency(urgent.days_left).label} label={`use first: ${urgent.name}`} tone={urgency(urgent.days_left).tone}
-                  onPress={() => router.navigate("/fridge")} hint="Opens your fridge" />
-              )}
-              {past.length > 0 && <Chip value={past.length} label={past.length === 1 ? "food to check" : "foods to check"} tone={color.today} onPress={() => router.navigate("/fridge")} hint="Opens your fridge" />}
-              {streak && <Chip value={`🔥 ${streak}`} label="day streak" tone={"#F28C38"} onPress={() => router.navigate("/profile")} hint="Opens your streak" />}
-            </ScrollView>
-          )}
         </View>
 
         <ScrollView ref={scroll} style={{ flex: 1 }} onScroll={touch} scrollEventThrottle={2000} contentContainerStyle={[styles.column, { paddingTop: space(2), paddingBottom: space(6) }]}>
@@ -226,14 +210,18 @@ export default function Chat() {
               you're talking they'd push Pronto's answers off the screen. */}
           {approved && !busy && !setup && feed.mine.length === 0 && (
             <View style={s.starters}>
-              {STARTERS.map((q) => <Action key={q} kind="quiet" label={q} onPress={() => send(q)} />)}
+              {STARTERS.map((q) => (
+                <Pressable key={q} accessibilityRole="button" onPress={() => send(q)} style={({ pressed, focused }: any) => [s.starter, pressed && { backgroundColor: color.leaf }, ring(focused)]}>
+                  <Text style={s.starterText}>{q}</Text>
+                </Pressable>
+              ))}
             </View>
           )}
           {approved && <View style={{ marginTop: space(6) }}><PushPrompt /></View>}
         </ScrollView>
 
-        <View style={[s.compose, glow.tabBar]}>
-          <View style={[styles.column, s.composeRow]}>
+        <View style={s.compose}>
+          <View style={[s.pill, glow.cream]}>
             <Pressable accessibilityRole="button" accessibilityLabel="Add a receipt" disabled={busy}
               onPress={() => setAdding(true)} style={({ pressed, focused }: any) => [s.round, pressed && { opacity: 0.7 }, ring(focused)]}>
               <Text style={s.plus}>+</Text>
@@ -279,19 +267,23 @@ const s = StyleSheet.create({
   typing: { flexDirection: "row", alignItems: "flex-end", gap: space(2), marginTop: space(4) },
   typingBubble: { backgroundColor: color.cream, borderRadius: radius.l, borderBottomLeftRadius: 6, paddingHorizontal: space(4) },
   starters: { flexDirection: "row", flexWrap: "wrap", gap: space(2), marginTop: space(6) },
-  compose: { borderTopWidth: 1, borderTopColor: color.edge, paddingTop: space(3), paddingBottom: space(2), backgroundColor: "#FFFFFF" },
+  // The message box as one floating white pill (mockup, Martin 22 Nov).
+  compose: { paddingTop: space(2), paddingHorizontal: space(3) },
+  pill: { flexDirection: "row", alignItems: "center", gap: space(1), backgroundColor: "#FFFFFF", borderRadius: 30, minHeight: 58, paddingHorizontal: 6, width: "100%", maxWidth: 620, alignSelf: "center" },
+  starter: { minHeight: 42, paddingHorizontal: space(4), borderRadius: 21, borderWidth: 1.5, borderColor: color.mint, backgroundColor: "#FFFFFF", justifyContent: "center" },
+  starterText: { fontFamily: font.bodyBold, fontSize: size.s, color: color.mint },
   composeRow: { flexDirection: "row", alignItems: "center", gap: space(2), paddingBottom: 0 },
   round: {
     width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center",
-    borderWidth: 1, borderColor: color.edgeStrong, backgroundColor: color.glass,
+    backgroundColor: "#F1F6F3",
   },
   send: { backgroundColor: color.mint, borderColor: color.mint },
   plus: { fontFamily: font.bodyBold, fontSize: 22, lineHeight: 24, color: color.text },
   input: {
     flex: 1, fontFamily: font.body, fontSize: size.m, color: color.text, minHeight: 44,
-    paddingHorizontal: space(4), borderRadius: radius.pill, backgroundColor: color.glass, borderWidth: 1, borderColor: color.edge,
+    paddingHorizontal: space(2), backgroundColor: "transparent", minWidth: 0,
   },
-  note: { paddingBottom: 0, marginTop: space(1.5), fontSize: size.xs, color: color.faint },
+  note: { paddingBottom: 0, marginTop: space(1.5), fontSize: size.xs, color: color.faint, textAlign: "center" },
   scrim: { flex: 1, backgroundColor: "rgba(18,32,26,0.45)" },
   sheet: {
     backgroundColor: color.deep, borderTopLeftRadius: radius.xl, borderTopRightRadius: radius.xl, borderWidth: 1, borderColor: color.edge,

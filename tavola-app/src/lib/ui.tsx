@@ -126,7 +126,7 @@ export function Message({ item, onTap, busy, plain }: { item: FeedItem; onTap: (
 export function Mine({ text: t }: { text: string }) {
   return (
     <View style={[styles.row, { justifyContent: "flex-end" }]} accessibilityLabel="You said">
-      <View style={[styles.mine, glow.panel]}><T>{t}</T></View>
+      <View style={styles.mine}><T style={{ color: color.onMint }}>{t}</T></View>
     </View>
   );
 }
@@ -186,12 +186,13 @@ export const styles = StyleSheet.create({
   actionText: { fontFamily: font.bodyBold, fontSize: size.s, color: color.text },
   row: { flexDirection: "row", alignItems: "flex-end", gap: space(2), marginTop: space(4) },
   bubble: {
-    flexShrink: 1, maxWidth: 480, backgroundColor: color.cream, borderWidth: 1, borderColor: color.edge, borderRadius: radius.l, borderBottomLeftRadius: 6,
+    flexShrink: 1, maxWidth: 480, backgroundColor: "#FFFFFF", borderRadius: 20, borderBottomLeftRadius: 6,
     paddingVertical: space(3.5), paddingHorizontal: space(4), gap: space(3),
   },
+  // As in the mockup (Martin, 22 Nov): your messages solid green, Pronto's white.
   mine: {
-    maxWidth: "85%", flexShrink: 1, backgroundColor: color.leaf, borderColor: "#CDEBD8", borderWidth: 1,
-    borderRadius: radius.l, borderBottomRightRadius: 6, paddingVertical: space(3), paddingHorizontal: space(4),
+    maxWidth: "85%", flexShrink: 1, backgroundColor: color.mint,
+    borderRadius: 20, borderTopRightRadius: 6, paddingVertical: space(3), paddingHorizontal: space(4),
   },
   buttons: { flexDirection: "row", flexWrap: "wrap", gap: space(2) },
   busy: { flexDirection: "row", alignItems: "center", gap: space(2), paddingVertical: space(3) },
