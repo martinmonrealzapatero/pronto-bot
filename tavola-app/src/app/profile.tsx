@@ -7,7 +7,6 @@ import { useEffect, useState } from "react";
 import { Image, Linking, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { router } from "expo-router";
 import { call, devMode, supabase } from "../lib/api";
-import { setReportFrom } from "./report";
 import { useFeed } from "../lib/feed";
 import { StreakCard } from "../lib/Streak";
 import PushPrompt from "../lib/push";
@@ -316,16 +315,6 @@ export default function Profile() {
       )}
 
       {approved && <Fold icon="idea" title="Ideas to make Pronto better" sub="Tell Martin what would help"><IdeaBox /></Fold>}
-      <Pressable accessibilityRole="button" accessibilityLabel="Report a problem. Something wrong, confusing or broken?"
-        onPress={() => { setReportFrom("/profile"); router.navigate("/report"); }}
-        style={({ pressed, focused }: any) => [s.fold, glow.panel, s.foldHead, pressed && { backgroundColor: color.glassStrong }, ringRound(focused)]}>
-        <View style={s.foldIcon}><Image source={LINE.alert} style={{ width: 22, height: 22, tintColor: "#0B4A30" }} importantForAccessibility="no" /></View>
-        <View style={{ flex: 1 }}>
-          <Text style={s.foldTitle}>Report a problem</Text>
-          <Text style={s.foldSub} numberOfLines={1}>Something wrong, confusing or broken?</Text>
-        </View>
-        <Text style={s.chevron} importantForAccessibility="no">›</Text>
-      </Pressable>
 
       <Fold icon="lock" title="Privacy and my data" sub="See, download or delete it">
         <View style={{ gap: space(3) }}>

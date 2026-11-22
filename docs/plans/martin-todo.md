@@ -116,7 +116,8 @@ Martin is out of usage. When he says to continue, start here. Add new requests b
 
 ## Redesign, 21 Nov (built, NOT live yet)
 
-Commit d8efb7c on branch principles-and-app. White and green look; tabs Home, Kitchen, Pronto, Profile, Report.
+Branch principles-and-app (latest commit below). White and green look; floating tab bar with line icons: Home, Kitchen, Pronto, Profile, Report (Report marked "Only during the pilot").
+22 Nov, from Martin's comments on the mockup: bottom bar, Profile, chat and Kitchen rebuilt to match the mockup (no emoji icons; Kitchen = title, search, Use first button holding the plan and checks, group buttons, Add a receipt).
 Home: food photo, "What do you feel like eating tonight?", when + mood (Anything, Quick, Light, My way with typed words), dishes as photo cards (dishes.tsx), dish page (dish.tsx), Cook with me with timers (cook.tsx). Kitchen: groups as picture buttons of the foods inside; plan folded. Profile: sections open on tap, streak card on top. Pronto: the chat, with the chef-hat fridge face.
 New server action `dishes` (app/index.tsx). Dish photos bundled in tavola-app/assets/dishes (Pexels/Unsplash, see SOURCE.md); dishes without a matching photo show their food picture on green.
 To go live (needs Martin's yes): 1) run "Deploy to test" on branch principles-and-app (server first: the new Home needs `dishes`), 2) publish the web app (scripts/publish-web.sh).

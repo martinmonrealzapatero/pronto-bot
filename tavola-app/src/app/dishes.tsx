@@ -56,7 +56,7 @@ export default function Dishes() {
                       <Text style={s.tagText} numberOfLines={1}>Uses your {o.uses.slice(0, 2).map((u) => u.name.toLowerCase()).join(" and ")}</Text>
                     </View>
                   )}
-                  {chosen && <View style={[s.tag, { top: space(3), bottom: undefined, backgroundColor: color.mint }]}><Text style={[s.tagText, { color: color.onMint }]}>Your pick</Text></View>}
+                  {chosen && <View style={s.pick}><Text style={[s.tagText, { color: color.onMint }]}>Your pick</Text></View>}
                 </View>
                 <View style={s.body}>
                   <Text style={s.title} accessibilityRole="header">{o.title}</Text>
@@ -94,6 +94,7 @@ const s = StyleSheet.create({
   column: { width: "100%", maxWidth: 620, alignSelf: "center", paddingHorizontal: space(4), paddingTop: space(2) },
   card: { backgroundColor: "#FFFFFF", borderRadius: radius.l, overflow: "hidden", borderWidth: 1, borderColor: color.edge },
   tag: { position: "absolute", left: space(3), bottom: space(3), maxWidth: "85%", backgroundColor: "#FFFFFF", borderRadius: radius.pill, paddingVertical: 6, paddingHorizontal: space(3) },
+  pick: { position: "absolute", left: space(3), top: space(3), backgroundColor: color.mint, borderRadius: 999, paddingVertical: 6, paddingHorizontal: space(3) },
   tagText: { fontFamily: font.bodyBold, fontSize: size.xs, color: "#0B4A30" },
   body: { padding: space(4), gap: space(2) },
   title: { fontFamily: font.display, fontSize: size.l, lineHeight: 26, color: color.text, letterSpacing: -0.3 },

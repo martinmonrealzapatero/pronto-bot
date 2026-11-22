@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { setReportFrom } from "./report";
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { Slot, router, usePathname } from "expo-router";
 import { SafeAreaProvider, useSafeAreaInsets } from "react-native-safe-area-context";
@@ -16,17 +17,17 @@ import { StreakCelebration } from "../lib/Streak";
 // Redesign (Martin, 21 Nov): Home asks what you feel like eating and shows
 // dishes; Kitchen holds the food (and Add a receipt); Pronto is the chat;
 // Profile has the streak and settings. Martin, 22 Nov: the bar as in the
-// mockup, a floating white pill with line icons, no emoji, four tabs. Report
-// a problem moved into Profile.
+// mockup, a floating white pill with line icons, no emoji. Report is the
+// fifth tab again (Martin, 22 Nov: important for the pilot).
 const TABS = [
   { href: "/", label: "Home", say: "Home: what to eat", icon: require("../../assets/tabs/home.png") },
   { href: "/fridge", label: "Kitchen", say: "Your kitchen", icon: require("../../assets/tabs/kitchen.png") },
   { href: "/pronto", label: "Pronto", say: "Chat with Pronto", icon: require("../../assets/tabs/pronto.png") },
   { href: "/profile", label: "Profile", say: "Your profile", icon: require("../../assets/tabs/profile.png") },
+  { href: "/report", label: "Report", say: "Report a problem (during the pilot)", icon: require("../../assets/tabs/alert.png") },
 ] as const;
 // Screens reached from a tab belong to it.
 const HOME = ["/", "/dishes", "/dish", "/cook"];
-const PROFILE = ["/profile", "/report"];
 
 function TabBar() {
   const path = usePathname();
@@ -35,11 +36,11 @@ function TabBar() {
     <View style={[s.wrap, { paddingBottom: Math.max(insets.bottom, space(3)) }]}>
       <View style={[s.bar, glow.tabBar]} accessibilityRole="tablist">
         {TABS.map((t) => {
-          const on = t.href === "/" ? HOME.includes(path) : t.href === "/profile" ? PROFILE.some((x) => path.startsWith(x)) : path.startsWith(t.href);
+          const on = t.href === "/" ? HOME.includes(path) : path.startsWith(t.href);
           const tint = on ? "#0B4A30" : color.muted;
           return (
             <Pressable key={t.href} accessibilityRole="tab" accessibilityLabel={t.say} accessibilityState={{ selected: on }}
-              onPress={() => router.navigate(t.href)}
+              onPress={() => { if (t.href === "/report") setReportFrom(path); router.navigate(t.href); }}
               style={({ focused }: any) => [s.tab, on && s.tabOn, ringRound(focused)]}>
               <Image source={t.icon} style={{ width: 22, height: 22, tintColor: tint }} importantForAccessibility="no" />
               <Text style={[s.tabText, { color: tint }, on && { fontFamily: font.bodyBold }]}>{t.label}</Text>
@@ -103,7 +104,7 @@ const s = StyleSheet.create({
     flexDirection: "row", alignItems: "center", justifyContent: "space-around", backgroundColor: "#FFFFFF",
     borderRadius: 34, minHeight: 68, paddingHorizontal: 6, width: "100%", maxWidth: 520, alignSelf: "center",
   },
-  tab: { alignItems: "center", gap: 2, minHeight: 52, minWidth: 64, justifyContent: "center", borderRadius: 26, paddingHorizontal: space(3) },
+  tab: { alignItems: "center", gap: 2, minHeight: 52, minWidth: 58, justifyContent: "center", borderRadius: 26, paddingHorizontal: space(2.5) },
   tabOn: { backgroundColor: color.leaf },
   tabText: { fontFamily: font.body, fontSize: 12 },
 });
