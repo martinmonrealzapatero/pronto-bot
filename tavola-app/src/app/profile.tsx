@@ -4,7 +4,7 @@
 // deletes everything); the answer appears in the chat. The "Your week"
 // switch and going away are done directly.
 import { useEffect, useState } from "react";
-import { Linking, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { Image, Linking, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { router } from "expo-router";
 import { call, devMode, supabase } from "../lib/api";
 import { setReportFrom } from "./report";
@@ -71,15 +71,25 @@ function Row({ label, onPress, disabled, hint = "Opens the chat with Pronto" }: 
   );
 }
 
+// Line icons for the sections (Martin, 22 Nov: no emoji, as in the mockup).
+const LINE = {
+  star: require("../../assets/tabs/star.png"), meals: require("../../assets/tabs/meals.png"),
+  away: require("../../assets/tabs/away.png"), help: require("../../assets/tabs/help.png"),
+  week: require("../../assets/tabs/week.png"), bell: require("../../assets/tabs/bell.png"),
+  idea: require("../../assets/tabs/idea.png"), lock: require("../../assets/tabs/lock.png"),
+  alert: require("../../assets/tabs/alert.png"), leaf: require("../../assets/tabs/leaf.png"),
+  profile: require("../../assets/tabs/profile.png"),
+};
+
 // A section as one button (redesign, 21 Nov): title and a one-line summary;
 // the details open on tap, so the page isn't a wall of boxes.
-function Fold({ icon, title, sub, children }: { icon: string; title: string; sub: string; children: React.ReactNode }) {
+function Fold({ icon, title, sub, children }: { icon: keyof typeof LINE; title: string; sub: string; children: React.ReactNode }) {
   const [open, setOpen] = useState(false);
   return (
     <View style={[s.fold, glow.panel]}>
       <Pressable accessibilityRole="button" accessibilityState={{ expanded: open }} accessibilityLabel={`${title}. ${sub}`} onPress={() => setOpen(!open)}
         style={({ pressed, focused }: any) => [s.foldHead, pressed && { backgroundColor: color.glassStrong }, ringRound(focused)]}>
-        <View style={s.foldIcon}><Text style={{ fontSize: 20 }} importantForAccessibility="no">{icon}</Text></View>
+        <View style={s.foldIcon}><Image source={LINE[icon]} style={{ width: 22, height: 22, tintColor: "#0B4A30" }} importantForAccessibility="no" /></View>
         <View style={{ flex: 1 }}>
           <Text style={s.foldTitle}>{title}</Text>
           <Text style={s.foldSub} numberOfLines={1}>{sub}</Text>
@@ -136,37 +146,42 @@ export default function Profile() {
   const week = feed.week;
 
   return (
-    <ScrollView style={styles.page} contentContainerStyle={[styles.column, { paddingTop: space(14), paddingBottom: space(28) }]}>
-      <T kind="hero">My profile</T>
+    <ScrollView style={styles.page} contentContainerStyle={[styles.column, { paddingTop: space(12), paddingBottom: space(10) }]}>
+      {/* As in the mockup (Martin, 22 Nov): a short header, the streak card, then sections. */}
+      <View style={s.header}>
+        <View style={s.me}><Image source={LINE.profile} style={{ width: 28, height: 28, tintColor: "#FFFFFF" }} importantForAccessibility="no" /></View>
+        <View style={{ flex: 1 }}>
+          <T kind="title">My profile</T>
+          {feed.settings && <T kind="small">{`Cooking for ${feed.settings.servings} · ${feed.settings.meals === "dinner_only" ? "dinner ideas" : "lunch and dinner ideas"}`}</T>}
+        </View>
+      </View>
       {busy ? <Busy label={feed.busy} /> : null}
       {!!feed.error && <T style={{ color: color.danger, marginTop: space(3) }}>{feed.error}</T>}
 
       {approved && week && (
         <View style={{ marginTop: space(5) }}>
-          <StreakCard week={week} />
+          <StreakCard week={week} onUpdate={() => router.navigate("/fridge")} />
         </View>
       )}
       {approved && week && (
-        <View style={s.bento}>
-          <Card label="Saved this week" style={[s.tile, { flex: 1 }]}>
-            <T kind="small">Saved this week</T>
+        <View style={{ marginTop: space(5) }}>
+          <Fold icon="leaf" title="This week you saved"
+            sub={(week as any).used > 0 ? `${(week as any).used_eur >= 1 ? `€${(week as any).used_eur} · ` : ""}${(week as any).used} ${(week as any).used === 1 ? "food" : "foods"} used in time${(week as any).meals > 0 ? ` · ${(week as any).meals} ${(week as any).meals === 1 ? "meal" : "meals"} at home` : ""}` : "Use a food before its date and it counts here"}>
             {(week as any).used > 0 ? (
               <>
                 <Text style={[s.mid, { color: color.mint }]}>{(week as any).used_eur >= 1 ? `€${(week as any).used_eur}` : (week as any).used}</Text>
                 <T kind="small">{`${(week as any).used} ${(week as any).used === 1 ? "food" : "foods"} used before ${(week as any).used === 1 ? "it" : "they"} went off`}</T>
               </>
-            ) : <T kind="small" style={{ marginTop: space(2) }}>Use a food before its date and it counts here.</T>}
-            {(week as any).meals > 0 && <T kind="small" style={{ marginTop: space(2) }}>{`${(week as any).meals} ${(week as any).meals === 1 ? "meal" : "meals"} cooked at home`}</T>}
-          </Card>
+            ) : <T kind="small">Use a food before its date and it counts here.</T>}
+            {(week as any).meals > 0 && <T kind="small">{`${(week as any).meals} ${(week as any).meals === 1 ? "meal" : "meals"} cooked at home`}</T>}
+            <T kind="small" style={{ marginTop: space(2) }}>{week.note} A missed day uses a streak freeze, and days away don't count.</T>
+          </Fold>
         </View>
       )}
-      {approved && week && (
-        <T kind="small" style={{ marginTop: space(3) }}>{week.note} A missed day uses a streak freeze, and days away don't count.</T>
-      )}
 
-      <Text style={[s.group, { marginTop: space(8) }]}>Tap a section to open it</Text>
+      
       {approved && (
-        <Fold icon="⭐" title="My meals" sub={meals.length ? `${meals.length} cooked · ${favourites.length} ${favourites.length === 1 ? "favourite" : "favourites"}` : "What you cooked and your favourites"}>
+        <Fold icon="star" title="My meals" sub={meals.length ? `${meals.length} cooked · ${favourites.length} ${favourites.length === 1 ? "favourite" : "favourites"}` : "What you cooked and your favourites"}>
           <T kind="heading">My favourite meals</T>
           {favourites.length === 0
             ? <T kind="small">After you cook something, tap "⭐ Save to favourites". Pronto will suggest your favourites when you have the food for them.</T>
@@ -197,7 +212,7 @@ export default function Profile() {
       )}
 
       {approved && feed.settings && (
-        <Fold icon="🍽️" title="Meals and servings" sub={`For ${feed.settings.servings} · up to ${feed.settings.cook_minutes} min · ${feed.settings.meals === "dinner_only" ? "dinner" : "lunch and dinner"}`}>
+        <Fold icon="meals" title="Meals and servings" sub={`For ${feed.settings.servings} · up to ${feed.settings.cook_minutes} min · ${feed.settings.meals === "dinner_only" ? "dinner" : "lunch and dinner"}`}>
           <T kind="small">Cooking for</T>
           <View style={{ flexDirection: "row", alignItems: "center", gap: space(3) }}>
             <Action label="−" disabled={busy || feed.settings.servings <= 1} onPress={() => save({ servings: feed.settings!.servings - 1 })} hint="One person fewer" />
@@ -214,7 +229,7 @@ export default function Profile() {
       )}
 
       {approved && (
-        <Fold icon="🧳" title="Going away?" sub={feed.awayUntil ? `Away until ${niceDay(feed.awayUntil)}` : "Pause ideas and keep your streak"}>
+        <Fold icon="away" title="Going away?" sub={feed.awayUntil ? `Away until ${niceDay(feed.awayUntil)}` : "Pause ideas and keep your streak"}>
           {feed.awayUntil ? (
             <>
               <T>{feed.awayFrom ? `Away from ${niceDay(feed.awayFrom)}` : `Away until ${niceDay(feed.awayUntil)}`}, back on {niceDay(plusDays(feed.awayUntil, 1))}. No ideas or reminders while you're away, and your streak waits for you.</T>
@@ -253,7 +268,7 @@ export default function Profile() {
       )}
 
       {GROUPS.map(([title, rows]) => (
-        <Fold key={title} icon="💬" title="Allergies, diet and help" sub="Ask Pronto in the chat">
+        <Fold key={title} icon="help" title="Allergies, diet and help" sub="Ask Pronto in the chat">
           <View>
             {rows.map(([label, words], n) => (
               <View key={label} style={n > 0 && s.divider}><Row label={label} disabled={busy} onPress={() => ask(words)} /></View>
@@ -262,7 +277,7 @@ export default function Profile() {
         </Fold>
       ))}
 
-      <Fold icon="📅" title="Your week and streak" sub={feed.weekOn ? "On" : "Off"}>
+      <Fold icon="week" title="Your week and streak" sub={feed.weekOn ? "On" : "Off"}>
         <View style={{ gap: space(3) }}>
           <T kind="small">
             {feed.weekOn
@@ -276,7 +291,7 @@ export default function Profile() {
       </Fold>
 
       {approved && (
-        <Fold icon="🔔" title="Notifications" sub="Dinner ideas and the weekly email">
+        <Fold icon="bell" title="Notifications" sub="Dinner ideas and the weekly email">
           <View style={{ gap: space(3) }}>
             <PushPrompt where="profile" />
             {feed.email && (
@@ -300,11 +315,11 @@ export default function Profile() {
         </Fold>
       )}
 
-      {approved && <Fold icon="💡" title="Ideas to make Pronto better" sub="Tell Martin what would help"><IdeaBox /></Fold>}
+      {approved && <Fold icon="idea" title="Ideas to make Pronto better" sub="Tell Martin what would help"><IdeaBox /></Fold>}
       <Pressable accessibilityRole="button" accessibilityLabel="Report a problem. Something wrong, confusing or broken?"
         onPress={() => { setReportFrom("/profile"); router.navigate("/report"); }}
         style={({ pressed, focused }: any) => [s.fold, glow.panel, s.foldHead, pressed && { backgroundColor: color.glassStrong }, ringRound(focused)]}>
-        <View style={s.foldIcon}><Text style={{ fontSize: 20 }} importantForAccessibility="no">⚠️</Text></View>
+        <View style={s.foldIcon}><Image source={LINE.alert} style={{ width: 22, height: 22, tintColor: "#0B4A30" }} importantForAccessibility="no" /></View>
         <View style={{ flex: 1 }}>
           <Text style={s.foldTitle}>Report a problem</Text>
           <Text style={s.foldSub} numberOfLines={1}>Something wrong, confusing or broken?</Text>
@@ -312,7 +327,7 @@ export default function Profile() {
         <Text style={s.chevron} importantForAccessibility="no">›</Text>
       </Pressable>
 
-      <Fold icon="🔒" title="Privacy and my data" sub="See, download or delete it">
+      <Fold icon="lock" title="Privacy and my data" sub="See, download or delete it">
         <View style={{ gap: space(3) }}>
           <Row label="How Pronto uses your data" hint="Shows a short summary" onPress={() => setPrivacy(true)} />
           <Row label="Show the tour again" hint="Three quick steps on how Pronto works" onPress={() => { feed.tourAgain().then(() => router.navigate("/pronto")).catch(() => {}); }} />
@@ -389,6 +404,8 @@ function IdeaBox() {
 }
 
 const s = StyleSheet.create({
+  header: { flexDirection: "row", alignItems: "center", gap: space(4) },
+  me: { width: 56, height: 56, borderRadius: 28, backgroundColor: color.mint, alignItems: "center", justifyContent: "center" },
   fold: { marginTop: space(3), backgroundColor: "#FFFFFF", borderRadius: radius.l, borderWidth: 1, borderColor: color.edge, overflow: "hidden" },
   foldHead: { flexDirection: "row", alignItems: "center", gap: space(3), minHeight: 64, paddingHorizontal: space(4), paddingVertical: space(3) },
   foldIcon: { width: 44, height: 44, borderRadius: 14, backgroundColor: color.leaf, alignItems: "center", justifyContent: "center" },

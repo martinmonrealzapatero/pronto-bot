@@ -3,10 +3,10 @@
 // bar, and a short celebration the first time each day the streak grows.
 // Our own flame (Fluent emoji, MIT) and colours; no one else's artwork.
 import { useEffect, useRef, useState } from "react";
-import { Animated, Image, Modal, StyleSheet, Text, View } from "react-native";
+import { Animated, Image, Modal, Pressable, StyleSheet, Text, View } from "react-native";
 import type { DayState, Week } from "./api";
 import { ICONS } from "./icons";
-import { Action, T } from "./ui";
+import { Action, T, ring } from "./ui";
 import { color, font, radius, size, space } from "./theme";
 
 const FLAME = "#F28C38";
@@ -40,35 +40,53 @@ export function WeekRow({ days }: { days: { day: string; state: DayState }[] }) 
   );
 }
 
-export function StreakCard({ week }: { week: NonNullable<Week> }) {
+// The streak card, as in the mockup (Martin, 22 Nov): flame and number,
+// freezes on the right, this week as separate dots, one line of encouragement
+// and, if today isn't done yet, a button to do it.
+export function StreakCard({ week, onUpdate }: { week: NonNullable<Week>; onUpdate?: () => void }) {
   const n = week.streak ?? 0;
   const days = week.week_days ?? [];
+  const freezes = week.freezes ?? 0;
   return (
-    <View style={s.card} accessibilityRole="summary" accessibilityLabel={`${n} day streak`}>
-      {/* Redesign (Martin, 21 Nov): the streak gets more room, warm and on top. */}
-      <View style={{ flexDirection: "row", alignItems: "center", gap: space(4) }}>
-        <Flame size={88} dim={n < 1} />
+    <View style={s.card} accessibilityRole="summary" accessibilityLabel={`${n} day streak, ${freezes} of 2 streak freezes`}>
+      <View style={{ flexDirection: "row", alignItems: "center", gap: space(3) }}>
+        <Flame size={72} dim={n < 1} />
         <View>
           <Text style={s.number}>{n}</Text>
           <Text style={s.label}>day streak</Text>
         </View>
+        <View style={{ marginLeft: "auto", alignItems: "flex-end" }}>
+          <Text style={s.small}>FREEZES</Text>
+          <Text style={s.freezeCount}>{`${freezes} of 2`}</Text>
+        </View>
       </View>
-      {days.length === 7 && <WeekRow days={days} />}
+      {days.length === 7 && (
+        <View style={s.dots} accessibilityLabel={days.map((d, i) => `${LETTERS[i]} ${d.state === "done" ? "done" : d.state === "frozen" ? "covered by a streak freeze" : d.state === "away" ? "away" : d.state === "today" ? "today, not yet" : d.state === "later" ? "later" : "missed"}`).join(", ")}>
+          {days.map((d, i) => (
+            <View key={d.day} style={s.col}>
+              <Text style={[s.letter, d.state === "today" && { color: color.flameText }]}>{LETTERS[i]}</Text>
+              <View style={[s.dot2,
+                d.state === "done" && { backgroundColor: FLAME },
+                d.state === "frozen" && { backgroundColor: ICE },
+                d.state === "today" && { backgroundColor: "#FFFFFF", borderWidth: 2.5, borderStyle: "dashed", borderColor: FLAME },
+                d.state === "away" && { opacity: 0.4 }]}>
+                {(d.state === "done" || d.state === "frozen") && <Text style={s.tick}>✓</Text>}
+              </View>
+            </View>
+          ))}
+        </View>
+      )}
       <T kind="small" style={{ marginTop: space(3), color: "#6B4100" }}>
-        {n >= 2 ? `You kept your fridge up to date ${n} days in a row.` : n === 1 ? "Good start. Update your fridge again tomorrow to keep it going." : "Add a receipt, answer a question or mark a food today to start your streak."}
+        {!week.streak_today && n >= 1 ? "Not done today yet: one update keeps it alive."
+          : n >= 2 ? `You kept your kitchen up to date ${n} days in a row.` : n === 1 ? "Good start. Update your kitchen again tomorrow to keep it going."
+          : "Add a receipt, answer a question or mark a food today to start your streak."}
       </T>
-      {!week.streak_today && n >= 1 && <T kind="small" style={{ color: color.flameText, fontFamily: font.bodyBold, marginTop: space(1) }}>Not done today yet: one tap keeps it alive.</T>}
-      {/* Streak freezes: a missed day uses one automatically (Martin, 18 November). */}
-      <View style={s.freezes} accessibilityLabel={`${week.freezes ?? 0} of 2 streak freezes`}>
-        {[0, 1].map((k) => (
-          <View key={k} style={[s.freeze, k < (week.freezes ?? 0) ? { backgroundColor: ICE } : { borderWidth: 1, borderStyle: "dashed", borderColor: color.edgeStrong }]}>
-            <Text style={{ fontSize: 16, opacity: k < (week.freezes ?? 0) ? 1 : 0.3 }}>🧊</Text>
-          </View>
-        ))}
-        <T kind="small" style={{ flex: 1 }}>
-          {(week.freezes ?? 0) > 0 ? `${week.freezes} streak ${week.freezes === 1 ? "freeze" : "freezes"}: a missed day won't break your streak.` : "No streak freezes left. Keep going 7 days in a row to earn one."}
-        </T>
-      </View>
+      {freezes > 0 && <T kind="small" style={{ color: "#6B4100" }}>A missed day uses a freeze, so it won't break your streak.</T>}
+      {!week.streak_today && onUpdate && (
+        <Pressable accessibilityRole="button" onPress={onUpdate} style={({ pressed, focused }: any) => [s.update, pressed && { opacity: 0.85 }, ring(focused)]}>
+          <Text style={s.updateText}>Update my kitchen</Text>
+        </Pressable>
+      )}
     </View>
   );
 }
@@ -108,6 +126,12 @@ export function StreakCelebration({ week }: { week: Week }) {
 }
 
 const s = StyleSheet.create({
+  small: { fontFamily: font.bodyBold, fontSize: 12, letterSpacing: 0.6, color: "#6B4100" },
+  freezeCount: { fontFamily: font.bodyBold, fontSize: size.m, color: color.text },
+  dots: { flexDirection: "row", justifyContent: "space-between", marginTop: space(4) },
+  dot2: { width: 34, height: 34, borderRadius: 17, backgroundColor: "#FBE3CC", alignItems: "center", justifyContent: "center" },
+  update: { marginTop: space(3), minHeight: 46, borderRadius: 23, backgroundColor: "#B9500B", alignItems: "center", justifyContent: "center" },
+  updateText: { fontFamily: font.bodyBold, fontSize: size.s, color: "#FFFFFF" },
   card: { backgroundColor: color.flameTint, borderRadius: radius.xl, padding: space(5) },
   number: { fontFamily: font.display, fontSize: 60, lineHeight: 62, color: color.flameText, letterSpacing: -2 },
   label: { fontFamily: font.bodyBold, fontSize: size.l, color: color.text, marginTop: -2 },
