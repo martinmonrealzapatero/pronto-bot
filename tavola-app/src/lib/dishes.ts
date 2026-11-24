@@ -98,17 +98,30 @@ const PHOTOS: [RegExp, number][] = [
   [/pepper|stir.?fr|fajita|paprika/i, P.peppers],
   [/spinach|greens|kale|broccoli|courgette|zucchini|pesto|soup|minestrone|green/i, P.greens],
 ];
+// The tall Home photo for a dish (Martin, 24 Nov: the photo should be what
+// you could cook tonight, labelled with the dish and its time).
+const TALL: Record<string, number> = {
+  pasta: require("../../assets/dishes/hero-pasta.jpg"), eggs: require("../../assets/dishes/hero-eggs.jpg"),
+  bowl: require("../../assets/dishes/hero-bowl.jpg"), salad: require("../../assets/dishes/hero-salad.jpg"),
+  pizza: require("../../assets/dishes/hero-pizza.jpg"), toast: require("../../assets/dishes/hero-toast.jpg"),
+  greens: require("../../assets/dishes/hero-spinach.jpg"), veg: require("../../assets/dishes/hero-veg.jpg"),
+};
+export function tallPhotoFor(title: string): number {
+  const kind = (Object.keys(P) as (keyof typeof P)[]).find((k) => P[k] === photoFor(title)) ?? "veg";
+  return TALL[kind] ?? TALL.veg;
+}
 export function photoFor(title: string): number {
   for (const [re, src] of PHOTOS) if (re.test(title)) return src;
   return P.veg;
 }
 
-// Home's big photo: a different one each time the app opens (Martin, 22 Nov).
+// Home's big photo: a different one each time the app opens (Martin, 22 Nov),
+// each cropped so the food sits in the clear top part, above the greeting (24 Nov).
 const HEROES = [
   require("../../assets/dishes/hero-bowl.jpg"), require("../../assets/dishes/hero-pasta.jpg"),
   require("../../assets/dishes/hero-eggs.jpg"), require("../../assets/dishes/hero-salad.jpg"),
   require("../../assets/dishes/hero-pizza.jpg"), require("../../assets/dishes/hero-veg.jpg"),
-  require("../../assets/dishes/hero-peppers.jpg"), require("../../assets/dishes/hero-spinach.jpg"),
+  require("../../assets/dishes/hero-spinach.jpg"),
   require("../../assets/dishes/hero-toast.jpg"),
 ];
 const pick = (() => {

@@ -9,7 +9,7 @@ import { router, useFocusEffect } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { SignedOut, supabase } from "../lib/api";
 import { useFeed } from "../lib/feed";
-import { Ask, HERO, MOOD, useCook, useDishes } from "../lib/dishes";
+import { Ask, HERO, MOOD, tallPhotoFor, useCook, useDishes } from "../lib/dishes";
 import { FoodIcon } from "../lib/FoodIcon";
 import { StreakRisk } from "../lib/Streak";
 import { Avatar, Busy, T, ring, ringRound } from "../lib/ui";
@@ -50,8 +50,11 @@ export default function Home() {
   const soon = items.filter((i) => i.storage !== "freezer" && i.days_left !== null && i.days_left >= 0 && i.days_left <= 3)
     .sort((a, b) => a.days_left! - b.days_left!).slice(0, 3);
   const session = useCook();
-  const hero = HERO;
   const ready = !!d.dishes?.options?.length && d.dishes.outcome !== "cooked";
+  // The photo is tonight's top idea when there is one, with its name and time
+  // on a label (Martin, 24 Nov, like the Marriott app); otherwise a new photo each visit.
+  const top = ready ? d.dishes!.options[(d.dishes!.chosen ?? 1) - 1] ?? d.dishes!.options[0] : null;
+  const hero = top ? tallPhotoFor(top.title) : HERO;
   const cooking = !!session && session.sid === d.dishes?.id && d.dishes?.outcome !== "cooked";
   const busy = !!d.busy;
   const custom = mood === "custom";
@@ -67,7 +70,7 @@ export default function Home() {
   if (!approved) {
     // Before someone is in (sign-up, setup), the chat leads the way.
     return (
-      <ImageBackground source={HERO} style={{ flex: 1 }} resizeMode="cover">
+      <ImageBackground source={HERO} style={{ flex: 1 }} imageStyle={s.photo} resizeMode="cover">
         <View style={[s.scrim, { paddingTop: insets.top + space(14) }]}>
           <Text style={s.hello}>Welcome to Tavola</Text>
           <Text style={s.question}>Your fridge, and what to cook from it.</Text>
@@ -80,10 +83,13 @@ export default function Home() {
   }
 
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: color.night }} contentContainerStyle={{ flexGrow: 1 }} keyboardShouldPersistTaps="handled">
-      <ImageBackground source={hero} style={{ minHeight: 720, flexGrow: 1 }} resizeMode="cover"
-        accessibilityLabel="A photo of fresh food">
-        <View style={[s.shade, web({ backgroundImage: "linear-gradient(180deg, rgba(5,28,17,0.55) 0%, rgba(5,28,17,0.12) 20%, rgba(5,28,17,0.25) 34%, rgba(5,28,17,0.78) 52%, rgba(5,28,17,0.92) 100%)" })]} />
+    // The photo fills the screen and stays put; only the content scrolls, and
+    // only on a phone too small to fit it (Martin, 24 Nov: no scrolling into a
+    // blown-up photo).
+    <View style={{ flex: 1, backgroundColor: color.night, overflow: "hidden" }}>
+      <Image source={hero} style={s.photo} resizeMode="cover" accessibilityLabel={top ? `A photo of ${top.title.toLowerCase()}` : "A photo of fresh food"} />
+      <View style={[s.shade, web({ backgroundImage: "linear-gradient(180deg, rgba(5,28,17,0.50) 0%, rgba(5,28,17,0.05) 18%, rgba(5,28,17,0.10) 38%, rgba(5,28,17,0.80) 55%, rgba(5,28,17,0.92) 100%)" })]} />
+      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ flexGrow: 1 }} keyboardShouldPersistTaps="handled" bounces={false}>
         <View style={[s.top, { paddingTop: insets.top + space(4) }]}>
           <Text style={s.brand}>Tavola</Text>
           <Pressable accessibilityRole="button" accessibilityLabel="Ask Pronto" onPress={() => router.navigate("/pronto")}
@@ -101,6 +107,15 @@ export default function Home() {
           <View style={{ marginHorizontal: space(5), marginTop: space(3), maxWidth: 560 }}>
             <StreakRisk week={feed.week} onUpdate={() => router.navigate("/fridge")} />
           </View>
+        )}
+
+        {top && (
+          <Pressable accessibilityRole="button" accessibilityLabel={`Tonight's idea: ${top.title}, ${top.minutes} minutes. Opens the dishes.`}
+            onPress={() => router.navigate("/dishes")} style={({ focused }: any) => [s.dishLabel, ringRound(focused)]}>
+            <Text style={s.labelKind}>TONIGHT'S IDEA</Text>
+            <Text style={s.labelTitle} numberOfLines={1}>{top.title}</Text>
+            <Text style={s.labelTime}>◷ {top.minutes} min</Text>
+          </Pressable>
         )}
 
         <View style={s.bottom}>
@@ -172,13 +187,20 @@ export default function Home() {
             )}
           </View>
         </View>
-      </ImageBackground>
-    </ScrollView>
+      </ScrollView>
+    </View>
   );
 }
 
 const s = StyleSheet.create({
   // On a phone build (no CSS gradient), a plain shade keeps the white text readable.
+  // Explicit size: on the web the photo otherwise takes its own pixel size
+  // (1080 × 2340) and shows only a blown-up corner (the bug Martin saw, 24 Nov).
+  photo: { position: "absolute", top: 0, left: 0, width: "100%", height: "100%" },
+  dishLabel: { alignSelf: "flex-start", marginLeft: space(5), marginTop: space(4), maxWidth: "80%", backgroundColor: "rgba(255,255,255,0.94)", borderRadius: radius.m, paddingVertical: space(2), paddingHorizontal: space(3) },
+  labelKind: { fontFamily: font.bodyBold, fontSize: 11, letterSpacing: 0.8, color: color.mint },
+  labelTitle: { fontFamily: font.bodyBold, fontSize: size.s, color: color.text, marginTop: 1 },
+  labelTime: { fontFamily: font.body, fontSize: size.xs, color: color.muted, marginTop: 1 },
   shade: { ...StyleSheet.absoluteFill, backgroundColor: Platform.OS === "web" ? "transparent" : "rgba(5,28,17,0.45)" },
   scrim: { flex: 1, padding: space(6), backgroundColor: "rgba(5,28,17,0.55)" },
   top: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: space(5) },
