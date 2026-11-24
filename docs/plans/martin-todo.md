@@ -2,7 +2,7 @@
 
 Martin is out of usage. When he says to continue, start here. Add new requests below as he sends them.
 
-## Built 24 Nov (pushed to principles-and-app, commit d4d2907; waiting for Martin's go to deploy and publish)
+## Built 24 Nov (LIVE 24 Nov 19:35: server run 45460578248, web app commit 4394655 on the tavola site)
 
 From pronto/feedback-23nov.md and the 23 Nov Bocconi insights:
 - **Kitchen search:** only food you have now; compact rows with the food's picture, place and date; X clears it; tapping a result opens its group and its card; cleared when you open a group, go back or leave the tab; results come from the live list, so a food marked gone drops out at once.
@@ -12,8 +12,8 @@ From pronto/feedback-23nov.md and the 23 Nov Bocconi insights:
 - Receipt reading is already chain-agnostic (store read from the receipt); other chains' brand names are now stripped from food names too.
 
 ### Needs Martin
-- Go to deploy the server (Actions, Deploy to test, no migration needed) and publish the web app (tavola-app/scripts/publish-web.sh).
-- Pilot insight 1 (pain level): add one sign-up question in Tally, e.g. "How much does throwing food away bother you?" (Not much / Somewhat / A lot), so results can be split by pain. Martin edits the Tally form; no code change.
+- The 22 Nov photo work (sharper Home photos, a new one each visit, commit fa5dda8) had never been published; it went live with this publish.
+- Pilot insight 1 (pain level): add one sign-up question in Tally, e.g. "How much does throwing food away bother you?" (Not much / Somewhat / A lot), plus Martin's second one (24 Nov): "How much does having to think of what to cook bother you?" (same answers). Splits results by pain. Tally form edit; no code change.
 
 ## To do
 
