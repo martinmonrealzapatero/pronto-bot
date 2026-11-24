@@ -10,7 +10,7 @@ const FOLD_AFTER = 6; // groups longer than this are folded
 // Drops store brands that receipts put in front of names.
 export function shortName(name: string): string {
   return name
-    .replace(/^(esselunga|essel\.?|ess\.?|naturama|rana|mutti|voiello|mila|skipper)\s+/i, "")
+    .replace(/^(esselunga|essel\.?|ess\.?|naturama|coop|conad|carrefour|lidl|pam|despar|eurospin|bennet|tigros|unes|iper|crai|penny|aldi|rana|mutti|voiello|mila|skipper)\s+/i, "")
     .replace(/\s*\([^)]*\)\s*/g, " ")
     .replace(/\s{2,}/g, " ")
     .trim()

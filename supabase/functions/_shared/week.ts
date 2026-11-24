@@ -7,12 +7,15 @@
 // - It counts weeks, not days: one small action in a week is enough, so a
 //   night out, a busy day or being ill never costs anything.
 // - One missed week in a row is forgiven. Two end the run quietly.
-// - Nothing here is ever sent as a reminder, and no "you're about to lose
-//   it" is ever shown. A run that ended is simply not mentioned.
+// - Martin, 23 Nov: the streak must be honest, Duolingo style. A day covered
+//   by a freeze keeps it alive but never adds +1; with no freezes left a
+//   missed day starts it again from 0; and Pronto warns once, in the evening,
+//   when the streak is at risk (streakRisk, jobs/run.ts).
 // - The numbers are what Pronto was told, said as such, never a claim about
 //   money saved.
 // - The person can switch it off (week_off / week_on events).
 import { sql } from "./db.ts";
+import { shortName } from "./fridge-view.ts";
 
 // Things the person did themselves that keep their kitchen list true.
 // Pronto's own guesses (a meal assumed cooked after 12 hours) never count.
@@ -79,6 +82,21 @@ export function streak(activeDays: string[], awayDays: string[], today: string):
   return { days, today: active.has(today), freezes, frozen };
 }
 
+// Is the streak at risk tonight? Only for a run worth keeping (2 days or
+// more), and only when today isn't done yet:
+// - "reset": no freezes left, so missing today starts it again from 0.
+// - "freeze": yesterday was already missed (Martin: tell people after 2 days
+//   without using it), and missing today uses another freeze.
+export function streakRisk(r: { days: number; today: boolean; freezes: number; frozen: string[] }, today: string, away: string[] = []):
+  null | "reset" | "freeze" {
+  if (r.today || r.days < 2 || away.includes(today)) return null;
+  if (r.freezes === 0) return "reset";
+  if (r.frozen.includes(addDays(today, -1))) return "freeze";
+  return null;
+}
+
+export type DayState = "done" | "frozen" | "away" | "today" | "later" | "missed";
+
 export type Week = {
   meals: number; // meals the person logged this week
   used: number; // fresh foods finished on or before their date this week
@@ -88,6 +106,12 @@ export type Week = {
   receipts?: number; // receipts added this week
   weekDays?: { day: string; state: "done" | "frozen" | "away" | "today" | "later" | "missed" }[]; // this week, Monday first
   freezes?: number; // streak freezes held (0 to 2)
+  lastDays?: { day: string; state: DayState }[]; // the last 7 days, today last
+  risk?: null | "reset" | "freeze";
+  binned?: number; // fresh foods thrown away this week (Martin, 23 Nov)
+  binnedEur?: number;
+  usedNames?: string[];
+  binnedNames?: string[];
 };
 
 // The words shown in the app and in the Sunday message. One place, so both
@@ -129,13 +153,24 @@ export async function weekSummary(pid: string, timeZone: string, now = new Date(
   // Finished on or before its date, and not thrown away. Pantry food and
   // drinks keep for months, so they are left out: they were never at risk.
   const [u] = await sql`
-    select count(*)::int as used, coalesce(sum(greatest(coalesce(i.price_eur, 0) - coalesce(i.discount_eur, 0), 0)), 0)::float as eur
+    select count(*)::int as used, coalesce(sum(greatest(coalesce(i.price_eur, 0) - coalesce(i.discount_eur, 0), 0)), 0)::float as eur,
+      coalesce((array_agg(i.name order by i.used_at desc))[1:8], '{}') as names
     from items i
     where i.participant_id = ${pid} and i.status = 'gone' and i.used_at is not null
       and (i.used_at at time zone ${timeZone})::date >= ${monday}::date
       and i.est_use_by is not null and i.food_group not in ('pantry', 'drink') and not i.is_staple
       and (i.used_at at time zone ${timeZone})::date <= i.est_use_by
       and not exists (
+        select 1 from events e
+        where e.participant_id = ${pid} and e.event = 'item_binned' and e.props->>'item' = i.id::text)`;
+  // Thrown away this week: what the pilot needs to know about waste.
+  const [b] = await sql`
+    select count(*)::int as n, coalesce(sum(greatest(coalesce(i.price_eur, 0) - coalesce(i.discount_eur, 0), 0)), 0)::float as eur,
+      coalesce((array_agg(i.name order by i.used_at desc))[1:8], '{}') as names
+    from items i
+    where i.participant_id = ${pid} and i.status = 'gone' and i.used_at is not null
+      and (i.used_at at time zone ${timeZone})::date >= ${monday}::date
+      and exists (
         select 1 from events e
         where e.participant_id = ${pid} and e.event = 'item_binned' and e.props->>'item' = i.id::text)`;
   const [rc] = await sql`
@@ -155,9 +190,13 @@ export async function weekSummary(pid: string, timeZone: string, now = new Date(
   const r = streak(active.map((x) => x.d as string), awayDays, today);
   // This week, Monday to Sunday, for the streak row on My profile.
   const done = new Set(active.map((x) => x.d as string)), away = new Set(awayDays), iced = new Set(r.frozen);
-  const weekDays = Array.from({ length: 7 }, (_, k) => {
-    const d = addDays(monday, k);
-    return { day: d, state: (done.has(d) ? "done" : iced.has(d) ? "frozen" : away.has(d) ? "away" : d === today ? "today" : d > today ? "later" : "missed") as "done" | "frozen" | "away" | "today" | "later" | "missed" };
-  });
-  return { meals: Math.max(0, m.meals), used: u.used, usedEur: Number(u.eur), days: r.days, today: r.today, receipts: rc.n, weekDays, freezes: r.freezes };
+  const state = (d: string): DayState => done.has(d) ? "done" : iced.has(d) ? "frozen" : away.has(d) ? "away" : d === today ? "today" : d > today ? "later" : "missed";
+  const weekDays = Array.from({ length: 7 }, (_, k) => { const d = addDays(monday, k); return { day: d, state: state(d) }; });
+  // The last 7 days, today last, so a missed or frozen weekend is visible on Monday.
+  const lastDays = Array.from({ length: 7 }, (_, k) => { const d = addDays(today, k - 6); return { day: d, state: state(d) }; });
+  return {
+    meals: Math.max(0, m.meals), used: u.used, usedEur: Number(u.eur), days: r.days, today: r.today, receipts: rc.n, weekDays, freezes: r.freezes,
+    lastDays, risk: streakRisk(r, today, awayDays), binned: b.n, binnedEur: Number(b.eur),
+    usedNames: (u.names ?? []).map(shortName), binnedNames: (b.names ?? []).map(shortName),
+  };
 }

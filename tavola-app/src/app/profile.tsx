@@ -164,17 +164,27 @@ export default function Profile() {
       )}
       {approved && week && (
         <View style={{ marginTop: space(5) }}>
+          {/* Used in time and thrown away, kept apart (Martin, 23 Nov): the
+              pilot's real numbers on waste. */}
           <Fold icon="leaf" title="This week you saved"
-            sub={(week as any).used > 0 ? `${(week as any).used_eur >= 1 ? `€${(week as any).used_eur} of food not wasted · ` : ""}${(week as any).used} ${(week as any).used === 1 ? "food" : "foods"} used in time` : "Food you use before it goes off counts here"}>
-            <T kind="small">{"What this means: food you used up before its date, so it didn't end up in the bin. The amount is roughly what that food cost you."}</T>
-            {(week as any).used > 0 ? (
-              <>
-                <Text style={[s.mid, { color: color.mint }]}>{(week as any).used_eur >= 1 ? `€${(week as any).used_eur}` : (week as any).used}</Text>
-                <T kind="small">{`${(week as any).used} ${(week as any).used === 1 ? "food" : "foods"} used before ${(week as any).used === 1 ? "it" : "they"} went off`}</T>
-              </>
-            ) : <T kind="small">Use a food before its date and it counts here.</T>}
-            {(week as any).meals > 0 && <T kind="small">{`${(week as any).meals} ${(week as any).meals === 1 ? "meal" : "meals"} cooked at home`}</T>}
-            <T kind="small" style={{ marginTop: space(2) }}>{week.note} Your streak counts the days you change your kitchen: add a receipt, mark a food, or cook from it.</T>
+            sub={week.used ? `${(week.used_eur ?? 0) >= 1 ? `€${week.used_eur} of food not wasted · ` : ""}${week.used} ${week.used === 1 ? "food" : "foods"} used in time${week.binned ? ` · ${week.binned} thrown away` : ""}`
+              : week.binned ? `${week.binned} ${week.binned === 1 ? "food" : "foods"} thrown away this week` : "Food you use before it goes off counts here"}>
+            <T kind="small">{"Food you used up before its date, so it didn't end up in the bin. The amount is roughly what it cost you."}</T>
+            <View style={s.savedRow}>
+              <View style={[s.savedBox, { backgroundColor: "#E8F6EE" }]}>
+                <Text style={[s.mid, { color: color.mint }]}>{(week.used_eur ?? 0) >= 1 ? `€${week.used_eur}` : `${week.used ?? 0}`}</Text>
+                <T kind="small">{`${week.used ?? 0} ${week.used === 1 ? "food" : "foods"} used in time`}</T>
+              </View>
+              <View style={[s.savedBox, { backgroundColor: "#FDEDEA" }]}>
+                <Text style={[s.mid, { color: color.today }]}>{(week.binned_eur ?? 0) >= 1 ? `€${week.binned_eur}` : `${week.binned ?? 0}`}</Text>
+                <T kind="small">{`${week.binned ?? 0} thrown away`}</T>
+              </View>
+            </View>
+            {!!week.used_names?.length && <T kind="small"><Text style={{ fontFamily: font.bodyBold }}>Used: </Text>{week.used_names.join(", ")}</T>}
+            {!!week.binned_names?.length && <T kind="small"><Text style={{ fontFamily: font.bodyBold }}>Thrown away: </Text>{week.binned_names.join(", ")}</T>}
+            {!week.used && !week.binned && <T kind="small">Use a food before its date and it counts here.</T>}
+            {(week.meals ?? 0) > 0 && <T kind="small">{`${week.meals} ${week.meals === 1 ? "meal" : "meals"} cooked at home`}</T>}
+            <T kind="small" style={{ marginTop: space(2) }}>{`${week.note} When you mark a food, choose "Finished" or "Threw it away", so these stay right.`}</T>
           </Fold>
         </View>
       )}
@@ -394,6 +404,8 @@ function IdeaBox() {
 }
 
 const s = StyleSheet.create({
+  savedRow: { flexDirection: "row", gap: space(3), marginVertical: space(3) },
+  savedBox: { flex: 1, borderRadius: radius.m, padding: space(3), gap: 2 },
   header: { flexDirection: "row", alignItems: "center", gap: space(4) },
   me: { width: 56, height: 56, borderRadius: 28, backgroundColor: color.mint, alignItems: "center", justifyContent: "center" },
   fold: { marginTop: space(3), backgroundColor: "#FFFFFF", borderRadius: radius.l, borderWidth: 1, borderColor: color.edge, overflow: "hidden" },

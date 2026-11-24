@@ -18,7 +18,7 @@ import { clearAskKeyboard, missingKeyboard, quickCheck, repairKeyboard } from ".
 import { T } from "./texts.ts";
 import { openOneTap, applyOneTap, processReceipt } from "./receipt-flow.ts";
 import { moveOpenedToFridge } from "./opened.ts";
-import { isOpened, openedFoods } from "./verbs.ts";
+import { binnedFoods, isOpened, openedFoods } from "./verbs.ts";
 import { shortenOnOpen } from "./shelf-life.ts";
 import { dietChange, hasPendingChange } from "./diet-change.ts";
 import { cookedOtherAnswer } from "./cooked-other.ts";
@@ -310,9 +310,12 @@ async function routeOne(p: Participant, chatId: number, text: string, category: 
   if (category === "fridge_update") {
     // The person's own words decide: a food they said they opened is never taken off.
     const { opened } = openedFoods(text);
+    // Thrown away, not eaten, is kept apart (Martin, 23 Nov), read in code.
+    const thrown = binnedFoods(text);
     const foods = (routed?.foods ?? [])
       .filter((f: { change: string }) => ["gone", "low", "opened", "count", "add", "set_date", "back"].includes(f.change))
-      .map((f: { name: string; change: string }) => (f.change === "gone" || f.change === "low") && isOpened(f.name, opened) ? { ...f, change: "opened" } : f);
+      .map((f: { name: string; change: string }) => (f.change === "gone" || f.change === "low") && isOpened(f.name, opened) ? { ...f, change: "opened" } : f)
+      .map((f: { name: string; change: string }) => f.change === "gone" && isOpened(f.name, thrown) ? { ...f, change: "binned" } : f);
     return fridgeUpdate(p, chatId, foods.map((f: { change: string; unit?: string }) => f.change === "count" ? { ...f, unit: unitSaid(text, f.unit) } : f));
   }
   // "I had pasta and chicken wings last night": the same as [Cooked something
@@ -606,7 +609,8 @@ async function fridgeUpdate(p: Participant, chatId: number, foods: { name: strin
   const questions: [string, Keyboard][] = [];
   const missing: string[] = [];
   const already: string[] = [];
-  for (const change of ["gone", "low"]) {
+  const binned: string[] = [];
+  for (const change of ["gone", "binned", "low"]) {
     // "the feta and the ricotta" as one name: split it (UI round 1).
     const names = foods.filter((f) => f.change === change)
       .flatMap((f) => f.name.split(/\s*(?:,|\band\b|\be\b|&)\s*/i))
@@ -616,7 +620,7 @@ async function fridgeUpdate(p: Participant, chatId: number, foods: { name: strin
     for (const m of found.missing) {
       // "We finished the spinach" after a recipe already used it up: say so,
       // instead of "I couldn't find spinach" (month-1 personas).
-      const [was] = change === "gone"
+      const [was] = change !== "low"
         ? await sql`select 1 from items where participant_id = ${p.id} and status = 'gone'
             and lower(name) like ${"%" + m.toLowerCase().replace(/[%_\\]/g, "") + "%"} limit 1`
         : [];
@@ -626,11 +630,12 @@ async function fridgeUpdate(p: Participant, chatId: number, foods: { name: strin
       const products = [...new Set(hits.map((h) => shortName(h.name).toLowerCase()))];
       if (products.length === 1) {
         await rememberItems(p.id, hits.map((h) => h.id), Object.fromEntries(hits.map((h) => [h.id, h.status])),
-          change === "low" ? "marked as running low" : "marked as finished");
-        await markItems(p.id, hits.map((h) => h.id), change);
-        (change === "low" ? low : gone).push(products[0]);
+          change === "low" ? "marked as running low" : change === "binned" ? "marked as thrown away" : "marked as finished");
+        await markItems(p.id, hits.map((h) => h.id), change === "binned" ? "gone" : change);
+        if (change === "binned") for (const h of hits) await logEvent(p.id, "item_binned", { item: h.id, group: h.food_group ?? null });
+        (change === "low" ? low : change === "binned" ? binned : gone).push(products[0]);
       } else {
-        const code = change === "low" ? "l" : "g";
+        const code = change === "low" ? "l" : change === "binned" ? "b" : "g";
         questions.push([
           (change === "low" ? T.lowWhich : T.goneWhich)(word.toLowerCase()),
           hits.slice(0, 6).map((h) => [{ text: shortName(h.name).slice(0, 40), callback_data: `fu:${code}:${h.id}` }]),
@@ -647,6 +652,7 @@ async function fridgeUpdate(p: Participant, chatId: number, foods: { name: strin
   if (back.length) lines.push(T.fridgeBack(back.join(", ")));
   lines.push(...unfrozen);
   if (gone.length) lines.push(T.fridgeMarked(gone.join(", ")));
+  if (binned.length) lines.push(T.fridgeBinned(binned.join(", ")));
   if (low.length) lines.push(T.fridgeLow(low.join(", ")));
   if (already.length) lines.push(T.fridgeAlreadyGone(already.join(", ").toLowerCase()));
   if (missing.length) lines.push(T.fridgeNotFound(missing.join(", ")));
@@ -1025,9 +1031,10 @@ export async function fridgeTap(p: Participant, chatId: number, data: string) {
   const [it] = await sql`select id, name from items where id = ${itemId} and participant_id = ${p.id} and status <> 'gone'`;
   if (!it) return;
   await markItems(p.id, [it.id], code === "l" ? "low" : "gone");
-  await logEvent(p.id, "fridge_updated", { gone: code === "g" ? 1 : 0, low: code === "l" ? 1 : 0, missing: 0, asked: 0 });
+  if (code === "b") await logEvent(p.id, "item_binned", { item: it.id, group: it.food_group ?? null });
+  await logEvent(p.id, "fridge_updated", { gone: code !== "l" ? 1 : 0, low: code === "l" ? 1 : 0, missing: 0, asked: 0 });
   const name = shortName(it.name).toLowerCase();
-  return sendMessage(chatId, code === "l" ? T.fridgeLow(name) : T.fridgeMarked(name));
+  return sendMessage(chatId, code === "l" ? T.fridgeLow(name) : code === "b" ? T.fridgeBinned(name) : T.fridgeMarked(name));
 }
 
 // "When does the chicken expire?" or "what's expiring soon?", answered in

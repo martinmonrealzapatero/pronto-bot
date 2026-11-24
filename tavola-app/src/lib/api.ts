@@ -42,6 +42,10 @@ export type Week = {
   lines: string[]; run: string; note: string;
   used?: number; used_eur?: number; meals?: number;
   streak?: number; streak_today?: boolean; freezes?: number; week_days?: { day: string; state: DayState }[];
+  // The last 7 days, today last; and whether the streak is at risk tonight (Martin, 23 Nov).
+  last_days?: { day: string; state: DayState }[]; risk?: null | "reset" | "freeze";
+  // Thrown away this week, kept apart from food used in time.
+  binned?: number; binned_eur?: number; used_names?: string[]; binned_names?: string[];
 } | null;
 export type Change = "finished" | "binned" | "low" | "opened" | "froze" | "took_out" | "still_have";
 

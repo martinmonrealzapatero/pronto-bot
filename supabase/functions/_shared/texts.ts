@@ -253,7 +253,9 @@ export const T = {
   notAvailable: "I can't do that yet. For now I read receipts, keep your fridge list and suggest meals from it.",
   filterStays: "I always leave out the foods you've told me to avoid, even just once, so I can't add that.",
   ideaAlreadyChosen: "You've already picked one of today's ideas. Ask me for new ideas any time.",
-  fridgeMarked: (names: string) => `Got it. I've marked ${names} as gone.`,
+  fridgeMarked: (names: string) => `Got it: ${names} finished.`,
+  // Thrown away, kept apart from finished (Martin, 23 Nov).
+  fridgeBinned: (names: string) => `Got it: ${names} thrown away. I keep that apart from food you used in time.`,
   onePackGone: (name: string, left: number) => `Got it, one pack of ${name} finished. ${left} left.`,
   fridgeLow: (names: string) => `Got it. I've marked ${names} as running low.`,
   fridgeNotFound: (names: string) => `I couldn't find ${names} in your fridge list.`,
@@ -484,6 +486,9 @@ export const T = {
   // The Sunday summary (scripts section 9, the summary and the bin question only).
   weekTitle: "<b>Your week with Pronto</b>",
   weekNothing: "Nothing logged this week, and that's fine.",
+  // The evening streak warning (streak-warning.ts, Martin, 23 Nov).
+  streakReset: (n: number) => `🔥 Your ${n}-day streak ends tonight: you have no streak freezes left. One change to your kitchen keeps it going (mark a food, add a receipt, or tell me what you cooked).`,
+  streakFreeze: (n: number, left: number) => `🔥 No kitchen update yesterday, so a streak freeze kept your ${n}-day streak. ${left === 1 ? "You have 1 freeze left" : `You have ${left} freezes left`}: update your kitchen today and you won't need it.`,
   weekSource: "From what you've told me. It's a rough count, not an exact one.",
   binAsk: "Did anything go in the bin this week?",
   // The same four answers as the sign-up form's "how much did you throw away last week?", so the two compare.
@@ -507,7 +512,7 @@ export const T = {
   openFridge: "Open your fridge",
 
   // Kitchen changes by tap in the app (no AI call).
-  binned: (name: string) => `Got it, ${name}: off your list.`,
+  binned: (name: string) => `Got it: ${name} thrown away. I keep that apart from food you used in time.`,
   undo: "↩️ Undo",
   undone: (name: string) => `OK, the ${name} is back on your list.`,
   undoTooLate: "That one can't be put back any more. Add it again with a receipt, or tell me what you have.",

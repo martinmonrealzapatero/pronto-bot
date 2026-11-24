@@ -846,3 +846,35 @@ Deno.test("plan: more meat than dinners before the date means freeze one today",
   assertEquals(p.meals.length, 3);
   assertEquals(p.freeze.length, 1);
 });
+
+// Thrown away is kept apart from finished (Martin, 23 Nov).
+import { binnedFoods } from "../_shared/verbs.ts";
+Deno.test("thrown-away foods are read in code", () => {
+  assertEquals(binnedFoods("I threw away the milk"), ["milk"]);
+  assertEquals(binnedFoods("threw out the ham and the rocket"), ["ham", "rocket"]);
+  assertEquals(binnedFoods("the yogurt went off"), ["yogurt"]);
+  assertEquals(binnedFoods("ho buttato il latte"), ["latte"]);
+  assertEquals(binnedFoods("I finished the milk and threw away the bread"), ["bread"]);
+  assertEquals(binnedFoods("finished the pasta"), []);
+  assert(isOpened("Fresh milk", binnedFoods("I threw the milk away")));
+});
+
+// Honest streak, Duolingo style (Martin, 23 Nov).
+import { streakRisk } from "../_shared/week.ts";
+Deno.test("streak: frozen days never add, no freezes left resets, risk is flagged", () => {
+  // Active 3 days, 1 missed (frozen), active again: 4, not 5.
+  const r = streak(["2026-11-10", "2026-11-11", "2026-11-12", "2026-11-14"], [], "2026-11-14");
+  assertEquals(r.days, 4);
+  assertEquals(r.frozen, ["2026-11-13"]);
+  // Out of freezes: the next miss starts again from 0.
+  const g = streak(["2026-11-10", "2026-11-11", "2026-11-13", "2026-11-14"], [], "2026-11-15");
+  assertEquals(g.freezes, 0);
+  assertEquals(streakRisk(g, "2026-11-15"), "reset");
+  assertEquals(streak(["2026-11-10", "2026-11-11", "2026-11-13", "2026-11-14"], [], "2026-11-16").days, 0);
+  // Missed yesterday, freezes left, today not done: warned.
+  const f = streak(["2026-11-01", "2026-11-02", "2026-11-03", "2026-11-04", "2026-11-05", "2026-11-06", "2026-11-07"], [], "2026-11-09");
+  assertEquals(streakRisk(f, "2026-11-09"), "freeze");
+  // Done today, or a 1-day streak: no warning.
+  assertEquals(streakRisk(streak(["2026-11-09", "2026-11-08"], [], "2026-11-09"), "2026-11-09"), null);
+  assertEquals(streakRisk(streak(["2026-11-08"], [], "2026-11-09"), "2026-11-09"), null);
+});

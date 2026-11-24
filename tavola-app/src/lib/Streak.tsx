@@ -40,15 +40,33 @@ export function WeekRow({ days }: { days: { day: string; state: DayState }[] }) 
   );
 }
 
-// The streak card, as in the mockup (Martin, 22 Nov): flame and number,
-// freezes on the right, this week as separate dots, one line of encouragement
-// and, if today isn't done yet, a button to do it.
+const NAMES = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const letter = (iso: string) => NAMES[new Date(`${iso}T12:00:00Z`).getUTCDay()].slice(0, 2);
+const name = (iso: string) => NAMES[new Date(`${iso}T12:00:00Z`).getUTCDay()];
+const and = (xs: string[]) => xs.length > 1 ? `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}` : xs[0] ?? "";
+const said = (st: DayState) => st === "done" ? "updated" : st === "frozen" ? "covered by a streak freeze" : st === "away" ? "away" : st === "today" ? "today, not yet" : st === "later" ? "later" : "missed";
+
+// The streak card (Martin, 23 Nov: it must be honest, Duolingo style). The
+// last 7 days with today last, so a missed or frozen weekend shows on Monday;
+// what happened on the days that didn't count, said plainly; freezes left
+// as ice cubes; and, when it's at risk, what happens tonight.
 export function StreakCard({ week, onUpdate }: { week: NonNullable<Week>; onUpdate?: () => void }) {
   const n = week.streak ?? 0;
-  const days = week.week_days ?? [];
+  const days = week.last_days ?? week.week_days ?? [];
   const freezes = week.freezes ?? 0;
+  const frozen = days.filter((d) => d.state === "frozen").map((d) => name(d.day));
+  const away = days.filter((d) => d.state === "away").map((d) => name(d.day));
+  const lines: string[] = [];
+  if (week.risk === "reset") lines.push(`Update your kitchen today, or your streak goes back to 0: you have no streak freezes left.`);
+  else if (week.risk === "freeze") lines.push("No update yesterday, so a streak freeze covered it. Update today so you don't use another one.");
+  else if (!week.streak_today && n >= 1) lines.push("Not done today yet: one change to your kitchen keeps it going.");
+  else if (n >= 2) lines.push(`${n} days of kitchen updates in this streak.`);
+  else if (n === 1) lines.push("Good start. Update your kitchen again tomorrow to keep it going.");
+  else lines.push("Add a receipt, mark a food or tell Pronto what you cooked to start your streak.");
+  if (n >= 1 && frozen.length) lines.push(`${and(frozen)}: no update, so ${frozen.length === 1 ? "a streak freeze was" : "streak freezes were"} used. ${frozen.length === 1 ? "It doesn't" : "They don't"} add to your streak.`);
+  if (n >= 1 && away.length) lines.push(`${and(away)}: you were away, so ${away.length === 1 ? "it doesn't" : "they don't"} count.`);
   return (
-    <View style={s.card} accessibilityRole="summary" accessibilityLabel={`${n} day streak, ${freezes} of 2 streak freezes. A day counts when you change your kitchen.`}>
+    <View style={s.card} accessibilityRole="summary" accessibilityLabel={`${n} day streak, ${freezes} streak ${freezes === 1 ? "freeze" : "freezes"} left. ${lines.join(" ")}`}>
       <View style={{ flexDirection: "row", alignItems: "center", gap: space(3) }}>
         <Flame size={72} dim={n < 1} />
         <View>
@@ -57,37 +75,64 @@ export function StreakCard({ week, onUpdate }: { week: NonNullable<Week>; onUpda
         </View>
         <View style={{ marginLeft: "auto", alignItems: "flex-end" }}>
           <Text style={s.small}>STREAK FREEZES</Text>
-          <Text style={s.freezeCount}>{`${freezes} of 2`}</Text>
+          <View style={{ flexDirection: "row", gap: 4, marginTop: 4 }} importantForAccessibility="no">
+            {[0, 1].map((k) => (
+              <View key={k} style={[s.cube, k < freezes ? { backgroundColor: ICE } : { backgroundColor: "#F3E3D3" }]}>
+                <Text style={{ fontSize: 15, opacity: k < freezes ? 1 : 0.3 }}>🧊</Text>
+              </View>
+            ))}
+          </View>
+          <Text style={s.freezeLeft}>{freezes === 0 ? "none left" : `${freezes} left`}</Text>
         </View>
       </View>
       {days.length === 7 && (
-        <View style={s.dots} accessibilityLabel={days.map((d, i) => `${LETTERS[i]} ${d.state === "done" ? "done" : d.state === "frozen" ? "covered by a streak freeze" : d.state === "away" ? "away" : d.state === "today" ? "today, not yet" : d.state === "later" ? "later" : "missed"}`).join(", ")}>
-          {days.map((d, i) => (
+        <View style={s.dots} importantForAccessibility="no">
+          {days.map((d) => (
             <View key={d.day} style={s.col}>
-              <Text style={[s.letter, d.state === "today" && { color: color.flameText }]}>{LETTERS[i]}</Text>
+              <Text style={[s.letter, d.state === "today" && { color: color.flameText }]}>{letter(d.day)}</Text>
               <View style={[s.dot2,
                 d.state === "done" && { backgroundColor: FLAME },
                 d.state === "frozen" && { backgroundColor: ICE },
-                d.state === "today" && { backgroundColor: "#FFFFFF", borderWidth: 2.5, borderStyle: "dashed", borderColor: FLAME },
-                d.state === "away" && { opacity: 0.4 }]}>
-                {(d.state === "done" || d.state === "frozen") && <Text style={s.tick}>✓</Text>}
+                d.state === "away" && { backgroundColor: "#EDEDED" },
+                d.state === "today" && { backgroundColor: "#FFFFFF", borderWidth: 2.5, borderStyle: "dashed", borderColor: FLAME }]}>
+                {d.state === "done" && <Text style={s.tick}>✓</Text>}
+                {d.state === "frozen" && <Text style={{ fontSize: 15 }}>🧊</Text>}
+                {d.state === "away" && <Text style={{ fontSize: 13, color: color.muted }}>✈︎</Text>}
+                {d.state === "missed" && <Text style={{ fontSize: 14, color: "#C9A98C" }}>✕</Text>}
               </View>
             </View>
           ))}
         </View>
       )}
-      <T kind="small" style={{ marginTop: space(3), color: "#6B4100" }}>
-        {!week.streak_today && n >= 1 ? "Not done today yet: one change to your kitchen keeps it alive."
-          : n >= 2 ? `You kept your kitchen up to date ${n} days in a row.` : n === 1 ? "Good start. Update your kitchen again tomorrow to keep it going."
-          : "Add a receipt, answer a question or mark a food today to start your streak."}
-      </T>
-      <T kind="small" style={{ color: "#6B4100" }}>{freezes > 0 ? "A missed day uses a streak freeze, so it won't break your streak. " : ""}You earn a streak freeze for every 7 days in a row.</T>
+      <View accessibilityLabel={days.map((d) => `${name(d.day)} ${said(d.state)}`).join(", ")} style={{ marginTop: space(3), gap: space(1) }}>
+        {lines.map((l, k) => (
+          <T key={k} kind="small" style={{ color: k === 0 && week.risk ? color.today : "#6B4100", fontFamily: k === 0 && week.risk ? font.bodyBold : undefined }}>{l}</T>
+        ))}
+      </View>
+      <T kind="small" style={{ color: "#6B4100", marginTop: space(2) }}>A missed day uses a streak freeze: your streak stays, but the day doesn't add to it. With no freezes left, it starts again from 0. You earn a freeze for every 7 days in a row (2 at most).</T>
       {!week.streak_today && onUpdate && (
         <Pressable accessibilityRole="button" onPress={onUpdate} style={({ pressed, focused }: any) => [s.update, pressed && { opacity: 0.85 }, ring(focused)]}>
           <Text style={s.updateText}>Update my kitchen</Text>
         </Pressable>
       )}
     </View>
+  );
+}
+
+// On Home, only when the streak is at risk tonight (Martin, 23 Nov).
+export function StreakRisk({ week, onUpdate }: { week: Week; onUpdate: () => void }) {
+  if (!week?.risk || week.streak_today) return null;
+  const n = week.streak ?? 0;
+  return (
+    <Pressable accessibilityRole="button" accessibilityHint="Opens your kitchen" onPress={onUpdate}
+      style={({ pressed, focused }: any) => [s.risk, pressed && { opacity: 0.85 }, ring(focused)]}>
+      <Flame size={34} />
+      <View style={{ flex: 1 }}>
+        <Text style={s.riskTitle}>{week.risk === "reset" ? `Your ${n}-day streak ends tonight` : `Keep your ${n}-day streak`}</Text>
+        <Text style={s.riskSub}>{week.risk === "reset" ? "No freezes left. One change to your kitchen keeps it." : `A freeze covered yesterday. ${week.freezes === 1 ? "1 left" : `${week.freezes} left`}: update today to keep ${week.freezes === 1 ? "it" : "them"}.`}</Text>
+      </View>
+      <Text style={[s.riskTitle, { fontSize: 20 }]} importantForAccessibility="no">›</Text>
+    </Pressable>
   );
 }
 
@@ -128,6 +173,11 @@ export function StreakCelebration({ week }: { week: Week }) {
 const s = StyleSheet.create({
   small: { fontFamily: font.bodyBold, fontSize: 12, letterSpacing: 0.6, color: "#6B4100" },
   freezeCount: { fontFamily: font.bodyBold, fontSize: size.m, color: color.text },
+  freezeLeft: { fontFamily: font.bodyBold, fontSize: size.xs, color: color.text, marginTop: 4 },
+  cube: { width: 30, height: 30, borderRadius: 9, alignItems: "center", justifyContent: "center" },
+  risk: { flexDirection: "row", alignItems: "center", gap: space(3), padding: space(4), borderRadius: radius.l, backgroundColor: "#FFE9DA", borderWidth: 1, borderColor: "#F6B98F" },
+  riskTitle: { fontFamily: font.bodyBold, fontSize: size.s, color: color.flameText },
+  riskSub: { fontFamily: font.body, fontSize: size.xs, color: "#6B4100", marginTop: 2 },
   dots: { flexDirection: "row", justifyContent: "space-between", marginTop: space(4) },
   dot2: { width: 34, height: 34, borderRadius: 17, backgroundColor: "#FBE3CC", alignItems: "center", justifyContent: "center" },
   update: { marginTop: space(3), minHeight: 46, borderRadius: 23, backgroundColor: "#B9500B", alignItems: "center", justifyContent: "center" },

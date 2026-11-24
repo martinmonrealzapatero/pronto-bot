@@ -104,18 +104,25 @@ export default function Fridge() {
   const [draft, setDraft] = useState<string | null>(null);
   // Changing how many are left: eggs one by one, foods bought in several packs by pack.
   const [counting, setCounting] = useState<number | null>(null);
-  // Food search (Martin, 17 November): still here, or when it was finished.
+  // Food search (Martin, 17 Nov; reworked 23 Nov): only what you have now,
+  // shown from the live kitchen list (so a food marked gone drops out at
+  // once), as compact rows with its picture. X clears it in one tap; tapping
+  // a result opens its group and its card. Leaving the screen or opening a
+  // group clears it, so it never sticks.
   const [query, setQuery] = useState("");
-  const [found, setFound] = useState<{ id: string; name: string; here: boolean; storage: string; gone_on: string | null }[] | null>(null);
+  const [found, setFound] = useState<string[] | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const search = (q: string) => {
     setQuery(q);
     if (timer.current) clearTimeout(timer.current);
     if (q.trim().length < 2) { setFound(null); return; }
+    // The server also matches the Italian receipt line and small typos.
     timer.current = setTimeout(() => {
-      call<{ found: typeof found }>("search", { q }).then((r) => setFound(r.found ?? [])).catch(() => setFound([]));
+      call<{ found: { id: string }[] }>("search", { q }).then((r) => setFound((r.found ?? []).map((f) => f.id))).catch(() => setFound([]));
     }, 250);
   };
+  const clear = () => { if (timer.current) clearTimeout(timer.current); setQuery(""); setFound(null); };
+  useFocusEffect(useCallback(() => () => clear(), []));
   const [since, setSince] = useState<number | null>(null);
   const [swiping, setSwiping] = useState<Item[] | null>(null);
   const items = feed.kitchen;
@@ -151,6 +158,17 @@ export default function Fridge() {
   // Meat and didn't find it); Use first only picks out the urgent ones on top.
   const at = (where: Spot) => all.filter((i) => spot(i) === where && !pastIds.has(i.id));
   const open_ = (i: Item) => { setEditing(false); setCounting(null); setOpen(i); };
+  // What the search shows: foods you have now whose name matches as you type,
+  // plus the server's matches (Italian receipt line, small typos).
+  const q = query.trim().toLowerCase();
+  const results = q.length < 2 ? null : (() => {
+    const words = q.split(/\s+/);
+    const local = all.filter((i) => { const n = i.name.toLowerCase(); return words.every((w) => n.includes(w)); });
+    const extra = (found ?? []).map((id) => all.find((i) => i.id === id)).filter((i): i is Item => !!i);
+    const seen = new Set<string>();
+    return [...local, ...extra].filter((i) => !seen.has(i.id) && !!seen.add(i.id))
+      .sort((a, b) => (a.days_left ?? 999) - (b.days_left ?? 999)).slice(0, 8);
+  })();
   const rows = (list: Item[]) => {
     const groups = new Map<string, Item[]>();
     for (const i of list) { const k = `${i.name.toLowerCase()}|${i.storage}`; groups.set(k, [...(groups.get(k) ?? []), i]); }
@@ -197,27 +215,40 @@ export default function Fridge() {
           </T>
         )}
 
-        <TextInput value={query} onChangeText={search} placeholder="Search a food" placeholderTextColor={color.muted}
-          accessibilityLabel="Search a food" returnKeyType="search" autoCorrect={false}
-          style={s.search} />
-        {found !== null && (
-          <View style={[s.check, { marginTop: space(3) }]} accessibilityLiveRegion="polite">
-            {found.length === 0 ? (
-              <View style={{ gap: space(3) }}>
-                <T kind="small">{`No "${query.trim()}" in your kitchen, and not finished recently.`}</T>
+        <View style={s.searchBar}>
+          <Text style={s.searchIcon} importantForAccessibility="no">⌕</Text>
+          <TextInput value={query} onChangeText={search} placeholder="Search a food" placeholderTextColor={color.muted}
+            accessibilityLabel="Search a food" returnKeyType="search" autoCorrect={false}
+            style={s.searchInput} />
+          {query.length > 0 && (
+            <Pressable accessibilityRole="button" accessibilityLabel="Clear the search" onPress={clear} hitSlop={8}
+              style={({ focused }: any) => [s.searchClear, ringRound(focused)]}>
+              <Text style={s.searchClearText}>✕</Text>
+            </Pressable>
+          )}
+        </View>
+        {results !== null && (
+          <View style={[s.results, glow.panel]} accessibilityLiveRegion="polite">
+            {results.length === 0 ? (
+              <View style={{ padding: space(4), gap: space(3) }}>
+                <T kind="small">{`No "${query.trim()}" in your kitchen right now.`}</T>
                 <Action kind="plain" label={`I have ${query.trim().toLowerCase()}: add it`} hint="Tells Pronto in the chat"
-                  onPress={() => { const q = query.trim(); search(""); feed.say(`I also have ${q}`).catch(() => {}); router.navigate("/pronto"); }} />
+                  onPress={() => { const q = query.trim(); clear(); feed.say(`I also have ${q}`).catch(() => {}); router.navigate("/pronto"); }} />
               </View>
-            ) : found.map((f) => {
-              const live = all.find((i) => i.id === f.id);
-              const where = f.storage === "freezer" ? "in the freezer" : f.storage === "counter" ? "on the counter" : f.storage === "pantry" ? "in the cupboard" : "in the fridge";
-              const when = f.gone_on ? new Date(`${f.gone_on}T12:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short" }) : "";
+            ) : results.map((i, n) => {
+              const c = chip(i);
+              const where = ({ freezer: "Freezer", counter: "Counter", pantry: "Cupboard" } as Record<string, string>)[i.storage] ?? "Fridge";
               return (
-                <Pressable key={f.id} accessibilityRole={live ? "button" : undefined} disabled={!live}
-                  onPress={() => { if (live) { setEditing(false); setCounting(null); setOpen(live); } }}
-                  style={({ focused }: any) => [{ paddingVertical: space(2) }, ring(focused)]}>
-                  <Text style={s.factValue}>{f.name}</Text>
-                  <T kind="small">{f.here ? `Still here, ${where}. Tap for its date.` : `Finished or thrown away${when ? ` on ${when}` : ""}.`}</T>
+                <Pressable key={i.id} accessibilityRole="button" accessibilityLabel={`${i.name}, ${where}${c.text ? `, ${c.text}` : ""}`}
+                  accessibilityHint="Opens it in your kitchen"
+                  onPress={() => { clear(); setShown(spot(i)); open_(i); }}
+                  style={({ pressed, focused }: any) => [s.result, n > 0 && s.resultLine, pressed && { backgroundColor: "#F1F6F3" }, ring(focused)]}>
+                  <View style={s.rowIcon}><FoodIcon item={i} px={22} /></View>
+                  <View style={{ flex: 1 }}>
+                    <Text style={s.resultName} numberOfLines={1}>{i.name}{i.packs > 1 ? <Text style={s.rowPacks}>  ×{i.packs}</Text> : null}</Text>
+                    <Text style={s.resultWhere} numberOfLines={1}>{where}{c.text ? <Text style={{ color: c.tone, fontFamily: font.bodyBold }}>{`  ·  ${c.text}`}</Text> : null}</Text>
+                  </View>
+                  <Text style={s.rowMore} importantForAccessibility="no">›</Text>
                 </Pressable>
               );
             })}
@@ -226,7 +257,7 @@ export default function Fridge() {
 
         {shown !== null && (
           <View style={{ marginTop: space(6) }}>
-            <Pressable accessibilityRole="button" onPress={() => setShown(null)} style={({ focused }: any) => [s.backChip, ring(focused)]}>
+            <Pressable accessibilityRole="button" onPress={() => { clear(); setShown(null); }} style={({ focused }: any) => [s.backChip, ring(focused)]}>
               <Text style={s.backChipText}>‹ All of your kitchen</Text>
             </Pressable>
             <T kind="title" style={{ marginTop: space(3) }}>{groups.find((g) => g.key === shown)?.label ?? ""}</T>
@@ -343,7 +374,7 @@ export default function Fridge() {
                 const list = at(g.key);
                 return (
                   <Pressable key={g.key} accessibilityRole="button" accessibilityLabel={`${g.label}, ${list.length} ${list.length === 1 ? "food" : "foods"}`}
-                    onPress={() => setShown(g.key)} style={({ pressed, focused }: any) => [s.tile, glow.panel, pressed && { opacity: 0.85 }, ringRound(focused)]}>
+                    onPress={() => { clear(); setShown(g.key); }} style={({ pressed, focused }: any) => [s.tile, glow.panel, pressed && { opacity: 0.85 }, ringRound(focused)]}>
                     <View style={[s.tileTop, { backgroundColor: TINT[g.key] ?? color.leaf }]}>
                       {list.slice().sort((x, y) => (x.days_left ?? 999) - (y.days_left ?? 999)).slice(0, 3).map((i) => <FoodIcon key={i.id} item={i} px={40} />)}
                       <View style={s.count}><Text style={s.countText}>{list.length}</Text></View>
@@ -527,7 +558,16 @@ const s = StyleSheet.create({
   doneText: { fontFamily: font.bodyBold, fontSize: 12, lineHeight: 14, color: color.text },
   place: { fontFamily: font.bodyBold, fontSize: size.s, color: color.text, marginBottom: space(2), letterSpacing: 0.2 },
   where: { fontFamily: font.body, fontSize: size.xs, color: color.muted },
-  search: { marginTop: space(4), minHeight: 50, borderRadius: 25, paddingHorizontal: space(5), color: color.text, fontFamily: font.body, fontSize: size.m, backgroundColor: "#F1F6F3" },
+  searchBar: { marginTop: space(4), minHeight: 50, borderRadius: 25, paddingLeft: space(4), paddingRight: space(1), flexDirection: "row", alignItems: "center", backgroundColor: "#F1F6F3" },
+  searchIcon: { fontSize: 22, color: color.muted, marginRight: space(2), marginTop: -2 },
+  searchInput: { flex: 1, minHeight: 50, color: color.text, fontFamily: font.body, fontSize: size.m, outlineStyle: "none" } as any,
+  searchClear: { width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center", backgroundColor: "#DDE7E1" },
+  searchClearText: { fontFamily: font.bodyBold, fontSize: 15, color: color.text },
+  results: { marginTop: space(2), backgroundColor: "#FFFFFF", borderRadius: radius.l, borderWidth: 1, borderColor: color.edge, overflow: "hidden" },
+  result: { flexDirection: "row", alignItems: "center", gap: space(3), minHeight: 52, paddingHorizontal: space(4), paddingVertical: space(2) },
+  resultLine: { borderTopWidth: 1, borderTopColor: color.edge },
+  resultName: { fontFamily: font.body, fontSize: size.s, color: color.text },
+  resultWhere: { fontFamily: font.body, fontSize: 12, color: color.muted, marginTop: 1 },
   useFirst: { backgroundColor: "#FFF2DA", borderRadius: radius.l, overflow: "hidden" },
   useHead: { flexDirection: "row", alignItems: "center", gap: space(3), padding: space(4) },
   clock: { width: 44, height: 44, borderRadius: 22, backgroundColor: "#FFFFFF", alignItems: "center", justifyContent: "center" },

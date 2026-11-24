@@ -25,6 +25,7 @@ import { withoutPush } from "../_shared/app-channel.ts";
 import { feedbackLine, fixRunSummary } from "../_shared/report.ts";
 import { announceEmail, emailOn, emailRecipients, weeklyEmail } from "../_shared/weekly-email.ts";
 import { cleanSentCopies } from "../_shared/mail-cleanup.ts";
+import { streakWarning } from "../_shared/streak-warning.ts";
 
 const OWNER_ID = Deno.env.get("OWNER_TELEGRAM_ID") ?? "";
 
@@ -44,7 +45,7 @@ async function each<R>(where: string, task: () => Promise<R>): Promise<R | null>
 export async function runJobs(only: string | null = null) {
   const done = {
     nudged: 0, expired: 0, fileRefsCleared: 0, retried: 0, ideasSent: 0, assumedCooked: 0,
-    silenceChecks: 0, weekliesSent: 0, emptyListNudges: 0, feedbackReplies: 0, emailsSent: 0, mailCopiesDeleted: 0,
+    silenceChecks: 0, streakWarnings: 0, weekliesSent: 0, emptyListNudges: 0, feedbackReplies: 0, emailsSent: 0, mailCopiesDeleted: 0,
   };
   try {
     // While Pronto is paused, nothing goes out to participants; deletions
@@ -198,6 +199,8 @@ export async function runJobs(only: string | null = null) {
       }
       // 10:30: "Use today: …", only on days something goes off that day.
       if (!paused) await each("expiry alert", () => expiryAlert(p));
+      // 20:00-21:00: the streak is at risk tonight (streak-warning.ts).
+      if (!inQuietHours(p.time_zone) && await each("streak warning", () => streakWarning(p))) done.streakWarnings++;
       // Breakfast staples go down a little each day (stock.ts).
       await each("daily decay", () => dailyDecay(p.id, p.time_zone));
       // 15:00, dinner-only people: "Did you have lunch at home today?"

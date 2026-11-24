@@ -198,7 +198,9 @@ async function week(pid: string) {
   const w = await weekSummary(pid, p.tz);
   // used / used_eur / meals: the "Saved this week" box on My profile.
   return { lines: weekLines(w), run: rhythmLine(w), note: T.weekSource, used: w.used, used_eur: Math.round(w.usedEur), meals: w.meals,
-    streak: w.days, streak_today: w.today, week_days: w.weekDays, freezes: w.freezes ?? 0 };
+    streak: w.days, streak_today: w.today, week_days: w.weekDays, freezes: w.freezes ?? 0,
+    last_days: w.lastDays, risk: w.risk ?? null,
+    binned: w.binned ?? 0, binned_eur: Math.round(w.binnedEur ?? 0), used_names: w.usedNames ?? [], binned_names: w.binnedNames ?? [] };
 }
 
 Deno.serve(async (req) => {
@@ -317,7 +319,7 @@ Deno.serve(async (req) => {
       }
 
       case "kitchen":
-        return json({ items: await kitchen(pid) });
+        return json({ items: await kitchen(pid), week: await week(pid).catch(() => null) });
 
       // Home and the dish screens (redesign, 21 Nov): today's ideas as data,
       // so the app can show them as photo cards. With ask, new ideas are made
@@ -449,7 +451,7 @@ Deno.serve(async (req) => {
           } else await confirmGone(pid, id);
           await logEvent(pid, "check_answer", { answer: body.have === true ? "have" : "gone", where: "swipe", ...before });
         }
-        return json({ status: "approved", items: await kitchen(pid) });
+        return json({ status: "approved", items: await kitchen(pid), week: await week(pid).catch(() => null) });
       }
       case "clear_old": {
         const { newIds } = await inAppRequest(() => sendMessage(chat, T.clearOldAsk, clearAskKeyboard("old")));
@@ -472,7 +474,7 @@ Deno.serve(async (req) => {
           callback_query: { id: `app:${updateId()}`, from, data: `ka:${change}:${id}`, message: { message_id: -1, chat: chatRef, text: "" } },
         });
         await quiet(pid, newIds);
-        return json({ status: "approved", feed: await feed(pid, newIds), items: await kitchen(pid) });
+        return json({ status: "approved", feed: await feed(pid, newIds), items: await kitchen(pid), week: await week(pid).catch(() => null) });
       }
 
       case "set_date": {
@@ -491,7 +493,7 @@ Deno.serve(async (req) => {
           returning i.id`;
         if (!it) return json({ error: "food not found" }, 404);
         await logEvent(pid, "date_set", { where: "app" });
-        return json({ status: "approved", items: await kitchen(pid) });
+        return json({ status: "approved", items: await kitchen(pid), week: await week(pid).catch(() => null) });
       }
 
       case "report": {
@@ -544,17 +546,18 @@ Deno.serve(async (req) => {
       }
 
       case "search": {
-        // Find a food: still here (and where), or finished in the last 60 days.
-        // Matches the English name and the Italian receipt line, forgiving small typos.
+        // Find a food you have now (Martin, 23 Nov: finished and thrown-away
+        // foods stay out of search). Matches the English name and the Italian
+        // receipt line, forgiving small typos. The app shows each match from
+        // its live kitchen list, so a food marked gone drops out at once.
         const q = String(body.q ?? "").toLowerCase().replace(/[^\p{L}\p{N} ]/gu, " ").trim().slice(0, 40);
         if (q.length < 2) return json({ found: [] });
         const rows = await sql`
-          select id, name, raw_text, status, storage, food_group, coalesce(used_at, checked_at)::date::text as gone_on
-          from items where participant_id = ${pid}
-            and (status <> 'gone' or coalesce(used_at, checked_at) > now() - interval '60 days')
-          order by status = 'gone', coalesce(used_at, checked_at) desc nulls last limit 400`;
+          select id, name, raw_text, storage from items
+          where participant_id = ${pid} and status <> 'gone'
+          order by est_use_by nulls last limit 400`;
         const found = rows.filter((r) => matchesFood(q, `${r.name} ${r.raw_text ?? ""}`)).slice(0, 20)
-          .map((r) => ({ id: r.id, name: r.name, here: r.status !== "gone", storage: r.storage, gone_on: r.status === "gone" ? r.gone_on : null }));
+          .map((r) => ({ id: r.id, name: r.name, here: true, storage: r.storage, gone_on: null }));
         await logEvent(pid, "food_searched", { found: found.length });
         return json({ found });
       }
@@ -578,7 +581,7 @@ Deno.serve(async (req) => {
             where id = ${id}`;
           await logEvent(pid, "food_moved", { to });
         }
-        return json({ status: "approved", items: await kitchen(pid) });
+        return json({ status: "approved", items: await kitchen(pid), week: await week(pid).catch(() => null) });
       }
 
       case "set_count": {
@@ -596,7 +599,7 @@ Deno.serve(async (req) => {
             callback_query: { id: `app:${updateId()}`, from, data: `ka:finished:${id}`, message: { message_id: -1, chat: chatRef, text: "" } },
           });
           await quiet(pid, newIds);
-          return json({ status: "approved", feed: await feed(pid, newIds), items: await kitchen(pid) });
+          return json({ status: "approved", feed: await feed(pid, newIds), items: await kitchen(pid), week: await week(pid).catch(() => null) });
         }
         if (it.food_group === "eggs" || body.unit === "pieces") {
           await sql`update items set units_left = ${n}, checked_at = now(),
@@ -605,7 +608,7 @@ Deno.serve(async (req) => {
           await sql`update items set pack_count = ${n}, checked_at = now() where id = ${id}`;
         }
         await logEvent(pid, "count_set", { where: "app", eggs: it.food_group === "eggs" });
-        return json({ status: "approved", items: await kitchen(pid) });
+        return json({ status: "approved", items: await kitchen(pid), week: await week(pid).catch(() => null) });
       }
 
       case "setup": {
