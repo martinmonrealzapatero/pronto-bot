@@ -2,6 +2,19 @@
 
 Martin is out of usage. When he says to continue, start here. Add new requests below as he sends them.
 
+## Built 24 Nov (pushed to principles-and-app, commit d4d2907; waiting for Martin's go to deploy and publish)
+
+From pronto/feedback-23nov.md and the 23 Nov Bocconi insights:
+- **Kitchen search:** only food you have now; compact rows with the food's picture, place and date; X clears it; tapping a result opens its group and its card; cleared when you open a group, go back or leave the tab; results come from the live list, so a food marked gone drops out at once.
+- **Finished vs thrown away:** taps already split; chat now reads "threw away / went off / buttato" in code (verbs.ts, binnedFoods) and logs item_binned; replies say "finished" or "thrown away". This week you saved shows used in time and thrown away side by side, with names.
+- **Honest streak:** card shows the last 7 days (today last), with freezes (🧊), away days (✈) and misses; says what happened on days that didn't count; freezes left as ice cubes. Frozen days never add. Home shows a warning when the streak is at risk; an evening message (20:00-21:00, once a day, also a notification) when no freezes are left or yesterday was missed.
+- Why Martin's card said 7: he was active 13-15, 17-19 and 23 Nov; 16 Nov used a freeze; 20-22 Nov were away days (the "Going away" buttons, set 18 and 19 Nov), which neither count nor break it.
+- Receipt reading is already chain-agnostic (store read from the receipt); other chains' brand names are now stripped from food names too.
+
+### Needs Martin
+- Go to deploy the server (Actions, Deploy to test, no migration needed) and publish the web app (tavola-app/scripts/publish-web.sh).
+- Pilot insight 1 (pain level): add one sign-up question in Tally, e.g. "How much does throwing food away bother you?" (Not much / Somewhat / A lot), so results can be split by pain. Martin edits the Tally form; no code change.
+
 ## To do
 
 1. **Check the last server deploy** (run 44057414951, shelf-life rules only for fresh fruit and veg, so "Apricot juice" isn't given 4 days). Redeploy if it didn't finish.
