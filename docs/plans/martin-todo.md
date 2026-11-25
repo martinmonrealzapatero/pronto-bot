@@ -2,6 +2,12 @@
 
 Martin is out of usage. When he says to continue, start here. Add new requests below as he sends them.
 
+## 25 Nov
+- **Live:** Home's three buttons follow your next meals: with lunch and dinner, before 16:30 "Lunch today / Tonight / Lunch tomorrow", from 16:30 "Tonight / Lunch tomorrow / Dinner tomorrow" (dinner only: tonight and tomorrow night). Server takes `lunch_today`. Lunch ideas are labelled "Idea for lunch" on the photo. Deploy run 45614633780.
+- **Live 24 Nov evening:** Home photo fits the screen (the web build was drawing it at 1080×2340, so only a blown-up corner showed and the page scrolled); each photo recropped so the food sits in the clear top part; tonight's idea shown with a label (dish, minutes), tapping opens the dishes.
+- **Martin to action: Cook with me design.** He doesn't like the step-list mockup yet (24 Nov). Decided so far: steps with their ingredients; only "Next step" moves on; dish photo as background; a photo per step from the library; locked-phone timer via push. The look itself is pending his ideas. Plan: docs/plans/cook-steps-photos.md.
+- **Step photos (Martin approved, 25 Nov):** one-off workflow .github/workflows/step-photos.yml, run by changing tools/step-photos/MODE ("candidates" then "final"). Candidates: up to 6 free Unsplash photos per key (no Unsplash+). Claude reviews contact sheets, writes tools/step-photos/picks.json, then MODE=final downloads 1200×900 into tavola-app/assets/steps with SOURCE.md.
+
 ## Built 24 Nov (LIVE 24 Nov 19:35: server run 45460578248, web app commit 4394655 on the tavola site)
 
 From pronto/feedback-23nov.md and the 23 Nov Bocconi insights:
