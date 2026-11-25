@@ -5,12 +5,16 @@ import json, os, sys, time, urllib.request, urllib.parse
 from io import BytesIO
 from PIL import Image
 UA = {"User-Agent": "Mozilla/5.0 (tavola step photos, one-off)"}
+fails = 0
 def get(url):
-    for i in range(3):
+    global fails
+    for i in range(2):
         try:
-            return urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=30).read()
+            return urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=12).read()
         except Exception as e:
-            print("retry", url[:80], e); time.sleep(3 + i * 5)
+            print("retry", url[:90], e, flush=True); time.sleep(2)
+    fails += 1
+    if fails >= 8: sys.exit("too many failures, stopping")
     return None
 here = os.path.dirname(__file__)
 mode = sys.argv[1]
@@ -19,6 +23,7 @@ if mode == "candidates":
     meta = {}
     for key, words in q.items():
         raw = get("https://unsplash.com/napi/search/photos?per_page=20&query=" + urllib.parse.quote(words))
+        print(key, "ok" if raw else "FAILED", flush=True)
         if not raw: continue
         res = [r for r in json.loads(raw).get("results", []) if not r.get("premium") and not r.get("plus")
                and (r.get("width", 0) >= 1600)][:6]
