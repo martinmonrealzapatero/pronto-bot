@@ -15,7 +15,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: pip install pillow
-      - run: python -u tools/step-photos/fetch.py "$(head -c 10 tools/step-photos/MODE | tr -d " #\n")"
+      - run: python -u tools/step-photos/fetch.py "$(cat tools/step-photos/MODE)"
       - run: |
           git config user.name "step-photos bot"
           git config user.email "actions@users.noreply.github.com"
