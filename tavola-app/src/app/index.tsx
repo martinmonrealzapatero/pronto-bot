@@ -15,8 +15,18 @@ import { StreakRisk } from "../lib/Streak";
 import { Avatar, Busy, T, ring, ringRound } from "../lib/ui";
 import { color, font, radius, size, space, web } from "../lib/theme";
 
-const WHEN: [Ask["when"], string][] = [["tonight", "Tonight"], ["lunch", "Lunch\ntomorrow"], ["tomorrow", "Dinner\ntomorrow"]];
+// The next meals you cook, from your settings (Martin, 25 Nov): with lunch
+// and dinner, before 16:30 that's lunch today, tonight and lunch tomorrow;
+// from 16:30, tonight, lunch tomorrow and dinner tomorrow. Dinner only: tonight
+// and tomorrow night (from 21:00, tomorrow night first).
+function nextMeals(meals: string | undefined, now = new Date()): [Ask["when"], string][] {
+  const m = now.getHours() * 60 + now.getMinutes();
+  if (meals === "dinner_only") return m >= 21 * 60 ? [["tomorrow", "Tomorrow\nnight"]] : [["tonight", "Tonight"], ["tomorrow", "Tomorrow\nnight"]];
+  if (m < 16 * 60 + 30) return [["lunch_today", "Lunch\ntoday"], ["tonight", "Tonight"], ["lunch", "Lunch\ntomorrow"]];
+  return [["tonight", "Tonight"], ["lunch", "Lunch\ntomorrow"], ["tomorrow", "Dinner\ntomorrow"]];
+}
 const QUESTION: Record<Ask["when"], string> = {
+  lunch_today: "What do you feel like for lunch today?",
   tonight: "What do you feel like eating tonight?",
   lunch: "What do you fancy for lunch tomorrow?",
   tomorrow: "What should we cook tomorrow night?",
@@ -32,7 +42,10 @@ export default function Home() {
   const feed = useFeed();
   const d = useDishes();
   const insets = useSafeAreaInsets();
-  const [when, setWhen] = useState<Ask["when"]>(new Date().getHours() >= 21 ? "lunch" : "tonight");
+  const WHEN = nextMeals(feed.settings?.meals);
+  const [picked, setWhen] = useState<Ask["when"] | null>(null);
+  // The first of the next meals, unless you picked another that's still coming.
+  const when = picked && WHEN.some(([k]) => k === picked) ? picked : WHEN[0][0];
   const [mood, setMood] = useState<Ask["mood"]>("any");
   const [text, setText] = useState("");
 
@@ -110,9 +123,9 @@ export default function Home() {
         )}
 
         {top && (
-          <Pressable accessibilityRole="button" accessibilityLabel={`Tonight's idea: ${top.title}, ${top.minutes} minutes. Opens the dishes.`}
+          <Pressable accessibilityRole="button" accessibilityLabel={`${d.dishes?.slot === "lunch" ? "Idea for lunch" : "Tonight's idea"}: ${top.title}, ${top.minutes} minutes. Opens the dishes.`}
             onPress={() => router.navigate("/dishes")} style={({ focused }: any) => [s.dishLabel, ringRound(focused)]}>
-            <Text style={s.labelKind}>TONIGHT'S IDEA</Text>
+            <Text style={s.labelKind}>{d.dishes?.slot === "lunch" ? "IDEA FOR LUNCH" : "TONIGHT'S IDEA"}</Text>
             <Text style={s.labelTitle} numberOfLines={1}>{top.title}</Text>
             <Text style={s.labelTime}>◷ {top.minutes} min</Text>
           </Pressable>

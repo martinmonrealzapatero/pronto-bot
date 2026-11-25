@@ -17,7 +17,7 @@ export type Dishes = {
   id: string; slot: "lunch" | "dinner"; servings: number; outcome: string | null; chosen: number | null;
   ideas_msg: number | null; recipe_msg: number | null; options: Dish[];
 } | null;
-export type Ask = { when: "tonight" | "lunch" | "tomorrow"; mood: "any" | "quick" | "light" | "custom"; text?: string };
+export type Ask = { when: "lunch_today" | "tonight" | "lunch" | "tomorrow"; mood: "any" | "quick" | "light" | "custom"; text?: string };
 
 let current: Dishes = null;
 let loaded = false;

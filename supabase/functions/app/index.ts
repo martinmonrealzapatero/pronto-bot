@@ -334,17 +334,18 @@ Deno.serve(async (req) => {
         if (ask) {
           const [{ n }] = await sql`select count(*)::int as n from events where participant_id = ${pid} and event = 'app_dishes_asked' and at > now() - interval '1 day'`;
           if (n >= 15) return json({ error: "That's a lot of ideas for one day. Try again tomorrow, or ask Pronto in the chat." }, 429);
-          const when = ["tonight", "lunch", "tomorrow"].includes(String(ask.when)) ? String(ask.when) : "tonight";
+          // lunch_today (Martin, 25 Nov): lunch today; lunch = lunch tomorrow; tomorrow = dinner tomorrow.
+          const when = ["lunch_today", "tonight", "lunch", "tomorrow"].includes(String(ask.when)) ? String(ask.when) : "tonight";
           const mood = ["any", "quick", "light", "custom"].includes(String(ask.mood)) ? String(ask.mood) : "any";
           const typed = mood === "custom" ? String(ask.text ?? "").replace(/\s+/g, " ").trim().slice(0, 300) : "";
           const request = mood === "quick" ? "Something quick, ready in about 20 minutes."
             : mood === "light" ? "Something light and fresh."
             : typed ? `How I feel today: ${typed}` : undefined;
           await logEvent(pid, "app_dishes_asked", { when, mood });
-          const out = await inAppRequest(() => sendIdeas(p as any, when === "lunch" ? "lunch" : "dinner", {
+          const out = await inAppRequest(() => sendIdeas(p as any, when === "lunch" || when === "lunch_today" ? "lunch" : "dinner", {
             ...(request ? { request } : {}),
             ...(mood === "quick" ? { minutes: 20 } : {}),
-            ...(when !== "tonight" ? { tomorrow: true } : {}),
+            ...(when === "lunch" || when === "tomorrow" ? { tomorrow: true } : {}),
           }));
           newIds = out.newIds;
         }
