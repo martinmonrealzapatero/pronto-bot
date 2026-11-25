@@ -51,11 +51,7 @@ export default function Dishes() {
               <View key={o.n} style={[s.card, web({ boxShadow: "0 6px 22px rgba(11,74,48,0.09)" })]}>
                 <View>
                   <DishPicture dish={o} height={196} />
-                  {o.uses[0] && (
-                    <View style={s.tag}>
-                      <Text style={s.tagText} numberOfLines={1}>Uses your {o.uses.slice(0, 2).map((u) => u.name.toLowerCase()).join(" and ")}</Text>
-                    </View>
-                  )}
+                  {/* No "Uses your …" label on the photo (Martin, 25 Nov: keep it clean). */}
                   {chosen && <View style={s.pick}><Text style={[s.tagText, { color: color.onMint }]}>Your pick</Text></View>}
                 </View>
                 <View style={s.body}>
