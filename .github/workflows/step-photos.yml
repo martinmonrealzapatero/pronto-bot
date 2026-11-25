@@ -1,0 +1,25 @@
+# One-off (Martin approved, 25 Nov): fetch free Unsplash photos for Cook with me steps.
+name: Step photos
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: candidates or final
+        required: true
+        default: candidates
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install pillow
+      - run: python tools/step-photos/fetch.py ${{ inputs.mode }}
+      - run: |
+          git config user.name "step-photos bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add tools/step-photos tavola-app/assets/steps 2>/dev/null || true
+          git commit -m "Step photos: ${{ inputs.mode }}" || echo "nothing to commit"
+          git push
