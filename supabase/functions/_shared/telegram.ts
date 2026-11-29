@@ -40,6 +40,21 @@ export async function sendPhotoBytes(chatId: number, bytes: Uint8Array, type: st
   return data.result;
 }
 
+// A screen recording from the Report tab (Martin, 29 Nov). Sent as a video
+// (Telegram's bot upload limit is 50 MB; the app caps a recording at 20 MB).
+export async function sendVideoBytes(chatId: number, bytes: Uint8Array, type: string, caption?: string) {
+  const form = new FormData();
+  form.append("chat_id", String(chatId));
+  const ext = type === "video/quicktime" ? "mov" : type === "video/webm" ? "webm" : "mp4";
+  form.append("video", new Blob([bytes as BlobPart], { type }), `recording.${ext}`);
+  form.append("supports_streaming", "true");
+  if (caption) form.append("caption", caption.slice(0, 1000));
+  const res = await fetch(`https://api.telegram.org/bot${TOKEN}/sendVideo`, { method: "POST", body: form }).catch(() => null);
+  const data = res ? await res.json().catch(() => ({})) : {};
+  if (!data.ok) throw new Error(`Telegram sendVideo: failed with status ${res?.status ?? "network"}`);
+  return data.result;
+}
+
 // Sends a text file (for example a data export), built in memory.
 export async function sendDocument(chatId: number, filename: string, content: string, caption?: string) {
   const form = new FormData();

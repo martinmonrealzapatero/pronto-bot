@@ -6,7 +6,7 @@
 // person writes; the report goes to Martin's Telegram and is not stored.
 import { sql } from "./db.ts";
 import { decrypt, encrypt } from "./crypto.ts";
-import { editKeyboard, sendMessage, sendPhotoBytes } from "./telegram.ts";
+import { editKeyboard, sendMessage, sendPhotoBytes, sendVideoBytes } from "./telegram.ts";
 import { logEvent } from "./events.ts";
 import { T } from "./texts.ts";
 import { clearState, setState } from "./receipt-flow.ts";
@@ -95,7 +95,9 @@ export async function finishReport(p: { id: string; code: string }, chatId: numb
 // The Report tab in the app (Martin, 18 November): what happened, what they
 // expected, which screen, and an optional screenshot. Sent to Martin on
 // Telegram, and kept (without the screenshot) for the 3am fix run, 30 days.
-export async function appReport(p: { id: string; code: string }, r: { what: string; expected: string; screen: string; image?: Uint8Array; type?: string }) {
+// Returns the report's id, so the app can send its screenshots and screen
+// recordings one by one afterwards (appReportFile).
+export async function appReport(p: { id: string; code: string }, r: { what: string; expected: string; screen: string; image?: Uint8Array; type?: string; files?: number }): Promise<string> {
   const replies = await lastReplies(p.id);
   const lines = [`⚠️ Problem report from ${p.code} (app)`];
   lines.push(`What happened: "${r.what.slice(0, 1000)}"`);
@@ -103,11 +105,14 @@ export async function appReport(p: { id: string; code: string }, r: { what: stri
   if (r.screen) lines.push(`Screen: ${r.screen.slice(0, 40)}`);
   const last = replies.length ? replies.slice(-1)[0].replace(/<[^>]+>/g, "").slice(0, 800) : null;
   if (last) lines.push(`Pronto's last reply: "${last}"`);
-  await sql`
+  const files = Math.max(0, Math.min(MAX_FILES, r.files ?? 0));
+  if (files) lines.push(`Attachments: ${files} (coming next)`);
+  const [row] = await sql`
     insert into feedback (participant_id, kind, what, expected, screen, pronto_reply, has_screenshot)
-    values (${p.id}, 'bug', ${r.what.slice(0, 1000)}, ${r.expected.slice(0, 600) || null}, ${r.screen.slice(0, 40) || null}, ${last}, ${!!r.image?.length})`;
-  await logEvent(p.id, "problem_reported", { where: "app", screenshot: !!r.image?.length });
-  if (!OWNER_ID) return;
+    values (${p.id}, 'bug', ${r.what.slice(0, 1000)}, ${r.expected.slice(0, 600) || null}, ${r.screen.slice(0, 40) || null}, ${last}, ${!!r.image?.length || files > 0})
+    returning id`;
+  await logEvent(p.id, "problem_reported", { where: "app", screenshot: !!r.image?.length, files });
+  if (!OWNER_ID) return row.id;
   // The report is saved; if Telegram fails, Martin still sees it in the
   // morning summary, so the person isn't told it failed (and doesn't resend).
   await sendMessage(Number(OWNER_ID), lines.join("\n\n")).catch((e) => console.error("report: Telegram copy failed", e?.message));
@@ -115,6 +120,27 @@ export async function appReport(p: { id: string; code: string }, r: { what: stri
     await sendPhotoBytes(Number(OWNER_ID), r.image, r.type ?? "image/jpeg", `Screenshot from ${p.code}`)
       .catch(() => sendMessage(Number(OWNER_ID), "(The screenshot couldn't be sent.)").catch(() => {}));
   }
+  return row.id;
+}
+
+export const MAX_FILES = 5;
+
+// One screenshot or screen recording of a report the person just sent (within
+// 15 minutes, their own report only). Forwarded to Martin on Telegram and not
+// kept anywhere else, as the privacy notice says for screenshots.
+export async function appReportFile(p: { id: string; code: string }, r: { report: string; n: number; of: number; bytes: Uint8Array; type: string }): Promise<boolean> {
+  if (!/^[0-9a-f-]{36}$/i.test(r.report)) return false;
+  const [f] = await sql`
+    select id from feedback where id = ${r.report} and participant_id = ${p.id} and kind = 'bug'
+      and created_at > now() - interval '15 minutes'`;
+  if (!f) return false;
+  if (!OWNER_ID) return true;
+  const video = r.type.startsWith("video/");
+  const caption = `${video ? "Screen recording" : "Screenshot"} ${r.n} of ${r.of} from ${p.code}`;
+  const send = video ? sendVideoBytes : sendPhotoBytes;
+  await send(Number(OWNER_ID), r.bytes, r.type, caption)
+    .catch(() => sendMessage(Number(OWNER_ID), `(${caption} couldn't be sent.)`).catch(() => {}));
+  return true;
 }
 
 // "Ideas to make Pronto better" (My profile). Kept 30 days like reports, and

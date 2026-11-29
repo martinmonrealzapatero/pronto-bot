@@ -56,3 +56,55 @@ export async function pickPdf(): Promise<Picked> {
   if (r.canceled || !r.assets[0]) return null;
   return { type: "application/pdf", base64: await readBase64(r.assets[0].uri) };
 }
+
+// Report tab (Martin, 29 Nov): several screenshots and screen recordings at once.
+export type Attachment = { type: string; base64: string; bytes: number; uri: string; video: boolean };
+
+const VIDEO_EXT: Record<string, string> = { mp4: "video/mp4", m4v: "video/mp4", mov: "video/quicktime", webm: "video/webm" };
+function mediaType(type: string, name: string): string {
+  if (type && type !== "application/octet-stream") return type;
+  const ext = name.split(".").pop()?.toLowerCase() ?? "";
+  return VIDEO_EXT[ext] ?? (ext === "png" ? "image/png" : "image/jpeg");
+}
+
+function readFile(f: File): Promise<Attachment | null> {
+  return new Promise((done) => {
+    const r = new FileReader();
+    r.onload = () => {
+      const type = mediaType(f.type, f.name);
+      done({ type, base64: String(r.result).split(",")[1] ?? "", bytes: f.size, uri: URL.createObjectURL(f), video: type.startsWith("video/") });
+    };
+    r.onerror = () => done(null);
+    r.readAsDataURL(f);
+  });
+}
+
+export async function pickMedia(): Promise<Attachment[]> {
+  if (typeof document !== "undefined") {
+    return new Promise((done) => {
+      const input = document.createElement("input");
+      input.type = "file";
+      input.accept = "image/*,video/*";
+      input.multiple = true;
+      input.style.display = "none";
+      input.onchange = async () => {
+        const files = Array.from(input.files ?? []);
+        input.remove();
+        const read = await Promise.all(files.map(readFile));
+        done(read.filter((a): a is Attachment => !!a));
+      };
+      input.addEventListener("cancel", () => { input.remove(); done([]); });
+      document.body.appendChild(input);
+      input.click();
+    });
+  }
+  const r = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ["images", "videos"], allowsMultipleSelection: true, quality: 0.7, base64: true });
+  if (r.canceled) return [];
+  const out: Attachment[] = [];
+  for (const a of r.assets) {
+    const type = mediaType(a.mimeType ?? "", a.fileName ?? a.uri);
+    const base64 = a.base64 ?? (await readBase64(a.uri));
+    out.push({ type, base64, bytes: a.fileSize ?? Math.round(base64.length * 0.75), uri: a.uri, video: type.startsWith("video/") });
+  }
+  return out;
+}

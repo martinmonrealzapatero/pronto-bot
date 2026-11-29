@@ -27,7 +27,7 @@ import { shortName } from "../_shared/fridge-view.ts";
 import { logEvent } from "../_shared/events.ts";
 import { sendMessage } from "../_shared/telegram.ts";
 import { changeAllowed, keepLowRisk } from "../_shared/kitchen.ts";
-import { appIdea, appReport } from "../_shared/report.ts";
+import { MAX_FILES, appIdea, appReport, appReportFile } from "../_shared/report.ts";
 import { weekLines, weekOff, weekSummary, rhythmLine } from "../_shared/week.ts";
 import { EmailMode, emailOn, modeOf, setEmailMode } from "../_shared/weekly-email.ts";
 import { planFor } from "../_shared/plan.ts";
@@ -511,7 +511,30 @@ Deno.serve(async (req) => {
           image = Uint8Array.from(atob(String(body.base64)), (c) => c.charCodeAt(0));
         }
         const [me] = await sql`select id, code from participants where id = ${pid}`;
-        await appReport(me as { id: string; code: string }, { what, expected: String(body.expected ?? "").trim(), screen: String(body.screen ?? ""), image, type });
+        const files = Math.max(0, Math.min(MAX_FILES, Number(body.files) || 0));
+        const id = await appReport(me as { id: string; code: string }, { what, expected: String(body.expected ?? "").trim(), screen: String(body.screen ?? ""), image, type, files });
+        return json({ ok: true, id });
+      }
+
+      case "report_file": {
+        // One screenshot or screen recording for the report just sent (Martin,
+        // 29 Nov: several screenshots, and screen recordings). Sent one at a
+        // time so a recording doesn't make one huge request. Forwarded to
+        // Martin on Telegram only, never stored.
+        const type = String(body.media_type ?? "");
+        const b64 = String(body.base64 ?? "");
+        const isImage = /^image\/(jpeg|png|webp)$/.test(type);
+        const isVideo = /^video\/(mp4|quicktime|webm)$/.test(type);
+        if (!isImage && !isVideo) return json({ error: "That file type can't be sent. Use a screenshot or a screen recording." }, 400);
+        if (b64.length > (isVideo ? 27_500_000 : 7_000_000)) return json({ error: isVideo ? "That recording is too big (20 MB at most). Try a shorter one." : "That screenshot is too big." }, 400);
+        const n = Math.max(1, Math.min(MAX_FILES, Number(body.n) || 1));
+        const of = Math.max(n, Math.min(MAX_FILES, Number(body.of) || n));
+        const bin = atob(b64);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        const [me] = await sql`select id, code from participants where id = ${pid}`;
+        const ok = await appReportFile(me as { id: string; code: string }, { report: String(body.report ?? ""), n, of, bytes, type });
+        if (!ok) return json({ error: "We couldn't attach that. Send the report again." }, 400);
         return json({ ok: true });
       }
 
