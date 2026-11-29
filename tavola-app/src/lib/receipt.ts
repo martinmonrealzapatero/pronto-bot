@@ -57,26 +57,15 @@ export async function pickPdf(): Promise<Picked> {
   return { type: "application/pdf", base64: await readBase64(r.assets[0].uri) };
 }
 
-// Report tab (Martin, 29 Nov): several screenshots and screen recordings at once.
-export type Attachment = { type: string; base64: string; bytes: number; uri: string; video: boolean };
+// Report tab (Martin, 29 Nov): several screenshots and screen recordings at
+// once. Kept as the file itself (no base64), so a 50 MB video stays light.
+export type Attachment = { type: string; blob: Blob; bytes: number; uri: string; video: boolean };
 
 const VIDEO_EXT: Record<string, string> = { mp4: "video/mp4", m4v: "video/mp4", mov: "video/quicktime", webm: "video/webm" };
 function mediaType(type: string, name: string): string {
   if (type && type !== "application/octet-stream") return type;
   const ext = name.split(".").pop()?.toLowerCase() ?? "";
   return VIDEO_EXT[ext] ?? (ext === "png" ? "image/png" : "image/jpeg");
-}
-
-function readFile(f: File): Promise<Attachment | null> {
-  return new Promise((done) => {
-    const r = new FileReader();
-    r.onload = () => {
-      const type = mediaType(f.type, f.name);
-      done({ type, base64: String(r.result).split(",")[1] ?? "", bytes: f.size, uri: URL.createObjectURL(f), video: type.startsWith("video/") });
-    };
-    r.onerror = () => done(null);
-    r.readAsDataURL(f);
-  });
 }
 
 export async function pickMedia(): Promise<Attachment[]> {
@@ -87,24 +76,26 @@ export async function pickMedia(): Promise<Attachment[]> {
       input.accept = "image/*,video/*";
       input.multiple = true;
       input.style.display = "none";
-      input.onchange = async () => {
+      input.onchange = () => {
         const files = Array.from(input.files ?? []);
         input.remove();
-        const read = await Promise.all(files.map(readFile));
-        done(read.filter((a): a is Attachment => !!a));
+        done(files.map((f) => {
+          const type = mediaType(f.type, f.name);
+          return { type, blob: f, bytes: f.size, uri: URL.createObjectURL(f), video: type.startsWith("video/") };
+        }));
       };
       input.addEventListener("cancel", () => { input.remove(); done([]); });
       document.body.appendChild(input);
       input.click();
     });
   }
-  const r = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ["images", "videos"], allowsMultipleSelection: true, quality: 0.7, base64: true });
+  const r = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ["images", "videos"], allowsMultipleSelection: true, quality: 0.7 });
   if (r.canceled) return [];
   const out: Attachment[] = [];
   for (const a of r.assets) {
     const type = mediaType(a.mimeType ?? "", a.fileName ?? a.uri);
-    const base64 = a.base64 ?? (await readBase64(a.uri));
-    out.push({ type, base64, bytes: a.fileSize ?? Math.round(base64.length * 0.75), uri: a.uri, video: type.startsWith("video/") });
+    const blob = await (await fetch(a.uri)).blob();
+    out.push({ type, blob, bytes: a.fileSize ?? blob.size, uri: a.uri, video: type.startsWith("video/") });
   }
   return out;
 }

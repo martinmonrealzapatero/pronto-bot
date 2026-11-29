@@ -5,7 +5,7 @@
 import { useEffect, useState } from "react";
 import { Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { router } from "expo-router";
-import { call } from "../lib/api";
+import { call, uploadReportFile } from "../lib/api";
 import { Attachment, pickMedia } from "../lib/receipt";
 import { Action, Busy, Card, T, styles } from "../lib/ui";
 import { color, font, radius, size, space } from "../lib/theme";
@@ -22,7 +22,7 @@ const KEEP_MS = 10 * 60 * 1000;
 const STORE = "tavola.report.draft";
 const MAX_FILES = 5;
 const MAX_IMAGE = 5 * 1024 * 1024;
-const MAX_VIDEO = 20 * 1024 * 1024;
+const MAX_VIDEO = 50 * 1024 * 1024;
 type Draft = { what: string; expected: string; files: Attachment[]; at: number };
 let draft: Draft = { what: "", expected: "", files: [], at: 0 };
 
@@ -64,7 +64,7 @@ export default function Report() {
     const notes: string[] = [];
     for (const a of picked) {
       if (a.video ? a.bytes > MAX_VIDEO : a.bytes > MAX_IMAGE) {
-        notes.push(a.video ? `A recording is too big (${mb(a.bytes)}, 20 MB at most). Try a shorter one.` : `A screenshot is too big (${mb(a.bytes)}).`);
+        notes.push(a.video ? `A recording is too big (${mb(a.bytes)}, 50 MB at most). Try a shorter one.` : `A screenshot is too big (${mb(a.bytes)}).`);
       } else ok.push(a);
     }
     const room = MAX_FILES - files.length;
@@ -91,7 +91,7 @@ export default function Report() {
     for (let i = 0; i < files.length; i++) {
       setProgress(files.length > 1 ? `Sending attachment ${i + 1} of ${files.length}…` : files[i].video ? "Sending your recording…" : "Sending your screenshot…");
       try {
-        await call("report_file", { report: id, n: i + 1, of: files.length, media_type: files[i].type, base64: files[i].base64 });
+        await uploadReportFile({ report: id, n: i + 1, of: files.length }, files[i].blob, files[i].type);
       } catch { failed++; }
     }
     setNote(failed ? `Your report was sent, but ${failed === 1 ? "one attachment" : `${failed} attachments`} didn't go through.` : "");
@@ -128,7 +128,7 @@ export default function Report() {
         <T kind="heading" style={{ marginTop: space(3) }}>What did you expect? <T kind="small">(optional)</T></T>
         <TextInput value={expected} onChangeText={setExpected} multiline placeholder="For example: the rocket should stay, marked as opened"
           placeholderTextColor={color.muted} accessibilityLabel="What did you expect" style={[s.box, { minHeight: 70 }]} maxLength={600} />
-        <T kind="heading" style={{ marginTop: space(3) }}>Screenshots or a screen recording <T kind="small">(optional, helps a lot)</T></T>
+        <T kind="heading" style={{ marginTop: space(3) }}>Screenshots or screen recordings <T kind="small">(optional, helps a lot)</T></T>
         {files.length > 0 && (
           <View style={s.grid}>
             {files.map((f, i) => (
@@ -150,7 +150,7 @@ export default function Report() {
           </View>
         )}
         {files.length < MAX_FILES && (
-          <Action kind="plain" label={files.length ? "Add more" : "📷 Add screenshots or a recording"} hint={`Choose pictures or a screen recording from your phone (up to ${MAX_FILES})`} onPress={add} />
+          <Action kind="plain" label={files.length ? "Add more" : "📷 Add screenshots or recordings"} hint={`Choose pictures or screen recordings from your phone (up to ${MAX_FILES}, recordings up to 50 MB each)`} onPress={add} />
         )}
         {!!note && <T kind="small" style={{ color: color.soon }}>{note}</T>}
       </Card>

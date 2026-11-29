@@ -41,7 +41,7 @@ export async function sendPhotoBytes(chatId: number, bytes: Uint8Array, type: st
 }
 
 // A screen recording from the Report tab (Martin, 29 Nov). Sent as a video
-// (Telegram's bot upload limit is 50 MB; the app caps a recording at 20 MB).
+// (Telegram's bot upload limit is 50 MB, the same cap as the app).
 export async function sendVideoBytes(chatId: number, bytes: Uint8Array, type: string, caption?: string) {
   const form = new FormData();
   form.append("chat_id", String(chatId));

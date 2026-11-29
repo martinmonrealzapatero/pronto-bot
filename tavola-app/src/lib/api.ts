@@ -69,3 +69,20 @@ export async function call<T>(action: string, body: Record<string, unknown> = {}
   if (!res.ok) throw new Error(out.error ?? "Pronto didn't answer. Check your connection and try again.");
   return out as T;
 }
+
+// Report tab: one screenshot or recording, sent as the raw file (up to 50 MB).
+export async function uploadReportFile(q: { report: string; n: number; of: number }, file: Blob, type: string): Promise<void> {
+  const headers: Record<string, string> = { "content-type": type };
+  if (DEV_USER) headers["x-dev-user"] = DEV_USER;
+  else {
+    const { data } = await supabase.auth.getSession();
+    if (!data.session) throw new SignedOut();
+    headers.authorization = `Bearer ${data.session.access_token}`;
+    headers.apikey = KEY;
+  }
+  const qs = new URLSearchParams({ action: "report_file", report: q.report, n: String(q.n), of: String(q.of) });
+  const res = await fetch(`${APP_URL}?${qs}`, { method: "POST", headers, body: file });
+  if (res.status === 401) throw new SignedOut();
+  const out = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(out.error ?? "It didn't send.");
+}
