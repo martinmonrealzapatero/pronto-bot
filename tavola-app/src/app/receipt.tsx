@@ -1,7 +1,7 @@
 // Add a receipt (reached from links; the chat's + button does the same).
 // A photo or a PDF: Pronto reads it and asks you to check the list. The file
 // is kept encrypted for at most 48 hours, then deleted.
-import { useState } from "react";
+import { useEffect } from "react";
 import { ScrollView, View } from "react-native";
 import { router } from "expo-router";
 import { useFeed } from "../lib/feed";
@@ -11,15 +11,19 @@ import { color, space } from "../lib/theme";
 
 export default function Receipt() {
   const feed = useFeed();
-  const [since, setSince] = useState<number | null>(null);
+  // The reading is shared by the whole app (reading.ts), so coming back here
+  // shows it still going, or its answer.
+  const reading = feed.reading;
+  const waiting = reading?.state === "reading";
 
   async function send(get: () => Promise<Picked>) {
     const file = await get();
     if (!file) return;
-    setSince(feed.items.length ? feed.items[feed.items.length - 1].id : 0);
     await feed.upload(file.type, file.base64).catch(() => {});
   }
-  const answers = since === null ? [] : feed.items.filter((m) => m.id > since);
+  const answers = !reading ? [] : feed.items.filter((m) => m.id > reading.since);
+  // Once its answer is on this screen, the "Your receipt is read" note is done with.
+  useEffect(() => () => feed.readingSeen(), []);
 
   return (
     <ScrollView style={styles.page} contentContainerStyle={[styles.column, { paddingTop: space(14) }]}>
@@ -29,11 +33,11 @@ export default function Receipt() {
         A photo of the whole receipt, close up and flat, or the PDF from the supermarket's app. You don't need to hide anything: card digits and loyalty numbers are removed from what's kept.
       </T>
       <View style={{ marginTop: space(8), gap: space(3) }}>
-        <Action kind="strong" label="Take a photo" disabled={!!feed.busy} onPress={() => send(() => pickPhoto(true))} />
-        <Action label="Choose a photo" disabled={!!feed.busy} onPress={() => send(() => pickPhoto(false))} />
-        <Action label="Choose a PDF" disabled={!!feed.busy} onPress={() => send(pickPdf)} />
+        <Action kind="strong" label="Take a photo" disabled={!!feed.busy || waiting} onPress={() => send(() => pickPhoto(true))} />
+        <Action label="Choose a photo" disabled={!!feed.busy || waiting} onPress={() => send(() => pickPhoto(false))} />
+        <Action label="Choose a PDF" disabled={!!feed.busy || waiting} onPress={() => send(pickPdf)} />
       </View>
-      {feed.busy ? <Busy label={feed.busy} /> : null}
+      {feed.busy ? <Busy label={feed.busy} /> : waiting ? <Busy label="Reading your receipt… this takes about a minute." /> : null}
       {!!feed.error && <T style={{ color: color.danger, marginTop: space(3) }}>{feed.error}</T>}
       <View style={{ marginTop: space(4) }}>
         {answers.map((m) => <Message key={m.id} item={m} busy={!!feed.busy} onTap={(b) => feed.tap(m, b).catch(() => {})} />)}

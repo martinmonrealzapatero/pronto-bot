@@ -14,6 +14,7 @@ import { useFeed } from "../lib/feed";
 import { Avatar, T, styles, ringRound } from "../lib/ui";
 import { Tour } from "../lib/Tour";
 import { StreakCelebration } from "../lib/Streak";
+import { showReadNote } from "../lib/reading";
 
 // Redesign (Martin, 21 Nov): Home asks what you feel like eating and shows
 // dishes; Kitchen holds the food (and Add a receipt); Pronto is the chat;
@@ -87,6 +88,7 @@ export default function Root() {
         ) : signedIn ? (
           <>
             <View style={{ flex: 1 }}><Slot /></View>
+            <ReadNote />
             <CookBar />
             <TabBar />
             <Tour />
@@ -109,7 +111,33 @@ const s = StyleSheet.create({
   tab: { alignItems: "center", gap: 2, minHeight: 52, minWidth: 58, justifyContent: "center", borderRadius: 26, paddingHorizontal: space(2.5) },
   tabOn: { backgroundColor: color.leaf },
   tabText: { fontFamily: font.body, fontSize: 12 },
+  note: {
+    flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: space(2), backgroundColor: color.leaf,
+    borderRadius: 24, minHeight: 48, paddingHorizontal: space(4), width: "100%", maxWidth: 520, alignSelf: "center",
+  },
+  noteText: { fontFamily: font.body, fontSize: 15, color: "#0B4A30" },
 });
+
+// "Your receipt is read": shown on any tab once Pronto has read a receipt the
+// person sent and then left (fix run 29 Nov). Tapping it shows the answer.
+// Opening the chat counts as seeing it, since the answer is there too.
+function ReadNote() {
+  const feed = useFeed();
+  const path = usePathname();
+  const done = feed.reading?.state === "done";
+  useEffect(() => { if (done && path === "/pronto") feed.readingSeen(); }, [done, path]);
+  if (!showReadNote(feed.reading, path)) return null;
+  return (
+    <View style={s.wrap}>
+      <Pressable accessibilityRole="button" accessibilityLabel="Your receipt is read. See the list"
+        onPress={() => router.navigate("/receipt")}
+        style={({ focused }: any) => [s.note, ringRound(focused)]}>
+        <Text style={s.noteText}>Your receipt is read.</Text>
+        <Text style={[s.noteText, { fontFamily: font.bodyBold }]}>See the list →</Text>
+      </Pressable>
+    </View>
+  );
+}
 
 // The streak celebration, anywhere in the app, but never on top of the tour.
 function StreakCelebrationGate() {

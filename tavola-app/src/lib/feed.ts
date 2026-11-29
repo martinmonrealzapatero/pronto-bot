@@ -2,6 +2,7 @@
 // kept in memory while the app is open.
 import { useCallback, useEffect, useState } from "react";
 import { Button, call, Change, FeedItem, Item, Left, Week } from "./api";
+import { finishReading, Reading, startReading } from "./reading";
 
 let shared: FeedItem[] = [];
 // What the person typed this visit, shown in the chat on this device only.
@@ -23,6 +24,8 @@ let tour = false;
 let items: Item[] | null = null;
 // Set when the person has left: Pronto's last words, shown once on a plain page.
 let left = "";
+// A receipt being read (reading.ts): kept here so leaving the screen loses nothing.
+let reading: Reading = null;
 const listeners = new Set<() => void>();
 const emit = () => listeners.forEach((l) => l());
 
@@ -91,6 +94,7 @@ export function useFeed() {
     tour,
     kitchen: items,
     left,
+    reading,
     busy,
     error,
     refresh: () => run("Checking for news…", async () => {
@@ -108,7 +112,22 @@ export function useFeed() {
       return run("Pronto is thinking…", () => call("say", { text }));
     },
     tap: (item: FeedItem, b: Button) => run("Pronto is thinking…", () => call("tap", { id: item.id, data: b.data })),
-    upload: (media_type: string, base64: string) => run("Reading your receipt… this takes about a minute.", () => call("upload", { media_type, base64 })),
+    // The reading goes on if the person changes tab; the answer waits for them.
+    upload: async (media_type: string, base64: string) => {
+      reading = startReading(shared.length ? shared[shared.length - 1].id : 0);
+      emit();
+      try {
+        await run("Reading your receipt… this takes about a minute.", () => call("upload", { media_type, base64 }));
+        reading = finishReading(reading, true);
+      } catch (e) {
+        reading = finishReading(reading, false);
+        throw e;
+      } finally {
+        emit();
+      }
+    },
+    // The person has seen the answer (or sends a new receipt): the note goes.
+    readingSeen: () => { if (reading && reading.state !== "reading") { reading = null; emit(); } },
     // A Kitchen change by tap: done at once, no waiting for an answer to be written.
     change: (item: Item, change: Change) => run("Updating your kitchen…", () => call("item", { id: item.id, change })),
     resume: () => run("Starting again…", () => call("resume")),
