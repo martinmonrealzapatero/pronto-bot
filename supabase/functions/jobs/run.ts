@@ -218,7 +218,7 @@ export async function runJobs(only: string | null = null) {
         with old as (select ideas_test as pid from settings where ideas_test is not null for update)
         update settings set ideas_test = null from old returning old.pid`;
       if (t?.pid) {
-        const [p] = await sql`select * from participants where id = ${t.pid} and status = 'approved'`;
+        const [p]: any[] = await sql`select * from participants where id = ${t.pid} and status = 'approved'`;
         if (p && await each("ideas test", () => sendIdeas(p, "dinner"))) done.ideasSent++;
       }
     }
@@ -227,7 +227,7 @@ export async function runJobs(only: string | null = null) {
         with old as (select weekly_email_test as pid from settings where weekly_email_test is not null for update)
         update settings set weekly_email_test = null from old returning old.pid`;
       if (t?.pid) {
-        const [p] = await sql`select id, time_zone, status, auth_user_id from participants where id = ${t.pid}`;
+        const [p]: any[] = await sql`select id, time_zone, status, auth_user_id from participants where id = ${t.pid}`;
         if (p && await each("weekly email test", () => weeklyEmail(p, new Date(), true))) done.emailsSent++;
       }
     }

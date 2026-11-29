@@ -186,7 +186,7 @@ async function setupDone(pid: string) {
 async function emailState(authId: string, pid: string) {
   if (!(await emailOn())) return null;
   const [u] = await sql`select email from auth.users where id = ${authId}`;
-  const [p] = await sql`select weekly_email_at, weekly_email_stop_at from participants where id = ${pid}`;
+  const [p]: any[] = await sql`select weekly_email_at, weekly_email_stop_at from participants where id = ${pid}`;
   return { mode: p ? modeOf(p) : "off", address: u?.email ?? null };
 }
 
@@ -701,7 +701,7 @@ Deno.serve(async (req) => {
           const mode: EmailMode | null = body.email === true ? "on" : body.email === false ? "off"
             : ["auto", "on", "off"].includes(body.email) ? body.email : null;
           if (!mode) return json({ error: "unknown choice" }, 400);
-          const [p] = await sql`select status, weekly_email_at, weekly_email_stop_at from participants where id = ${pid}`;
+          const [p]: any[] = await sql`select status, weekly_email_at, weekly_email_stop_at from participants where id = ${pid}`;
           if (p?.status !== "approved" || !(await emailOn())) return json({ error: "not available" }, 403);
           if (modeOf(p) !== mode) await setEmailMode(pid, mode);
           return json({ email: await emailState(authId, pid) });
