@@ -18,7 +18,8 @@ import { color, font, radius, size, space, web } from "./theme";
 // Real photos for common foods, each checked by eye (Photos Used, CREDITS in
 // assets/kitchen/SOURCE.md). Only clear matches get a photo; anything else
 // keeps its icon, so a food never shows a wrong picture.
-const NOT_FRESH = /succo|juice|chips|crisps|cake|torta|biscott|gelato|ice ?cream|sauce|sugo|pesto|crema|cream|soup|zupp|vellutat|hummus|purè|puree|snack|barrett|passata|pelati|polpa|concentrat|condit|aceto|vinegar|aroma|flavou?r|gusto/i;
+// Dishes made with the food (ricotta spinach pasta) are not the food itself.
+const NOT_FRESH = /pasta|tortell|ravioli|mezzelun|cappellett|agnolott|gnocchi|lasagn|pizza|panin|sandwich|toast|piadin|wrap|quiche|frittat|burger|polpett|crocchett|insalata di|salad|bowl|risott|torta|succo|juice|chips|crisps|cake|torta|biscott|gelato|ice ?cream|sauce|sugo|pesto|crema|cream|soup|zupp|vellutat|hummus|purè|puree|snack|barrett|passata|pelati|polpa|concentrat|condit|aceto|vinegar|aroma|flavou?r|gusto/i;
 const PHOTOS: [RegExp, ImageSourcePropType][] = [
   [/avocado/i, require("../../assets/kitchen/t-avocado.jpg")],
   [/spinac|spinach/i, require("../../assets/kitchen/t-spinach.jpg")],
@@ -29,7 +30,7 @@ const PHOTOS: [RegExp, ImageSourcePropType][] = [
   [/\bmel[ae]\b|\bapples?\b/i, require("../../assets/kitchen/t-apples.jpg")],
   [/banan/i, require("../../assets/kitchen/t-bananas.jpg")],
   [/emmental|emmenthal|gruy[eè]re|asiago|fontina|cheddar|\bedam\b|gouda|maasdam|leerdammer/i, require("../../assets/kitchen/t-cheese.jpg")],
-  [/yogurt greco|greek yog|yogurt.*greco|skyr/i, require("../../assets/kitchen/t-greek-yogurt.jpg")],
+  [/^\s*(plain |natural |greek |bianco )?(yogurt|skyr)( greco| bianco| naturale| plain| natural)?\s*$/i, require("../../assets/kitchen/t-greek-yogurt.jpg")],
   [/\buov[ao]\b|\buova\b|\beggs?\b/i, require("../../assets/kitchen/t-eggs.jpg")],
   [/\bburro\b|\bbutter\b/i, require("../../assets/kitchen/t-butter.jpg")],
   [/\blatte\b(?! di cocco| condensat)|\bmilk\b(?!.*chocolate)/i, require("../../assets/kitchen/t-milk.jpg")],
@@ -96,7 +97,7 @@ export function nextExpiry(xs: Item[]): { text: string; tone: string } | null {
   return dated.length ? due(dated[0], true) : null;
 }
 export const qty = (i: Item) => String(i.units ?? Math.max(1, i.packs ?? 1));
-export const tagOf = (i: Item) => (i.near_date ? "Near date" : i.status === "partly" ? "Opened" : i.status === "low" ? "Running low" : "");
+export const tagOf = (i: Item) => (i.near_date && (i.days_left ?? 0) >= 0 ? "Near date" : i.status === "partly" ? "Opened" : i.status === "low" ? "Running low" : "");
 export const foods = (n: number) => `${n} ${n === 1 ? "food" : "foods"}`;
 
 // ---------- shared row ----------
