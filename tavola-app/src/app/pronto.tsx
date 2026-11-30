@@ -21,23 +21,27 @@ const WAITING: Record<string, string> = {
   declined: "Martin couldn't take you into the pilot this time.",
 };
 
-const STARTERS = ["What should I cook tonight?", "What's in my fridge?", "Only 15 minutes today", "How long do leftovers keep?"];
+// Ways to start, from what's in the kitchen (Martin, 29 Nov).
+const ADD = "Add a receipt";
+function startersFor(kitchen: { name: string; days_left: number | null; storage: string }[] | null): string[] {
+  const soon = (kitchen ?? []).filter((i) => i.storage !== "freezer" && i.days_left !== null && i.days_left >= 0 && i.days_left <= 2)
+    .sort((a, b) => (a.days_left ?? 9) - (b.days_left ?? 9))[0];
+  return ["What can I cook tonight?", ...(soon ? [`Use my ${soon.name.toLowerCase()}`] : []), ADD, "What's in my fridge?"];
+}
 
-// When this visit's chat starts: the last time they looked, if that was over 4
-// hours ago or on another day (so only unread messages show); otherwise the
-// start kept from this visit. Browser storage is
-// only a convenience here: without it, every visit starts fresh.
-const AWAY_MS = 1 * 3600 * 1000; // Martin, 18 Nov: an hour away starts a fresh chat
-function sessionStart(): string | null {
+// Every visit starts with an empty chat (Martin, 29 Nov: old messages
+// overwhelm). The one exception, so nothing gets lost: back within 5 minutes,
+// the same conversation stays. Older messages are only in History (the clock
+// in the header). Browser storage is only a convenience here: without it,
+// every visit starts fresh.
+const KEEP_MS = 5 * 60 * 1000;
+function sessionStart(): string {
   const now = new Date();
   try {
     const store = globalThis.localStorage;
     const last = Number(store?.getItem("pronto-last-seen") ?? 0);
     const kept = store?.getItem("pronto-session-start");
-    const sameDay = last && new Date(last).toDateString() === now.toDateString();
-    // A new visit starts after the last time they looked, so messages Pronto
-    // sent while they were away (tonight's ideas) still show, unread.
-    const start = kept && sameDay && now.getTime() - last < AWAY_MS ? kept : last ? new Date(last).toISOString() : now.toISOString();
+    const start = kept && last && now.getTime() - last < KEEP_MS ? kept : now.toISOString();
     store?.setItem("pronto-session-start", start);
     store?.setItem("pronto-last-seen", String(now.getTime()));
     return start;
@@ -51,14 +55,11 @@ function touch() {
 
 export default function Chat() {
   const feed = useFeed();
-  // A fresh chat after a few hours away or on a new day (Martin, 18 Nov, like
-  // Snapchat); "Earlier messages" brings the history back. What was done in
-  // the Fridge stays in the Fridge: the chat shows only the conversation.
+  // A fresh chat on every visit; History (header clock) holds the rest.
   const [since] = useState(sessionStart);
-  const [showEarlier, setShowEarlier] = useState(false);
-  const fresh = feed.items.filter((m) => !m.quiet && (showEarlier || !since || m.at >= since));
-  const hidden = feed.items.filter((m) => !m.quiet).length - fresh.length;
-  const chatItems = fresh;
+  const [history, setHistory] = useState(false);
+  const chatItems = feed.items.filter((m) => !m.quiet && m.at >= since);
+  const older = feed.items.filter((m) => !m.quiet && m.at < since);
   const [text, setText] = useState("");
   const [adding, setAdding] = useState(false);
   const scroll = useRef<ScrollViewInstance>(null);
@@ -100,6 +101,7 @@ export default function Chat() {
   const setupAsked = started || justNow || chatItems.slice(-3).some((m) => m.buttons.flat().some((b) => /^(tz:|m:|c:|b:|bd:)/.test(b.data ?? "")));
   const firstReceipt = approved && !setup && feed.kitchen !== null && (feed.kitchen ?? []).length === 0;
   const busy = !!feed.busy;
+  const starters = startersFor(feed.kitchen);
 
   function send(t = text) {
     const v = t.trim();
@@ -137,22 +139,25 @@ export default function Chat() {
             <Avatar size={52} />
             <View style={{ flex: 1 }}>
               <Text style={s.name}>Pronto</Text>
-              <T kind="small">Your kitchen helper · here to help</T>
+              <T kind="small">Your kitchen helper</T>
             </View>
+            {older.length > 0 && (
+              <Pressable accessibilityRole="button" accessibilityLabel="History" accessibilityHint="Earlier conversations with Pronto"
+                onPress={() => setHistory(true)} hitSlop={6}
+                style={({ pressed, focused }: any) => [s.historyBtn, pressed && { opacity: 0.7 }, ringRound(focused)]}>
+                <Text style={s.historyIcon} importantForAccessibility="no">◷</Text>
+                <Text style={s.historyText}>History</Text>
+              </Pressable>
+            )}
           </View>
         </View>
 
         <ScrollView ref={scroll} style={{ flex: 1 }} onScroll={touch} scrollEventThrottle={2000} contentContainerStyle={[styles.column, { paddingTop: space(2), paddingBottom: space(6) }]}>
-          {hidden > 0 && !showEarlier && (
-            <View style={{ alignItems: "center", marginBottom: space(3) }}>
-              <Action kind="quiet" label="Earlier messages" hint={`Shows ${hidden} older ${hidden === 1 ? "message" : "messages"}`} onPress={() => setShowEarlier(true)} />
-            </View>
-          )}
           {chatItems.length === 0 && !busy && (
             <View style={s.hello}>
               <Image source={prontoFull} style={s.mascot} accessibilityLabel="Pronto, a smiling fridge in a chef's hat" />
-              <T kind="title" style={{ textAlign: "center" }}>{hidden > 0 ? "Hi again!" : "Hi, I'm Pronto."}</T>
-              <T style={{ textAlign: "center", color: color.muted }}>{hidden > 0
+              <T kind="title" style={{ textAlign: "center" }}>{older.length > 0 ? "Hi again!" : "Hi, I'm Pronto."}</T>
+              <T style={{ textAlign: "center", color: color.muted }}>{older.length > 0
                 ? "Ask what to cook, tell me what you ate or opened, or add a receipt with +."
                 : "I read your supermarket receipts, keep your fridge list, and suggest what to cook from what you already have."}</T>
             </View>
@@ -210,8 +215,8 @@ export default function Chat() {
               you're talking they'd push Pronto's answers off the screen. */}
           {approved && !busy && !setup && feed.mine.length === 0 && (
             <View style={s.starters}>
-              {STARTERS.map((q) => (
-                <Pressable key={q} accessibilityRole="button" onPress={() => send(q)} style={({ pressed, focused }: any) => [s.starter, pressed && { backgroundColor: color.leaf }, ring(focused)]}>
+              {starters.map((q) => (
+                <Pressable key={q} accessibilityRole="button" onPress={() => q === ADD ? setAdding(true) : send(q)} style={({ pressed, focused }: any) => [s.starter, pressed && { backgroundColor: color.leaf }, ring(focused)]}>
                   <Text style={s.starterText}>{q}</Text>
                 </Pressable>
               ))}
@@ -240,6 +245,25 @@ export default function Chat() {
         </View>
       </View>
 
+      <Modal visible={history} transparent animationType="slide" onRequestClose={() => setHistory(false)}>
+        <Pressable style={s.scrim} onPress={() => setHistory(false)} accessibilityLabel="Close" />
+        <View style={[s.sheet, s.historySheet, glow.panel]} accessibilityViewIsModal>
+          <View style={{ flexDirection: "row", alignItems: "center" }}>
+            <T kind="heading" style={{ flex: 1 }}>History</T>
+            <Action kind="quiet" label="Close" onPress={() => setHistory(false)} />
+          </View>
+          <T kind="small">Your earlier conversations with Pronto, from the last 7 days.</T>
+          <ScrollView style={{ marginTop: space(2) }} contentContainerStyle={{ paddingBottom: space(4) }}>
+            {byDay(older).map(([d, ms]) => (
+              <View key={d}>
+                <Text style={s.dayHead}>{d}</Text>
+                {ms.map((m) => <Message key={m.id} item={m} busy={busy} onTap={(b) => feed.tap(m, b).then(() => feed.loadKitchen()).catch(() => {})} />)}
+              </View>
+            ))}
+          </ScrollView>
+        </View>
+      </Modal>
+
       <Modal visible={adding} transparent animationType="slide" onRequestClose={() => setAdding(false)}>
         <Pressable style={s.scrim} onPress={() => setAdding(false)} accessibilityLabel="Close" />
         <View style={[s.sheet, glow.panel]} accessibilityViewIsModal>
@@ -257,7 +281,25 @@ export default function Chat() {
   );
 }
 
+// Earlier messages grouped by day, newest day first.
+function byDay(ms: FeedItem[]): [string, FeedItem[]][] {
+  const out = new Map<string, FeedItem[]>();
+  const today = new Date().toDateString(), yest = new Date(Date.now() - 86_400_000).toDateString();
+  for (const m of ms) {
+    const d = new Date(m.at);
+    const k = d.toDateString() === today ? "Today" : d.toDateString() === yest ? "Yesterday"
+      : new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "short" }).format(d);
+    out.set(k, [...(out.get(k) ?? []), m]);
+  }
+  return [...out.entries()].reverse();
+}
+
 const s = StyleSheet.create({
+  historyBtn: { flexDirection: "row", alignItems: "center", gap: 6, minHeight: 44, paddingHorizontal: space(3), borderRadius: 22, backgroundColor: "#F1F6F3" },
+  historyIcon: { fontSize: 17, color: color.text },
+  historyText: { fontFamily: font.bodyBold, fontSize: size.xs, color: color.text },
+  historySheet: { maxHeight: "85%" as any },
+  dayHead: { fontFamily: font.bodyBold, fontSize: size.xs, color: color.muted, textTransform: "uppercase", letterSpacing: 0.6, marginTop: space(4), marginBottom: space(1) },
   header: { paddingTop: space(12), paddingBottom: space(3), borderBottomWidth: 1, borderBottomColor: color.edge, backgroundColor: "#FFFFFF" },
   headerRow: { flexDirection: "row", alignItems: "center", gap: space(3), paddingBottom: 0 },
   name: { fontFamily: font.display, fontSize: size.l, lineHeight: 26, color: color.text, letterSpacing: -0.4 },

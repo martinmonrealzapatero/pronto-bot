@@ -35,6 +35,8 @@ export type Item = {
   // How sure Pronto is that it's still there: "unsure" gets a "not sure?" note,
   // "probably_gone" moves to "Check these first".
   belief?: "sure" | "probably" | "unsure" | "probably_gone";
+  // Bought at a big discount, no pack date yet: shown as "Near date".
+  near_date?: boolean;
 };
 // "Your week": the same words as the Sunday summary. null when switched off.
 export type DayState = "done" | "frozen" | "away" | "today" | "later" | "missed";

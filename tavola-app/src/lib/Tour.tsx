@@ -13,7 +13,7 @@ import { color, font, glow, radius, size, space } from "./theme";
 
 // tab: which tab the arrow points at (0 Home, 1 Kitchen, 2 Pronto, 3 Profile).
 const STEPS = [
-  { tab: 1, go: "/fridge", title: "1 · Add a receipt", text: "In Kitchen, tap Add a receipt and take a photo of your supermarket receipt. Pronto fills your kitchen for you." },
+  { tab: 1, go: "/fridge", title: "1 · Add a receipt", text: "In Kitchen, tap this button at the top right and take a photo of your supermarket receipt. Pronto fills your kitchen for you.", pill: true },
   { tab: 0, go: "/", title: "2 · What to eat", text: "On Home, say when and how you feel. Pronto shows dishes from your food, with the recipe and a step-by-step mode." },
   { tab: 2, go: "/pronto", title: "3 · Talk to Pronto", text: "Type or say what you ate, opened or threw away, or ask anything about your food." },
 ];
@@ -33,6 +33,13 @@ export function Tour() {
         accessibilityRole="alert" accessibilityLabel={`${step.title}. ${step.text}`}>
         <Text style={s.title}>{step.title}</Text>
         <T style={{ marginTop: space(2) }}>{step.text}</T>
+        {/* The real button's look, so it's easy to spot (Martin, 30 Nov). */}
+        {"pill" in step && step.pill && (
+          <View style={s.pillRow} importantForAccessibility="no-hide-descendants">
+            <View style={s.pill}><Text style={s.pillText}>+  Receipt</Text></View>
+            <Text style={s.pillWhere}>top right of Kitchen</Text>
+          </View>
+        )}
         <View style={s.row}>
           <Action kind="quiet" label="Skip" onPress={() => finish(n)} />
           <View style={{ flex: 1 }} />
@@ -56,6 +63,10 @@ const s = StyleSheet.create({
     backgroundColor: color.deep, borderRadius: radius.l, borderWidth: 1, borderColor: color.edgeStrong, padding: space(5),
   },
   title: { fontFamily: font.bodyBold, fontSize: size.l, color: color.text },
+  pillRow: { flexDirection: "row", alignItems: "center", gap: space(3), marginTop: space(3) },
+  pill: { height: 40, borderRadius: 20, paddingHorizontal: space(4), justifyContent: "center", backgroundColor: "#FFFFFF", borderWidth: 1.5, borderColor: color.text },
+  pillText: { fontFamily: font.bodyBold, fontSize: size.s, color: color.text },
+  pillWhere: { fontFamily: font.body, fontSize: size.xs, color: color.muted },
   row: { flexDirection: "row", alignItems: "center", marginTop: space(4), gap: space(3) },
   arrow: {
     position: "absolute", bottom: -10, marginLeft: -10, width: 20, height: 20, transform: [{ rotate: "45deg" }],

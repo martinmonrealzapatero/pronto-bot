@@ -64,7 +64,7 @@ export async function appTelegram(method: string, body: Record<string, any>) {
     const [row] = await sql`insert into app_messages (participant_id, payload) values (${pid}, ${payload}) returning id`;
     const ctx = request.getStore();
     if (ctx) ctx.newIds.push(Number(row.id));
-    else if (!silent.getStore()) await notify(pid);
+    else if (!silent.getStore()) await notify(pid, forApp(body.text ?? ""));
     return { message_id: Number(row.id), chat: { id: chatId } };
   }
   if (method === "editMessageText" || method === "editMessageReplyMarkup") {
@@ -130,7 +130,30 @@ function btoaBytes(bytes: Uint8Array) {
 
 // "Your ideas are ready": a web push with no content beyond that line.
 // VAPID keys are Supabase secrets. In the local simulator the push is only recorded.
-async function notify(pid: string) {
+// What the notification says (Martin, 29 Nov: say what it's about, not
+// "Pronto has something to say"). The title is the message's first sentence,
+// the body the next words, both cut to fit a lock screen. Anything that
+// touches allergies, diet or health stays generic. Switched on by the secret
+// PUSH_DETAILS=on, only once the privacy notice says notifications can name
+// foods and meals.
+const SENSITIVE = /allerg|intoller|intoleran|celiac|coeliac|gluten|lactos|lattosio|vegan|vegetarian|diet|halal|kosher|pregnan|incinta|medic|health|salute/i;
+export function pushText(text: string): { title: string; body: string } {
+  const generic = { title: "Pronto", body: "Something new from Pronto is waiting in the app." };
+  if (Deno.env.get("PUSH_DETAILS") !== "on") return generic;
+  const plain = text.replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/\s+/g, " ").trim();
+  if (!plain || SENSITIVE.test(plain)) return generic;
+  const cut = (t: string, n: number) => {
+    if (t.length <= n) return t;
+    const w = t.slice(0, n - 1); const sp = w.lastIndexOf(" ");
+    return `${(sp > n * 0.5 ? w.slice(0, sp) : w).replace(/[,;:\s]+$/, "")}…`;
+  };
+  const m = plain.match(/^(.+?[.!?])(\s|$)/);
+  const first = (m ? m[1] : plain).replace(/[.]$/, "");
+  const rest = m ? plain.slice(m[0].length).trim() : "";
+  return { title: cut(first, 40), body: rest ? cut(rest, 90) : "Tap to open Tavola." };
+}
+
+async function notify(pid: string, text = "") {
   const subs = await sql`select id, endpoint, keys from push_subscriptions where participant_id = ${pid}`;
   if (!subs.length) return;
   if (Deno.env.get("LLM_SIM_DIR")) {
@@ -141,7 +164,7 @@ async function notify(pid: string) {
   if (!pub || !priv || !subject) return;
   const webpush = (await import("npm:web-push@3.6.7")).default;
   webpush.setVapidDetails(subject, pub, priv);
-  const body = JSON.stringify({ title: "Pronto", body: "Something new from Pronto is waiting in the app." });
+  const body = JSON.stringify(pushText(text));
   for (const s of subs) {
     try {
       await webpush.sendNotification({ endpoint: s.endpoint, keys: s.keys }, body, { TTL: 6 * 3600 });

@@ -1,0 +1,426 @@
+// The Kitchen redesign Martin chose (canvas "Tavola app redesign", 30 Nov –
+// 1 Dec; notes in pronto/kitchen-decisions-30nov.md):
+//  - Sections: 2 photo boxes per row; a tapped box opens as a card on top.
+//  - Use soon: a timeline (Today, Tomorrow, In 2 days, In 3 days), every food
+//    on the same day in the same colour (urgency first, not section).
+//  - All: each section's foods as photos, 3 at a time, swiped or paged with
+//    arrows; the last page always shows the last 3 (no empty spaces).
+// Labels: no shelf names; "Next expiry: Tomorrow", never a bare "next".
+import { useRef, useState } from "react";
+import { Image, ImageSourcePropType, Platform, Pressable, StyleSheet, Text, View } from "react-native";
+import { Item } from "./api";
+import { FoodIcon } from "./FoodIcon";
+import { Spot, spot } from "./food";
+import { ring, ringRound } from "./ui";
+import { color, font, radius, size, space, web } from "./theme";
+
+// ---------- photos ----------
+// Real photos for common foods, each checked by eye (Photos Used, CREDITS in
+// assets/kitchen/SOURCE.md). Only clear matches get a photo; anything else
+// keeps its icon, so a food never shows a wrong picture.
+const NOT_FRESH = /succo|juice|chips|crisps|cake|torta|biscott|gelato|ice ?cream|sauce|sugo|pesto|crema|cream|soup|zupp|vellutat|hummus|purè|puree|snack|barrett|passata|pelati|polpa|concentrat|condit|aceto|vinegar|aroma|flavou?r|gusto/i;
+const PHOTOS: [RegExp, ImageSourcePropType][] = [
+  [/avocado/i, require("../../assets/kitchen/t-avocado.jpg")],
+  [/spinac|spinach/i, require("../../assets/kitchen/t-spinach.jpg")],
+  [/pomodorin|ciliegin|datterin|cherry tomato|pomodori\b|tomatoes\b/i, require("../../assets/kitchen/t-cherry-tomatoes.jpg")],
+  [/carot|carrot/i, require("../../assets/kitchen/t-carrots.jpg")],
+  [/peperon(?!cin)|bell pepper|\bpeppers?\b/i, require("../../assets/kitchen/t-peppers.jpg")],
+  [/patat(?!in)|potato(?!.*chip)/i, require("../../assets/kitchen/t-potatoes.jpg")],
+  [/\bmel[ae]\b|\bapples?\b/i, require("../../assets/kitchen/t-apples.jpg")],
+  [/banan/i, require("../../assets/kitchen/t-bananas.jpg")],
+  [/emmental|emmenthal|gruy[eè]re|asiago|fontina|cheddar|\bedam\b|gouda|maasdam|leerdammer/i, require("../../assets/kitchen/t-cheese.jpg")],
+  [/yogurt greco|greek yog|yogurt.*greco|skyr/i, require("../../assets/kitchen/t-greek-yogurt.jpg")],
+  [/\buov[ao]\b|\buova\b|\beggs?\b/i, require("../../assets/kitchen/t-eggs.jpg")],
+  [/\bburro\b|\bbutter\b/i, require("../../assets/kitchen/t-butter.jpg")],
+  [/\blatte\b(?! di cocco| condensat)|\bmilk\b(?!.*chocolate)/i, require("../../assets/kitchen/t-milk.jpg")],
+  [/macinat|\bmince/i, require("../../assets/kitchen/t-minced-beef.jpg")],
+  [/pancetta/i, require("../../assets/kitchen/t-pancetta.jpg")],
+  [/salmon(?!.*(affumicat|smoked))/i, require("../../assets/kitchen/t-salmon.jpg")],
+  [/pisell|\bpeas\b/i, require("../../assets/kitchen/t-peas.jpg")],
+  [/spaghett/i, require("../../assets/kitchen/t-spaghetti.jpg")],
+  [/\briso\b(?! soffiat)|\brice\b(?! cake)/i, require("../../assets/kitchen/t-rice.jpg")],
+  [/\bceci\b|chickpea/i, require("../../assets/kitchen/t-chickpeas.jpg")],
+];
+export function photoFor(i: Item): ImageSourcePropType | null {
+  if (NOT_FRESH.test(i.name)) return null;
+  for (const [re, src] of PHOTOS) if (re.test(i.name)) return src;
+  return null;
+}
+
+// A food's picture in a rounded square: its photo, or its icon on a soft tint.
+export function FoodPic({ item, px, r = 13 }: { item: Item; px: number; r?: number }) {
+  const p = photoFor(item);
+  if (p) return <Image source={p} style={{ width: px, height: px, borderRadius: r }} resizeMode="cover" accessibilityIgnoresInvertColors />;
+  return (
+    <View style={{ width: px, height: px, borderRadius: r, backgroundColor: SECTION[spot(item)]?.tint ?? "#F4F8F5", alignItems: "center", justifyContent: "center" }}>
+      <FoodIcon item={item} px={Math.round(px * 0.6)} />
+    </View>
+  );
+}
+
+export const HEADER = require("../../assets/kitchen/header.jpg");
+
+// ---------- sections ----------
+export type Section = { key: Spot; name: string; short: string; tint: string; strong: string; hero: ImageSourcePropType | null };
+export const SECTION: Record<Spot, Section> = {
+  top: { key: "top", name: "Dairy, cheese and eggs", short: "Dairy", tint: "#FFF4D6", strong: "#E9B949", hero: require("../../assets/kitchen/h-dairy.jpg") },
+  bottom: { key: "bottom", name: "Meat and fish", short: "Meat and fish", tint: "#FCE6E2", strong: "#E07A64", hero: require("../../assets/kitchen/h-meat.jpg") },
+  drawer: { key: "drawer", name: "Fruit and veg", short: "Fruit and veg", tint: "#E3F4E8", strong: "#4FA36E", hero: require("../../assets/kitchen/h-veg.jpg") },
+  middle: { key: "middle", name: "Ready meals, fresh pasta and sauces", short: "Ready meals", tint: "#F1EAFA", strong: "#9C7FD0", hero: null },
+  bread: { key: "bread", name: "Bread and wraps", short: "Bread", tint: "#F7EFE3", strong: "#C9A26B", hero: null },
+  door: { key: "door", name: "Drinks", short: "Drinks", tint: "#E3EEFA", strong: "#5F95D3", hero: require("../../assets/kitchen/h-drinks.jpg") },
+  counter: { key: "counter", name: "Counter", short: "Counter", tint: "#FFEEDB", strong: "#EB9A50", hero: require("../../assets/kitchen/h-counter.jpg") },
+  freezer: { key: "freezer", name: "Freezer", short: "Freezer", tint: "#E1F2FA", strong: "#4DACCB", hero: require("../../assets/kitchen/h-freezer.jpg") },
+  pantry: { key: "pantry", name: "Cupboard", short: "Cupboard", tint: "#F2ECE3", strong: "#B39672", hero: require("../../assets/kitchen/h-cupboard.jpg") },
+};
+export const ORDER: Spot[] = ["top", "bottom", "drawer", "middle", "bread", "door", "counter", "freezer", "pantry"];
+
+// ---------- dates ----------
+export function due(i: Item, _dateOnly = false): { text: string; tone: string } {
+  if (i.storage === "freezer") return { text: "Frozen", tone: color.frozen };
+  if (i.days_left !== null && i.days_left < 0) return { text: i.days_left === -1 ? "1 day past" : `${-i.days_left} days past`, tone: color.today };
+  const d = i.days_left;
+  if (d === null) return { text: "Keeps", tone: color.muted };
+  if (d === 0) return { text: "Today", tone: color.today };
+  if (d === 1) return { text: "Tomorrow", tone: color.today };
+  if (d < 14) return { text: `${d} days`, tone: d <= 3 ? color.soon : color.muted };
+  if (d < 60) return { text: `${Math.round(d / 7)} weeks`, tone: color.muted };
+  return { text: "Months", tone: color.muted };
+}
+const soonest = (xs: Item[]) => xs.slice().sort((a, b) => (a.days_left ?? 999) - (b.days_left ?? 999));
+// "Next expiry: Tomorrow" for a section, or null when nothing has a date.
+export function nextExpiry(xs: Item[]): { text: string; tone: string } | null {
+  const dated = soonest(xs.filter((i) => i.storage !== "freezer" && i.days_left !== null));
+  return dated.length ? due(dated[0], true) : null;
+}
+export const qty = (i: Item) => String(i.units ?? Math.max(1, i.packs ?? 1));
+export const tagOf = (i: Item) => (i.near_date ? "Near date" : i.status === "partly" ? "Opened" : i.status === "low" ? "Running low" : "");
+export const foods = (n: number) => `${n} ${n === 1 ? "food" : "foods"}`;
+
+// ---------- shared row ----------
+function Tag({ text }: { text: string }) {
+  return text ? <Text style={s.tag}>{text}</Text> : null;
+}
+export function FoodRow({ item, onOpen, sub, line = "rgba(18,32,26,0.08)" }: { item: Item; onOpen: () => void; sub?: string; line?: string }) {
+  const d = due(item);
+  const t = tagOf(item);
+  return (
+    <Pressable accessibilityRole="button" accessibilityLabel={`${item.name}${t ? `, ${t.toLowerCase()}` : ""}, ${d.text}, ${qty(item)} left`} onPress={onOpen}
+      style={({ pressed, focused }: any) => [s.row, { borderBottomColor: line }, pressed && { opacity: 0.7 }, ring(focused)]}>
+      <FoodPic item={item} px={46} />
+      <View style={{ flex: 1, minWidth: 0, gap: 3 }}>
+        <View style={s.nameLine}><Text style={s.rowName} numberOfLines={1}>{item.name}</Text><Tag text={t} /></View>
+        {!!sub && <Text style={s.rowSub} numberOfLines={1}>{sub}</Text>}
+      </View>
+      <Text style={[s.rowDue, { color: d.tone }]}>{d.text}</Text>
+      <View style={s.qty}><Text style={s.qtyText}>{qty(item)}</Text></View>
+    </Pressable>
+  );
+}
+
+// ---------- header ----------
+export function Header({ total, soonN, onReceipt, children }: { total: number; soonN: number; onReceipt: () => void; children: React.ReactNode }) {
+  return (
+    <View style={s.header}>
+      <Image source={HEADER} style={s.fill} resizeMode="cover" accessibilityIgnoresInvertColors />
+      <View style={[StyleSheet.absoluteFill, s.headerShade, web({ backgroundImage: "linear-gradient(180deg, rgba(0,0,0,0.48) 0%, rgba(0,0,0,0.22) 50%, rgba(0,0,0,0.45) 100%)" })]} />
+      <View style={s.headerInner}>
+        <View style={s.headerTop}>
+          <View style={{ flex: 1 }}>
+            <Text style={s.title} accessibilityRole="header">My kitchen</Text>
+            <Text style={s.titleSub}>{total ? `${foods(total)}${soonN ? ` · ${soonN} to use soon` : ""}` : "Nothing yet"}</Text>
+          </View>
+          <Pressable accessibilityRole="button" accessibilityLabel="Add a receipt" onPress={onReceipt}
+            style={({ pressed, focused }: any) => [s.receipt, pressed && { opacity: 0.85 }, ringRound(focused)]}>
+            <Text style={s.receiptPlus}>+</Text><Text style={s.receiptText}>Receipt</Text>
+          </Pressable>
+        </View>
+        {children}
+      </View>
+    </View>
+  );
+}
+
+// ---------- quick check card (overlaps the header) ----------
+export function CheckCard({ item, left, total, onAnswer, onLater }: { item: Item; left: number; total: number; onAnswer: (have: boolean) => void; onLater: () => void }) {
+  const done = total - left;
+  return (
+    <View style={[s.check, web({ boxShadow: "0 10px 28px rgba(11,74,48,0.16)" })]} accessibilityLabel="Quick check">
+      <View style={{ flexDirection: "row", alignItems: "center", gap: space(3) }}>
+        <FoodPic item={item} px={52} r={14} />
+        <View style={{ flex: 1 }}>
+          <Text style={s.checkQ}>Still have the {item.name.toLowerCase()}?</Text>
+          <Text style={s.checkWhy}>{item.days_left !== null && item.days_left < 0 ? "Its date has passed" : "I'm not sure it's still there"} · {done + 1} of {total}</Text>
+        </View>
+        <Pressable accessibilityRole="button" onPress={onLater} hitSlop={6} style={({ focused }: any) => [{ minHeight: 44, justifyContent: "center", paddingHorizontal: 4 }, ring(focused)]}>
+          <Text style={s.later}>Later</Text>
+        </Pressable>
+      </View>
+      <View style={s.segs} importantForAccessibility="no">
+        {Array.from({ length: total }).map((_, n) => <View key={n} style={[s.seg, { backgroundColor: n < done ? "#2E9E5B" : n === done ? "#9FD3B2" : "#E6ECE8" }]} />)}
+      </View>
+      <View style={{ flexDirection: "row", gap: space(2.5) }}>
+        <Pressable accessibilityRole="button" onPress={() => onAnswer(false)} style={({ pressed, focused }: any) => [s.ans, s.ansGone, pressed && { opacity: 0.8 }, ringRound(focused)]}>
+          <Text style={s.ansGoneText}>It's gone</Text>
+        </Pressable>
+        <Pressable accessibilityRole="button" onPress={() => onAnswer(true)} style={({ pressed, focused }: any) => [s.ans, s.ansHave, pressed && { opacity: 0.85 }, ringRound(focused)]}>
+          <Text style={s.ansHaveText}>Still have it</Text>
+        </Pressable>
+      </View>
+    </View>
+  );
+}
+
+// ---------- the three views ----------
+export type View3 = "sections" | "soon" | "all";
+export function Switch({ view, soonN, onPick }: { view: View3; soonN: number; onPick: (v: View3) => void }) {
+  const opts: [View3, string][] = [["sections", "Sections"], ["soon", soonN ? `Use soon · ${soonN}` : "Use soon"], ["all", "All"]];
+  return (
+    <View style={s.switch} accessibilityRole="tablist">
+      {opts.map(([k, label]) => (
+        <Pressable key={k} accessibilityRole="tab" accessibilityState={{ selected: view === k }} onPress={() => onPick(k)}
+          style={({ focused }: any) => [s.switchBtn, view === k && [s.switchOn, web({ boxShadow: "0 1px 4px rgba(0,0,0,0.08)" })], ringRound(focused)]}>
+          <Text style={[s.switchText, view === k && { color: "#0B4A30" }]}>{label}</Text>
+        </Pressable>
+      ))}
+    </View>
+  );
+}
+
+// Sections: photo boxes, 2 per row; the open one as a card on top.
+export function Sections({ groups, open, onToggle, onFood }: { groups: { sec: Section; items: Item[] }[]; open: Spot | null; onToggle: (k: Spot | null) => void; onFood: (i: Item) => void }) {
+  const cur = groups.find((g) => g.sec.key === open) ?? null;
+  const rest = groups.filter((g) => g !== cur);
+  return (
+    <View style={{ gap: space(3) }}>
+      {cur && (
+        <View style={[s.card, { backgroundColor: cur.sec.tint }]}>
+          <View style={s.cardHero}>
+            {cur.sec.hero ? <Image source={cur.sec.hero} style={s.fill} resizeMode="cover" /> : <IconCollage items={cur.items} tint={cur.sec.tint} />}
+            {cur.sec.hero && <View style={[StyleSheet.absoluteFill, s.heroShade, web({ backgroundImage: "linear-gradient(rgba(0,0,0,0) 20%, rgba(0,0,0,0.62))" })]} />}
+            <View style={s.cardHeroText}>
+              <Text style={[s.cardTitle, !cur.sec.hero && { color: color.text }]}>{cur.sec.name}</Text>
+              <Text style={[s.cardSub, !cur.sec.hero && { color: color.muted }]}>{secLine(cur.items)}</Text>
+            </View>
+            <Pressable accessibilityRole="button" accessibilityLabel={`Close ${cur.sec.name}`} onPress={() => onToggle(null)}
+              style={({ focused }: any) => [s.close, ringRound(focused)]}>
+              <Text style={s.closeX}>✕</Text>
+            </Pressable>
+          </View>
+          <View style={{ paddingHorizontal: space(4), paddingTop: space(1), paddingBottom: space(1.5) }}>
+            {soonest(cur.items).map((i) => <FoodRow key={i.id} item={i} sub={i.packs > 1 && i.units == null ? `${i.packs} packs` : undefined} onOpen={() => onFood(i)} />)}
+          </View>
+        </View>
+      )}
+      {cur && rest.length > 0 && <Text style={s.smallHead}>Other sections</Text>}
+      <View style={s.tiles}>
+        {rest.map(({ sec, items }) => {
+          const nx = nextExpiry(items);
+          return (
+            <Pressable key={sec.key} accessibilityRole="button" accessibilityLabel={`${sec.name}, ${foods(items.length)}${nx ? `, next expiry ${nx.text}` : ""}`}
+              onPress={() => onToggle(sec.key)} style={({ pressed, focused }: any) => [s.tile, pressed && { opacity: 0.85 }, ringRound(focused)]}>
+              <View style={s.tileTop}>
+                {sec.hero ? <Image source={sec.hero} style={s.fill} resizeMode="cover" /> : <IconCollage items={items} tint={sec.tint} />}
+                <View style={s.count}><Text style={s.countText}>{items.length}</Text></View>
+              </View>
+              <View style={{ paddingHorizontal: space(3), paddingTop: space(2), paddingBottom: space(2.5), gap: 1 }}>
+                <Text style={s.tileName} numberOfLines={1}>{sec.short}</Text>
+                <Text style={s.tileSub} numberOfLines={1}>{nx ? <>Next expiry: <Text style={{ fontFamily: font.bodyBold, color: nx.tone }}>{nx.text}</Text></> : foods(items.length)}</Text>
+              </View>
+            </Pressable>
+          );
+        })}
+      </View>
+    </View>
+  );
+}
+const secLine = (xs: Item[]) => { const nx = nextExpiry(xs); return `${foods(xs.length)}${nx ? ` · Next expiry: ${nx.text}` : ""}`; };
+
+// Sections without a photo (ready meals, bread): their foods' pictures on the section's tint.
+function IconCollage({ items, tint }: { items: Item[]; tint: string }) {
+  return (
+    <View style={[StyleSheet.absoluteFill, { backgroundColor: tint, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6 }]}>
+      {soonest(items).slice(0, 3).map((i) => <FoodIcon key={i.id} item={i} px={36} />)}
+    </View>
+  );
+}
+
+// Use soon: a timeline, each day one urgency colour (Martin, 1 Dec: option 2, a card per food, no alert bubble).
+const DAYS: { d: number; label: string; node: string; tint: string; text: string }[] = [
+  { d: 0, label: "Today", node: "#D9480F", tint: "#FFDCCD", text: "#B42F12" },
+  { d: 1, label: "Tomorrow", node: "#E8590C", tint: "#FFE8DC", text: "#B42F12" },
+  { d: 2, label: "In 2 days", node: "#E8A33D", tint: "#FFF0D2", text: "#8A5300" },
+  { d: 3, label: "In 3 days", node: "#D4A13A", tint: "#FFF7E4", text: "#8A5300" },
+];
+export function Timeline({ soon, past, onFood, empty }: { soon: Item[]; past: Item[]; onFood: (i: Item) => void; empty: React.ReactNode }) {
+  const stops = [
+    ...(past.length ? [{ d: -1, label: "Check these", node: "#9B2C14", tint: "#FBD5C9", text: "#9B2C14", items: soonest(past) }] : []),
+    ...DAYS.map((x) => ({ ...x, items: soonest(soon.filter((i) => i.days_left === x.d)) })),
+  ].filter((x) => x.items.length > 0);
+  if (!stops.length) return <>{empty}</>;
+  return (
+    <View style={{ paddingLeft: 26 }}>
+      <View style={[s.line, web({ backgroundImage: "linear-gradient(#D9480F, #E8A33D)" })]} importantForAccessibility="no" />
+      {stops.map((x) => (
+        <View key={x.d} style={{ paddingBottom: space(3.5) }}>
+          <View style={[s.node, { backgroundColor: x.node }]} importantForAccessibility="no" />
+          <Text style={[s.dayHead, { color: x.text }]} accessibilityRole="header">{x.label} <Text style={s.dayCount}>· {foods(x.items.length)}</Text></Text>
+          <View style={{ gap: space(2) }}>
+            {x.items.map((i) => {
+              const t = tagOf(i);
+              const sec = SECTION[spot(i)];
+              return (
+                <Pressable key={i.id} accessibilityRole="button" accessibilityLabel={`${i.name}, ${sec.short}, ${qty(i)} left`} onPress={() => onFood(i)}
+                  style={({ pressed, focused }: any) => [s.dayCard, { backgroundColor: x.tint }, pressed && { opacity: 0.8 }, ring(focused)]}>
+                  <FoodPic item={i} px={54} r={15} />
+                  <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
+                    <View style={s.nameLine}><Text style={s.rowName} numberOfLines={1}>{i.name}</Text><Tag text={t} /></View>
+                    <Text style={s.rowSub} numberOfLines={1}>{sec.short}{i.packs > 1 && i.units == null ? ` · ${i.packs} packs` : ""}</Text>
+                  </View>
+                  <View style={s.qty}><Text style={s.qtyText}>{qty(i)}</Text></View>
+                </Pressable>
+              );
+            })}
+          </View>
+        </View>
+      ))}
+    </View>
+  );
+}
+
+// All: each section with its foods as photos, 3 at a time.
+export function AllGrid({ groups, onFood }: { groups: { sec: Section; items: Item[] }[]; onFood: (i: Item) => void }) {
+  return <View style={{ gap: space(5) }}>{groups.map((g) => <Carousel key={g.sec.key} sec={g.sec} items={soonest(g.items)} onFood={onFood} />)}</View>;
+}
+function Carousel({ sec, items, onFood }: { sec: Section; items: Item[]; onFood: (i: Item) => void }) {
+  const [p, setP] = useState(0);
+  const [w, setW] = useState(0);
+  const pages = Math.max(1, Math.ceil(items.length / 3));
+  const page = Math.min(p, pages - 1);
+  const go = (n: number) => setP(Math.max(0, Math.min(pages - 1, n)));
+  // The last page slides to the last 3 foods, so it is never half empty.
+  const first = Math.max(0, Math.min(page * 3, items.length - 3));
+  const gap = 10, cell = w ? (w - 2 * gap) / 3 : 0;
+  const x0 = useRef<number | null>(null);
+  const nx = nextExpiry(items);
+  const arrow = (on: boolean) => [s.arrow, on ? s.arrowOn : s.arrowOff];
+  return (
+    <View style={{ gap: space(2.5) }}>
+      <View style={{ flexDirection: "row", alignItems: "center", gap: space(2.5) }}>
+        <View style={[s.accent, { backgroundColor: sec.strong }]} />
+        <View style={{ flex: 1, minWidth: 0 }}>
+          <Text style={s.allTitle} numberOfLines={1} accessibilityRole="header">{sec.name}</Text>
+          <Text style={s.allSub} numberOfLines={1}>{foods(items.length)}{nx ? <> · Next expiry: <Text style={{ fontFamily: font.bodyBold, color: nx.tone }}>{nx.text}</Text></> : null}</Text>
+        </View>
+        {pages > 1 && (
+          <View style={{ flexDirection: "row", gap: 6 }}>
+            <Pressable accessibilityRole="button" accessibilityLabel={`Previous foods in ${sec.short}`} disabled={page === 0} onPress={() => go(page - 1)} style={({ focused }: any) => [arrow(page > 0), ringRound(focused)]}>
+              <Text style={[s.arrowText, { color: page > 0 ? "#FFFFFF" : "#B7C2BC" }]}>‹</Text>
+            </Pressable>
+            <Pressable accessibilityRole="button" accessibilityLabel={`More foods in ${sec.short}`} disabled={page === pages - 1} onPress={() => go(page + 1)} style={({ focused }: any) => [arrow(page < pages - 1), ringRound(focused)]}>
+              <Text style={[s.arrowText, { color: page < pages - 1 ? "#FFFFFF" : "#B7C2BC" }]}>›</Text>
+            </Pressable>
+          </View>
+        )}
+      </View>
+      <View style={{ overflow: "hidden" }} onLayout={(e) => setW(e.nativeEvent.layout.width)}
+        // Swipe sideways to move a page.
+        {...(Platform.OS === "web"
+          ? { onPointerDown: (e: any) => { x0.current = e.clientX; }, onPointerUp: (e: any) => { if (x0.current == null) return; const dx = e.clientX - x0.current; x0.current = null; if (dx < -40) go(page + 1); else if (dx > 40) go(page - 1); } }
+          : { onTouchStart: (e: any) => { x0.current = e.nativeEvent.pageX; }, onTouchEnd: (e: any) => { if (x0.current == null) return; const dx = e.nativeEvent.pageX - x0.current; x0.current = null; if (dx < -40) go(page + 1); else if (dx > 40) go(page - 1); } }) as any}>
+        <View style={[{ flexDirection: "row", gap }, web({ transition: "transform 320ms cubic-bezier(.2,.8,.2,1)", touchAction: "pan-y" } as any), { transform: [{ translateX: -first * (cell + gap) }] }]}>
+          {items.map((i) => {
+            const d = due(i);
+            return (
+              <Pressable key={i.id} accessibilityRole="button" accessibilityLabel={`${i.name}, ${d.text}, ${qty(i)} left`} onPress={() => onFood(i)}
+                style={({ pressed, focused }: any) => [{ width: cell || undefined, flexBasis: cell || "31%", flexShrink: 0, gap: 5 }, pressed && { opacity: 0.8 }, ring(focused)]}>
+                <View>
+                  <FoodPic item={i} px={cell || 96} r={18} />
+                  <View style={s.gridQty}><Text style={s.gridQtyText}>{qty(i)}</Text></View>
+                </View>
+                <Text style={s.gridName} numberOfLines={1}>{i.name}</Text>
+                <Text style={[s.gridDue, { color: d.tone }]}>{d.text}</Text>
+              </Pressable>
+            );
+          })}
+        </View>
+      </View>
+      {pages > 1 && (
+        <View style={s.dots} importantForAccessibility="no-hide-descendants">
+          {Array.from({ length: pages }).map((_, n) => <View key={n} style={[s.dot, n === page && s.dotOn]} />)}
+        </View>
+      )}
+    </View>
+  );
+}
+
+const s = StyleSheet.create({
+  fill: { position: "absolute", top: 0, left: 0, width: "100%", height: "100%" },
+  header: { overflow: "hidden", borderBottomLeftRadius: 30, borderBottomRightRadius: 30, backgroundColor: "#12201A" },
+  headerShade: { backgroundColor: Platform.OS === "web" ? "transparent" : "rgba(0,0,0,0.35)" },
+  headerInner: { width: "100%", maxWidth: 620, alignSelf: "center", paddingHorizontal: space(5), paddingTop: space(14), gap: space(4) },
+  headerTop: { flexDirection: "row", alignItems: "center", gap: space(3) },
+  title: { fontFamily: font.display, fontSize: 30, lineHeight: 34, color: "#FFFFFF", letterSpacing: -0.4, ...web({ textShadow: "0 1px 8px rgba(0,0,0,0.35)" } as any) },
+  titleSub: { fontFamily: font.body, fontSize: 14, color: "#FFFFFF", marginTop: 4 },
+  receipt: { height: 44, borderRadius: 22, backgroundColor: "#FFFFFF", flexDirection: "row", alignItems: "center", gap: 6, paddingLeft: 12, paddingRight: 16 },
+  receiptPlus: { fontFamily: font.bodyBold, fontSize: 22, lineHeight: 24, color: "#12201A", marginTop: -2 },
+  receiptText: { fontFamily: font.bodyBold, fontSize: 14, color: "#12201A" },
+  check: { backgroundColor: "#FFFFFF", borderRadius: 22, padding: space(4), gap: space(3) },
+  checkQ: { fontFamily: font.bodyBold, fontSize: 16, color: color.text },
+  checkWhy: { fontFamily: font.body, fontSize: 12, color: "#56645C", marginTop: 2 },
+  later: { fontFamily: font.bodyBold, fontSize: 13, color: "#3E4B44" },
+  segs: { flexDirection: "row", gap: 4 },
+  seg: { flex: 1, height: 4, borderRadius: 2 },
+  ans: { flex: 1, height: 46, borderRadius: 23, alignItems: "center", justifyContent: "center" },
+  ansGone: { borderWidth: 1.5, borderColor: "#C9D3CD", backgroundColor: "#FFFFFF" },
+  ansGoneText: { fontFamily: font.bodyBold, fontSize: 15, color: color.text },
+  ansHave: { backgroundColor: color.mint },
+  ansHaveText: { fontFamily: font.bodyBold, fontSize: 15, color: "#FFFFFF" },
+  switch: { flexDirection: "row", backgroundColor: "#F1F6F3", borderRadius: 22, padding: 4, gap: 4 },
+  switchBtn: { flex: 1, height: 40, borderRadius: 19, alignItems: "center", justifyContent: "center" },
+  switchOn: { backgroundColor: "#FFFFFF" },
+  switchText: { fontFamily: font.bodyBold, fontSize: 14, color: "#3E4B44" },
+  card: { borderRadius: 26, overflow: "hidden" },
+  cardHero: { height: 130, backgroundColor: "#12201A", overflow: "hidden" },
+  heroShade: { backgroundColor: Platform.OS === "web" ? "transparent" : "rgba(0,0,0,0.3)" },
+  cardHeroText: { position: "absolute", left: space(4), right: 64, bottom: space(3) },
+  cardTitle: { fontFamily: font.display, fontSize: 22, lineHeight: 27, color: "#FFFFFF" },
+  cardSub: { fontFamily: font.body, fontSize: 13, color: "#FFFFFF", marginTop: 2 },
+  close: { position: "absolute", top: 10, right: 10, width: 44, height: 44, borderRadius: 22, backgroundColor: "#FFFFFF", alignItems: "center", justifyContent: "center" },
+  closeX: { fontFamily: font.bodyBold, fontSize: 16, color: color.text },
+  smallHead: { fontFamily: font.bodyBold, fontSize: 12, letterSpacing: 0.6, textTransform: "uppercase", color: "#56645C", marginTop: space(1) },
+  tiles: { flexDirection: "row", flexWrap: "wrap", gap: space(3) },
+  tile: { width: "47%", flexGrow: 1, borderWidth: 1, borderColor: "#E6ECE8", backgroundColor: "#FFFFFF", borderRadius: 22, overflow: "hidden" },
+  tileTop: { height: 96, backgroundColor: "#12201A", overflow: "hidden", position: "relative" },
+  tileName: { fontFamily: font.bodyBold, fontSize: 15, color: color.text },
+  tileSub: { fontFamily: font.body, fontSize: 12, color: "#56645C" },
+  count: { position: "absolute", top: 8, right: 8, minWidth: 26, height: 26, borderRadius: 13, backgroundColor: "#FFFFFF", alignItems: "center", justifyContent: "center", paddingHorizontal: 6 },
+  countText: { fontFamily: font.bodyBold, fontSize: 12, color: color.text },
+  row: { flexDirection: "row", alignItems: "center", gap: space(3), minHeight: 64, paddingVertical: space(2), borderBottomWidth: 1 },
+  nameLine: { flexDirection: "row", alignItems: "center", gap: 6, minWidth: 0 },
+  rowName: { flexShrink: 1, fontFamily: font.bodyBold, fontSize: 15, color: color.text },
+  rowSub: { fontFamily: font.body, fontSize: 12, color: "#3E4B44" },
+  rowDue: { fontFamily: font.bodyBold, fontSize: 12 },
+  tag: { flexShrink: 0, fontFamily: font.bodyBold, fontSize: 11, color: "#3E4B44", borderWidth: 1, borderColor: "#C9D3CD", borderRadius: 7, paddingHorizontal: 6, overflow: "hidden" },
+  qty: { width: 36, height: 36, borderRadius: 18, borderWidth: 1.5, borderColor: "#C9D3CD", backgroundColor: "#FFFFFF", alignItems: "center", justifyContent: "center" },
+  qtyText: { fontFamily: font.bodyBold, fontSize: 14, color: color.text },
+  line: { position: "absolute", left: 8, top: 12, bottom: 24, width: 2, backgroundColor: "#E8A33D" },
+  node: { position: "absolute", left: -24, top: 4, width: 14, height: 14, borderRadius: 7, borderWidth: 3, borderColor: "#FFFFFF" },
+  dayHead: { fontFamily: font.bodyBold, fontSize: 16, marginBottom: space(2) },
+  dayCount: { fontFamily: font.bodyBold, fontSize: 13, color: "#56645C" },
+  dayCard: { flexDirection: "row", alignItems: "center", gap: space(3), paddingVertical: space(2.5), paddingLeft: space(2.5), paddingRight: space(3), borderRadius: 18 },
+  accent: { width: 6, height: 34, borderRadius: 3 },
+  allTitle: { fontFamily: font.bodyBold, fontSize: 18, color: color.text, letterSpacing: -0.2 },
+  allSub: { fontFamily: font.body, fontSize: 12, color: "#56645C", marginTop: 1 },
+  arrow: { width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center", borderWidth: 1.5 },
+  arrowOn: { backgroundColor: "#12201A", borderColor: "#12201A" },
+  arrowOff: { backgroundColor: "#FFFFFF", borderColor: "#DCE4DF" },
+  arrowText: { fontFamily: font.bodyBold, fontSize: 22, lineHeight: 24, marginTop: -2 },
+  gridQty: { position: "absolute", right: 6, bottom: 6, minWidth: 24, height: 24, borderRadius: 12, backgroundColor: "#FFFFFF", alignItems: "center", justifyContent: "center", paddingHorizontal: 5 },
+  gridQtyText: { fontFamily: font.bodyBold, fontSize: 12, color: color.text },
+  gridName: { fontFamily: font.bodyBold, fontSize: 13, lineHeight: 16, color: color.text },
+  gridDue: { fontFamily: font.bodyBold, fontSize: 12 },
+  dots: { flexDirection: "row", justifyContent: "center", gap: 5 },
+  dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: "#C9D3CD" },
+  dotOn: { width: 18, backgroundColor: "#12201A" },
+});

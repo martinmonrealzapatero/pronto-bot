@@ -35,6 +35,7 @@ import { latestSuggestionToday, sendIdeas } from "../_shared/meals.ts";
 import { T } from "../_shared/texts.ts";
 import { exportData } from "../_shared/owner.ts";
 import { beliefs, chanceOf, clearAskKeyboard, confirmGone, confirmHave, quickCheck } from "../_shared/belief.ts";
+import { nearDateDiscount } from "../_shared/shelf-life.ts";
 const EXPORTS_PER_DAY = 3;
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL") ?? "";
@@ -151,7 +152,7 @@ async function kitchen(pid: string) {
   const rows = await sql`
     select i.id, i.name, i.food_group, i.storage, i.status, i.est_use_by::text as use_by, i.pack_count,
       i.frozen_at::date::text as frozen, i.shelf_life_source = 'pack_date' as from_label, i.is_staple,
-      i.units_left, i.raw_text, i.icon,
+      i.units_left, i.raw_text, i.icon, i.price_eur, i.discount_eur,
       (i.est_use_by - (now() at time zone coalesce(p.time_zone, 'Europe/Rome'))::date)::int as days_left
     from items i join participants p on p.id = i.participant_id
     where i.participant_id = ${pid} and i.status <> 'gone'
@@ -171,6 +172,8 @@ async function kitchen(pid: string) {
     // Single pieces left: eggs always; other foods once someone said pieces ("3 piadine left").
     units: r.food_group === "eggs" ? eggsLeft(r as any) : r.units_left ?? null,
     icon: r.icon ?? null,
+    // Bought at a big discount and no pack date yet: shown as "Near date" (Martin, 30 Nov).
+    near_date: !r.from_label && nearDateDiscount(r.food_group, Number(r.price_eur ?? 0), Number(r.discount_eur ?? 0)),
   }));
 }
 

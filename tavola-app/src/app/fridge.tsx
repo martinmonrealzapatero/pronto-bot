@@ -10,6 +10,7 @@ import { call, Change, Item } from "../lib/api";
 import { useFeed } from "../lib/feed";
 import { amount, Spot, spot, SPOTS } from "../lib/food";
 import { FoodIcon } from "../lib/FoodIcon";
+import { AllGrid, CheckCard, due, FoodPic, Header, ORDER, SECTION, Sections, Switch, Timeline, View3 } from "../lib/kitchen";
 import { SwipeCheck, swipeCandidates } from "../lib/SwipeCheck";
 import { Action, Busy, Message, T, styles, ring, ringRound } from "../lib/ui";
 import { color, font, glow, radius, size, space, urgency } from "../lib/theme";
@@ -33,68 +34,8 @@ const day = (iso: string) =>
 // A date moved by n days (YYYY-MM-DD, calendar days, no time zone).
 const shift = (iso: string, n: number) => new Date(Date.parse(`${iso}T12:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
 
-// The short date line under a square: few characters, colour for how soon.
-function chip(i: Item): { text: string; tone: string } {
-  if (i.storage === "freezer") return { text: "frozen", tone: color.frozen };
-  if (i.days_left !== null && i.days_left < 0) return { text: i.days_left === -1 ? "1 day past" : `${-i.days_left} days past`, tone: color.today };
-  if (i.belief === "probably_gone" || i.belief === "unsure") return { text: "still there?", tone: color.soon };
-  if (i.days_left === null) return { text: "", tone: color.muted };
-  if (i.days_left === 0) return { text: "today", tone: color.today };
-  if (i.days_left === 1) return { text: "tomorrow", tone: color.today };
-  return { text: `${i.days_left} days`, tone: i.days_left <= 3 ? color.soon : color.fine };
-}
-
-// A long single word ("Mushrooms", "Mozzarella") gets a smaller size, so it
-// is never split across two lines in the middle of the word.
-function fit(name: string) {
-  const longest = Math.max(...name.split(/\s+/).map((w) => w.length));
-  if (name.length > 16 || longest >= 10) return { fontSize: 11, lineHeight: 13 };
-  return null;
-}
-
-function Square({ item, onOpen }: { item: Item; onOpen: () => void }) {
-  const c = chip(item);
-  const u = item.storage === "freezer" ? "frozen" : urgency(item.days_left).label;
-  const hot = c.tone === color.today;
-  return (
-    <View style={s.square}>
-      <Pressable
-        accessibilityRole="button" accessibilityLabel={`${item.name}${u ? `, ${u}` : ""}`} accessibilityHint="Mark it finished, or see its date and what's left"
-        onPress={onOpen}
-        style={({ pressed, focused }: any) => [s.squareBody, glow.panel, hot && s.hot, pressed && { opacity: 0.75, transform: [{ scale: 0.97 }] }, ringRound(focused)]}
-      >
-        <View style={s.icon}><FoodIcon item={item} px={26} /></View>
-        <Text style={[s.name, fit(item.name)]} numberOfLines={2}>{item.name}</Text>
-        {!!c.text && <Text style={[s.chip, { color: c.tone }]}>{c.text}</Text>}
-        {item.packs > 1 && <Text style={s.packs} importantForAccessibility="no">×{item.packs}</Text>}
-      </Pressable>
-    </View>
-  );
-}
-
-// A short row for food that isn't urgent: picture, name, date words.
-function Row({ item, onOpen }: { item: Item; onOpen: () => void }) {
-  const c = chip(item);
-  return (
-    <Pressable accessibilityRole="button" accessibilityLabel={`${item.name}${c.text ? `, ${c.text}` : ""}`} onPress={onOpen}
-      style={({ pressed, focused }: any) => [s.row, pressed && { opacity: 0.7 }, ring(focused)]}>
-      <View style={s.rowIcon}><FoodIcon item={item} px={24} /></View>
-      <Text style={s.rowName} numberOfLines={1}>{item.name}{item.packs > 1 ? <Text style={s.rowPacks}>  ×{item.packs}</Text> : null}</Text>
-      {!!c.text && <Text style={[s.rowDate, { color: c.tone }]}>{c.text}</Text>}
-      <Text style={s.rowMore} importantForAccessibility="no">›</Text>
-    </Pressable>
-  );
-}
-
 type PlanFood = { id: string; name: string };
 type PlanView = { days: { day: number; label: string; main: PlanFood[]; sides: PlanFood[]; dish?: string | null }[]; freeze: PlanFood[]; later: PlanFood[]; at_risk: PlanFood[] } | null;
-
-// Each group's colour behind its pictures (redesign, 21 Nov).
-const PLACE: Partial<Record<Spot, string>> = { freezer: "Frozen", counter: "On the counter", pantry: "In the cupboard", door: "Fridge door" };
-const TINT: Partial<Record<Spot, string>> = {
-  bottom: "#FCE9E6", drawer: "#E5F5EA", top: "#FFF4D6", middle: "#F2EEFA", bread: "#F7EFE3",
-  door: "#E8F1FB", freezer: "#E3F1FA", counter: "#FFEFD9", pantry: "#F4ECE1",
-};
 
 export default function Fridge() {
   const feed = useFeed();
@@ -132,7 +73,13 @@ export default function Fridge() {
   // Which group is open (null: the buttons). The plan starts folded (21 Nov: buttons first, details on tap).
   const [shown, setShown] = useState<Spot | null>(null);
   const [planOpen, setPlanOpen] = useState(false);
-  const [useOpen, setUseOpen] = useState(false);
+  const [view, setView] = useState<View3>("sections");
+  // The quick check over the header: the foods Pronto is least sure of, fixed
+  // for this visit so the list doesn't jump while answering.
+  const [checkList, setCheckList] = useState<Item[] | null>(null);
+  const [checkStep, setCheckStep] = useState(0);
+  const [checkHidden, setCheckHidden] = useState(false);
+  useEffect(() => { if (items && checkList === null) setCheckList(swipeCandidates(items).slice(0, 5)); }, [items]);
 
   useFocusEffect(useCallback(() => { feed.loadKitchen().catch(() => {}); }, []));
   const load = useCallback(() => feed.loadKitchen().catch(() => {}), []);
@@ -169,149 +116,9 @@ export default function Fridge() {
     return [...local, ...extra].filter((i) => !seen.has(i.id) && !!seen.add(i.id))
       .sort((a, b) => (a.days_left ?? 999) - (b.days_left ?? 999)).slice(0, 8);
   })();
-  const rows = (list: Item[]) => {
-    const groups = new Map<string, Item[]>();
-    for (const i of list) { const k = `${i.name.toLowerCase()}|${i.storage}`; groups.set(k, [...(groups.get(k) ?? []), i]); }
-    const soonest = (xs: Item[]) => xs.slice().sort((a, b) => (a.days_left ?? 999) - (b.days_left ?? 999))[0];
-    const tiles = [...groups.values()].map((xs) => ({ ...soonest(xs), packs: xs.reduce((n, x) => n + Math.max(1, x.packs ?? 1), 0) }))
-      .sort((a, b) => (a.days_left ?? 999) - (b.days_left ?? 999) || a.name.localeCompare(b.name));
-    return <View>{tiles.map((i) => <Row key={i.id} item={i} onOpen={() => open_(i)} />)}</View>;
-  };
-  const byTomorrow = all.filter((i) => i.storage !== "freezer" && i.days_left !== null && i.days_left >= 0 && i.days_left <= 1).length;
-  // Same food bought more than once: one square with the count, soonest first
-  // (UI round 1: "Butter ×3 as three squares" and no order were the top complaints).
-  const squares = (list: Item[]) => {
-    const groups = new Map<string, Item[]>();
-    for (const i of list) { const k = `${i.name.toLowerCase()}|${i.storage}`; groups.set(k, [...(groups.get(k) ?? []), i]); }
-    const soonest = (xs: Item[]) => xs.slice().sort((a, b) => (a.days_left ?? 999) - (b.days_left ?? 999))[0];
-    const tiles = [...groups.values()].map((xs) => ({ ...soonest(xs), packs: xs.reduce((n, x) => n + Math.max(1, x.packs ?? 1), 0) }))
-      .sort((a, b) => (a.days_left ?? 999) - (b.days_left ?? 999));
-    return (
-      <View style={s.grid}>
-        {tiles.map((i) => <Square key={i.id} item={i} onOpen={() => { setEditing(false); setCounting(null); setOpen(i); }} />)}
-      </View>
-    );
-  };
-  // Named by what's in them, no shelf words (review, 18 Nov).
-  const groups = [
-    { key: "freezer" as Spot, label: "Freezer" },
-    ...SPOTS.map((sp) => ({ key: sp.key, label: sp.label })),
-    { key: "counter" as Spot, label: "On the counter" },
-    { key: "pantry" as Spot, label: "Cupboard: pasta, tins and snacks" },
-  ].filter((g) => at(g.key).length > 0);
-
-  return (
-    <View style={{ flex: 1, backgroundColor: color.night }}>
-      <ScrollView style={{ flex: 1 }} contentContainerStyle={[styles.column, { paddingTop: space(14), paddingBottom: space(28) }]}
-        refreshControl={<RefreshControl refreshing={false} onRefresh={load} tintColor={color.mint} />}>
-        {/* As in the mockup (Martin, 22 Nov): title, search, Use first, the
-            groups, then Add a receipt. Details open on tap. */}
-        <T kind="hero">My kitchen</T>
-        {all.length > 0 && (
-          <T kind="small" style={{ marginTop: space(1) }}>
-            {`${all.length} ${all.length === 1 ? "food" : "foods"}`}
-            {byTomorrow > 0 ? <Text style={{ color: color.today }}>{` · ${byTomorrow} to use by tomorrow`}</Text> : null}
-            {past.length > 0 ? <Text style={{ color: color.today }}>{` · ${past.length} to check`}</Text> : null}
-          </T>
-        )}
-
-        <View style={s.searchBar}>
-          <Text style={s.searchIcon} importantForAccessibility="no">⌕</Text>
-          <TextInput value={query} onChangeText={search} placeholder="Search a food" placeholderTextColor={color.muted}
-            accessibilityLabel="Search a food" returnKeyType="search" autoCorrect={false}
-            style={s.searchInput} />
-          {query.length > 0 && (
-            <Pressable accessibilityRole="button" accessibilityLabel="Clear the search" onPress={clear} hitSlop={8}
-              style={({ focused }: any) => [s.searchClear, ringRound(focused)]}>
-              <Text style={s.searchClearText}>✕</Text>
-            </Pressable>
-          )}
-        </View>
-        {results !== null && (
-          <View style={[s.results, glow.panel]} accessibilityLiveRegion="polite">
-            {results.length === 0 ? (
-              <View style={{ padding: space(4), gap: space(3) }}>
-                <T kind="small">{`No "${query.trim()}" in your kitchen right now.`}</T>
-                <Action kind="plain" label={`I have ${query.trim().toLowerCase()}: add it`} hint="Tells Pronto in the chat"
-                  onPress={() => { const q = query.trim(); clear(); feed.say(`I also have ${q}`).catch(() => {}); router.navigate("/pronto"); }} />
-              </View>
-            ) : results.map((i, n) => {
-              const c = chip(i);
-              const where = ({ freezer: "Freezer", counter: "Counter", pantry: "Cupboard" } as Record<string, string>)[i.storage] ?? "Fridge";
-              return (
-                <Pressable key={i.id} accessibilityRole="button" accessibilityLabel={`${i.name}, ${where}${c.text ? `, ${c.text}` : ""}`}
-                  accessibilityHint="Opens it in your kitchen"
-                  onPress={() => { clear(); setShown(spot(i)); open_(i); }}
-                  style={({ pressed, focused }: any) => [s.result, n > 0 && s.resultLine, pressed && { backgroundColor: "#F1F6F3" }, ring(focused)]}>
-                  <View style={s.rowIcon}><FoodIcon item={i} px={22} /></View>
-                  <View style={{ flex: 1 }}>
-                    <Text style={s.resultName} numberOfLines={1}>{i.name}{i.packs > 1 ? <Text style={s.rowPacks}>  ×{i.packs}</Text> : null}</Text>
-                    <Text style={s.resultWhere} numberOfLines={1}>{where}{c.text ? <Text style={{ color: c.tone, fontFamily: font.bodyBold }}>{`  ·  ${c.text}`}</Text> : null}</Text>
-                  </View>
-                  <Text style={s.rowMore} importantForAccessibility="no">›</Text>
-                </Pressable>
-              );
-            })}
-          </View>
-        )}
-
-        {shown !== null && (
-          <View style={{ marginTop: space(6) }}>
-            <Pressable accessibilityRole="button" onPress={() => { clear(); setShown(null); }} style={({ focused }: any) => [s.backChip, ring(focused)]}>
-              <Text style={s.backChipText}>‹ All of your kitchen</Text>
-            </Pressable>
-            <T kind="title" style={{ marginTop: space(3) }}>{groups.find((g) => g.key === shown)?.label ?? ""}</T>
-            <T kind="small" style={{ marginBottom: space(2) }}>Tap a food for its date, or to mark it finished.</T>
-            {rows(at(shown))}
-          </View>
-        )}
-        {feed.busy ? <Busy label={feed.busy} /> : null}
-        {!!feed.error && <T style={{ color: color.danger, marginTop: space(3) }}>{feed.error}</T>}
-
-        {items !== null && all.length === 0 && (
-          <View style={[s.fridge, glow.cabinet, { marginTop: space(6), alignItems: "center", paddingVertical: space(12), gap: space(4) }]}>
-            <Text style={{ fontSize: 44 }} importantForAccessibility="no">🧊</Text>
-            <T style={{ textAlign: "center" }}>Your kitchen is empty for now. Add a receipt and Pronto fills it in for you.</T>
-            <Action kind="strong" label="Add a receipt" onPress={() => router.navigate("/receipt")} />
-          </View>
-        )}
-
-        {shown === null && (soon.length > 0 || past.length > 0 || (plan && (plan.days.length > 0 || plan.freeze.length > 0))) && (
-          <View style={[s.useFirst, { marginTop: space(5) }]}>
-            <Pressable accessibilityRole="button" accessibilityState={{ expanded: useOpen }} onPress={() => setUseOpen(!useOpen)}
-              style={({ focused }: any) => [s.useHead, ring(focused)]}>
-              <View style={s.clock}><Text style={{ fontSize: 20, color: color.soon }} importantForAccessibility="no">◷</Text></View>
-              <View style={{ flex: 1 }}>
-                <Text style={s.useTitle}>{soon.length ? `Use first: ${soon.length} ${soon.length === 1 ? "food" : "foods"}` : past.length ? `Check ${past.length} ${past.length === 1 ? "food" : "foods"}` : "Plan so nothing goes off"}</Text>
-                <Text style={s.useSub} numberOfLines={1}>{soon.length ? soon.slice(0, 4).map((i) => i.name).join(", ") : past.length ? past.slice(0, 4).map((i) => i.name).join(", ") : "Nothing urgent this week"}</Text>
-              </View>
-              <Text style={[s.useSub, { fontSize: 20 }]} importantForAccessibility="no">{useOpen ? "▾" : "›"}</Text>
-            </Pressable>
-            {useOpen && (
-              <View style={{ paddingHorizontal: space(3), paddingBottom: space(4) }}>
-                {soon.length > 0 && <T kind="small" style={{ marginBottom: space(3) }}>Goes off in the next 3 days.</T>}
-                {soon.length > 0 && squares(soon)}
-            {past.length > 0 && (
-              <View style={{ marginTop: space(5) }}>
-                <T kind="heading">Check these first</T>
-                <T kind="small" style={{ marginBottom: space(3) }}>Past their date, or I haven't heard about them in a while. Soonest first. Dates are estimates unless they came from the label: when in doubt, throw it out.</T>
-                {past.length + unsure >= 3 && (
-                  <View style={[s.cardActions, { marginTop: 0, marginBottom: space(4) }]}>
-                    <Action kind="strong" label="Quick check" hint="Ten seconds: swipe through the foods I'm least sure of" onPress={() => setSwiping(swipeCandidates(all))} />
-                    <Action kind="quiet" label="Mark old fresh food as gone" onPress={() => { if (since === null) setSince(feed.items.length ? feed.items[feed.items.length - 1].id : 0); feed.clearOld().catch(() => {}); }} />
-                  </View>
-                )}
-                {squares(past)}
-              </View>
-            )}
-
-            {past.length === 0 && swipeCandidates(all).length >= 3 && (
-              <View style={{ marginTop: space(5) }}>
-                <T kind="small" style={{ marginBottom: space(3) }}>I'm not sure about a few foods. A ten-second check keeps tonight's ideas right.</T>
-                <Action kind="strong" label="Quick check" onPress={() => setSwiping(swipeCandidates(all))} />
-              </View>
-            )}
-
+  // The plan so nothing goes off (plan-core.ts), the same one tonight's ideas follow.
+  const planBlock = (
+    <>
             {/* The plan so nothing goes off (plan-core.ts), the same one tonight's ideas follow. */}
             {plan && (plan.days.length > 0 || plan.freeze.length > 0) && (
               <View style={{ marginTop: space(5) }} accessibilityLabel="Plan so nothing goes off">
@@ -359,42 +166,109 @@ export default function Fridge() {
               </View>
             )}
 
-              </View>
+    </>
+  );
+
+  // Sections with food in them, in kitchen order (every food in its section, past ones too).
+  const secGroups = ORDER.map((k) => ({ sec: SECTION[k], items: all.filter((i) => spot(i) === k) })).filter((g) => g.items.length > 0);
+  const checking = !checkHidden && checkList !== null && checkStep < checkList.length ? checkList[checkStep] : null;
+  const soonN = soon.length;
+  const answerCheck = (have: boolean) => {
+    const it = checking; if (!it) return;
+    setCheckStep((n) => n + 1);
+    feed.swipe(it, have).then(load).catch(() => {});
+  };
+
+  return (
+    <View style={{ flex: 1, backgroundColor: "#FFFFFF" }}>
+      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: space(28) }}
+        refreshControl={<RefreshControl refreshing={false} onRefresh={load} tintColor={color.mint} />}>
+        {/* The Kitchen Martin chose (1 Dec): a photo header with + Receipt and
+            search, the quick check over it, then Sections / Use soon / All. */}
+        <Header total={all.length} soonN={soonN} onReceipt={() => router.navigate("/receipt")}>
+          <View style={[s.searchBar, { marginBottom: checking ? 64 : space(5) }]}>
+            <Text style={s.searchIcon} importantForAccessibility="no">⌕</Text>
+            <TextInput value={query} onChangeText={search} placeholder="Search a food" placeholderTextColor="rgba(255,255,255,0.92)"
+              accessibilityLabel="Search a food" returnKeyType="search" autoCorrect={false}
+              style={s.searchInput} />
+            {query.length > 0 && (
+              <Pressable accessibilityRole="button" accessibilityLabel="Clear the search" onPress={clear} hitSlop={8}
+                style={({ focused }: any) => [s.searchClear, ringRound(focused)]}>
+                <Text style={s.searchClearText}>✕</Text>
+              </Pressable>
             )}
           </View>
-        )}
+        </Header>
 
-        {/* Everything else, by kind (redesign, 21 Nov): one button per group,
-            with pictures of the foods really in it. Tap to see the list. */}
-        {groups.length > 0 && shown === null && (
-          <View style={{ marginTop: space(6) }}>
-            <T kind="heading" style={{ marginBottom: space(3) }}>What's in your kitchen</T>
-            <View style={s.tiles}>
-              {groups.map((g) => {
-                const list = at(g.key);
+        <View style={[styles.column, { paddingBottom: 0, gap: space(4) }]}>
+          {checking && (
+            <View style={{ marginTop: -50 }}>
+              <CheckCard item={checking} left={checkList!.length - checkStep} total={checkList!.length}
+                onAnswer={answerCheck} onLater={() => setCheckHidden(true)} />
+            </View>
+          )}
+
+          {results !== null && (
+            <View style={[s.results, glow.panel, !checking && { marginTop: space(4) }]} accessibilityLiveRegion="polite">
+              {results.length === 0 ? (
+                <View style={{ padding: space(4), gap: space(3) }}>
+                  <T kind="small">{`No "${query.trim()}" in your kitchen right now.`}</T>
+                  <Action kind="plain" label={`I have ${query.trim().toLowerCase()}: add it`} hint="Tells Pronto in the chat"
+                    onPress={() => { const q = query.trim(); clear(); feed.say(`I also have ${q}`).catch(() => {}); router.navigate("/pronto"); }} />
+                </View>
+              ) : results.map((i, n) => {
+                const c = due(i);
+                const where = SECTION[spot(i)].short;
                 return (
-                  <Pressable key={g.key} accessibilityRole="button" accessibilityLabel={`${g.label}, ${list.length} ${list.length === 1 ? "food" : "foods"}`}
-                    onPress={() => { clear(); setShown(g.key); }} style={({ pressed, focused }: any) => [s.tile, glow.panel, pressed && { opacity: 0.85 }, ringRound(focused)]}>
-                    <View style={[s.tileTop, { backgroundColor: TINT[g.key] ?? color.leaf }]}>
-                      {list.slice().sort((x, y) => (x.days_left ?? 999) - (y.days_left ?? 999)).slice(0, 3).map((i) => <FoodIcon key={i.id} item={i} px={40} />)}
-                      <View style={s.count}><Text style={s.countText}>{list.length}</Text></View>
+                  <Pressable key={i.id} accessibilityRole="button" accessibilityLabel={`${i.name}, ${where}, ${c.text}`}
+                    accessibilityHint="Opens it in your kitchen"
+                    onPress={() => { clear(); setView("sections"); setShown(spot(i)); open_(i); }}
+                    style={({ pressed, focused }: any) => [s.result, n > 0 && s.resultLine, pressed && { backgroundColor: "#F1F6F3" }, ring(focused)]}>
+                    <FoodPic item={i} px={36} r={10} />
+                    <View style={{ flex: 1 }}>
+                      <Text style={s.resultName} numberOfLines={1}>{i.name}</Text>
+                      <Text style={s.resultWhere} numberOfLines={1}>{where}<Text style={{ color: c.tone, fontFamily: font.bodyBold }}>{`  ·  ${c.text}`}</Text></Text>
                     </View>
-                    <View style={{ padding: space(3) }}>
-                      <Text style={s.tileName} numberOfLines={2}>{g.label}</Text>
-                      <Text style={s.tilePlace}>{(PLACE[g.key] ?? "In the fridge") === g.label ? `${list.length} ${list.length === 1 ? "food" : "foods"}` : PLACE[g.key] ?? "In the fridge"}</Text>
-                    </View>
+                    <Text style={s.rowMore} importantForAccessibility="no">›</Text>
                   </Pressable>
                 );
               })}
             </View>
-          </View>
-        )}
-        {shown === null && all.length > 0 && (
-          <Pressable accessibilityRole="button" onPress={() => router.navigate("/receipt")}
-            style={({ pressed, focused }: any) => [s.addReceipt, { marginTop: space(6) }, pressed && { opacity: 0.85 }, ring(focused)]}>
-            <Text style={s.addReceiptText}>+ Add a receipt</Text>
-          </Pressable>
-        )}
+          )}
+
+          {feed.busy ? <Busy label={feed.busy} /> : null}
+          {!!feed.error && <T style={{ color: color.danger }}>{feed.error}</T>}
+
+          {items !== null && all.length === 0 && (
+            <View style={[s.empty, { marginTop: checking ? 0 : space(5) }]}>
+              <Text style={{ fontSize: 44 }} importantForAccessibility="no">🧊</Text>
+              <T style={{ textAlign: "center" }}>Your kitchen is empty for now. Tap + Receipt at the top and Pronto fills it in for you.</T>
+              <Action kind="strong" label="Add a receipt" onPress={() => router.navigate("/receipt")} />
+            </View>
+          )}
+
+          {all.length > 0 && (
+            <View style={{ marginTop: checking ? 0 : space(5), gap: space(4) }}>
+              <Switch view={view} soonN={soonN} onPick={(v) => { clear(); setView(v); }} />
+              {view === "sections" && (
+                <Sections groups={secGroups} open={shown} onToggle={(k) => { clear(); setShown(k); }} onFood={open_} />
+              )}
+              {view === "soon" && (
+                <>
+                  <Timeline soon={soon} past={past} onFood={open_}
+                    empty={<T kind="small">Nothing needs using in the next 3 days.</T>} />
+                  {past.length + unsure >= 3 && (
+                    <View style={s.cardActions}>
+                      <Action kind="quiet" label="Mark old fresh food as gone" onPress={() => { if (since === null) setSince(feed.items.length ? feed.items[feed.items.length - 1].id : 0); feed.clearOld().catch(() => {}); }} />
+                    </View>
+                  )}
+                  {planBlock}
+                </>
+              )}
+              {view === "all" && <AllGrid groups={secGroups} onFood={open_} />}
+            </View>
+          )}
+        </View>
       </ScrollView>
 
       {/* Pronto's reply to the last change, with Undo, kept in view above the tabs. */}
@@ -418,7 +292,7 @@ export default function Fridge() {
         {open && (
           <View style={[s.sheet, glow.panel]} accessibilityViewIsModal>
             <View style={{ flexDirection: "row", alignItems: "center", gap: space(4) }}>
-              <View style={[s.bigTile, glow.panel]}><FoodIcon item={open} px={52} /></View>
+              <FoodPic item={open} px={76} r={22} />
               <View style={{ flex: 1 }}>
                 <T kind="title">{open.name}</T>
                 <T kind="small">{({ freezer: "In the freezer", counter: "On the counter", pantry: "In the cupboard" } as Record<string, string>)[open.storage] ?? "In the fridge"}</T>
@@ -558,9 +432,11 @@ const s = StyleSheet.create({
   doneText: { fontFamily: font.bodyBold, fontSize: 12, lineHeight: 14, color: color.text },
   place: { fontFamily: font.bodyBold, fontSize: size.s, color: color.text, marginBottom: space(2), letterSpacing: 0.2 },
   where: { fontFamily: font.body, fontSize: size.xs, color: color.muted },
-  searchBar: { marginTop: space(4), minHeight: 50, borderRadius: 25, paddingLeft: space(4), paddingRight: space(1), flexDirection: "row", alignItems: "center", backgroundColor: "#F1F6F3" },
-  searchIcon: { fontSize: 22, color: color.muted, marginRight: space(2), marginTop: -2 },
-  searchInput: { flex: 1, minHeight: 50, color: color.text, fontFamily: font.body, fontSize: size.m, outlineStyle: "none" } as any,
+  // On the header photo: a glass pill with white text (Martin, 30 Nov).
+  searchBar: { minHeight: 48, borderRadius: 24, paddingLeft: space(4), paddingRight: space(1), flexDirection: "row", alignItems: "center", backgroundColor: "rgba(255,255,255,0.22)" },
+  searchIcon: { fontSize: 22, color: "#FFFFFF", marginRight: space(2), marginTop: -2 },
+  searchInput: { flex: 1, minHeight: 48, color: "#FFFFFF", fontFamily: font.body, fontSize: size.m, outlineStyle: "none" } as any,
+  empty: { alignItems: "center", gap: space(4), paddingVertical: space(10), paddingHorizontal: space(4), borderRadius: radius.xl, backgroundColor: "#F4F8F5" },
   searchClear: { width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center", backgroundColor: "#DDE7E1" },
   searchClearText: { fontFamily: font.bodyBold, fontSize: 15, color: color.text },
   results: { marginTop: space(2), backgroundColor: "#FFFFFF", borderRadius: radius.l, borderWidth: 1, borderColor: color.edge, overflow: "hidden" },

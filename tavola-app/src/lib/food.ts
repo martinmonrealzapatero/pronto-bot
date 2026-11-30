@@ -25,6 +25,8 @@ const BY_NAME: [RegExp, string][] = [
   [/latte|milk/i, "🥛"],
   [/uov|\beggs?\b/i, "🥚"],
   [/burro|butter/i, "🧈"],
+  // Filled pasta is pasta, even with ricotta or cheese in its name.
+  [/pasta|tortellin|ravioli|gnocchi|lasagn|tagliatell|spaghett|penne|fusilli|trofie|rigaton|farfalle|orecchiett|linguin|paccheri|noodle/i, "🍝"],
   [/mozzarell|burrata|stracciatella|ricotta|parmigian|\bgrana\b|pecorino|formagg|cheese|gorgonzola|stracchino|feta|brie|scamorz|provola|asiago|fontina|taleggio|emmental|cheddar|philadelphia/i, "🧀"],
   [/fungh|mushroom|champignon|porcin/i, "🍄"],
   [/prosciutto|\bham\b|speck|salame|salami|mortadella|bresaola|coppa|pancetta|bacon|wurstel|würstel|hot ?dog/i, "🥓"],
@@ -34,7 +36,6 @@ const BY_NAME: [RegExp, string][] = [
   [/cozz|mussel|vongol|clam/i, "🦪"],
   [/calamar|squid|polpo|octopus|seppi/i, "🦑"],
   [/salmon|tonno|tuna|merluzz|\bcod\b|pesce|fish|orata|branzino|sgombr|mackerel|alici|acciugh|anchov|sardin|spigola/i, "🐟"],
-  [/pasta|tortellin|ravioli|gnocchi|lasagn|tagliatell|spaghett|penne|fusilli|trofie|rigaton|farfalle|orecchiett|linguin|paccheri|noodle/i, "🍝"],
   [/\briso\b|\brice\b|risott|basmati|arborio|carnaroli/i, "🍚"],
   [/\bpane\b|bread|focaccia|baguette|panin|pancarr|toast|crackers?|grissin|fette biscottate/i, "🍞"],
   [/lenticch|lentil|ceci|chickpea|fagiol(?!in)|\bbeans?\b|borlott|cannellin|edamame|legum/i, "🫘"],
