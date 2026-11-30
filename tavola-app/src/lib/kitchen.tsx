@@ -10,7 +10,7 @@ import { useRef, useState } from "react";
 import { Image, ImageSourcePropType, Platform, Pressable, StyleSheet, Text, View } from "react-native";
 import { Item } from "./api";
 import { FoodIcon } from "./FoodIcon";
-import { Spot, spot } from "./food";
+import { flavour, Spot, spot } from "./food";
 import { ring, ringRound } from "./ui";
 import { color, font, radius, size, space, web } from "./theme";
 
@@ -42,7 +42,8 @@ const PHOTOS: [RegExp, ImageSourcePropType][] = [
   [/\bceci\b|chickpea/i, require("../../assets/kitchen/t-chickpeas.jpg")],
 ];
 export function photoFor(i: Item): ImageSourcePropType | null {
-  if (NOT_FRESH.test(i.name)) return null;
+  // Flavoured foods (mango skyr) keep their icon with the flavour badge.
+  if (NOT_FRESH.test(i.name) || flavour(i)) return null;
   for (const [re, src] of PHOTOS) if (re.test(i.name)) return src;
   return null;
 }
@@ -90,7 +91,8 @@ export function due(i: Item, _dateOnly = false): { text: string; tone: string } 
 const soonest = (xs: Item[]) => xs.slice().sort((a, b) => (a.days_left ?? 999) - (b.days_left ?? 999));
 // "Next expiry: Tomorrow" for a section, or null when nothing has a date.
 export function nextExpiry(xs: Item[]): { text: string; tone: string } | null {
-  const dated = soonest(xs.filter((i) => i.storage !== "freezer" && i.days_left !== null));
+  // Past its date is shown in "Check these" (Use soon), not as an expiry.
+  const dated = soonest(xs.filter((i) => i.storage !== "freezer" && i.days_left !== null && i.days_left >= 0));
   return dated.length ? due(dated[0], true) : null;
 }
 export const qty = (i: Item) => String(i.units ?? Math.max(1, i.packs ?? 1));
