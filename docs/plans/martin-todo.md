@@ -2,6 +2,15 @@
 
 Martin is out of usage. When he says to continue, start here. Add new requests below as he sends them.
 
+## 1 Dec (LIVE 1 Dec 00:50: server run 46538159841, web commit b98a519 on the tavola site)
+- **Kitchen redesign live** (his picks, canvas "Tavola app redesign", project doc pronto/kitchen-decisions-30nov.md): photo header (tomatoes 07) with + Receipt and search; quick check card over it; Sections (2 photo boxes per row, a tapped one opens as the card on top) / Use soon (timeline Today, Tomorrow, In 2 days, In 3 days, one colour per day, "Check these" first) / All (3 photos per section, swipe or arrows, last page shows the last 3). No shelf names; "Next expiry: …". Real photos for ~20 checked foods (assets/kitchen, SOURCE.md); everything else keeps its icon; dishes and flavoured yogurts never get a food photo. Code: tavola-app/src/lib/kitchen.tsx.
+- **Pronto chat starts empty every visit** (back within 5 min keeps it); History button in the header, by day.
+- **Tour step 1** shows the "+ Receipt" button, top right of Kitchen.
+- **Near date tag** for foods bought at 30%+ off with no pack date (server sends near_date).
+- Filled pasta with ricotta now shows pasta, not cheese.
+- **Notifications that say what they're about:** built (pushText in app-channel.ts) but OFF. Needs Martin to approve the privacy-notice sentence ("Notifications can name a food or a meal… never allergies, diet or health"), then set the Supabase secret PUSH_DETAILS=on and update the notice.
+- **Food photo library:** Pexels keys are paused. Martin gets a free Unsplash key (calendar Thu 3 Dec 18:00) and saves it as the Supabase secret UNSPLASH_ACCESS_KEY. Keyless fallback offered: Openverse via a GitHub workflow. Plan: project doc pronto/food-photo-pipeline.md.
+
 ## 25 Nov
 - **Live:** Home's three buttons follow your next meals: with lunch and dinner, before 16:30 "Lunch today / Tonight / Lunch tomorrow", from 16:30 "Tonight / Lunch tomorrow / Dinner tomorrow" (dinner only: tonight and tomorrow night). Server takes `lunch_today`. Lunch ideas are labelled "Idea for lunch" on the photo. Deploy run 45614633780.
 - **Live 24 Nov evening:** Home photo fits the screen (the web build was drawing it at 1080×2340, so only a blown-up corner showed and the page scrolled); each photo recropped so the food sits in the clear top part; tonight's idea shown with a label (dish, minutes), tapping opens the dishes.
