@@ -4,8 +4,8 @@
 // green (Pronto in white, you in green), and any one thing to do next as a
 // card in it. At the bottom: + for a receipt, a box to type, and Send.
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Image, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, ScrollViewInstance, StyleSheet, Text, TextInput, View } from "react-native";
-import { router } from "expo-router";
+import { Image, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, ScrollViewInstance, StyleSheet, Text, TextInput, TextInputInstance, View } from "react-native";
+import { router, useLocalSearchParams } from "expo-router";
 import { FeedItem, SignedOut, supabase } from "../lib/api";
 import { useFeed } from "../lib/feed";
 import { pickPdf, pickPhoto } from "../lib/receipt";
@@ -62,6 +62,16 @@ export default function Chat() {
   const older = feed.items.filter((m) => !m.quiet && m.at < since);
   const [text, setText] = useState("");
   const [adding, setAdding] = useState(false);
+  // From a food's details ("Ask Pronto about this"): the message starts with
+  // that food, so Pronto knows what it's about; they finish it and tap Send.
+  const { about } = useLocalSearchParams<{ about?: string }>();
+  const input = useRef<TextInputInstance>(null);
+  useEffect(() => {
+    if (!about) return;
+    setText(`About the ${about}: `);
+    setTimeout(() => input.current?.focus(), 300);
+    router.setParams({ about: undefined });
+  }, [about]);
   const scroll = useRef<ScrollViewInstance>(null);
 
   const load = useCallback(async () => {
@@ -232,7 +242,7 @@ export default function Chat() {
               <Text style={s.plus}>+</Text>
             </Pressable>
             <TextInput
-              style={s.input} value={text} onChangeText={setText} placeholder="Message Pronto"
+              ref={input} style={s.input} value={text} onChangeText={setText} placeholder="Message Pronto"
               placeholderTextColor={color.faint} onSubmitEditing={() => send()} returnKeyType="send"
               accessibilityLabel="Message to Pronto" maxLength={2000}
             />
