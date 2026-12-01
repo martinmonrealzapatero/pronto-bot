@@ -39,3 +39,32 @@ Deno.test("fixrun a5f11244: a turned-down quick call is tried again without effo
   // The log line carries the API's words only.
   assertEquals(apiErrorLine(bad), "400 invalid_request_error effort: not allowed here");
 });
+
+// 5c941d62 (30 Nov): a fresh pasta on a 30% discount was set to 1 day while the
+// same pasta at full price got 6. Martin, 1 Dec: keep the normal estimate (the
+// app tags it "Near date"), fresh pasta at most 3 days.
+import { discountedDays } from "../_shared/shelf-life.ts";
+Deno.test("fixrun 5c941d62: a discount keeps the estimate, fresh pasta capped at 3 days", () => {
+  assertEquals(discountedDays("fresh_pasta", 6), 3);
+  assertEquals(discountedDays("fresh_pasta", 2), 2);
+  assertEquals(discountedDays("dairy", 9), 9);
+  assertEquals(discountedDays("raw_meat", 4), 4);
+});
+
+// Martin, 1 Dec (screen recording): three ideas all showed the same pasta photo.
+import { kindsFor } from "../../../tavola-app/src/lib/dish-kind.ts";
+Deno.test("fixrun dish photos: the dish named first wins, and no two ideas share a photo", () => {
+  assertEquals(kindsFor([
+    "Pan-fried beef strips with cherry tomatoes and pasta",
+    "Beef burger with fried egg, rocket and a little pasta",
+    "Speck and egg pasta frittata",
+  ]), ["pasta", "eggs", "veg"]);
+  assertEquals(kindsFor([
+    "Beef burger with fried egg, rocket and a little pasta",
+    "Minced beef and tomato soup with small pasta",
+    "Speck and egg pasta frittata",
+  ]), ["eggs", "greens", "pasta"]);
+  // Three pasta dishes still get three different photos.
+  const three = kindsFor(["Penne arrabbiata", "Spaghetti carbonara", "Fusilli with pesto"]);
+  assertEquals(new Set(three).size, 3);
+});

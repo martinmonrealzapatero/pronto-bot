@@ -55,7 +55,7 @@ export default function DishPage() {
     <View style={s.page}>
       <ScrollView contentContainerStyle={{ paddingBottom: space(36) }}>
         <View>
-          <DishPicture dish={dish} height={360} />
+          <DishPicture dish={dish} height={360} others={d.dishes?.options.map((x) => x.title)} />
           <View style={[StyleSheet.absoluteFill, web({ backgroundImage: "linear-gradient(180deg, rgba(5,28,17,0.4) 0%, rgba(5,28,17,0) 28%, rgba(5,28,17,0) 50%, rgba(5,28,17,0.75) 100%)" })]} />
           <View style={s.heroText}>
             <Text style={s.kicker}>{`${d.dishes?.slot === "lunch" ? "LUNCH" : "DINNER"} · FOR ${d.dishes?.servings ?? 1}`}</Text>

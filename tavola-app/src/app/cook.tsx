@@ -77,7 +77,7 @@ export default function Cook() {
   if (done) {
     return (
       <ScrollView style={s.page} contentContainerStyle={{ paddingBottom: space(10) }}>
-        <DishPicture dish={dish} height={380} />
+        <DishPicture dish={dish} height={380} others={d.dishes?.options.map((x) => x.title)} />
         <View style={s.finish}>
           <Text style={s.h1} accessibilityRole="header">Enjoy your meal!</Text>
           {done === "asking" && (
@@ -124,7 +124,7 @@ export default function Cook() {
       </View>
 
       <ScrollView contentContainerStyle={s.body}>
-        {(step === 0 || step === last) && <DishPicture dish={dish} height={step === last ? 260 : 200} round={22} />}
+        {(step === 0 || step === last) && <DishPicture dish={dish} height={step === last ? 260 : 200} round={22} others={d.dishes?.options.map((x) => x.title)} />}
         {step === last && <Text style={s.small}>How it could look</Text>}
         <Text style={s.stepLabel}>{`STEP ${step + 1}`}</Text>
         <Text style={s.stepText} accessibilityRole="header">{steps[step]}</Text>

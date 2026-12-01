@@ -69,7 +69,7 @@ export default function Home() {
   // The photo is tonight's top idea when there is one, with its name and time
   // on a label (Martin, 24 Nov, like the Marriott app); otherwise a new photo each visit.
   const top = ready ? d.dishes!.options[(d.dishes!.chosen ?? 1) - 1] ?? d.dishes!.options[0] : null;
-  const hero = top ? tallPhotoFor(top.title) : HERO;
+  const hero = top ? tallPhotoFor(top.title, d.dishes!.options.map((x) => x.title)) : HERO;
   const cooking = !!session && session.sid === d.dishes?.id && d.dishes?.outcome !== "cooked";
   const busy = !!d.busy;
   const custom = mood === "custom";

@@ -50,7 +50,7 @@ export default function Dishes() {
             return (
               <View key={o.n} style={[s.card, web({ boxShadow: "0 6px 22px rgba(11,74,48,0.09)" })]}>
                 <View>
-                  <DishPicture dish={o} height={196} />
+                  <DishPicture dish={o} height={196} others={list.map((x) => x.title)} />
                   {/* No "Uses your …" label on the photo (Martin, 25 Nov: keep it clean). */}
                   {chosen && <View style={s.pick}><Text style={[s.tagText, { color: color.onMint }]}>Your pick</Text></View>}
                 </View>
