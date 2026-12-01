@@ -24,3 +24,14 @@ only; no report text or personal details here.
   ed3a0b3a, a5f11244 (chat understanding / follow-up context).
 - duplicate (2): 7ec3b572, 41dfd444 (of a5f11244).
 - not_reproduced (1): 9219179d (pack count; the change was saved correctly).
+- Follow-up the same evening (Martin approved, live session):
+  - Root cause of the chat reports (a5f11244, ed3a0b3a + duplicates): no
+    'classify' call has succeeded since 19 Nov 22:43; quick ("low" effort)
+    calls get HTTP 400, so every typed message was "unclear". Fix: a 400 is
+    retried once without effort, and the API's reason is logged
+    (_shared/api-retry.ts). Not yet confirmed: needs one typed message.
+  - 0f109fbb fixed: Home shows a spinner while loading, not the welcome button.
+  - 9de57c1f built: "Ask Pronto about this" in a food's details.
+  - 5c941d62: cause is the 30%-discount rule (1 day); waiting on Martin A/B/C.
+  - 4686e77b, 61419480 parked (privacy notice / pilot size).
+  - Merge fe9b952, deploy run 46748293549 OK, web app published.

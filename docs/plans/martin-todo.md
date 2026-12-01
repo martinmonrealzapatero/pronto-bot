@@ -2,6 +2,14 @@
 
 Martin is out of usage. When he says to continue, start here. Add new requests below as he sends them.
 
+## 1 Dec evening, fix-run follow-up (LIVE: server run 46748293549, web app published)
+- Typed messages: since 19 Nov every quick Claude call was turned down (HTTP 400), so Pronto answered "didn't get that" to everything typed. Now retried without the effort setting, and the reason is logged. **Martin: send the test bot one typed message (e.g. "finished the milk") so we can confirm.**
+- Home opens straight on your kitchen (a spinner while loading, no "Continue with Pronto" button).
+- "Ask Pronto about this" button in each food's details.
+- **Decide:** discounted fresh food gets a 1-day estimate (30% rule). A = normal estimate + Near date tag (recommended), B = 2-3 days, C = keep.
+- **Decide:** pack-date photo needs a privacy notice line (photos of packs sent to the AI) before building.
+- **Decide:** "Tell a friend" share button (sign-up link only), or not while the pilot is capped.
+
 ## 1 Dec (LIVE 1 Dec 00:50: server run 46538159841, web commit b98a519 on the tavola site)
 - **Kitchen redesign live** (his picks, canvas "Tavola app redesign", project doc pronto/kitchen-decisions-30nov.md): photo header (tomatoes 07) with + Receipt and search; quick check card over it; Sections (2 photo boxes per row, a tapped one opens as the card on top) / Use soon (timeline Today, Tomorrow, In 2 days, In 3 days, one colour per day, "Check these" first) / All (3 photos per section, swipe or arrows, last page shows the last 3). No shelf names; "Next expiry: …". Real photos for ~20 checked foods (assets/kitchen, SOURCE.md); everything else keeps its icon; dishes and flavoured yogurts never get a food photo. Code: tavola-app/src/lib/kitchen.tsx.
 - **Pronto chat starts empty every visit** (back within 5 min keeps it); History button in the header, by day.
