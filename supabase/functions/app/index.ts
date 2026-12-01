@@ -16,6 +16,7 @@
 //   resume                   messages back on after a pause
 //   prefs   { week }         "Your week" and the Sunday summary on or off
 //   push    { subscription } where to send "something new is waiting"
+//   read_date { id, media_type, base64 }   the date on a pack, read from a photo (not saved; the person checks it)
 //   dishes  { ask? }         today's ideas as data (Home and dish screens); ask makes new ones first
 import "../_shared/edge-runtime.ts";
 import { sql } from "../_shared/db.ts";
@@ -36,6 +37,7 @@ import { T } from "../_shared/texts.ts";
 import { exportData } from "../_shared/owner.ts";
 import { beliefs, chanceOf, clearAskKeyboard, confirmGone, confirmHave, quickCheck } from "../_shared/belief.ts";
 import { nearDateDiscount } from "../_shared/shelf-life.ts";
+import { readPackDate } from "../_shared/pack-date.ts";
 const EXPORTS_PER_DAY = 3;
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL") ?? "";
@@ -532,6 +534,25 @@ Deno.serve(async (req) => {
         if (!it) return json({ error: "food not found" }, 404);
         await logEvent(pid, "date_set", { where: "app" });
         return json({ status: "approved", items: await kitchen(pid), week: await week(pid).catch(() => null) });
+      }
+
+      case "read_date": {
+        // A photo of the pack's date (Martin, 1 Dec): read once by Claude and
+        // not kept. The date comes back for the person to check and save.
+        const id = String(body.id ?? ""), type = String(body.media_type ?? "");
+        if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) return json({ error: "food not found" }, 400);
+        if (!/^image\/(jpeg|png|webp)$/.test(type)) return json({ error: "Please use a photo (JPEG or PNG)." }, 400);
+        const data = String(body.base64 ?? "");
+        if (!data || data.length > 7_000_000) return json({ error: "That photo is too big. Try a closer, smaller one." }, 400);
+        const [it] = await sql`
+          select i.name from items i join participants p on p.id = i.participant_id
+          where i.id = ${id} and i.participant_id = ${pid} and p.status = 'approved' and i.status <> 'gone'`;
+        if (!it) return json({ error: "food not found" }, 404);
+        const [{ n }] = await sql`select count(*)::int as n from events where participant_id = ${pid} and event = 'date_photo' and at > now() - interval '1 day'`;
+        if (n >= 20) return json({ error: "That's a lot of photos for one day. Type the date instead with Edit date." }, 429);
+        const date = await readPackDate(pid, type, data, shortName(it.name));
+        await logEvent(pid, "date_photo", { read: !!date });
+        return json({ date });
       }
 
       case "report": {

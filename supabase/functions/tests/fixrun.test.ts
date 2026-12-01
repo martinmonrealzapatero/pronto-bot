@@ -84,3 +84,15 @@ Deno.test("fixrun no pasta: foods they say no to are found, and ideas naming the
   assertEquals(refusedFoods("no oven, not too spicy, ready in 20 min"), []);
   assertEquals(refusedFoods("something warm with pasta"), []);
 });
+
+// 4686e77b (30 Nov): read a food's date from a photo of the pack. Whatever
+// the model returns, only a sensible date gets through.
+import { sensibleDate } from "../_shared/pack-date.ts";
+Deno.test("fixrun 4686e77b: a date read from a pack photo must make sense", () => {
+  const now = Date.parse("2026-12-01T12:00:00Z");
+  assertEquals(sensibleDate("2026-12-11", now), "2026-12-11");
+  assertEquals(sensibleDate("11/12/26", now), "");
+  assertEquals(sensibleDate("2031-01-01", now), "");
+  assertEquals(sensibleDate("2026-02-30", now), "");
+  assertEquals(sensibleDate("", now), "");
+});

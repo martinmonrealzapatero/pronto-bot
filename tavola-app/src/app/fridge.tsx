@@ -13,6 +13,7 @@ import { FoodIcon } from "../lib/FoodIcon";
 import { AllGrid, CheckCard, due, FoodPic, Header, ORDER, SECTION, Sections, Switch, Timeline, View3 } from "../lib/kitchen";
 import { SwipeCheck, swipeCandidates } from "../lib/SwipeCheck";
 import { Action, Busy, Message, T, styles, ring, ringRound } from "../lib/ui";
+import { pickDatePhoto } from "../lib/receipt";
 import { color, font, glow, radius, size, space, urgency } from "../lib/theme";
 
 // What can be said about a food, depending on where it is and its date.
@@ -43,6 +44,21 @@ export default function Fridge() {
   // Editing the use-by date in the food card: the date being set, before Save.
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState<string | null>(null);
+  // Reading the date from a photo of the pack: busy, then a note to check it.
+  const [photoNote, setPhotoNote] = useState("");
+  const [reading, setReading] = useState(false);
+  const dateFromPhoto = async (i: Item) => {
+    const p = await pickDatePhoto().catch(() => null);
+    if (!p) return;
+    setReading(true); setPhotoNote("");
+    try {
+      const out = await call<{ date: string }>("read_date", { id: i.id, media_type: p.type, base64: p.base64 });
+      if (out.date) { setDraft(out.date); setEditing(true); setPhotoNote("Read from your photo. Check it matches the pack, then Save date."); }
+      else setPhotoNote("Pronto couldn't read a date in that photo. Try closer, in good light, or use Edit date.");
+    } catch (e: any) {
+      setPhotoNote(e?.message ?? "Something went wrong. Try again, or use Edit date.");
+    } finally { setReading(false); }
+  };
   // Changing how many are left: eggs one by one, foods bought in several packs by pack.
   const [counting, setCounting] = useState<number | null>(null);
   // Food search (Martin, 17 Nov; reworked 23 Nov): only what you have now,
@@ -120,7 +136,7 @@ export default function Fridge() {
   // Every food is in its group (panel, 18 Nov: people looked for the beef under
   // Meat and didn't find it); Use first only picks out the urgent ones on top.
   const at = (where: Spot) => all.filter((i) => spot(i) === where && !pastIds.has(i.id));
-  const open_ = (i: Item) => { setEditing(false); setCounting(null); setOpen(i); };
+  const open_ = (i: Item) => { setEditing(false); setCounting(null); setPhotoNote(""); setOpen(i); };
   // What the search shows: foods you have now whose name matches as you type,
   // plus the server's matches (Italian receipt line, small typos).
   const q = query.trim().toLowerCase();
@@ -336,6 +352,7 @@ export default function Fridge() {
               editing ? (
                 <View style={{ marginTop: space(3), gap: space(2) }} accessibilityLabel="Edit the use-by date">
                   <T kind="small">Use by</T>
+                  {!!photoNote && <View accessibilityLiveRegion="polite"><T kind="small">{photoNote}</T></View>}
                   <View style={{ flexDirection: "row", alignItems: "center", gap: space(2) }}>
                     <Action kind="plain" label="− 1 day" onPress={() => setDraft(shift(draft!, -1))} />
                     <Text style={[s.factValue, { flex: 1, textAlign: "center" }]} accessibilityLiveRegion="polite">{day(draft!)}</Text>
@@ -350,9 +367,20 @@ export default function Fridge() {
               ) : (
                 <View style={{ marginTop: space(3), flexDirection: "row", alignItems: "center", gap: space(2) }}>
                   <T kind="small" style={{ flex: 1 }}>{open.from_label ? "Your date." : "Pronto's estimate. The date on the pack comes first."}</T>
-                  <Action kind="quiet" label="Edit date" onPress={() => { setDraft(open.use_by!); setEditing(true); }} />
+                  <Action kind="quiet" label="Edit date" onPress={() => { setPhotoNote(""); setDraft(open.use_by!); setEditing(true); }} />
                 </View>
               )
+            )}
+            {/* The date from a photo of the pack (Martin, 1 Dec): read, then shown
+                in Edit date to check and save. The photo isn't kept. */}
+            {open.storage !== "freezer" && open.use_by && open.days_left !== null && (
+              <View style={{ marginTop: space(2), gap: space(2) }}>
+                {reading ? <Busy label="Reading the date…" /> : (
+                  <Action kind="plain" label="📷 Photo of the date" hint="Pronto reads the date on the pack; the photo isn't kept"
+                    onPress={() => dateFromPhoto(open)} />
+                )}
+                {!editing && !!photoNote && <View accessibilityLiveRegion="polite"><T kind="small">{photoNote}</T></View>}
+              </View>
             )}
             {open.storage !== "freezer" && (open.units != null || open.packs > 1) && (
               counting === null ? (
