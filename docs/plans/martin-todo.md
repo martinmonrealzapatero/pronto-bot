@@ -2,13 +2,16 @@
 
 Martin is out of usage. When he says to continue, start here. Add new requests below as he sends them.
 
-## 1 Dec evening, fix-run follow-up (LIVE: server run 46748293549, web app published)
-- Typed messages: since 19 Nov every quick Claude call was turned down (HTTP 400), so Pronto answered "didn't get that" to everything typed. Now retried without the effort setting, and the reason is logged. **Martin: send the test bot one typed message (e.g. "finished the milk") so we can confirm.**
-- Home opens straight on your kitchen (a spinner while loading, no "Continue with Pronto" button).
-- "Ask Pronto about this" button in each food's details.
-- **Decide:** discounted fresh food gets a 1-day estimate (30% rule). A = normal estimate + Near date tag (recommended), B = 2-3 days, C = keep.
-- **Decide:** pack-date photo needs a privacy notice line (photos of packs sent to the AI) before building.
-- **Decide:** "Tell a friend" share button (sign-up link only), or not while the pilot is capped.
+## 1 Dec evening, fix-run follow-up (LIVE: server run 46751109001, web app published)
+- Typed messages understood again (broken 19 Nov - 1 Dec: every quick Claude call failed; fixed by the redeploy, plus a retry and error logging as a safety net).
+- Home opens straight on your kitchen; Home keeps your last "My way" request after going back.
+- Ideas: foods you say no to ("not pasta") are left out in code, even as a side; 4 different kinds of dish from different cuisines; ideas shown in the last 2 days avoided.
+- Dish photos: the dish named first decides the photo, and no two ideas share one. Still only 10 photo kinds: the big photo library waits on a Pexels key (pronto/food-photo-pipeline.md).
+- Kitchen: tapping a section scrolls up to it; "Ask Pronto about this" and "📷 Photo of the date" in each food's details.
+- Discounted fresh food keeps its normal estimate with the Near date tag; fresh pasta at most 3 days (Martin, 1 Dec).
+- Profile: "Tell a friend" shares the sign-up link.
+- Privacy notice updated 1 Dec (Google Doc and docs/privacy-notice-app.md): photos of a pack's date are read by the AI, not kept.
+- **Martin: check on your phone** the Kitchen section scroll and Photo of the date (not screenshot-tested).
 
 ## 1 Dec (LIVE 1 Dec 00:50: server run 46538159841, web commit b98a519 on the tavola site)
 - **Kitchen redesign live** (his picks, canvas "Tavola app redesign", project doc pronto/kitchen-decisions-30nov.md): photo header (tomatoes 07) with + Receipt and search; quick check card over it; Sections (2 photo boxes per row, a tapped one opens as the card on top) / Use soon (timeline Today, Tomorrow, In 2 days, In 3 days, one colour per day, "Check these" first) / All (3 photos per section, swipe or arrows, last page shows the last 3). No shelf names; "Next expiry: …". Real photos for ~20 checked foods (assets/kitchen, SOURCE.md); everything else keeps its icon; dishes and flavoured yogurts never get a food photo. Code: tavola-app/src/lib/kitchen.tsx.

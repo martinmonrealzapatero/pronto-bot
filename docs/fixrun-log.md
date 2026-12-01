@@ -35,3 +35,13 @@ only; no report text or personal details here.
   - 5c941d62: cause is the 30%-discount rule (1 day); waiting on Martin A/B/C.
   - 4686e77b, 61419480 parked (privacy notice / pilot size).
   - Merge fe9b952, deploy run 46748293549 OK, web app published.
+- Confirmed later that evening: classify calls succeed again from 21:24 UTC
+  (first since 19 Nov), with no API error logged, so the redeploy itself
+  cleared it; the retry stays as a safety net. a5f11244, ed3a0b3a fixed.
+- Batch 2 (Martin's decisions and screen recordings, 1 Dec): discounted fresh
+  food keeps its estimate (fresh pasta max 3 days) -> 5c941d62 fixed; "Photo
+  of the date" (privacy notice updated) -> 4686e77b built; "Tell a friend"
+  share link -> 61419480 built; plus: foods said no to ("not pasta") left out
+  in code, varied cuisines, recently shown ideas avoided, distinct dish
+  photos, last request kept on Home, Kitchen scrolls to an opened section.
+  Merge 134e488, deploy run 46751109001 OK, web app published.
