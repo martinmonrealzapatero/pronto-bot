@@ -33,6 +33,15 @@ export function nearDateDiscount(group: string, price: number, discount: number)
   return FRESH.includes(group) && price > 0 && discount > 0 && discount / price >= 0.3;
 }
 
+// A big discount on fresh food (Martin, 1 Dec): Pronto keeps its normal
+// estimate and the app shows a "Near date" tag so the person checks the pack.
+// Fresh pasta alone is capped at 3 days (Martin: "pasta should be 2 to 3 days").
+// Before, every discounted fresh food was set to 1 day (fix run, 5c941d62).
+export const DISCOUNT_MAX_DAYS: Record<string, number> = { fresh_pasta: 3 };
+export function discountedDays(group: string, days: number): number {
+  return Math.max(1, Math.min(days, DISCOUNT_MAX_DAYS[group] ?? days));
+}
+
 // Once opened, risky foods keep only a few days; dry bakery, fruit, eggs and
 // hard cheese keep about as long as before (Martin: "it's just bread").
 const OPENED_DAYS: Record<string, number> = {

@@ -39,3 +39,60 @@ Deno.test("fixrun a5f11244: a turned-down quick call is tried again without effo
   // The log line carries the API's words only.
   assertEquals(apiErrorLine(bad), "400 invalid_request_error effort: not allowed here");
 });
+
+// 5c941d62 (30 Nov): a fresh pasta on a 30% discount was set to 1 day while the
+// same pasta at full price got 6. Martin, 1 Dec: keep the normal estimate (the
+// app tags it "Near date"), fresh pasta at most 3 days.
+import { discountedDays } from "../_shared/shelf-life.ts";
+Deno.test("fixrun 5c941d62: a discount keeps the estimate, fresh pasta capped at 3 days", () => {
+  assertEquals(discountedDays("fresh_pasta", 6), 3);
+  assertEquals(discountedDays("fresh_pasta", 2), 2);
+  assertEquals(discountedDays("dairy", 9), 9);
+  assertEquals(discountedDays("raw_meat", 4), 4);
+});
+
+// Martin, 1 Dec (screen recording): three ideas all showed the same pasta photo.
+import { kindsFor } from "../../../tavola-app/src/lib/dish-kind.ts";
+Deno.test("fixrun dish photos: the dish named first wins, and no two ideas share a photo", () => {
+  assertEquals(kindsFor([
+    "Pan-fried beef strips with cherry tomatoes and pasta",
+    "Beef burger with fried egg, rocket and a little pasta",
+    "Speck and egg pasta frittata",
+  ]), ["pasta", "eggs", "veg"]);
+  assertEquals(kindsFor([
+    "Beef burger with fried egg, rocket and a little pasta",
+    "Minced beef and tomato soup with small pasta",
+    "Speck and egg pasta frittata",
+  ]), ["eggs", "greens", "pasta"]);
+  // Three pasta dishes still get three different photos.
+  const three = kindsFor(["Penne arrabbiata", "Spaghetti carbonara", "Fusilli with pesto"]);
+  assertEquals(new Set(three).size, 3);
+});
+
+// Martin, 1 Dec: "I want something filling, but ideally not pasta. I've had
+// too much pasta today" gave three pasta dishes.
+import { mentionsRefused, refusedFoods } from "../_shared/refusals.ts";
+Deno.test("fixrun no pasta: foods they say no to are found, and ideas naming them are caught", () => {
+  const r = refusedFoods("I want something filling, but ideally not pasta. I've had too much pasta today.");
+  assertEquals(r, ["pasta"]);
+  assertEquals(mentionsRefused("Beef burger with fried egg, rocket and a little pasta", r), true);
+  assertEquals(mentionsRefused("Speck and egg frittata", r), false);
+  assertEquals(mentionsRefused("Radicchio speck mezzelune", r), true);
+  assertEquals(refusedFoods("no rice and without cheese please"), ["rice", "cheese"]);
+  assertEquals(refusedFoods("senza carne"), ["meat"]);
+  // Not foods: nothing refused.
+  assertEquals(refusedFoods("no oven, not too spicy, ready in 20 min"), []);
+  assertEquals(refusedFoods("something warm with pasta"), []);
+});
+
+// 4686e77b (30 Nov): read a food's date from a photo of the pack. Whatever
+// the model returns, only a sensible date gets through.
+import { sensibleDate } from "../_shared/pack-date.ts";
+Deno.test("fixrun 4686e77b: a date read from a pack photo must make sense", () => {
+  const now = Date.parse("2026-12-01T12:00:00Z");
+  assertEquals(sensibleDate("2026-12-11", now), "2026-12-11");
+  assertEquals(sensibleDate("11/12/26", now), "");
+  assertEquals(sensibleDate("2031-01-01", now), "");
+  assertEquals(sensibleDate("2026-02-30", now), "");
+  assertEquals(sensibleDate("", now), "");
+});

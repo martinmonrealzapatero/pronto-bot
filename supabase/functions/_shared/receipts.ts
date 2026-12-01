@@ -10,7 +10,7 @@ import { downloadFile, escapeHtml } from "./telegram.ts";
 import { logError } from "./log.ts";
 import { T } from "./texts.ts";
 import { onDate } from "./fridge-view.ts";
-import { estimateDays, FALLBACK_DAYS, myDatesFor, nearDateDiscount, personalDays } from "./shelf-life.ts";
+import { discountedDays, estimateDays, FALLBACK_DAYS, myDatesFor, nearDateDiscount, personalDays } from "./shelf-life.ts";
 
 export const FOOD_GROUPS = [
   "raw_meat", "cured_meat", "fresh_pasta", "chilled_ready", "steam_veg", "leafy",
@@ -456,7 +456,7 @@ export async function saveReading(participantId: string, receiptId: string, x: E
     let days = estimateDays(l.food_group, l.keeps_days);
     days = personalDays(l.food_group, days, mine.get((l.raw_text ?? "").toUpperCase()) ?? []);
     if (nearDateDiscount(l.food_group, l.price_eur, l.discount_eur || 0)) {
-      days = Math.min(days, 1);
+      days = discountedDays(l.food_group, days);
       discounted.push(mask(l.name));
     }
     daysFor[i] = days;
@@ -510,7 +510,7 @@ export function confirmationText(s: Saved): string {
   if (s.names?.length) parts.push(`\n${s.names.slice(0, 15).map(escapeHtml).join(", ")}${s.names.length > 15 ? ` and ${s.names.length - 15} more` : ""}.\n`);
   if (s.useFirst.length) parts.push(`<b>Use first:</b> ${s.useFirst.map(escapeHtml).join(", ")}.`);
   // Discounted fresh food is often near its date (Martin, 17 November).
-  if (s.discounted?.length) parts.push(`${s.discounted.map(escapeHtml).join(", ")} ${s.discounted.length === 1 ? "was" : "were"} discounted, so I set ${s.discounted.length === 1 ? "it" : "them"} to tomorrow. If the pack says otherwise, tap the food in My fridge and Edit date.`);
+  if (s.discounted?.length) parts.push(`${s.discounted.map(escapeHtml).join(", ")} ${s.discounted.length === 1 ? "was" : "were"} on a big discount, which can mean near ${s.discounted.length === 1 ? "its" : "their"} date: check the pack, and if it says otherwise, tap the food in your Kitchen and Edit date.`);
   // Honest about what was bought: no food named that may not be on this receipt (11 November).
   if (s.hasFresh) parts.push(s.useFirst.length ? "Your other fresh foods are fine for several days." : "Your fresh foods are fine for several days.");
   if (s.hasPantry) parts.push("<b>Pantry</b> items are noted too.");

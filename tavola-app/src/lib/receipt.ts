@@ -99,3 +99,24 @@ export async function pickMedia(): Promise<Attachment[]> {
   }
   return out;
 }
+
+// A photo of a pack's date (Martin, 1 Dec): taken with the camera, made
+// smaller on the phone first (at most 1600 px, JPEG) so it sends fast and
+// fits what the reader accepts. Only the date is kept; the photo isn't.
+export async function pickDatePhoto(): Promise<Picked> {
+  const p = await pickPhoto(true);
+  if (!p || typeof document === "undefined") return p;
+  return await new Promise((done) => {
+    const img = new (globalThis as any).Image();
+    img.onload = () => {
+      const scale = Math.min(1, 1600 / Math.max(img.width, img.height));
+      const c = document.createElement("canvas");
+      c.width = Math.round(img.width * scale);
+      c.height = Math.round(img.height * scale);
+      c.getContext("2d")?.drawImage(img, 0, 0, c.width, c.height);
+      done({ type: "image/jpeg", base64: c.toDataURL("image/jpeg", 0.85).split(",")[1] ?? "" });
+    };
+    img.onerror = () => done(p);
+    img.src = `data:${p.type};base64,${p.base64}`;
+  });
+}

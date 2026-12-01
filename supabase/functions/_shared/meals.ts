@@ -4,6 +4,7 @@
 // 3. Code checks every option again: only listed items (plus salt, pepper,
 //    oil and water), nothing blocked in its title or reason, no raw meat.
 // 4. The option using the most urgent item comes first and is marked.
+import { mentionsRefused, refusedFoods } from "./refusals.ts";
 import { sql } from "./db.ts";
 import { askJson, models } from "./claude.ts";
 import { PRINCIPLES } from "./principles.ts";
@@ -47,7 +48,8 @@ Rules:
 - If a plan is given, every meal is built around one of its main foods for tonight (Pronto plans the whole week so nothing goes off, and any of these keeps the plan working), and uses the sides it lists where they fit. Without a plan, at least one meal must use the most urgent food (fewest days left).
 - Portions are rough estimates of what is left: the main foods of a meal must have about enough portions for the servings (or be combined so together they do).
 - Meat and eggs are always fully cooked. Never suggest raw meat or beef tartare served raw. For dishes usually made with raw egg (tiramisu, mousse, mayonnaise), only an egg-free version or one with cooked eggs, and say so in the title.
-- Avoid the recent dishes listed.
+- Avoid the recent dishes listed, and the ideas already shown recently.
+- Variety (Martin, 1 Dec: ideas felt repetitive): the 4 meals are 4 different kinds of dish (not 4 pasta dishes, not the same base twice) and, where the foods allow, from different cuisines: Italian, and also Mediterranean, Middle Eastern, Indian, East Asian, Mexican, French or others, cooked simply with what they have. Name the dish as it is known (shakshuka, fried rice, frittata), never claim an ingredient they don't have.
 - Dish names are said plainly: never name what isn't in it ("garlic-free", "dairy-free", "without onion"), except for the raw-egg dishes above.
 - title: a short dish name. emoji: one food emoji that fits the dish (for example 🍝 for pasta). reason: one short line on why this meal (for example "Uses the spinach before Friday").
 - If a request is given, follow it as long as these rules allow.
@@ -160,7 +162,10 @@ export async function sendIdeas(
   // Probably-gone foods are never used. Unsure ones only when there's little
   // else, and then the idea says "if you still have".
   const belief = await beliefs(p.id);
-  const known = filtered.filter((i) => belief.get(i.id)?.belief !== "probably_gone");
+  // Foods they said no to in this request ("not pasta"): left out entirely (refusals.ts).
+  const refused = refusedFoods(opts.request ?? "");
+  const notRefused = (i: { name: string; raw_text: string | null }) => !refused.length || !mentionsRefused(`${i.name} ${i.raw_text ?? ""}`, refused);
+  const known = filtered.filter((i) => belief.get(i.id)?.belief !== "probably_gone" && notRefused(i));
   const firm = known.filter((i) => ["sure", "probably"].includes(belief.get(i.id)?.belief ?? "sure"));
   const firmFresh = firm.filter((i) => !["pantry", "drink"].includes(i.food_group) && !i.is_staple);
   let safe = firmFresh.length >= 4 ? firm : known;
@@ -177,7 +182,7 @@ export async function sendIdeas(
       select id, name, raw_text, food_group, storage, est_use_by, is_staple, pack_size, pack_count, est_left
       from items where participant_id = ${p.id} and status <> 'gone' and storage = 'freezer'`;
     for (const i of frozen) {
-      if (isBlocked(`${i.name} ${i.raw_text ?? ""}`, blocked)) continue;
+      if (isBlocked(`${i.name} ${i.raw_text ?? ""}`, blocked) || !notRefused(i)) continue;
       if (i.name.toLowerCase().split(/[^\p{L}]+/u).some((w) => w.length > 3 && asked.includes(w))) frozenAsked.push(i);
     }
     askedFor.push(...frozenAsked);
@@ -201,6 +206,11 @@ export async function sendIdeas(
   const recent = await sql`
     select dish_name from meal_log
     where participant_id = ${p.id} and logged_at > now() - interval '3 days' and dish_name is not null`;
+  // Ideas shown in the last 2 days, so the next ones are new (titles only).
+  const shown = (await sql`
+    select options from suggestions where participant_id = ${p.id} and sent_at > now() - interval '2 days'
+    order by sent_at desc limit 6`.catch(() => [] as any[]))
+    .flatMap((r: any) => (r.options ?? []).map((o: any) => String(o.title ?? ""))).filter(Boolean).slice(0, 18);
   // The use-up plan (plan-core.ts, Martin 18 Nov): tonight's ideas are built
   // around foods that keep the whole week working. Not for breakfast, and not
   // when they asked about a particular food.
@@ -225,8 +235,10 @@ export async function sendIdeas(
       ? `Plan: build each meal around one of these main foods: ${[...planIds].map((id) => safe.findIndex((i) => i.id === id)).join(", ")}.${plan.tonightSides.length ? ` Sides due now, use where they fit: ${plan.tonightSides.map((i) => safe.findIndex((x) => x.id === i.id)).filter((n) => n >= 0).join(", ")}.` : ""}`
       : urgent ? `Most urgent food: ${safe.indexOf(urgent)}.` : "",
     recent.length ? `Recent dishes: ${recent.map((r) => r.dish_name).join(", ")}.` : "",
+    shown.length ? `Ideas already shown recently: ${[...new Set(shown)].join(", ")}.` : "",
     favourites.length ? `Their favourite dishes: ${favourites.join(", ")}. When their food allows one that isn't a recent dish, make it one of the ideas (at most one per message).` : "",
     opts.request ? `Request: ${opts.request}` : "",
+    refused.length ? `They don't want: ${refused.join(", ")}. No idea may contain it, not even as a small side; this beats the plan.` : "",
     askedFor.length ? `They asked about ${askedFor.map((i) => shortName(i.name).toLowerCase()).join(", ")}: every idea uses it (list it in item_ids).` : "",
     opts.longer ? "They have more time today: dishes that take longer (oven, slow-cooked, homemade) are welcome." : "",
     opts.avoid?.length ? `Do not suggest these dishes again: ${opts.avoid.join(", ")}.` : "",
@@ -256,13 +268,15 @@ export async function sendIdeas(
   // passes the checks, ask once more for the simplest possible meal.
   // Four are asked for so one can fail a check and three still go out.
   const first = (await ask(""))?.options ?? [];
-  let options = checkOptions(first, safe, blocked, urgent, !!opts.allowBuying);
+  // An idea that still names a food they said no to is dropped.
+  const wanted = (os: Option[]) => os.filter((o) => !refused.length || !mentionsRefused(o.title, refused));
+  let options = wanted(checkOptions(first, safe, blocked, urgent, !!opts.allowBuying));
   if (first.length !== options.length) await logEvent(p.id, "ideas_dropped", { returned: first.length, kept: options.length });
   if (!options.length) {
-    options = checkOptions(
+    options = wanted(checkOptions(
       (await ask("\nSuggest the single simplest meal possible from these foods, even just one or two of them (for example toast with ham)."))?.options ?? [],
       safe, blocked, urgent, !!opts.allowBuying,
-    );
+    ));
   }
   // All ideas follow the plan (Martin: all 3). If none does, the ideas still go out.
   if (planIds.size) {

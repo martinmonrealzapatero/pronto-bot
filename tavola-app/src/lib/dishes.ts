@@ -5,6 +5,7 @@
 import { useEffect, useState } from "react";
 import { call, FeedItem } from "./api";
 import { useFeed } from "./feed";
+import { Kind, kindsFor } from "./dish-kind";
 
 export type Recipe = { ingredients: { name: string; amount: string }[]; steps: string[]; doneness: string };
 export type Dish = {
@@ -24,6 +25,12 @@ let loaded = false;
 const listeners = new Set<() => void>();
 const emit = () => listeners.forEach((l) => l());
 
+// The last thing they asked for on Home (mood and their own words), kept in
+// memory while the app is open, so going back shows it ready to change instead
+// of an empty box (Martin, 1 Dec). Not saved anywhere: gone when the app closes.
+let lastAsk: Ask | null = null;
+export const lastAskFor = () => lastAsk;
+
 export function useDishes() {
   const feed = useFeed();
   const [, setTick] = useState(0);
@@ -36,6 +43,7 @@ export function useDishes() {
   }, []);
 
   const load = async (ask?: Ask) => {
+    if (ask) lastAsk = { ...ask };
     setError("");
     setBusy(ask ? "Pronto is choosing dishes from your kitchen… about 20 seconds." : "");
     try {
@@ -87,17 +95,7 @@ const P = {
   sweet: require("../../assets/dishes/sweet.jpg"), veg: require("../../assets/dishes/veg.jpg"),
   peppers: require("../../assets/dishes/peppers.jpg"), greens: require("../../assets/dishes/greens.jpg"),
 };
-const PHOTOS: [RegExp, number][] = [
-  [/pasta|spaghetti|penne|fusilli|linguine|tagliatelle|trofie|rigatoni|orecchiette|lasagn|gnocchi|tortellini|ravioli|carbonara|bolognese|noodle|meatball/i, P.pasta],
-  [/egg|omelet|frittata|shakshuka|scrambl/i, P.eggs],
-  [/bowl|chickpea|couscous|quinoa|grain|buddha|poke|hummus|falafel|lentil|avocado/i, P.bowl],
-  [/salad|caprese|slaw/i, P.salad],
-  [/pizza|piadin|flatbread|focaccia|wrap|quesadilla|taco|tortilla/i, P.pizza],
-  [/toast|pancake|porridge|oat|yog(h)?urt|granola|french toast|crostin|bruschett/i, P.toast],
-  [/cake|tiramis|dessert|crumble|pudding|brownie|cookie|fruit/i, P.sweet],
-  [/pepper|stir.?fr|fajita|paprika/i, P.peppers],
-  [/spinach|greens|kale|broccoli|courgette|zucchini|pesto|soup|minestrone|green/i, P.greens],
-];
+
 // The tall Home photo for a dish (Martin, 24 Nov: the photo should be what
 // you could cook tonight, labelled with the dish and its time).
 const TALL: Record<string, number> = {
@@ -106,13 +104,17 @@ const TALL: Record<string, number> = {
   pizza: require("../../assets/dishes/hero-pizza.jpg"), toast: require("../../assets/dishes/hero-toast.jpg"),
   greens: require("../../assets/dishes/hero-spinach.jpg"), veg: require("../../assets/dishes/hero-veg.jpg"),
 };
-export function tallPhotoFor(title: string): number {
-  const kind = (Object.keys(P) as (keyof typeof P)[]).find((k) => P[k] === photoFor(title)) ?? "veg";
-  return TALL[kind] ?? TALL.veg;
+// The photo for a dish; with the other ideas shown alongside (others), each
+// idea gets a different photo (dish-kind.ts).
+export function tallPhotoFor(title: string, others: string[] = [title]): number {
+  return TALL[kindFor(title, others)] ?? TALL.veg;
 }
-export function photoFor(title: string): number {
-  for (const [re, src] of PHOTOS) if (re.test(title)) return src;
-  return P.veg;
+export function photoFor(title: string, others: string[] = [title]): number {
+  return P[kindFor(title, others)] ?? P.veg;
+}
+function kindFor(title: string, others: string[]): Kind {
+  const all = others.includes(title) ? others : [title, ...others];
+  return kindsFor(all)[all.indexOf(title)];
 }
 
 // Home's big photo: a different one each time the app opens (Martin, 22 Nov),
