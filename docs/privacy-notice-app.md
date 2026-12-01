@@ -1,7 +1,7 @@
-<!-- App version of the notice. First published as a Google Doc on 13 November 2026; this version 18 November 2026 (problem reports and ideas kept 30 days, nightly fixing with Claude, favourites, corrected dates, follow-ups). -->
+<!-- App version of the notice. First published as a Google Doc on 13 November 2026; this version 1 December 2026 (photos of a pack's date; before that, 18 November: problem reports and ideas kept 30 days, nightly fixing with Claude, favourites, corrected dates, follow-ups). -->
 # Project Tavola – Privacy Notice
 
-Last updated: 18 November 2026
+Last updated: 1 December 2026
 
 This notice explains what happens to your information in Project Tavola, a small pilot run by Martin Monreal Zapatero. It takes a few minutes to read. If anything is unclear, email mmonrealzapatero@gmail.com.
 
@@ -21,7 +21,7 @@ You use the Tavola app, a website you can add to your phone's home screen, to se
 - **Notifications, only if you turn them on:** the address your browser gives us for sending you notifications. It is a random address that identifies your browser for this app only.
 - **Sign-up answers:** your participant code, household type and size, age range, main supermarket, how you shop, how often you cook, what you would like help with, how much food you threw away last week, foods you dislike, and (only if you choose to share them) allergies and dietary pattern.
 - **Your settings with Pronto:** your time zone, when you want meal ideas, how long you usually spend cooking, and what you usually have for breakfast and how many mornings a week.
-- **Your receipts:** the photo or PDF you send, and the text taken from it (item names, prices, discounts, store and date).
+- **Your receipts:** the photo or PDF you send, and the text taken from it (item names, prices, discounts, store and date). If you take a photo of a food's date in the app, the AI service reads only the date from it; we don't keep the photo, only the date you check and save.
 - **Your activity:** buttons you tap, meals you log and the ones you save as favourites (Pronto uses your favourites when it suggests meals), your replies and corrections (including dates you correct, which Pronto uses the next time you buy the same product), and whether you respond to messages.
 - **What you write to Pronto:** the AI service reads it, with the names of the foods on your list, so Pronto can reply. Pronto needs your messages to work. For our analysis we keep the type of request (for example, a change in servings), not your exact words.
 - **Your feedback:** answers to check-in questions and notes from any interview.
@@ -41,7 +41,7 @@ You don't need to hide anything on your receipts, but you can cover or crop your
 
 ## Who can see it
 
-Martin Monreal Zapatero only, plus the services that make the pilot work: Tally (our sign-up form), Supabase (our database, the app's sign-in and Pronto itself), Google (Gmail sends your sign-in codes from the pilot's own address, so Google sees your email address), GitHub (hosts the app's files, so it sees your IP address when the app loads), your browser's push service if you turn on notifications (Apple, Google or Mozilla), Telegram (for Martin's own admin messages, which can include your participant code, and for copies of your problem reports, ideas, screenshots and recordings) and Anthropic (the Claude AI service), which reads your receipts and your messages to Pronto, writes the suggestions, and, if you describe an allergy, intolerance or dietary pattern in the "Other" field on the sign-up form, or tell Pronto about one, receives only the text you enter in that field or that message (we do not add your name, participant code, ticked selections, saved list or other answers) to turn it into a list of ingredients to avoid. We store that list and use it to filter your meal suggestions. Anthropic deletes that text within 30 days and cannot delete it sooner on request. The list is generated automatically and can be wrong or incomplete: if a suggestion includes something you must avoid, tell Pronto or email Martin so we can correct it. Anthropic's contract with us forbids using your data to train its models.
+Martin Monreal Zapatero only, plus the services that make the pilot work: Tally (our sign-up form), Supabase (our database, the app's sign-in and Pronto itself), Google (Gmail sends your sign-in codes from the pilot's own address, so Google sees your email address), GitHub (hosts the app's files, so it sees your IP address when the app loads), your browser's push service if you turn on notifications (Apple, Google or Mozilla), Telegram (for Martin's own admin messages, which can include your participant code, and for copies of your problem reports, ideas, screenshots and recordings) and Anthropic (the Claude AI service), which reads your receipts, any photo of a pack's date you take, and your messages to Pronto, writes the suggestions, and, if you describe an allergy, intolerance or dietary pattern in the "Other" field on the sign-up form, or tell Pronto about one, receives only the text you enter in that field or that message (we do not add your name, participant code, ticked selections, saved list or other answers) to turn it into a list of ingredients to avoid. We store that list and use it to filter your meal suggestions. Anthropic deletes that text within 30 days and cannot delete it sooner on request. The list is generated automatically and can be wrong or incomplete: if a suggestion includes something you must avoid, tell Pronto or email Martin so we can correct it. Anthropic's contract with us forbids using your data to train its models.
 
 Every night, problem reports are also read by Claude through Martin's own Claude account, to find and fix bugs; ideas are read there only when Martin works on them. That account is under Anthropic's consumer terms, not the contract above. Martin has turned off the setting that would let Anthropic use these conversations to train its models, so Anthropic keeps them for up to 30 days. Only what you typed into the report or idea and Pronto's last reply are used; your name, email and participant code are not.
 
@@ -51,7 +51,7 @@ Anthropic processes receipt, message and sign-up-answer content under EU Standar
 
 ## How long we keep it
 
-- Receipt photos and PDFs: kept encrypted until you confirm the list, or for at most 48 hours, then deleted.
+- Receipt photos and PDFs: kept encrypted until you confirm the list, or for at most 48 hours, then deleted. Photos of a pack's date are not kept at all: only the date you save is.
 - Pronto's messages to you: 7 days. Pronto's last few replies, kept to understand follow-ups: 24 hours.
 - Problem reports and ideas: 30 days.
 - Your email address and sign-in records: deleted when you leave or when your other data is deleted, whichever comes first.

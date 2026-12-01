@@ -352,7 +352,7 @@ export default function Profile() {
         <View style={[s.sheet, glow.panel]} accessibilityViewIsModal>
           <T kind="title">Your data, in short</T>
           <View style={{ gap: space(3), marginTop: space(4) }}>
-            <T>• An AI service (Anthropic's Claude) reads your receipts and messages so Pronto can reply.</T>
+            <T>• An AI service (Anthropic's Claude) reads your receipts and messages so Pronto can reply, and the date on any pack photo you take (the photo isn't kept).</T>
             <T>• Your messages aren't stored: only what kind of request each was.</T>
             <T>• Problem reports and ideas you send us are kept for 30 days so we can fix and improve Pronto, then deleted.</T>
             <T>• Receipt photos are deleted within 48 hours. Your fridge list is kept until 60 days after the pilot ends.</T>
