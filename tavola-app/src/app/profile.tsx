@@ -327,6 +327,8 @@ export default function Profile() {
 
       {approved && <Fold icon="idea" title="Ideas to make Pronto better" sub="Tell Martin what would help"><IdeaBox /></Fold>}
 
+      {approved && <Fold icon="star" title="Tell a friend" sub="Share the sign-up link"><TellAFriend /></Fold>}
+
       <Fold icon="lock" title="Privacy and my data" sub="See, download or delete it">
         <View style={{ gap: space(3) }}>
           <Row label="How Pronto uses your data" hint="Shows a short summary" onPress={() => setPrivacy(true)} />
@@ -364,6 +366,32 @@ export default function Profile() {
         </View>
       </Modal>
     </ScrollView>
+  );
+}
+
+// Tell a friend (Martin, 1 Dec: "maybe you just share a link"): the public
+// sign-up form, nothing else. Nothing about the person is sent or kept; Martin
+// still approves each sign-up, so the pilot stays small.
+const SIGNUP_URL = "https://tally.so/r/Eqk4l4";
+function TellAFriend() {
+  const [note, setNote] = useState("");
+  const share = async () => {
+    const text = "I'm trying Tavola: you send your supermarket receipts and it suggests meals from what's in your fridge. Sign up here:";
+    const nav = (globalThis as any).navigator;
+    try {
+      if (nav?.share) { await nav.share({ title: "Tavola", text, url: SIGNUP_URL }); return; }
+      await nav?.clipboard?.writeText(`${text} ${SIGNUP_URL}`);
+      setNote("Link copied. Paste it in a message to your friend.");
+    } catch {
+      setNote(`Send them this link: ${SIGNUP_URL}`);
+    }
+  };
+  return (
+    <View style={{ gap: space(2) }}>
+      <T kind="small">The pilot is small, so Martin approves each person who signs up.</T>
+      <Row label="Share the sign-up link" hint="Opens your phone's share menu" onPress={share} />
+      {!!note && <View accessibilityLiveRegion="polite"><T kind="small">{note}</T></View>}
+    </View>
   );
 }
 
