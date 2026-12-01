@@ -9,7 +9,7 @@ import { router, useFocusEffect } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { SignedOut, supabase } from "../lib/api";
 import { useFeed } from "../lib/feed";
-import { Ask, HERO, MOOD, tallPhotoFor, useCook, useDishes } from "../lib/dishes";
+import { Ask, HERO, lastAskFor, MOOD, tallPhotoFor, useCook, useDishes } from "../lib/dishes";
 import { FoodIcon } from "../lib/FoodIcon";
 import { StreakRisk } from "../lib/Streak";
 import { Avatar, Busy, T, ring, ringRound } from "../lib/ui";
@@ -43,11 +43,13 @@ export default function Home() {
   const d = useDishes();
   const insets = useSafeAreaInsets();
   const WHEN = nextMeals(feed.settings?.meals);
-  const [picked, setWhen] = useState<Ask["when"] | null>(null);
+  // What they asked last time (still there after going back from the dishes).
+  const last = lastAskFor();
+  const [picked, setWhen] = useState<Ask["when"] | null>(last?.when ?? null);
   // The first of the next meals, unless you picked another that's still coming.
   const when = picked && WHEN.some(([k]) => k === picked) ? picked : WHEN[0][0];
-  const [mood, setMood] = useState<Ask["mood"]>("any");
-  const [text, setText] = useState("");
+  const [mood, setMood] = useState<Ask["mood"]>(last?.mood ?? "any");
+  const [text, setText] = useState(last?.text ?? "");
 
   // Loading failed (no connection): the old welcome screen, not a spinner forever.
   const [failed, setFailed] = useState(false);

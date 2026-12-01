@@ -25,6 +25,12 @@ let loaded = false;
 const listeners = new Set<() => void>();
 const emit = () => listeners.forEach((l) => l());
 
+// The last thing they asked for on Home (mood and their own words), kept in
+// memory while the app is open, so going back shows it ready to change instead
+// of an empty box (Martin, 1 Dec). Not saved anywhere: gone when the app closes.
+let lastAsk: Ask | null = null;
+export const lastAskFor = () => lastAsk;
+
 export function useDishes() {
   const feed = useFeed();
   const [, setTick] = useState(0);
@@ -37,6 +43,7 @@ export function useDishes() {
   }, []);
 
   const load = async (ask?: Ask) => {
+    if (ask) lastAsk = { ...ask };
     setError("");
     setBusy(ask ? "Pronto is choosing dishes from your kitchen… about 20 seconds." : "");
     try {

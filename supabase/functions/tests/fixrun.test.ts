@@ -68,3 +68,19 @@ Deno.test("fixrun dish photos: the dish named first wins, and no two ideas share
   const three = kindsFor(["Penne arrabbiata", "Spaghetti carbonara", "Fusilli with pesto"]);
   assertEquals(new Set(three).size, 3);
 });
+
+// Martin, 1 Dec: "I want something filling, but ideally not pasta. I've had
+// too much pasta today" gave three pasta dishes.
+import { mentionsRefused, refusedFoods } from "../_shared/refusals.ts";
+Deno.test("fixrun no pasta: foods they say no to are found, and ideas naming them are caught", () => {
+  const r = refusedFoods("I want something filling, but ideally not pasta. I've had too much pasta today.");
+  assertEquals(r, ["pasta"]);
+  assertEquals(mentionsRefused("Beef burger with fried egg, rocket and a little pasta", r), true);
+  assertEquals(mentionsRefused("Speck and egg frittata", r), false);
+  assertEquals(mentionsRefused("Radicchio speck mezzelune", r), true);
+  assertEquals(refusedFoods("no rice and without cheese please"), ["rice", "cheese"]);
+  assertEquals(refusedFoods("senza carne"), ["meat"]);
+  // Not foods: nothing refused.
+  assertEquals(refusedFoods("no oven, not too spicy, ready in 20 min"), []);
+  assertEquals(refusedFoods("something warm with pasta"), []);
+});
