@@ -2,6 +2,7 @@
 // never with its content. Model names come from the settings table.
 import Anthropic from "npm:@anthropic-ai/sdk@0.134.0";
 import { sql } from "./db.ts";
+import { apiErrorLine, retryWithoutEffort, withoutEffort } from "./api-retry.ts";
 
 const client = new Anthropic({ apiKey: (Deno.env.get("ANTHROPIC_API_KEY") ?? "").trim() });
 
@@ -90,20 +91,30 @@ export async function askJson<T>(opts: {
     output_config: { effort: opts.effort, format: { type: "json_schema", schema: opts.schema } },
   };
   // On Sonnet, a declined request is retried server-side on a fallback model.
+  const send = (p: typeof params) => isSonnet
+    ? client.beta.messages.create({
+        ...p,
+        betas: ["server-side-fallback-2026-07-01"],
+        fallbacks: "default",
+      } as any)
+    : client.messages.create(p as any);
   let res: any;
   try {
-    res = SIM_DIR
-      ? await simulated(opts)
-      : isSonnet
-      ? await client.beta.messages.create({
-          ...params,
-          betas: ["server-side-fallback-2026-07-01"],
-          fallbacks: "default",
-        } as any)
-      : await client.messages.create(params as any);
+    res = SIM_DIR ? await simulated(opts) : await send(params);
   } catch (e) {
-    await warnOwner(e);
-    throw e;
+    console.error(`[claude ${opts.purpose}] ${apiErrorLine(e)}`);
+    // A badly formed request: once more without "effort" (api-retry.ts).
+    if (SIM_DIR || !retryWithoutEffort(e, params)) {
+      await warnOwner(e);
+      throw e;
+    }
+    try {
+      res = await send(withoutEffort(params));
+    } catch (e2) {
+      console.error(`[claude ${opts.purpose}, retry] ${apiErrorLine(e2)}`);
+      await warnOwner(e2);
+      throw e2;
+    }
   }
 
   await logCall(opts.purpose, res.model ?? opts.model, res.usage, opts.participantId);
