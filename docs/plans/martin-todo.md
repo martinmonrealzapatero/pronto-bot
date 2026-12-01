@@ -12,6 +12,7 @@ Martin is out of usage. When he says to continue, start here. Add new requests b
 - Profile: "Tell a friend" shares the sign-up link.
 - Privacy notice updated 1 Dec (Google Doc and docs/privacy-notice-app.md): photos of a pack's date are read by the AI, not kept.
 - **Martin: check on your phone** the Kitchen section scroll and Photo of the date (not screenshot-tested).
+- **Later (Martin, 1 Dec, not now): colour-coded buttons.** In a food's details (and elsewhere) give each kind of action its own colour so people recognise it without reading: e.g. Finished / Threw it away, Opened / Running low, Froze it, date actions, ask Pronto. Human mind is lazy; colour should carry the meaning. Plan a small colour key first, check contrast and colour-blind safety, then show Martin before building.
 
 ## 1 Dec (LIVE 1 Dec 00:50: server run 46538159841, web commit b98a519 on the tavola site)
 - **Kitchen redesign live** (his picks, canvas "Tavola app redesign", project doc pronto/kitchen-decisions-30nov.md): photo header (tomatoes 07) with + Receipt and search; quick check card over it; Sections (2 photo boxes per row, a tapped one opens as the card on top) / Use soon (timeline Today, Tomorrow, In 2 days, In 3 days, one colour per day, "Check these" first) / All (3 photos per section, swipe or arrows, last page shows the last 3). No shelf names; "Next expiry: …". Real photos for ~20 checked foods (assets/kitchen, SOURCE.md); everything else keeps its icon; dishes and flavoured yogurts never get a food photo. Code: tavola-app/src/lib/kitchen.tsx.
