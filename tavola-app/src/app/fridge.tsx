@@ -4,7 +4,7 @@
 // once. Tap any food for its date and what to do with it; Pronto does the
 // change in code, at once, and its reply (with Undo) floats above the tabs.
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Modal, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { Modal, Pressable, RefreshControl, ScrollView, ScrollViewInstance, StyleSheet, Text, TextInput, View, ViewInstance } from "react-native";
 import { router, useFocusEffect } from "expo-router";
 import { call, Change, Item } from "../lib/api";
 import { useFeed } from "../lib/feed";
@@ -53,6 +53,22 @@ export default function Fridge() {
   const [query, setQuery] = useState("");
   const [found, setFound] = useState<string[] | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // Opening a section scrolls up to it (Martin, 1 Dec: a section tapped near the
+  // bottom opened at the top of the list, out of sight).
+  const scroller = useRef<ScrollViewInstance>(null);
+  const scrolled = useRef(0);
+  const sections = useRef<ViewInstance>(null);
+  const showSection = (k: Spot | null) => {
+    clear(); setShown(k);
+    if (!k) return;
+    setTimeout(() => sections.current?.measureInWindow((_x, y) => {
+      // Where the list starts on screen, so the section lands just below its top.
+      const go = (top: number) => scroller.current?.scrollTo({ y: Math.max(0, scrolled.current + y - top - space(3)), animated: true });
+      const sv = scroller.current as any;
+      if (typeof sv?.measureInWindow === "function") sv.measureInWindow((_sx: number, top: number) => go(top || 0));
+      else go(0);
+    }), 60);
+  };
   const search = (q: string) => {
     setQuery(q);
     if (timer.current) clearTimeout(timer.current);
@@ -181,7 +197,8 @@ export default function Fridge() {
 
   return (
     <View style={{ flex: 1, backgroundColor: "#FFFFFF" }}>
-      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: space(28) }}
+      <ScrollView ref={scroller} style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: space(28) }}
+        onScroll={(e) => { scrolled.current = e.nativeEvent.contentOffset.y; }} scrollEventThrottle={32}
         refreshControl={<RefreshControl refreshing={false} onRefresh={load} tintColor={color.mint} />}>
         {/* The Kitchen Martin chose (1 Dec): a photo header with + Receipt and
             search, the quick check over it, then Sections / Use soon / All. */}
@@ -251,7 +268,9 @@ export default function Fridge() {
             <View style={{ marginTop: checking ? 0 : space(5), gap: space(4) }}>
               <Switch view={view} soonN={soonN} onPick={(v) => { clear(); setView(v); }} />
               {view === "sections" && (
-                <Sections groups={secGroups} open={shown} onToggle={(k) => { clear(); setShown(k); }} onFood={open_} />
+                <View ref={sections}>
+                  <Sections groups={secGroups} open={shown} onToggle={showSection} onFood={open_} />
+                </View>
               )}
               {view === "soon" && (
                 <>
