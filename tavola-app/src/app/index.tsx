@@ -49,8 +49,10 @@ export default function Home() {
   const [mood, setMood] = useState<Ask["mood"]>("any");
   const [text, setText] = useState("");
 
+  // Loading failed (no connection): the old welcome screen, not a spinner forever.
+  const [failed, setFailed] = useState(false);
   useEffect(() => {
-    feed.refresh().catch((e) => { if (e instanceof SignedOut) supabase.auth.signOut(); });
+    feed.refresh().catch((e) => { if (e instanceof SignedOut) supabase.auth.signOut(); else setFailed(true); });
   }, []);
   useFocusEffect(useCallback(() => {
     feed.loadKitchen().catch(() => {});
@@ -79,6 +81,19 @@ export default function Home() {
       router.navigate("/dishes");
     } catch { /* the error shows below */ }
   };
+
+  if (!feed.status && !failed) {
+    // Still finding out who this is: the photo and a spinner, never the
+    // welcome button, so someone already in lands on Home by themselves
+    // (fix run 1 Dec, report 0f109fbb: "I can only press Continue with Pronto").
+    return (
+      <ImageBackground source={HERO} style={{ flex: 1 }} imageStyle={s.photo} resizeMode="cover">
+        <View style={[s.scrim, { paddingTop: insets.top + space(14) }]}>
+          <Busy label="Opening your kitchen…" />
+        </View>
+      </ImageBackground>
+    );
+  }
 
   if (!approved) {
     // Before someone is in (sign-up, setup), the chat leads the way.

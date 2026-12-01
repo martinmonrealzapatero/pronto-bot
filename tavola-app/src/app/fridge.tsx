@@ -375,6 +375,13 @@ export default function Fridge() {
               </View>
             )}
             <View style={{ marginTop: space(3) }}>
+              {/* The chat, with the start of a message about this food ready to finish
+                  (fix run 1 Dec, report 9de57c1f). Nothing is sent until they tap Send. */}
+              <Action kind="plain" label="Ask Pronto about this"
+                onPress={() => { const it = open; setOpen(null); setEditing(false); setCounting(null);
+                  router.navigate({ pathname: "/pronto", params: { about: it.name } }); }} />
+            </View>
+            <View style={{ marginTop: space(3) }}>
               <Action kind="quiet" label="Close" onPress={() => { setOpen(null); setEditing(false); setCounting(null); }} />
             </View>
           </View>
