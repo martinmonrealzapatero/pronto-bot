@@ -1,9 +1,15 @@
-# Deploys Pronto to the TEST Supabase project. Runs only when Martin starts it
-# (Actions tab, "Deploy to test", "Run workflow"). Needs one repository secret,
+# Deploys Pronto to the TEST Supabase project. Runs when Martin starts it
+# (Actions tab, "Deploy to test", "Run workflow"), or when Claude pushes the
+# branch deploy/test-run (Martin allowed this push trigger on 2 Dec 2026; the
+# approval rules for deploys are unchanged). On a push, the database change to
+# apply is the file name in .github/deploy-migration.txt (empty = none), and
+# push keys are never made. Needs one repository secret,
 # SUPABASE_ACCESS_TOKEN, which Martin creates in Supabase and pastes into GitHub.
 # The simulator function is never deployed.
 name: Deploy to test
 on:
+  push:
+    branches: [deploy/test-run]
   workflow_dispatch:
     inputs:
       migration:
@@ -28,11 +34,12 @@ jobs:
         with:
           version: latest
       - name: Apply database change
-        if: ${{ inputs.migration != '' }}
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
           MIGRATION: ${{ inputs.migration }}
         run: |
+          if [ "$GITHUB_EVENT_NAME" = "push" ] && [ -f .github/deploy-migration.txt ]; then MIGRATION=$(tr -d ' \r\n' < .github/deploy-migration.txt); fi
+          if [ -z "$MIGRATION" ]; then echo "No database change"; exit 0; fi
           case "$MIGRATION" in *[!A-Za-z0-9_.-]*) echo "Bad file name"; exit 1;; esac
           f="supabase/migrations/$MIGRATION"
           test -f "$f"
