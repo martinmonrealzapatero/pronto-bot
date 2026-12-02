@@ -3,11 +3,15 @@
 Martin is out of usage. When he says to continue, start here. Add new requests below as he sends them.
 
 ## Pending list (kept up to date by Claude; newest decisions first)
-- **Waiting on Martin (2 Dec evening): the meal-scoring design** (project doc pronto/meal-scoring-design.md, 7 yes-or-no questions with recommended answers; mockup of the "Use today" badge). No new recipe batch until he answers.
+- **Done 2 Dec evening: meal scoring approved and live** (target 70%, 6 candidates → best 3, Quick relative to Profile time, badge colour A published). Still to confirm on a real request.
+- **Claude's next block (no approval needed):** check scoring on real requests; feed base recipes into ideas; recipe batches 05 onwards (tagged); more dish photos.
 - **Parked until Martin says go (2 Dec): paid re-checks.** Any re-run of the 30-request check on the real model (about $0.45 each). Needed after the recipe base is wired into ideas. Until then, use the free stand-in only.
 - **Martin's standing approvals (2 Dec):** Claude deploys server changes itself when they pass every check, don't change how the app looks, and have a backup branch first (push `deploy/test-run`; the database change goes in `.github/deploy-migration.txt`). Changes to the look: mockup to Martin first. Spending money: ask.
 - **Martin doesn't test on his phone; Claude verifies itself** and involves him only for money, the look, or pivotal design or function decisions.
 - Older open items: notifications that say what they're about (privacy sentence), Unsplash/Pexels keys (superseded by Pixabay), Cook with me design, colour-coded buttons (later), Tally sign-up questions and privacy link.
+
+## 2 Dec, late evening
+- **Live:** meal scoring (server, 19:02 Rome) and the "Use today" badge on idea cards (web app, 19:08). Backups logged in pronto/backups.md.
 
 ## 2 Dec evening
 - **Live:** step 1 ideas (15:17); 200 recipes in the recipes table; photo pipeline (Pixabay → contact sheets judged by Claude → 3 sizes in the public Storage bucket "photos" with credits); first 5 dish photos published, 3 dishes left on the honest fallback.

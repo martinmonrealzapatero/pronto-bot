@@ -1,6 +1,16 @@
 # How Pronto chooses ideas: weighted scores with a memory of the week (design, 2 Dec 2026)
 
-Status: **proposal v2, waiting for Martin's yes** (questions at the end). Nothing is built yet.
+Status: **approved by Martin and LIVE (2 Dec 2026, server deploy 26c04d3; app badge published 2 Dec 19:08 Rome).**
+
+## Decisions (Martin, 2 Dec) — these win over any older number below
+- Weights use-up 35, health 20, variety 14, discovery 11, favourites 10, effort 10, tested before use (AHP consistency check in `tools/scoring/ahp.py`, behaviour tests in `tools/scoring/scoring.test.ts`, 36 of 36 stability cases).
+- **Healthy-share target: 70%** (not 60%).
+- **Time limit is a hard rule.** Quick = half the usual Profile time, rounded to 5, between 10 and 20, never above the usual time.
+- **Option B with 6 candidates** (not 8): the model returns 6 tagged ideas, code scores them and shows the **best 3** that differ, at least 2 using a food that expires today where possible. Fallback if scoring fails: the first 3 within the time limit.
+- Meals that count for health: cooked dishes plus ideas tapped. Health is never shown to people.
+- Privacy notice sentence on the last two weeks' meals: added to both copies.
+- **"Use today" badge: colour option A** (Kitchen's Today colours: pill #FFDCCD, text #B42F12, dot #D9480F), plus the reason line "Uses your X, which expires today." in the same red.
+- All settings live in `settings.scoring` (empty = the defaults in `supabase/functions/_shared/scoring.ts`).
 v2 (2 Dec, after Martin's note on cooking time): a stated time limit is now a hard rule, not a weighted factor; the weighted factor that remains is "effort within the limit"; "fewer foods to buy" becomes a tie-break rule; weights re-derived and explained factor by factor.
 Written by Claude (project lead) from Martin's brief of 2 Dec.
 
