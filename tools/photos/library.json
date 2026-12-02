@@ -14,6 +14,21 @@
    "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/avgolemono/s.jpg"
   }
  },
+ "baked_fennel_parmesan": {
+  "author": "Einladung_zum_Essen",
+  "hash": "d11d3dc9266e423e",
+  "kind": "dish",
+  "licence": "Pixabay Content License",
+  "page": "https://pixabay.com/photos/fennel-vegetables-2166778/",
+  "pixabay_id": 2166778,
+  "reason": "close",
+  "source": "pixabay",
+  "urls": {
+   "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/baked_fennel_parmesan/l.jpg",
+   "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/baked_fennel_parmesan/m.jpg",
+   "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/baked_fennel_parmesan/s.jpg"
+  }
+ },
  "banh_mi": {
   "author": "phuonghoangthuy",
   "hash": "dd1701b2c4da3cf8",
@@ -27,6 +42,21 @@
    "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/banh_mi/l.jpg",
    "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/banh_mi/m.jpg",
    "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/banh_mi/s.jpg"
+  }
+ },
+ "bean_quesadilla": {
+  "author": "u_zoc2qatanz",
+  "hash": "d95e59d2834296ab",
+  "kind": "dish",
+  "licence": "Pixabay Content License",
+  "page": "https://pixabay.com/photos/quesadilla-food-meal-fresh-8425644/",
+  "pixabay_id": 8425644,
+  "reason": "clear",
+  "source": "pixabay",
+  "urls": {
+   "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/bean_quesadilla/l.jpg",
+   "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/bean_quesadilla/m.jpg",
+   "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/bean_quesadilla/s.jpg"
   }
  },
  "bratwurst_cabbage": {
@@ -239,6 +269,21 @@
    "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/crostini_mortadella/s.jpg"
   }
  },
+ "falafel_wrap": {
+  "author": "mariya_m",
+  "hash": "c2cc904fdf6fd808",
+  "kind": "dish",
+  "licence": "Pixabay Content License",
+  "page": "https://pixabay.com/photos/minced-meat-paprika-sandwich-7346458/",
+  "pixabay_id": 7346458,
+  "reason": "close",
+  "source": "pixabay",
+  "urls": {
+   "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/falafel_wrap/l.jpg",
+   "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/falafel_wrap/m.jpg",
+   "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/falafel_wrap/s.jpg"
+  }
+ },
  "finocchi_arance": {
   "author": "Einladung_zum_Essen",
   "hash": "8503d2f4d17f13d2",
@@ -419,6 +464,21 @@
    "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/lobio/s.jpg"
   }
  },
+ "mac_and_cheese": {
+  "author": "mycuppatea",
+  "hash": "c257330ecc6d3f03",
+  "kind": "dish",
+  "licence": "Pixabay Content License",
+  "page": "https://pixabay.com/photos/macaroni-and-cheese-food-cheese-10497825/",
+  "pixabay_id": 10497825,
+  "reason": "close",
+  "source": "pixabay",
+  "urls": {
+   "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/mac_and_cheese/l.jpg",
+   "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/mac_and_cheese/m.jpg",
+   "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/mac_and_cheese/s.jpg"
+  }
+ },
  "masala_omelette": {
   "author": "52600603",
   "hash": "c7e03cb230e332e7",
@@ -432,6 +492,21 @@
    "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/masala_omelette/l.jpg",
    "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/masala_omelette/m.jpg",
    "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/masala_omelette/s.jpg"
+  }
+ },
+ "menemen": {
+  "author": "Engin_Akyurt",
+  "hash": "d2850d869e71857f",
+  "kind": "dish",
+  "licence": "Pixabay Content License",
+  "page": "https://pixabay.com/photos/menemen-egg-casserole-table-wooden-3771970/",
+  "pixabay_id": 3771970,
+  "reason": "clear",
+  "source": "pixabay",
+  "urls": {
+   "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/menemen/l.jpg",
+   "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/menemen/m.jpg",
+   "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/menemen/s.jpg"
   }
  },
  "oyakodon": {
@@ -612,6 +687,21 @@
    "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/pork_chops_apples/l.jpg",
    "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/pork_chops_apples/m.jpg",
    "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/pork_chops_apples/s.jpg"
+  }
+ },
+ "ravioli_burro_salvia": {
+  "author": "Einladung_zum_Essen",
+  "hash": "b81d80c60e3eda7d",
+  "kind": "dish",
+  "licence": "Pixabay Content License",
+  "page": "https://pixabay.com/photos/ravioli-lemon-butter-pasta-noodles-1949698/",
+  "pixabay_id": 1949698,
+  "reason": "close",
+  "source": "pixabay",
+  "urls": {
+   "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/ravioli_burro_salvia/l.jpg",
+   "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/ravioli_burro_salvia/m.jpg",
+   "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/ravioli_burro_salvia/s.jpg"
   }
  },
  "ricotta_strawberry_toast": {
