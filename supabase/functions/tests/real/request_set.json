@@ -1,0 +1,26 @@
+{
+  "note": "Fixed request set for the request-match check (step 1, Martin 2 Dec 2026). Run against tests/real/snapshot.json with tests/real/request_match.py. Typed requests reach Pronto exactly as the app sends 'My way' text: 'What I want: <text>'. Reuse this set unchanged so runs stay comparable.",
+  "typed": [
+    { "id": "T01", "text": "Asian", "parts": ["cuisine: Asian"] },
+    { "id": "T02", "text": "Mexican", "parts": ["cuisine: Mexican"] },
+    { "id": "T03", "text": "something cosy, comfort food", "parts": ["mood: cosy/comfort"] },
+    { "id": "T04", "text": "fresh and light", "parts": ["mood: fresh", "mood: light"] },
+    { "id": "T05", "text": "ready in 10 minutes", "parts": ["time: <=10 min"] },
+    { "id": "T06", "text": "lazy, no oven", "parts": ["effort: lazy", "no oven"] },
+    { "id": "T07", "text": "something with the prawns", "parts": ["use: prawns"] },
+    { "id": "T08", "text": "use the minced beef", "parts": ["use: minced beef"] },
+    { "id": "T09", "text": "no pasta", "parts": ["avoid: pasta"] },
+    { "id": "T10", "text": "nothing with eggs", "parts": ["avoid: eggs"] },
+    { "id": "T11", "text": "something crunchy", "parts": ["texture: crunchy"] },
+    { "id": "T12", "text": "something warm", "parts": ["temperature: warm"] },
+    { "id": "T13", "text": "date night", "parts": ["occasion: date night"] },
+    { "id": "T14", "text": "after the gym", "parts": ["occasion: after the gym (protein, filling)"] },
+    { "id": "T15", "text": "quick Thai with the chicken", "parts": ["time: quick", "cuisine: Thai", "use: chicken"] },
+    { "id": "T16", "text": "light Middle Eastern with the eggs", "parts": ["mood: light", "cuisine: Middle Eastern", "use: eggs"] },
+    { "id": "T17", "text": "spicy and crunchy, under 20 minutes", "parts": ["spicy", "texture: crunchy", "time: <=20 min"] },
+    { "id": "T18", "text": "Thai green curry", "parts": ["dish: Thai green curry"], "cant": "no coconut milk, green curry paste or Thai herbs at home" },
+    { "id": "T19", "text": "a salmon dinner", "parts": ["use: salmon"], "cant": "no salmon at home" },
+    { "id": "T20", "text": "vegan Japanese ramen", "parts": ["diet: vegan", "cuisine: Japanese", "dish: ramen"], "cant": "no ramen noodles, broth base or miso; the pastas at home contain egg or meat" }
+  ],
+  "anything_runs": 10
+}

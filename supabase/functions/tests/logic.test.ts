@@ -878,3 +878,16 @@ Deno.test("streak: frozen days never add, no freezes left resets, risk is flagge
   assertEquals(streakRisk(streak(["2026-11-09", "2026-11-08"], [], "2026-11-09"), "2026-11-09"), null);
   assertEquals(streakRisk(streak(["2026-11-08"], [], "2026-11-09"), "2026-11-09"), null);
 });
+
+Deno.test("typed request: foods asked for and cooking time (request-match check, 2 Dec)", async () => {
+  const { asksFor, minutesAsked } = await import("../_shared/meals.ts");
+  assert(asksFor("What I want: something with the prawns", "Prawn tails"));
+  assert(asksFor("What I want: use the minced beef", "Minced beef"));
+  assert(asksFor("What I want: chicken", "Chicken slices"));
+  assert(asksFor("ideas with rocket", "Rocket"));
+  assert(!asksFor("What I want: Thai green curry", "Prawn curry onigiri"));
+  assert(!asksFor("What I want: Asian", "Basil lemon pesto"));
+  assertEquals(minutesAsked("ready in 10 minutes"), 10);
+  assertEquals(minutesAsked("quick Thai with the chicken"), 20);
+  assertEquals(minutesAsked("Asian"), undefined);
+});

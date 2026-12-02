@@ -32,7 +32,7 @@ import { MAX_FILES, appIdea, appReport, appReportFile } from "../_shared/report.
 import { weekLines, weekOff, weekSummary, rhythmLine } from "../_shared/week.ts";
 import { EmailMode, emailOn, modeOf, setEmailMode } from "../_shared/weekly-email.ts";
 import { planFor } from "../_shared/plan.ts";
-import { latestSuggestionToday, sendIdeas } from "../_shared/meals.ts";
+import { latestSuggestionToday, minutesAsked, sendIdeas } from "../_shared/meals.ts";
 import { T } from "../_shared/texts.ts";
 import { exportData } from "../_shared/owner.ts";
 import { beliefs, chanceOf, clearAskKeyboard, confirmGone, confirmHave, quickCheck } from "../_shared/belief.ts";
@@ -383,7 +383,7 @@ Deno.serve(async (req) => {
           await logEvent(pid, "app_dishes_asked", { when, mood });
           const out = await inAppRequest(() => sendIdeas(p as any, when === "lunch" || when === "lunch_today" ? "lunch" : "dinner", {
             ...(request ? { request } : {}),
-            ...(mood === "quick" ? { minutes: 20 } : {}),
+            ...(mood === "quick" ? { minutes: 20 } : typed && minutesAsked(typed) ? { minutes: minutesAsked(typed) } : {}),
             ...(when === "lunch" || when === "tomorrow" ? { tomorrow: true } : {}),
           }));
           newIds = out.newIds;

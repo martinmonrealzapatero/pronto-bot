@@ -44,13 +44,14 @@ You get a numbered list of the foods they have, with days left before each shoul
 Always suggest 4 different meals for the given meal and servings, each within the cooking time. If the list is short, simple meals are fine (for example toast with ham, or an omelette).
 Rules:
 - The request comes first (Martin, 2 Dec). If a request is given, it is the brief, not a hint: every one of the 4 meals meets every part of it. Read all of it: cuisine ("Asian", "Mexican"), mood or feel ("cosy", "fresh", "comfort food"), time and effort ("10 minutes", "lazy", "no oven"), a food to use or avoid, texture or temperature ("crunchy", "something warm"), occasion ("date night", "after the gym"). "Quick Thai with the chicken" means quick, Thai and chicken, all three. Only the safety rules, the food list and their refusals rank above it.
-- If their foods can't make what they asked for properly, still stay as close as honestly possible (for example "Thai-style" with what they have), and say so plainly in that meal's reason ("Thai-style: no fish sauce or lime at home"). Never quietly swap to something else.
+- If their foods can't make what they asked for properly, still stay as close as honestly possible (for example "Thai-style" with what they have), and say so plainly in that meal's reason ("Thai-style: no fish sauce or lime at home"). Never quietly swap to something else. When one of their foods stands in for a missing one (pasta for noodles, piadina for tortillas), say so in the reason, and the title never names a food they don't have (no "noodles" when it is pasta).
+- If the request names a diet (vegan, vegetarian, gluten-free and so on), use only foods that clearly fit it. Where a food's name can't tell (fresh pasta may contain egg, a ready soup may contain dairy), leave it out, or say "check the pack" in the reason.
 - Write everything in English, even if the request is in Italian or another language.
 - Use only foods from the list, by number, plus salt, pepper, oil and water. Never anything else, unless buying is allowed below; then put each extra food in to_buy. Otherwise to_buy is empty.
 - Using food up: if a plan is given, build meals around its main foods for tonight (Pronto plans the whole week so nothing goes off) and use the sides it lists, wherever that fits the request. Without a plan, use the most urgent food (fewest days left) in at least one meal where it fits the request. Using food up never overrides the request, and not every meal needs the same urgent food: spread the main foods across the 4 meals.
 - Portions are rough estimates of what is left: the main foods of a meal must have about enough portions for the servings (or be combined so together they do).
-- Meat and eggs are always fully cooked. Never suggest raw meat or beef tartare served raw. For dishes usually made with raw egg (tiramisu, mousse, mayonnaise), only an egg-free version or one with cooked eggs, and say so in the title.
-- Avoid the recent dishes listed, and the ideas already shown recently.
+- Meat and eggs are always fully cooked: never soft-boiled, jammy, runny or "to your liking". Never suggest raw meat or beef tartare served raw. For dishes usually made with raw egg (tiramisu, mousse, mayonnaise), only an egg-free version or one with cooked eggs, and say so in the title.
+- Avoid the recent dishes listed, and the ideas already shown recently, including close variants (the same main food cooked the same way under a new name).
 - Variety, inside the request (Martin, 1-2 Dec: ideas felt repetitive and too Italian): the 4 meals are 4 different kinds of dish (not 4 pasta dishes, not the same base twice), with different cooking methods (pan, oven, simmered, no-cook) and different main foods. Without a cuisine in the request, take them from different cuisines and at most 1 of the 4 Italian: Mediterranean, Middle Eastern, Indian, Thai, Chinese, Japanese, Korean, Mexican, French, Spanish, Greek, North African and others, cooked simply with what they have. With a cuisine in the request, all 4 are that cuisine, spread across its countries or regions (for "Asian": for example Thai, Japanese, Korean, Indian). Name the dish as it is known (shakshuka, fried rice, bibimbap), never claim an ingredient they don't have.
 - Be creative. Known dishes are welcome, and so are new ones you invent for exactly the foods they have: with only 3 or 4 foods, invent a dish that makes the most of those few rather than a plain fallback. Aim for meals that make them curious to cook tonight.
 - Dish names are said plainly: never name what isn't in it ("garlic-free", "dairy-free", "without onion"), except for the raw-egg dishes above.
@@ -174,7 +175,7 @@ export async function sendIdeas(
   // A food the person names ("what can I cook with the rocket?") is always
   // offered, hedged if Pronto is unsure (UI round 4: rocket was left out).
   const asked = (opts.request ?? "").toLowerCase();
-  const askedFor = asked ? known.filter((i) => i.name.toLowerCase().split(/[^\p{L}]+/u).some((w) => w.length > 3 && asked.includes(w))) : [];
+  const askedFor = asked ? known.filter((i) => asksFor(asked, i.name)) : [];
   // A frozen food they ask for ("a quick recipe with the shrimp") is used too,
   // as if defrosted, and the message asks if it is (Martin, 17 Nov). Same
   // allergy and diet filter in code as every other food.
@@ -185,7 +186,7 @@ export async function sendIdeas(
       from items where participant_id = ${p.id} and status <> 'gone' and storage = 'freezer'`;
     for (const i of frozen) {
       if (isBlocked(`${i.name} ${i.raw_text ?? ""}`, blocked) || !notRefused(i)) continue;
-      if (i.name.toLowerCase().split(/[^\p{L}]+/u).some((w) => w.length > 3 && asked.includes(w))) frozenAsked.push(i);
+      if (asksFor(asked, i.name)) frozenAsked.push(i);
     }
     askedFor.push(...frozenAsked);
   }
@@ -241,7 +242,7 @@ export async function sendIdeas(
     favourites.length ? `Their favourite dishes: ${favourites.join(", ")}. When their food allows one that isn't a recent dish, make it one of the ideas (at most one per message).` : "",
     opts.request ? `Request (the brief: every meal meets all of it): ${opts.request}` : "",
     refused.length ? `They don't want: ${refused.join(", ")}. No idea may contain it, not even as a small side; this beats the plan.` : "",
-    askedFor.length ? `They asked about ${askedFor.map((i) => shortName(i.name).toLowerCase()).join(", ")}: every idea uses it (list it in item_ids).` : "",
+    askedFor.length ? `They asked about ${askedFor.map((i) => shortName(i.name).toLowerCase()).join(", ")}: every idea uses at least one of these (list it in item_ids), not all of them.` : "",
     opts.longer ? "They have more time today: dishes that take longer (oven, slow-cooked, homemade) are welcome." : "",
     opts.avoid?.length ? `Do not suggest these dishes again: ${opts.avoid.join(", ")}.` : "",
     opts.allowBuying
@@ -316,6 +317,26 @@ export async function sendIdeas(
   const usedFrozen = frozenAsked.filter((i) => chosen.some((o) => o.item_ids.includes(i.id)));
   if (usedFrozen.length) await sendMessage(p.telegram_chat_id, T.askedFrozen(usedFrozen.map((i) => shortName(i.name).toLowerCase()).join(" and ")));
   return sent;
+}
+
+// Cooking time named in a typed request: "ready in 10 minutes" → 10, "quick"
+// → 20, as the Quick button (request-match check, Martin 2 Dec).
+export function minutesAsked(text: string): number | undefined {
+  const t = text.toLowerCase();
+  const n = t.match(/\b(\d{1,3})\s*(?:minutes|minute|mins|min)\b/);
+  if (n) return Math.max(5, Math.min(180, Number(n[1])));
+  if (/\b(quick|quickly|fast|rapid|in a hurry|no time|veloce|rapido)\b/.test(t)) return 20;
+  return undefined;
+}
+
+// A food counts as asked for when the request names it as something to use
+// ("with the prawns", "use the minced beef", or just "chicken"), not when a
+// dish name shares a word with a product: "Thai green curry" is not a request
+// for the prawn curry onigiri (request-match check, Martin 2 Dec).
+export function asksFor(request: string, name: string): boolean {
+  const asked = request.toLowerCase().replace(/^what i want:\s*/, "").trim();
+  return name.toLowerCase().split(/[^\p{L}]+/u).some((w) => w.length > 3 &&
+    new RegExp(`(?:^|\\b(?:with|use|using|the|my|some|up|of|and|cook|con)\\s+(?:[\\p{L}-]+\\s+)?)${w}`, "u").test(asked));
 }
 
 // "Garlic-free Prawn Pesto Trofie" → "Prawn Pesto Trofie": a dish name says
