@@ -21,7 +21,6 @@ Read in this order: this file, then the project docs `pronto/task-recipes-photos
 - **Recipe batch 05, deployed 2 Dec ~23:05 Rome (commit 6901942, migration 20261202230000_recipes_b05.sql):** 27 new recipes for the gaps (deli meats, cheeses, turkey, burger, fresh and filled pasta, pesto, smoked salmon, hummus, fruit breakfasts, balanced Chinese and Vietnamese, festive). 227 in the table, all tagged. The checker caught 15 near-duplicates of existing recipes; they were dropped. Chinese balanced is now 7 of 12.
 - **Meal scoring live since 2 Dec 19:02**; first real request 21:43: 6 candidates, 5 kept, best 3 shown, all 3 use the food due today, no errors.
 - "Use today" badge, step 1 ideas, photo pipeline: as before (see the 19:15 handover in git history).
-- **Photos run started 23:15 (photos/run 9686b96):** the 24 unphotographed dishes listed most often as base recipes (queue in tools/photos/queue.txt on that branch). Sheets land on the branch `photos/sheets`.
 - Backups: branches `backup/2026-12-02-2215-before-base-recipes` (26c04d3) and `backup/2026-12-02-2310-before-recipes-b05` (73c4bde). The recipes table can be rebuilt from any earlier recipes migration (no personal data).
 
 ## Next (no approval needed)
