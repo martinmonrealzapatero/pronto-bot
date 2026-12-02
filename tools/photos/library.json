@@ -14,6 +14,36 @@
    "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/avgolemono/s.jpg"
   }
  },
+ "banh_mi": {
+  "author": "phuonghoangthuy",
+  "hash": "dd1701b2c4da3cf8",
+  "kind": "dish",
+  "licence": "Pixabay Content License",
+  "page": "https://pixabay.com/photos/bread-pate-english-bread-4965907/",
+  "pixabay_id": 4965907,
+  "reason": "close",
+  "source": "pixabay",
+  "urls": {
+   "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/banh_mi/l.jpg",
+   "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/banh_mi/m.jpg",
+   "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/banh_mi/s.jpg"
+  }
+ },
+ "bratwurst_cabbage": {
+  "author": "takedahrs",
+  "hash": "94be2eb479443b25",
+  "kind": "dish",
+  "licence": "Pixabay Content License",
+  "page": "https://pixabay.com/photos/food-gourmet-sausage-meat-cooking-5143835/",
+  "pixabay_id": 5143835,
+  "reason": "clear",
+  "source": "pixabay",
+  "urls": {
+   "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/bratwurst_cabbage/l.jpg",
+   "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/bratwurst_cabbage/m.jpg",
+   "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/bratwurst_cabbage/s.jpg"
+  }
+ },
  "bruschetta": {
   "author": "amiraxgelcola",
   "hash": "becd207e163d3350",
@@ -42,6 +72,21 @@
    "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/caprese/l.jpg",
    "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/caprese/m.jpg",
    "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/caprese/s.jpg"
+  }
+ },
+ "chicken_adobo": {
+  "author": "52600603",
+  "hash": "ee9f1752aa88da44",
+  "kind": "dish",
+  "licence": "Pixabay Content License",
+  "page": "https://pixabay.com/photos/filipino-food-chicken-adobo-10478921/",
+  "pixabay_id": 10478921,
+  "reason": "clear",
+  "source": "pixabay",
+  "urls": {
+   "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/chicken_adobo/l.jpg",
+   "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/chicken_adobo/m.jpg",
+   "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/chicken_adobo/s.jpg"
   }
  },
  "chicken_teriyaki": {
@@ -87,6 +132,51 @@
    "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/cotoletta/l.jpg",
    "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/cotoletta/m.jpg",
    "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/cotoletta/s.jpg"
+  }
+ },
+ "crostini_mortadella": {
+  "author": "JoelFazhari",
+  "hash": "8c0733ecc1954ff8",
+  "kind": "dish",
+  "licence": "Pixabay Content License",
+  "page": "https://pixabay.com/photos/food-mortadella-pistachio-bread-6404279/",
+  "pixabay_id": 6404279,
+  "reason": "clear",
+  "source": "pixabay",
+  "urls": {
+   "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/crostini_mortadella/l.jpg",
+   "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/crostini_mortadella/m.jpg",
+   "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/crostini_mortadella/s.jpg"
+  }
+ },
+ "finocchi_arance": {
+  "author": "Einladung_zum_Essen",
+  "hash": "8503d2f4d17f13d2",
+  "kind": "dish",
+  "licence": "Pixabay Content License",
+  "page": "https://pixabay.com/photos/olives-orange-fennel-salad-italian-2112467/",
+  "pixabay_id": 2112467,
+  "reason": "clear",
+  "source": "pixabay",
+  "urls": {
+   "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/finocchi_arance/l.jpg",
+   "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/finocchi_arance/m.jpg",
+   "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/finocchi_arance/s.jpg"
+  }
+ },
+ "frittata_zucchine": {
+  "author": "TerriC",
+  "hash": "80bc3cf05b837e8d",
+  "kind": "dish",
+  "licence": "Pixabay Content License",
+  "page": "https://pixabay.com/photos/quiche-eggs-brunch-breakfast-2067686/",
+  "pixabay_id": 2067686,
+  "reason": "close",
+  "source": "pixabay",
+  "urls": {
+   "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/frittata_zucchine/l.jpg",
+   "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/frittata_zucchine/m.jpg",
+   "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/frittata_zucchine/s.jpg"
   }
  },
  "garlic_broccoli": {
@@ -164,6 +254,36 @@
    "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/khao_pad_goong/s.jpg"
   }
  },
+ "leek_potato_soup": {
+  "author": "kaboompics",
+  "hash": "eec18d16f2668d58",
+  "kind": "dish",
+  "licence": "Pixabay Content License",
+  "page": "https://pixabay.com/photos/parsley-leek-potato-soup-food-791806/",
+  "pixabay_id": 791806,
+  "reason": "clear",
+  "source": "pixabay",
+  "urls": {
+   "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/leek_potato_soup/l.jpg",
+   "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/leek_potato_soup/m.jpg",
+   "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/leek_potato_soup/s.jpg"
+  }
+ },
+ "lobio": {
+  "author": "HomeMaker",
+  "hash": "bf5f217c23c095d0",
+  "kind": "dish",
+  "licence": "Pixabay Content License",
+  "page": "https://pixabay.com/photos/pinto-beans-beans-cooking-food-356622/",
+  "pixabay_id": 356622,
+  "reason": "close",
+  "source": "pixabay",
+  "urls": {
+   "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/lobio/l.jpg",
+   "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/lobio/m.jpg",
+   "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/lobio/s.jpg"
+  }
+ },
  "masala_omelette": {
   "author": "52600603",
   "hash": "c7e03cb230e332e7",
@@ -224,6 +344,36 @@
    "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/pea_mint_soup/s.jpg"
   }
  },
+ "pide": {
+  "author": "Julieshoots",
+  "hash": "ee9a4ae03ed239c4",
+  "kind": "dish",
+  "licence": "Pixabay Content License",
+  "page": "https://pixabay.com/photos/turkish-pide-breakfast-food-tea-4966737/",
+  "pixabay_id": 4966737,
+  "reason": "close",
+  "source": "pixabay",
+  "urls": {
+   "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/pide/l.jpg",
+   "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/pide/m.jpg",
+   "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/pide/s.jpg"
+  }
+ },
+ "pizza_margherita": {
+  "author": "MatteoPhotoPro2020",
+  "hash": "a9e836b1c396cdc2",
+  "kind": "dish",
+  "licence": "Pixabay Content License",
+  "page": "https://pixabay.com/photos/pizza-kitchen-pizzeria-food-tomato-5275191/",
+  "pixabay_id": 5275191,
+  "reason": "clear",
+  "source": "pixabay",
+  "urls": {
+   "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/pizza_margherita/l.jpg",
+   "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/pizza_margherita/m.jpg",
+   "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/pizza_margherita/s.jpg"
+  }
+ },
  "pork_apples_mustard": {
   "author": "owatzi",
   "hash": "d9d45ebda4b4844c",
@@ -269,6 +419,21 @@
    "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/pork_chops_apples/s.jpg"
   }
  },
+ "ricotta_strawberry_toast": {
+  "author": "waichi2021",
+  "hash": "970d5928c65336bb",
+  "kind": "dish",
+  "licence": "Pixabay Content License",
+  "page": "https://pixabay.com/photos/toast-food-flat-lay-breakfast-6011147/",
+  "pixabay_id": 6011147,
+  "reason": "clear",
+  "source": "pixabay",
+  "urls": {
+   "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/ricotta_strawberry_toast/l.jpg",
+   "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/ricotta_strawberry_toast/m.jpg",
+   "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/ricotta_strawberry_toast/s.jpg"
+  }
+ },
  "salmon_teriyaki": {
   "author": "Wow_Pho",
   "hash": "ebc0978ebc49906d",
@@ -312,6 +477,36 @@
    "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/smorrebrod/l.jpg",
    "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/smorrebrod/m.jpg",
    "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/smorrebrod/s.jpg"
+  }
+ },
+ "spicy_cabbage_fried_rice": {
+  "author": "jinhokim",
+  "hash": "95d64d8d465b2e2a",
+  "kind": "dish",
+  "licence": "Pixabay Content License",
+  "page": "https://pixabay.com/photos/fried-rice-cooking-food-bob-483437/",
+  "pixabay_id": 483437,
+  "reason": "close",
+  "source": "pixabay",
+  "urls": {
+   "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/spicy_cabbage_fried_rice/l.jpg",
+   "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/spicy_cabbage_fried_rice/m.jpg",
+   "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/spicy_cabbage_fried_rice/s.jpg"
+  }
+ },
+ "spinach_strawberry_feta_salad": {
+  "author": "jlarbig",
+  "hash": "d5dc1e5a944b5a85",
+  "kind": "dish",
+  "licence": "Pixabay Content License",
+  "page": "https://pixabay.com/photos/food-dressing-salad-645668/",
+  "pixabay_id": 645668,
+  "reason": "close",
+  "source": "pixabay",
+  "urls": {
+   "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/spinach_strawberry_feta_salad/l.jpg",
+   "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/spinach_strawberry_feta_salad/m.jpg",
+   "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/spinach_strawberry_feta_salad/s.jpg"
   }
  },
  "steamed_fish_ginger": {
@@ -402,6 +597,21 @@
    "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/vietnamese_caramel_salmon/l.jpg",
    "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/vietnamese_caramel_salmon/m.jpg",
    "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/vietnamese_caramel_salmon/s.jpg"
+  }
+ },
+ "yaki_udon": {
+  "author": "yugo107",
+  "hash": "8e51707f2a259f94",
+  "kind": "dish",
+  "licence": "Pixabay Content License",
+  "page": "https://pixabay.com/photos/sushi-food-japan-pasta-rich-3432035/",
+  "pixabay_id": 3432035,
+  "reason": "close; with prawns",
+  "source": "pixabay",
+  "urls": {
+   "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/yaki_udon/l.jpg",
+   "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/yaki_udon/m.jpg",
+   "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/yaki_udon/s.jpg"
   }
  }
 }
