@@ -1,4 +1,19 @@
 {
+ "apple_porridge": {
+  "author": "11082974",
+  "hash": "abcad4a2b52dd0a5",
+  "kind": "dish",
+  "licence": "Pixabay Content License",
+  "page": "https://pixabay.com/photos/breakfast-fruits-food-dish-meal-7037380/",
+  "pixabay_id": 7037380,
+  "reason": "clear",
+  "source": "pixabay",
+  "urls": {
+   "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/apple_porridge/l.jpg",
+   "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/apple_porridge/m.jpg",
+   "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/apple_porridge/s.jpg"
+  }
+ },
  "avgolemono": {
   "author": "Anestiev",
   "hash": "c40ad0ab64aef2f5",
@@ -27,6 +42,21 @@
    "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/baked_fennel_parmesan/l.jpg",
    "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/baked_fennel_parmesan/m.jpg",
    "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/baked_fennel_parmesan/s.jpg"
+  }
+ },
+ "banana_pancakes": {
+  "author": "ArsAdAstra",
+  "hash": "bfb6f20bc508b03a",
+  "kind": "dish",
+  "licence": "Pixabay Content License",
+  "page": "https://pixabay.com/photos/pancakes-banana-breakfast-food-1931089/",
+  "pixabay_id": 1931089,
+  "reason": "clear",
+  "source": "pixabay",
+  "urls": {
+   "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/banana_pancakes/l.jpg",
+   "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/banana_pancakes/m.jpg",
+   "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/banana_pancakes/s.jpg"
   }
  },
  "banh_mi": {
@@ -132,6 +162,36 @@
    "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/caprese/l.jpg",
    "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/caprese/m.jpg",
    "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/caprese/s.jpg"
+  }
+ },
+ "cavolfiore_gratinato": {
+  "author": "spyturbo30",
+  "hash": "8149b3372b36ac2f",
+  "kind": "dish",
+  "licence": "Pixabay Content License",
+  "page": "https://pixabay.com/photos/food-cheese-cauliflower-gratin-886272/",
+  "pixabay_id": 886272,
+  "reason": "clear",
+  "source": "pixabay",
+  "urls": {
+   "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/cavolfiore_gratinato/l.jpg",
+   "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/cavolfiore_gratinato/m.jpg",
+   "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/cavolfiore_gratinato/s.jpg"
+  }
+ },
+ "chana_masala": {
+  "author": "RavendraSingh",
+  "hash": "86e7198cd9986799",
+  "kind": "dish",
+  "licence": "Pixabay Content License",
+  "page": "https://pixabay.com/photos/bowl-meal-food-cuisine-bread-7683485/",
+  "pixabay_id": 7683485,
+  "reason": "clear",
+  "source": "pixabay",
+  "urls": {
+   "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/chana_masala/l.jpg",
+   "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/chana_masala/m.jpg",
+   "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/chana_masala/s.jpg"
   }
  },
  "chicken_adobo": {
@@ -284,6 +344,21 @@
    "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/falafel_wrap/s.jpg"
   }
  },
+ "filipino_pancit": {
+  "author": "RitaE",
+  "hash": "b9c0d71d1a117733",
+  "kind": "dish",
+  "licence": "Pixabay Content License",
+  "page": "https://pixabay.com/photos/noodles-asian-vegetables-3557358/",
+  "pixabay_id": 3557358,
+  "reason": "clear",
+  "source": "pixabay",
+  "urls": {
+   "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/filipino_pancit/l.jpg",
+   "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/filipino_pancit/m.jpg",
+   "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/filipino_pancit/s.jpg"
+  }
+ },
  "finocchi_arance": {
   "author": "Einladung_zum_Essen",
   "hash": "8503d2f4d17f13d2",
@@ -419,6 +494,21 @@
    "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/japchae/s.jpg"
   }
  },
+ "kartoffelpuffer": {
+  "author": "webandi",
+  "hash": "c2d4295ba5ef0d61",
+  "kind": "dish",
+  "licence": "Pixabay Content License",
+  "page": "https://pixabay.com/photos/potato-pancakes-potatoes-pancakes-4816487/",
+  "pixabay_id": 4816487,
+  "reason": "close",
+  "source": "pixabay",
+  "urls": {
+   "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/kartoffelpuffer/l.jpg",
+   "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/kartoffelpuffer/m.jpg",
+   "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/kartoffelpuffer/s.jpg"
+  }
+ },
  "khao_pad_goong": {
   "author": "Huahom",
   "hash": "dfe8203423c83fc7",
@@ -432,6 +522,21 @@
    "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/khao_pad_goong/l.jpg",
    "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/khao_pad_goong/m.jpg",
    "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/khao_pad_goong/s.jpg"
+  }
+ },
+ "korean_doenjang_stew": {
+  "author": "lpegasu",
+  "hash": "b4ecd1d08a393a9e",
+  "kind": "dish",
+  "licence": "Pixabay Content License",
+  "page": "https://pixabay.com/photos/miso-food-cheonggukjang-korean-7593903/",
+  "pixabay_id": 7593903,
+  "reason": "clear",
+  "source": "pixabay",
+  "urls": {
+   "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/korean_doenjang_stew/l.jpg",
+   "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/korean_doenjang_stew/m.jpg",
+   "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/korean_doenjang_stew/s.jpg"
   }
  },
  "leek_potato_soup": {
@@ -719,6 +824,21 @@
    "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/ricotta_strawberry_toast/s.jpg"
   }
  },
+ "salmon_dill_potatoes": {
+  "author": "DanielaElenaTentis",
+  "hash": "e298864f8e2573b3",
+  "kind": "dish",
+  "licence": "Pixabay Content License",
+  "page": "https://pixabay.com/photos/salmon-fish-grilled-fish-grill-1485014/",
+  "pixabay_id": 1485014,
+  "reason": "close",
+  "source": "pixabay",
+  "urls": {
+   "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/salmon_dill_potatoes/l.jpg",
+   "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/salmon_dill_potatoes/m.jpg",
+   "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/salmon_dill_potatoes/s.jpg"
+  }
+ },
  "salmon_teriyaki": {
   "author": "Wow_Pho",
   "hash": "ebc0978ebc49906d",
@@ -777,6 +897,21 @@
    "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/smoked_salmon_eggs/l.jpg",
    "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/smoked_salmon_eggs/m.jpg",
    "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/smoked_salmon_eggs/s.jpg"
+  }
+ },
+ "smoky_salmon_chickpeas": {
+  "author": "cattalin",
+  "hash": "acdc8587d6a6332c",
+  "kind": "dish",
+  "licence": "Pixabay Content License",
+  "page": "https://pixabay.com/photos/new-years-eve-salmon-fish-seafood-518032/",
+  "pixabay_id": 518032,
+  "reason": "close; no chickpeas in shot",
+  "source": "pixabay",
+  "urls": {
+   "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/smoky_salmon_chickpeas/l.jpg",
+   "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/smoky_salmon_chickpeas/m.jpg",
+   "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/smoky_salmon_chickpeas/s.jpg"
   }
  },
  "smorrebrod": {
