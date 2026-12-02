@@ -11,6 +11,8 @@ Martin is out of usage. When he says to continue, start here. Add new requests b
 ## 3 Dec, just after midnight
 - **Live ~22:50 UTC:** recipe batch 06, 35 new recipes (262 in total). Every one of the 100 common fridge foods is now in 4 or more recipes, and balanced Vietnamese and Scandinavian dishes are no longer short.
 - **Dish photos:** 22 more published (27 dishes in the library), 24 left on the honest fallback because no photo was good enough. The publish workflow's "push the library back" step was fixed (it failed on a rebase).
+- **Live ~00:05:** recipe batch 07, 36 more (298 in total): healthy comfort dishes from cuisines that had few recipes (Spanish, Portuguese, German, Irish, Polish, Hungarian, Indonesian, Filipino, Peruvian, Brazilian, Argentinian, Caribbean, West African, Persian, Georgian and more).
+- **Dish photos: 74 dishes now have their own photo** (5 more rounds overnight). 92 have no good match on Pixabay and keep the fallback; a second photo source would help (your Unsplash key, Thu 18:00).
 - Base recipes: still no real request since they went live, so not yet seen live.
 
 ## 2 Dec night

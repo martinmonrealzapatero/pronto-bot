@@ -1,0 +1,90 @@
+{
+ "candidates": "tools/photos/runs/20261202-2248/candidates.json",
+ "judged_by": "Claude (project lead), 2 Dec 2026, sheets 001-006 of run 20261202-2248",
+ "picks": {
+  "finocchi_arance": {
+   "cell": "001-A1",
+   "reason": "clear"
+  },
+  "spinach_strawberry_feta_salad": {
+   "cell": "001-B1",
+   "reason": "close"
+  },
+  "pide": {
+   "cell": "001-C1",
+   "reason": "close"
+  },
+  "yaki_udon": {
+   "cell": "001-D3",
+   "reason": "close; with prawns"
+  },
+  "spicy_cabbage_fried_rice": {
+   "cell": "002-A5",
+   "reason": "close"
+  },
+  "ricotta_strawberry_toast": {
+   "cell": "002-C5",
+   "reason": "clear"
+  },
+  "lobio": {
+   "cell": "003-A3",
+   "reason": "close"
+  },
+  "frittata_zucchine": {
+   "cell": "003-B2",
+   "reason": "close"
+  },
+  "leek_potato_soup": {
+   "cell": "003-C2",
+   "reason": "clear"
+  },
+  "bratwurst_cabbage": {
+   "cell": "004-A1",
+   "reason": "clear"
+  },
+  "chicken_adobo": {
+   "cell": "004-B1",
+   "reason": "clear"
+  },
+  "banh_mi": {
+   "cell": "005-B1",
+   "reason": "close"
+  },
+  "crostini_mortadella": {
+   "cell": "005-C2",
+   "reason": "clear"
+  },
+  "pizza_margherita": {
+   "cell": "006-A2",
+   "reason": "clear"
+  },
+  "steamed_fish_ginger_cabbage": {
+   "cell": null,
+   "reason": "none"
+  },
+  "gozleme": {
+   "cell": null,
+   "reason": "lookalike"
+  },
+  "cacio_e_pepe": {
+   "cell": null,
+   "reason": "none"
+  },
+  "bresaola_rucola": {
+   "cell": null,
+   "reason": "none"
+  },
+  "kuku_sabzi": {
+   "cell": null,
+   "reason": "lookalike"
+  },
+  "brie_apple_tartine": {
+   "cell": null,
+   "reason": "none"
+  },
+  "baba_ganoush": {
+   "cell": null,
+   "reason": "lookalike"
+  }
+ }
+}
