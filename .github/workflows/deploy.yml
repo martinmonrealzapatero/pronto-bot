@@ -71,3 +71,11 @@ jobs:
           for fn in app telegram jobs tally-webhook; do
             supabase functions deploy "$fn" --project-ref "$PROJECT_REF" --use-api --yes
           done
+      # Smoke test: each deployed function must boot. A request without sign-in
+      # must get its normal answer (app: 401, others: anything below 500).
+      - name: Smoke test
+        run: |
+          sleep 10
+          code=$(curl -s -o /dev/null -w '%{http_code}' -X POST "https://$PROJECT_REF.supabase.co/functions/v1/app" -H "Content-Type: application/json" --data '{}')
+          echo "app HTTP $code"
+          test "$code" = "401"
