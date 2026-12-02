@@ -39,21 +39,31 @@ def words(text):
     return [w for w in re.findall(r"[a-zà-ü]+", text.lower()) if w not in STOP and len(w) > 2]
 
 
+UA = {"User-Agent": "Mozilla/5.0 (TavolaPhotoBot; +https://github.com/martinmonrealzapatero)"}
+DIAG = []
+
+
+def get(url):
+    return urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=30)
+
+
 def search(q):
     url = "https://pixabay.com/api/?" + urllib.parse.urlencode({
         "key": KEY, "q": q[:95], "image_type": "photo", "safesearch": "true", "min_width": 1200,
         "per_page": 30, "category": "food"})
     try:
-        return json.load(urllib.request.urlopen(url, timeout=30)).get("hits", [])
+        hits = json.load(get(url)).get("hits", [])
+        DIAG.append({"query": q, "hits": len(hits)})
+        return hits
     except Exception as e:
-        print("search failed:", q, type(e).__name__)
+        DIAG.append({"query": q, "error": f"{type(e).__name__} {getattr(e, 'code', '')}"})
         return []
     finally:
         time.sleep(0.8)  # well under 100 requests a minute
 
 
 def fetch(url):
-    return Image.open(io.BytesIO(urllib.request.urlopen(url, timeout=30).read())).convert("RGB")
+    return Image.open(io.BytesIO(get(url).read())).convert("RGB")
 
 
 def font(size):
@@ -90,7 +100,8 @@ def main():
                     continue
                 try:
                     img = fetch(h["webformatURL"])
-                except Exception:
+                except Exception as e:
+                    DIAG.append({"fetch_error": f"{type(e).__name__} {getattr(e, 'code', '')}"})
                     continue
                 ph = imagehash.phash(img)
                 if any(ph - o <= 6 for o in all_hashes):
@@ -130,7 +141,7 @@ def main():
     for v in result.values():
         for c in v["candidates"]:
             c.pop("_img", None)
-    json.dump({"sheets": sheets, "dishes": result}, open(os.path.join(OUT, "candidates.json"), "w"), indent=1)
+    json.dump({"sheets": sheets, "dishes": result, "diagnostics": DIAG[:200]}, open(os.path.join(OUT, "candidates.json"), "w"), indent=1)
     print(len(sheets), "sheets")
 
 

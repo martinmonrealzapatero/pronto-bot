@@ -1,0 +1,41 @@
+name: Dish photos publish
+# Step 2c: stores the photos Claude picked (tools/photos/picks.json) in the
+# public Supabase Storage bucket "photos" at 3 sizes, with credit and licence in
+# tools/photos/library.json. Starts when Claude pushes the branch photos/publish;
+# the updated library is pushed back to principles-and-app.
+on:
+  push:
+    branches: [photos/publish]
+permissions:
+  contents: write
+concurrency: photos
+env:
+  PROJECT_REF: icriegnfvpktzfllagnt
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install pillow imagehash
+      - name: Get the storage key (masked)
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          k=$(curl -sS "https://api.supabase.com/v1/projects/$PROJECT_REF/api-keys?reveal=true" -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" | jq -r '.[] | select(.name=="service_role") | .api_key')
+          test -n "$k"
+          echo "::add-mask::$k"
+          echo "SUPABASE_SERVICE_KEY=$k" >> "$GITHUB_ENV"
+      - name: Publish picks
+        env:
+          SUPABASE_URL: https://icriegnfvpktzfllagnt.supabase.co
+        run: python3 -u tools/photos/publish.py
+      - name: Push the library back
+        run: |
+          git config user.name "photos bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add tools/photos/library.json tools/photos/rejected.json
+          git commit -m "Photo library: published picks" || exit 0
+          git fetch origin principles-and-app
+          git rebase origin/principles-and-app
+          git push origin HEAD:principles-and-app
