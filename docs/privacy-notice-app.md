@@ -1,4 +1,4 @@
-<!-- App version of the notice. First published as a Google Doc on 13 November 2026; this version 1 December 2026 (photos of a pack's date; before that, 18 November: problem reports and ideas kept 30 days, nightly fixing with Claude, favourites, corrected dates, follow-ups). -->
+<!-- App version of the notice. First published as a Google Doc on 13 November 2026; this version 2 December 2026 (the last two weeks' meals keep ideas varied and balanced; 1 December: photos of a pack's date; before that, 18 November: problem reports and ideas kept 30 days, nightly fixing with Claude, favourites, corrected dates, follow-ups). -->
 # Project Tavola – Privacy Notice
 
 Last updated: 1 December 2026
@@ -22,7 +22,7 @@ You use the Tavola app, a website you can add to your phone's home screen, to se
 - **Sign-up answers:** your participant code, household type and size, age range, main supermarket, how you shop, how often you cook, what you would like help with, how much food you threw away last week, foods you dislike, and (only if you choose to share them) allergies and dietary pattern.
 - **Your settings with Pronto:** your time zone, when you want meal ideas, how long you usually spend cooking, and what you usually have for breakfast and how many mornings a week.
 - **Your receipts:** the photo or PDF you send, and the text taken from it (item names, prices, discounts, store and date). If you take a photo of a food's date in the app, the AI service reads only the date from it; we don't keep the photo, only the date you check and save.
-- **Your activity:** buttons you tap, meals you log and the ones you save as favourites (Pronto uses your favourites when it suggests meals), your replies and corrections (including dates you correct, which Pronto uses the next time you buy the same product), and whether you respond to messages.
+- **Your activity:** buttons you tap, meals you log and the ones you save as favourites (Pronto uses your favourites when it suggests meals; it also uses the meals you log and the ideas you pick in the last two weeks to keep your ideas varied and balanced, without storing any judgement about your eating), your replies and corrections (including dates you correct, which Pronto uses the next time you buy the same product), and whether you respond to messages.
 - **What you write to Pronto:** the AI service reads it, with the names of the foods on your list, so Pronto can reply. Pronto needs your messages to work. For our analysis we keep the type of request (for example, a change in servings), not your exact words.
 - **Your feedback:** answers to check-in questions and notes from any interview.
 - **Estimates of what is left:** Pronto keeps its own estimate of how much of each pack is left, from your receipts and meals; it shows you only whether a pack is unopened, opened, low or gone.

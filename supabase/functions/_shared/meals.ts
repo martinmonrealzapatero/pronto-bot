@@ -342,7 +342,15 @@ export async function sendIdeas(
     tags: o.tags ?? { veg: 0, protein: "none", carb: "none", fried: false, rich: false } as Tags,
     foodsDays: o.item_ids.map((id) => { const it = safe.find((i) => i.id === id); return it && !it.is_staple ? daysLeft(it.est_use_by) : null; }),
   })) as (Option & Candidate)[];
-  const { picked, dropped } = choose(cands, ctx, 3, scoring);
+  // If scoring ever fails, the ideas still go out in the model's order (within the time limit).
+  let res: ReturnType<typeof choose<(Option & Candidate)>>;
+  try {
+    res = choose(cands, ctx, 3, scoring);
+  } catch (e) {
+    logError("scoring", e);
+    res = { picked: cands.filter((x) => x.minutes <= minutes).slice(0, 3).map((x) => ({ ...x, score: 0, usesToday: false })), dropped: [] };
+  }
+  const { picked, dropped } = res;
   await logEvent(p.id, "ideas_scored", {
     candidates: first.length, kept: options.length, shown: picked.length, over_time: dropped.length,
     today_food: todayFoods.length > 0, today_shown: picked.filter((x) => x.usesToday).length,
