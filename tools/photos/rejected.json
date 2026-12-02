@@ -1,5 +1,19 @@
 {
+ "banana_oat_pancakes": "lookalike",
+ "brie_apple_toast": "none",
+ "cilbir": "none",
+ "gambas_ajillo": "lookalike",
+ "gyeran_mari": "lookalike",
+ "hummus_with_meat": "lookalike",
+ "keema_matar": "lookalike",
  "khai_jiao": "lookalike",
  "larb_gai": "none",
- "thai_cucumber_salad": "lookalike"
+ "linguine_gamberi": "none",
+ "pesto_chicken_tray_bake": "lookalike; A5 is raw chicken",
+ "piadina_crudo": "none",
+ "piselli_e_uova": "none",
+ "saltimbocca": "none",
+ "sopa_de_tortilla": "none",
+ "thai_cucumber_salad": "lookalike",
+ "tortellini_in_brodo": "lookalike; all in sauce, none in broth"
 }
