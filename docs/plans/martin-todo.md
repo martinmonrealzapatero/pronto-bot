@@ -3,10 +3,14 @@
 Martin is out of usage. When he says to continue, start here. Add new requests below as he sends them.
 
 ## Pending list (kept up to date by Claude; newest decisions first)
+- **Waiting on Martin (2 Dec evening): the meal-scoring design** (project doc pronto/meal-scoring-design.md, 7 yes-or-no questions with recommended answers; mockup of the "Use today" badge). No new recipe batch until he answers.
 - **Parked until Martin says go (2 Dec): paid re-checks.** Any re-run of the 30-request check on the real model (about $0.45 each). Needed after the recipe base is wired into ideas. Until then, use the free stand-in only.
 - **Martin's standing approvals (2 Dec):** Claude deploys server changes itself when they pass every check, don't change how the app looks, and have a backup branch first (push `deploy/test-run`; the database change goes in `.github/deploy-migration.txt`). Changes to the look: mockup to Martin first. Spending money: ask.
 - **Martin doesn't test on his phone; Claude verifies itself** and involves him only for money, the look, or pivotal design or function decisions.
 - Older open items: notifications that say what they're about (privacy sentence), Unsplash/Pexels keys (superseded by Pixabay), Cook with me design, colour-coded buttons (later), Tally sign-up questions and privacy link.
+
+## 2 Dec evening
+- **Live:** step 1 ideas (15:17); 200 recipes in the recipes table; photo pipeline (Pixabay → contact sheets judged by Claude → 3 sizes in the public Storage bucket "photos" with credits); first 5 dish photos published, 3 dishes left on the honest fallback.
 
 ## 2 Dec afternoon: ideas match the request, recipe base started
 - **Real-model check passed (15:15):** 80 of 80 typed ideas meet the request or say honestly why not; Italian 4 of 40 in Anything; $0.45. Scores: supabase/functions/tests/real/results/real-20261202-1415/SCORES.md.
