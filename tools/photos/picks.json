@@ -1,5 +1,74 @@
 {
- "candidates": "tools/photos/runs/20261202-2258/candidates.json",
- "judged_by": "(none pending; picks kept in runs/<stamp>/picks.json)",
- "picks": {}
+ "candidates": "tools/photos/runs/20261202-2307/candidates.json",
+ "judged_by": "Claude (project lead), sheets of run 20261202-2307",
+ "picks": {
+  "panino_prosciutto_mozzarella": {
+   "cell": null,
+   "reason": "none"
+  },
+  "baked_fennel_parmesan": {
+   "cell": "001-B4",
+   "reason": "close"
+  },
+  "gnocchi_speck_mascarpone": {
+   "cell": null,
+   "reason": "lookalike"
+  },
+  "couscous_roast_veg_feta": {
+   "cell": null,
+   "reason": "none"
+  },
+  "gnocchi_gorgonzola": {
+   "cell": null,
+   "reason": "none"
+  },
+  "mac_and_cheese": {
+   "cell": "002-B1",
+   "reason": "close"
+  },
+  "pasta_lentils_tomato": {
+   "cell": null,
+   "reason": "none"
+  },
+  "ravioli_burro_salvia": {
+   "cell": "002-D3",
+   "reason": "close"
+  },
+  "tagliatelle_speck_courgette": {
+   "cell": null,
+   "reason": "none"
+  },
+  "menemen": {
+   "cell": "003-B1",
+   "reason": "clear"
+  },
+  "prawn_saganaki": {
+   "cell": null,
+   "reason": "lookalike"
+  },
+  "pizza_mortadella_ricotta": {
+   "cell": null,
+   "reason": "lookalike"
+  },
+  "black_bean_soup": {
+   "cell": null,
+   "reason": "none"
+  },
+  "bresaola_fennel_orange_salad": {
+   "cell": null,
+   "reason": "none"
+  },
+  "bean_quesadilla": {
+   "cell": "004-C1",
+   "reason": "clear"
+  },
+  "chkmeruli": {
+   "cell": null,
+   "reason": "lookalike"
+  },
+  "falafel_wrap": {
+   "cell": "005-A5",
+   "reason": "close"
+  }
+ }
 }
