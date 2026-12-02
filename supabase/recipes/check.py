@@ -82,7 +82,7 @@ UNDERCOOKED = re.compile(r"to your liking|runny|soft[- ]?(boiled|yolk|set)|jammy
 NEGATED = re.compile(r"\b(?:no|not|never|without|nothing|none|\w+n't)\b(?:\s+(?:longer|any|more|trace|sign|of|the|a|bit|is|are|still|left|liquid|or))*\s+(?:runny|jammy|pink|rare)\b", re.I)
 SERVED_RAW = re.compile(r"\b(serve[sd]?|eat(en)?|enjoy(ed)?)\s+(it\s+)?raw\b|\bcrud[oa]\b|carpaccio", re.I)
 COOKED_CUE = re.compile(r"cooked through|no (longer )?pink|until (fully )?(cooked|set|firm|opaque|done)|fully (cooked|set)|piping hot|hard[- ]boiled|\bopaque\b|flakes? easily|75 ?°C|set all the way", re.I)
-NON_METRIC = re.compile(r"\bcups?\b|\boz\b|ounces?|\blbs?\b|pounds?|°F|fahrenheit|\binch(es)?\b|quarts?|pints?|sticks? of butter", re.I)
+NON_METRIC = re.compile(r"\bcups?\b|\boz\b|ounces?|\blbs?\b|pounds?|°F|fahrenheit|\binch(es)?\b|\bquarts?\b|\bpints?\b|sticks? of butter", re.I)
 
 
 def words_hit(text, words):

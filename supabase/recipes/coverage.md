@@ -1,83 +1,104 @@
 # Recipe base coverage
 
-100 recipes.
+200 recipes.
 
 ## Cuisines
 
+- italian: 50
 - mexican: 12
+- french: 12
 - indian: 11
+- british: 11
 - japanese: 10
+- greek: 9
 - thai: 8
 - chinese: 8
-- greek: 8
-- middle_eastern: 7
+- middle_eastern: 8
+- spanish: 8
 - turkish: 7
 - korean: 6
+- american: 6
 - north_african: 5
 - vietnamese: 4
+- german: 3
+- scandinavian: 3
 - indonesian: 2
 - peruvian: 2
 - persian: 2
+- georgian: 2
+- portuguese: 2
 - filipino: 1
 - caribbean: 1
 - brazilian: 1
 - argentinian: 1
 - ethiopian: 1
 - west_african: 1
-- spanish: 1
-- georgian: 1
+- irish: 1
+- central_european: 1
+- eastern_european: 1
 
 ## Moods (requests)
 
-- cold: 4  GAP
-- comfort: 29
-- cosy: 17
-- creamy: 8
-- crunchy: 13
-- festive: 3  GAP
-- filling: 0  GAP
-- fresh: 18
-- hearty: 19
-- high_protein: 10
-- light: 20
-- quick: 24
-- smoky: 7  GAP
-- spicy: 26
-- sweet: 5  GAP
-- warm: 86
-- zesty: 14
+- cold: 17
+- comfort: 66
+- cosy: 38
+- creamy: 23
+- crunchy: 19
+- festive: 6  GAP
+- filling: 12
+- fresh: 37
+- hearty: 34
+- high_protein: 13
+- light: 42
+- quick: 54
+- smoky: 8
+- spicy: 31
+- sweet: 15
+- warm: 165
+- zesty: 17
 
 ## Kinds
 
-- soup: 10
+- soup: 21
+- salad: 14
+- stew: 14
+- pasta: 12
+- meat_plate: 10
 - curry: 9
-- stew: 9
-- salad: 8
-- rice: 7
+- fish_plate: 9
+- rice: 8
+- omelette: 7
+- eggs: 7
 - stir_fry: 6
-- omelette: 5
-- eggs: 5
-- meat_plate: 4
-- fish_plate: 4
+- gratin: 6
+- toast: 6
+- legumes: 5
+- sandwich: 5
 - bowl: 4
-- legumes: 4
-- wrap: 3
+- wrap: 4
+- tray_bake: 4
+- roast: 4
+- fritters: 3
+- cutlet: 3
+- pancakes: 3
+- meatballs: 3
+- flatbread: 3
+- filled_pasta: 3
+- risotto: 3
+- porridge: 3
 - noodles: 2
 - skewers: 2
 - tacos: 2
-- tray_bake: 2
 - dip: 2
-- roast: 2
-- flatbread: 2
-- fritters: 1
-- cutlet: 1
-- pancakes: 1
-- sandwich: 1
+- pie: 2
+- gnocchi: 2
+- pizza: 2
+- tart: 2
+- dessert: 2
 - quesadilla: 1
-- meatballs: 1
-- pie: 1
-- gratin: 1
+- dumplings: 1
+- burger: 1
 
 ## Common foods (recipes using each; target 4+)
 
-36 of 100 foods are in 4 or more recipes. Gaps first: cherry_tomato (1), aubergine (3), rocket (0), broccoli (2), cauliflower (1), celery (1), leek (0), green_beans (3), peas (3), fennel (0), pumpkin (2), apple (0), banana (0), orange (1), strawberries (0), kiwi (0), basil (1), milk (2), greek_yogurt (2), mozzarella (1), parmesan (2), pecorino (0), ricotta (0), mascarpone (0), cream (3), soft_cheese (1), gorgonzola (0), hard_cheese (3), brie (0), burger (0), pork_loin (2), sausage (2), turkey (0), salmon (1), white_fish (3), tuna_tin (1), ham (0), prosciutto (0), salami (0), pancetta (1), speck (0), bresaola (0), mortadella (0), hummus (1), olives (2), smoked_salmon (0), fresh_pasta (0), filled_pasta (0), gnocchi (0), sliced_bread (0), pastry (1), pizza_dough (1), passata (3), dry_pasta (2), pesto (0), couscous (3), mayonnaise (3), mustard (0), jam (0), honey (3), tomato_paste (2), white_wine (0), oats (0), breadcrumbs (1)
+68 of 100 foods are in 4 or more recipes. Gaps first: cauliflower (3), leek (3), fennel (3), banana (2), orange (3), strawberries (3), kiwi (2), ricotta (3), mascarpone (1), soft_cheese (3), gorgonzola (1), brie (1), burger (1), turkey (1), salmon (3), prosciutto (2), salami (1), speck (1), bresaola (1), mortadella (1), hummus (2), smoked_salmon (2), fresh_pasta (2), filled_pasta (3), gnocchi (2), pastry (3), pizza_dough (3), pesto (1), couscous (3), jam (2), tomato_paste (3), oats (3)
