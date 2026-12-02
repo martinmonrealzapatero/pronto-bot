@@ -1,0 +1,9 @@
+# photo_keys for the next candidates run (one per line)
+pad_kra_pao
+khao_pad_goong
+thai_green_curry
+thai_red_curry_pumpkin
+thai_cucumber_salad
+larb_gai
+khai_jiao
+tom_kha_gai

@@ -1,0 +1,32 @@
+name: Dish photo candidates (Pixabay)
+# Step 2c: search, filter, dedupe and build contact sheets for the dishes in
+# tools/photos/queue.txt. No AI here. Starts when Claude pushes the branch
+# photos/run. Sheets and candidates.json are pushed to the branch photos/sheets
+# (under tools/photos/sheets/<date-time>/), where Claude reads and judges them.
+on:
+  push:
+    branches: [photos/run]
+permissions:
+  contents: write
+concurrency: photos
+jobs:
+  candidates:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install pillow imagehash
+      - name: Build candidates and sheets
+        env:
+          PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
+        run: python3 -u tools/photos/candidates.py "$RUNNER_TEMP/sheets"
+      - name: Push sheets to photos/sheets
+        run: |
+          dest="tools/photos/sheets/$(date -u +%Y%m%d-%H%M)"
+          mkdir -p "$dest" && cp "$RUNNER_TEMP"/sheets/* "$dest"/
+          git config user.name "photos bot"
+          git config user.email "actions@users.noreply.github.com"
+          git checkout -b photos/sheets
+          git add "$dest"
+          git commit -m "Photo sheets $(date -u +%F)"
+          git push -f origin photos/sheets
