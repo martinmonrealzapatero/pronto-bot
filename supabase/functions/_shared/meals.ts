@@ -22,6 +22,7 @@ import { logError } from "./log.ts";
 import { planFor, planLine } from "./plan.ts";
 import type { Plan } from "./plan-core.ts";
 import { freezeButtons } from "./freezer.ts";
+import { baseLines, pickBase, type BaseRecipe } from "./base-recipes.ts";
 import { choose, needs as scoringNeeds, scoringFrom, type Candidate, type Context, type PastMeal, type Tags, balanceScore } from "./scoring.ts";
 
 type P = {
@@ -38,10 +39,12 @@ type Option = {
   to_buy?: { item: string; why: string }[];
   // Scoring facts (meal-scoring design, Martin 2 Dec), kept with the suggestion for the week's memory.
   kind?: string; cuisine?: string; tags?: Tags; balance?: number; use_today?: boolean; score?: number;
+  base?: string; // id of the cookbook recipe it was built on, if any
 };
 type RawOption = {
   title: string; emoji: string; minutes: number; reason: string; ingredients: number[]; to_buy?: { item: string; why: string }[];
   kind?: string; cuisine?: string; veg?: number; protein?: string; carb?: string; fried?: boolean; rich?: boolean;
+  base?: string;
 };
 
 const SYSTEM = `${PRINCIPLES}
@@ -86,6 +89,7 @@ const SCHEMA = {
           carb: { type: "string", enum: ["whole", "refined", "potato", "none"] },
           fried: { type: "boolean" },
           rich: { type: "boolean" },
+          base: { type: "string" },
           to_buy: {
             type: "array",
             items: {
@@ -96,7 +100,7 @@ const SCHEMA = {
             },
           },
         },
-        required: ["title", "emoji", "minutes", "reason", "ingredients", "to_buy", "kind", "cuisine", "veg", "protein", "carb", "fried", "rich"],
+        required: ["title", "emoji", "minutes", "reason", "ingredients", "to_buy", "kind", "cuisine", "veg", "protein", "carb", "fried", "rich", "base"],
         additionalProperties: false,
       },
     },
@@ -253,6 +257,22 @@ export async function sendIdeas(
   const need = scoringNeeds(ctx, scoring);
   const todayFoods = safe.filter((i) => !i.is_staple && !["pantry", "drink"].includes(i.food_group) && daysLeft(i.est_use_by) === 0);
 
+  // Base recipes from the cookbook as inspiration (meal-scoring design, section 5): picked in
+  // code from the safe foods only, with the blocklist and refusals applied to each recipe.
+  const day = new Intl.DateTimeFormat("en-CA", { timeZone: tz }).format(new Date());
+  let basePicks = pickBase(await loadCookbook(), safe.map((i) => ({
+    name: i.name, food_group: i.food_group, days: i.is_staple ? null : daysLeft(i.est_use_by), staple: i.is_staple,
+  })), {
+    slot, minutes, request: opts.request ?? "", mood, allowBuying: !!opts.allowBuying,
+    avoidTitles: [...recent.map((r) => String(r.dish_name)), ...shown, ...(opts.avoid ?? []), ...week.cooked],
+    isOut: (t) => isBlocked(t, blocked) || (refused.length > 0 && mentionsRefused(t, refused)),
+    allergenWord: (tag) => allergenWords(tag)[0] ?? tag,
+    day,
+  });
+  // When they asked about a food, only recipes that use it.
+  if (askedFor.length) basePicks = basePicks.filter((b) => b.have.some((h) => askedIds.has(safe[h.index]?.id)));
+  const baseIds = new Set(basePicks.map((b) => b.recipe.id));
+
   const list = safe
     .map((i, n) => {
       const days = daysLeft(i.est_use_by);
@@ -281,6 +301,7 @@ export async function sendIdeas(
     opts.allowBuying
       ? "Buying is allowed: each meal may add up to 3 foods to buy (to_buy), each with one short line on why it makes the meal better. The main ingredients still come from the list."
       : "",
+    baseLines(basePicks),
     `Foods:\n${list}`,
   ].filter(Boolean).join("\n");
 
@@ -314,6 +335,8 @@ export async function sendIdeas(
       safe, blocked, urgent, !!opts.allowBuying,
     ));
   }
+  // A base id is kept only if it was one of the recipes listed.
+  for (const o of options) if (o.base && !baseIds.has(o.base)) o.base = undefined;
   // All ideas follow the plan (Martin: all 3). If none does, the ideas still go out.
   if (planIds.size) {
     const onPlan = options.filter((o) => o.item_ids.some((id) => planIds.has(id)));
@@ -355,6 +378,7 @@ export async function sendIdeas(
     candidates: first.length, kept: options.length, shown: picked.length, over_time: dropped.length,
     today_food: todayFoods.length > 0, today_shown: picked.filter((x) => x.usesToday).length,
     health_need: need.health, balanced_shown: picked.filter((x) => balanceScore(x.tags) >= scoring.balancedAt).length,
+    base_listed: basePicks.length, base_used: options.filter((o) => o.base).length, base_shown: picked.filter((x) => x.base).length,
   });
   const chosen: Option[] = picked.map(({ main: _m, foodsDays: _f, usesToday, score, ...o }) => {
     const opt = { ...o, score, balance: balanceScore(o.tags as Tags), use_today: usesToday } as Option;
@@ -446,6 +470,7 @@ function checkOptions(
       kind: String(o.kind ?? "other").toLowerCase().trim(),
       cuisine: String(o.cuisine ?? "").toLowerCase().trim().replace(/[\s-]+/g, "_"),
       tags: guardTags(o, used, `${o.title} ${o.reason}`),
+      base: String(o.base ?? "").trim() || undefined,
     });
   }
   return options;
@@ -804,6 +829,21 @@ export function recipeButtons(suggestionId: string) {
   ]];
 }
 
+
+// The cookbook (recipes table), read once per server instance for 10 minutes.
+// It holds no personal data. If it can't be read, ideas go out without it.
+let cookbook: { at: number; rows: BaseRecipe[] } | null = null;
+async function loadCookbook(): Promise<BaseRecipe[]> {
+  if (cookbook && Date.now() - cookbook.at < 10 * 60_000) return cookbook.rows;
+  try {
+    const rows = await sql`select id, title, cuisine, kind, minutes, moods, foods, extras, allergens, steps from recipes`;
+    cookbook = { at: Date.now(), rows: rows as unknown as BaseRecipe[] };
+  } catch (e) {
+    logError("cookbook", e);
+    cookbook = { at: Date.now(), rows: [] };
+  }
+  return cookbook.rows;
+}
 
 // Balance tags from the model, held back by what code can see (meal-scoring design):
 // no veg claimed without a vegetable used, fried words mean fried.

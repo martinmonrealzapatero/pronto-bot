@@ -140,9 +140,25 @@ def user_message(items, request=None, shown=(), refused=(), asked_for=(), health
         f"Request (the brief: every meal meets all of it): What I want: {request}" if request else "",
         f"They don't want: {', '.join(refused)}. No idea may contain it, not even as a small side; this beats the plan." if refused else "",
         f"They asked about {', '.join(i['name'].lower() for i in asked_for)}: every idea uses at least one of these (list it in item_ids), not all of them." if asked_for else "",
+        base_lines(items, request, shown, refused),
         "Foods:\n" + food_list(items),
     ]
     return "\n".join(p for p in parts if p)
+
+
+def base_lines(items, request, shown, refused):
+    """The cookbook lines, from the real code (tools/recipes/base-cli.ts). BASE=0 turns them off."""
+    if os.environ.get("BASE") == "0":
+        return ""
+    import subprocess
+    root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(HERE))))
+    out = subprocess.run(["node", "--experimental-strip-types", os.path.join(root, "tools", "recipes", "base-cli.ts")],
+                         input=json.dumps({"items": items, "request": request or "", "minutes": minutes_asked(request) or 30,
+                                           "mood": "custom" if request else "anything", "shown": list(shown), "refused": list(refused)}),
+                         capture_output=True, text=True)
+    if out.returncode:
+        raise SystemExit(out.stderr[-800:])
+    return out.stdout
 
 
 def prompt(system, user):

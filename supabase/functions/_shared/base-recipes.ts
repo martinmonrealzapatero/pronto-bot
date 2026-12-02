@@ -1,0 +1,198 @@
+// Base recipes as inspiration for meal ideas (meal-scoring design, section 5, Martin 2 Dec).
+// Code picks up to 10 recipes from the cookbook (the recipes table) that fit the
+// request and the kitchen, and lists them in the idea prompt. The model may build
+// on one (and says which) or invent its own. Pure: no database, tested in
+// tools/recipes/base.test.ts. Safety stays in code: a recipe that names anything
+// on the person's blocklist is never listed, and every idea is checked again after.
+import { FOOD_KEYS } from "./food-keys.ts";
+
+export type BaseRecipe = {
+  id: string; title: string; cuisine: string; kind: string; minutes: number;
+  moods: string[]; foods: string[]; extras: string[]; allergens: string[]; steps: string[];
+};
+export type KitchenFood = { name: string; food_group: string; days: number | null; staple: boolean };
+export type BaseAsk = {
+  slot: "breakfast" | "lunch" | "dinner";
+  minutes: number;
+  request: string;
+  mood: string;
+  allowBuying: boolean;
+  avoidTitles: string[]; // recent dishes and ideas already shown
+  isOut: (text: string) => boolean; // blocklist and refusals, in code
+  allergenWord: (tag: string) => string; // a word the blocklist uses for this allergen
+  day: string; // YYYY-MM-DD, so ties rotate from day to day
+};
+export type BasePick = { recipe: BaseRecipe; have: { key: string; index: number }[]; missing: string[]; score: number };
+
+// Foods a recipe uses in small amounts: not counted as missing (the model leaves them out if absent).
+const BASICS = new Set([
+  "garlic", "onion", "lemon", "basil", "parsley", "butter", "stock", "flour", "sugar", "soy_sauce", "mayonnaise",
+  "mustard", "honey", "tomato_paste", "vinegar", "white_wine", "breadcrumbs",
+]);
+const FILLED = /tortellini|ravioli|cappelletti|mezzelune|agnolotti|margherite|girasoli|fagottini/i;
+const BREAKFAST_KINDS = new Set(["porridge", "pancakes", "toast", "eggs", "omelette"]);
+const NOT_INGREDIENTS = new Set(["chilled_ready"]); // ready dishes are meals, not ingredients
+
+const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const TERMS = FOOD_KEYS.flatMap((f) => f.terms.map((t) => ({ key: f.key, re: new RegExp(`(^|[^a-zà-ù])${esc(t)}(e?s)?(?=$|[^a-zà-ù])`, "i"), len: t.length })));
+
+// The recipe food key for one kitchen food, or null. The head noun wins: in
+// "Apple Greek yoghurt" the match that ends last (greek yoghurt) is the food;
+// ties go to the longer term ("parma ham" beats "ham").
+function keyOf(part: string): { key: string; end: number } | null {
+  let best: { key: string; end: number; len: number } | null = null;
+  for (const t of TERMS) {
+    const m = t.re.exec(part);
+    if (!m) continue;
+    const end = m.index + m[0].length;
+    if (!best || end > best.end || (end === best.end && t.len > best.len)) best = { key: t.key, end, len: t.len };
+  }
+  return best && { key: best.key, end: best.end };
+}
+
+export function foodKeys(name: string, foodGroup: string): string[] {
+  const keys: string[] = [];
+  // "Peas and onions" is two foods.
+  for (const part of name.toLowerCase().split(/\s+(?:and|e|&)\s+/)) {
+    const m = keyOf(part.trim());
+    if (!m) continue;
+    // A ready dish counts only when its head noun is a food ("Genovese pesto"),
+    // never through a word inside it ("Prawn curry onigiri").
+    if (NOT_INGREDIENTS.has(foodGroup) && m.end < part.trim().length) continue;
+    let key = m.key;
+    if (foodGroup === "fresh_pasta" && ["dry_pasta", "fresh_pasta", "filled_pasta"].includes(key)) {
+      key = FILLED.test(name) ? "filled_pasta" : "fresh_pasta";
+    }
+    if (!keys.includes(key)) keys.push(key);
+  }
+  return keys;
+}
+
+const LABEL = new Map(FOOD_KEYS.map((f) => [f.key, f.label.replace(/\s*\(.*?\)/, "")]));
+export const foodLabel = (key: string) => LABEL.get(key) ?? key.replace(/_/g, " ");
+
+// All the words a recipe could be blocked by: title, foods, extras, steps and
+// one word per allergen it lists (so a gluten allergy blocks a recipe tagged gluten).
+export function recipeText(r: BaseRecipe, allergenWord: (tag: string) => string): string {
+  return [r.title, ...r.foods.map(foodLabel), ...r.foods.map((f) => f.replace(/_/g, " ")), ...r.extras, ...r.steps,
+    ...r.allergens.map(allergenWord)].join(" ; ");
+}
+
+// "something Thai", "Middle Eastern", "Asian": cuisines named in the request.
+const GROUPS: Record<string, string[]> = {
+  asian: ["thai", "vietnamese", "chinese", "japanese", "korean", "indonesian", "filipino", "indian"],
+  "east asian": ["chinese", "japanese", "korean"],
+  "south east asian|southeast asian": ["thai", "vietnamese", "indonesian", "filipino"],
+  "latin american|latin|south american": ["mexican", "peruvian", "brazilian", "argentinian", "caribbean"],
+  mediterranean: ["italian", "greek", "spanish", "turkish", "middle_eastern", "north_african", "french", "portuguese"],
+  african: ["north_african", "west_african", "ethiopian"],
+  arab: ["middle_eastern", "north_african"],
+  european: ["italian", "spanish", "portuguese", "french", "greek", "british", "irish", "german", "central_european", "scandinavian", "eastern_european"],
+  nordic: ["scandinavian"],
+  levantine: ["middle_eastern"],
+};
+const COUNTRY: Record<string, string> = {
+  italy: "italian", italiano: "italian", spain: "spanish", france: "french", greece: "greek", india: "indian",
+  thailand: "thai", china: "chinese", japan: "japanese", korea: "korean", mexico: "mexican", peru: "peruvian",
+  vietnam: "vietnamese", persia: "persian", iran: "persian", germany: "german", ethiopia: "ethiopian", brazil: "brazilian",
+};
+export function cuisinesAsked(request: string, all: string[]): { list: string[]; group: boolean } {
+  const t = request.toLowerCase();
+  const has = (w: string) => new RegExp(`\\b(?:${w.replace(/_/g, "[ -]?")})\\b`).test(t);
+  const out = new Set(all.filter((c) => has(c)));
+  for (const [c, cuisine] of Object.entries(COUNTRY)) if (has(c)) out.add(cuisine);
+  let group = false;
+  for (const [g, cs] of Object.entries(GROUPS)) {
+    if (has(g)) { group = true; cs.filter((c) => all.includes(c)).forEach((c) => out.add(c)); }
+  }
+  return { list: [...out], group: group || out.size > 1 };
+}
+
+function jitter(id: string, day: string): number {
+  let h = 2166136261;
+  for (const ch of id + day) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
+  return ((h >>> 0) % 1000) / 2000; // 0 to 0.5: only breaks near-ties
+}
+
+export function pickBase(recipes: BaseRecipe[], kitchen: KitchenFood[], ask: BaseAsk, max = 10): BasePick[] {
+  // Where each recipe food key sits in the numbered food list, most urgent first.
+  const where = new Map<string, number[]>();
+  kitchen.forEach((k, i) => {
+    for (const key of foodKeys(k.name, k.food_group)) where.set(key, [...(where.get(key) ?? []), i]);
+  });
+  const avoid = ask.avoidTitles.map((t) => t.toLowerCase().trim()).filter(Boolean);
+  const req = ask.request.toLowerCase();
+  const { list: asked, group } = cuisinesAsked(req, [...new Set(recipes.map((r) => r.cuisine))]);
+  const quick = ask.mood === "quick" || /\bquick|fast|veloce|\d+\s*min/.test(req);
+  const light = ask.mood === "light" || /\blight|fresh|leggero/.test(req);
+
+  const scored: BasePick[] = [];
+  for (const r of recipes) {
+    if (r.minutes > ask.minutes) continue; // the time limit is a hard rule
+    const breakfast = BREAKFAST_KINDS.has(r.kind);
+    if (ask.slot === "breakfast" ? !breakfast : r.kind === "porridge" || r.kind === "pancakes") continue;
+    if (r.kind === "dessert") continue;
+    const title = r.title.toLowerCase();
+    if (avoid.some((a) => a === title || a.includes(title) || title.includes(a))) continue;
+    if (ask.isOut(recipeText(r, ask.allergenWord))) continue;
+    if (asked.length && !asked.includes(r.cuisine)) continue;
+
+    const have: { key: string; index: number }[] = [];
+    const missing: string[] = [];
+    for (const f of r.foods) {
+      const at = where.get(f);
+      if (at?.length) have.push({ key: f, index: at[0] });
+      else if (!BASICS.has(f)) missing.push(f);
+    }
+    // At least one real food of theirs (not a basic, not a may-have staple).
+    const real = have.filter((h) => !BASICS.has(h.key) && !kitchen[h.index].staple);
+    if (!real.length) continue;
+    if (missing.length > (ask.allowBuying ? 2 : 1)) continue;
+
+    let score = 0;
+    for (const h of real) {
+      const d = kitchen[h.index].days;
+      // Using food up leads (weight 35 of 100 in scoring): a food due today or tomorrow outweighs several that keep.
+      score += d === null ? 0.25 : d <= 0 ? 5 : d <= 1 ? 4 : d <= 3 ? 2 : 0.5;
+    }
+    score -= 2 * missing.length;
+    if (quick && r.moods.includes("quick")) score += 1.5;
+    if (light && (r.moods.includes("light") || r.moods.includes("fresh"))) score += 1.5;
+    for (const m of ["warm", "comfort", "hearty", "spicy", "crunchy", "creamy", "zesty", "cosy", "fresh", "cold"]) {
+      if (req.includes(m) && r.moods.includes(m)) score += 1;
+    }
+    if (req && req.split(/\W+/).filter((w) => w.length > 3).some((w) => title.includes(w))) score += 2;
+    scored.push({ recipe: r, have, missing, score: score + jitter(r.id, ask.day) });
+  }
+  scored.sort((a, b) => b.score - a.score);
+
+  // Spread: at most 2 per cuisine (unless one cuisine was asked for) and 2 per kind.
+  const picked: BasePick[] = [];
+  const perCuisine = new Map<string, number>();
+  const perKind = new Map<string, number>();
+  for (const s of scored) {
+    if (picked.length >= max) break;
+    const c = perCuisine.get(s.recipe.cuisine) ?? 0;
+    const k = perKind.get(s.recipe.kind) ?? 0;
+    if ((group || !asked.length) && c >= 2 || k >= 2) continue;
+    picked.push(s);
+    perCuisine.set(s.recipe.cuisine, c + 1);
+    perKind.set(s.recipe.kind, k + 1);
+  }
+  return picked;
+}
+
+// The prompt lines. Their foods are given by number from the food list.
+export function baseLines(picks: BasePick[]): string {
+  if (!picks.length) return "";
+  const lines = picks.map((p) => {
+    const r = p.recipe;
+    const nums = [...new Set(p.have.map((h) => h.index))].join(", ");
+    const miss = p.missing.length ? `; not in their kitchen: ${p.missing.map(foodLabel).join(", ").toLowerCase()}` : "";
+    return `- ${r.id}: ${r.title} (${r.cuisine.replace(/_/g, " ")}, ${r.kind.replace(/_/g, " ")}, ${r.minutes} min; their foods: ${nums}${miss})`;
+  });
+  return [
+    "Pronto's cookbook: tested home recipes that fit their kitchen. Build most meals on one of these when it fits the request (adapt it to their foods: leave out or stand in for what they don't have, and say so in the reason), and set base to its id. For a meal of your own, base is \"\".",
+    ...lines,
+  ].join("\n");
+}
