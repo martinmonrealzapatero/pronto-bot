@@ -29,8 +29,9 @@ jobs:
           echo "::add-mask::$t"
           echo "PHOTOS_UPLOAD_TOKEN=$t" >> "$GITHUB_ENV"
           printf 'PHOTOS_UPLOAD_TOKEN=%s\n' "$t" > /tmp/t.env
-          supabase secrets set --env-file /tmp/t.env --project-ref "$PROJECT_REF" > /dev/null
+          supabase secrets set --env-file /tmp/t.env --project-ref "$PROJECT_REF" > "$RUNNER_TEMP/token.log" 2>&1 || { rm -f /tmp/t.env; echo "secrets set failed" >> "$RUNNER_TEMP/token.log"; exit 1; }
           rm -f /tmp/t.env
+          echo "token set" >> "$RUNNER_TEMP/token.log"
           sleep 20
       - name: Publish picks
         env:
@@ -60,6 +61,6 @@ jobs:
           git config user.email "actions@users.noreply.github.com"
           git checkout -q --orphan photos/status
           git rm -rq --cached . > /dev/null 2>&1 || true
-          cp "$RUNNER_TEMP/publish.log" status.log 2>/dev/null || echo "no log" > status.log
+          { cat "$RUNNER_TEMP/token.log" 2>/dev/null || echo "no token log"; cat "$RUNNER_TEMP/publish.log" 2>/dev/null || echo "no publish log"; } | grep -v -i "token=" > status.log
           git add status.log && git commit -qm "publish status $(date -u +%F-%H%M)"
           git push -qf origin photos/status
