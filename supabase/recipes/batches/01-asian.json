@@ -1,0 +1,2324 @@
+{
+ "recipes": [
+  {
+   "id": "thai-basil-chicken",
+   "title": "Thai basil chicken with rice",
+   "cuisine": "thai",
+   "region": "Central Thailand",
+   "kind": "stir_fry",
+   "minutes": 20,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "quick",
+    "spicy",
+    "warm",
+    "high_protein"
+   ],
+   "foods": [
+    "chicken_breast",
+    "garlic",
+    "soy_sauce",
+    "rice",
+    "basil",
+    "eggs"
+   ],
+   "extras": [
+    "chilli",
+    "fish sauce"
+   ],
+   "swaps": [
+    {
+     "from": "chicken_breast",
+     "to": "minced_beef"
+    },
+    {
+     "from": "basil",
+     "to": "spinach"
+    }
+   ],
+   "diets": [
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "gluten",
+    "soy",
+    "fish",
+    "eggs"
+   ],
+   "steps": [
+    "Cook the rice.",
+    "Chop the chicken small; fry garlic and chilli in oil for 30 seconds.",
+    "Add the chicken and stir-fry until cooked through, 6 to 7 minutes.",
+    "Add soy sauce, a splash of fish sauce and the basil; toss.",
+    "Fry the eggs until the whites and yolks are fully set and serve on top of the rice."
+   ],
+   "photo_key": "pad_kra_pao"
+  },
+  {
+   "id": "thai-prawn-fried-rice",
+   "title": "Thai prawn fried rice",
+   "cuisine": "thai",
+   "region": "Bangkok",
+   "kind": "rice",
+   "minutes": 20,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "quick",
+    "warm"
+   ],
+   "foods": [
+    "prawns",
+    "rice",
+    "eggs",
+    "onion",
+    "peas",
+    "soy_sauce"
+   ],
+   "extras": [
+    "fish sauce",
+    "lime"
+   ],
+   "swaps": [
+    {
+     "from": "prawns",
+     "to": "chicken_breast"
+    }
+   ],
+   "diets": [
+    "pescatarian",
+    "halal"
+   ],
+   "allergens": [
+    "crustaceans",
+    "eggs",
+    "gluten",
+    "soy",
+    "fish"
+   ],
+   "steps": [
+    "Use cold cooked rice (cook it first if needed and spread it out to cool).",
+    "Fry the onion 3 minutes, add the prawns and cook until pink and opaque.",
+    "Push aside, scramble the eggs until fully set.",
+    "Add rice, peas, soy and fish sauce; toss on high heat 3 minutes.",
+    "Serve with lime."
+   ],
+   "photo_key": "khao_pad_goong"
+  },
+  {
+   "id": "thai-green-curry-chicken",
+   "title": "Thai green curry with chicken",
+   "cuisine": "thai",
+   "region": "Central Thailand",
+   "kind": "curry",
+   "minutes": 30,
+   "difficulty": "medium",
+   "technique": "simmer",
+   "moods": [
+    "warm",
+    "spicy",
+    "creamy"
+   ],
+   "foods": [
+    "chicken_breast",
+    "courgette",
+    "green_beans",
+    "rice"
+   ],
+   "extras": [
+    "green curry paste",
+    "coconut milk",
+    "fish sauce"
+   ],
+   "swaps": [
+    {
+     "from": "chicken_breast",
+     "to": "prawns"
+    },
+    {
+     "from": "courgette",
+     "to": "aubergine"
+    }
+   ],
+   "diets": [
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "fish",
+    "milk",
+    "tree_nuts"
+   ],
+   "steps": [
+    "Cook the rice.",
+    "Fry 2 tablespoons of curry paste in a little oil for 1 minute.",
+    "Add the coconut milk and bring to a simmer.",
+    "Add sliced chicken, courgette and beans; simmer until the chicken is cooked through, about 10 minutes.",
+    "Season with fish sauce and serve with rice."
+   ],
+   "photo_key": "thai_green_curry"
+  },
+  {
+   "id": "thai-red-curry-pumpkin",
+   "title": "Thai red curry with pumpkin",
+   "cuisine": "thai",
+   "region": "Central Thailand",
+   "kind": "curry",
+   "minutes": 30,
+   "difficulty": "easy",
+   "technique": "simmer",
+   "moods": [
+    "warm",
+    "spicy",
+    "cosy",
+    "comfort"
+   ],
+   "foods": [
+    "pumpkin",
+    "onion",
+    "spinach",
+    "rice"
+   ],
+   "extras": [
+    "red curry paste",
+    "coconut milk"
+   ],
+   "swaps": [
+    {
+     "from": "pumpkin",
+     "to": "potato"
+    },
+    {
+     "from": "spinach",
+     "to": "green_beans"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "milk",
+    "tree_nuts"
+   ],
+   "steps": [
+    "Cook the rice.",
+    "Fry the onion 3 minutes, add 2 tablespoons of curry paste for 1 minute.",
+    "Add cubed pumpkin and the coconut milk; simmer 15 minutes until soft.",
+    "Stir in the spinach until wilted and serve with rice."
+   ],
+   "photo_key": "thai_red_curry_pumpkin"
+  },
+  {
+   "id": "thai-cucumber-salad",
+   "title": "Thai cucumber and peanut salad",
+   "cuisine": "thai",
+   "region": "Isan",
+   "kind": "salad",
+   "minutes": 10,
+   "difficulty": "easy",
+   "technique": "no_cook",
+   "moods": [
+    "fresh",
+    "light",
+    "crunchy",
+    "quick",
+    "cold",
+    "zesty"
+   ],
+   "foods": [
+    "cucumber",
+    "cherry_tomato",
+    "garlic",
+    "lemon"
+   ],
+   "extras": [
+    "peanuts",
+    "chilli"
+   ],
+   "swaps": [
+    {
+     "from": "lemon",
+     "to": "lime"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "vegan",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "peanuts",
+    "tree_nuts"
+   ],
+   "steps": [
+    "Cut the cucumber into chunks and halve the tomatoes.",
+    "Crush the garlic and chilli with a pinch of salt and sugar.",
+    "Mix with lemon juice and a little oil.",
+    "Toss with the vegetables and top with crushed peanuts."
+   ],
+   "photo_key": "thai_cucumber_salad"
+  },
+  {
+   "id": "thai-larb-chicken",
+   "title": "Larb gai, warm minced chicken salad",
+   "cuisine": "thai",
+   "region": "Isan",
+   "kind": "salad",
+   "minutes": 20,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "fresh",
+    "zesty",
+    "spicy",
+    "light",
+    "high_protein"
+   ],
+   "foods": [
+    "chicken_breast",
+    "onion",
+    "salad_leaves",
+    "lemon"
+   ],
+   "extras": [
+    "fish sauce",
+    "chilli",
+    "mint"
+   ],
+   "swaps": [
+    {
+     "from": "chicken_breast",
+     "to": "turkey"
+    },
+    {
+     "from": "lemon",
+     "to": "lime"
+    }
+   ],
+   "diets": [
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "fish"
+   ],
+   "steps": [
+    "Chop the chicken finely (or mince it).",
+    "Cook it in a dry pan with a splash of water, stirring, until cooked through and no pink remains.",
+    "Off the heat, add thin onion, lemon juice, fish sauce, chilli and mint.",
+    "Serve warm on salad leaves."
+   ],
+   "photo_key": "larb_gai"
+  },
+  {
+   "id": "thai-omelette-khai-jiao",
+   "title": "Khai jiao, Thai crispy omelette",
+   "cuisine": "thai",
+   "region": "Bangkok",
+   "kind": "omelette",
+   "minutes": 10,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "quick",
+    "crunchy",
+    "warm"
+   ],
+   "foods": [
+    "eggs",
+    "onion",
+    "rice"
+   ],
+   "extras": [
+    "fish sauce",
+    "chilli sauce"
+   ],
+   "swaps": [],
+   "diets": [
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "eggs",
+    "fish"
+   ],
+   "steps": [
+    "Cook the rice (or use leftover rice).",
+    "Beat the eggs with a dash of fish sauce and thin onion.",
+    "Pour into very hot oil; it puffs and crisps at the edges.",
+    "Flip and cook until fully set all the way through, then serve on rice with chilli sauce."
+   ],
+   "photo_key": "khai_jiao"
+  },
+  {
+   "id": "tom-kha-chicken",
+   "title": "Tom kha, chicken and coconut soup",
+   "cuisine": "thai",
+   "region": "Central Thailand",
+   "kind": "soup",
+   "minutes": 25,
+   "difficulty": "medium",
+   "technique": "simmer",
+   "moods": [
+    "warm",
+    "creamy",
+    "zesty"
+   ],
+   "foods": [
+    "chicken_breast",
+    "mushroom",
+    "lemon",
+    "onion"
+   ],
+   "extras": [
+    "coconut milk",
+    "ginger",
+    "fish sauce"
+   ],
+   "swaps": [
+    {
+     "from": "chicken_breast",
+     "to": "prawns"
+    }
+   ],
+   "diets": [
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "milk",
+    "fish",
+    "tree_nuts"
+   ],
+   "steps": [
+    "Simmer the coconut milk with 300 ml water, sliced ginger and onion for 5 minutes.",
+    "Add thin chicken and mushrooms; simmer until the chicken is cooked through, about 8 minutes.",
+    "Season with fish sauce and lemon juice and serve hot."
+   ],
+   "photo_key": "tom_kha_gai"
+  },
+  {
+   "id": "chinese-tomato-egg",
+   "title": "Tomato and egg stir-fry",
+   "cuisine": "chinese",
+   "region": "Northern China",
+   "kind": "eggs",
+   "minutes": 15,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "quick",
+    "warm",
+    "comfort",
+    "cosy"
+   ],
+   "foods": [
+    "eggs",
+    "tomato",
+    "garlic",
+    "rice",
+    "sugar"
+   ],
+   "extras": [
+    "spring onions"
+   ],
+   "swaps": [
+    {
+     "from": "tomato",
+     "to": "cherry_tomato"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "eggs"
+   ],
+   "steps": [
+    "Cook the rice.",
+    "Scramble the beaten eggs in hot oil until just fully set; set aside.",
+    "Fry garlic, add tomato wedges and a pinch of sugar and salt; cook until saucy, 4 minutes.",
+    "Return the eggs, add spring onions and serve on rice."
+   ],
+   "photo_key": "tomato_egg_stir_fry"
+  },
+  {
+   "id": "chinese-yu-xiang-aubergine",
+   "title": "Yu xiang aubergine, garlic and chilli",
+   "cuisine": "chinese",
+   "region": "Sichuan",
+   "kind": "stir_fry",
+   "minutes": 25,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "warm",
+    "spicy",
+    "sweet"
+   ],
+   "foods": [
+    "aubergine",
+    "garlic",
+    "soy_sauce",
+    "vinegar",
+    "sugar",
+    "rice"
+   ],
+   "extras": [
+    "chilli bean paste",
+    "ginger"
+   ],
+   "swaps": [
+    {
+     "from": "aubergine",
+     "to": "courgette"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "vegan",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "gluten",
+    "soy",
+    "sulphites"
+   ],
+   "steps": [
+    "Cook the rice.",
+    "Cut the aubergine into fingers and fry in oil until soft and golden, 8 minutes.",
+    "Add garlic, ginger and chilli bean paste for 1 minute.",
+    "Add soy, vinegar, sugar and a splash of water; simmer 3 minutes until glossy and serve on rice."
+   ],
+   "photo_key": "yu_xiang_aubergine"
+  },
+  {
+   "id": "chinese-kung-pao-chicken",
+   "title": "Kung pao-style chicken",
+   "cuisine": "chinese",
+   "region": "Sichuan",
+   "kind": "stir_fry",
+   "minutes": 25,
+   "difficulty": "medium",
+   "technique": "pan",
+   "moods": [
+    "spicy",
+    "crunchy",
+    "warm",
+    "high_protein"
+   ],
+   "foods": [
+    "chicken_breast",
+    "bell_pepper",
+    "garlic",
+    "soy_sauce",
+    "vinegar",
+    "rice"
+   ],
+   "extras": [
+    "peanuts",
+    "chilli",
+    "ginger"
+   ],
+   "swaps": [
+    {
+     "from": "chicken_breast",
+     "to": "prawns"
+    }
+   ],
+   "diets": [
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "gluten",
+    "soy",
+    "sulphites",
+    "peanuts",
+    "tree_nuts"
+   ],
+   "steps": [
+    "Cook the rice.",
+    "Cube the chicken and fry it in hot oil until cooked through; remove.",
+    "Fry garlic, ginger, chilli and pepper for 2 minutes.",
+    "Add soy sauce, a splash of vinegar and a pinch of sugar; return the chicken.",
+    "Toss with the peanuts and serve on rice."
+   ],
+   "photo_key": "kung_pao_chicken"
+  },
+  {
+   "id": "chinese-broccoli-garlic",
+   "title": "Garlic broccoli stir-fry",
+   "cuisine": "chinese",
+   "region": "Cantonese",
+   "kind": "stir_fry",
+   "minutes": 12,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "quick",
+    "light",
+    "warm"
+   ],
+   "foods": [
+    "broccoli",
+    "garlic",
+    "soy_sauce",
+    "rice"
+   ],
+   "extras": [
+    "ginger"
+   ],
+   "swaps": [
+    {
+     "from": "broccoli",
+     "to": "green_beans"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "vegan",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "gluten",
+    "soy"
+   ],
+   "steps": [
+    "Cook the rice.",
+    "Cut the broccoli into small florets and blanch 2 minutes.",
+    "Fry garlic and ginger 30 seconds, add broccoli and stir-fry 3 minutes.",
+    "Add soy sauce and serve on rice."
+   ],
+   "photo_key": "garlic_broccoli"
+  },
+  {
+   "id": "chinese-beef-pepper",
+   "title": "Black pepper beef with peppers",
+   "cuisine": "chinese",
+   "region": "Cantonese",
+   "kind": "stir_fry",
+   "minutes": 20,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "warm",
+    "spicy",
+    "high_protein"
+   ],
+   "foods": [
+    "beef_steak",
+    "bell_pepper",
+    "onion",
+    "soy_sauce",
+    "rice"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "beef_steak",
+     "to": "chicken_breast"
+    }
+   ],
+   "diets": [
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "gluten",
+    "soy"
+   ],
+   "steps": [
+    "Cook the rice.",
+    "Slice the beef thinly and season with soy and lots of black pepper.",
+    "Sear in very hot oil in batches until cooked through, 2 minutes each; remove.",
+    "Stir-fry onion and pepper 3 minutes, return the beef and toss."
+   ],
+   "photo_key": "black_pepper_beef"
+  },
+  {
+   "id": "chinese-hot-sour-soup",
+   "title": "Hot and sour soup with egg",
+   "cuisine": "chinese",
+   "region": "Sichuan",
+   "kind": "soup",
+   "minutes": 20,
+   "difficulty": "easy",
+   "technique": "simmer",
+   "moods": [
+    "warm",
+    "spicy",
+    "zesty"
+   ],
+   "foods": [
+    "mushroom",
+    "eggs",
+    "soy_sauce",
+    "vinegar",
+    "stock"
+   ],
+   "extras": [
+    "chilli",
+    "cornflour"
+   ],
+   "swaps": [],
+   "diets": [
+    "vegetarian",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "eggs",
+    "gluten",
+    "soy",
+    "sulphites",
+    "celery"
+   ],
+   "steps": [
+    "Bring 700 ml stock to a simmer with sliced mushrooms for 5 minutes.",
+    "Add soy sauce, vinegar and chilli.",
+    "Thicken with cornflour mixed in a little cold water.",
+    "Drizzle in the beaten eggs while stirring and simmer 1 minute until fully set."
+   ],
+   "photo_key": "hot_sour_soup"
+  },
+  {
+   "id": "chinese-pork-dumplings-pan",
+   "title": "Pan-fried pork and cabbage patties",
+   "cuisine": "chinese",
+   "region": "Northern China",
+   "kind": "fritters",
+   "minutes": 30,
+   "difficulty": "medium",
+   "technique": "pan",
+   "moods": [
+    "warm",
+    "crunchy",
+    "comfort"
+   ],
+   "foods": [
+    "sausage",
+    "cabbage",
+    "garlic",
+    "soy_sauce"
+   ],
+   "extras": [
+    "ginger"
+   ],
+   "swaps": [
+    {
+     "from": "sausage",
+     "to": "minced_beef"
+    }
+   ],
+   "diets": [],
+   "allergens": [
+    "gluten",
+    "soy"
+   ],
+   "steps": [
+    "Squeeze the sausage meat from the skins.",
+    "Mix it with very finely shredded cabbage, garlic, ginger and soy.",
+    "Shape small flat patties.",
+    "Fry 4 to 5 minutes a side until browned and cooked through, then serve."
+   ],
+   "photo_key": "pork_cabbage_patties"
+  },
+  {
+   "id": "japanese-chicken-teriyaki",
+   "title": "Chicken teriyaki with rice",
+   "cuisine": "japanese",
+   "region": "Japan",
+   "kind": "meat_plate",
+   "minutes": 25,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "warm",
+    "sweet",
+    "high_protein"
+   ],
+   "foods": [
+    "chicken_thighs",
+    "soy_sauce",
+    "honey",
+    "rice",
+    "garlic"
+   ],
+   "extras": [
+    "ginger"
+   ],
+   "swaps": [
+    {
+     "from": "chicken_thighs",
+     "to": "salmon"
+    },
+    {
+     "from": "honey",
+     "to": "sugar"
+    }
+   ],
+   "diets": [
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "gluten",
+    "soy"
+   ],
+   "steps": [
+    "Cook the rice.",
+    "Fry the chicken skin-side down until crisp, turn and cook until cooked through.",
+    "Add soy sauce, honey, garlic and ginger with a splash of water; reduce until glossy.",
+    "Slice and serve on rice."
+   ],
+   "photo_key": "chicken_teriyaki"
+  },
+  {
+   "id": "japanese-salmon-teriyaki",
+   "title": "Salmon teriyaki",
+   "cuisine": "japanese",
+   "region": "Japan",
+   "kind": "fish_plate",
+   "minutes": 20,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "warm",
+    "sweet",
+    "quick",
+    "high_protein"
+   ],
+   "foods": [
+    "salmon",
+    "soy_sauce",
+    "honey",
+    "rice",
+    "broccoli"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "salmon",
+     "to": "white_fish"
+    }
+   ],
+   "diets": [
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "fish",
+    "gluten",
+    "soy"
+   ],
+   "steps": [
+    "Cook the rice and steam the broccoli.",
+    "Pan-fry the salmon 3 to 4 minutes a side until it flakes easily.",
+    "Add soy sauce and honey; spoon the sauce over until glossy.",
+    "Serve with rice and broccoli."
+   ],
+   "photo_key": "salmon_teriyaki"
+  },
+  {
+   "id": "japanese-oyakodon",
+   "title": "Oyakodon, chicken and egg rice bowl",
+   "cuisine": "japanese",
+   "region": "Tokyo",
+   "kind": "bowl",
+   "minutes": 25,
+   "difficulty": "easy",
+   "technique": "simmer",
+   "moods": [
+    "warm",
+    "comfort",
+    "cosy"
+   ],
+   "foods": [
+    "chicken_thighs",
+    "eggs",
+    "onion",
+    "soy_sauce",
+    "rice"
+   ],
+   "extras": [],
+   "swaps": [],
+   "diets": [
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "eggs",
+    "gluten",
+    "soy"
+   ],
+   "steps": [
+    "Cook the rice.",
+    "Simmer sliced onion in 150 ml water with soy sauce and a pinch of sugar for 3 minutes.",
+    "Add bite-size chicken and simmer until cooked through, 7 minutes.",
+    "Pour in the beaten eggs, cover and cook until fully set.",
+    "Slide onto the rice."
+   ],
+   "photo_key": "oyakodon"
+  },
+  {
+   "id": "japanese-katsu-curry",
+   "title": "Chicken katsu with curry sauce",
+   "cuisine": "japanese",
+   "region": "Japan",
+   "kind": "cutlet",
+   "minutes": 40,
+   "difficulty": "medium",
+   "technique": "pan",
+   "moods": [
+    "warm",
+    "crunchy",
+    "comfort",
+    "hearty"
+   ],
+   "foods": [
+    "chicken_breast",
+    "eggs",
+    "breadcrumbs",
+    "flour",
+    "onion",
+    "carrot",
+    "potato",
+    "rice"
+   ],
+   "extras": [
+    "curry powder"
+   ],
+   "swaps": [
+    {
+     "from": "breadcrumbs",
+     "to": "oats"
+    },
+    {
+     "from": "chicken_breast",
+     "to": "pork_loin"
+    }
+   ],
+   "diets": [
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "eggs",
+    "gluten"
+   ],
+   "steps": [
+    "Cook the rice.",
+    "Simmer chopped onion, carrot and potato in 400 ml water with 1 tablespoon curry powder until soft; blend or mash and thicken with a little flour.",
+    "Flatten the chicken, dip in flour, egg and breadcrumbs.",
+    "Shallow-fry 4 to 5 minutes a side until golden and cooked through.",
+    "Slice and serve with rice and sauce."
+   ],
+   "photo_key": "chicken_katsu_curry"
+  },
+  {
+   "id": "japanese-yaki-udon",
+   "title": "Yaki udon-style stir-fried noodles",
+   "cuisine": "japanese",
+   "region": "Japan",
+   "kind": "noodles",
+   "minutes": 20,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "warm",
+    "quick",
+    "comfort"
+   ],
+   "foods": [
+    "dry_pasta",
+    "cabbage",
+    "carrot",
+    "mushroom",
+    "soy_sauce"
+   ],
+   "extras": [
+    "udon noodles"
+   ],
+   "swaps": [
+    {
+     "from": "dry_pasta",
+     "to": "rice"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "vegan",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "gluten",
+    "soy"
+   ],
+   "steps": [
+    "Cook the noodles (or spaghetti) and drain.",
+    "Stir-fry shredded cabbage, carrot and mushrooms 4 minutes.",
+    "Add the noodles and soy sauce; toss until hot."
+   ],
+   "photo_key": "yaki_udon"
+  },
+  {
+   "id": "japanese-miso-soup-tofu",
+   "title": "Miso soup with greens",
+   "cuisine": "japanese",
+   "region": "Japan",
+   "kind": "soup",
+   "minutes": 10,
+   "difficulty": "easy",
+   "technique": "simmer",
+   "moods": [
+    "warm",
+    "light",
+    "quick"
+   ],
+   "foods": [
+    "spinach",
+    "mushroom"
+   ],
+   "extras": [
+    "miso paste",
+    "tofu"
+   ],
+   "swaps": [
+    {
+     "from": "spinach",
+     "to": "salad_leaves"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "vegan",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "soy"
+   ],
+   "steps": [
+    "Bring 600 ml water to a simmer with sliced mushrooms for 3 minutes.",
+    "Add cubed tofu and the spinach for 1 minute.",
+    "Off the heat, stir in 2 tablespoons miso and serve."
+   ],
+   "photo_key": "miso_soup"
+  },
+  {
+   "id": "japanese-tamagoyaki-bento",
+   "title": "Tamagoyaki with rice and cucumber",
+   "cuisine": "japanese",
+   "region": "Japan",
+   "kind": "omelette",
+   "minutes": 15,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "light",
+    "quick"
+   ],
+   "foods": [
+    "eggs",
+    "soy_sauce",
+    "sugar",
+    "rice",
+    "cucumber"
+   ],
+   "extras": [],
+   "swaps": [],
+   "diets": [
+    "vegetarian",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "eggs",
+    "gluten",
+    "soy"
+   ],
+   "steps": [
+    "Cook the rice.",
+    "Beat the eggs with a little soy sauce and sugar.",
+    "Cook thin layers in an oiled pan, rolling each one up, until the roll is fully set.",
+    "Slice and serve with rice and cucumber."
+   ],
+   "photo_key": "tamagoyaki"
+  },
+  {
+   "id": "japanese-okonomiyaki",
+   "title": "Okonomiyaki, cabbage pancake",
+   "cuisine": "japanese",
+   "region": "Osaka",
+   "kind": "pancakes",
+   "minutes": 25,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "warm",
+    "crunchy",
+    "comfort"
+   ],
+   "foods": [
+    "cabbage",
+    "eggs",
+    "flour",
+    "pancetta",
+    "mayonnaise"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "pancetta",
+     "to": "prawns"
+    }
+   ],
+   "diets": [],
+   "allergens": [
+    "eggs",
+    "gluten"
+   ],
+   "steps": [
+    "Mix 100 g flour, 2 eggs and 100 ml water; fold in finely shredded cabbage.",
+    "Pour into an oiled pan, lay pancetta on top.",
+    "Cook 5 minutes a side on medium until golden and cooked through.",
+    "Top with shop-bought (pasteurised) mayonnaise and serve."
+   ],
+   "photo_key": "okonomiyaki"
+  },
+  {
+   "id": "japanese-gyudon",
+   "title": "Gyudon, beef and onion rice bowl",
+   "cuisine": "japanese",
+   "region": "Tokyo",
+   "kind": "bowl",
+   "minutes": 20,
+   "difficulty": "easy",
+   "technique": "simmer",
+   "moods": [
+    "warm",
+    "comfort",
+    "quick"
+   ],
+   "foods": [
+    "beef_steak",
+    "onion",
+    "soy_sauce",
+    "rice",
+    "sugar"
+   ],
+   "extras": [
+    "ginger"
+   ],
+   "swaps": [],
+   "diets": [
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "gluten",
+    "soy"
+   ],
+   "steps": [
+    "Cook the rice.",
+    "Simmer sliced onion in 150 ml water, soy sauce, sugar and ginger for 5 minutes.",
+    "Add very thin beef and simmer until cooked through, 3 minutes.",
+    "Serve over rice."
+   ],
+   "photo_key": "gyudon"
+  },
+  {
+   "id": "korean-bibimbap",
+   "title": "Bibimbap with beef and vegetables",
+   "cuisine": "korean",
+   "region": "Jeonju",
+   "kind": "bowl",
+   "minutes": 35,
+   "difficulty": "medium",
+   "technique": "pan",
+   "moods": [
+    "warm",
+    "spicy",
+    "hearty"
+   ],
+   "foods": [
+    "rice",
+    "minced_beef",
+    "spinach",
+    "carrot",
+    "courgette",
+    "eggs",
+    "soy_sauce"
+   ],
+   "extras": [
+    "gochujang",
+    "sesame oil"
+   ],
+   "swaps": [
+    {
+     "from": "minced_beef",
+     "to": "mushroom"
+    }
+   ],
+   "diets": [
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "eggs",
+    "gluten",
+    "soy",
+    "sesame"
+   ],
+   "steps": [
+    "Cook the rice.",
+    "Fry the beef with soy sauce until cooked through and no pink remains.",
+    "Sauté carrot, courgette and spinach separately for 2 minutes each with a little sesame oil.",
+    "Fry the eggs until the yolks are fully set.",
+    "Arrange everything on the rice with gochujang."
+   ],
+   "photo_key": "bibimbap"
+  },
+  {
+   "id": "korean-kimchi-style-fried-rice",
+   "title": "Spicy cabbage fried rice",
+   "cuisine": "korean",
+   "region": "Seoul",
+   "kind": "rice",
+   "minutes": 20,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "spicy",
+    "warm",
+    "quick",
+    "comfort"
+   ],
+   "foods": [
+    "rice",
+    "cabbage",
+    "eggs",
+    "onion",
+    "soy_sauce"
+   ],
+   "extras": [
+    "gochujang"
+   ],
+   "swaps": [],
+   "diets": [
+    "vegetarian",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "eggs",
+    "gluten",
+    "soy"
+   ],
+   "steps": [
+    "Use cold cooked rice.",
+    "Fry onion and shredded cabbage 4 minutes with gochujang.",
+    "Add the rice and soy; toss until hot.",
+    "Top with fried eggs cooked until fully set."
+   ],
+   "photo_key": "spicy_cabbage_fried_rice"
+  },
+  {
+   "id": "korean-bulgogi-chicken",
+   "title": "Chicken bulgogi wraps",
+   "cuisine": "korean",
+   "region": "Seoul",
+   "kind": "wrap",
+   "minutes": 25,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "warm",
+    "sweet",
+    "fresh"
+   ],
+   "foods": [
+    "chicken_thighs",
+    "soy_sauce",
+    "garlic",
+    "honey",
+    "salad_leaves",
+    "rice"
+   ],
+   "extras": [
+    "sesame oil"
+   ],
+   "swaps": [
+    {
+     "from": "chicken_thighs",
+     "to": "beef_steak"
+    }
+   ],
+   "diets": [
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "gluten",
+    "soy",
+    "sesame"
+   ],
+   "steps": [
+    "Cook the rice.",
+    "Slice the chicken and mix with soy, garlic, honey and sesame oil.",
+    "Fry on high heat until caramelised and cooked through, 8 minutes.",
+    "Serve in lettuce leaves with a spoon of rice."
+   ],
+   "photo_key": "chicken_bulgogi"
+  },
+  {
+   "id": "korean-japchae",
+   "title": "Japchae-style noodles with vegetables",
+   "cuisine": "korean",
+   "region": "Korea",
+   "kind": "noodles",
+   "minutes": 25,
+   "difficulty": "medium",
+   "technique": "pan",
+   "moods": [
+    "warm",
+    "light"
+   ],
+   "foods": [
+    "spinach",
+    "carrot",
+    "onion",
+    "mushroom",
+    "soy_sauce"
+   ],
+   "extras": [
+    "glass noodles",
+    "sesame oil"
+   ],
+   "swaps": [],
+   "diets": [
+    "vegetarian",
+    "vegan",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "gluten",
+    "soy",
+    "sesame"
+   ],
+   "steps": [
+    "Cook the noodles, drain and cut shorter.",
+    "Stir-fry onion, carrot and mushroom 4 minutes; add spinach to wilt.",
+    "Toss with the noodles, soy sauce and sesame oil."
+   ],
+   "photo_key": "japchae"
+  },
+  {
+   "id": "korean-egg-roll-gyeran-mari",
+   "title": "Gyeran mari, rolled vegetable omelette",
+   "cuisine": "korean",
+   "region": "Korea",
+   "kind": "omelette",
+   "minutes": 15,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "quick",
+    "light"
+   ],
+   "foods": [
+    "eggs",
+    "carrot",
+    "onion"
+   ],
+   "extras": [
+    "spring onions"
+   ],
+   "swaps": [],
+   "diets": [
+    "vegetarian",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "eggs"
+   ],
+   "steps": [
+    "Beat the eggs with very finely chopped carrot, onion and spring onion.",
+    "Cook in thin layers, rolling each one, until the roll is fully set.",
+    "Slice and serve."
+   ],
+   "photo_key": "gyeran_mari"
+  },
+  {
+   "id": "korean-tofu-stew",
+   "title": "Sundubu-style spicy vegetable stew",
+   "cuisine": "korean",
+   "region": "Korea",
+   "kind": "stew",
+   "minutes": 25,
+   "difficulty": "easy",
+   "technique": "simmer",
+   "moods": [
+    "warm",
+    "spicy",
+    "cosy"
+   ],
+   "foods": [
+    "courgette",
+    "onion",
+    "mushroom",
+    "eggs"
+   ],
+   "extras": [
+    "tofu",
+    "gochugaru"
+   ],
+   "swaps": [],
+   "diets": [
+    "vegetarian",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "eggs",
+    "soy"
+   ],
+   "steps": [
+    "Fry onion with 1 tablespoon chilli flakes in oil 2 minutes.",
+    "Add 500 ml water, courgette and mushrooms; simmer 8 minutes.",
+    "Add tofu in spoonfuls, then crack in the eggs; simmer until the eggs are fully set."
+   ],
+   "photo_key": "sundubu_jjigae"
+  },
+  {
+   "id": "indian-chana-masala",
+   "title": "Chana masala",
+   "cuisine": "indian",
+   "region": "Punjab",
+   "kind": "curry",
+   "minutes": 30,
+   "difficulty": "easy",
+   "technique": "simmer",
+   "moods": [
+    "warm",
+    "spicy",
+    "hearty",
+    "comfort"
+   ],
+   "foods": [
+    "chickpeas",
+    "onion",
+    "chopped_tomatoes",
+    "garlic",
+    "rice"
+   ],
+   "extras": [
+    "garam masala",
+    "ginger",
+    "cumin"
+   ],
+   "swaps": [
+    {
+     "from": "rice",
+     "to": "flatbread"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "vegan",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [],
+   "steps": [
+    "Cook the rice.",
+    "Fry the onion 8 minutes until golden; add garlic, ginger and spices for 1 minute.",
+    "Add the tomatoes and simmer 5 minutes.",
+    "Add the chickpeas with a little water and simmer 10 minutes."
+   ],
+   "photo_key": "chana_masala"
+  },
+  {
+   "id": "indian-dal-tadka",
+   "title": "Dal tadka",
+   "cuisine": "indian",
+   "region": "North India",
+   "kind": "legumes",
+   "minutes": 35,
+   "difficulty": "easy",
+   "technique": "simmer",
+   "moods": [
+    "warm",
+    "cosy",
+    "comfort"
+   ],
+   "foods": [
+    "lentils",
+    "onion",
+    "garlic",
+    "tomato",
+    "rice"
+   ],
+   "extras": [
+    "cumin",
+    "turmeric"
+   ],
+   "swaps": [],
+   "diets": [
+    "vegetarian",
+    "vegan",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [],
+   "steps": [
+    "Simmer the lentils in 3 times their volume of water with turmeric until soft, 20 to 25 minutes.",
+    "Cook the rice.",
+    "Fry onion, garlic, cumin and chopped tomato in oil for 5 minutes.",
+    "Stir into the lentils and serve with rice."
+   ],
+   "photo_key": "dal_tadka"
+  },
+  {
+   "id": "indian-butter-chicken",
+   "title": "Butter chicken",
+   "cuisine": "indian",
+   "region": "Delhi",
+   "kind": "curry",
+   "minutes": 35,
+   "difficulty": "medium",
+   "technique": "simmer",
+   "moods": [
+    "warm",
+    "creamy",
+    "comfort"
+   ],
+   "foods": [
+    "chicken_breast",
+    "butter",
+    "chopped_tomatoes",
+    "cream",
+    "onion",
+    "garlic",
+    "rice"
+   ],
+   "extras": [
+    "garam masala",
+    "ginger"
+   ],
+   "swaps": [
+    {
+     "from": "cream",
+     "to": "yogurt"
+    }
+   ],
+   "diets": [
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "milk"
+   ],
+   "steps": [
+    "Cook the rice.",
+    "Brown the chicken pieces in butter until cooked through; remove.",
+    "Fry onion, garlic, ginger and garam masala 5 minutes.",
+    "Add tomatoes, simmer 10 minutes, stir in the cream.",
+    "Return the chicken and heat through."
+   ],
+   "photo_key": "butter_chicken"
+  },
+  {
+   "id": "indian-aloo-gobi",
+   "title": "Aloo gobi, potato and cauliflower",
+   "cuisine": "indian",
+   "region": "Punjab",
+   "kind": "curry",
+   "minutes": 30,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "warm",
+    "spicy",
+    "hearty"
+   ],
+   "foods": [
+    "potato",
+    "cauliflower",
+    "onion",
+    "tomato"
+   ],
+   "extras": [
+    "turmeric",
+    "cumin",
+    "garam masala"
+   ],
+   "swaps": [
+    {
+     "from": "cauliflower",
+     "to": "broccoli"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "vegan",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [],
+   "steps": [
+    "Fry the onion with cumin 5 minutes.",
+    "Add cubed potato, cauliflower florets and turmeric; stir.",
+    "Add chopped tomato and a splash of water, cover and cook 15 to 18 minutes until tender.",
+    "Finish with garam masala."
+   ],
+   "photo_key": "aloo_gobi"
+  },
+  {
+   "id": "indian-palak-paneer-style",
+   "title": "Palak with soft cheese and spinach",
+   "cuisine": "indian",
+   "region": "Punjab",
+   "kind": "curry",
+   "minutes": 25,
+   "difficulty": "easy",
+   "technique": "simmer",
+   "moods": [
+    "warm",
+    "creamy"
+   ],
+   "foods": [
+    "spinach",
+    "soft_cheese",
+    "onion",
+    "garlic",
+    "cream"
+   ],
+   "extras": [
+    "garam masala",
+    "ginger"
+   ],
+   "swaps": [
+    {
+     "from": "soft_cheese",
+     "to": "chickpeas"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "milk"
+   ],
+   "steps": [
+    "Fry onion, garlic and ginger 6 minutes.",
+    "Add the spinach and wilt, then blend with a splash of water.",
+    "Simmer with garam masala and a spoon of cream.",
+    "Stir in cubes of firm cheese (paneer if you have it) and heat 3 minutes."
+   ],
+   "photo_key": "palak_paneer"
+  },
+  {
+   "id": "indian-egg-curry",
+   "title": "Anda curry, egg curry",
+   "cuisine": "indian",
+   "region": "North India",
+   "kind": "curry",
+   "minutes": 30,
+   "difficulty": "easy",
+   "technique": "simmer",
+   "moods": [
+    "warm",
+    "spicy"
+   ],
+   "foods": [
+    "eggs",
+    "onion",
+    "chopped_tomatoes",
+    "garlic",
+    "rice"
+   ],
+   "extras": [
+    "garam masala",
+    "turmeric"
+   ],
+   "swaps": [],
+   "diets": [
+    "vegetarian",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "eggs"
+   ],
+   "steps": [
+    "Hard-boil the eggs for 10 minutes until fully set; peel.",
+    "Cook the rice.",
+    "Fry onion, garlic and spices 6 minutes, add tomatoes and simmer 8 minutes.",
+    "Add the eggs, halved, and simmer 3 minutes."
+   ],
+   "photo_key": "egg_curry"
+  },
+  {
+   "id": "indian-keema-peas",
+   "title": "Keema matar, minced beef with peas",
+   "cuisine": "indian",
+   "region": "North India",
+   "kind": "curry",
+   "minutes": 30,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "warm",
+    "hearty",
+    "spicy"
+   ],
+   "foods": [
+    "minced_beef",
+    "peas",
+    "onion",
+    "chopped_tomatoes",
+    "garlic",
+    "flatbread"
+   ],
+   "extras": [
+    "garam masala",
+    "ginger"
+   ],
+   "swaps": [
+    {
+     "from": "minced_beef",
+     "to": "lentils"
+    }
+   ],
+   "diets": [
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "gluten"
+   ],
+   "steps": [
+    "Fry onion, garlic and ginger 6 minutes.",
+    "Add the mince and cook until browned and no pink remains.",
+    "Add spices and tomatoes; simmer 10 minutes.",
+    "Add the peas for 3 minutes; serve with warm flatbread."
+   ],
+   "photo_key": "keema_matar"
+  },
+  {
+   "id": "indian-raita-chicken-tikka",
+   "title": "Yogurt-marinated chicken skewers with raita",
+   "cuisine": "indian",
+   "region": "Punjab",
+   "kind": "skewers",
+   "minutes": 35,
+   "difficulty": "medium",
+   "technique": "grill",
+   "moods": [
+    "high_protein",
+    "smoky",
+    "fresh"
+   ],
+   "foods": [
+    "chicken_breast",
+    "yogurt",
+    "cucumber",
+    "lemon",
+    "garlic"
+   ],
+   "extras": [
+    "garam masala",
+    "paprika"
+   ],
+   "swaps": [
+    {
+     "from": "yogurt",
+     "to": "greek_yogurt"
+    }
+   ],
+   "diets": [
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "milk"
+   ],
+   "steps": [
+    "Mix half the yogurt with garlic, lemon and spices; coat the chicken cubes for 15 minutes.",
+    "Thread on skewers and grill or bake at 220°C until charred and cooked through, 15 minutes.",
+    "Mix the rest of the yogurt with grated cucumber and salt.",
+    "Serve the skewers with the raita."
+   ],
+   "photo_key": "chicken_tikka"
+  },
+  {
+   "id": "indian-vegetable-pulao",
+   "title": "Vegetable pulao",
+   "cuisine": "indian",
+   "region": "North India",
+   "kind": "rice",
+   "minutes": 30,
+   "difficulty": "easy",
+   "technique": "simmer",
+   "moods": [
+    "warm",
+    "light"
+   ],
+   "foods": [
+    "rice",
+    "carrot",
+    "peas",
+    "onion",
+    "green_beans"
+   ],
+   "extras": [
+    "cumin",
+    "cardamom"
+   ],
+   "swaps": [],
+   "diets": [
+    "vegetarian",
+    "vegan",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [],
+   "steps": [
+    "Fry the onion and spices 4 minutes.",
+    "Add rice and chopped vegetables, stir 1 minute.",
+    "Add twice the volume of water, cover and cook on low 15 minutes until absorbed."
+   ],
+   "photo_key": "vegetable_pulao"
+  },
+  {
+   "id": "indian-fish-curry",
+   "title": "Goan-style fish curry",
+   "cuisine": "indian",
+   "region": "Goa",
+   "kind": "curry",
+   "minutes": 30,
+   "difficulty": "easy",
+   "technique": "simmer",
+   "moods": [
+    "warm",
+    "spicy",
+    "zesty"
+   ],
+   "foods": [
+    "white_fish",
+    "onion",
+    "chopped_tomatoes",
+    "rice",
+    "lemon"
+   ],
+   "extras": [
+    "coconut milk",
+    "turmeric",
+    "chilli"
+   ],
+   "swaps": [
+    {
+     "from": "white_fish",
+     "to": "prawns"
+    }
+   ],
+   "diets": [
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "fish",
+    "milk",
+    "tree_nuts"
+   ],
+   "steps": [
+    "Cook the rice.",
+    "Fry onion with turmeric and chilli 5 minutes, add tomatoes for 5 minutes.",
+    "Add the coconut milk and bring to a simmer.",
+    "Add the fish pieces and simmer until they flake easily, 6 minutes.",
+    "Finish with lemon juice."
+   ],
+   "photo_key": "goan_fish_curry"
+  },
+  {
+   "id": "indian-masala-omelette",
+   "title": "Masala omelette",
+   "cuisine": "indian",
+   "region": "Mumbai",
+   "kind": "omelette",
+   "minutes": 10,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "quick",
+    "warm",
+    "spicy"
+   ],
+   "foods": [
+    "eggs",
+    "onion",
+    "tomato",
+    "flatbread"
+   ],
+   "extras": [
+    "chilli",
+    "coriander"
+   ],
+   "swaps": [],
+   "diets": [
+    "vegetarian",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "eggs",
+    "gluten"
+   ],
+   "steps": [
+    "Beat the eggs with finely chopped onion, tomato, chilli and coriander.",
+    "Cook in an oiled pan, folding once, until fully set.",
+    "Serve with warm flatbread."
+   ],
+   "photo_key": "masala_omelette"
+  },
+  {
+   "id": "vietnamese-pho-chicken",
+   "title": "Chicken pho-style noodle soup",
+   "cuisine": "vietnamese",
+   "region": "Hanoi",
+   "kind": "soup",
+   "minutes": 35,
+   "difficulty": "medium",
+   "technique": "simmer",
+   "moods": [
+    "warm",
+    "light",
+    "fresh"
+   ],
+   "foods": [
+    "chicken_breast",
+    "onion",
+    "stock",
+    "lemon"
+   ],
+   "extras": [
+    "rice noodles",
+    "ginger",
+    "star anise"
+   ],
+   "swaps": [
+    {
+     "from": "chicken_breast",
+     "to": "beef_steak"
+    }
+   ],
+   "diets": [
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "gluten",
+    "celery"
+   ],
+   "steps": [
+    "Char halved onion and ginger in a dry pan.",
+    "Simmer with 1 litre stock and star anise 15 minutes.",
+    "Poach the chicken in the broth until cooked through, 10 minutes; slice.",
+    "Cook the noodles and pour over the hot broth and chicken with lemon."
+   ],
+   "photo_key": "pho_ga"
+  },
+  {
+   "id": "vietnamese-banh-mi",
+   "title": "Bánh mì-style chicken baguette",
+   "cuisine": "vietnamese",
+   "region": "Saigon",
+   "kind": "sandwich",
+   "minutes": 20,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "fresh",
+    "crunchy"
+   ],
+   "foods": [
+    "bread",
+    "chicken_breast",
+    "carrot",
+    "cucumber",
+    "mayonnaise",
+    "vinegar"
+   ],
+   "extras": [
+    "chilli",
+    "coriander"
+   ],
+   "swaps": [
+    {
+     "from": "chicken_breast",
+     "to": "pork_loin"
+    }
+   ],
+   "diets": [
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "gluten",
+    "eggs",
+    "sulphites"
+   ],
+   "steps": [
+    "Quick-pickle grated carrot in vinegar with a pinch of sugar and salt.",
+    "Fry thin chicken until cooked through.",
+    "Fill the bread with shop-bought (pasteurised) mayonnaise, chicken, pickled carrot, cucumber, chilli and coriander."
+   ],
+   "photo_key": "banh_mi"
+  },
+  {
+   "id": "vietnamese-prawn-noodle-salad",
+   "title": "Bún-style prawn noodle salad",
+   "cuisine": "vietnamese",
+   "region": "Saigon",
+   "kind": "salad",
+   "minutes": 20,
+   "difficulty": "easy",
+   "technique": "no_cook",
+   "moods": [
+    "fresh",
+    "light",
+    "cold",
+    "zesty"
+   ],
+   "foods": [
+    "prawns",
+    "salad_leaves",
+    "cucumber",
+    "carrot",
+    "lemon"
+   ],
+   "extras": [
+    "rice noodles",
+    "fish sauce",
+    "mint"
+   ],
+   "swaps": [
+    {
+     "from": "prawns",
+     "to": "chicken_breast"
+    }
+   ],
+   "diets": [
+    "pescatarian",
+    "halal"
+   ],
+   "allergens": [
+    "crustaceans",
+    "gluten",
+    "fish"
+   ],
+   "steps": [
+    "Cook the noodles and rinse in cold water.",
+    "Cook the prawns in boiling water until pink and opaque, 2 minutes.",
+    "Mix fish sauce, lemon, sugar and water for the dressing.",
+    "Toss noodles, leaves, cucumber, carrot, mint and prawns with the dressing."
+   ],
+   "photo_key": "bun_tom"
+  },
+  {
+   "id": "vietnamese-caramel-pork",
+   "title": "Thịt kho-style caramel pork",
+   "cuisine": "vietnamese",
+   "region": "Southern Vietnam",
+   "kind": "stew",
+   "minutes": 40,
+   "difficulty": "medium",
+   "technique": "simmer",
+   "moods": [
+    "warm",
+    "sweet",
+    "comfort"
+   ],
+   "foods": [
+    "pork_loin",
+    "sugar",
+    "onion",
+    "eggs",
+    "rice"
+   ],
+   "extras": [
+    "fish sauce"
+   ],
+   "swaps": [],
+   "diets": [],
+   "allergens": [
+    "eggs",
+    "fish"
+   ],
+   "steps": [
+    "Hard-boil the eggs until fully set and peel.",
+    "Melt 2 tablespoons sugar to a dark caramel, add cubed pork and onion.",
+    "Add fish sauce and water to cover; simmer 25 minutes until the pork is cooked through and tender.",
+    "Add the eggs for the last 5 minutes and serve with rice."
+   ],
+   "photo_key": "thit_kho"
+  },
+  {
+   "id": "indonesian-nasi-goreng",
+   "title": "Nasi goreng",
+   "cuisine": "indonesian",
+   "region": "Java",
+   "kind": "rice",
+   "minutes": 20,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "warm",
+    "spicy",
+    "quick",
+    "comfort"
+   ],
+   "foods": [
+    "rice",
+    "eggs",
+    "onion",
+    "garlic",
+    "soy_sauce",
+    "cucumber"
+   ],
+   "extras": [
+    "chilli",
+    "kecap manis"
+   ],
+   "swaps": [],
+   "diets": [
+    "vegetarian",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "eggs",
+    "gluten",
+    "soy"
+   ],
+   "steps": [
+    "Use cold cooked rice.",
+    "Fry onion, garlic and chilli 3 minutes.",
+    "Add rice and soy (or kecap manis); toss on high heat.",
+    "Top with fried eggs cooked until fully set and cucumber slices."
+   ],
+   "photo_key": "nasi_goreng"
+  },
+  {
+   "id": "indonesian-gado-gado",
+   "title": "Gado gado with peanut sauce",
+   "cuisine": "indonesian",
+   "region": "Jakarta",
+   "kind": "salad",
+   "minutes": 30,
+   "difficulty": "easy",
+   "technique": "boil",
+   "moods": [
+    "fresh",
+    "hearty"
+   ],
+   "foods": [
+    "potato",
+    "green_beans",
+    "cabbage",
+    "eggs",
+    "cucumber"
+   ],
+   "extras": [
+    "peanuts",
+    "chilli"
+   ],
+   "swaps": [],
+   "diets": [
+    "vegetarian",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "eggs",
+    "peanuts",
+    "tree_nuts"
+   ],
+   "steps": [
+    "Boil the potatoes 15 minutes, the beans and cabbage 3 minutes.",
+    "Hard-boil the eggs until fully set.",
+    "Blend the peanuts with chilli, sugar, salt and warm water into a sauce.",
+    "Arrange vegetables and halved eggs, pour over the sauce."
+   ],
+   "photo_key": "gado_gado"
+  },
+  {
+   "id": "filipino-chicken-adobo",
+   "title": "Chicken adobo",
+   "cuisine": "filipino",
+   "region": "Philippines",
+   "kind": "stew",
+   "minutes": 40,
+   "difficulty": "easy",
+   "technique": "simmer",
+   "moods": [
+    "warm",
+    "comfort",
+    "zesty"
+   ],
+   "foods": [
+    "chicken_thighs",
+    "soy_sauce",
+    "vinegar",
+    "garlic",
+    "rice"
+   ],
+   "extras": [
+    "bay leaves"
+   ],
+   "swaps": [],
+   "diets": [
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "gluten",
+    "soy",
+    "sulphites"
+   ],
+   "steps": [
+    "Simmer the chicken with soy sauce, vinegar, crushed garlic, bay and pepper, covered, for 25 minutes.",
+    "Uncover and reduce until the chicken is cooked through and the sauce is glossy.",
+    "Serve with rice."
+   ],
+   "photo_key": "chicken_adobo"
+  },
+  {
+   "id": "chinese-steamed-fish-ginger",
+   "title": "Steamed fish with ginger and soy",
+   "cuisine": "chinese",
+   "region": "Cantonese",
+   "kind": "fish_plate",
+   "minutes": 20,
+   "difficulty": "easy",
+   "technique": "steam",
+   "moods": [
+    "light",
+    "warm",
+    "quick"
+   ],
+   "foods": [
+    "white_fish",
+    "soy_sauce",
+    "rice"
+   ],
+   "extras": [
+    "ginger",
+    "spring onions"
+   ],
+   "swaps": [
+    {
+     "from": "white_fish",
+     "to": "salmon"
+    }
+   ],
+   "diets": [
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "fish",
+    "gluten",
+    "soy"
+   ],
+   "steps": [
+    "Cook the rice.",
+    "Lay the fish on a plate with sliced ginger; steam 8 to 10 minutes until it flakes easily.",
+    "Top with spring onions, pour over hot oil and soy sauce."
+   ],
+   "photo_key": "steamed_fish_ginger"
+  },
+  {
+   "id": "japanese-tuna-mayo-onigiri",
+   "title": "Tuna mayo onigiri",
+   "cuisine": "japanese",
+   "region": "Japan",
+   "kind": "rice",
+   "minutes": 20,
+   "difficulty": "easy",
+   "technique": "no_cook",
+   "moods": [
+    "cold",
+    "light"
+   ],
+   "foods": [
+    "rice",
+    "tuna_tin",
+    "mayonnaise",
+    "cucumber"
+   ],
+   "extras": [
+    "nori"
+   ],
+   "swaps": [],
+   "diets": [
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "fish",
+    "eggs"
+   ],
+   "steps": [
+    "Cook the rice and let it cool a little.",
+    "Mix the tuna with shop-bought (pasteurised) mayonnaise.",
+    "With wet salted hands, shape rice around a spoon of filling.",
+    "Wrap with nori and serve with cucumber."
+   ],
+   "photo_key": "tuna_mayo_onigiri"
+  }
+ ]
+}
