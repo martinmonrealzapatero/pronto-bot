@@ -148,7 +148,7 @@ Needs this meal (0-10): use 8, health 1.0, variety 6, discovery 2, favourite 4, 
 ## 7. Knock-on effects on the plan
 - **Recipe table and checker:** add `veg`, `protein`, `carb`, `fried`, `rich` and a computed `balance` field.
   - The checker fails a recipe whose tags contradict its foods: `veg` must match its produce foods, `protein` must match its food groups, `fried` must match its technique and words.
-  - The 100 live recipes (200 written) get tagged in one batch, mostly by code from the foods, then checked by hand.
+  - The 200 recipes already live get tagged in one batch, mostly by code from the foods, then checked by hand.
 - **Coverage targets:**
   - for every common request (each major cuisine, quick, light, comfort, spicy), at least 4 balanced recipes and at least 2 comfort or rich ones;
   - at least 40% of the base balanced.
