@@ -1,0 +1,17 @@
+name: Pixabay key check
+# One search to prove the PIXABAY_API_KEY secret works. Prints only the HTTP
+# status and the number of results, never the key.
+on: workflow_dispatch
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Search "avocado"
+        env:
+          KEY: ${{ secrets.PIXABAY_API_KEY }}
+        run: |
+          if [ -z "$KEY" ]; then echo "RESULT: the secret PIXABAY_API_KEY is missing"; exit 1; fi
+          code=$(curl -s -o r.json -w '%{http_code}' "https://pixabay.com/api/?key=$KEY&q=avocado&image_type=photo&per_page=3&safesearch=true")
+          echo "HTTP $code"
+          if [ "$code" != "200" ]; then echo "RESULT: Pixabay refused the key"; head -c 200 r.json | sed "s/$KEY/***/g"; exit 1; fi
+          echo "RESULT: key works, $(jq .totalHits r.json) photos for avocado; first: $(jq -r '.hits[0].tags' r.json)"
