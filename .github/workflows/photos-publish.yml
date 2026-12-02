@@ -18,18 +18,32 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: pip install pillow imagehash
-      - name: Get the storage key (masked)
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - name: One-run upload token
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
         run: |
-          k=$(curl -sS "https://api.supabase.com/v1/projects/$PROJECT_REF/api-keys?reveal=true" -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" | jq -r '.[] | select(.name=="service_role") | .api_key')
-          test -n "$k"
-          echo "::add-mask::$k"
-          echo "SUPABASE_SERVICE_KEY=$k" >> "$GITHUB_ENV"
+          t=$(openssl rand -hex 32)
+          echo "::add-mask::$t"
+          echo "PHOTOS_UPLOAD_TOKEN=$t" >> "$GITHUB_ENV"
+          printf 'PHOTOS_UPLOAD_TOKEN=%s\n' "$t" > /tmp/t.env
+          supabase secrets set --env-file /tmp/t.env --project-ref "$PROJECT_REF" > /dev/null
+          rm -f /tmp/t.env
+          sleep 20
       - name: Publish picks
         env:
           SUPABASE_URL: https://icriegnfvpktzfllagnt.supabase.co
-        run: python3 -u tools/photos/publish.py
+        run: python3 -u tools/photos/publish.py 2>&1 | tee "$RUNNER_TEMP/publish.log"; exit ${PIPESTATUS[0]}
+      - name: Replace the token
+        if: always()
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          printf 'PHOTOS_UPLOAD_TOKEN=%s\n' "$(openssl rand -hex 32)" > /tmp/t.env
+          supabase secrets set --env-file /tmp/t.env --project-ref "$PROJECT_REF" > /dev/null
+          rm -f /tmp/t.env
       - name: Push the library back
         run: |
           git config user.name "photos bot"
@@ -39,3 +53,13 @@ jobs:
           git fetch origin principles-and-app
           git rebase origin/principles-and-app
           git push origin HEAD:principles-and-app
+      - name: Status for Claude (branch photos/status)
+        if: always()
+        run: |
+          git config user.name "photos bot"
+          git config user.email "actions@users.noreply.github.com"
+          git checkout -q --orphan photos/status
+          git rm -rq --cached . > /dev/null 2>&1 || true
+          cp "$RUNNER_TEMP/publish.log" status.log 2>/dev/null || echo "no log" > status.log
+          git add status.log && git commit -qm "publish status $(date -u +%F-%H%M)"
+          git push -qf origin photos/status

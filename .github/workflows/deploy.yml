@@ -68,7 +68,7 @@ jobs:
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
         run: |
-          for fn in app telegram jobs tally-webhook; do
+          for fn in app telegram jobs tally-webhook photos-admin; do
             supabase functions deploy "$fn" --project-ref "$PROJECT_REF" --use-api --yes
           done
       # Smoke test: each deployed function must boot. A request without sign-in
