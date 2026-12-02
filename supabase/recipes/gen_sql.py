@@ -6,27 +6,35 @@ The recipes travel as one JSON value inside $json$ quotes, so no text needs esca
 import json, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 TABLE = open(os.path.join(HERE, "table.sql")).read()
+sys.path.insert(0, HERE)
+from tags import auto_tags, balance  # noqa: E402
+PRODUCE = {f["key"] for f in json.load(open(os.path.join(HERE, "foods.json")))["foods"] if f["group"] == "Produce"}
 recs = []
 for f in sorted(os.listdir(os.path.join(HERE, "batches"))):
     if f.endswith(".json"):
         recs += json.load(open(os.path.join(HERE, "batches", f)))["recipes"]
+for r in recs:
+    t = auto_tags(r, PRODUCE)
+    r.update({"veg": t["veg"], "protein": t["protein"], "carb": t["carb"], "fried": t["fried"], "rich": t["rich"], "balance": balance(t)})
 data = json.dumps(recs, ensure_ascii=False, separators=(",", ":"))
 assert "$json$" not in data
 sql = TABLE + f"""
 -- {len(recs)} recipes, upserted by id.
 insert into public.recipes (id, title, cuisine, region, kind, minutes, difficulty, technique, moods, foods, extras,
-  swaps, diets, allergens, steps, photo_key)
+  swaps, diets, allergens, steps, photo_key, veg, protein, carb, fried, rich, balance)
 select r.id, r.title, r.cuisine, r.region, r.kind, r.minutes, r.difficulty, r.technique,
   array(select jsonb_array_elements_text(r.moods)), array(select jsonb_array_elements_text(r.foods)),
   array(select jsonb_array_elements_text(r.extras)), r.swaps, array(select jsonb_array_elements_text(r.diets)),
-  array(select jsonb_array_elements_text(r.allergens)), array(select jsonb_array_elements_text(r.steps)), r.photo_key
+  array(select jsonb_array_elements_text(r.allergens)), array(select jsonb_array_elements_text(r.steps)), r.photo_key, r.veg, r.protein, r.carb, r.fried, r.rich, r.balance
 from jsonb_to_recordset($json${data}$json$::jsonb) as r(id text, title text, cuisine text, region text, kind text,
   minutes int, difficulty text, technique text, moods jsonb, foods jsonb, extras jsonb, swaps jsonb, diets jsonb,
-  allergens jsonb, steps jsonb, photo_key text)
+  allergens jsonb, steps jsonb, photo_key text, veg int, protein text, carb text, fried boolean, rich boolean, balance int)
 on conflict (id) do update set title = excluded.title, cuisine = excluded.cuisine, region = excluded.region,
   kind = excluded.kind, minutes = excluded.minutes, difficulty = excluded.difficulty, technique = excluded.technique,
   moods = excluded.moods, foods = excluded.foods, extras = excluded.extras, swaps = excluded.swaps, diets = excluded.diets,
-  allergens = excluded.allergens, steps = excluded.steps, photo_key = excluded.photo_key, updated_at = now();
+  allergens = excluded.allergens, steps = excluded.steps, photo_key = excluded.photo_key, veg = excluded.veg,
+  protein = excluded.protein, carb = excluded.carb, fried = excluded.fried, rich = excluded.rich, balance = excluded.balance,
+  updated_at = now();
 """
 open(sys.argv[1], "w").write(sql)
 print(len(recs), "recipes ->", sys.argv[1], f"({len(sql)//1024} KB)")

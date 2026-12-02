@@ -57,6 +57,31 @@
 - warm: 165
 - zesty: 17
 
+## Balanced (score 7+): 105 of 200 (52%, target 40%+)
+
+- quick: 25 balanced of 54
+- light: 30 balanced of 42
+- comfort: 23 balanced of 66
+- spicy: 18 balanced of 31
+- warm: 81 balanced of 165
+- fresh: 29 balanced of 37
+- american: 4 balanced of 6
+- british: 5 balanced of 11
+- chinese: 3 balanced of 8  GAP
+- french: 4 balanced of 12
+- greek: 5 balanced of 9
+- indian: 9 balanced of 11
+- italian: 19 balanced of 50
+- japanese: 6 balanced of 10
+- korean: 6 balanced of 6
+- mexican: 7 balanced of 12
+- middle_eastern: 4 balanced of 8
+- north_african: 4 balanced of 5
+- spanish: 4 balanced of 8
+- thai: 6 balanced of 8
+- turkish: 4 balanced of 7
+- vietnamese: 2 balanced of 4  GAP
+
 ## Kinds
 
 - soup: 21

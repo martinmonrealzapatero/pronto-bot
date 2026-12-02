@@ -1,0 +1,162 @@
+// How Pronto orders meal ideas (design: docs/plans/meal-scoring-design.md, Martin 2 Dec 2026).
+// Hard rules (safety, allergies, whitelist, refusals, the request, the time limit) decide which
+// ideas are allowed at all; they live elsewhere and run first. This file only scores and picks
+// among allowed ideas: total = sum over factors of weight × need/10 × fit/10.
+// Pure functions, no imports: tested with Node (tools/scoring/scoring.test.ts).
+// New factors: add a weight, a need and a fit; nothing else changes.
+
+export type Protein = "plant" | "fish" | "poultry" | "egg" | "dairy" | "red" | "processed" | "none";
+export type Carb = "whole" | "refined" | "potato" | "none";
+export type Tags = { veg: 0 | 1 | 2; protein: Protein; carb: Carb; fried: boolean; rich: boolean };
+export type Factor = "use" | "health" | "variety" | "discovery" | "favourite" | "effort";
+export type Scoring = {
+  weights: Record<Factor, number>;
+  urgency: number[]; // urgency by days left: index 0 = expires today
+  healthTarget: number; // share of the week's meals that are balanced
+  balancedAt: number; // balance score that counts as balanced
+  candidates: number; // ideas asked of the model (4 = no extra cost; 8 = option B, needs Martin's yes)
+};
+
+// Weights from the design (Martin approved them on 2 Dec); settings.scoring can override any field.
+export const DEFAULT_SCORING: Scoring = {
+  weights: { use: 35, health: 20, variety: 14, discovery: 11, favourite: 10, effort: 10 },
+  urgency: [10, 8, 6, 4, 2, 2],
+  healthTarget: 0.7, // Martin, 2 Dec: 70% of the week's meals balanced
+  balancedAt: 7,
+  candidates: 6, // option B with 6 ideas: Martin approved, 2 Dec (about +$0.003 a request)
+};
+
+export function scoringFrom(stored: unknown): Scoring {
+  const s = (stored && typeof stored === "object" ? stored : {}) as Partial<Scoring>;
+  const w = { ...DEFAULT_SCORING.weights, ...(s.weights ?? {}) };
+  return { ...DEFAULT_SCORING, ...s, weights: w };
+}
+
+// Balance score 0-10 (CREA 2018 guidelines; Harvard Healthy Eating Plate). Never negative.
+export function balanceScore(t: Tags): number {
+  const veg = [0, 2, 4][t.veg] ?? 0;
+  const protein = { plant: 2, fish: 2, poultry: 2, egg: 2, dairy: 1, red: 1, processed: 0, none: 0 }[t.protein] ?? 0;
+  const carb = t.carb === "whole" ? 2 : 1;
+  return veg + protein + carb + (t.fried ? 0 : 1) + (t.rich ? 0 : 1);
+}
+
+export function urgencyFor(daysLeft: number | null, s: Scoring = DEFAULT_SCORING): number {
+  if (daysLeft === null || daysLeft < 0) return 0;
+  return s.urgency[daysLeft] ?? 0;
+}
+
+// Quick is relative to their usual time (Martin, 2 Dec): half of it, rounded to 5 minutes,
+// between 10 and 20, never above the usual time. 15 → 10, 30 → 15, 45 → 20, 60 → 20.
+export function quickMinutes(usual: number): number {
+  const half = Math.round(usual / 2 / 5) * 5;
+  return Math.min(usual, Math.max(10, Math.min(20, half)));
+}
+
+// The time limit, a hard rule: typed time, else Quick, else their usual time (default 30).
+export function timeLimit(o: { typed?: number; quick?: boolean; usual?: number | null }): number {
+  const usual = o.usual ?? 30;
+  if (o.typed) return o.typed;
+  if (o.quick) return quickMinutes(usual);
+  return usual;
+}
+
+export type PastMeal = { kind?: string; cuisine?: string; main?: string; balanced?: boolean; daysAgo: number; eaten: boolean };
+export type Context = {
+  urgentDays: (number | null)[]; // days left of every food on the list (null = no date)
+  week: PastMeal[]; // last 14 days: eaten (cooked or picked) and shown ideas
+  mood: "anything" | "quick" | "light" | "custom";
+  typedRequest: boolean;
+  weekend: boolean;
+  lazy: boolean;
+  favourites: string[]; // lower-case titles
+  cooked: string[]; // lower-case titles cooked in the past, not refused
+  limit: number; // minutes
+};
+export type Candidate = {
+  title: string; minutes: number; kind: string; cuisine: string; main: string; tags: Tags;
+  foodsDays: (number | null)[]; // days left of the foods it uses
+  hard?: boolean; // a "hard" dish
+};
+
+export function needs(c: Context, s: Scoring = DEFAULT_SCORING): Record<Factor, number> {
+  const use = Math.max(0, ...c.urgentDays.map((d) => urgencyFor(d, s)));
+  const eaten = c.week.filter((m) => m.eaten && m.daysAgo < 7 && m.balanced !== undefined);
+  const share = eaten.length ? eaten.filter((m) => m.balanced).length / eaten.length : s.healthTarget;
+  const gap = Math.max(0, s.healthTarget - share);
+  let health = 2 + 8 * Math.min(1, gap / 0.4);
+  if (c.typedRequest || c.mood === "quick" || c.mood === "light") health /= 2;
+  const week7 = c.week.filter((m) => m.daysAgo < 7);
+  const counts = (key: "kind" | "main") => {
+    const n = new Map<string, number>();
+    week7.forEach((m) => m[key] && n.set(m[key]!, (n.get(m[key]!) ?? 0) + 1));
+    return Math.max(0, ...n.values());
+  };
+  const variety = Math.max(counts("kind"), counts("main")) >= 3 ? 8 : 6;
+  const discovery = c.mood === "anything" ? 6 : c.typedRequest ? 2 : 4;
+  const favourite = 4;
+  const effort = c.lazy ? 8 : c.weekend ? 3 : 5;
+  return { use, health: round1(health), variety, discovery, favourite, effort };
+}
+
+export function fits(x: Candidate, c: Context, s: Scoring = DEFAULT_SCORING): Record<Factor, number> {
+  const u = x.foodsDays.map((d) => urgencyFor(d, s)).sort((a, b) => b - a);
+  const use = Math.min(10, (u[0] ?? 0) + 0.5 * u.slice(1).reduce((a, b) => a + b, 0));
+  const health = balanceScore(x.tags);
+  const week7 = c.week.filter((m) => m.daysAgo < 7);
+  let variety = 10;
+  if (week7.some((m) => m.kind && m.kind === x.kind)) variety -= 4;
+  if (week7.filter((m) => m.cuisine && m.cuisine === x.cuisine).length >= 2) variety -= 3;
+  if (c.week.some((m) => m.eaten && m.daysAgo < 2 && m.main && m.main === x.main)) variety -= 3;
+  const seen = (days: number) => c.week.some((m) => m.daysAgo < days && m.cuisine === x.cuisine);
+  let discovery = !seen(14) ? 10 : !seen(7) ? 5 : 0;
+  const t = x.title.toLowerCase();
+  if (discovery < 10 && !c.cooked.includes(t)) discovery = Math.min(10, discovery + 3);
+  const favourite = c.favourites.includes(t) ? 10 : c.cooked.includes(t) ? 5 : 0;
+  const share = x.minutes / Math.max(1, c.limit);
+  let effort = share <= 0.6 ? 10 : 10 - 4 * Math.min(1, (share - 0.6) / 0.4);
+  if (x.hard) effort -= 3;
+  return { use, health, variety: Math.max(0, variety), discovery, favourite, effort: round1(Math.max(0, effort)) };
+}
+
+export function total(n: Record<Factor, number>, f: Record<Factor, number>, s: Scoring = DEFAULT_SCORING): number {
+  let t = 0;
+  for (const k of Object.keys(s.weights) as Factor[]) t += s.weights[k] * (n[k] ?? 0) / 10 * (f[k] ?? 0) / 10;
+  return round1(t);
+}
+
+// Picks the ideas to show: within the time limit (hard rule), best total first, no two of the
+// same kind, and when a food expires today at least 2 of the shown ideas use it where any can.
+export function choose<T extends Candidate>(cands: T[], c: Context, show = 3, s: Scoring = DEFAULT_SCORING):
+  { picked: (T & { score: number; usesToday: boolean })[]; dropped: { title: string; why: string }[] } {
+  const n = needs(c, s);
+  const dropped: { title: string; why: string }[] = [];
+  const allowed = cands.filter((x) => {
+    if (x.minutes > c.limit) { dropped.push({ title: x.title, why: `over the ${c.limit} min limit` }); return false; }
+    return true;
+  });
+  const scored = allowed.map((x) => ({ ...x, score: total(n, fits(x, c, s), s), usesToday: x.foodsDays.some((d) => d === 0) }))
+    .sort((a, b) => b.score - a.score);
+  const todayInKitchen = c.urgentDays.some((d) => d === 0);
+  const picked: typeof scored = [];
+  const kinds = new Set<string>();
+  const take = (x: (typeof scored)[number]) => { picked.push(x); kinds.add(x.kind); };
+  if (todayInKitchen) {
+    for (const x of scored) {
+      if (picked.length >= Math.min(2, show)) break;
+      if (x.usesToday && !kinds.has(x.kind)) take(x);
+    }
+  }
+  for (const x of scored) {
+    if (picked.length >= show) break;
+    if (!picked.includes(x) && !kinds.has(x.kind)) take(x);
+  }
+  // If distinct kinds ran out, fill with the best remaining.
+  for (const x of scored) {
+    if (picked.length >= show) break;
+    if (!picked.includes(x)) take(x);
+  }
+  picked.sort((a, b) => Number(b.usesToday) - Number(a.usesToday) || b.score - a.score);
+  return { picked, dropped };
+}
+
+function round1(x: number) { return Math.round(x * 10) / 10; }

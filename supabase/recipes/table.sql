@@ -25,3 +25,11 @@ alter table public.recipes enable row level security;
 create index if not exists recipes_cuisine_kind on public.recipes (cuisine, kind);
 create index if not exists recipes_foods on public.recipes using gin (foods);
 create index if not exists recipes_moods on public.recipes using gin (moods);
+
+-- Balance tags (meal-scoring design, Martin 2 Dec): worked out by supabase/recipes/tags.py.
+alter table public.recipes add column if not exists veg int check (veg between 0 and 2);
+alter table public.recipes add column if not exists protein text;
+alter table public.recipes add column if not exists carb text;
+alter table public.recipes add column if not exists fried boolean;
+alter table public.recipes add column if not exists rich boolean;
+alter table public.recipes add column if not exists balance int check (balance between 0 and 10);

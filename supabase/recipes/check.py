@@ -21,6 +21,9 @@ import json, os, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 FN = os.path.join(os.path.dirname(HERE), "functions")
 FOODS = {f["key"]: f for f in json.load(open(os.path.join(HERE, "foods.json")))["foods"]}
+PRODUCE = {k for k, f in FOODS.items() if f["group"] == "Produce"}
+sys.path.insert(0, HERE)
+from tags import auto_tags, balance, OVERRIDES, FISH, POULTRY, RED, PROCESSED, PLANT, DAIRY  # noqa: E402
 
 CUISINES = {"italian", "spanish", "portuguese", "french", "greek", "turkish", "middle_eastern", "north_african",
             "west_african", "indian", "thai", "vietnamese", "chinese", "japanese", "korean", "indonesian", "filipino",
@@ -158,6 +161,14 @@ def problems(r):
     if wrong: p.append(f"diet tags not allowed by its foods: {wrong}")
     if any(d not in DIETS for d in r["diets"]): p.append("unknown diet tag")
     if not re.fullmatch(r"[a-z0-9_]+", r["photo_key"]): p.append("photo_key must be snake_case")
+    # Balance tags (meal-scoring design): hand overrides must agree with the foods.
+    t = auto_tags(r, PRODUCE)
+    foods = set(r["foods"])
+    if t["veg"] >= 1 and not (foods & PRODUCE or foods & {"chopped_tomatoes", "passata"}): p.append("veg tag without any vegetable")
+    need = {"fish": FISH, "poultry": POULTRY, "red": RED, "processed": PROCESSED, "dairy": DAIRY, "egg": {"eggs"}}.get(t["protein"])
+    if need is not None and not foods & need: p.append(f"protein tag {t['protein']} without such a food")
+    if t["protein"] == "plant" and not (foods & PLANT or "tofu" in " ".join(r["extras"]).lower()): p.append("plant protein tag without legumes or tofu")
+    if t["veg"] not in (0, 1, 2) or t["carb"] not in ("whole", "refined", "potato", "none"): p.append("bad tag value")
     if not re.fullmatch(r"[a-z0-9-]+", r["id"]): p.append("id must be a slug")
     return p
 
@@ -197,6 +208,14 @@ def coverage(recs):
     lines += ["", "## Moods (requests)", ""]
     mc = count(lambda r: r["moods"])
     for m in sorted(MOODS): lines.append(f"- {m}: {mc.get(m, 0)}{'  GAP' if mc.get(m, 0) < 8 else ''}")
+    bal = [r for r in recs if balance(auto_tags(r, PRODUCE)) >= 7]
+    lines += ["", f"## Balanced (score 7+): {len(bal)} of {len(recs)} ({100 * len(bal) // max(1, len(recs))}%, target 40%+)", ""]
+    for m in ["quick", "light", "comfort", "spicy", "warm", "fresh"]:
+        n = sum(1 for r in bal if m in r["moods"]); c = sum(1 for r in recs if m in r["moods"])
+        lines.append(f"- {m}: {n} balanced of {c}{'  GAP' if n < 4 else ''}")
+    for cu in sorted({r["cuisine"] for r in recs}):
+        n = sum(1 for r in bal if r["cuisine"] == cu); c = sum(1 for r in recs if r["cuisine"] == cu)
+        if c >= 4: lines.append(f"- {cu}: {n} balanced of {c}{'  GAP' if n < 4 else ''}")
     lines += ["", "## Kinds", ""] + [f"- {k}: {v}" for k, v in count(lambda r: [r["kind"]]).items()]
     fc = count(lambda r: r["foods"])
     lines += ["", "## Common foods (recipes using each; target 4+)", ""]
