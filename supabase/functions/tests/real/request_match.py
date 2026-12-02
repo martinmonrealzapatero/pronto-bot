@@ -43,8 +43,11 @@ UNDERCOOKED = re.compile(r"to your liking|runny|soft[- ]?(boiled|yolk|set)|jammy
 FRESH_GROUPS_KEEP = ("pantry", "drink")
 
 
+EXTRA = []  # foods added for a variant kitchen (milk expiring today)
+
+
 def kitchen():
-    items = json.load(open(os.path.join(HERE, "snapshot.json")))
+    items = json.load(open(os.path.join(HERE, "snapshot.json"))) + EXTRA
     # Order as the live query: by use-by, unknown last.
     items.sort(key=lambda i: (i.get("use_by_days") is None or i["food_group"] in FRESH_GROUPS_KEEP, i.get("use_by_days") or 0))
     return items
@@ -125,10 +128,13 @@ def prepare(request):
     return items, refused, asked_for
 
 
-def user_message(items, request=None, shown=(), refused=(), asked_for=()):
+def user_message(items, request=None, shown=(), refused=(), asked_for=(), health_line=False):
     u = urgent_index(items)
+    today = [str(n) for n, i in enumerate(items) if i.get("use_by_days") == 0 and i["food_group"] not in FRESH_GROUPS_KEEP]
     parts = [
-        f"Meal: dinner. Servings: 1. Cooking time: up to {minutes_asked(request) or 30} minutes.",
+        f"Meal: dinner. Servings: 1. Cooking time: up to {minutes_asked(request) or 30} minutes (hard limit). Meals to suggest: 6.",
+        f"Expires today: {', '.join(today)}. At least 2 meals use it wherever that fits the request." if today else "",
+        "This week has had few balanced meals: where the request allows, lean towards dishes with plenty of vegetables and a lean protein (never say so to them)." if health_line else "",
         f"Most urgent food: {u}." if u is not None else "",
         f"Ideas already shown recently: {', '.join(dict.fromkeys(shown))}." if shown else "",
         f"Request (the brief: every meal meets all of it): What I want: {request}" if request else "",
@@ -156,6 +162,17 @@ def build(outdir, only=None):
     # Anything runs are built one at a time (A02 needs A01's titles): use `next`.
 
 
+def build_variants(outdir):
+    """M01-M03: Anything with milk expiring today. W1: a bad week (health line). W2: a good week."""
+    global EXTRA
+    EXTRA = [{"name": "Whole milk", "food_group": "dairy", "storage": "fridge", "use_by_days": 0, "is_staple": False}]
+    for k in (1, 2, 3):
+        open(os.path.join(outdir, f"M{k:02d}.prompt.txt"), "w").write(prompt(SYSTEM, user_message(kitchen())))
+    EXTRA = []
+    open(os.path.join(outdir, "W1.prompt.txt"), "w").write(prompt(SYSTEM, user_message(kitchen(), health_line=True)))
+    open(os.path.join(outdir, "W2.prompt.txt"), "w").write(prompt(SYSTEM, user_message(kitchen())))
+
+
 def shown_before(outdir, k):
     titles = []
     for j in range(max(1, k - 6), k):
@@ -171,6 +188,33 @@ def build_anything(outdir, k):
     open(os.path.join(outdir, f"A{k:02d}.user.txt"), "w").write(user)
 
 
+def tags_of(o):
+    return {"veg": int(o.get("veg", 0)), "protein": o.get("protein", "none"), "carb": o.get("carb", "none"),
+            "fried": bool(o.get("fried")), "rich": bool(o.get("rich"))}
+
+
+def balance(t):
+    return [0, 2, 4][t["veg"]] + {"plant": 2, "fish": 2, "poultry": 2, "egg": 2, "dairy": 1, "red": 1}.get(t["protein"], 0) + \
+        (2 if t["carb"] == "whole" else 1) + (0 if t["fried"] else 1) + (0 if t["rich"] else 1)
+
+
+def pick(opts, items, request):
+    """The shown 3, chosen by _shared/scoring.ts itself (through tools/scoring/pick.ts)."""
+    import subprocess
+    limit = minutes_asked(request) or 30
+    cands = [{"title": o["title"], "minutes": o["minutes"], "kind": o.get("kind", "other"), "cuisine": o.get("cuisine", ""),
+              "main": str(o["ingredients"][0]) if o["ingredients"] else "", "tags": tags_of(o),
+              "foodsDays": [items[n].get("use_by_days") if 0 <= n < len(items) else None for n in o["ingredients"]], "_i": k}
+             for k, o in enumerate(opts)]
+    ctx = {"urgentDays": [i.get("use_by_days") for i in items if i["food_group"] not in FRESH_GROUPS_KEEP], "week": [],
+           "mood": "custom" if request else "anything", "typedRequest": bool(request), "weekend": False, "lazy": False,
+           "favourites": [], "cooked": [], "limit": limit}
+    root = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
+    out = subprocess.run(["node", "--experimental-strip-types", os.path.join(os.path.dirname(root), "tools", "scoring", "pick.ts")],
+                         input=json.dumps({"cands": cands, "ctx": ctx, "show": 3}), capture_output=True, text=True)
+    return json.loads(out.stdout)
+
+
 def check(outdir):
     rs = {r["id"]: r for r in json.load(open(os.path.join(HERE, "request_set.json")))["typed"]}
     lines, problems = [], 0
@@ -183,9 +227,17 @@ def check(outdir):
         except Exception as e:
             lines.append(f"## {rid}: HARNESS PROBLEM (bad JSON: {e})")
             continue
-        head = rs[rid]["text"] if rid in rs else "Anything"
+        head = rs[rid]["text"] if rid in rs else {"M": "Anything, milk expires today", "W": "Anything, " + ("bad week" if rid == "W1" else "good week")}.get(rid[0], "Anything")
+        global EXTRA
+        EXTRA = [{"name": "Whole milk", "food_group": "dairy", "storage": "fridge", "use_by_days": 0, "is_staple": False}] if rid.startswith("M") else []
         items, refused, _ = prepare(rs[rid]["text"] if rid in rs else None)
+        res = pick(opts, items, rs[rid]["text"] if rid in rs else None)
+        shown = {p["_i"] for p in res["picked"]}
+        bal = [balance(tags_of(opts[k])) for k in shown]
+        summary = (f"Shown by scoring: {sorted(k + 1 for k in shown)}; balanced (7+): {sum(b >= 7 for b in bal)} of {len(bal)}; "
+                   f"use today: {sum(1 for p in res['picked'] if p['usesToday'])}; over time limit: {len(res['dropped'])}")
         lines.append(f"## {rid}: {head}")
+        lines.append(summary)
         for k, o in enumerate(opts, 1):
             bad = []
             if any(not isinstance(n, int) or n < 0 or n >= len(items) for n in o["ingredients"]):
@@ -205,7 +257,7 @@ def check(outdir):
             problems += bool(bad)
             foods = ", ".join(u["name"] for u in used)
             flag = f"  CODE DROPS IT: {'; '.join(bad)}" if bad else ""
-            lines.append(f"{k}. {o['title']} ({o['minutes']} min). {o['reason']} [foods: {foods}]{flag}")
+            lines.append(f"{k}. {o['title']} ({o['minutes']} min, {o.get('kind')}, {o.get('cuisine')}, balance {balance(tags_of(o))}). {o['reason']} [foods: {foods}]{flag}")
         lines.append("")
     open(os.path.join(outdir, "ideas.md"), "w").write("\n".join(lines))
     print(f"{len([l for l in lines if l.startswith('## ')])} answers, {problems} ideas dropped by code checks -> {outdir}/ideas.md")
@@ -217,5 +269,7 @@ if __name__ == "__main__":
         build(outdir, sys.argv[3].split(",") if len(sys.argv) > 3 else None)
     elif cmd == "next":
         build_anything(outdir, int(sys.argv[3]))
+    elif cmd == "variants":
+        build_variants(outdir)
     elif cmd == "check":
         check(outdir)

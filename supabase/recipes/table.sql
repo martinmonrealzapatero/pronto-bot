@@ -33,3 +33,5 @@ alter table public.recipes add column if not exists carb text;
 alter table public.recipes add column if not exists fried boolean;
 alter table public.recipes add column if not exists rich boolean;
 alter table public.recipes add column if not exists balance int check (balance between 0 and 10);
+-- Scoring weights and tables (meal-scoring design): empty = the defaults in _shared/scoring.ts.
+alter table public.settings add column if not exists scoring jsonb;

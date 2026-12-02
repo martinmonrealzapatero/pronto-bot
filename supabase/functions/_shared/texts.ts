@@ -329,6 +329,7 @@ export const T = {
   repairNoIdeas: "Sorry about that. My list may be out of date. Two quick fixes: check the foods I'm unsure of, or mark old fresh food as gone.",
   ifStillHave: (names: string) => `If you still have the ${names}.`,
   cookedThroughOnly: "I only suggest meat, fish and eggs cooked all the way through, so no raw or rare dishes. Here's what I'd make instead:",
+  usesToday: (name: string) => `Uses your ${name}, which expires today.`,
   urgentNote: (name: string, by: string) => `⚠ Uses your most urgent item: the ${name} (cook by ${by}).`,
   ateOut: "Ate out",
   skipped: "Skipped",

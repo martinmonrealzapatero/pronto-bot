@@ -22,6 +22,7 @@ import { logError } from "./log.ts";
 import { planFor, planLine } from "./plan.ts";
 import type { Plan } from "./plan-core.ts";
 import { freezeButtons } from "./freezer.ts";
+import { choose, needs as scoringNeeds, scoringFrom, type Candidate, type Context, type PastMeal, type Tags, balanceScore } from "./scoring.ts";
 
 type P = {
   id: string; telegram_chat_id: number; time_zone: string | null;
@@ -35,24 +36,31 @@ type Option = {
   title: string; emoji: string; minutes: number; reason: string; item_ids: string[];
   uses_urgent: boolean; may_have: string[]; note?: string; hedge?: string;
   to_buy?: { item: string; why: string }[];
+  // Scoring facts (meal-scoring design, Martin 2 Dec), kept with the suggestion for the week's memory.
+  kind?: string; cuisine?: string; tags?: Tags; balance?: number; use_today?: boolean; score?: number;
+};
+type RawOption = {
+  title: string; emoji: string; minutes: number; reason: string; ingredients: number[]; to_buy?: { item: string; why: string }[];
+  kind?: string; cuisine?: string; veg?: number; protein?: string; carb?: string; fried?: boolean; rich?: boolean;
 };
 
 const SYSTEM = `${PRINCIPLES}
 
 Your job now: you suggest home meals from what is already in someone's kitchen.
 You get a numbered list of the foods they have, with days left before each should be used, and which are only "may have" (they may have run out).
-Always suggest 4 different meals for the given meal and servings, each within the cooking time. If the list is short, simple meals are fine (for example toast with ham, or an omelette).
+Always suggest the number of different meals asked for in the input (it says how many), for the given meal and servings, each within the cooking time (a hard limit: never over it). If the list is short, simple meals are fine (for example toast with ham, or an omelette).
 Rules:
-- The request comes first (Martin, 2 Dec). If a request is given, it is the brief, not a hint: every one of the 4 meals meets every part of it. Read all of it: cuisine ("Asian", "Mexican"), mood or feel ("cosy", "fresh", "comfort food"), time and effort ("10 minutes", "lazy", "no oven"), a food to use or avoid, texture or temperature ("crunchy", "something warm"), occasion ("date night", "after the gym"). "Quick Thai with the chicken" means quick, Thai and chicken, all three. Only the safety rules, the food list and their refusals rank above it.
+- The request comes first (Martin, 2 Dec). If a request is given, it is the brief, not a hint: every one of the meals meets every part of it. Read all of it: cuisine ("Asian", "Mexican"), mood or feel ("cosy", "fresh", "comfort food"), time and effort ("10 minutes", "lazy", "no oven"), a food to use or avoid, texture or temperature ("crunchy", "something warm"), occasion ("date night", "after the gym"). "Quick Thai with the chicken" means quick, Thai and chicken, all three. Only the safety rules, the food list and their refusals rank above it.
 - If their foods can't make what they asked for properly, still stay as close as honestly possible (for example "Thai-style" with what they have), and say so plainly in that meal's reason ("Thai-style: no fish sauce or lime at home"). Never quietly swap to something else. When one of their foods stands in for a missing one (pasta for noodles, piadina for tortillas), say so in the reason, and the title never names a food they don't have (no "noodles" when it is pasta).
 - If the request names a diet (vegan, vegetarian, gluten-free and so on), use only foods that clearly fit it. Where a food's name can't tell (fresh pasta may contain egg, a ready soup may contain dairy), leave it out, or say "check the pack" in the reason.
 - Write everything in English, even if the request is in Italian or another language.
 - Use only foods from the list, by number, plus salt, pepper, oil and water. Never anything else, unless buying is allowed below; then put each extra food in to_buy. Otherwise to_buy is empty.
-- Using food up: if a plan is given, build meals around its main foods for tonight (Pronto plans the whole week so nothing goes off) and use the sides it lists, wherever that fits the request. Without a plan, use the most urgent food (fewest days left) in at least one meal where it fits the request. Using food up never overrides the request, and not every meal needs the same urgent food: spread the main foods across the 4 meals.
+- Using food up: if a plan is given, build meals around its main foods for tonight (Pronto plans the whole week so nothing goes off) and use the sides it lists, wherever that fits the request. Without a plan, use the most urgent food (fewest days left) in at least one meal where it fits the request. Using food up never overrides the request, and not every meal needs the same urgent food: spread the main foods across the meals. If a food expires today, at least 2 meals use it wherever it fits the request.
 - Portions are rough estimates of what is left: the main foods of a meal must have about enough portions for the servings (or be combined so together they do).
 - Meat and eggs are always fully cooked: never soft-boiled, jammy, runny or "to your liking". Never suggest raw meat or beef tartare served raw. For dishes usually made with raw egg (tiramisu, mousse, mayonnaise), only an egg-free version or one with cooked eggs, and say so in the title.
 - Avoid the recent dishes listed, and the ideas already shown recently, including close variants (the same main food cooked the same way under a new name).
-- Variety, inside the request (Martin, 1-2 Dec: ideas felt repetitive and too Italian): the 4 meals are 4 different kinds of dish (not 4 pasta dishes, not the same base twice), with different cooking methods (pan, oven, simmered, no-cook) and different main foods. Without a cuisine in the request, take them from different cuisines and at most 1 of the 4 Italian: Mediterranean, Middle Eastern, Indian, Thai, Chinese, Japanese, Korean, Mexican, French, Spanish, Greek, North African and others, cooked simply with what they have. With a cuisine in the request, all 4 are that cuisine, spread across its countries or regions (for "Asian": for example Thai, Japanese, Korean, Indian). Name the dish as it is known (shakshuka, fried rice, bibimbap), never claim an ingredient they don't have.
+- Variety, inside the request (Martin, 1-2 Dec: ideas felt repetitive and too Italian): the meals are all different kinds of dish (not 4 pasta dishes, not the same base twice), with different cooking methods (pan, oven, simmered, no-cook) and different main foods. Without a cuisine in the request, take them from different cuisines and at most 1 in 4 Italian: Mediterranean, Middle Eastern, Indian, Thai, Chinese, Japanese, Korean, Mexican, French, Spanish, Greek, North African and others, cooked simply with what they have. With a cuisine in the request, all of them are that cuisine, spread across its countries or regions (for "Asian": for example Thai, Japanese, Korean, Indian). Name the dish as it is known (shakshuka, fried rice, bibimbap), never claim an ingredient they don't have.
+- For each meal also give facts about the dish for Pronto's code (never shown to the person): kind (one of: pasta, filled_pasta, gnocchi, risotto, rice, noodles, soup, stew, curry, salad, bowl, stir_fry, eggs, omelette, sandwich, wrap, tacos, flatbread, pizza, toast, tart, pie, tray_bake, roast, grill, burger, meatballs, fritters, skewers, gratin, pancakes, dumplings, porridge, dip, dessert, cutlet, fish_plate, meat_plate, legumes, quesadilla, other); cuisine (lower case, for example thai, italian, middle_eastern); veg (0 none, 1 some, 2 half the plate or more); protein (the main one: plant, fish, poultry, egg, dairy, red, processed, none); carb (whole, refined, potato, none); fried (deep or shallow fried, or breaded and fried); rich (a cream, butter or cheese sauce base, or pastry).
 - Be creative. Known dishes are welcome, and so are new ones you invent for exactly the foods they have: with only 3 or 4 foods, invent a dish that makes the most of those few rather than a plain fallback. Aim for meals that make them curious to cook tonight.
 - Dish names are said plainly: never name what isn't in it ("garlic-free", "dairy-free", "without onion"), except for the raw-egg dishes above.
 - title: a short dish name. emoji: one food emoji that fits the dish (for example 🍝 for pasta). reason: one short line that ties the meal to what they asked for and to their kitchen (for example "Ready in 15 minutes, uses your chicken" or "Korean-style, uses the spinach before Friday").
@@ -71,6 +79,13 @@ const SCHEMA = {
           minutes: { type: "integer" },
           reason: { type: "string" },
           ingredients: { type: "array", items: { type: "integer" } },
+          kind: { type: "string" },
+          cuisine: { type: "string" },
+          veg: { type: "integer", enum: [0, 1, 2] },
+          protein: { type: "string", enum: ["plant", "fish", "poultry", "egg", "dairy", "red", "processed", "none"] },
+          carb: { type: "string", enum: ["whole", "refined", "potato", "none"] },
+          fried: { type: "boolean" },
+          rich: { type: "boolean" },
           to_buy: {
             type: "array",
             items: {
@@ -81,7 +96,7 @@ const SCHEMA = {
             },
           },
         },
-        required: ["title", "emoji", "minutes", "reason", "ingredients", "to_buy"],
+        required: ["title", "emoji", "minutes", "reason", "ingredients", "to_buy", "kind", "cuisine", "veg", "protein", "carb", "fried", "rich"],
         additionalProperties: false,
       },
     },
@@ -131,6 +146,7 @@ export async function sendIdeas(
   opts: {
     request?: string; scheduled?: boolean; servings?: number; minutes?: number; longer?: boolean;
     avoid?: string[]; allowBuying?: boolean; tomorrow?: boolean; lead?: string;
+    mood?: "anything" | "quick" | "light" | "custom";
   } = {},
 ): Promise<boolean> {
   const chatId = p.telegram_chat_id;
@@ -222,6 +238,21 @@ export async function sendIdeas(
     : null;
   const planIds = new Set((plan?.tonight ?? []).map((i) => i.id));
 
+  // Weighted scoring with a memory of the week (meal-scoring design, Martin 2 Dec).
+  const scoring = scoringFrom((await sql`select scoring from settings limit 1`.catch(() => [] as any[]))[0]?.scoring);
+  const week = await weekMemory(p.id);
+  const mood = opts.mood ?? (opts.request ? "custom" : "anything");
+  const dayNow = new Intl.DateTimeFormat("en-GB", { timeZone: tz, weekday: "short" }).format(new Date());
+  const ctx: Context = {
+    urgentDays: safe.filter((i) => !i.is_staple && !["pantry", "drink"].includes(i.food_group)).map((i) => daysLeft(i.est_use_by)),
+    week: week.meals, mood, typedRequest: mood === "custom",
+    weekend: dayNow === "Sat" || dayNow === "Sun",
+    lazy: /\b(lazy|tired|exhausted|stanc[oa]|pigro)\b/i.test(opts.request ?? ""),
+    favourites: favourites.map((f) => f.toLowerCase()), cooked: week.cooked, limit: minutes,
+  };
+  const need = scoringNeeds(ctx, scoring);
+  const todayFoods = safe.filter((i) => !i.is_staple && !["pantry", "drink"].includes(i.food_group) && daysLeft(i.est_use_by) === 0);
+
   const list = safe
     .map((i, n) => {
       const days = daysLeft(i.est_use_by);
@@ -232,7 +263,9 @@ export async function sendIdeas(
     })
     .join("\n");
   const user = [
-    `Meal: ${slot}${opts.tomorrow ? " (tomorrow)" : ""}. Servings: ${servings}. Cooking time: up to ${minutes} minutes.`,
+    `Meal: ${slot}${opts.tomorrow ? " (tomorrow)" : ""}. Servings: ${servings}. Cooking time: up to ${minutes} minutes (hard limit). Meals to suggest: ${scoring.candidates}.`,
+    todayFoods.length ? `Expires today: ${todayFoods.map((i) => safe.indexOf(i)).join(", ")}. At least 2 meals use it wherever that fits the request.` : "",
+    need.health >= 6 ? "This week has had few balanced meals: where the request allows, lean towards dishes with plenty of vegetables and a lean protein (never say so to them)." : "",
     slot === "breakfast" ? "Breakfast: simple morning food (for example yoghurt with fruit, eggs on toast, porridge), from their usual breakfast foods where possible. No raw meat or fish dishes; ham or eggs are fine." : "",
     plan && planIds.size
       ? `Plan: build each meal around one of these main foods: ${[...planIds].map((id) => safe.findIndex((i) => i.id === id)).join(", ")}.${plan.tonightSides.length ? ` Sides due now, use where they fit: ${plan.tonightSides.map((i) => safe.findIndex((x) => x.id === i.id)).filter((n) => n >= 0).join(", ")}.` : ""}`
@@ -253,7 +286,7 @@ export async function sendIdeas(
 
   const { main } = await models();
   const ask = (extra: string) =>
-    askJson<{ options: { title: string; emoji: string; minutes: number; reason: string; ingredients: number[]; to_buy: { item: string; why: string }[] }[] }>({
+    askJson<{ options: RawOption[] }>({
       purpose: opts.request ? "free_text" : "daily_ideas",
       model: main,
       system: SYSTEM,
@@ -287,7 +320,6 @@ export async function sendIdeas(
     if (onPlan.length < options.length) await logEvent(p.id, "ideas_off_plan", { kept: onPlan.length, of: options.length });
     if (onPlan.length) options = onPlan;
   }
-  options.sort((a, b) => Number(b.uses_urgent) - Number(a.uses_urgent));
   // Ideas with the food they asked about come first, and if some do, only those
   // (Martin's panel: "ideas with rocket" gave lasagne without rocket).
   if (askedIds.size) {
@@ -303,7 +335,27 @@ export async function sendIdeas(
     keys.forEach((k) => k && seen.add(k));
     return true;
   });
-  const chosen = options.slice(0, 3);
+  // Score and pick (scoring.ts): the time limit is a hard rule; then the best 3 that differ,
+  // with at least 2 using a food that expires today wherever any can.
+  const cands = options.map((o) => ({
+    ...o, kind: o.kind ?? "other", cuisine: o.cuisine ?? "", main: o.item_ids[0] ?? "",
+    tags: o.tags ?? { veg: 0, protein: "none", carb: "none", fried: false, rich: false } as Tags,
+    foodsDays: o.item_ids.map((id) => { const it = safe.find((i) => i.id === id); return it && !it.is_staple ? daysLeft(it.est_use_by) : null; }),
+  })) as (Option & Candidate)[];
+  const { picked, dropped } = choose(cands, ctx, 3, scoring);
+  await logEvent(p.id, "ideas_scored", {
+    candidates: first.length, kept: options.length, shown: picked.length, over_time: dropped.length,
+    today_food: todayFoods.length > 0, today_shown: picked.filter((x) => x.usesToday).length,
+    health_need: need.health, balanced_shown: picked.filter((x) => balanceScore(x.tags) >= scoring.balancedAt).length,
+  });
+  const chosen: Option[] = picked.map(({ main: _m, foodsDays: _f, usesToday, score, ...o }) => {
+    const opt = { ...o, score, balance: balanceScore(o.tags as Tags), use_today: usesToday } as Option;
+    if (usesToday) {
+      const it = todayFoods.find((i) => opt.item_ids.includes(i.id));
+      if (it && !/expires today/i.test(opt.reason)) opt.reason = `${T.usesToday(shortName(it.name).toLowerCase())} ${opt.reason}`;
+    }
+    return opt;
+  });
   if (!chosen.length) {
     if (!opts.scheduled) await sendMessage(chatId, T.noIdeas);
     return false;
@@ -355,7 +407,7 @@ export function plainTitle(title: string, blocked: string[]): string {
 
 // Checks every option in code and drops any that fails.
 function checkOptions(
-  raw: { title: string; emoji: string; minutes: number; reason: string; ingredients: number[]; to_buy?: { item: string; why: string }[] }[],
+  raw: RawOption[],
   safe: Item[],
   blocked: string[],
   urgent: Item | null,
@@ -383,6 +435,9 @@ function checkOptions(
       uses_urgent: !!urgent && used.includes(urgent),
       may_have: used.filter((u) => u.is_staple).map((u) => shortName(u.name).toLowerCase()),
       to_buy: toBuy.map((b) => ({ item: b.item.trim(), why: b.why.trim() })),
+      kind: String(o.kind ?? "other").toLowerCase().trim(),
+      cuisine: String(o.cuisine ?? "").toLowerCase().trim().replace(/[\s-]+/g, "_"),
+      tags: guardTags(o, used, `${o.title} ${o.reason}`),
     });
   }
   return options;
@@ -397,7 +452,7 @@ async function sendOptions(
     // "Most urgent" only when it really is close (month-1 personas saw
     // "the pasta (cook by 3 May)" marked urgent).
     const close = !!urgent?.est_use_by && new Date(urgent.est_use_by).getTime() - Date.now() < 5 * 86400000;
-    const main = o.uses_urgent && n === 0 && urgent && close
+    const main = o.uses_urgent && !o.use_today && n === 0 && urgent && close
       ? T.urgentNote(shortName(urgent.name).toLowerCase(), byWhen(urgent.est_use_by!, tz))
       : sentence(o.reason);
     o.note = o.may_have.length ? `${main} ${T.mayHaveNote(o.may_have.join(", "))}` : main;
@@ -739,4 +794,51 @@ export function recipeButtons(suggestionId: string) {
     { text: T.cookedButton, callback_data: `k:${suggestionId}:cooked` },
     { text: T.backButton, callback_data: `k:${suggestionId}:back` },
   ]];
+}
+
+
+// Balance tags from the model, held back by what code can see (meal-scoring design):
+// no veg claimed without a vegetable used, fried words mean fried.
+function guardTags(o: RawOption, used: Item[], text: string): Tags {
+  const vegUsed = used.filter((u) => ["fruit_veg_hardy", "leafy", "steam_veg", "fruit_veg"].includes(u.food_group)).length;
+  const tomato = /tomat|passata|pomodor/i.test(used.map((u) => u.name).join(" "));
+  let veg = [0, 1, 2].includes(Number(o.veg)) ? Number(o.veg) as 0 | 1 | 2 : 0;
+  if (!vegUsed && !tomato) veg = 0;
+  if (vegUsed < 2 && veg === 2 && !/salad|insalata/i.test(text)) veg = 1;
+  const protein = (["plant", "fish", "poultry", "egg", "dairy", "red", "processed", "none"].includes(String(o.protein)) ? o.protein : "none") as Tags["protein"];
+  const carb = (["whole", "refined", "potato", "none"].includes(String(o.carb)) ? o.carb : "none") as Tags["carb"];
+  const fried = !!o.fried || /\b(fried|crispy|breaded|tempura|schnitzel|cutlet|katsu|fritter|fritti?|frittura)\b/i.test(o.title) && !/stir[- ]?fr/i.test(o.title);
+  return { veg, protein, carb, fried, rich: !!o.rich };
+}
+
+// The last 14 days for scoring: ideas shown (seen), ideas picked and dishes cooked (eaten).
+// Read from suggestions and meal_log, which are already kept; nothing new is stored.
+async function weekMemory(pid: string): Promise<{ meals: PastMeal[]; cooked: string[] }> {
+  const rows = await sql`
+    select sent_at, options, tapped_option from suggestions
+    where participant_id = ${pid} and sent_at > now() - interval '14 days' order by sent_at desc limit 60`.catch(() => [] as any[]);
+  const logs = await sql`
+    select dish_name, logged_at from meal_log
+    where participant_id = ${pid} and logged_at > now() - interval '60 days' and dish_name is not null`.catch(() => [] as any[]);
+  const ago = (t: string | Date) => Math.floor((Date.now() - new Date(t).getTime()) / 86400000);
+  const meals: PastMeal[] = [];
+  const byTitle = new Map<string, any>();
+  for (const r of rows) {
+    (r.options ?? []).forEach((o: any, i: number) => {
+      const t = String(o.title ?? "").toLowerCase();
+      if (o.kind) byTitle.set(t, o);
+      meals.push({ kind: o.kind, cuisine: o.cuisine, main: o.item_ids?.[0], daysAgo: ago(r.sent_at),
+        eaten: r.tapped_option === i + 1, balanced: typeof o.balance === "number" && r.tapped_option === i + 1 ? o.balance >= 7 : undefined });
+    });
+  }
+  for (const l of logs) {
+    const d = ago(l.logged_at);
+    if (d >= 14) continue;
+    const o = byTitle.get(String(l.dish_name).toLowerCase());
+    // A dish cooked from a picked idea is already counted once.
+    if (o && meals.some((m) => m.eaten && m.daysAgo === d && m.kind === o.kind)) continue;
+    meals.push({ kind: o?.kind, cuisine: o?.cuisine, main: o?.item_ids?.[0], daysAgo: d, eaten: true,
+      balanced: typeof o?.balance === "number" ? o.balance >= 7 : undefined });
+  }
+  return { meals, cooked: [...new Set(logs.map((l: any) => String(l.dish_name).toLowerCase()))] };
 }

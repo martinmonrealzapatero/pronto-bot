@@ -33,6 +33,7 @@ import { weekLines, weekOff, weekSummary, rhythmLine } from "../_shared/week.ts"
 import { EmailMode, emailOn, modeOf, setEmailMode } from "../_shared/weekly-email.ts";
 import { planFor } from "../_shared/plan.ts";
 import { latestSuggestionToday, minutesAsked, sendIdeas } from "../_shared/meals.ts";
+import { quickMinutes } from "../_shared/scoring.ts";
 import { T } from "../_shared/texts.ts";
 import { exportData } from "../_shared/owner.ts";
 import { beliefs, chanceOf, clearAskKeyboard, confirmGone, confirmHave, quickCheck } from "../_shared/belief.ts";
@@ -377,13 +378,15 @@ Deno.serve(async (req) => {
           const when = ["lunch_today", "tonight", "lunch", "tomorrow"].includes(String(ask.when)) ? String(ask.when) : "tonight";
           const mood = ["any", "quick", "light", "custom"].includes(String(ask.mood)) ? String(ask.mood) : "any";
           const typed = mood === "custom" ? String(ask.text ?? "").replace(/\s+/g, " ").trim().slice(0, 300) : "";
-          const request = mood === "quick" ? "Something quick, ready in about 20 minutes."
+          const request = mood === "quick" ? `Something quick, ready in about ${quickMinutes(p?.weekday_cook_minutes ?? 30)} minutes.`
             : mood === "light" ? "Something light and fresh."
             : typed ? `What I want: ${typed}` : undefined;
           await logEvent(pid, "app_dishes_asked", { when, mood });
           const out = await inAppRequest(() => sendIdeas(p as any, when === "lunch" || when === "lunch_today" ? "lunch" : "dinner", {
             ...(request ? { request } : {}),
-            ...(mood === "quick" ? { minutes: 20 } : typed && minutesAsked(typed) ? { minutes: minutesAsked(typed) } : {}),
+            // Quick is relative to their usual time (Martin, 2 Dec): scoring.ts quickMinutes.
+            ...(mood === "quick" ? { minutes: quickMinutes(p?.weekday_cook_minutes ?? 30) } : typed && minutesAsked(typed) ? { minutes: minutesAsked(typed) } : {}),
+            mood: mood === "any" ? "anything" : mood as "quick" | "light" | "custom",
             ...(when === "lunch" || when === "tomorrow" ? { tomorrow: true } : {}),
           }));
           newIds = out.newIds;
@@ -409,7 +412,7 @@ Deno.serve(async (req) => {
             options: opts.map((o, i) => ({
               n: i + 1, title: o.title, emoji: o.emoji, minutes: o.minutes, note: o.note ?? o.reason ?? "",
               uses: (o.item_ids ?? []).map((id: string) => names.get(id)).filter(Boolean),
-              to_buy: o.to_buy ?? [], recipe: o.recipe ?? null,
+              to_buy: o.to_buy ?? [], recipe: o.recipe ?? null, use_today: !!o.use_today,
             })),
           },
         });
