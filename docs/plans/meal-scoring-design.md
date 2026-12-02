@@ -1,10 +1,11 @@
 # How Pronto chooses ideas: weighted scores with a memory of the week (design, 2 Dec 2026)
 
-Status: **proposal, waiting for Martin's yes** (questions at the end). Nothing is built yet.
+Status: **proposal v2, waiting for Martin's yes** (questions at the end). Nothing is built yet.
+v2 (2 Dec, after Martin's note on cooking time): a stated time limit is now a hard rule, not a weighted factor; the weighted factor that remains is "effort within the limit"; "fewer foods to buy" becomes a tie-break rule; weights re-derived and explained factor by factor.
 Written by Claude (project lead) from Martin's brief of 2 Dec.
 
 ## In one paragraph
-Hard rules decide which ideas are allowed at all: safety, allergies, diet, the food whitelist, refusals, and the request. Among the allowed ideas, code gives each one a total out of 100. The total adds up 7 factors. Each factor has a **fixed weight**, stored in the settings table. Each factor also has a **need for this meal** (0 to 10, worked out by code from the kitchen, the week and the mood) and the idea's **fit** (0 to 10, how well this idea delivers it). The formula:
+Hard rules decide which ideas are allowed at all: safety, allergies, diet, the food whitelist, refusals, and the request. Among the allowed ideas, code gives each one a total out of 100. The total adds up 6 factors. Each factor has a **fixed weight**, stored in the settings table. Each factor also has a **need for this meal** (0 to 10, worked out by code from the kitchen, the week and the mood) and the idea's **fit** (0 to 10, how well this idea delivers it). The formula:
 
 **total = sum over factors of weight × need/10 × fit/10**
 
@@ -19,23 +20,38 @@ The best 4 ideas that differ from each other are shown, in order. New factors ar
 | Food whitelist: only foods they have | Hard rule | Honesty; never traded. |
 | Refusals ("not pasta") | Hard rule | Already in code. |
 | Matching the request (My way, Quick, Light) | Hard rule | The primary goal. Scores only order ideas that already meet it. |
+| **Cooking time the person set** | Hard rule | Martin, 2 Dec: a stated limit is a prerequisite, not a preference. The limit is, in order: a time typed in the request ("15 minutes"), the Quick mood (20), else their usual cooking time for that meal from Profile (default 30). Ideas over it are removed before scoring, however good they are. A typed request that asks for longer ("slow Sunday roast") replaces the limit. |
 | Enough of each food for the servings | Hard rule | An idea that needs 400 g of chicken when 150 g is left isn't honest. Code checks it where amounts are known; otherwise the idea says "if you have enough". |
 | **Using food before it goes off** | Weighted, **35** | Martin's large weight. Also one hard rule: when a food expires today, at least 2 of the 4 ideas use it, where that fits the request. |
 | **Balanced and fairly healthy, with the week's memory** | Weighted, **20** | Martin's factor 1. It only ever counts in an idea's favour. |
-| **Variety over the week** (dish kind, cuisine, main food) | Weighted, **15** | Repetition is the pilot's top complaint. This replaces the fixed "4 different kinds" rule. "No repeats" is merged in here, not a separate factor. |
-| **Discovery** (a cuisine or dish they haven't seen lately) | Weighted, **10** | The "exciting" half of the pitch. It's separate from variety: variety avoids repeats, discovery rewards something new. |
-| **Favourites and past choices** | Weighted, **8** | People notice when Pronto remembers. Kept small, so it doesn't fight variety. |
-| **Fit with time and effort** | Weighted, **7** | When they ask for "quick" or a time, it's already a hard rule (step 1). Otherwise it is soft, measured against their usual cooking time (a Profile setting). |
-| **Fewer foods to buy** (only when buying is switched on) | Weighted, **5** | Its need is 0 when buying is off, so it changes nothing then. |
+| **Variety over the week** (dish kind, cuisine, main food) | Weighted, **14** | Repetition is the pilot's top complaint. This replaces the fixed "4 different kinds" rule. "No repeats" is merged in here, not a separate factor. |
+| **Discovery** (a cuisine or dish they haven't seen lately) | Weighted, **11** | The "exciting" half of the pitch. It's separate from variety: variety avoids repeats, discovery rewards something new. |
+| **Favourites and past choices** | Weighted, **10** | People notice when Pronto remembers. Kept small, so it doesn't fight variety. |
+| **Effort within the limit** | Weighted, **10** | Only ideas inside the time limit get here. Among them, less hands-on work and easier dishes earn a little more ("taking away the effort" is the pitch). |
+| Fewer foods to buy | Tie-break rule, not weighted | Buying is off by default. When it's on, an idea that needs nothing bought wins any tie, and ideas list at most 3 things to buy. A weight would only matter for the few people who switch it on. |
 | Cost, calories, nutrients | Out | Not Tavola's job. Martin's wording rules out calorie or diet talk. |
 | Seasonality | Out for now | It overlaps with the use-up and kitchen factors (people buy what's in season). It can be added later as a new row. |
 
-**How the weights were set (they add up to 100).** Each factor got a score from 1 to 5 on three questions:
-- the pilot's goal (no effort, excitement, honest and safe);
-- how much the person would notice it;
-- how reliably code can measure it.
+**How the weights were set (they add up to 100).**
 
-The scores were turned into weights, then use-up was lifted to 35, as Martin asked. Use-up scores highest on reliability (dates are data) and on the goal (less waste, an obvious choice). Health is next: it's important, but measured from tags, so 20. Variety and discovery together get 25, because "repetitive" is the main complaint. Favourites, time and buying are smaller, because the hard rules or other factors already cover most of them.
+What a weight means: it is the most points a factor can give an idea on a meal where that factor matters fully (need 10) and the idea delivers it fully (fit 10). So weights compare directly. For example, with use-up at 35, an idea that uses a food expiring today can beat an otherwise identical idea by up to 35 points. That's more than variety and discovery together (25). That's intended: wasting food is the one thing Pronto must not let happen.
+
+Step 1: Martin's two named factors are fixed first.
+- **Use-up, 35:** Martin asked for a large weight. It's the factor people feel most directly (food in the bin), and it's measured from dates, so it's the most reliable.
+- **Health, 20:** Martin's default goal is a balanced meal. It's big enough to decide between two ideas that are otherwise close, but smaller than use-up. On its own it can't override the factors people notice tonight (it's a weekly goal, not tonight's).
+
+Step 2: the other 45 points are split by rating each factor from 1 to 5 on three questions, then sharing the 45 in proportion:
+
+| Factor | Pilot goal (no effort, excitement) | Would the person notice? | Can code measure it reliably? | Total | Share of 45 |
+|---|---|---|---|---|---|
+| Variety over the week | 5 (repetition is the top complaint) | 5 (seeing the same dish twice is obvious) | 4 (kinds and cuisines are tags; main food from the food list) | 14 | **14** |
+| Discovery | 4 (the "exciting" half of the pitch) | 4 | 3 (cuisine tags are reliable; "new dish" is fuzzier) | 11 | **11** |
+| Favourites | 3 | 4 (people like being remembered) | 3 (only from the ⭐ and cooked logs, sparse early on) | 10 | **10** |
+| Effort within the limit | 4 (no effort is the pitch) | 3 | 2 (minutes and difficulty are estimates) | 9 | **10** (rounded up so the total is 100) |
+
+Two checks on the result:
+- **Use-up still wins when it should.** A food expiring today (fit 10) on an otherwise average idea beats a perfectly varied and new idea that uses nothing urgent: 35 against 14 + 11 = 25.
+- **No single soft factor can rescue a bad idea.** The largest soft factor (variety, 14) is less than half of use-up, and health tops out at 20 only in a week that really needs it.
 
 ## 2. Needs and fits: how each score out of 10 is worked out (all in plain code)
 
@@ -46,8 +62,7 @@ The scores were turned into weights, then use-up was lifted to 35, as Martin ask
 | Variety | 6 by default. 8 if the last 7 days repeat a kind or main food 3 or more times. | Starts at 10. Minus 4 if a meal this week had the same dish kind; minus 3 if 2 or more meals this week had the same cuisine; minus 3 if the same main food was eaten in the last 2 days. Never below 0. | meal_log, suggestions |
 | Discovery | 6 for Anything; 2 with a typed request; 4 for Quick or Light. | 10 for a cuisine not shown in 14 days, 5 for one not shown in 7 days, otherwise 0. Plus 0 to 3 for a dish they've never been shown (capped at 10). | suggestions |
 | Favourites | 4. Set to 0 for a favourite shown in the last 2 days. | 10 for a saved favourite; 5 for a dish they cooked and didn't refuse; 0 otherwise. | meal_log.favourite |
-| Time | 5 (an evening dinner); 3 at weekends. | 10 when within their usual time; minus 2 for every 5 minutes over. | settings and Profile |
-| Buying | 10 when buying is on; 0 when it's off. | 10 minus 3 for each item to buy. | the to_buy list |
+| Effort within the limit | 5 on weekday evenings; 3 at weekends; 8 when the request says lazy or tired. | 10 when the idea takes at most 60% of the limit; falling in a straight line to 6 at the limit; minus 3 for a "hard" dish. Ideas over the limit never get here (hard rule). | minutes and difficulty (idea or recipe) |
 
 Weights and these small tables live in a new `scoring` JSON field in the settings table, so they can be tuned without a deploy.
 
@@ -98,51 +113,50 @@ Today the call costs about $0.012 per request: one Sonnet call, about 2,500 toke
 **Recommendation: B**, with A's needs lines included. Base recipes come in as inspiration: code picks up to 10 base recipes that fit the request and kitchen, already tagged, and lists them in the prompt by id. That way most candidates arrive with known tags.
 
 ## 6. Worked examples (the real snapshot kitchen; milk added for example 2)
-The snapshot kitchen has the burger, chicken slices, chicken wings, minced beef and prawns at 1 day left. Weights: use-up 35, health 20, variety 15, discovery 10, favourites 8, time 7, buying 5 (buying off). The "Shown" column is the best 4 that differ.
+The snapshot kitchen has the burger, chicken slices, chicken wings, minced beef and prawns at 1 day left. Weights: use-up 35, health 20, variety 14, discovery 11, favourites 10, effort 10. The limit is 30 minutes (the default usual time). The "Shown" column is the best 4 that differ.
 
 
 ### 1. Ordinary weekday dinner, mood Anything (week: 55% balanced meals; burger, prawns, chicken, mince all 1 day left)
 
-Needs this meal (0-10): use 8, health 3.0, variety 6, discovery 6, favourite 4, time 5, buy 0
+Needs this meal (0-10): use 8, health 3.0, variety 6, discovery 6, favourite 4, effort 5
 
-| Idea | Use-up | Balance | Variety | Discovery | Favourite | Time | Total | Shown |
+| Idea | Use-up | Balance | Variety | Discovery | Favourite | Effort | Total | Shown |
 |---|---|---|---|---|---|---|---|---|
-| Greek-style prawns in tomato with taralli | 8 | 7 | 8 | 10 | 0 | 10 | 43.3 | yes |
-| Spanish potato tortilla with chicken | 8 | 7 | 8 | 6 | 0 | 10 | 40.9 | yes |
-| Mexican-style beef tacos with avocado | 10 | 6 | 4 | 0 | 0 | 10 | 38.7 | yes |
-| Smash burger with fried egg on protein bread | 8 | 5 | 6 | 0 | 5 | 10 | 35.9 | yes |
-| Chicken wings with crispy potatoes | 8 | 4 | 8 | 0 | 0 | 7 | 34.4 | no |
-| Tortellini in vegetable soup | 6 | 4 | 8 | 0 | 0 | 10 | 29.9 | no |
+| Greek-style prawns in tomato with taralli | 8 | 7 | 8 | 10 | 0 | 10 | 44.9 | yes |
+| Spanish potato tortilla with chicken | 8 | 7 | 8 | 6 | 0 | 10 | 42.3 | yes |
+| Mexican-style beef tacos with avocado | 10 | 6 | 4 | 0 | 0 | 10 | 40.0 | yes |
+| Smash burger with fried egg on protein bread | 8 | 5 | 6 | 0 | 5 | 10 | 37.4 | yes |
+| Chicken wings with crispy potatoes | 8 | 4 | 8 | 0 | 0 | 7 | 35.0 | no |
+| Tortellini in vegetable soup | 6 | 4 | 8 | 0 | 0 | 10 | 30.9 | no |
 
 ### 2. Few balanced meals this week (20%), milk expires today, mood Anything
 
-Needs this meal (0-10): use 10, health 10.0, variety 6, discovery 6, favourite 4, time 5, buy 0
+Needs this meal (0-10): use 10, health 10.0, variety 6, discovery 6, favourite 4, effort 5
 
-| Idea | Use-up | Balance | Variety | Discovery | Favourite | Time | Total | Shown |
+| Idea | Use-up | Balance | Variety | Discovery | Favourite | Effort | Total | Shown |
 |---|---|---|---|---|---|---|---|---|
-| Chicken, spinach and potato chowder (milk) | 10 | 9 | 8 | 10 | 0 | 7 | 68.7 | yes, uses milk |
-| Spinach and pea frittata (milk in the eggs), with rocket | 10 | 9 | 8 | 5 | 0 | 10 | 66.7 | yes, uses milk |
-| Greek-style prawns in tomato with salad | 8 | 9 | 8 | 10 | 0 | 10 | 62.7 | yes |
-| Beef and pea pasta bake with béchamel (milk) | 10 | 5 | 6 | 0 | 0 | 4 | 51.8 | yes, uses milk |
-| Smash burger with fried egg | 8 | 5 | 6 | 0 | 5 | 10 | 48.5 | no |
-| Chicken wings with crispy potatoes | 8 | 4 | 8 | 0 | 0 | 7 | 45.6 | no |
+| Chicken, spinach and potato chowder (milk) | 10 | 9 | 8 | 10 | 0 | 7 | 69.8 | yes, uses milk |
+| Spinach and pea frittata (milk in the eggs), with rocket | 10 | 9 | 8 | 5 | 0 | 10 | 68.0 | yes, uses milk |
+| Greek-style prawns in tomato with salad | 8 | 9 | 8 | 10 | 0 | 10 | 64.3 | yes |
+| Beef and pea pasta bake with béchamel (milk), 45 min: over the 30 min limit, removed before scoring | 10 | 5 | 6 | 0 | 0 | 4 | — | no (hard rule) |
+| Smash burger with fried egg | 8 | 5 | 6 | 0 | 5 | 10 | 50.0 | yes |
+| Chicken wings with crispy potatoes | 8 | 4 | 8 | 0 | 0 | 7 | 46.2 | no |
 
 ### 3. Balanced week (80%), typed request "comfort food"
 
-Needs this meal (0-10): use 8, health 1.0, variety 6, discovery 2, favourite 4, time 5, buy 0
+Needs this meal (0-10): use 8, health 1.0, variety 6, discovery 2, favourite 4, effort 5
 
-| Idea | Use-up | Balance | Variety | Discovery | Favourite | Time | Total | Shown |
+| Idea | Use-up | Balance | Variety | Discovery | Favourite | Effort | Total | Shown |
 |---|---|---|---|---|---|---|---|---|
-| Chicken and spinach shakshuka with piadina | 10 | 9 | 8 | 5 | 0 | 10 | 41.5 | yes |
-| Prawn curry onigiri fried rice | 10 | 6 | 8 | 5 | 0 | 10 | 40.9 | yes |
-| Burger and mash with peas and onions | 8 | 5 | 8 | 0 | 5 | 10 | 35.7 | yes |
-| Cheesy beef quesadilla | 8 | 4 | 6 | 5 | 0 | 10 | 33.1 | yes |
-| Tortellini in vegetable soup with Grana | 6 | 4 | 8 | 0 | 0 | 10 | 28.3 | no |
-
+| Chicken and spinach shakshuka with piadina | 10 | 9 | 8 | 5 | 0 | 10 | 42.6 | yes |
+| Prawn curry onigiri fried rice | 10 | 6 | 8 | 5 | 0 | 10 | 42.0 | yes |
+| Burger and mash with peas and onions | 8 | 5 | 8 | 0 | 5 | 10 | 37.1 | yes |
+| Cheesy beef quesadilla | 8 | 4 | 6 | 5 | 0 | 10 | 34.3 | yes |
+| Tortellini in vegetable soup with Grana | 6 | 4 | 8 | 0 | 0 | 10 | 29.3 | no |
 
 **What the examples show:**
 - **Example 1:** with health need low (3), the order is driven by use-up, variety and discovery. The fried burger still makes the list on its use-up points. Health didn't push anything down; it just added a little to the balanced ideas.
-- **Example 2:** health need 10 lifts the balanced ideas (9/10) to the top, and the milk rule is met (3 of 4 ideas use the milk). The less balanced ideas lose only the points they didn't earn, never more.
+- **Example 2:** health need 10 lifts the balanced ideas (9/10) to the top, and the milk rule is met (2 of 4 ideas use the milk). The pasta bake would score well, but it takes 45 minutes against a 30-minute limit, so the hard rule removes it before scoring (Martin's point). The less balanced ideas lose only the points they didn't earn, never more.
 - **Example 3:** after a balanced week, health need drops to 1 and the request decides: every candidate is comfort food, because the request is a hard rule, and the richer dishes still make the list. A week of healthy meals never adds points to an unhealthy dish: health's points are proportional to balance, so the least balanced idea always gets the fewest.
 
 ## 7. Knock-on effects on the plan
@@ -165,7 +179,8 @@ Needs this meal (0-10): use 8, health 1.0, variety 6, discovery 2, favourite 4, 
 
 ## 8. Questions for Martin (recommended answer in brackets)
 1. **Healthy-share target:** 60% of the week's meals balanced? (Yes, 60%.)
-2. **Weights:** use-up 35, health 20, variety 15, discovery 10, favourites 8, time 7, buying 5? (Yes.)
+2. **Weights:** use-up 35, health 20, variety 14, discovery 11, favourites 10, effort 10? (Yes.)
+2b. **Time limit as a hard rule:** typed time, else Quick (20 min), else the usual cooking time from Profile (default 30). A request asking for longer replaces it. (Yes.)
 3. **Meals that count for health:** cooked dishes plus ideas tapped? (Yes, both.)
 4. **Option B,** 8 scored candidates, about +$0.006 per request (about +$5 a month for the pilot)? (Yes.)
 5. **Privacy notice sentence** as in section 4? (Yes; Claude updates both copies.)
