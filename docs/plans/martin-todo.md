@@ -2,6 +2,13 @@
 
 Martin is out of usage. When he says to continue, start here. Add new requests below as he sends them.
 
+## 2 Dec afternoon: ideas match the request, recipe base started (NOT live yet)
+- **Waiting on Martin (1):** add the GitHub secret `ANTHROPIC_API_KEY` (a new key from the Anthropic console, Tavola test workspace; pronto-bot, Settings → Secrets and variables → Actions). Then Claude pushes the branch `check/ideas-run` to run the real-model check (about 30 calls, under $1, approved) and reads the result from `check/ideas-results`.
+- **Waiting on Martin (2), after the check passes:** GitHub → Actions → Deploy to test → Run workflow, with migration `20261202150000_recipes.sql` (adds the recipes table and 100 recipes; nothing else in the database changes). Claude's workspace can't start the deploy itself. Approved by Martin on 2 Dec.
+- **Then on the phone:** Home → My way → try "Asian", "Quick" and one request of your own. Every idea should fit it, or say honestly what's missing ("Thai-style: no fish sauce at home").
+- **Done (committed 284ea9c):** request-match check with a fixed set of 20 typed + 10 "Anything" requests (tests/real/request_set.json) on the real test kitchen. Free stand-in run: 89% before fixes, 100% after. Fixes: "Thai green curry" no longer forces the prawn curry onigiri; "quick" and "10 minutes" now set the cooking time; a stand-in food is named honestly (pasta isn't called noodles); diets in a request get "check the pack"; no soft or jammy eggs; no close repeats. Italian share in Anything: 10% (target at most 25%). Scores: supabase/functions/tests/real/results/standin-20261202/SCORES.md.
+- **Done (81249a1):** the 100 common fridge foods with sources (project doc pronto/common-fridge-foods.md), the recipe checker (supabase/recipes/check.py) and the first 100 recipes (50 Asian, 50 Latin American, Middle Eastern, North African, Turkish, Greek), all passing. Coverage gaps for the next batches: Italian and European dishes, deli, fresh and filled pasta, fruit and breakfast (supabase/recipes/coverage.md).
+
 ## 1 Dec evening, fix-run follow-up (LIVE: server run 46751109001, web app published)
 - Typed messages understood again (broken 19 Nov - 1 Dec: every quick Claude call failed; fixed by the redeploy, plus a retry and error logging as a safety net).
 - Home opens straight on your kitchen; Home keeps your last "My way" request after going back.
