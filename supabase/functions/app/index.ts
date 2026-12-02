@@ -379,7 +379,7 @@ Deno.serve(async (req) => {
           const typed = mood === "custom" ? String(ask.text ?? "").replace(/\s+/g, " ").trim().slice(0, 300) : "";
           const request = mood === "quick" ? "Something quick, ready in about 20 minutes."
             : mood === "light" ? "Something light and fresh."
-            : typed ? `How I feel today: ${typed}` : undefined;
+            : typed ? `What I want: ${typed}` : undefined;
           await logEvent(pid, "app_dishes_asked", { when, mood });
           const out = await inAppRequest(() => sendIdeas(p as any, when === "lunch" || when === "lunch_today" ? "lunch" : "dinner", {
             ...(request ? { request } : {}),
