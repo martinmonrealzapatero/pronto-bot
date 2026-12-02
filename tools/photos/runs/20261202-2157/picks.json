@@ -1,0 +1,98 @@
+{
+ "candidates": "tools/photos/runs/20261202-2157/candidates.json",
+ "judged_by": "Claude (project lead), 3 Dec 2026, sheets 001-006 of run 20261202-2157",
+ "picks": {
+  "bruschetta": {
+   "cell": "001-B1",
+   "reason": "clear"
+  },
+  "garlic_broccoli": {
+   "cell": "001-C4",
+   "reason": "clear"
+  },
+  "gyudon": {
+   "cell": "001-D1",
+   "reason": "clear"
+  },
+  "pork_chops_apples": {
+   "cell": "002-B5",
+   "reason": "close; no apples in shot"
+  },
+  "salmon_teriyaki": {
+   "cell": "002-C1",
+   "reason": "clear"
+  },
+  "pork_apples_mustard": {
+   "cell": "003-B3",
+   "reason": "close; sliced roast pork loin"
+  },
+  "tuna_mayo_onigiri": {
+   "cell": "003-C5",
+   "reason": "clear"
+  },
+  "caprese": {
+   "cell": "004-C4",
+   "reason": "clear"
+  },
+  "pork_cabbage_patties": {
+   "cell": "005-A2",
+   "reason": "close"
+  },
+  "vietnamese_caramel_salmon": {
+   "cell": "005-B4",
+   "reason": "close"
+  },
+  "steamed_fish_ginger": {
+   "cell": "005-C1",
+   "reason": "clear"
+  },
+  "japchae": {
+   "cell": "006-B5",
+   "reason": "close"
+  },
+  "cauliflower_soy_garlic": {
+   "cell": null,
+   "reason": "none"
+  },
+  "tomato_egg_stir_fry": {
+   "cell": null,
+   "reason": "lookalike"
+  },
+  "baked_brie_honey": {
+   "cell": null,
+   "reason": "none"
+  },
+  "yu_xiang_aubergine": {
+   "cell": null,
+   "reason": "lookalike"
+  },
+  "sopa_de_ajo": {
+   "cell": null,
+   "reason": "lookalike"
+  },
+  "acqua_pazza": {
+   "cell": null,
+   "reason": "lookalike; no tomato broth"
+  },
+  "imam_bayildi": {
+   "cell": null,
+   "reason": "none"
+  },
+  "esquites": {
+   "cell": null,
+   "reason": "none"
+  },
+  "espinacas_garbanzos": {
+   "cell": null,
+   "reason": "none"
+  },
+  "nasi_goreng": {
+   "cell": null,
+   "reason": "lookalike; A1 shows a runny-looking yolk"
+  },
+  "welsh_rarebit": {
+   "cell": null,
+   "reason": "lookalike"
+  }
+ }
+}
