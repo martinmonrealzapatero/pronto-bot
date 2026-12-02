@@ -1,0 +1,132 @@
+from mk import R, save
+# Batch 06 (2 Dec 2026, night): the gaps left in coverage.md after batch 05: balanced Vietnamese and
+# Scandinavian, gorgonzola, mascarpone, bresaola, mortadella, speck, salami, prosciutto, burger, turkey,
+# kiwi, orange, leek, jam, hummus, smoked salmon, fresh and filled pasta, gnocchi, pizza dough, pesto,
+# tomato paste. Meat with dairy or fish sauce is not tagged kosher.
+ALL = "vegetarian vegan pescatarian halal kosher"
+VEG = "vegetarian pescatarian halal kosher"
+PESC = "pescatarian halal kosher"
+MEAT = "halal kosher"
+HALAL = "halal"
+NONE = ""
+PRAWN = "pescatarian halal"
+r = [
+# Vietnamese, balanced
+R("vietnamese-chicken-cabbage-salad","Vietnamese chicken and cabbage salad","vietnamese","Northern Vietnam","salad",25,"easy","boil","fresh light zesty high_protein",
+  "chicken_breast cabbage carrot cucumber lemon","fish sauce,mint,peanuts","chicken_breast>prawns",HALAL,"fish peanuts tree_nuts",
+  ["Poach the chicken in simmering water 15 minutes until cooked through, then shred it.","Shred the cabbage, carrot and cucumber finely.","Dress with fish sauce, lemon juice and a pinch of sugar.","Toss with the chicken, mint and crushed peanuts."]),
+R("vietnamese-lemongrass-tofu","Lemongrass tofu with broccoli and peppers","vietnamese","Southern Vietnam","stir_fry",20,"easy","pan","warm quick spicy light",
+  "broccoli bell_pepper soy_sauce garlic rice","tofu,lemongrass,chilli","broccoli>green_beans",ALL,"soy gluten",
+  ["Cook the rice.","Fry cubes of tofu in a little oil until browned, 6 minutes; lift out.","Stir-fry the broccoli and pepper with garlic, lemongrass and chilli 5 minutes.","Return the tofu, add soy sauce and serve on the rice."]),
+R("vietnamese-prawn-summer-rolls","Prawn summer rolls","vietnamese","Southern Vietnam","wrap",25,"medium","boil","fresh cold light",
+  "prawns cucumber carrot salad_leaves","rice paper,mint","prawns>chicken_breast",PRAWN,"crustaceans",
+  ["Boil the prawns 2 to 3 minutes until opaque all the way through; cool and halve.","Cut the cucumber and carrot into thin sticks.","Dip each rice paper in warm water for a few seconds.","Fill with leaves, vegetables, mint and prawns and roll up tightly."]),
+R("vietnamese-beef-noodle-salad","Beef and noodle salad (bún bò)","vietnamese","Hanoi","noodles",25,"easy","pan","fresh zesty high_protein",
+  "beef_steak carrot cucumber salad_leaves lemon","rice noodles,fish sauce,mint","beef_steak>chicken_breast",HALAL,"fish gluten",
+  ["Cook the rice noodles and rinse in cold water.","Fry thin strips of beef in a hot pan 3 to 4 minutes until cooked through.","Mix fish sauce, lemon juice and a little sugar for the dressing.","Pile noodles, leaves, carrot and cucumber in bowls, top with the beef and mint, and dress."]),
+# Scandinavian, balanced
+R("finnish-salmon-leek-soup","Finnish salmon soup (lohikeitto)","scandinavian","Finland","soup",30,"easy","simmer","warm cosy light",
+  "salmon potato leek carrot milk","dill","salmon>white_fish",PESC,"fish milk",
+  ["Soften the sliced leek in a little oil 4 minutes.","Add diced potato and carrot, cover with water and simmer 12 minutes.","Add the milk and the salmon in cubes and simmer gently 6 minutes until the fish flakes easily.","Season and finish with dill."]),
+R("scandi-smoked-salmon-potato-salad","Smoked salmon and potato salad with dill yogurt","scandinavian","Sweden","salad",25,"easy","boil","fresh cold light",
+  "smoked_salmon potato cucumber salad_leaves greek_yogurt lemon","dill","",PESC,"fish milk",
+  ["Boil small potatoes 15 minutes until tender, then cool and halve.","Mix the yogurt with lemon juice and chopped dill.","Toss the potatoes, cucumber and leaves with the dressing.","Top with strips of smoked salmon."]),
+R("swedish-turkey-meatballs-jam","Swedish turkey meatballs with potatoes and jam","scandinavian","Sweden","meatballs",35,"medium","pan","warm comfort high_protein",
+  "turkey eggs breadcrumbs potato cucumber jam","","turkey>minced_beef",MEAT,"eggs gluten",
+  ["Boil the potatoes 15 minutes until tender.","Mix the minced turkey with the egg and breadcrumbs and roll small balls.","Cook the meatballs in an oiled pan 10 to 12 minutes, turning, until cooked through.","Serve with the potatoes, sliced cucumber and a spoon of lingonberry or other red jam."]),
+# Gorgonzola
+R("pasta-gorgonzola-walnuts","Pasta with gorgonzola and walnuts","italian","Lombardy","pasta",15,"easy","boil","warm creamy quick comfort",
+  "dry_pasta gorgonzola milk","walnuts","",VEG,"gluten milk tree_nuts",
+  ["Boil the pasta.","Melt the gorgonzola in a pan with a splash of milk on low heat.","Toss the pasta in the sauce and top with chopped walnuts."]),
+R("salad-gorgonzola-apple-walnut","Salad with gorgonzola, apple and walnuts","italian","Lombardy","salad",10,"easy","no_cook","fresh cold crunchy quick",
+  "salad_leaves apple gorgonzola vinegar honey","walnuts","apple>orange",VEG,"milk tree_nuts sulphites",
+  ["Slice the apple thinly.","Toss the leaves and apple with oil, vinegar and a little honey.","Crumble over the gorgonzola and add the walnuts."]),
+R("potato-leek-gorgonzola-bake","Potato and leek bake with gorgonzola","italian","Piedmont","gratin",45,"easy","oven","warm cosy comfort",
+  "potato leek gorgonzola milk","","gorgonzola>hard_cheese",VEG,"milk",
+  ["Slice the potatoes thinly and the leek into rings.","Layer them in a dish with pieces of gorgonzola and a splash of milk.","Cover and bake at 200°C for 30 minutes, then uncover for 10 minutes until golden."]),
+# Mascarpone
+R("pasta-mascarpone-spinach","Pasta with mascarpone and spinach","italian","Italy","pasta",15,"easy","boil","warm creamy quick",
+  "dry_pasta mascarpone spinach parmesan","","spinach>courgette",VEG,"gluten milk",
+  ["Boil the pasta.","Wilt the spinach in a pan.","Stir in the mascarpone and a little pasta water until creamy.","Toss with the pasta and Grana."]),
+R("chicken-mascarpone-mushrooms","Chicken with mushrooms and mascarpone","italian","Italy","meat_plate",25,"easy","pan","warm creamy comfort high_protein",
+  "chicken_breast mushroom mascarpone garlic","thyme","chicken_breast>turkey",HALAL,"milk",
+  ["Brown the chicken slices in a pan and cook until cooked through, 4 minutes a side; lift out.","Fry the mushrooms with garlic and thyme 6 minutes.","Stir in the mascarpone with a splash of water, return the chicken and warm through."]),
+R("gnocchi-speck-mascarpone","Gnocchi with speck and mascarpone","italian","South Tyrol","gnocchi",15,"easy","boil","warm creamy quick comfort",
+  "gnocchi speck mascarpone parmesan","","speck>ham",NONE,"gluten milk",
+  ["Fry the speck strips 3 minutes until crisp.","Boil the gnocchi until they float.","Toss them with the speck, the mascarpone, a splash of cooking water and Grana."]),
+# Mortadella
+R("pizza-mortadella-ricotta","Pizza with mortadella, ricotta and pistachios","italian","Bologna","pizza",30,"medium","oven","warm comfort",
+  "pizza_dough mortadella ricotta","pistachios","ricotta>mozzarella",NONE,"gluten milk tree_nuts",
+  ["Stretch the dough on an oiled tray, brush with oil and salt.","Bake at 250°C for 12 minutes until puffed and golden.","Top with spoons of ricotta, sliced mortadella and chopped pistachios."]),
+R("frittata-mortadella-potatoes","Frittata with mortadella and potatoes","italian","Emilia","omelette",30,"easy","pan","warm filling comfort",
+  "eggs mortadella potato parmesan","","mortadella>ham",NONE,"eggs milk",
+  ["Boil thin potato slices 5 minutes and drain.","Fry them with the diced mortadella 4 minutes.","Pour in the eggs beaten with Grana and cook on low with a lid until fully set, about 12 minutes."]),
+R("pasta-mortadella-pistachio","Pasta with mortadella cream and pistachios","italian","Bologna","pasta",15,"easy","boil","warm creamy quick",
+  "dry_pasta mortadella ricotta parmesan","pistachios","ricotta>cream",NONE,"gluten milk tree_nuts",
+  ["Boil the pasta.","Blend half the mortadella with the ricotta and a little pasta water; cut the rest into strips.","Toss the pasta with the cream, the strips, Grana and chopped pistachios."]),
+# Bresaola
+R("bresaola-rolls-soft-cheese","Bresaola rolls with soft cheese and rocket","italian","Valtellina","meat_plate",10,"easy","no_cook","fresh cold quick high_protein",
+  "bresaola soft_cheese rocket lemon","","soft_cheese>ricotta",HALAL,"milk",
+  ["Spread each slice of bresaola with soft cheese.","Add a few rocket leaves and roll up.","Serve with a squeeze of lemon and a drizzle of oil."]),
+R("bresaola-fennel-orange-salad","Bresaola salad with fennel and orange","italian","Lombardy","salad",10,"easy","no_cook","fresh zesty light quick high_protein",
+  "bresaola fennel orange rocket","","bresaola>ham",MEAT,"",
+  ["Slice the fennel very thinly and segment the orange.","Toss with rocket, oil and a little of the orange juice.","Lay the bresaola over the top."]),
+R("piadina-bresaola-grana","Piadina with bresaola, rocket and Grana","italian","Romagna","flatbread",10,"easy","pan","quick warm high_protein",
+  "flatbread bresaola rocket parmesan","","bresaola>prosciutto",HALAL,"gluten milk",
+  ["Warm the piadina in a dry pan.","Fill with bresaola, rocket and Grana shavings.","Fold and serve."]),
+# Speck and brie, fresh pasta
+R("tagliatelle-speck-courgette","Tagliatelle with speck and courgette","italian","Trentino","pasta",20,"easy","pan","warm creamy quick",
+  "fresh_pasta speck courgette cream","","speck>pancetta",NONE,"gluten eggs milk",
+  ["Fry the speck strips 2 minutes, add the grated courgette for 5 minutes.","Add the cream and simmer 2 minutes.","Boil the tagliatelle 3 minutes and toss in the sauce."]),
+R("speck-brie-toast","Toast with speck, brie and rocket","italian","South Tyrol","toast",10,"easy","oven","warm quick comfort",
+  "sliced_bread speck brie rocket","","speck>ham",NONE,"gluten milk",
+  ["Top the bread with brie and speck.","Bake at 200°C for 6 minutes until the cheese melts.","Finish with rocket."]),
+# Salami and prosciutto
+R("pasta-salami-tomato","Pasta with salami and tomato","italian","Calabria","pasta",20,"easy","simmer","warm quick spicy",
+  "dry_pasta salami passata onion","chilli","salami>pancetta",NONE,"gluten",
+  ["Fry the onion and diced salami 4 minutes.","Add the passata and chilli and simmer 10 minutes.","Toss with the boiled pasta."]),
+R("torta-salata-salame-cheese","Savoury tart with salami and cheese","italian","Italy","tart",40,"easy","oven","warm festive filling",
+  "pastry salami hard_cheese eggs milk","","salami>ham",NONE,"gluten eggs milk",
+  ["Line a tin with the pastry.","Beat the eggs with milk, diced salami and grated cheese.","Pour in and bake at 190°C for 30 minutes until golden and the filling is fully set."]),
+R("pasta-prosciutto-peas","Pasta with crisp prosciutto and peas","italian","Emilia","pasta",20,"easy","pan","warm quick comfort",
+  "dry_pasta prosciutto peas parmesan butter","","peas>courgette",NONE,"gluten milk",
+  ["Boil the pasta, adding the peas for the last 4 minutes.","Fry strips of prosciutto in butter until crisp.","Toss everything with Grana and a splash of cooking water."]),
+# Burger and turkey
+R("burger-pitta-tzatziki","Burger pitta with cucumber yogurt","greek","Greece","wrap",20,"easy","pan","warm quick filling high_protein",
+  "burger flatbread cucumber greek_yogurt tomato","oregano","burger>chicken_breast",HALAL,"gluten milk",
+  ["Cook the burgers in a pan 4 to 5 minutes a side until cooked through, no pink.","Mix the yogurt with grated cucumber and salt.","Slice the burgers into warm flatbreads with tomato and the yogurt."]),
+R("burger-pizzaiola","Burgers alla pizzaiola","italian","Naples","meat_plate",25,"easy","pan","warm comfort high_protein",
+  "burger passata mozzarella","oregano","mozzarella>hard_cheese",HALAL,"milk",
+  ["Brown the burgers 3 minutes a side.","Add the passata and oregano, cover and simmer 8 minutes until cooked through.","Lay mozzarella on top, cover until it melts."]),
+R("turkey-broccoli-pepper-stir-fry","Turkey stir-fry with broccoli and peppers","chinese","China","stir_fry",20,"easy","pan","warm quick light high_protein",
+  "turkey broccoli bell_pepper soy_sauce garlic rice","ginger","turkey>chicken_breast",MEAT,"soy gluten",
+  ["Cook the rice.","Stir-fry turkey strips in hot oil 5 minutes until cooked through; lift out.","Stir-fry broccoli and pepper with garlic and ginger 5 minutes.","Return the turkey, add soy sauce and serve on the rice."]),
+R("turkey-lemon-spinach","Lemon turkey escalopes with spinach","italian","Italy","meat_plate",20,"easy","pan","warm light quick high_protein",
+  "turkey lemon flour spinach","","spinach>green_beans",MEAT,"gluten",
+  ["Dust the turkey slices with flour.","Cook in a little oil 3 minutes a side until cooked through.","Add lemon juice and a splash of water to make a sauce.","Wilt the spinach in the same pan and serve together."]),
+# Fruit: kiwi, orange, jam
+R("prawn-kiwi-avocado-salad","Prawn salad with kiwi and avocado","american","California","salad",15,"easy","boil","fresh light zesty cold",
+  "prawns kiwi avocado salad_leaves lemon","","prawns>chicken_breast",PRAWN,"crustaceans",
+  ["Boil the prawns 2 to 3 minutes until opaque all the way through and cool.","Cut the kiwi and avocado into chunks.","Toss with the leaves, lemon juice and oil, and top with the prawns."]),
+R("fish-orange-fennel-olives","White fish baked with orange, fennel and olives","italian","Sicily","fish_plate",30,"easy","oven","warm fresh zesty light high_protein",
+  "white_fish orange fennel olives couscous","","white_fish>salmon",PESC,"fish gluten",
+  ["Slice the fennel thinly and roast with oil at 200°C for 10 minutes.","Lay the fish on top with orange slices, a little juice and the olives.","Bake 12 minutes more until the fish flakes easily.","Cover the couscous with boiling water for 5 minutes and serve alongside."]),
+R("pancakes-jam-yogurt","Pancakes with jam and yogurt","british","UK","pancakes",20,"easy","pan","sweet warm quick",
+  "flour milk eggs jam yogurt","","jam>honey",VEG,"gluten eggs milk",
+  ["Whisk the flour, milk and egg into a smooth batter.","Cook thin pancakes in a lightly oiled pan, 1 to 2 minutes a side, until set and golden.","Spread with jam and serve with yogurt."]),
+# Hummus, filled pasta, pesto, tomato paste
+R("hummus-chicken-flatbread","Flatbread with hummus, chicken and salad","middle_eastern","Levant","flatbread",20,"easy","pan","fresh warm filling high_protein",
+  "flatbread hummus chicken_breast cucumber tomato","paprika","chicken_breast>chickpeas",MEAT,"gluten sesame",
+  ["Season the chicken with paprika and cook in a pan 5 to 6 minutes a side until cooked through; slice.","Warm the flatbreads.","Spread with hummus and top with the chicken, cucumber and tomato."]),
+R("baked-tortellini-tomato","Baked tortellini with tomato and mozzarella","italian","Emilia","filled_pasta",30,"easy","oven","warm comfort cosy",
+  "filled_pasta passata mozzarella basil","","mozzarella>parmesan",NONE,"gluten eggs milk",
+  ["Boil the tortellini 2 minutes less than the pack says.","Mix with the passata in a dish and top with mozzarella.","Bake at 200°C for 15 minutes until bubbling, then add basil."]),
+R("pesto-salmon-green-beans","Pesto salmon with green beans","italian","Liguria","fish_plate",25,"easy","oven","warm fresh high_protein",
+  "salmon pesto green_beans potato","","green_beans>courgette",PESC,"fish milk tree_nuts",
+  ["Boil small potato chunks 8 minutes.","Lay them in a tray with the green beans and the salmon spread with pesto.","Bake at 200°C for 15 minutes until the salmon flakes easily."]),
+R("pasta-lentils-tomato","Pasta with lentils and tomato","italian","Campania","pasta",30,"easy","simmer","warm hearty cosy",
+  "dry_pasta lentils tomato_paste carrot onion","rosemary","lentils>chickpeas",ALL,"gluten",
+  ["Fry the onion and diced carrot 5 minutes.","Add the tomato paste, the drained lentils and water to cover; simmer 10 minutes.","Add the pasta with more water and cook until tender, stirring often."]),
+]
+if __name__ == "__main__":
+    save("batches/06-gaps.json", r)
