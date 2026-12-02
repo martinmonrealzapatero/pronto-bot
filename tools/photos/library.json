@@ -1,4 +1,79 @@
 {
+ "avgolemono": {
+  "author": "Anestiev",
+  "hash": "c40ad0ab64aef2f5",
+  "kind": "dish",
+  "licence": "Pixabay Content License",
+  "page": "https://pixabay.com/photos/chicken-soup-chicken-soup-food-2030706/",
+  "pixabay_id": 2030706,
+  "reason": "close",
+  "source": "pixabay",
+  "urls": {
+   "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/avgolemono/l.jpg",
+   "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/avgolemono/m.jpg",
+   "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/avgolemono/s.jpg"
+  }
+ },
+ "chicken_teriyaki": {
+  "author": "PerfectLinks",
+  "hash": "82fbacf47c5e9082",
+  "kind": "dish",
+  "licence": "Pixabay Content License",
+  "page": "https://pixabay.com/photos/teriyaki-chicken-japan-cuisine-3765240/",
+  "pixabay_id": 3765240,
+  "reason": "clear",
+  "source": "pixabay",
+  "urls": {
+   "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/chicken_teriyaki/l.jpg",
+   "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/chicken_teriyaki/m.jpg",
+   "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/chicken_teriyaki/s.jpg"
+  }
+ },
+ "chicken_tinga_tacos": {
+  "author": "MacourtMedia",
+  "hash": "d6386b23f0f6c2c1",
+  "kind": "dish",
+  "licence": "Pixabay Content License",
+  "page": "https://pixabay.com/photos/tacos-meat-food-restaurant-7994117/",
+  "pixabay_id": 7994117,
+  "reason": "close",
+  "source": "pixabay",
+  "urls": {
+   "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/chicken_tinga_tacos/l.jpg",
+   "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/chicken_tinga_tacos/m.jpg",
+   "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/chicken_tinga_tacos/s.jpg"
+  }
+ },
+ "cotoletta": {
+  "author": "RitaE",
+  "hash": "ead2d50dde6a818c",
+  "kind": "dish",
+  "licence": "Pixabay Content License",
+  "page": "https://pixabay.com/photos/schnitzel-chicken-schnitzel-chicken-3779726/",
+  "pixabay_id": 3779726,
+  "reason": "clear",
+  "source": "pixabay",
+  "urls": {
+   "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/cotoletta/l.jpg",
+   "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/cotoletta/m.jpg",
+   "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/cotoletta/s.jpg"
+  }
+ },
+ "hot_sour_soup": {
+  "author": "monika1607",
+  "hash": "87e51b922ccdcc99",
+  "kind": "dish",
+  "licence": "Pixabay Content License",
+  "page": "https://pixabay.com/photos/soup-consomm%C3%A9-cup-3772559/",
+  "pixabay_id": 3772559,
+  "reason": "clear",
+  "source": "pixabay",
+  "urls": {
+   "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/hot_sour_soup/l.jpg",
+   "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/hot_sour_soup/m.jpg",
+   "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/hot_sour_soup/s.jpg"
+  }
+ },
  "khao_pad_goong": {
   "author": "Huahom",
   "hash": "dfe8203423c83fc7",
@@ -14,6 +89,36 @@
    "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/khao_pad_goong/s.jpg"
   }
  },
+ "masala_omelette": {
+  "author": "52600603",
+  "hash": "c7e03cb230e332e7",
+  "kind": "dish",
+  "licence": "Pixabay Content License",
+  "page": "https://pixabay.com/photos/omelette-egg-indian-omelette-10478949/",
+  "pixabay_id": 10478949,
+  "reason": "close; folded omelette, cooked through",
+  "source": "pixabay",
+  "urls": {
+   "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/masala_omelette/l.jpg",
+   "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/masala_omelette/m.jpg",
+   "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/masala_omelette/s.jpg"
+  }
+ },
+ "oyakodon": {
+  "author": "PublicDomainPictures",
+  "hash": "eb9be1b4829282cf",
+  "kind": "dish",
+  "licence": "Pixabay Content License",
+  "page": "https://pixabay.com/photos/egg-bowl-of-rice-japanese-food-food-72285/",
+  "pixabay_id": 72285,
+  "reason": "clear",
+  "source": "pixabay",
+  "urls": {
+   "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/oyakodon/l.jpg",
+   "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/oyakodon/m.jpg",
+   "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/oyakodon/s.jpg"
+  }
+ },
  "pad_kra_pao": {
   "author": "viarami",
   "hash": "d39d4e22298335cf",
@@ -27,6 +132,51 @@
    "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/pad_kra_pao/l.jpg",
    "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/pad_kra_pao/m.jpg",
    "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/pad_kra_pao/s.jpg"
+  }
+ },
+ "pea_mint_soup": {
+  "author": "RitaE",
+  "hash": "94a26be351c627ae",
+  "kind": "dish",
+  "licence": "Pixabay Content License",
+  "page": "https://pixabay.com/photos/pea-soup-soup-starter-soup-plate-2786133/",
+  "pixabay_id": 2786133,
+  "reason": "clear",
+  "source": "pixabay",
+  "urls": {
+   "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/pea_mint_soup/l.jpg",
+   "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/pea_mint_soup/m.jpg",
+   "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/pea_mint_soup/s.jpg"
+  }
+ },
+ "smoked_salmon_eggs": {
+  "author": "juergen_s",
+  "hash": "8b87bdf2784b20ca",
+  "kind": "dish",
+  "licence": "Pixabay Content License",
+  "page": "https://pixabay.com/photos/brunch-egg-salmon-bun-tomatoes-4060711/",
+  "pixabay_id": 4060711,
+  "reason": "clear",
+  "source": "pixabay",
+  "urls": {
+   "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/smoked_salmon_eggs/l.jpg",
+   "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/smoked_salmon_eggs/m.jpg",
+   "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/smoked_salmon_eggs/s.jpg"
+  }
+ },
+ "smorrebrod": {
+  "author": "Tingeling",
+  "hash": "a08d5f2dda346cf0",
+  "kind": "dish",
+  "licence": "Pixabay Content License",
+  "page": "https://pixabay.com/photos/shrimp-sandwich-bread-lemon-122935/",
+  "pixabay_id": 122935,
+  "reason": "close; prawn open sandwich, egg not visible",
+  "source": "pixabay",
+  "urls": {
+   "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/smorrebrod/l.jpg",
+   "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/smorrebrod/m.jpg",
+   "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/smorrebrod/s.jpg"
   }
  },
  "thai_green_curry": {
