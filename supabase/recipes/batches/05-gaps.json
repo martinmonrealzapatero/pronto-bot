@@ -1,0 +1,1122 @@
+{
+ "recipes": [
+  {
+   "id": "speck-potatoes-onion",
+   "title": "Pan potatoes with speck and onion",
+   "cuisine": "italian",
+   "region": "South Tyrol",
+   "kind": "meat_plate",
+   "minutes": 30,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "warm",
+    "hearty",
+    "comfort",
+    "crunchy"
+   ],
+   "foods": [
+    "potato",
+    "speck",
+    "onion"
+   ],
+   "extras": [
+    "rosemary"
+   ],
+   "swaps": [
+    {
+     "from": "speck",
+     "to": "pancetta"
+    }
+   ],
+   "diets": [],
+   "allergens": [],
+   "steps": [
+    "Boil cubed potatoes 8 minutes and drain.",
+    "Fry the onion and speck in oil 5 minutes.",
+    "Add the potatoes and fry until golden and crisp, 12 minutes."
+   ],
+   "photo_key": "speck_potatoes_onion"
+  },
+  {
+   "id": "frittata-salami-peas",
+   "title": "Frittata with salami and peas",
+   "cuisine": "italian",
+   "region": "Lombardy",
+   "kind": "omelette",
+   "minutes": 20,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "warm",
+    "filling",
+    "quick"
+   ],
+   "foods": [
+    "eggs",
+    "salami",
+    "peas",
+    "parmesan"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "salami",
+     "to": "ham"
+    }
+   ],
+   "diets": [],
+   "allergens": [
+    "eggs",
+    "milk"
+   ],
+   "steps": [
+    "Fry the diced salami 2 minutes, add the peas for 3 more.",
+    "Pour in eggs beaten with Grana.",
+    "Cook on low with a lid until fully set, about 10 minutes."
+   ],
+   "photo_key": "frittata_salami_peas"
+  },
+  {
+   "id": "panino-prosciutto-mozzarella",
+   "title": "Panino with prosciutto, mozzarella and tomato",
+   "cuisine": "italian",
+   "region": "Milan",
+   "kind": "sandwich",
+   "minutes": 5,
+   "difficulty": "easy",
+   "technique": "no_cook",
+   "moods": [
+    "fresh",
+    "cold",
+    "quick"
+   ],
+   "foods": [
+    "bread",
+    "prosciutto",
+    "mozzarella",
+    "tomato",
+    "basil"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "prosciutto",
+     "to": "ham"
+    }
+   ],
+   "diets": [],
+   "allergens": [
+    "gluten",
+    "milk"
+   ],
+   "steps": [
+    "Split the bread.",
+    "Fill with sliced mozzarella, tomato, prosciutto and basil.",
+    "Season with oil and salt."
+   ],
+   "photo_key": "panino_prosciutto_mozzarella"
+  },
+  {
+   "id": "brie-apple-toast",
+   "title": "Toast with brie, apple and honey",
+   "cuisine": "french",
+   "region": "Île-de-France",
+   "kind": "toast",
+   "minutes": 10,
+   "difficulty": "easy",
+   "technique": "oven",
+   "moods": [
+    "warm",
+    "sweet",
+    "quick",
+    "comfort"
+   ],
+   "foods": [
+    "sliced_bread",
+    "brie",
+    "apple",
+    "honey"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "brie",
+     "to": "soft_cheese"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "gluten",
+    "milk"
+   ],
+   "steps": [
+    "Top the bread with thin apple slices and brie.",
+    "Bake at 200°C for 6 minutes until the cheese melts.",
+    "Drizzle with honey."
+   ],
+   "photo_key": "brie_apple_toast"
+  },
+  {
+   "id": "overnight-oats-banana-kiwi",
+   "title": "Overnight oats with banana and kiwi",
+   "cuisine": "british",
+   "region": "UK",
+   "kind": "porridge",
+   "minutes": 5,
+   "difficulty": "easy",
+   "technique": "no_cook",
+   "moods": [
+    "cold",
+    "sweet",
+    "fresh",
+    "quick"
+   ],
+   "foods": [
+    "oats",
+    "milk",
+    "banana",
+    "kiwi"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "milk",
+     "to": "yogurt"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "gluten",
+    "milk"
+   ],
+   "steps": [
+    "Mix the oats and milk in a jar and leave overnight in the fridge.",
+    "In the morning top with sliced banana and kiwi."
+   ],
+   "photo_key": "overnight_oats_banana_kiwi"
+  },
+  {
+   "id": "banana-oat-pancakes",
+   "title": "Banana oat pancakes",
+   "cuisine": "american",
+   "region": "USA",
+   "kind": "pancakes",
+   "minutes": 15,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "sweet",
+    "warm",
+    "quick"
+   ],
+   "foods": [
+    "banana",
+    "eggs",
+    "oats"
+   ],
+   "extras": [
+    "cinnamon"
+   ],
+   "swaps": [],
+   "diets": [
+    "vegetarian",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "eggs",
+    "gluten"
+   ],
+   "steps": [
+    "Mash the banana and mix with the eggs and oats.",
+    "Cook spoonfuls in an oiled pan on medium, 2 minutes a side, until set and golden.",
+    "Serve with cinnamon."
+   ],
+   "photo_key": "banana_oat_pancakes"
+  },
+  {
+   "id": "ricotta-strawberry-toast",
+   "title": "Ricotta toast with strawberries and honey",
+   "cuisine": "italian",
+   "region": "Italy",
+   "kind": "toast",
+   "minutes": 5,
+   "difficulty": "easy",
+   "technique": "no_cook",
+   "moods": [
+    "fresh",
+    "sweet",
+    "quick"
+   ],
+   "foods": [
+    "sliced_bread",
+    "ricotta",
+    "strawberries",
+    "honey"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "strawberries",
+     "to": "banana"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "gluten",
+    "milk"
+   ],
+   "steps": [
+    "Toast the bread.",
+    "Spread thickly with ricotta.",
+    "Top with sliced strawberries and a drizzle of honey."
+   ],
+   "photo_key": "ricotta_strawberry_toast"
+  },
+  {
+   "id": "smoked-salmon-cream-cheese-toast",
+   "title": "Smoked salmon and cream cheese toast",
+   "cuisine": "scandinavian",
+   "region": "Denmark",
+   "kind": "toast",
+   "minutes": 5,
+   "difficulty": "easy",
+   "technique": "no_cook",
+   "moods": [
+    "fresh",
+    "cold",
+    "quick"
+   ],
+   "foods": [
+    "sliced_bread",
+    "smoked_salmon",
+    "soft_cheese",
+    "cucumber",
+    "lemon"
+   ],
+   "extras": [
+    "dill"
+   ],
+   "swaps": [],
+   "diets": [
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "gluten",
+    "fish",
+    "milk"
+   ],
+   "steps": [
+    "Toast the bread and spread with cream cheese.",
+    "Add thin cucumber slices and the smoked salmon.",
+    "Finish with lemon and dill."
+   ],
+   "photo_key": "smoked_salmon_cream_cheese_toast"
+  },
+  {
+   "id": "burger-bowl-wedges",
+   "title": "Burger bowl with potato wedges",
+   "cuisine": "american",
+   "region": "USA",
+   "kind": "bowl",
+   "minutes": 35,
+   "difficulty": "easy",
+   "technique": "oven",
+   "moods": [
+    "hearty",
+    "filling",
+    "comfort"
+   ],
+   "foods": [
+    "burger",
+    "potato",
+    "salad_leaves",
+    "tomato"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "burger",
+     "to": "minced_beef"
+    }
+   ],
+   "diets": [
+    "halal",
+    "kosher"
+   ],
+   "allergens": [],
+   "steps": [
+    "Roast potato wedges at 220°C for 30 minutes.",
+    "Cook the burger in a pan 4 to 5 minutes a side until cooked through, no pink.",
+    "Slice it over salad leaves and tomato with the wedges."
+   ],
+   "photo_key": "burger_bowl_wedges"
+  },
+  {
+   "id": "turkey-pesto-wrap",
+   "title": "Turkey and pesto wrap",
+   "cuisine": "italian",
+   "region": "Italy",
+   "kind": "wrap",
+   "minutes": 15,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "quick",
+    "fresh",
+    "high_protein"
+   ],
+   "foods": [
+    "turkey",
+    "flatbread",
+    "pesto",
+    "rocket",
+    "tomato"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "turkey",
+     "to": "chicken_breast"
+    }
+   ],
+   "diets": [
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "gluten",
+    "milk",
+    "tree_nuts"
+   ],
+   "steps": [
+    "Cook the turkey slices in a pan 3 minutes a side until cooked through.",
+    "Spread the wrap with pesto.",
+    "Add the turkey, rocket and tomato and roll up."
+   ],
+   "photo_key": "turkey_pesto_wrap"
+  },
+  {
+   "id": "steamed-fish-ginger-cabbage",
+   "title": "Steamed fish with ginger and cabbage",
+   "cuisine": "chinese",
+   "region": "Cantonese",
+   "kind": "fish_plate",
+   "minutes": 20,
+   "difficulty": "easy",
+   "technique": "steam",
+   "moods": [
+    "light",
+    "warm",
+    "fresh"
+   ],
+   "foods": [
+    "white_fish",
+    "cabbage",
+    "soy_sauce",
+    "rice"
+   ],
+   "extras": [
+    "ginger",
+    "spring onion"
+   ],
+   "swaps": [
+    {
+     "from": "white_fish",
+     "to": "salmon"
+    }
+   ],
+   "diets": [
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "fish",
+    "soy",
+    "gluten"
+   ],
+   "steps": [
+    "Cook the rice.",
+    "Steam the fish on shredded cabbage with ginger 10 minutes, until it flakes easily.",
+    "Pour over soy sauce and hot oil with spring onion."
+   ],
+   "photo_key": "steamed_fish_ginger_cabbage"
+  },
+  {
+   "id": "tomato-egg-stir-fry",
+   "title": "Tomato and egg stir-fry",
+   "cuisine": "chinese",
+   "region": "China",
+   "kind": "eggs",
+   "minutes": 10,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "warm",
+    "quick",
+    "comfort"
+   ],
+   "foods": [
+    "eggs",
+    "tomato",
+    "sugar",
+    "rice"
+   ],
+   "extras": [
+    "spring onion"
+   ],
+   "swaps": [],
+   "diets": [
+    "vegetarian",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "eggs"
+   ],
+   "steps": [
+    "Scramble the eggs in hot oil until set, then lift out.",
+    "Cook the tomato wedges with a pinch of sugar until saucy, 4 minutes.",
+    "Return the eggs, add spring onion and serve on rice."
+   ],
+   "photo_key": "tomato_egg_stir_fry"
+  },
+  {
+   "id": "chicken-mushroom-green-beans",
+   "title": "Chicken, mushroom and green bean stir-fry",
+   "cuisine": "chinese",
+   "region": "China",
+   "kind": "stir_fry",
+   "minutes": 20,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "warm",
+    "quick",
+    "light",
+    "high_protein"
+   ],
+   "foods": [
+    "chicken_breast",
+    "mushroom",
+    "green_beans",
+    "soy_sauce",
+    "garlic",
+    "rice"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "green_beans",
+     "to": "broccoli"
+    }
+   ],
+   "diets": [
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "soy",
+    "gluten"
+   ],
+   "steps": [
+    "Cook the rice.",
+    "Stir-fry chicken strips until cooked through, 5 minutes; lift out.",
+    "Stir-fry green beans and mushrooms with garlic 5 minutes.",
+    "Return the chicken, add soy sauce and serve."
+   ],
+   "photo_key": "chicken_mushroom_green_beans"
+  },
+  {
+   "id": "cauliflower-soy-garlic",
+   "title": "Stir-fried cauliflower with soy and garlic",
+   "cuisine": "chinese",
+   "region": "Hunan",
+   "kind": "stir_fry",
+   "minutes": 15,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "warm",
+    "quick",
+    "spicy"
+   ],
+   "foods": [
+    "cauliflower",
+    "bell_pepper",
+    "soy_sauce",
+    "garlic"
+   ],
+   "extras": [
+    "chilli"
+   ],
+   "swaps": [],
+   "diets": [
+    "vegetarian",
+    "vegan",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "soy",
+    "gluten"
+   ],
+   "steps": [
+    "Cut the cauliflower into small florets.",
+    "Stir-fry in hot oil 6 minutes until charred at the edges.",
+    "Add pepper, garlic and chilli for 2 minutes, then the soy sauce."
+   ],
+   "photo_key": "cauliflower_soy_garlic"
+  },
+  {
+   "id": "vietnamese-caramel-salmon",
+   "title": "Vietnamese caramel salmon",
+   "cuisine": "vietnamese",
+   "region": "Southern Vietnam",
+   "kind": "fish_plate",
+   "minutes": 25,
+   "difficulty": "medium",
+   "technique": "pan",
+   "moods": [
+    "warm",
+    "sweet"
+   ],
+   "foods": [
+    "salmon",
+    "sugar",
+    "soy_sauce",
+    "garlic",
+    "rice"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "salmon",
+     "to": "white_fish"
+    }
+   ],
+   "diets": [
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "fish",
+    "soy",
+    "gluten"
+   ],
+   "steps": [
+    "Cook the rice.",
+    "Melt the sugar in a pan to a light caramel, add garlic, soy sauce and a splash of water.",
+    "Simmer the salmon pieces in it 8 minutes, turning, until it flakes easily."
+   ],
+   "photo_key": "vietnamese_caramel_salmon"
+  },
+  {
+   "id": "tagliatelle-courgette-ricotta",
+   "title": "Tagliatelle with courgette, lemon and ricotta",
+   "cuisine": "italian",
+   "region": "Italy",
+   "kind": "pasta",
+   "minutes": 15,
+   "difficulty": "easy",
+   "technique": "boil",
+   "moods": [
+    "fresh",
+    "light",
+    "quick",
+    "creamy"
+   ],
+   "foods": [
+    "fresh_pasta",
+    "courgette",
+    "ricotta",
+    "lemon",
+    "parmesan"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "fresh_pasta",
+     "to": "dry_pasta"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "gluten",
+    "eggs",
+    "milk"
+   ],
+   "steps": [
+    "Fry grated courgette in oil 4 minutes.",
+    "Boil the tagliatelle 3 minutes.",
+    "Toss with the courgette, ricotta, lemon zest, Grana and a splash of pasta water."
+   ],
+   "photo_key": "tagliatelle_courgette_ricotta"
+  },
+  {
+   "id": "pesto-chicken-tray-bake",
+   "title": "Pesto chicken tray bake",
+   "cuisine": "italian",
+   "region": "Liguria",
+   "kind": "tray_bake",
+   "minutes": 30,
+   "difficulty": "easy",
+   "technique": "oven",
+   "moods": [
+    "warm",
+    "hearty",
+    "high_protein"
+   ],
+   "foods": [
+    "chicken_breast",
+    "pesto",
+    "cherry_tomato",
+    "courgette"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "chicken_breast",
+     "to": "chicken_thighs"
+    }
+   ],
+   "diets": [
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "milk",
+    "tree_nuts"
+   ],
+   "steps": [
+    "Toss chicken pieces, cherry tomatoes and courgette with the pesto.",
+    "Roast at 200°C for 25 minutes until the chicken is cooked through."
+   ],
+   "photo_key": "pesto_chicken_tray_bake"
+  },
+  {
+   "id": "gnocchi-sausage-peppers",
+   "title": "Gnocchi tray bake with sausage and peppers",
+   "cuisine": "italian",
+   "region": "Italy",
+   "kind": "tray_bake",
+   "minutes": 30,
+   "difficulty": "easy",
+   "technique": "oven",
+   "moods": [
+    "warm",
+    "hearty",
+    "comfort"
+   ],
+   "foods": [
+    "gnocchi",
+    "sausage",
+    "bell_pepper",
+    "onion"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "sausage",
+     "to": "chicken_thighs"
+    }
+   ],
+   "diets": [],
+   "allergens": [
+    "gluten"
+   ],
+   "steps": [
+    "Toss gnocchi, sliced sausage, peppers and onion with oil.",
+    "Roast at 220°C for 25 minutes, turning once, until the sausage is cooked through."
+   ],
+   "photo_key": "gnocchi_sausage_peppers"
+  },
+  {
+   "id": "hummus-bowl-cauliflower",
+   "title": "Hummus bowl with roasted cauliflower and chickpeas",
+   "cuisine": "middle_eastern",
+   "region": "Levant",
+   "kind": "bowl",
+   "minutes": 30,
+   "difficulty": "easy",
+   "technique": "oven",
+   "moods": [
+    "warm",
+    "filling"
+   ],
+   "foods": [
+    "hummus",
+    "cauliflower",
+    "chickpeas",
+    "flatbread"
+   ],
+   "extras": [
+    "cumin"
+   ],
+   "swaps": [],
+   "diets": [
+    "vegetarian",
+    "vegan",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "gluten",
+    "sesame"
+   ],
+   "steps": [
+    "Roast cauliflower florets and drained chickpeas with cumin at 220°C for 25 minutes.",
+    "Spread hummus in a bowl and pile them on top.",
+    "Serve with warm flatbread."
+   ],
+   "photo_key": "hummus_bowl_cauliflower"
+  },
+  {
+   "id": "baked-fennel-parmesan",
+   "title": "Baked fennel with Grana",
+   "cuisine": "italian",
+   "region": "Italy",
+   "kind": "gratin",
+   "minutes": 35,
+   "difficulty": "easy",
+   "technique": "oven",
+   "moods": [
+    "warm",
+    "comfort"
+   ],
+   "foods": [
+    "fennel",
+    "parmesan",
+    "butter"
+   ],
+   "extras": [],
+   "swaps": [],
+   "diets": [
+    "vegetarian",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "milk"
+   ],
+   "steps": [
+    "Cut the fennel in wedges and boil 6 minutes.",
+    "Lay in a dish with butter and plenty of Grana.",
+    "Bake at 200°C for 25 minutes until golden."
+   ],
+   "photo_key": "baked_fennel_parmesan"
+  },
+  {
+   "id": "savoy-cabbage-sausage",
+   "title": "Savoy cabbage with sausage",
+   "cuisine": "italian",
+   "region": "Lombardy",
+   "kind": "meat_plate",
+   "minutes": 30,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "warm",
+    "hearty",
+    "cosy"
+   ],
+   "foods": [
+    "cabbage",
+    "sausage",
+    "onion"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "sausage",
+     "to": "pork_loin"
+    }
+   ],
+   "diets": [],
+   "allergens": [],
+   "steps": [
+    "Brown the sausage pieces with the onion 6 minutes.",
+    "Add shredded cabbage and a splash of water.",
+    "Cover and cook 15 minutes until soft and the sausage is cooked through."
+   ],
+   "photo_key": "savoy_cabbage_sausage"
+  },
+  {
+   "id": "couscous-roast-veg-feta",
+   "title": "Couscous with roasted vegetables and feta",
+   "cuisine": "north_african",
+   "region": "Morocco",
+   "kind": "salad",
+   "minutes": 30,
+   "difficulty": "easy",
+   "technique": "oven",
+   "moods": [
+    "warm",
+    "fresh",
+    "filling"
+   ],
+   "foods": [
+    "couscous",
+    "courgette",
+    "bell_pepper",
+    "feta"
+   ],
+   "extras": [
+    "cumin"
+   ],
+   "swaps": [
+    {
+     "from": "feta",
+     "to": "chickpeas"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "gluten",
+    "milk"
+   ],
+   "steps": [
+    "Roast courgette and pepper with cumin at 220°C for 20 minutes.",
+    "Cover the couscous with boiling water for 5 minutes and fluff.",
+    "Mix in the vegetables and crumbled feta."
+   ],
+   "photo_key": "couscous_roast_veg_feta"
+  },
+  {
+   "id": "spinach-strawberry-feta-salad",
+   "title": "Spinach, strawberry and feta salad",
+   "cuisine": "american",
+   "region": "USA",
+   "kind": "salad",
+   "minutes": 10,
+   "difficulty": "easy",
+   "technique": "no_cook",
+   "moods": [
+    "fresh",
+    "light",
+    "cold",
+    "sweet"
+   ],
+   "foods": [
+    "spinach",
+    "strawberries",
+    "feta",
+    "vinegar"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "feta",
+     "to": "soft_cheese"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "milk",
+    "sulphites"
+   ],
+   "steps": [
+    "Toss baby spinach with sliced strawberries.",
+    "Crumble over the feta.",
+    "Dress with oil and a little vinegar."
+   ],
+   "photo_key": "spinach_strawberry_feta_salad"
+  },
+  {
+   "id": "salmon-en-croute",
+   "title": "Salmon in pastry with spinach",
+   "cuisine": "french",
+   "region": "France",
+   "kind": "pie",
+   "minutes": 45,
+   "difficulty": "medium",
+   "technique": "oven",
+   "moods": [
+    "festive",
+    "warm"
+   ],
+   "foods": [
+    "salmon",
+    "pastry",
+    "spinach",
+    "soft_cheese"
+   ],
+   "extras": [],
+   "swaps": [],
+   "diets": [
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "gluten",
+    "fish",
+    "milk"
+   ],
+   "steps": [
+    "Wilt the spinach and squeeze it dry; mix with the cream cheese.",
+    "Lay the salmon on the pastry, top with the spinach and wrap it up.",
+    "Bake at 200°C for 30 minutes until golden and the salmon flakes easily."
+   ],
+   "photo_key": "salmon_en_croute"
+  },
+  {
+   "id": "baked-brie-honey",
+   "title": "Baked brie with honey and walnuts",
+   "cuisine": "french",
+   "region": "France",
+   "kind": "dip",
+   "minutes": 20,
+   "difficulty": "easy",
+   "technique": "oven",
+   "moods": [
+    "festive",
+    "warm",
+    "sweet"
+   ],
+   "foods": [
+    "brie",
+    "honey",
+    "bread"
+   ],
+   "extras": [
+    "walnuts"
+   ],
+   "swaps": [],
+   "diets": [
+    "vegetarian",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "gluten",
+    "milk",
+    "tree_nuts"
+   ],
+   "steps": [
+    "Score the top of the brie and bake at 180°C for 15 minutes.",
+    "Drizzle with honey and walnuts.",
+    "Serve with bread to dip."
+   ],
+   "photo_key": "baked_brie_honey"
+  },
+  {
+   "id": "pork-apples-mustard",
+   "title": "Pork loin with apples and mustard",
+   "cuisine": "french",
+   "region": "Normandy",
+   "kind": "roast",
+   "minutes": 40,
+   "difficulty": "medium",
+   "technique": "oven",
+   "moods": [
+    "festive",
+    "warm",
+    "hearty"
+   ],
+   "foods": [
+    "pork_loin",
+    "apple",
+    "mustard",
+    "onion"
+   ],
+   "extras": [],
+   "swaps": [],
+   "diets": [],
+   "allergens": [
+    "mustard"
+   ],
+   "steps": [
+    "Brown the pork in a pan.",
+    "Spread with mustard and put in a dish with apple and onion wedges.",
+    "Roast at 190°C for 30 minutes until cooked through, no pink (75°C inside)."
+   ],
+   "photo_key": "pork_apples_mustard"
+  },
+  {
+   "id": "tomato-ricotta-puff-tart",
+   "title": "Puff pastry tart with tomatoes and ricotta",
+   "cuisine": "italian",
+   "region": "Italy",
+   "kind": "tart",
+   "minutes": 30,
+   "difficulty": "easy",
+   "technique": "oven",
+   "moods": [
+    "warm",
+    "fresh",
+    "festive"
+   ],
+   "foods": [
+    "pastry",
+    "cherry_tomato",
+    "ricotta",
+    "basil"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "ricotta",
+     "to": "mozzarella"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "gluten",
+    "milk"
+   ],
+   "steps": [
+    "Unroll the pastry on a tray and spread with ricotta, leaving a border.",
+    "Top with halved cherry tomatoes.",
+    "Bake at 200°C for 20 minutes and finish with basil."
+   ],
+   "photo_key": "tomato_ricotta_puff_tart"
+  }
+ ]
+}
