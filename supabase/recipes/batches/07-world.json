@@ -1,0 +1,1591 @@
+{
+ "recipes": [
+  {
+   "id": "pisto-with-eggs",
+   "title": "Pisto with baked eggs",
+   "cuisine": "spanish",
+   "region": "La Mancha",
+   "kind": "eggs",
+   "minutes": 35,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "warm",
+    "comfort",
+    "cosy"
+   ],
+   "foods": [
+    "courgette",
+    "bell_pepper",
+    "tomato",
+    "onion",
+    "eggs"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "courgette",
+     "to": "aubergine"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "eggs"
+   ],
+   "steps": [
+    "Fry the onion and pepper in oil 8 minutes.",
+    "Add the courgette and chopped tomato and cook 12 minutes until soft and saucy.",
+    "Make hollows, crack in the eggs, cover and cook on low until the eggs are fully set, about 8 minutes."
+   ],
+   "photo_key": "pisto_with_eggs"
+  },
+  {
+   "id": "chicken-chilindron",
+   "title": "Chicken with peppers and smoked paprika (chilindrón)",
+   "cuisine": "spanish",
+   "region": "Aragon",
+   "kind": "stew",
+   "minutes": 45,
+   "difficulty": "easy",
+   "technique": "simmer",
+   "moods": [
+    "warm",
+    "hearty",
+    "smoky",
+    "comfort"
+   ],
+   "foods": [
+    "chicken_thighs",
+    "bell_pepper",
+    "chopped_tomatoes",
+    "onion",
+    "potato"
+   ],
+   "extras": [
+    "smoked paprika"
+   ],
+   "swaps": [
+    {
+     "from": "chicken_thighs",
+     "to": "chicken_breast"
+    }
+   ],
+   "diets": [
+    "halal",
+    "kosher"
+   ],
+   "allergens": [],
+   "steps": [
+    "Brown the chicken pieces in a pot; lift out.",
+    "Soften the onion and peppers 8 minutes, add the paprika and tomatoes.",
+    "Return the chicken with cubed potato and a little water; simmer 30 minutes until the chicken is cooked through."
+   ],
+   "photo_key": "chicken_chilindron"
+  },
+  {
+   "id": "white-beans-spinach-paprika",
+   "title": "White beans with spinach and smoked paprika",
+   "cuisine": "spanish",
+   "region": "Andalusia",
+   "kind": "legumes",
+   "minutes": 15,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "warm",
+    "quick",
+    "smoky",
+    "light"
+   ],
+   "foods": [
+    "beans",
+    "spinach",
+    "tomato",
+    "garlic"
+   ],
+   "extras": [
+    "smoked paprika"
+   ],
+   "swaps": [
+    {
+     "from": "beans",
+     "to": "chickpeas"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "vegan",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [],
+   "steps": [
+    "Warm sliced garlic in oil and add the paprika.",
+    "Add the chopped tomato and cook 3 minutes.",
+    "Stir in the drained beans and the spinach and cook until the spinach wilts."
+   ],
+   "photo_key": "white_beans_spinach_paprika"
+  },
+  {
+   "id": "portuguese-fish-stew",
+   "title": "Portuguese fish stew (caldeirada)",
+   "cuisine": "portuguese",
+   "region": "Lisbon",
+   "kind": "stew",
+   "minutes": 40,
+   "difficulty": "easy",
+   "technique": "simmer",
+   "moods": [
+    "warm",
+    "hearty",
+    "cosy"
+   ],
+   "foods": [
+    "white_fish",
+    "potato",
+    "bell_pepper",
+    "onion",
+    "chopped_tomatoes"
+   ],
+   "extras": [
+    "parsley"
+   ],
+   "swaps": [
+    {
+     "from": "white_fish",
+     "to": "salmon"
+    }
+   ],
+   "diets": [
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "fish"
+   ],
+   "steps": [
+    "Layer sliced onion, potato and pepper in a pot with the tomatoes and a little water.",
+    "Simmer covered 20 minutes until the potatoes are nearly tender.",
+    "Lay the fish on top, cover and cook 8 minutes until it flakes easily."
+   ],
+   "photo_key": "portuguese_fish_stew"
+  },
+  {
+   "id": "portuguese-chicken-rice",
+   "title": "Portuguese chicken rice (arroz de frango)",
+   "cuisine": "portuguese",
+   "region": "Minho",
+   "kind": "rice",
+   "minutes": 40,
+   "difficulty": "easy",
+   "technique": "simmer",
+   "moods": [
+    "warm",
+    "comfort",
+    "filling"
+   ],
+   "foods": [
+    "chicken_thighs",
+    "rice",
+    "carrot",
+    "peas",
+    "onion"
+   ],
+   "extras": [
+    "bay leaf"
+   ],
+   "swaps": [
+    {
+     "from": "peas",
+     "to": "green_beans"
+    }
+   ],
+   "diets": [
+    "halal",
+    "kosher"
+   ],
+   "allergens": [],
+   "steps": [
+    "Brown the chicken pieces with the onion 8 minutes.",
+    "Add the rice, diced carrot, bay leaf and twice the rice's volume of water.",
+    "Simmer covered 18 minutes, adding the peas for the last 5, until the rice is tender and the chicken is cooked through."
+   ],
+   "photo_key": "portuguese_chicken_rice"
+  },
+  {
+   "id": "german-lentil-stew",
+   "title": "German lentil stew (Linseneintopf)",
+   "cuisine": "german",
+   "region": "Swabia",
+   "kind": "stew",
+   "minutes": 40,
+   "difficulty": "easy",
+   "technique": "simmer",
+   "moods": [
+    "warm",
+    "hearty",
+    "cosy"
+   ],
+   "foods": [
+    "lentils",
+    "carrot",
+    "potato",
+    "leek",
+    "celery"
+   ],
+   "extras": [
+    "bay leaf"
+   ],
+   "swaps": [
+    {
+     "from": "leek",
+     "to": "onion"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "vegan",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "celery"
+   ],
+   "steps": [
+    "Soften the leek, carrot and celery in oil 6 minutes.",
+    "Add the lentils, cubed potato, bay leaf and water to cover well.",
+    "Simmer 30 minutes until the lentils are soft; finish with a splash of vinegar if you like."
+   ],
+   "photo_key": "german_lentil_stew"
+  },
+  {
+   "id": "pork-cabbage-apple-roast",
+   "title": "Roast pork with cabbage, apple and potatoes",
+   "cuisine": "german",
+   "region": "Bavaria",
+   "kind": "roast",
+   "minutes": 50,
+   "difficulty": "medium",
+   "technique": "oven",
+   "moods": [
+    "warm",
+    "hearty",
+    "festive"
+   ],
+   "foods": [
+    "pork_loin",
+    "cabbage",
+    "apple",
+    "potato"
+   ],
+   "extras": [
+    "caraway"
+   ],
+   "swaps": [
+    {
+     "from": "pork_loin",
+     "to": "chicken_thighs"
+    }
+   ],
+   "diets": [],
+   "allergens": [],
+   "steps": [
+    "Toss wedges of cabbage, apple and potato with oil and caraway in a tray.",
+    "Lay the browned pork on top.",
+    "Roast at 190°C for 35 minutes until the pork is cooked through, no pink (75°C inside)."
+   ],
+   "photo_key": "pork_cabbage_apple_roast"
+  },
+  {
+   "id": "irish-colcannon-salmon",
+   "title": "Salmon with colcannon",
+   "cuisine": "irish",
+   "region": "Ireland",
+   "kind": "fish_plate",
+   "minutes": 35,
+   "difficulty": "easy",
+   "technique": "oven",
+   "moods": [
+    "warm",
+    "comfort",
+    "cosy"
+   ],
+   "foods": [
+    "salmon",
+    "potato",
+    "cabbage",
+    "butter",
+    "milk"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "salmon",
+     "to": "white_fish"
+    }
+   ],
+   "diets": [
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "fish",
+    "milk"
+   ],
+   "steps": [
+    "Boil the potatoes 15 minutes and mash with milk and a little butter.",
+    "Fry the shredded cabbage 5 minutes and fold it in.",
+    "Bake the salmon at 200°C for 12 minutes until it flakes easily and serve on the colcannon."
+   ],
+   "photo_key": "irish_colcannon_salmon"
+  },
+  {
+   "id": "irish-barley-vegetable-soup",
+   "title": "Barley and vegetable soup",
+   "cuisine": "irish",
+   "region": "Ireland",
+   "kind": "soup",
+   "minutes": 45,
+   "difficulty": "easy",
+   "technique": "simmer",
+   "moods": [
+    "warm",
+    "hearty",
+    "cosy"
+   ],
+   "foods": [
+    "carrot",
+    "leek",
+    "celery",
+    "potato"
+   ],
+   "extras": [
+    "pearl barley",
+    "thyme"
+   ],
+   "swaps": [
+    {
+     "from": "leek",
+     "to": "onion"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "vegan",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "gluten",
+    "celery"
+   ],
+   "steps": [
+    "Soften the leek, carrot and celery in oil 6 minutes.",
+    "Add the rinsed barley, diced potato, thyme and plenty of water.",
+    "Simmer 35 minutes until the barley is tender."
+   ],
+   "photo_key": "irish_barley_vegetable_soup"
+  },
+  {
+   "id": "cabbage-mushroom-stew",
+   "title": "Cabbage and mushroom stew",
+   "cuisine": "eastern_european",
+   "region": "Poland",
+   "kind": "stew",
+   "minutes": 40,
+   "difficulty": "easy",
+   "technique": "simmer",
+   "moods": [
+    "warm",
+    "cosy",
+    "hearty"
+   ],
+   "foods": [
+    "cabbage",
+    "mushroom",
+    "onion",
+    "tomato_paste"
+   ],
+   "extras": [
+    "caraway"
+   ],
+   "swaps": [],
+   "diets": [
+    "vegetarian",
+    "vegan",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [],
+   "steps": [
+    "Fry the onion and mushrooms 8 minutes.",
+    "Add the shredded cabbage, tomato paste, caraway and a splash of water.",
+    "Cover and cook 25 minutes until the cabbage is soft."
+   ],
+   "photo_key": "cabbage_mushroom_stew"
+  },
+  {
+   "id": "chicken-paprikash-yogurt",
+   "title": "Chicken paprikash with yogurt",
+   "cuisine": "central_european",
+   "region": "Hungary",
+   "kind": "stew",
+   "minutes": 40,
+   "difficulty": "easy",
+   "technique": "simmer",
+   "moods": [
+    "warm",
+    "comfort",
+    "creamy"
+   ],
+   "foods": [
+    "chicken_thighs",
+    "bell_pepper",
+    "onion",
+    "greek_yogurt"
+   ],
+   "extras": [
+    "sweet paprika"
+   ],
+   "swaps": [
+    {
+     "from": "greek_yogurt",
+     "to": "cream"
+    }
+   ],
+   "diets": [
+    "halal"
+   ],
+   "allergens": [
+    "milk"
+   ],
+   "steps": [
+    "Brown the chicken pieces; lift out.",
+    "Soften the onion and peppers 8 minutes, stir in the paprika.",
+    "Return the chicken with a little water and simmer 25 minutes until cooked through.",
+    "Off the heat, stir in the yogurt."
+   ],
+   "photo_key": "chicken_paprikash_yogurt"
+  },
+  {
+   "id": "czech-potato-mushroom-soup",
+   "title": "Potato and mushroom soup",
+   "cuisine": "central_european",
+   "region": "Czechia",
+   "kind": "soup",
+   "minutes": 35,
+   "difficulty": "easy",
+   "technique": "simmer",
+   "moods": [
+    "warm",
+    "cosy"
+   ],
+   "foods": [
+    "potato",
+    "carrot",
+    "mushroom",
+    "celery"
+   ],
+   "extras": [
+    "caraway",
+    "marjoram"
+   ],
+   "swaps": [],
+   "diets": [
+    "vegetarian",
+    "vegan",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "celery"
+   ],
+   "steps": [
+    "Soften the carrot, celery and mushrooms in oil 6 minutes.",
+    "Add diced potato, caraway and water to cover.",
+    "Simmer 20 minutes until tender and finish with marjoram."
+   ],
+   "photo_key": "czech_potato_mushroom_soup"
+  },
+  {
+   "id": "indonesian-chicken-satay",
+   "title": "Chicken satay with cucumber and carrot salad",
+   "cuisine": "indonesian",
+   "region": "Java",
+   "kind": "skewers",
+   "minutes": 30,
+   "difficulty": "easy",
+   "technique": "grill",
+   "moods": [
+    "warm",
+    "spicy",
+    "high_protein"
+   ],
+   "foods": [
+    "chicken_breast",
+    "cucumber",
+    "carrot",
+    "soy_sauce",
+    "rice"
+   ],
+   "extras": [
+    "peanut butter",
+    "chilli"
+   ],
+   "swaps": [
+    {
+     "from": "chicken_breast",
+     "to": "chicken_thighs"
+    }
+   ],
+   "diets": [
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "peanuts",
+    "soy",
+    "gluten",
+    "milk",
+    "tree_nuts"
+   ],
+   "steps": [
+    "Cook the rice.",
+    "Thread chicken strips on skewers and grill 8 to 10 minutes, turning, until cooked through.",
+    "Stir peanut butter, soy sauce, chilli and hot water into a sauce.",
+    "Serve with the rice and a cucumber and carrot salad."
+   ],
+   "photo_key": "indonesian_chicken_satay"
+  },
+  {
+   "id": "indonesian-soto-ayam",
+   "title": "Chicken soup with turmeric (soto ayam)",
+   "cuisine": "indonesian",
+   "region": "Java",
+   "kind": "soup",
+   "minutes": 35,
+   "difficulty": "easy",
+   "technique": "simmer",
+   "moods": [
+    "warm",
+    "light",
+    "cosy"
+   ],
+   "foods": [
+    "chicken_breast",
+    "cabbage",
+    "carrot",
+    "rice"
+   ],
+   "extras": [
+    "turmeric",
+    "lemongrass",
+    "ginger"
+   ],
+   "swaps": [
+    {
+     "from": "chicken_breast",
+     "to": "chicken_thighs"
+    }
+   ],
+   "diets": [
+    "halal",
+    "kosher"
+   ],
+   "allergens": [],
+   "steps": [
+    "Simmer the chicken with turmeric, lemongrass and ginger in water 20 minutes until cooked through; shred it.",
+    "Add the shredded cabbage and carrot to the broth for 5 minutes.",
+    "Serve over rice with the chicken."
+   ],
+   "photo_key": "indonesian_soto_ayam"
+  },
+  {
+   "id": "filipino-chicken-tinola",
+   "title": "Ginger chicken soup with greens (tinola)",
+   "cuisine": "filipino",
+   "region": "Philippines",
+   "kind": "soup",
+   "minutes": 40,
+   "difficulty": "easy",
+   "technique": "simmer",
+   "moods": [
+    "warm",
+    "light",
+    "cosy"
+   ],
+   "foods": [
+    "chicken_thighs",
+    "cabbage",
+    "spinach",
+    "onion"
+   ],
+   "extras": [
+    "ginger",
+    "fish sauce"
+   ],
+   "swaps": [
+    {
+     "from": "cabbage",
+     "to": "green_beans"
+    }
+   ],
+   "diets": [
+    "halal"
+   ],
+   "allergens": [
+    "fish"
+   ],
+   "steps": [
+    "Fry the onion and plenty of ginger 3 minutes.",
+    "Add the chicken, a splash of fish sauce and water to cover; simmer 25 minutes until cooked through.",
+    "Add the cabbage for 5 minutes and the spinach for the last minute."
+   ],
+   "photo_key": "filipino_chicken_tinola"
+  },
+  {
+   "id": "filipino-pancit",
+   "title": "Filipino noodles with chicken and vegetables (pancit)",
+   "cuisine": "filipino",
+   "region": "Philippines",
+   "kind": "noodles",
+   "minutes": 25,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "warm",
+    "filling"
+   ],
+   "foods": [
+    "chicken_breast",
+    "cabbage",
+    "carrot",
+    "soy_sauce"
+   ],
+   "extras": [
+    "rice noodles"
+   ],
+   "swaps": [
+    {
+     "from": "chicken_breast",
+     "to": "prawns"
+    }
+   ],
+   "diets": [
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "soy",
+    "gluten"
+   ],
+   "steps": [
+    "Soak the noodles in hot water.",
+    "Stir-fry chicken strips 5 minutes until cooked through.",
+    "Add the shredded cabbage and carrot for 4 minutes.",
+    "Toss in the noodles, soy sauce and a splash of water."
+   ],
+   "photo_key": "filipino_pancit"
+  },
+  {
+   "id": "peruvian-arroz-con-pollo",
+   "title": "Peruvian green rice with chicken",
+   "cuisine": "peruvian",
+   "region": "Lima",
+   "kind": "rice",
+   "minutes": 45,
+   "difficulty": "easy",
+   "technique": "simmer",
+   "moods": [
+    "warm",
+    "comfort",
+    "filling"
+   ],
+   "foods": [
+    "chicken_thighs",
+    "rice",
+    "peas",
+    "bell_pepper"
+   ],
+   "extras": [
+    "coriander"
+   ],
+   "swaps": [
+    {
+     "from": "peas",
+     "to": "green_beans"
+    }
+   ],
+   "diets": [
+    "halal",
+    "kosher"
+   ],
+   "allergens": [],
+   "steps": [
+    "Brown the chicken pieces; lift out.",
+    "Blend a big bunch of coriander with a little water.",
+    "Fry the pepper, add the rice, the coriander and water, and return the chicken.",
+    "Cover and simmer 20 minutes, adding the peas for the last 5, until the chicken is cooked through."
+   ],
+   "photo_key": "peruvian_arroz_con_pollo"
+  },
+  {
+   "id": "papa-a-la-huancaina",
+   "title": "Potatoes in creamy chilli cheese sauce",
+   "cuisine": "peruvian",
+   "region": "Huancayo",
+   "kind": "salad",
+   "minutes": 30,
+   "difficulty": "easy",
+   "technique": "boil",
+   "moods": [
+    "cold",
+    "creamy",
+    "spicy"
+   ],
+   "foods": [
+    "potato",
+    "eggs",
+    "soft_cheese",
+    "milk",
+    "salad_leaves"
+   ],
+   "extras": [
+    "chilli",
+    "olives"
+   ],
+   "swaps": [],
+   "diets": [
+    "vegetarian",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "eggs",
+    "milk"
+   ],
+   "steps": [
+    "Boil the potatoes until tender and the eggs 10 minutes until hard-boiled; cool both.",
+    "Blend the cheese, milk and chilli into a smooth sauce.",
+    "Slice the potatoes on leaves, pour over the sauce and top with egg quarters and olives."
+   ],
+   "photo_key": "papa_a_la_huancaina"
+  },
+  {
+   "id": "brazilian-moqueca",
+   "title": "Brazilian prawn stew with coconut (moqueca)",
+   "cuisine": "brazilian",
+   "region": "Bahia",
+   "kind": "stew",
+   "minutes": 30,
+   "difficulty": "easy",
+   "technique": "simmer",
+   "moods": [
+    "warm",
+    "zesty"
+   ],
+   "foods": [
+    "prawns",
+    "bell_pepper",
+    "tomato",
+    "onion",
+    "rice"
+   ],
+   "extras": [
+    "coconut milk",
+    "lime"
+   ],
+   "swaps": [
+    {
+     "from": "prawns",
+     "to": "white_fish"
+    }
+   ],
+   "diets": [
+    "pescatarian",
+    "halal"
+   ],
+   "allergens": [
+    "crustaceans",
+    "milk",
+    "tree_nuts"
+   ],
+   "steps": [
+    "Cook the rice.",
+    "Soften the onion and pepper 6 minutes, add the chopped tomato for 4.",
+    "Pour in the coconut milk, add the prawns and simmer 4 minutes until opaque all the way through.",
+    "Finish with lime juice."
+   ],
+   "photo_key": "brazilian_moqueca"
+  },
+  {
+   "id": "brazilian-black-beans-rice",
+   "title": "Brazilian black beans and rice (feijão)",
+   "cuisine": "brazilian",
+   "region": "Brazil",
+   "kind": "legumes",
+   "minutes": 30,
+   "difficulty": "easy",
+   "technique": "simmer",
+   "moods": [
+    "warm",
+    "comfort",
+    "filling"
+   ],
+   "foods": [
+    "beans",
+    "rice",
+    "onion",
+    "garlic"
+   ],
+   "extras": [
+    "bay leaf"
+   ],
+   "swaps": [],
+   "diets": [
+    "vegetarian",
+    "vegan",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [],
+   "steps": [
+    "Cook the rice.",
+    "Fry the onion and garlic 5 minutes.",
+    "Add the beans with their liquid and the bay leaf and simmer 15 minutes, mashing a few to thicken."
+   ],
+   "photo_key": "brazilian_black_beans_rice"
+  },
+  {
+   "id": "argentinian-beef-empanadas",
+   "title": "Beef empanadas",
+   "cuisine": "argentinian",
+   "region": "Mendoza",
+   "kind": "pie",
+   "minutes": 50,
+   "difficulty": "medium",
+   "technique": "oven",
+   "moods": [
+    "warm",
+    "festive",
+    "filling"
+   ],
+   "foods": [
+    "pastry",
+    "minced_beef",
+    "onion",
+    "eggs"
+   ],
+   "extras": [
+    "cumin",
+    "olives"
+   ],
+   "swaps": [
+    {
+     "from": "minced_beef",
+     "to": "chicken_breast"
+    }
+   ],
+   "diets": [
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "gluten",
+    "eggs"
+   ],
+   "steps": [
+    "Boil 2 eggs 10 minutes until hard-boiled and chop them.",
+    "Fry the onion and mince with cumin until the meat is cooked through, no pink.",
+    "Mix in the eggs and olives, fill circles of pastry and seal.",
+    "Bake at 200°C for 20 minutes until golden."
+   ],
+   "photo_key": "argentinian_beef_empanadas"
+  },
+  {
+   "id": "pumpkin-bean-stew",
+   "title": "Pumpkin and bean stew with smoked paprika",
+   "cuisine": "argentinian",
+   "region": "Andes",
+   "kind": "stew",
+   "minutes": 40,
+   "difficulty": "easy",
+   "technique": "simmer",
+   "moods": [
+    "warm",
+    "cosy",
+    "smoky",
+    "hearty"
+   ],
+   "foods": [
+    "pumpkin",
+    "beans",
+    "potato",
+    "onion"
+   ],
+   "extras": [
+    "smoked paprika"
+   ],
+   "swaps": [
+    {
+     "from": "pumpkin",
+     "to": "carrot"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "vegan",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [],
+   "steps": [
+    "Fry the onion with the paprika 4 minutes.",
+    "Add cubed pumpkin and potato and water to cover; simmer 20 minutes.",
+    "Add the beans and cook 10 minutes more until thick."
+   ],
+   "photo_key": "pumpkin_bean_stew"
+  },
+  {
+   "id": "caribbean-rice-and-peas",
+   "title": "Caribbean rice and peas",
+   "cuisine": "caribbean",
+   "region": "Jamaica",
+   "kind": "rice",
+   "minutes": 30,
+   "difficulty": "easy",
+   "technique": "simmer",
+   "moods": [
+    "warm",
+    "comfort"
+   ],
+   "foods": [
+    "rice",
+    "beans",
+    "onion"
+   ],
+   "extras": [
+    "coconut milk",
+    "thyme"
+   ],
+   "swaps": [],
+   "diets": [
+    "vegetarian",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "milk",
+    "tree_nuts"
+   ],
+   "steps": [
+    "Soften the onion in oil.",
+    "Add the rice, the drained beans, coconut milk, thyme and water.",
+    "Cover and simmer 20 minutes until the rice is tender."
+   ],
+   "photo_key": "caribbean_rice_and_peas"
+  },
+  {
+   "id": "caribbean-fish-pumpkin-curry",
+   "title": "Caribbean fish curry with pumpkin",
+   "cuisine": "caribbean",
+   "region": "Trinidad",
+   "kind": "curry",
+   "minutes": 30,
+   "difficulty": "easy",
+   "technique": "simmer",
+   "moods": [
+    "warm",
+    "spicy",
+    "cosy"
+   ],
+   "foods": [
+    "white_fish",
+    "pumpkin",
+    "bell_pepper",
+    "onion",
+    "rice"
+   ],
+   "extras": [
+    "coconut milk",
+    "curry powder"
+   ],
+   "swaps": [
+    {
+     "from": "white_fish",
+     "to": "prawns"
+    }
+   ],
+   "diets": [
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "fish",
+    "milk",
+    "tree_nuts"
+   ],
+   "steps": [
+    "Cook the rice.",
+    "Soften the onion and pepper with curry powder 5 minutes.",
+    "Add cubed pumpkin and coconut milk and simmer 12 minutes.",
+    "Add the fish and simmer 6 minutes until it flakes easily."
+   ],
+   "photo_key": "caribbean_fish_pumpkin_curry"
+  },
+  {
+   "id": "west-african-chicken-peanut-stew",
+   "title": "Chicken peanut stew (maafe)",
+   "cuisine": "west_african",
+   "region": "Senegal",
+   "kind": "stew",
+   "minutes": 45,
+   "difficulty": "easy",
+   "technique": "simmer",
+   "moods": [
+    "warm",
+    "hearty",
+    "spicy",
+    "comfort"
+   ],
+   "foods": [
+    "chicken_thighs",
+    "potato",
+    "chopped_tomatoes",
+    "spinach",
+    "onion"
+   ],
+   "extras": [
+    "peanut butter",
+    "ginger"
+   ],
+   "swaps": [
+    {
+     "from": "potato",
+     "to": "pumpkin"
+    }
+   ],
+   "diets": [
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "peanuts",
+    "milk",
+    "tree_nuts"
+   ],
+   "steps": [
+    "Brown the chicken with the onion and ginger.",
+    "Add the tomatoes, peanut butter, cubed potato and water to cover.",
+    "Simmer 30 minutes until the chicken is cooked through, then stir in the spinach."
+   ],
+   "photo_key": "west_african_chicken_peanut_stew"
+  },
+  {
+   "id": "ghanaian-red-red",
+   "title": "Ghanaian bean stew (red red)",
+   "cuisine": "west_african",
+   "region": "Ghana",
+   "kind": "legumes",
+   "minutes": 30,
+   "difficulty": "easy",
+   "technique": "simmer",
+   "moods": [
+    "warm",
+    "spicy",
+    "hearty"
+   ],
+   "foods": [
+    "beans",
+    "chopped_tomatoes",
+    "onion"
+   ],
+   "extras": [
+    "chilli",
+    "plantain"
+   ],
+   "swaps": [],
+   "diets": [
+    "vegetarian",
+    "vegan",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [],
+   "steps": [
+    "Fry the onion and chilli 5 minutes.",
+    "Add the tomatoes and simmer 10 minutes.",
+    "Add the beans and simmer 10 minutes; serve with fried plantain if you have it."
+   ],
+   "photo_key": "ghanaian_red_red"
+  },
+  {
+   "id": "persian-herb-bean-stew",
+   "title": "Persian herb stew with beef and beans (ghormeh sabzi)",
+   "cuisine": "persian",
+   "region": "Iran",
+   "kind": "stew",
+   "minutes": 75,
+   "difficulty": "medium",
+   "technique": "slow_cook",
+   "moods": [
+    "warm",
+    "hearty",
+    "cosy"
+   ],
+   "foods": [
+    "beef_steak",
+    "beans",
+    "spinach",
+    "leek",
+    "parsley",
+    "rice"
+   ],
+   "extras": [
+    "dried lime",
+    "fenugreek"
+   ],
+   "swaps": [
+    {
+     "from": "beef_steak",
+     "to": "lentils"
+    }
+   ],
+   "diets": [
+    "halal",
+    "kosher"
+   ],
+   "allergens": [],
+   "steps": [
+    "Brown the beef cubes in a pot.",
+    "Fry chopped spinach, leek and parsley until dark, about 10 minutes, and add them.",
+    "Add the dried lime, fenugreek and water; simmer 50 minutes until the beef is tender and cooked through.",
+    "Add the beans for the last 10 minutes and serve with rice."
+   ],
+   "photo_key": "persian_herb_bean_stew"
+  },
+  {
+   "id": "persian-aubergine-yogurt-dip",
+   "title": "Persian aubergine and yogurt dip",
+   "cuisine": "persian",
+   "region": "Iran",
+   "kind": "dip",
+   "minutes": 35,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "warm",
+    "creamy"
+   ],
+   "foods": [
+    "aubergine",
+    "onion",
+    "yogurt",
+    "flatbread"
+   ],
+   "extras": [
+    "walnuts",
+    "mint"
+   ],
+   "swaps": [
+    {
+     "from": "yogurt",
+     "to": "greek_yogurt"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "milk",
+    "tree_nuts",
+    "gluten"
+   ],
+   "steps": [
+    "Fry the onion until golden and lift out half.",
+    "Cook the diced aubergine with the rest 15 minutes until very soft and mash.",
+    "Stir in the yogurt and top with the crisp onion, walnuts and mint; serve with flatbread."
+   ],
+   "photo_key": "persian_aubergine_yogurt_dip"
+  },
+  {
+   "id": "georgian-ajapsandali",
+   "title": "Georgian vegetable stew (ajapsandali)",
+   "cuisine": "georgian",
+   "region": "Georgia",
+   "kind": "stew",
+   "minutes": 45,
+   "difficulty": "easy",
+   "technique": "simmer",
+   "moods": [
+    "warm",
+    "cosy",
+    "light"
+   ],
+   "foods": [
+    "aubergine",
+    "bell_pepper",
+    "tomato",
+    "potato",
+    "onion"
+   ],
+   "extras": [
+    "coriander"
+   ],
+   "swaps": [
+    {
+     "from": "potato",
+     "to": "courgette"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "vegan",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [],
+   "steps": [
+    "Fry the aubergine in oil until browned; lift out.",
+    "Soften the onion and pepper 6 minutes.",
+    "Add the potato, tomato and aubergine, cover and cook 25 minutes; finish with coriander."
+   ],
+   "photo_key": "georgian_ajapsandali"
+  },
+  {
+   "id": "korean-doenjang-stew",
+   "title": "Korean soybean paste vegetable stew",
+   "cuisine": "korean",
+   "region": "Korea",
+   "kind": "stew",
+   "minutes": 25,
+   "difficulty": "easy",
+   "technique": "simmer",
+   "moods": [
+    "warm",
+    "cosy",
+    "spicy"
+   ],
+   "foods": [
+    "courgette",
+    "potato",
+    "mushroom",
+    "onion"
+   ],
+   "extras": [
+    "doenjang",
+    "tofu",
+    "chilli"
+   ],
+   "swaps": [],
+   "diets": [
+    "vegetarian",
+    "vegan",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "soy",
+    "gluten"
+   ],
+   "steps": [
+    "Dissolve the doenjang in water and bring to a simmer.",
+    "Add the potato and onion for 8 minutes.",
+    "Add the courgette, mushrooms, tofu and chilli and simmer 8 minutes more."
+   ],
+   "photo_key": "korean_doenjang_stew"
+  },
+  {
+   "id": "korean-braised-chicken",
+   "title": "Korean soy-braised chicken (jjimdak)",
+   "cuisine": "korean",
+   "region": "Andong",
+   "kind": "stew",
+   "minutes": 40,
+   "difficulty": "easy",
+   "technique": "simmer",
+   "moods": [
+    "warm",
+    "comfort",
+    "hearty"
+   ],
+   "foods": [
+    "chicken_thighs",
+    "potato",
+    "carrot",
+    "soy_sauce",
+    "sugar"
+   ],
+   "extras": [
+    "glass noodles",
+    "chilli"
+   ],
+   "swaps": [],
+   "diets": [
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "soy",
+    "gluten"
+   ],
+   "steps": [
+    "Simmer the chicken in water with soy sauce, sugar and chilli 15 minutes.",
+    "Add chunks of potato and carrot and cook 15 minutes until tender and the chicken is cooked through.",
+    "Add the soaked noodles for the last 3 minutes."
+   ],
+   "photo_key": "korean_braised_chicken"
+  },
+  {
+   "id": "japanese-nikujaga",
+   "title": "Japanese beef and potato stew (nikujaga)",
+   "cuisine": "japanese",
+   "region": "Japan",
+   "kind": "stew",
+   "minutes": 35,
+   "difficulty": "easy",
+   "technique": "simmer",
+   "moods": [
+    "warm",
+    "comfort",
+    "cosy"
+   ],
+   "foods": [
+    "beef_steak",
+    "potato",
+    "carrot",
+    "peas",
+    "onion",
+    "soy_sauce",
+    "sugar"
+   ],
+   "extras": [
+    "mirin"
+   ],
+   "swaps": [
+    {
+     "from": "beef_steak",
+     "to": "chicken_thighs"
+    }
+   ],
+   "diets": [
+    "kosher"
+   ],
+   "allergens": [
+    "soy",
+    "gluten"
+   ],
+   "steps": [
+    "Fry thin slices of beef with the onion 3 minutes.",
+    "Add potato and carrot chunks, water, soy sauce and sugar.",
+    "Simmer covered 20 minutes until the vegetables are tender and the beef is cooked through; add the peas for the last 3 minutes."
+   ],
+   "photo_key": "japanese_nikujaga"
+  },
+  {
+   "id": "indian-saag-chicken",
+   "title": "Chicken with spinach (saag chicken)",
+   "cuisine": "indian",
+   "region": "Punjab",
+   "kind": "curry",
+   "minutes": 40,
+   "difficulty": "easy",
+   "technique": "simmer",
+   "moods": [
+    "warm",
+    "spicy",
+    "comfort"
+   ],
+   "foods": [
+    "chicken_thighs",
+    "spinach",
+    "chopped_tomatoes",
+    "yogurt",
+    "onion",
+    "rice"
+   ],
+   "extras": [
+    "garam masala",
+    "ginger"
+   ],
+   "swaps": [
+    {
+     "from": "chicken_thighs",
+     "to": "chickpeas"
+    }
+   ],
+   "diets": [
+    "halal"
+   ],
+   "allergens": [
+    "milk"
+   ],
+   "steps": [
+    "Cook the rice.",
+    "Fry the onion, ginger and garam masala 5 minutes; add the chicken and brown it.",
+    "Add the tomatoes and simmer 15 minutes until the chicken is cooked through.",
+    "Stir in the chopped spinach until wilted, then the yogurt off the heat."
+   ],
+   "photo_key": "indian_saag_chicken"
+  },
+  {
+   "id": "thai-massaman-chicken",
+   "title": "Massaman chicken and potato curry",
+   "cuisine": "thai",
+   "region": "Southern Thailand",
+   "kind": "curry",
+   "minutes": 40,
+   "difficulty": "easy",
+   "technique": "simmer",
+   "moods": [
+    "warm",
+    "cosy",
+    "comfort"
+   ],
+   "foods": [
+    "chicken_thighs",
+    "potato",
+    "onion",
+    "rice"
+   ],
+   "extras": [
+    "massaman paste",
+    "coconut milk",
+    "peanuts"
+   ],
+   "swaps": [
+    {
+     "from": "potato",
+     "to": "pumpkin"
+    }
+   ],
+   "diets": [
+    "halal"
+   ],
+   "allergens": [
+    "peanuts",
+    "crustaceans",
+    "fish",
+    "milk",
+    "tree_nuts"
+   ],
+   "steps": [
+    "Cook the rice.",
+    "Fry the curry paste in a little coconut milk 2 minutes.",
+    "Add the chicken, potato, onion and the rest of the coconut milk; simmer 25 minutes until the chicken is cooked through.",
+    "Top with peanuts."
+   ],
+   "photo_key": "thai_massaman_chicken"
+  },
+  {
+   "id": "roast-chicken-root-veg",
+   "title": "Roast chicken legs with potatoes and carrots",
+   "cuisine": "british",
+   "region": "UK",
+   "kind": "roast",
+   "minutes": 50,
+   "difficulty": "easy",
+   "technique": "oven",
+   "moods": [
+    "warm",
+    "festive",
+    "hearty",
+    "comfort"
+   ],
+   "foods": [
+    "chicken_thighs",
+    "potato",
+    "carrot",
+    "onion"
+   ],
+   "extras": [
+    "rosemary"
+   ],
+   "swaps": [
+    {
+     "from": "carrot",
+     "to": "pumpkin"
+    }
+   ],
+   "diets": [
+    "halal",
+    "kosher"
+   ],
+   "allergens": [],
+   "steps": [
+    "Toss chunks of potato, carrot and onion with oil and rosemary in a tray.",
+    "Lay the chicken on top, skin up.",
+    "Roast at 200°C for 40 minutes until golden and cooked through (75°C inside)."
+   ],
+   "photo_key": "roast_chicken_root_veg"
+  },
+  {
+   "id": "smoky-salmon-chickpeas",
+   "title": "Smoky salmon with chickpeas and spinach",
+   "cuisine": "spanish",
+   "region": "Spain",
+   "kind": "fish_plate",
+   "minutes": 20,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "warm",
+    "quick",
+    "smoky",
+    "high_protein"
+   ],
+   "foods": [
+    "salmon",
+    "chickpeas",
+    "spinach",
+    "garlic"
+   ],
+   "extras": [
+    "smoked paprika"
+   ],
+   "swaps": [
+    {
+     "from": "salmon",
+     "to": "white_fish"
+    }
+   ],
+   "diets": [
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "fish"
+   ],
+   "steps": [
+    "Season the salmon with paprika and cook in a pan 4 minutes a side until it flakes easily; lift out.",
+    "Fry the garlic, add the drained chickpeas and a splash of water for 3 minutes.",
+    "Stir in the spinach until wilted and serve with the salmon."
+   ],
+   "photo_key": "smoky_salmon_chickpeas"
+  }
+ ]
+}
