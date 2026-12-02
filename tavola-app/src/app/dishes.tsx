@@ -53,11 +53,22 @@ export default function Dishes() {
                   <DishPicture dish={o} height={196} others={list.map((x) => x.title)} />
                   {/* No "Uses your …" label on the photo (Martin, 25 Nov: keep it clean). */}
                   {chosen && <View style={s.pick}><Text style={[s.tagText, { color: color.onMint }]}>Your pick</Text></View>}
+                  {/* "Use today" badge: same colours as Kitchen's Today row (option A, Martin 2 Dec). */}
+                  {o.use_today && (
+                    <View style={s.today} accessibilityLabel="Uses a food that expires today">
+                      <View style={s.todayDot} /><Text style={s.todayText}>Use today</Text>
+                    </View>
+                  )}
                 </View>
                 <View style={s.body}>
                   <Text style={s.title} accessibilityRole="header">{o.title}</Text>
                   <Text style={s.meta}>{`⏱ ${o.minutes} min${o.to_buy.length ? ` · ${o.to_buy.length} to buy` : " · nothing to buy"}`}</Text>
-                  <T kind="small">{o.note}</T>
+                  {(() => {
+                    const m = o.use_today ? o.note.match(/^(Uses your .+?, which expires today\.)\s*(.*)$/s) : null;
+                    return m
+                      ? <T kind="small"><Text style={s.todayNote}>{m[1]}</Text>{m[2] ? ` ${m[2]}` : ""}</T>
+                      : <T kind="small">{o.note}</T>;
+                  })()}
                   <View style={{ alignItems: "flex-end", marginTop: space(2) }}>
                     <Pressable accessibilityRole="button" accessibilityLabel={`See ${o.title}`}
                       onPress={() => router.navigate({ pathname: "/dish", params: { n: String(o.n) } })}
@@ -81,6 +92,10 @@ export default function Dishes() {
 }
 
 const s = StyleSheet.create({
+  today: { position: "absolute", top: 12, left: 12, flexDirection: "row", alignItems: "center", gap: 6, backgroundColor: "#FFDCCD", paddingHorizontal: 11, paddingVertical: 6, borderRadius: 999 },
+  todayDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: "#D9480F" },
+  todayText: { color: "#B42F12", fontWeight: "700", fontSize: 13 },
+  todayNote: { color: "#B42F12", fontWeight: "600" },
   head: { backgroundColor: "#FFFFFF", paddingHorizontal: space(4), paddingBottom: space(3), borderBottomWidth: 1, borderBottomColor: color.edge },
   search: { flexDirection: "row", alignItems: "center", minHeight: 58, borderWidth: 1.5, borderColor: color.edgeStrong, borderRadius: 29, paddingHorizontal: 6, width: "100%", maxWidth: 620, alignSelf: "center" },
   icon: { width: 44, height: 44, alignItems: "center", justifyContent: "center", borderRadius: 22 },

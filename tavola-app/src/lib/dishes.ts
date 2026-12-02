@@ -10,6 +10,7 @@ import { Kind, kindsFor } from "./dish-kind";
 export type Recipe = { ingredients: { name: string; amount: string }[]; steps: string[]; doneness: string };
 export type Dish = {
   n: number; title: string; emoji: string; minutes: number; note: string;
+  use_today?: boolean; // uses a food that expires today (meal-scoring design, badge option A, Martin 2 Dec)
   uses: { name: string; icon: string | null }[];
   to_buy: { item: string; why: string }[];
   recipe: Recipe | null;
