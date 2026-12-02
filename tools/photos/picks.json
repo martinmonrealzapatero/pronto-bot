@@ -1,14 +1,5 @@
 {
- "candidates": "tools/photos/runs/20261202-1441/candidates.json",
- "judged_by": "Claude (project lead), 2 Dec 2026, sheets 001-002 of run 20261202-1441",
- "picks": {
-  "pad_kra_pao": {"cell": "001-A6", "reason": "clear; A1 shows a runny-looking yolk, against the cooked-egg rule"},
-  "khao_pad_goong": {"cell": "001-B1", "reason": "clear"},
-  "thai_green_curry": {"cell": "001-C2", "reason": "clear"},
-  "thai_red_curry_pumpkin": {"cell": "001-D1", "reason": "close"},
-  "thai_cucumber_salad": {"cell": null, "reason": "lookalike"},
-  "larb_gai": {"cell": null, "reason": "none"},
-  "khai_jiao": {"cell": null, "reason": "lookalike"},
-  "tom_kha_gai": {"cell": "002-D6", "reason": "close"}
- }
+ "candidates": "tools/photos/runs/20261202-2157/candidates.json",
+ "judged_by": "(none pending; runs published, picks kept in runs/<stamp>/picks.json)",
+ "picks": {}
 }

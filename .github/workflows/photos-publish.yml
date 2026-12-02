@@ -47,12 +47,16 @@ jobs:
           rm -f /tmp/t.env
       - name: Push the library back
         run: |
+          # Copy just the two files onto the newest principles-and-app (a rebase fails in this shallow checkout).
+          cp tools/photos/library.json tools/photos/rejected.json "$RUNNER_TEMP/"
           git config user.name "photos bot"
           git config user.email "actions@users.noreply.github.com"
+          git fetch --depth 1 origin principles-and-app
+          git checkout -q -B library-update FETCH_HEAD
+          mkdir -p tools/photos
+          cp "$RUNNER_TEMP/library.json" "$RUNNER_TEMP/rejected.json" tools/photos/
           git add tools/photos/library.json tools/photos/rejected.json
-          git commit -m "Photo library: published picks" || exit 0
-          git fetch origin principles-and-app
-          git rebase origin/principles-and-app
+          git commit -qm "Photo library: published picks" || exit 0
           git push origin HEAD:principles-and-app
       - name: Status for Claude (branch photos/status)
         if: always()

@@ -8,6 +8,11 @@ Martin is out of usage. When he says to continue, start here. Add new requests b
 - **Martin doesn't test on his phone; Claude verifies itself** and involves him only for money, the look, or pivotal design or function decisions.
 - Older open items: notifications that say what they're about (privacy sentence), Cook with me design, colour-coded buttons (later), Tally sign-up questions and privacy link.
 
+## 3 Dec, just after midnight
+- **Live ~22:50 UTC:** recipe batch 06, 35 new recipes (262 in total). Every one of the 100 common fridge foods is now in 4 or more recipes, and balanced Vietnamese and Scandinavian dishes are no longer short.
+- **Dish photos:** 22 more published (27 dishes in the library), 24 left on the honest fallback because no photo was good enough. The publish workflow's "push the library back" step was fixed (it failed on a rebase).
+- Base recipes: still no real request since they went live, so not yet seen live.
+
 ## 2 Dec night
 - **Live 22:57:** ideas now get up to 10 recipes from Pronto's cookbook that fit the request and the kitchen (allergies, diet, dislikes and "not X" checked in code first). Free stand-in: all ideas met the request, about 1 in 3 built on a cookbook recipe.
 - **Live ~23:05:** 27 new recipes (227 in total) for the gaps: deli meats, cheeses, turkey, fresh and filled pasta, pesto, smoked salmon, fruit breakfasts, more balanced Chinese and Vietnamese, festive dishes.
