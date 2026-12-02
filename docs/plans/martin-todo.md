@@ -19,6 +19,9 @@ Martin is out of usage. When he says to continue, start here. Add new requests b
 - **Scoring seen on a real request (21:43):** best 3 shown, all used the food due today, no errors.
 - Photo search started for the 24 dishes that come up most often.
 
+## 2 Dec, late evening
+- **Live:** meal scoring (server, 19:02 Rome) and the "Use today" badge on idea cards (web app, 19:08). Backups logged in pronto/backups.md.
+
 ## 2 Dec evening
 - **Live:** step 1 ideas (15:17); 200 recipes in the recipes table; photo pipeline (Pixabay → contact sheets judged by Claude → 3 sizes in the public Storage bucket "photos" with credits); first 5 dish photos published, 3 dishes left on the honest fallback.
 
