@@ -74,6 +74,21 @@
    "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/bruschetta/s.jpg"
   }
  },
+ "bun_tom": {
+  "author": "unitea",
+  "hash": "c12764f1c4cb37d8",
+  "kind": "dish",
+  "licence": "Pixabay Content License",
+  "page": "https://pixabay.com/photos/food-asian-prawns-noodles-sticks-4773380/",
+  "pixabay_id": 4773380,
+  "reason": "clear",
+  "source": "pixabay",
+  "urls": {
+   "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/bun_tom/l.jpg",
+   "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/bun_tom/m.jpg",
+   "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/bun_tom/s.jpg"
+  }
+ },
  "caprese": {
   "author": "pixel2013",
   "hash": "8e73d802cb5d6d61",
@@ -119,6 +134,21 @@
    "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/chicken_bulgogi/s.jpg"
   }
  },
+ "chicken_orange_fennel": {
+  "author": "RitaE",
+  "hash": "c5f04ac3391f3ec8",
+  "kind": "dish",
+  "licence": "Pixabay Content License",
+  "page": "https://pixabay.com/photos/chicken-dish-food-meal-lunch-5954894/",
+  "pixabay_id": 5954894,
+  "reason": "close",
+  "source": "pixabay",
+  "urls": {
+   "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/chicken_orange_fennel/l.jpg",
+   "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/chicken_orange_fennel/m.jpg",
+   "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/chicken_orange_fennel/s.jpg"
+  }
+ },
  "chicken_tagine": {
   "author": "RitaE",
   "hash": "aac105d6dacbcd98",
@@ -147,6 +177,21 @@
    "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/chicken_teriyaki/l.jpg",
    "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/chicken_teriyaki/m.jpg",
    "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/chicken_teriyaki/s.jpg"
+  }
+ },
+ "chicken_tikka": {
+  "author": "GOLDINPIC",
+  "hash": "ab076cb3334cc83b",
+  "kind": "dish",
+  "licence": "Pixabay Content License",
+  "page": "https://pixabay.com/photos/india-indian-indian-food-chicken-1481494/",
+  "pixabay_id": 1481494,
+  "reason": "clear",
+  "source": "pixabay",
+  "urls": {
+   "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/chicken_tikka/l.jpg",
+   "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/chicken_tikka/m.jpg",
+   "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/chicken_tikka/s.jpg"
   }
  },
  "chicken_tinga_tacos": {
@@ -209,6 +254,21 @@
    "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/finocchi_arance/s.jpg"
   }
  },
+ "fish_chermoula": {
+  "author": "eatde",
+  "hash": "dcd07d82b019d9f1",
+  "kind": "dish",
+  "licence": "Pixabay Content License",
+  "page": "https://pixabay.com/photos/fish-fillet-vegetables-redfish-8031138/",
+  "pixabay_id": 8031138,
+  "reason": "close",
+  "source": "pixabay",
+  "urls": {
+   "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/fish_chermoula/l.jpg",
+   "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/fish_chermoula/m.jpg",
+   "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/fish_chermoula/s.jpg"
+  }
+ },
  "frittata_zucchine": {
   "author": "TerriC",
   "hash": "80bc3cf05b837e8d",
@@ -252,6 +312,21 @@
    "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/gazpacho/l.jpg",
    "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/gazpacho/m.jpg",
    "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/gazpacho/s.jpg"
+  }
+ },
+ "greek_lemon_chicken": {
+  "author": "Quadic",
+  "hash": "bfd23939c91009f3",
+  "kind": "dish",
+  "licence": "Pixabay Content License",
+  "page": "https://pixabay.com/photos/lemon-lemon-chicken-slice-dish-1063959/",
+  "pixabay_id": 1063959,
+  "reason": "clear",
+  "source": "pixabay",
+  "urls": {
+   "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/greek_lemon_chicken/l.jpg",
+   "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/greek_lemon_chicken/m.jpg",
+   "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/greek_lemon_chicken/s.jpg"
   }
  },
  "gyudon": {
@@ -389,6 +464,21 @@
    "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/pad_kra_pao/s.jpg"
   }
  },
+ "panzanella": {
+  "author": "Einladung_zum_Essen",
+  "hash": "aef88047994f9696",
+  "kind": "dish",
+  "licence": "Pixabay Content License",
+  "page": "https://pixabay.com/photos/tomatoes-loaf-salad-olives-basil-1804452/",
+  "pixabay_id": 1804452,
+  "reason": "clear",
+  "source": "pixabay",
+  "urls": {
+   "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/panzanella/l.jpg",
+   "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/panzanella/m.jpg",
+   "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/panzanella/s.jpg"
+  }
+ },
  "pasta_salami_tomato": {
   "author": "RitaE",
   "hash": "8424dcde0bbdbe03",
@@ -464,6 +554,21 @@
    "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/pizza_margherita/s.jpg"
   }
  },
+ "pizza_speck": {
+  "author": "Frank_Rietsch",
+  "hash": "dc2929af355750c3",
+  "kind": "dish",
+  "licence": "Pixabay Content License",
+  "page": "https://pixabay.com/photos/pizza-mushrooms-cheese-basil-10465296/",
+  "pixabay_id": 10465296,
+  "reason": "close; speck not visible",
+  "source": "pixabay",
+  "urls": {
+   "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/pizza_speck/l.jpg",
+   "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/pizza_speck/m.jpg",
+   "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/pizza_speck/s.jpg"
+  }
+ },
  "pork_apples_mustard": {
   "author": "owatzi",
   "hash": "d9d45ebda4b4844c",
@@ -537,6 +642,36 @@
    "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/salmon_teriyaki/l.jpg",
    "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/salmon_teriyaki/m.jpg",
    "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/salmon_teriyaki/s.jpg"
+  }
+ },
+ "salmone_al_forno": {
+  "author": "nedrafols",
+  "hash": "85fa973cda454133",
+  "kind": "dish",
+  "licence": "Pixabay Content License",
+  "page": "https://pixabay.com/photos/salmon-dish-food-seafood-fish-4813164/",
+  "pixabay_id": 4813164,
+  "reason": "close; no fennel in shot",
+  "source": "pixabay",
+  "urls": {
+   "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/salmone_al_forno/l.jpg",
+   "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/salmone_al_forno/m.jpg",
+   "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/salmone_al_forno/s.jpg"
+  }
+ },
+ "smoked_salmon_cream_cheese_toast": {
+  "author": "PublicDomainPictures",
+  "hash": "adccf9c3a0db2486",
+  "kind": "dish",
+  "licence": "Pixabay Content License",
+  "page": "https://pixabay.com/photos/canape-salmon-appetizer-crackers-2802/",
+  "pixabay_id": 2802,
+  "reason": "close; on crackers",
+  "source": "pixabay",
+  "urls": {
+   "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/smoked_salmon_cream_cheese_toast/l.jpg",
+   "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/smoked_salmon_cream_cheese_toast/m.jpg",
+   "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/smoked_salmon_cream_cheese_toast/s.jpg"
   }
  },
  "smoked_salmon_eggs": {
@@ -672,6 +807,21 @@
    "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/tom_kha_gai/l.jpg",
    "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/tom_kha_gai/m.jpg",
    "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/tom_kha_gai/s.jpg"
+  }
+ },
+ "tomato_ricotta_puff_tart": {
+  "author": "RitaE",
+  "hash": "c1162ebf13c9e516",
+  "kind": "dish",
+  "licence": "Pixabay Content License",
+  "page": "https://pixabay.com/photos/starter-puff-pastry-tomatoes-2435602/",
+  "pixabay_id": 2435602,
+  "reason": "clear",
+  "source": "pixabay",
+  "urls": {
+   "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/tomato_ricotta_puff_tart/l.jpg",
+   "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/tomato_ricotta_puff_tart/m.jpg",
+   "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/tomato_ricotta_puff_tart/s.jpg"
   }
  },
  "tortilla_espanola": {
