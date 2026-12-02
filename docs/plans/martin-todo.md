@@ -3,11 +3,16 @@
 Martin is out of usage. When he says to continue, start here. Add new requests below as he sends them.
 
 ## Pending list (kept up to date by Claude; newest decisions first)
-- **Waiting on Martin (2 Dec evening): the meal-scoring design** (project doc pronto/meal-scoring-design.md, 7 yes-or-no questions with recommended answers; mockup of the "Use today" badge). No new recipe batch until he answers.
-- **Parked until Martin says go (2 Dec): paid re-checks.** Any re-run of the 30-request check on the real model (about $0.45 each). Needed after the recipe base is wired into ideas. Until then, use the free stand-in only.
-- **Martin's standing approvals (2 Dec):** Claude deploys server changes itself when they pass every check, don't change how the app looks, and have a backup branch first (push `deploy/test-run`; the database change goes in `.github/deploy-migration.txt`). Changes to the look: mockup to Martin first. Spending money: ask.
+- **Parked until Martin says go: paid re-checks** (the 30-request check on the real model, about $0.45 each). The natural moment is now that base recipes feed the ideas.
+- **Martin's standing approvals (2 Dec):** Claude deploys server changes itself when they pass every check, don't change how the app looks, and have a backup branch first. Changes to the look: mockup to Martin first. Spending money: ask.
 - **Martin doesn't test on his phone; Claude verifies itself** and involves him only for money, the look, or pivotal design or function decisions.
-- Older open items: notifications that say what they're about (privacy sentence), Unsplash/Pexels keys (superseded by Pixabay), Cook with me design, colour-coded buttons (later), Tally sign-up questions and privacy link.
+- Older open items: notifications that say what they're about (privacy sentence), Cook with me design, colour-coded buttons (later), Tally sign-up questions and privacy link.
+
+## 2 Dec night
+- **Live 22:57:** ideas now get up to 10 recipes from Pronto's cookbook that fit the request and the kitchen (allergies, diet, dislikes and "not X" checked in code first). Free stand-in: all ideas met the request, about 1 in 3 built on a cookbook recipe.
+- **Live ~23:05:** 27 new recipes (227 in total) for the gaps: deli meats, cheeses, turkey, fresh and filled pasta, pesto, smoked salmon, fruit breakfasts, more balanced Chinese and Vietnamese, festive dishes.
+- **Scoring seen on a real request (21:43):** best 3 shown, all used the food due today, no errors.
+- Photo search started for the 24 dishes that come up most often.
 
 ## 2 Dec evening
 - **Live:** step 1 ideas (15:17); 200 recipes in the recipes table; photo pipeline (Pixabay → contact sheets judged by Claude → 3 sizes in the public Storage bucket "photos" with credits); first 5 dish photos published, 3 dishes left on the honest fallback.

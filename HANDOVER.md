@@ -1,42 +1,38 @@
-# Pronto / Tavola: handover (2 Dec 2026, 19:00 Rome)
+# Pronto / Tavola: handover (2 Dec 2026, 23:20 Rome)
 
-Read in this order: this file, then the project docs `pronto/task-recipes-photos.md` (its primary goal ranks first) and `pronto/task-recipes-photos-addendum.md` (wins over the task), `pronto/meal-scoring-design.md` (proposal, waiting for Martin), then the repo's CLAUDE.md. Martin's to-do and its pending list: `docs/plans/martin-todo.md` (the project copy is `pronto/martin-todo.md`).
+Read in this order: this file, then the project docs `pronto/task-recipes-photos.md` (its primary goal ranks first) and `pronto/task-recipes-photos-addendum.md` (wins over the task), `pronto/meal-scoring-design.md` (approved and live; its "Decisions" section wins), then the repo's CLAUDE.md. Martin's to-do and its pending list: `docs/plans/martin-todo.md` (the project copy is `pronto/martin-todo.md`).
 
 ## Martin's standing decisions (2 Dec)
 - **Work autonomously.** Involve Martin only for money, how the app looks, or pivotal design or function decisions. He doesn't test on his phone: Claude verifies. **When his input is needed, send a push notification** (PushNotification tool).
-- **Deploys:** Claude deploys server changes itself when they pass every check, don't change how the app looks, and have a backup branch first. It does this by pushing the branch `deploy/test-run`; a database change goes in `.github/deploy-migration.txt` (leave the file empty for none). After a deploy, check `list_edge_functions` and the app smoke test: a 401 from `app` in the function logs.
-- **Paid re-checks are parked** until Martin says go. That's the 30-request real-model check, about $0.45 a run. Use the free stand-in (`pronto-model-main`) meanwhile.
-- **No new recipe batch until Martin approves the scoring design** (`pronto/meal-scoring-design.md`, 7 yes-or-no questions). After his yes, add the design to this file and the plan, then build, in this order:
-  1. the tag fields in the recipe table and the checker;
-  2. tags on the 200 recipes;
-  3. the scoring code;
-  4. extend the step 1 check (balanced share, use-it-today, never-worse);
-  5. re-run the check, paid only if he unparks it;
-  6. deploy. The badge on the idea card needs his yes on the mockup first.
+- **Deploys:** Claude deploys server changes itself when they pass every check, don't change how the app looks, and have a backup branch first. Push the branch `deploy/test-run` (normal push, never force); a database change goes in `.github/deploy-migration.txt` (leave the file empty for none). After a deploy, check `list_edge_functions` (versions go up) and the app smoke test (a 401 from `app` in the function logs).
+- **Paid re-checks are parked** until Martin says go (the 30-request real-model check, about $0.45 a run). Use the free stand-in (`pronto-model-main`) meanwhile.
+- Meal scoring approved (weights 35/20/14/11/10/10, healthy target 70%, time limit a hard rule, 6 candidates → best 3, "Use today" badge colour A).
 
 ## Live
-- **Step 1 ideas (request first + fixes), deployed 2 Dec 15:17 Rome.**
-  - Real-model check: 80 of 80 typed ideas met the request or said honestly why not; Italian 4 of 40 in Anything; cost $0.45 (`supabase/functions/tests/real/results/real-20261202-1415/SCORES.md`).
-  - Known weak spot: the most urgent food leads every Anything set, and some dishes repeat across days. The scoring design fixes this.
-- **Recipe base: 200 recipes in the `recipes` table** (01 Asian, 02 Latin American / Middle East, 03 Italian, 04 European / American), all passing `python3 -I supabase/recipes/check.py`. Not used by the idea call yet.
-- **Photo pipeline works end to end** (2c):
-  - `photos-candidates.yml`: push `photos/run`, with `tools/photos/queue.txt` listing the photo_keys. It searches Pixabay, filters, dedupes by pHash and writes sheets of 4 dishes × 6 photos, pushed to the branch `photos/sheets`.
-  - Claude judges each sheet with Read and writes `tools/photos/picks.json` (cell or null, plus a one-word reason). Copy that run's `candidates.json` into `tools/photos/runs/<stamp>/`.
-  - `photos-publish.yml`: push `photos/publish`. It stores 3 sizes in the public bucket `photos` through the `photos-admin` function (a one-run token), writes `tools/photos/library.json` (credit and licence) and `rejected.json`, and reports to the branch `photos/status`.
-  - Published so far: 5 dishes (pad_kra_pao, khao_pad_goong, thai_green_curry, thai_red_curry_pumpkin, tom_kha_gai); 3 rejected (thai_cucumber_salad, larb_gai, khai_jiao). About 200 KB per dish in Storage.
-- Backups: branches `backup/2026-12-02-1505-before-step1-ideas` (ec01faf), `backup/2026-12-02-1517-step1-ideas-live` (d9fbc87) and `backup/2026-12-02-1545-before-photos-admin` (f73b9fe). Logged in `pronto/backups.md`.
+- **Base recipes feed the ideas, deployed 2 Dec 22:57 Rome (commit 73c4bde).** `_shared/base-recipes.ts` (pure) matches each kitchen food to the cookbook's 100 food keys (`_shared/food-keys.ts`, generated by `supabase/recipes/gen_food_keys.py` from foods.json; head noun wins, "Apple Greek yoghurt" → greek_yogurt) and picks up to 10 recipes: within the time limit, right slot (breakfast kinds only at breakfast, no desserts), nothing on the blocklist or refusals (title, foods, extras, steps and one word per allergen tag), not shown or cooked recently, at most 1 missing food (2 with buying), cuisine groups for requests ("Asian", "Mediterranean"), urgency first, at most 2 per cuisine and per kind, ties rotate by day. Listed in the prompt with the person's food numbers and what's missing; the model sets `base` to the id it built on (unlisted ids dropped). The balance tags still come from the model (guarded by code), because an adapted dish uses different foods. Logged in `ideas_scored`: `base_listed`, `base_used`, `base_shown` (counts only).
+  - Tests: `node --experimental-strip-types tools/recipes/base.test.ts` (32 pass; prints the picks for a request given as argument). Harness: `request_match.py` adds the same lines through `tools/recipes/base-cli.ts` (`BASE=0` turns them off).
+  - Free stand-in, 7 requests: all ideas meet the request; 14 of 42 built on a cookbook recipe; every base id was a listed one (`tests/real/results/standin-20261202-base/SCORES.md`). The session's safety check refused 3 stand-in launches (T01, T20, M01).
+  - **Not yet seen on a real request.** Check `select props from events where event='ideas_scored' and at > '2026-12-02 21:57+00'` (base_listed should be > 0) and the edge logs for "cookbook" errors.
+- **Recipe batch 05, deployed 2 Dec ~23:05 Rome (commit 6901942, migration 20261202230000_recipes_b05.sql):** 27 new recipes for the gaps (deli meats, cheeses, turkey, burger, fresh and filled pasta, pesto, smoked salmon, hummus, fruit breakfasts, balanced Chinese and Vietnamese, festive). 227 in the table, all tagged. The checker caught 15 near-duplicates of existing recipes; they were dropped. Chinese balanced is now 7 of 12.
+- **Meal scoring live since 2 Dec 19:02**; first real request 21:43: 6 candidates, 5 kept, best 3 shown, all 3 use the food due today, no errors.
+- "Use today" badge, step 1 ideas, photo pipeline: as before (see the 19:15 handover in git history).
+- **Photos run started 23:15 (photos/run 9686b96):** the 24 unphotographed dishes listed most often as base recipes (queue in tools/photos/queue.txt on that branch). Sheets land on the branch `photos/sheets`.
+- Backups: branches `backup/2026-12-02-2215-before-base-recipes` (26c04d3) and `backup/2026-12-02-2310-before-recipes-b05` (73c4bde). The recipes table can be rebuilt from any earlier recipes migration (no personal data).
 
 ## Next (no approval needed)
-- **2c photos:** queue the next ~24 dishes (6 sheets) from batches 01 to 04 in `queue.txt`, run, judge and publish. Spread the work at 20 to 30 sheets per block. Gaps go to `rejected.json`, which feeds the step 5 gap list later.
-- Step 3 ingredient photos for the 100 common foods can use the same pipeline once a `foods/` path is added to `candidates.py` (`photos-admin` already allows `foods/`).
+1. **Judge the photo sheets** of the 23:15 run (fetch `photos/sheets`, Read each sheet, write `tools/photos/picks.json`, copy that run's `candidates.json` to `tools/photos/runs/<stamp>/`), then publish by pushing `photos/publish` (normal push on top of that branch: force pushes are refused). Then the next ~24 dishes.
+2. **Verify base recipes live** on the next real request (query above).
+3. **Next recipe batches (06 onwards):** gaps left in `supabase/recipes/coverage.md` (festive, Vietnamese balanced, kiwi, banana, jam, mascarpone, salami, prosciutto, smoked salmon). Write, `check.py`, `gen_sql.py` to a new migration, deploy.
+4. When base recipes have run on real requests, the paid re-check is the natural next step: ask Martin (about $0.45).
 
 ## Waiting on Martin
-- The scoring design: 7 questions, including option B (+$0.006 per request, which is spending), the privacy sentence and the "Use today" badge (mockup sent 2 Dec).
-- Paid re-checks: parked.
+- Nothing blocking. Paid re-checks stay parked until he says go.
 
 ## Facts found
-- The cloud workspace can't reach supabase.co or photo sites, and there's no working `gh` login. Read workflow results from the branches they push (`check/ideas-results`, `photos/sheets`, `photos/status`).
-- `supabase secrets set` in Actions needs `--yes`.
-- Installing Deno was refused by the session's safety check; use `node --experimental-strip-types --check` (avoid `!` non-null assertions in new files: Node's checker rejects them).
-- The Supabase tool's `apply_migration` was refused by the safety check; migrations go through the deploy workflow instead.
-- On 2 Dec only 1 real participant has receipts.
+- The cloud workspace can't reach supabase.co or photo sites. Read workflow results from the branches they push (`check/ideas-results`, `photos/sheets`, `photos/status`); the Supabase tools work for SQL, logs and function lists.
+- In a fresh session the repo first attaches read-only; Martin accepted push access on 2 Dec. Clone with `--depth 1`, then fetch `deploy/test-run` (main is far behind).
+- Force pushes are refused by the session's safety check: put new commits on top of the target branch (a separate `git worktree` works well).
+- `supabase secrets set` in Actions needs `--yes`. Deno can't be installed; use `node --experimental-strip-types --check` (no `!` non-null assertions in new files). The deploy has no type check, only the boot test.
+- Supabase `apply_migration` is refused; migrations go through the deploy workflow.
+- Run recipe batch scripts as `PYTHONDONTWRITEBYTECODE=1 python3 b0x.py` from supabase/recipes (with `-I` they can't import mk).
+- The `events` table columns are `event`, `at`, `props`, `participant_id`.
