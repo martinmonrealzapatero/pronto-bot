@@ -1,7 +1,11 @@
 name: Pixabay key check
 # One search to prove the PIXABAY_API_KEY secret works. Prints only the HTTP
 # status and the number of results, never the key.
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+  push:
+    branches: [principles-and-app]
+    paths: [".github/workflows/pixabay-check.yml"]
 jobs:
   check:
     runs-on: ubuntu-latest
