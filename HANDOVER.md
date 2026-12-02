@@ -41,3 +41,4 @@ Read in this order: this file, then the project docs `pronto/task-recipes-photos
 - Supabase `apply_migration` is refused; migrations go through the deploy workflow.
 - Run recipe batch scripts as `PYTHONDONTWRITEBYTECODE=1 python3 b0x.py` from supabase/recipes (with `-I` they can't import mk).
 - The `events` table columns are `event`, `at`, `props`, `participant_id`.
+- A deploy pushed while the photo publish workflow runs fails with "409 Function was deployed concurrently" (the publish rotates a function secret). Leave about 3 minutes between pushes to photos/publish and deploy/test-run; if it happens, `gh run rerun <id> --failed` fixes it.
