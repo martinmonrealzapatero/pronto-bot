@@ -1,0 +1,77 @@
+{
+ "khao_pad_goong": {
+  "author": "Huahom",
+  "hash": "dfe8203423c83fc7",
+  "kind": "dish",
+  "licence": "Pixabay Content License",
+  "page": "https://pixabay.com/photos/thai-fried-rice-prawn-fried-rice-3253027/",
+  "pixabay_id": 3253027,
+  "reason": "clear",
+  "source": "pixabay",
+  "urls": {
+   "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/khao_pad_goong/l.jpg",
+   "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/khao_pad_goong/m.jpg",
+   "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/khao_pad_goong/s.jpg"
+  }
+ },
+ "pad_kra_pao": {
+  "author": "viarami",
+  "hash": "d39d4e22298335cf",
+  "kind": "dish",
+  "licence": "Pixabay Content License",
+  "page": "https://pixabay.com/photos/rice-white-rice-basmati-foodie-7200984/",
+  "pixabay_id": 7200984,
+  "reason": "clear; A1 shows a runny-looking yolk, against the cooked-egg rule",
+  "source": "pixabay",
+  "urls": {
+   "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/pad_kra_pao/l.jpg",
+   "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/pad_kra_pao/m.jpg",
+   "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/pad_kra_pao/s.jpg"
+  }
+ },
+ "thai_green_curry": {
+  "author": "Huahom",
+  "hash": "90652f5c36e2a70f",
+  "kind": "dish",
+  "licence": "Pixabay Content License",
+  "page": "https://pixabay.com/photos/green-curry-thai-food-2457236/",
+  "pixabay_id": 2457236,
+  "reason": "clear",
+  "source": "pixabay",
+  "urls": {
+   "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/thai_green_curry/l.jpg",
+   "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/thai_green_curry/m.jpg",
+   "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/thai_green_curry/s.jpg"
+  }
+ },
+ "thai_red_curry_pumpkin": {
+  "author": "Einladung_zum_Essen",
+  "hash": "fd8782589ae14de1",
+  "kind": "dish",
+  "licence": "Pixabay Content License",
+  "page": "https://pixabay.com/photos/curry-vegetables-vegetarian-cook-1819752/",
+  "pixabay_id": 1819752,
+  "reason": "close",
+  "source": "pixabay",
+  "urls": {
+   "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/thai_red_curry_pumpkin/l.jpg",
+   "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/thai_red_curry_pumpkin/m.jpg",
+   "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/thai_red_curry_pumpkin/s.jpg"
+  }
+ },
+ "tom_kha_gai": {
+  "author": "Anestiev",
+  "hash": "c40ad0ab64aef2f5",
+  "kind": "dish",
+  "licence": "Pixabay Content License",
+  "page": "https://pixabay.com/photos/chicken-soup-chicken-soup-food-2030706/",
+  "pixabay_id": 2030706,
+  "reason": "close",
+  "source": "pixabay",
+  "urls": {
+   "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/tom_kha_gai/l.jpg",
+   "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/tom_kha_gai/m.jpg",
+   "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/tom_kha_gai/s.jpg"
+  }
+ }
+}
