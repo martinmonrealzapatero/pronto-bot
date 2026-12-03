@@ -52,7 +52,7 @@ jobs:
           git config user.name "photos bot"
           git config user.email "actions@users.noreply.github.com"
           git fetch --depth 1 origin principles-and-app
-          git checkout -q -B library-update FETCH_HEAD
+          git checkout -q -f -B library-update FETCH_HEAD
           mkdir -p tools/photos
           cp "$RUNNER_TEMP/library.json" "$RUNNER_TEMP/rejected.json" tools/photos/
           git add tools/photos/library.json tools/photos/rejected.json

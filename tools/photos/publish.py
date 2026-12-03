@@ -11,7 +11,7 @@ the photo with its credit and licence in tools/photos/library.json. Rejections a
 in tools/photos/rejected.json so the gap list knows. Uploads go through the photos-admin function with a one-run token
 (PHOTOS_UPLOAD_TOKEN, set by the workflow); never printed.
 """
-import io, json, os, sys, urllib.request
+import io, json, os, sys, time, urllib.error, urllib.request
 from PIL import Image
 import imagehash
 
@@ -32,6 +32,18 @@ def upload(path, data):
         return e.code, e.read()[:200].decode(errors="replace")
 
 
+def download(url):
+    """Fetch an image, waiting and retrying when the site says too many requests (HTTP 429)."""
+    for wait in (0, 20, 60):
+        time.sleep(wait)
+        try:
+            data = urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (TavolaPhotoBot)"}), timeout=60).read()
+            return Image.open(io.BytesIO(data)).convert("RGB")
+        except urllib.error.HTTPError as e:
+            if e.code != 429 or wait == 60:
+                raise
+
+
 def main():
     picks = json.load(open(os.path.join(HERE, "picks.json")))
     cand = json.load(open(os.path.join(ROOT, picks["candidates"])))
@@ -47,7 +59,7 @@ def main():
         if k2 != key:
             sys.exit(f"{key}: cell {p['cell']} belongs to {k2}")
         try:
-            img = Image.open(io.BytesIO(urllib.request.urlopen(urllib.request.Request(c["large"], headers={"User-Agent": "Mozilla/5.0 (TavolaPhotoBot)"}), timeout=60).read())).convert("RGB")
+            img = download(c["large"])
         except Exception as e:
             # A refused download must not stop the run: record it and go on.
             print(f"{key}: download failed ({type(e).__name__} {getattr(e, 'code', '')}), left without a photo")
