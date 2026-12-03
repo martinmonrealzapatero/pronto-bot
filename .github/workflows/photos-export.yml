@@ -1,0 +1,19 @@
+name: Photos export (one-off, for a mockup)
+# Copies a few published photos from the public "photos" bucket to the branch
+# photos/export-out so Claude's workspace can read them. Read-only on Supabase.
+on:
+  push:
+    branches: [photos/export]
+permissions:
+  contents: write
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mkdir -p out
+          while read p; do [ -n "$p" ] && curl -sf -o "out/$(echo "$p" | tr / _)" "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/$p" || echo "missing $p"; done < list.txt
+          git config user.name "photos bot"; git config user.email "actions@users.noreply.github.com"
+          git checkout -q --orphan export-out && git rm -rqf --cached . >/dev/null
+          git add out && git commit -qm "Exported photos" && git push -f origin HEAD:photos/export-out

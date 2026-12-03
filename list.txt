@@ -1,0 +1,5 @@
+foods/carrot/m.jpg
+foods/spinach/m.jpg
+foods/potato/m.jpg
+foods/cherry_tomato/m.jpg
+foods/bell_pepper/m.jpg
