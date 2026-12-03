@@ -19,6 +19,11 @@ import imagehash
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 HERE = os.path.join(ROOT, "tools", "photos")
 KEY = os.environ.get("PIXABAY_API_KEY", "").strip()
+# Source for this run: tools/photos/source.txt ("pixabay" by default, or "openverse").
+# Openverse is keyless; only public-domain and CC0 photos are taken, so no credit line is owed in the app.
+_src = os.path.join(os.path.dirname(os.path.abspath(__file__)), "source.txt")
+SOURCE = (open(_src).read().strip() if os.path.exists(_src) else "pixabay") or "pixabay"
+MIN_W = 1200 if SOURCE == "pixabay" else 1000
 OUT = sys.argv[1]
 PER_ROW, ROWS = 6, 4
 CELL_W, CELL_H, HEAD = 320, 240, 34
@@ -62,6 +67,37 @@ def search(q):
         time.sleep(0.8)  # well under 100 requests a minute
 
 
+def search_openverse(q):
+    url = "https://api.openverse.org/v1/images/?" + urllib.parse.urlencode({
+        "q": q[:95], "license": "cc0,pdm", "page_size": 20, "mature": "false"})
+    for attempt in range(3):
+        try:
+            res = json.load(get(url)).get("results", [])
+            DIAG.append({"query": q, "hits": len(res)})
+            out = []
+            for h in res:
+                if (h.get("license") or "").lower() not in ("cc0", "pdm"):
+                    continue
+                out.append({"id": h["id"], "pageURL": h.get("foreign_landing_url") or "", "user": h.get("creator") or "",
+                            "tags": ", ".join([t.get("name", "") for t in h.get("tags") or []] + [h.get("title") or ""]),
+                            "largeImageURL": h["url"], "webformatURL": f"https://api.openverse.org/v1/images/{h['id']}/thumb/",
+                            "imageWidth": h.get("width") or 0, "imageHeight": h.get("height") or 0,
+                            "licence": "CC0" if h["license"].lower() == "cc0" else "Public Domain Mark",
+                            "provider": h.get("provider") or ""})
+            return out
+        except urllib.error.HTTPError as e:
+            DIAG.append({"query": q, "error": f"HTTPError {e.code}"})
+            if e.code == 429:
+                time.sleep(30); continue
+            return []
+        except Exception as e:
+            DIAG.append({"query": q, "error": type(e).__name__})
+            return []
+        finally:
+            time.sleep(2.5)
+    return []
+
+
 def fetch(url):
     return Image.open(io.BytesIO(get(url).read())).convert("RGB")
 
@@ -74,8 +110,9 @@ def font(size):
 
 
 def main():
-    if not KEY:
+    if SOURCE == "pixabay" and not KEY:
         sys.exit("PIXABAY_API_KEY missing")
+    print("source:", SOURCE)
     os.makedirs(OUT, exist_ok=True)
     recs = recipes()
     queue = [l.strip() for l in open(os.path.join(HERE, "queue.txt")) if l.strip() and not l.startswith("#")]
@@ -91,9 +128,11 @@ def main():
         queries = [title, f"{main_foods} {r['kind'].replace('_', ' ')}", f"{r['cuisine'].replace('_', ' ')} {r['kind'].replace('_', ' ')}"]
         dish_words = set(words(r["title"])) | set(words(r["kind"].replace("_", " "))) | set(words(main_foods))
         picked = []
+        if SOURCE == "openverse":
+            queries = [title, f"{main_foods} {r['kind'].replace('_', ' ')}"]
         for q in queries:
-            for h in search(q):
-                if h["id"] in seen_ids or h.get("imageWidth", 0) < 1200:
+            for h in (search_openverse(q) if SOURCE == "openverse" else search(q)):
+                if h["id"] in seen_ids or (h.get("imageWidth") or 0) < MIN_W:
                     continue
                 tags = set(words(h.get("tags", "")))
                 if not (tags & dish_words):
@@ -109,7 +148,8 @@ def main():
                 seen_ids.add(h["id"]); all_hashes.append(ph)
                 picked.append({"id": h["id"], "page": h["pageURL"], "user": h.get("user"), "tags": h.get("tags"),
                                "large": h["largeImageURL"], "w": h["imageWidth"], "h": h["imageHeight"],
-                               "hash": str(ph), "query": q, "_img": img})
+                               "hash": str(ph), "query": q, "_img": img, "source": SOURCE,
+                               "licence": h.get("licence", "Pixabay Content License"), "provider": h.get("provider", "")})
                 if len(picked) >= PER_ROW:
                     break
             if len(picked) >= PER_ROW:
