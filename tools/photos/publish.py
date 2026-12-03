@@ -46,7 +46,12 @@ def main():
         k2, c = cells[p["cell"]]
         if k2 != key:
             sys.exit(f"{key}: cell {p['cell']} belongs to {k2}")
-        img = Image.open(io.BytesIO(urllib.request.urlopen(urllib.request.Request(c["large"], headers={"User-Agent": "Mozilla/5.0 (TavolaPhotoBot)"}), timeout=60).read())).convert("RGB")
+        try:
+            img = Image.open(io.BytesIO(urllib.request.urlopen(urllib.request.Request(c["large"], headers={"User-Agent": "Mozilla/5.0 (TavolaPhotoBot)"}), timeout=60).read())).convert("RGB")
+        except Exception as e:
+            # A refused download must not stop the run: record it and go on.
+            print(f"{key}: download failed ({type(e).__name__} {getattr(e, 'code', '')}), left without a photo")
+            rej[key] = "download refused"; continue
         paths = {}
         for name, w in SIZES.items():
             im = img.copy()
