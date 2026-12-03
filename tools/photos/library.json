@@ -29,6 +29,21 @@
    "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/avgolemono/s.jpg"
   }
  },
+ "avocado_egg_toast": {
+  "author": "",
+  "hash": "99a27306997478fc",
+  "kind": "dish",
+  "licence": "CC0",
+  "openverse_id": "0c0cb0a6-09b2-4719-931c-bb46bfd3d8a3",
+  "page": "https://www.rawpixel.com/image/3283029/free-photo-image-breakfast-egg-avocado-toast-food",
+  "reason": "clear",
+  "source": "openverse",
+  "urls": {
+   "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/avocado_egg_toast/l.jpg",
+   "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/avocado_egg_toast/m.jpg",
+   "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/avocado_egg_toast/s.jpg"
+  }
+ },
  "baked_fennel_parmesan": {
   "author": "Einladung_zum_Essen",
   "hash": "d11d3dc9266e423e",
@@ -42,6 +57,21 @@
    "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/baked_fennel_parmesan/l.jpg",
    "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/baked_fennel_parmesan/m.jpg",
    "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/baked_fennel_parmesan/s.jpg"
+  }
+ },
+ "banana_oat_pancakes": {
+  "author": "Marcin Milewski",
+  "hash": "ef95d0470d72283e",
+  "kind": "dish",
+  "licence": "CC0",
+  "openverse_id": "7bf5390e-e5af-43c8-ae37-a13064f02e52",
+  "page": "https://stocksnap.io/photo/breakfast-pancakes-RLOLDF9IQ4",
+  "reason": "clear",
+  "source": "openverse",
+  "urls": {
+   "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/banana_oat_pancakes/l.jpg",
+   "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/banana_oat_pancakes/m.jpg",
+   "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/banana_oat_pancakes/s.jpg"
   }
  },
  "banana_pancakes": {
