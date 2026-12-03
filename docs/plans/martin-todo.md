@@ -3,7 +3,8 @@
 Martin is out of usage. When he says to continue, start here. Add new requests below as he sends them.
 
 ## Pending list (kept up to date by Claude; newest decisions first)
-- **Needs Martin: Unsplash (3 Dec).** Its free API allows only linking to its photos (no copies in our storage) and needs a visible "Photo by X on Unsplash" credit with a link on each photo. That changes how the app looks. Options: add a small credit line on dish photos and hotlink, or skip Unsplash (Pixabay plus Openverse public-domain photos already cover 168 dishes). Nothing built for Unsplash until he decides.
+- **Martin to action: Unsplash photos by hand (decided 3 Dec 17:33).** No visible credits in the app; credits kept hidden in the photo records. The Unsplash API is out (it needs a visible credit) and Claude can't mass-download from the site (Unsplash forbids it), so Martin downloads by hand from the list in docs/plans/unsplash-download-list.md (180 dishes without a photo, most-suggested first, plus leek). File name: dish number in front of Unsplash's own name. Then he tells Claude where the folder is.
+- **Claude, when the first photos arrive:** check each (rules as Pixabay), crop, store at 1200/600/160 px under source `unsplash-manual` with photographer and photo id from the file name, run the duplicate check, update the library. Import tool to be added to photos/publish then.
 - **Parked until Martin says go: paid re-checks** (the 30-request check on the real model, about $0.45 each). Martin, 3 Dec: paused, don't pay anything.
 - **Martin's standing approvals (2 Dec):** Claude deploys server changes itself when they pass every check, don't change how the app looks, and have a backup branch first. Changes to the look: mockup to Martin first. Spending money: ask.
 - **Martin doesn't test on his phone; Claude verifies itself** and involves him only for money, the look, or pivotal design or function decisions.
