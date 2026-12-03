@@ -37,6 +37,10 @@ def recipes():
     for f in sorted(os.listdir(d)):
         for r in json.load(open(os.path.join(d, f)))["recipes"]:
             out.setdefault(r["photo_key"], r)
+    # Common fridge foods (Kitchen rows): queue keys "food_<key>", one clear subject on a plain background.
+    for f in json.load(open(os.path.join(ROOT, "supabase", "recipes", "foods.json")))["foods"]:
+        out.setdefault("food_" + f["key"], {"photo_key": "food_" + f["key"], "title": f["label"], "foods": [f["key"]],
+                                            "kind": "ingredient", "cuisine": "", "aliases": f.get("aliases", [])})
     return out
 
 
@@ -126,9 +130,13 @@ def main():
         if not r:
             print("no recipe for", key); continue
         title = re.sub(r"[-,]", " ", r["title"])
+        if r["kind"] == "ingredient":
+            queries = [f"{r['title']} isolated", f"fresh {r['title']}", r["title"]]
+            dish_words = set(words(r["title"])) | {w for a in r["aliases"] for w in words(a)}
         main_foods = " ".join(f.replace("_", " ") for f in r["foods"][:3])
-        queries = [title, f"{main_foods} {r['kind'].replace('_', ' ')}", f"{r['cuisine'].replace('_', ' ')} {r['kind'].replace('_', ' ')}"]
-        dish_words = set(words(r["title"])) | set(words(r["kind"].replace("_", " "))) | set(words(main_foods))
+        if r["kind"] != "ingredient":
+            queries = [title, f"{main_foods} {r['kind'].replace('_', ' ')}", f"{r['cuisine'].replace('_', ' ')} {r['kind'].replace('_', ' ')}"]
+            dish_words = set(words(r["title"])) | set(words(r["kind"].replace("_", " "))) | set(words(main_foods))
         picked = []
         if SOURCE == "openverse":
             # Openverse matches all words, so keep queries short: the dish name before "with" or "(",
