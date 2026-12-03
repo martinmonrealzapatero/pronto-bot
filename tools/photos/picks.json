@@ -1,101 +1,101 @@
 {
- "candidates": "tools/photos/runs/20261203-1529/candidates.json",
+ "candidates": "tools/photos/runs/20261203-1541/candidates.json",
  "picks": {
-  "ricotta_apple_honey_toast": {
-   "cell": "001-A5",
-   "reason": "close"
-  },
-  "tuna_bean_salad": {
-   "cell": "001-B1",
-   "reason": "close"
-  },
-  "pasta_broccoli_salmone": {
-   "cell": "001-C2",
-   "reason": "clear"
-  },
-  "smoked_salmon_rye_cucumber": {
-   "cell": "001-D4",
-   "reason": "clear"
-  },
-  "scrambled_eggs_spinach_toast": {
-   "cell": "002-A5",
-   "reason": "close"
-  },
-  "hummus_egg_veg_plate": {
-   "cell": "002-D5",
-   "reason": "close"
-  },
-  "turkey_meatballs_tomato": {
-   "cell": "003-B2",
-   "reason": "close"
-  },
-  "poulet_moutarde": {
-   "cell": "004-C5",
-   "reason": "close"
-  },
-  "vegetable_pulao": {
-   "cell": "004-D1",
-   "reason": "clear"
-  },
-  "burger_pitta_tzatziki": {
-   "cell": "005-A3",
-   "reason": "close"
-  },
-  "goan_fish_curry": {
-   "cell": "005-B2",
-   "reason": "clear"
-  },
-  "georgian_aubergine_bean_salad": {
-   "cell": "005-C5",
-   "reason": "clear"
-  },
-  "trout_style_fish_leeks": {
-   "cell": "006-A2",
-   "reason": "close"
-  },
   "avocado_egg_toast": {
-   "cell": null,
-   "reason": "runny-looking yolks"
+   "cell": "001-C4",
+   "reason": "clear"
   },
-  "fregola_clams_style_prawns": {
-   "cell": null,
-   "reason": "no prawns in any"
+  "banana_oat_pancakes": {
+   "cell": "002-C6",
+   "reason": "clear"
   },
-  "cauliflower_chickpea_tray": {
-   "cell": null,
-   "reason": "none fit"
+  "black_bean_soup": {
+   "cell": "002-D4",
+   "reason": "close"
   },
-  "salmon_panzanella": {
-   "cell": null,
-   "reason": "runny egg or wrong dish"
+  "bresaola_rucola": {
+   "cell": "004-A2",
+   "reason": "clear"
   },
-  "filipino_chicken_sinigang_style": {
+  "acqua_pazza": {
    "cell": null,
-   "reason": "lookalike soup"
-  },
-  "persian_chicken_rice_herbs": {
-   "cell": null,
-   "reason": "lookalike (biryani)"
+   "reason": "none fit (Pixabay and Openverse)"
   },
   "aloo_gobi": {
    "cell": null,
-   "reason": "none fit"
+   "reason": "none fit (Pixabay and Openverse)"
   },
-  "panino_salame": {
+  "baba_ganoush": {
    "cell": null,
-   "reason": "none fit"
+   "reason": "none fit (Pixabay and Openverse)"
   },
-  "pasta_gorgonzola_walnuts": {
+  "baked_brie_honey": {
    "cell": null,
-   "reason": "none fit"
+   "reason": "none fit (Pixabay and Openverse)"
   },
-  "leeks_ham_gratin": {
+  "baked_tortellini_tomato": {
    "cell": null,
-   "reason": "none fit"
+   "reason": "none fit (Pixabay and Openverse)"
+  },
+  "black_pepper_beef": {
+   "cell": null,
+   "reason": "none fit (Pixabay and Openverse)"
+  },
+  "brazilian_black_beans_rice": {
+   "cell": null,
+   "reason": "none fit (Pixabay and Openverse)"
+  },
+  "bresaola_fennel_orange_salad": {
+   "cell": null,
+   "reason": "none fit (Pixabay and Openverse)"
+  },
+  "bresaola_rolls_soft_cheese": {
+   "cell": null,
+   "reason": "none fit (Pixabay and Openverse)"
+  },
+  "brie_apple_tartine": {
+   "cell": null,
+   "reason": "none fit (Pixabay and Openverse)"
+  },
+  "brie_apple_toast": {
+   "cell": null,
+   "reason": "none fit (Pixabay and Openverse)"
+  },
+  "burger_pizzaiola": {
+   "cell": null,
+   "reason": "none fit (Pixabay and Openverse)"
+  },
+  "burrito_bowl": {
+   "cell": null,
+   "reason": "none fit (Pixabay and Openverse)"
+  },
+  "cabbage_mushroom_stew": {
+   "cell": null,
+   "reason": "none fit (Pixabay and Openverse)"
+  },
+  "cacio_e_pepe": {
+   "cell": null,
+   "reason": "none fit (Pixabay and Openverse)"
   },
   "caldo_verde": {
    "cell": null,
-   "reason": "lookalike soup"
+   "reason": "none fit (Pixabay and Openverse)"
+  },
+  "caribbean_rice_and_peas": {
+   "cell": null,
+   "reason": "none fit (Pixabay and Openverse)"
+  },
+  "cauliflower_chickpea_tray": {
+   "cell": null,
+   "reason": "none fit (Pixabay and Openverse)"
+  },
+  "cauliflower_soy_garlic": {
+   "cell": null,
+   "reason": "none fit (Pixabay and Openverse)"
+  },
+  "chicken_mascarpone_mushrooms": {
+   "cell": null,
+   "reason": "none fit (Pixabay and Openverse)"
   }
  }
 }

@@ -1,0 +1,101 @@
+{
+ "candidates": "tools/photos/runs/20261203-1541/candidates.json",
+ "picks": {
+  "avocado_egg_toast": {
+   "cell": "001-C4",
+   "reason": "clear"
+  },
+  "banana_oat_pancakes": {
+   "cell": "002-C6",
+   "reason": "clear"
+  },
+  "black_bean_soup": {
+   "cell": "002-D4",
+   "reason": "close"
+  },
+  "bresaola_rucola": {
+   "cell": "004-A2",
+   "reason": "clear"
+  },
+  "acqua_pazza": {
+   "cell": null,
+   "reason": "none fit (Pixabay and Openverse)"
+  },
+  "aloo_gobi": {
+   "cell": null,
+   "reason": "none fit (Pixabay and Openverse)"
+  },
+  "baba_ganoush": {
+   "cell": null,
+   "reason": "none fit (Pixabay and Openverse)"
+  },
+  "baked_brie_honey": {
+   "cell": null,
+   "reason": "none fit (Pixabay and Openverse)"
+  },
+  "baked_tortellini_tomato": {
+   "cell": null,
+   "reason": "none fit (Pixabay and Openverse)"
+  },
+  "black_pepper_beef": {
+   "cell": null,
+   "reason": "none fit (Pixabay and Openverse)"
+  },
+  "brazilian_black_beans_rice": {
+   "cell": null,
+   "reason": "none fit (Pixabay and Openverse)"
+  },
+  "bresaola_fennel_orange_salad": {
+   "cell": null,
+   "reason": "none fit (Pixabay and Openverse)"
+  },
+  "bresaola_rolls_soft_cheese": {
+   "cell": null,
+   "reason": "none fit (Pixabay and Openverse)"
+  },
+  "brie_apple_tartine": {
+   "cell": null,
+   "reason": "none fit (Pixabay and Openverse)"
+  },
+  "brie_apple_toast": {
+   "cell": null,
+   "reason": "none fit (Pixabay and Openverse)"
+  },
+  "burger_pizzaiola": {
+   "cell": null,
+   "reason": "none fit (Pixabay and Openverse)"
+  },
+  "burrito_bowl": {
+   "cell": null,
+   "reason": "none fit (Pixabay and Openverse)"
+  },
+  "cabbage_mushroom_stew": {
+   "cell": null,
+   "reason": "none fit (Pixabay and Openverse)"
+  },
+  "cacio_e_pepe": {
+   "cell": null,
+   "reason": "none fit (Pixabay and Openverse)"
+  },
+  "caldo_verde": {
+   "cell": null,
+   "reason": "none fit (Pixabay and Openverse)"
+  },
+  "caribbean_rice_and_peas": {
+   "cell": null,
+   "reason": "none fit (Pixabay and Openverse)"
+  },
+  "cauliflower_chickpea_tray": {
+   "cell": null,
+   "reason": "none fit (Pixabay and Openverse)"
+  },
+  "cauliflower_soy_garlic": {
+   "cell": null,
+   "reason": "none fit (Pixabay and Openverse)"
+  },
+  "chicken_mascarpone_mushrooms": {
+   "cell": null,
+   "reason": "none fit (Pixabay and Openverse)"
+  }
+ }
+}

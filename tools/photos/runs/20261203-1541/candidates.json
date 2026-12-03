@@ -1,0 +1,2075 @@
+{
+ "sheets": [
+  {
+   "sheet": "sheet-001.jpg",
+   "keys": [
+    "acqua_pazza",
+    "aloo_gobi",
+    "avocado_egg_toast",
+    "baba_ganoush"
+   ]
+  },
+  {
+   "sheet": "sheet-002.jpg",
+   "keys": [
+    "baked_brie_honey",
+    "baked_tortellini_tomato",
+    "banana_oat_pancakes",
+    "black_bean_soup"
+   ]
+  },
+  {
+   "sheet": "sheet-003.jpg",
+   "keys": [
+    "black_pepper_beef",
+    "brazilian_black_beans_rice",
+    "bresaola_fennel_orange_salad",
+    "bresaola_rolls_soft_cheese"
+   ]
+  },
+  {
+   "sheet": "sheet-004.jpg",
+   "keys": [
+    "bresaola_rucola",
+    "brie_apple_tartine",
+    "brie_apple_toast",
+    "burger_pizzaiola"
+   ]
+  },
+  {
+   "sheet": "sheet-005.jpg",
+   "keys": [
+    "burrito_bowl",
+    "cabbage_mushroom_stew",
+    "cacio_e_pepe",
+    "caldo_verde"
+   ]
+  },
+  {
+   "sheet": "sheet-006.jpg",
+   "keys": [
+    "caribbean_rice_and_peas",
+    "cauliflower_chickpea_tray",
+    "cauliflower_soy_garlic",
+    "chicken_mascarpone_mushrooms"
+   ]
+  }
+ ],
+ "dishes": {
+  "acqua_pazza": {
+   "title": "Fish in acqua pazza",
+   "candidates": [
+    {
+     "id": "ed2305f0-9a9f-47e1-8607-e2848e676136",
+     "page": "https://www.flickr.com/photos/91501748@N07/25512150434",
+     "user": "Mathias Appel",
+     "tags": "fish, fish",
+     "large": "https://live.staticflickr.com/1648/25512150434_8dc8241cb2_b.jpg",
+     "w": 1024,
+     "h": 678,
+     "hash": "df339025f311c65a",
+     "query": "Fish",
+     "source": "openverse",
+     "licence": "CC0",
+     "provider": "flickr",
+     "cell": "001-A1"
+    },
+    {
+     "id": "9e6191be-c144-4899-92f3-9d8dc6a8ded0",
+     "page": "https://www.flickr.com/photos/88123769@N02/9618414457",
+     "user": "Bernard Spragg",
+     "tags": "bass, cco, fish, fishmarket, freephotos, fromtheseaonly, snapper, sole, Fish on ice.",
+     "large": "https://live.staticflickr.com/3668/9618414457_191bf05f45_b.jpg",
+     "w": 1024,
+     "h": 768,
+     "hash": "b8371b98a506f25b",
+     "query": "Fish",
+     "source": "openverse",
+     "licence": "CC0",
+     "provider": "flickr",
+     "cell": "001-A2"
+    },
+    {
+     "id": "0facee26-876d-4f9b-acca-3083a80d4e50",
+     "page": "https://www.flickr.com/photos/88123769@N02/15490845981",
+     "user": "Bernard Spragg",
+     "tags": "cco, explored, fish, fishmarket, flickrlover, freephotos, geotagged, panasonicdmcfz20, seafood, Fish on ice.",
+     "large": "https://live.staticflickr.com/2949/15490845981_515d589a1d_b.jpg",
+     "w": 1024,
+     "h": 691,
+     "hash": "91cb1e4fd9754c30",
+     "query": "Fish",
+     "source": "openverse",
+     "licence": "CC0",
+     "provider": "flickr",
+     "cell": "001-A3"
+    },
+    {
+     "id": "ca632ea4-d965-4435-bc44-2ba3130a81af",
+     "page": "https://www.flickr.com/photos/88123769@N02/11111536093",
+     "user": "Bernard Spragg",
+     "tags": "aquarium, cco, fish, freephotos, geotagged, hawaii, marinelife, maui, pacificisland, pacificislands, reeffish, reeftriggerfish, sonyalpha, sonydslra580, specanimal, tamron90mmmacro, Reef trigger fish.",
+     "large": "https://live.staticflickr.com/7294/11111536093_ef8cf70183_b.jpg",
+     "w": 1024,
+     "h": 672,
+     "hash": "f2e02997667289cd",
+     "query": "Fish",
+     "source": "openverse",
+     "licence": "CC0",
+     "provider": "flickr",
+     "cell": "001-A4"
+    },
+    {
+     "id": "9c7b6ae9-6646-40c6-83d4-c6a6e5d53c74",
+     "page": "https://www.flickr.com/photos/43322816@N08/5277661905",
+     "user": "U. S. Fish and Wildlife Service - Northeast Region",
+     "tags": "baldeagle, conservation, eagle, fish, fishandwildlifeservice, flight, flying, habitat, johnheinz, johnheinznationalwildliferefuge, nationalwildliferefuge, pa, pennsylvania, philadelphia, raptor, talons, usfws, wildliferefuge, animal, bald, bald eagle, bird, eagle, flight, nature, prey, raptor, wildlife, Bald eagle with fish",
+     "large": "https://live.staticflickr.com/5129/5277661905_2f2462bcd4_b.jpg",
+     "w": 1024,
+     "h": 751,
+     "hash": "edcb9236cd31c28c",
+     "query": "Fish",
+     "source": "openverse",
+     "licence": "Public Domain Mark",
+     "provider": "flickr",
+     "cell": "001-A5"
+    },
+    {
+     "id": "74e0f27a-4aa6-47c4-a137-229cdf06dd30",
+     "page": "https://www.flickr.com/photos/25091389@N07/3357035769",
+     "user": "liqube",
+     "tags": "fish, school, underwater, Fish school",
+     "large": "https://live.staticflickr.com/3617/3357035769_92d70b37b3_b.jpg",
+     "w": 1024,
+     "h": 768,
+     "hash": "b19b73264892973d",
+     "query": "Fish",
+     "source": "openverse",
+     "licence": "CC0",
+     "provider": "flickr",
+     "cell": "001-A6"
+    }
+   ]
+  },
+  "aloo_gobi": {
+   "title": "Aloo gobi, potato and cauliflower",
+   "candidates": [
+    {
+     "id": "60a82e7d-9f34-4a66-925d-f31be237bda7",
+     "page": "https://www.flickr.com/photos/25802865@N08/55391906001",
+     "user": "chooyutshing",
+     "tags": "food, potatocurry, Potato Curry",
+     "large": "https://live.staticflickr.com/65535/55391906001_5e7db98f5f_b.jpg",
+     "w": 1024,
+     "h": 683,
+     "hash": "d01b8b7d6d643433",
+     "query": "potato curry",
+     "source": "openverse",
+     "licence": "Public Domain Mark",
+     "provider": "flickr",
+     "cell": "001-B1"
+    },
+    {
+     "id": "2644b2b9-82b0-45ca-a4ce-676d21e7124e",
+     "page": "https://wordpress.org/photos/photo/199679c5c5/",
+     "user": "Raju Alam",
+     "tags": "curry, food, potato, stew, A bowl of spicy Indian potato curry with cooked potato pieces in a rich red-colored gravy, garnished with herbs, placed on a dark surface with a metal spoon inside the bowl.",
+     "large": "https://pd.w.org/2025/01/199679c5c5172fbb8.80805997-1536x2048.jpg",
+     "w": 1536,
+     "h": 2048,
+     "hash": "816d1e6e362d78c9",
+     "query": "potato curry",
+     "source": "openverse",
+     "licence": "CC0",
+     "provider": "wordpress",
+     "cell": "001-B2"
+    },
+    {
+     "id": "55dff757-3c0d-40e5-9328-bce29663537f",
+     "page": "https://wordpress.org/photos/photo/95868b3e29/",
+     "user": "Alina Kakshapati",
+     "tags": "#SummerPhotoContest, breakfast, cooking, food, produce, tableware, A plate of breakfast with vegetable fritters, triangle sandwiches, and a bowl of potato curry.",
+     "large": "https://pd.w.org/2025/08/95868b3e2904433a8.99288999-1536x2048.jpg",
+     "w": 1536,
+     "h": 2048,
+     "hash": "a767103b2fb462c3",
+     "query": "potato curry",
+     "source": "openverse",
+     "licence": "CC0",
+     "provider": "wordpress",
+     "cell": "001-B3"
+    },
+    {
+     "id": "6ddb4e8e-5cac-442d-a4f3-542e43655aed",
+     "page": "https://wordpress.org/photos/photo/3656aa3f86/",
+     "user": "ashimkarki",
+     "tags": "dishware, food, plate, serveware, tableware, A traditional Nepali Dal Bhat meal served on white floral plates, consisting of steamed rice, crisp papadum, saag (greens), potato curry, and a bowl of lentil soup.",
+     "large": "https://pd.w.org/2026/09/3656aa3f86f4a5989.80973360-1536x2048.jpg",
+     "w": 1536,
+     "h": 2048,
+     "hash": "e84713566b605e1f",
+     "query": "potato curry",
+     "source": "openverse",
+     "licence": "CC0",
+     "provider": "wordpress",
+     "cell": "001-B4"
+    },
+    {
+     "id": "09cfa8c5-3ca4-40fb-b4fb-c2635bae3ed6",
+     "page": "https://www.flickr.com/photos/41284017@N08/38068332301",
+     "user": "USDAgov",
+     "tags": "departmentofagriculture, farmersmarket, peoplesgarden, potato, sweetpotato, usda, usdepartmentofagriculture, vegucationvegu\u00e2peoplesgarden\u00e2\u00e2vegetableeducation\u00e2, vegucationveguu00e2peoplesgardenu00e2u00e2vegetableeducationu00e2, yamdepartmentofagricultureusdepartmentofagricultureusdapeoplesgardenfarmersmarketvegucationveguu00e2peoplesgardenu00e2u00e2vegetableeducationu00e2, 20171027-AMS-LSC-1212",
+     "large": "https://live.staticflickr.com/4447/38068332301_a7f36a2177_b.jpg",
+     "w": 1024,
+     "h": 850,
+     "hash": "d4754be02dc330cf",
+     "query": "potato curry",
+     "source": "openverse",
+     "licence": "Public Domain Mark",
+     "provider": "flickr",
+     "cell": "001-B5"
+    },
+    {
+     "id": "a70d5184-9264-474f-9717-ea6b0e8d973b",
+     "page": "https://www.flickr.com/photos/41284017@N08/38068340691",
+     "user": "USDAgov",
+     "tags": "agricultureus, agricultureusdapeoples, department, departmentofagriculture, educationu00e2, farmersmarket, gardenfarmers, gardenu00e2, marketvegucation, peoplesgarden, potato, sweetpotato, u00e2peoples, u00e2vegetable, usda, usdepartmentofagriculture, vegu, vegucationveguu00e2peoplesgardenu00e2u00e2vegetableeducationu00e2, vegucationvegu\\xe2peoplesgarden\\xe2\\xe2vegetableeducation\\xe2, yamdepartment, 20171027-AMS-LSC-1206",
+     "large": "https://live.staticflickr.com/4478/38068340691_3932da0e97_b.jpg",
+     "w": 1024,
+     "h": 683,
+     "hash": "ddfeca603f342422",
+     "query": "potato curry",
+     "source": "openverse",
+     "licence": "Public Domain Mark",
+     "provider": "flickr",
+     "cell": "001-B6"
+    }
+   ]
+  },
+  "avocado_egg_toast": {
+   "title": "Avocado toast with hard-boiled egg",
+   "candidates": [
+    {
+     "id": "d48dc98e-17e3-4dfa-b92d-5c9ffc2b9d65",
+     "page": "https://www.flickr.com/photos/37996646802@N01/38541179866",
+     "user": "cogdogblog",
+     "tags": "Time for Another Smashed Avocado Toast",
+     "large": "https://live.staticflickr.com/4532/38541179866_59f537f25b_b.jpg",
+     "w": 1024,
+     "h": 768,
+     "hash": "f3f89a39e0f42a30",
+     "query": "Avocado toast",
+     "source": "openverse",
+     "licence": "CC0",
+     "provider": "flickr",
+     "cell": "001-C1"
+    },
+    {
+     "id": "3c7fd685-b209-48a7-b6ff-ce3891f48a3f",
+     "page": "https://www.flickr.com/photos/130460019@N02/38796600775",
+     "user": "theexploradora",
+     "tags": "My first avocado toast food tilt",
+     "large": "https://live.staticflickr.com/4664/38796600775_30f74504f1_b.jpg",
+     "w": 1024,
+     "h": 1024,
+     "hash": "d6f6923923d02af1",
+     "query": "Avocado toast",
+     "source": "openverse",
+     "licence": "CC0",
+     "provider": "flickr",
+     "cell": "001-C2"
+    },
+    {
+     "id": "2c43ab0b-f09b-4298-b421-209e8a4a0165",
+     "page": "https://stocksnap.io/photo/avocado-toast-NQNFUT9KD7",
+     "user": "Lisa Fotios",
+     "tags": "avocado, bread, dinner, food, fruit, goodness, healthy, meal, plate, snack, table, toast, wood, Avocado Toast",
+     "large": "https://cdn.stocksnap.io/img-thumbs/960w/NQNFUT9KD7.jpg",
+     "w": 5848,
+     "h": 3899,
+     "hash": "dc3a329cd318cd33",
+     "query": "Avocado toast",
+     "source": "openverse",
+     "licence": "CC0",
+     "provider": "stocksnap",
+     "cell": "001-C3"
+    },
+    {
+     "id": "0c0cb0a6-09b2-4719-931c-bb46bfd3d8a3",
+     "page": "https://www.rawpixel.com/image/3283029/free-photo-image-breakfast-egg-avocado-toast-food",
+     "user": "",
+     "tags": "avocado egg toast, avocado toast, bread, breakfast, breakfast egg, brunch, food, toast, Avocado toast egg herbs rustic",
+     "large": "https://images.rawpixel.com/editor_1024/czNmcy1wcml2YXRlL3Jhd3BpeGVsX2ltYWdlcy93ZWJzaXRlX2NvbnRlbnQvbHIvdXB3azYxNjY3NTI1LXdpa2ltZWRpYS1pbWFnZS1rb3diNWIzaC5qcGc.jpg",
+     "w": 3673,
+     "h": 5207,
+     "hash": "99a27306997478fc",
+     "query": "Avocado toast",
+     "source": "openverse",
+     "licence": "CC0",
+     "provider": "rawpixel",
+     "cell": "001-C4"
+    },
+    {
+     "id": "d88f61e2-66f9-41a9-989b-233147b0395e",
+     "page": "https://www.rawpixel.com/image/3304033/free-photo-image-avocado-blur-background-bokeh",
+     "user": "",
+     "tags": "avocado, avocado toast, food healthy breakfast, french breakfast, french desserts, french pastry, french toast, Avocado toast lemon",
+     "large": "https://images.rawpixel.com/editor_1024/cHJpdmF0ZS9sci9pbWFnZXMvd2Vic2l0ZS8yMDIyLTA0L3Vwd2s2MTY2MzI2OC13aWtpbWVkaWEtaW1hZ2Uta293cjZkNnUuanBn.jpg",
+     "w": 5472,
+     "h": 3078,
+     "hash": "e10c9768b8cfac9c",
+     "query": "Avocado toast",
+     "source": "openverse",
+     "licence": "CC0",
+     "provider": "rawpixel",
+     "cell": "001-C5"
+    },
+    {
+     "id": "c034c2ea-ec9a-4f4c-9e75-822113c66a69",
+     "page": "https://www.rawpixel.com/image/5928279/photo-image-public-domain-plant-food",
+     "user": "",
+     "tags": "fish, food, free, lunch, photo, plant, vegetable, Free two pieces avocado toast",
+     "large": "https://images.rawpixel.com/editor_1024/czNmcy1wcml2YXRlL3Jhd3BpeGVsX2ltYWdlcy93ZWJzaXRlX2NvbnRlbnQvbHIvYnMxMTA5LWltYWdlLWt3dnltNHg2LmpwZw.jpg",
+     "w": 2524,
+     "h": 3522,
+     "hash": "c1343f73e8ea07c8",
+     "query": "Avocado toast",
+     "source": "openverse",
+     "licence": "CC0",
+     "provider": "rawpixel",
+     "cell": "001-C6"
+    }
+   ]
+  },
+  "baba_ganoush": {
+   "title": "Smoky aubergine dip plate",
+   "candidates": []
+  },
+  "baked_brie_honey": {
+   "title": "Baked brie with honey and walnuts",
+   "candidates": [
+    {
+     "id": "71e2341f-d089-47ac-8d8d-c9e86c2c1484",
+     "page": "https://www.rawpixel.com/image/3291801/free-photo-image-animal-bird-brie",
+     "user": "",
+     "tags": "brie, chocolate, citrus chocolate, cocoa, confectionery, fruit, orange fruit, pop, Fruits dipped chocolate",
+     "large": "https://images.rawpixel.com/editor_1024/czNmcy1wcml2YXRlL3Jhd3BpeGVsX2ltYWdlcy93ZWJzaXRlX2NvbnRlbnQvbHIvdXB3azYxODUzODA3LXdpa2ltZWRpYS1pbWFnZS1rb3drbHF2cy5qcGc.jpg",
+     "w": 3648,
+     "h": 5472,
+     "hash": "8782695bc6943e79",
+     "query": "brie dip",
+     "source": "openverse",
+     "licence": "CC0",
+     "provider": "rawpixel",
+     "cell": "002-A1"
+    }
+   ]
+  },
+  "baked_tortellini_tomato": {
+   "title": "Baked tortellini with tomato and mozzarella",
+   "candidates": [
+    {
+     "id": "416cfda8-faa8-4b20-840b-47bf2b1db983",
+     "page": "https://www.rawpixel.com/image/5941063/free-public-domain-cc0-photo",
+     "user": "",
+     "tags": "baked casserole, casserole, casserole dishes, lasagna, macaroni cheese, pasta bake, tortellini, vegetable casserole, ",
+     "large": "https://images.rawpixel.com/editor_1024/czNmcy1wcml2YXRlL3Jhd3BpeGVsX2ltYWdlcy93ZWJzaXRlX2NvbnRlbnQvbHIvcHg5NzY5NTEtaW1hZ2Uta3d5bnlqZTEuanBn.jpg",
+     "w": 5472,
+     "h": 3648,
+     "hash": "82d919571d427b4f",
+     "query": "Baked tortellini",
+     "source": "openverse",
+     "licence": "CC0",
+     "provider": "rawpixel",
+     "cell": "002-B1"
+    },
+    {
+     "id": "ff0f41e0-4546-4638-97b4-598df05ea553",
+     "page": "https://wordpress.org/photos/photo/407685725f/",
+     "user": "Nilo Velez",
+     "tags": "food, noodle, pasta, spaghetti, A serving dish filled with cooked pasta noodles sits next to a stack of disposable plates on a dark table.",
+     "large": "https://pd.w.org/2025/06/407685725f8e0f863.16665849-2048x1365.jpg",
+     "w": 2048,
+     "h": 1365,
+     "hash": "d09863192cfbf561",
+     "query": "filled pasta filled pasta",
+     "source": "openverse",
+     "licence": "CC0",
+     "provider": "wordpress",
+     "cell": "002-B2"
+    },
+    {
+     "id": "4aeb6220-0b09-48ae-ade0-ed31a5154cd9",
+     "page": "https://wordpress.org/photos/photo/100696db54/",
+     "user": "appealdahal",
+     "tags": "food, noodle, pasta, A black plate filled with stir-fried noodles, garnished with chopped green onions and small pieces of carrots.",
+     "large": "https://pd.w.org/2026/01/100696db549a95517.10715569-2048x1536.jpg",
+     "w": 2048,
+     "h": 1536,
+     "hash": "abb52d363232c3c3",
+     "query": "filled pasta filled pasta",
+     "source": "openverse",
+     "licence": "CC0",
+     "provider": "wordpress",
+     "cell": "002-B3"
+    },
+    {
+     "id": "b7b0b147-da3e-42d9-a9c8-110aa743413a",
+     "page": "https://wordpress.org/photos/photo/1856abf8ca/",
+     "user": "Rashed Hossain",
+     "tags": "#wcsylhet2026, food, noodle, pasta, Top-down view of a white, scalloped-edge bowl filled with spicy instant noodles in a rich, reddish-brown broth, topped with chunks of cooked chicken.",
+     "large": "https://pd.w.org/2026/10/1856abf8ca4335da8.55149432-2048x1536.jpg",
+     "w": 2048,
+     "h": 1536,
+     "hash": "a0d386af9acc996c",
+     "query": "filled pasta filled pasta",
+     "source": "openverse",
+     "licence": "CC0",
+     "provider": "wordpress",
+     "cell": "002-B4"
+    },
+    {
+     "id": "ab8b65be-d2f9-442f-89e0-51f427d6f110",
+     "page": "https://wordpress.org/photos/photo/2716a1317d/",
+     "user": "Tilak Bahadur Karki",
+     "tags": "#NepalPhotoFestival2026, cooking, food, noodle, pasta, tableware, A close-up shot of a white bowl filled with spicy curly noodles, a large scored sausage, and fresh green bok choy leaves. Black chopsticks rest inside the bowl, which is held by a person\u2019s hand against a softly blurred outdoor patio background.",
+     "large": "https://pd.w.org/2026/05/2716a1317da85c822.65083080-1536x2048.jpg",
+     "w": 1536,
+     "h": 2048,
+     "hash": "fda2903f94b44d64",
+     "query": "filled pasta filled pasta",
+     "source": "openverse",
+     "licence": "CC0",
+     "provider": "wordpress",
+     "cell": "002-B5"
+    },
+    {
+     "id": "fa139460-6ea3-4cb9-9e80-5fddd06b6237",
+     "page": "https://www.rawpixel.com/image/6020227/photo-image-public-domain-hand-person",
+     "user": "",
+     "tags": "food, hand, italian food, making food, person, person photo, tortellini, Filled tortellini pasta",
+     "large": "https://images.rawpixel.com/editor_1024/cHJpdmF0ZS9zdGF0aWMvaW1hZ2Uvd2Vic2l0ZS8yMDIyLTA0L2xyL2ZycGFzdHJ5X2Jha2luZ19wYXN0cmllc19mb29kLWltYWdlLWt5YmF4MzUyLmpwZw.jpg",
+     "w": 3918,
+     "h": 2418,
+     "hash": "d29f610b07fda82a",
+     "query": "filled pasta filled pasta",
+     "source": "openverse",
+     "licence": "CC0",
+     "provider": "rawpixel",
+     "cell": "002-B6"
+    }
+   ]
+  },
+  "banana_oat_pancakes": {
+   "title": "Banana oat pancakes",
+   "candidates": [
+    {
+     "id": "0218b0bb-5cda-4044-a0a3-70c832575e11",
+     "page": "https://www.rawpixel.com/image/5974754/photo-image-public-domain-food-banana",
+     "user": "",
+     "tags": "banana, banana dessert, banana pancake, dessert, food, pancakes, photo, Heavenly good pancakes banana roasted",
+     "large": "https://images.rawpixel.com/editor_1024/czNmcy1wcml2YXRlL3Jhd3BpeGVsX2ltYWdlcy93ZWJzaXRlX2NvbnRlbnQvbHIvZmYzOTY1LWltYWdlLWt3eXQ0aDdlLmpwZw.jpg",
+     "w": 5254,
+     "h": 3503,
+     "hash": "af5b32af3cd042a1",
+     "query": "Banana oat pancakes",
+     "source": "openverse",
+     "licence": "CC0",
+     "provider": "rawpixel",
+     "cell": "002-C1"
+    },
+    {
+     "id": "3dc2e7b1-b234-4066-a985-dfb1753a2297",
+     "page": "https://www.rawpixel.com/image/3294337/free-photo-image-pancakes-dessert-breakfast",
+     "user": "",
+     "tags": "banana cake, banana pancakes, breakfast, cake, cooking, fruit platter, hot cake, whisk, Banana pancakes raisins syrup white",
+     "large": "https://images.rawpixel.com/editor_1024/czNmcy1wcml2YXRlL3Jhd3BpeGVsX2ltYWdlcy93ZWJzaXRlX2NvbnRlbnQvbHIvdXB3azYxNjY2NTIyLXdpa2ltZWRpYS1pbWFnZS1rb3dtMHZkbS5qcGc.jpg",
+     "w": 5184,
+     "h": 3456,
+     "hash": "863d5a60375272cf",
+     "query": "banana pancakes",
+     "source": "openverse",
+     "licence": "CC0",
+     "provider": "rawpixel",
+     "cell": "002-C2"
+    },
+    {
+     "id": "ffb05937-9f5c-44a8-975e-b0b33d8f4b53",
+     "page": "https://www.flickr.com/photos/52775988@N00/26563125125",
+     "user": "Mussi Katz",
+     "tags": "banana, bikini, blonde, food, pancake, phuket, russians, street, thailand, PanCake",
+     "large": "https://live.staticflickr.com/1653/26563125125_4e07d24f26_b.jpg",
+     "w": 1024,
+     "h": 1024,
+     "hash": "9290e5059d2fb676",
+     "query": "banana pancakes",
+     "source": "openverse",
+     "licence": "Public Domain Mark",
+     "provider": "flickr",
+     "cell": "002-C3"
+    },
+    {
+     "id": "0d1e8308-1c83-404a-923b-711025f7e3dd",
+     "page": "https://www.flickr.com/photos/131937452@N07/19070385854",
+     "user": "wonderland of princess",
+     "tags": "cookies, foodporn, pancakes, Banana choco peanut butter pancake with hazelnut cookies.",
+     "large": "https://live.staticflickr.com/556/19070385854_5930842ef8_b.jpg",
+     "w": 1024,
+     "h": 1024,
+     "hash": "844af39ded92916a",
+     "query": "banana pancakes",
+     "source": "openverse",
+     "licence": "CC0",
+     "provider": "flickr",
+     "cell": "002-C4"
+    },
+    {
+     "id": "e12a9310-b03e-4e57-9e99-e1052db9f59c",
+     "page": "https://www.flickr.com/photos/35034347371@N01/26373553271",
+     "user": "roland",
+     "tags": "banana, berlin, berlin2016, breakfast, cafe, coffee, distriktcoffee, food, germany, pancakes, restaurant, Best pancakes evah @distriktcoffee today! #thanks #lucky #theCoffeeIsDelishToo",
+     "large": "https://live.staticflickr.com/1698/26373553271_383cea4c50_b.jpg",
+     "w": 1024,
+     "h": 1024,
+     "hash": "c33e646383e59e58",
+     "query": "banana pancakes",
+     "source": "openverse",
+     "licence": "CC0",
+     "provider": "flickr",
+     "cell": "002-C5"
+    },
+    {
+     "id": "7bf5390e-e5af-43c8-ae37-a13064f02e52",
+     "page": "https://stocksnap.io/photo/breakfast-pancakes-RLOLDF9IQ4",
+     "user": "Marcin Milewski",
+     "tags": "bananas, breakfast, food, morning, pancakes, Breakfast Pancakes",
+     "large": "https://cdn.stocksnap.io/img-thumbs/960w/RLOLDF9IQ4.jpg",
+     "w": 4288,
+     "h": 2848,
+     "hash": "ef95d0470d72283e",
+     "query": "banana pancakes",
+     "source": "openverse",
+     "licence": "CC0",
+     "provider": "stocksnap",
+     "cell": "002-C6"
+    }
+   ]
+  },
+  "black_bean_soup": {
+   "title": "Black bean soup with avocado",
+   "candidates": [
+    {
+     "id": "8ff1e551-5b49-476c-aa79-a6f18c7794e9",
+     "page": "https://www.flickr.com/photos/23408922@N07/12998769053",
+     "user": "comedy_nose",
+     "tags": "birthdaymeal, chinesetakeaway, foiltrays, leftovers, project365, Project 365 #66: 070314 Black Bean Soup",
+     "large": "https://live.staticflickr.com/7458/12998769053_ff8979304e_b.jpg",
+     "w": 1024,
+     "h": 682,
+     "hash": "c3bc3f0e500517f5",
+     "query": "Black bean soup",
+     "source": "openverse",
+     "licence": "Public Domain Mark",
+     "provider": "flickr",
+     "cell": "002-D1"
+    },
+    {
+     "id": "a21e3f2f-074c-40d1-90c5-b23a73da2f73",
+     "page": "https://www.flickr.com/photos/35034347371@N01/17165256724",
+     "user": "roland",
+     "tags": "blackbean, food, liberty, restaurant, soup, vancouver, love your delicious liberty black bean soup 20150517_124134",
+     "large": "https://live.staticflickr.com/8818/17165256724_3b3b90a97a_b.jpg",
+     "w": 1024,
+     "h": 1024,
+     "hash": "c03e6cf987cd7830",
+     "query": "Black bean soup",
+     "source": "openverse",
+     "licence": "CC0",
+     "provider": "flickr",
+     "cell": "002-D2"
+    },
+    {
+     "id": "09096ac7-4b82-455f-a785-48dea47e4706",
+     "page": "https://www.flickr.com/photos/184594136@N08/50383976332",
+     "user": "Alabama Extension",
+     "tags": "food, preparedfood, 5-Ingredient Black Bean and Salsa Soup",
+     "large": "https://live.staticflickr.com/65535/50383976332_265f78f144_b.jpg",
+     "w": 1024,
+     "h": 627,
+     "hash": "ee1b9162ec9d1962",
+     "query": "Black bean soup",
+     "source": "openverse",
+     "licence": "CC0",
+     "provider": "flickr",
+     "cell": "002-D3"
+    },
+    {
+     "id": "80cbbffa-0c11-47c4-a07b-f931e8437a13",
+     "page": "https://www.flickr.com/photos/184594136@N08/50383797901",
+     "user": "Alabama Extension",
+     "tags": "food, preparedfood, 5-Ingredient Black Bean and Salsa Soup",
+     "large": "https://live.staticflickr.com/65535/50383797901_95492710fb_b.jpg",
+     "w": 1024,
+     "h": 634,
+     "hash": "bf8786983a1e346c",
+     "query": "Black bean soup",
+     "source": "openverse",
+     "licence": "CC0",
+     "provider": "flickr",
+     "cell": "002-D4"
+    },
+    {
+     "id": "ecd17651-97b8-48d5-914d-a9c64cd02c8d",
+     "page": "https://www.flickr.com/photos/184594136@N08/50383975707",
+     "user": "Alabama Extension",
+     "tags": "food, preparedfood, 5-Ingredient Black Bean and Salsa Soup",
+     "large": "https://live.staticflickr.com/65535/50383975707_655e5227b7_b.jpg",
+     "w": 1024,
+     "h": 707,
+     "hash": "aaf4e5d99420c7e1",
+     "query": "Black bean soup",
+     "source": "openverse",
+     "licence": "CC0",
+     "provider": "flickr",
+     "cell": "002-D5"
+    },
+    {
+     "id": "5db1e46d-aaa5-4785-9ba6-2a7700bdae03",
+     "page": "https://www.rawpixel.com/image/5945629/free-public-domain-cc0-photo",
+     "user": "",
+     "tags": "bean soup, black bean soup, city, flower, noodle soup, plant, ramen, sky, ",
+     "large": "https://images.rawpixel.com/editor_1024/czNmcy1wcml2YXRlL3Jhd3BpeGVsX2ltYWdlcy93ZWJzaXRlX2NvbnRlbnQvbHIvcHg3NDU3OS1pbWFnZS1rd3lvbXNqcy5qcGc.jpg",
+     "w": 2400,
+     "h": 1600,
+     "hash": "c3464c9b6cc9bc93",
+     "query": "Black bean soup",
+     "source": "openverse",
+     "licence": "CC0",
+     "provider": "rawpixel",
+     "cell": "002-D6"
+    }
+   ]
+  },
+  "black_pepper_beef": {
+   "title": "Black pepper beef with peppers",
+   "candidates": []
+  },
+  "brazilian_black_beans_rice": {
+   "title": "Brazilian black beans and rice (feij\u00e3o)",
+   "candidates": [
+    {
+     "id": "d502c449-d822-4bc3-ae91-1df9e9c26a66",
+     "page": "https://stocksnap.io/photo/beans-legumes-U2OWEI2S84",
+     "user": "Paul Morris",
+     "tags": "beans, food, groceries, healthy, legumes, market, shopping, Beans Legumes",
+     "large": "https://cdn.stocksnap.io/img-thumbs/960w/U2OWEI2S84.jpg",
+     "w": 4256,
+     "h": 2832,
+     "hash": "920ec76c1d65d2b9",
+     "query": "beans legumes",
+     "source": "openverse",
+     "licence": "CC0",
+     "provider": "stocksnap",
+     "cell": "003-B1"
+    },
+    {
+     "id": "e8681cf8-4fbf-44d8-9c03-40d404c0a3a3",
+     "page": "https://www.flickr.com/photos/54563451@N08/15913464346",
+     "user": "Sam Droege",
+     "tags": "agriculture, anticarsia, anticarsiagemmatalis, biml, caterpillar, droege, egg, eggs, foliage, forager, legume, legumes, moth, moths, pest, pupae, soybean, soybeans, stackshot, usgsbiml, velvetbeancaterpillar, zerenestacker, velvetbean caterpillar, moth, side face_2014-06-06-11.56.39 ZS PMax",
+     "large": "https://live.staticflickr.com/7478/15913464346_471f1db0e7_b.jpg",
+     "w": 1024,
+     "h": 683,
+     "hash": "f4c02f6c2537333a",
+     "query": "beans legumes",
+     "source": "openverse",
+     "licence": "Public Domain Mark",
+     "provider": "flickr",
+     "cell": "003-B2"
+    },
+    {
+     "id": "57c439dc-6052-4bce-b42c-0a616ee63bfb",
+     "page": "https://www.flickr.com/photos/54563451@N08/15937403601",
+     "user": "Sam Droege",
+     "tags": "agriculture, anticarsia, anticarsiagemmatalis, biml, caterpillar, droege, egg, eggs, foliage, forager, legume, legumes, moth, moths, pest, pupae, sarcophagus, soybean, soybeans, stackshot, usgsbiml, velvetbeancaterpillar, zerenestacker, velvetbean caterpillar pupae, side_2014-06-04-21.16.17 ZS PMax",
+     "large": "https://live.staticflickr.com/8611/15937403601_1a5758e90b_b.jpg",
+     "w": 1024,
+     "h": 471,
+     "hash": "d1c06a3e3fb594d0",
+     "query": "beans legumes",
+     "source": "openverse",
+     "licence": "Public Domain Mark",
+     "provider": "flickr",
+     "cell": "003-B3"
+    },
+    {
+     "id": "0d324c77-06ec-446e-ad44-fbd949964895",
+     "page": "https://www.flickr.com/photos/54563451@N08/15319617473",
+     "user": "Sam Droege",
+     "tags": "agriculture, anticarsia, anticarsiagemmatalis, biml, caterpillar, droege, egg, eggs, foliage, forager, legume, legumes, moth, moths, pest, pupae, soybean, soybeans, stackshot, usgsbiml, velvetbeancaterpillar, zerenestacker, Velvetbean caterpillar, side_2014-06-04-19.10.53 ZS PMax",
+     "large": "https://live.staticflickr.com/7522/15319617473_25a1beb647_b.jpg",
+     "w": 1024,
+     "h": 400,
+     "hash": "851a7e60e5971af8",
+     "query": "beans legumes",
+     "source": "openverse",
+     "licence": "Public Domain Mark",
+     "provider": "flickr",
+     "cell": "003-B4"
+    },
+    {
+     "id": "c8e337d6-cc89-4272-91ab-64a2e1763d75",
+     "page": "https://www.flickr.com/photos/54563451@N08/15752051890",
+     "user": "Sam Droege",
+     "tags": "agriculture, anticarsia, anticarsiagemmatalis, biml, caterpillar, droege, egg, eggs, foliage, forager, legume, legumes, moth, moths, pest, pupae, soybean, soybeans, stackshot, usgsbiml, velvetbeancaterpillar, zerenestacker, velvetbean caterpillar, headside_2014-06-04-21.41.54 ZS PMax",
+     "large": "https://live.staticflickr.com/7501/15752051890_212684f22e_b.jpg",
+     "w": 1024,
+     "h": 683,
+     "hash": "878b78746366cc4b",
+     "query": "beans legumes",
+     "source": "openverse",
+     "licence": "Public Domain Mark",
+     "provider": "flickr",
+     "cell": "003-B5"
+    },
+    {
+     "id": "377400e8-1014-4cf0-9b45-7e0b99861d90",
+     "page": "https://www.flickr.com/photos/54563451@N08/15319662053",
+     "user": "Sam Droege",
+     "tags": "agriculture, anticarsia, anticarsiagemmatalis, biml, caterpillar, droege, egg, eggs, foliage, forager, legume, legumes, moth, moths, pest, pupae, soybean, soybeans, stackshot, usgsbiml, velvetbeancaterpillar, zerenestacker, velvetbean caterpillar, moth, face_2014-06-06-11.38.10 ZS PMax",
+     "large": "https://live.staticflickr.com/8631/15319662053_aec01ff1cf_b.jpg",
+     "w": 1024,
+     "h": 683,
+     "hash": "8ea7b2de4343098f",
+     "query": "beans legumes",
+     "source": "openverse",
+     "licence": "Public Domain Mark",
+     "provider": "flickr",
+     "cell": "003-B6"
+    }
+   ]
+  },
+  "bresaola_fennel_orange_salad": {
+   "title": "Bresaola salad with fennel and orange",
+   "candidates": []
+  },
+  "bresaola_rolls_soft_cheese": {
+   "title": "Bresaola rolls with soft cheese and rocket",
+   "candidates": []
+  },
+  "bresaola_rucola": {
+   "title": "Bresaola with rocket and parmesan",
+   "candidates": [
+    {
+     "id": "35719ad7-6671-40b4-beee-ba9bf9feec77",
+     "page": "https://www.rawpixel.com/image/448445/free-photo-image-carpaccio-food-meat",
+     "user": "Jakub Kapusnak",
+     "tags": "appetizer, bresaola, carpaccio, carpaccio meat, food, meat, meat dish food, wild meat, Bresaola carpaccio with wild rockets",
+     "large": "https://images.rawpixel.com/editor_1024/czNmcy1wcml2YXRlL3Jhd3BpeGVsX2ltYWdlcy93ZWJzaXRlX2NvbnRlbnQvbHIvYTAxOS1qYWt1YmstMDkzOS1icmVzYW9sYS1jYXJwYWNjaW8tcm9ja2V0LWxlYWYuanBn.jpg",
+     "w": 6000,
+     "h": 4000,
+     "hash": "84d4417d3fe468c7",
+     "query": "Bresaola",
+     "source": "openverse",
+     "licence": "CC0",
+     "provider": "rawpixel",
+     "cell": "004-A1"
+    },
+    {
+     "id": "2aa79d50-57c1-42dd-b2c7-15d7324b0a4d",
+     "page": "https://www.flickr.com/photos/145040333@N07/31598525572",
+     "user": "italiacibo",
+     "tags": "bresaola, carpaccio, parmigiano, rucola, IMG_0069",
+     "large": "https://live.staticflickr.com/386/31598525572_52ee95679d_b.jpg",
+     "w": 1024,
+     "h": 849,
+     "hash": "bb97e448812e6e71",
+     "query": "Bresaola",
+     "source": "openverse",
+     "licence": "Public Domain Mark",
+     "provider": "flickr",
+     "cell": "004-A2"
+    }
+   ]
+  },
+  "brie_apple_tartine": {
+   "title": "Brie and apple tartine",
+   "candidates": [
+    {
+     "id": "2cfa6588-8773-457d-a18f-32af8ff29a7c",
+     "page": "https://stocksnap.io/photo/bread-toasted-WDGG60RQAJ",
+     "user": "Peter Belch",
+     "tags": "bread, food, plate, snacks, toasted, Bread Toasted",
+     "large": "https://cdn.stocksnap.io/img-thumbs/960w/WDGG60RQAJ.jpg",
+     "w": 2738,
+     "h": 1825,
+     "hash": "fa49b14e9348c6ba",
+     "query": "bread toast",
+     "source": "openverse",
+     "licence": "CC0",
+     "provider": "stocksnap",
+     "cell": "004-B1"
+    },
+    {
+     "id": "c76b3107-4c0b-4074-bd9e-16a98cde87e9",
+     "page": "https://www.rawpixel.com/image/5902218/photo-image-public-domain-food-chocolate",
+     "user": "",
+     "tags": "bake, chocolate toast, peanut, peanut butter, toast bread, toast peanut, toast spread, Free wheat bread toasted peanut",
+     "large": "https://images.rawpixel.com/editor_1024/czNmcy1wcml2YXRlL3Jhd3BpeGVsX2ltYWdlcy93ZWJzaXRlX2NvbnRlbnQvbHIvc3YxOTQzNjItaW1hZ2Uta3d2dWlkNXUuanBn.jpg",
+     "w": 3252,
+     "h": 2284,
+     "hash": "fbc8bd67d034c610",
+     "query": "bread toast",
+     "source": "openverse",
+     "licence": "CC0",
+     "provider": "rawpixel",
+     "cell": "004-B2"
+    },
+    {
+     "id": "57c33ba9-2bfd-47c8-a2b4-3aab87a16b9c",
+     "page": "https://wordpress.org/photos/photo/8926a91147/",
+     "user": "gelovasuncion",
+     "tags": "kitchen, A traditional coffee shop kitchen setup featuring bread toasting over a charcoal grill next to metal tea kettles, with cloth-strainers hanging against a white-tiled wall.",
+     "large": "https://pd.w.org/2026/08/8926a91147c814141.51447624-2048x1365.jpg",
+     "w": 2048,
+     "h": 1365,
+     "hash": "c0c83de69696632f",
+     "query": "bread toast",
+     "source": "openverse",
+     "licence": "CC0",
+     "provider": "wordpress",
+     "cell": "004-B3"
+    },
+    {
+     "id": "e4638485-d4cd-4eaf-8ac5-c92f1084d559",
+     "page": "https://www.flickr.com/photos/132795455@N08/18691945541",
+     "user": "Image Catalog",
+     "tags": "bread, cheese, cooking, diet, food, indoor, lunch, nourishment, nutrition, publicdomain, sandwich, stilllife, swiss, toasted, toastedbread, turkey, Turkey Sandwich with Swiss Cheese and Toasted Bread",
+     "large": "https://live.staticflickr.com/366/18691945541_99a97fd333_b.jpg",
+     "w": 1024,
+     "h": 687,
+     "hash": "98ea6b14d467b61a",
+     "query": "bread toast",
+     "source": "openverse",
+     "licence": "CC0",
+     "provider": "flickr",
+     "cell": "004-B4"
+    },
+    {
+     "id": "1e2fcc39-9a25-4734-b937-e56ca82b247f",
+     "page": "https://www.flickr.com/photos/9561097@N08/20023311176",
+     "user": "CampusFrance",
+     "tags": "amis, bread, convivial, cuisine, du00e9jeuner, d\\xe9jeuner, francais, french, fruits, gastronomie, pain, restaurant, restauration, toast, viande, Repas fran\u00e7ais au restaurant",
+     "large": "https://live.staticflickr.com/347/20023311176_bc15d9726c_b.jpg",
+     "w": 1024,
+     "h": 768,
+     "hash": "f194c4391dd44797",
+     "query": "bread toast",
+     "source": "openverse",
+     "licence": "CC0",
+     "provider": "flickr",
+     "cell": "004-B5"
+    },
+    {
+     "id": "ec5242d0-951c-43ad-91a0-f04fe050b2ce",
+     "page": "https://www.flickr.com/photos/41284017@N08/16247678894",
+     "user": "USDAgov",
+     "tags": "2014farmbill, agricultureus, agricultureusda, department, departmentofagriculture, departmentoflabor, dol, employmentandtraining, farmbill, perez, snap, supplementalnutritionassistanceprogram, usdadepartment, usdepartmentofagriculture, vilsack, baking, bread, breakfast, food, homemade, indoors, kitchenware, knife, slice, toast, wheat, 20150319-OC-LSC-0154",
+     "large": "https://live.staticflickr.com/8590/16247678894_4f360c0b0f_b.jpg",
+     "w": 1024,
+     "h": 682,
+     "hash": "b7be0c8c88b87a0f",
+     "query": "bread toast",
+     "source": "openverse",
+     "licence": "Public Domain Mark",
+     "provider": "flickr",
+     "cell": "004-B6"
+    }
+   ]
+  },
+  "brie_apple_toast": {
+   "title": "Toast with brie, apple and honey",
+   "candidates": [
+    {
+     "id": "86fb8445-bbc7-4bc1-9c21-9f3b0eb16d81",
+     "page": "https://www.flickr.com/photos/23408922@N07/3643247257",
+     "user": "comedy_nose",
+     "tags": "crazywoman, deathslide, lindamccartneycentre, project365, royalliverpooluniversityhospital, zipline, Project 365 #171: 200609 Mad As Toast",
+     "large": "https://live.staticflickr.com/3646/3643247257_a8e2bb1525_b.jpg",
+     "w": 1024,
+     "h": 682,
+     "hash": "d8da87335ac4317a",
+     "query": "Toast",
+     "source": "openverse",
+     "licence": "Public Domain Mark",
+     "provider": "flickr",
+     "cell": "004-C1"
+    },
+    {
+     "id": "53d467c3-40c3-4a6f-9b0c-c917dab43230",
+     "page": "https://www.flickr.com/photos/21051491@N02/4416278827",
+     "user": "qubodup",
+     "tags": "attention, broken, burn, burned, kitchen, stupid, toast, toaster, verbrannt, car, industry, one, transportation system, vehicle, 'burnt toast' redefined",
+     "large": "https://live.staticflickr.com/4067/4416278827_eb0128d725_b.jpg",
+     "w": 1024,
+     "h": 768,
+     "hash": "de27879133c331c6",
+     "query": "Toast",
+     "source": "openverse",
+     "licence": "CC0",
+     "provider": "flickr",
+     "cell": "004-C2"
+    },
+    {
+     "id": "83bd1199-4e9b-4433-8a78-7678e87b9f47",
+     "page": "https://www.flickr.com/photos/77114776@N00/3661486573",
+     "user": "palewire",
+     "tags": "cafemetropol, california, downtownlosangeles, food, frenchtoast, losangeles, Stuffed French Toast",
+     "large": "https://live.staticflickr.com/3652/3661486573_8fd6471a5e_b.jpg",
+     "w": 1024,
+     "h": 742,
+     "hash": "bac58d1adc7c141d",
+     "query": "Toast",
+     "source": "openverse",
+     "licence": "CC0",
+     "provider": "flickr",
+     "cell": "004-C3"
+    },
+    {
+     "id": "4d912f63-7325-44f2-b45e-5c27764e8336",
+     "page": "https://www.flickr.com/photos/37996646802@N01/2895470872",
+     "user": "cogdogblog",
+     "tags": "I Can Haz Burned Toast?",
+     "large": "https://live.staticflickr.com/3179/2895470872_74366a40c5_b.jpg",
+     "w": 1024,
+     "h": 768,
+     "hash": "adbfc286c3d084cb",
+     "query": "Toast",
+     "source": "openverse",
+     "licence": "CC0",
+     "provider": "flickr",
+     "cell": "004-C4"
+    },
+    {
+     "id": "acc8821b-3048-49c2-a39d-de8d1f919827",
+     "page": "https://www.flickr.com/photos/10511576@N00/3314417305",
+     "user": "popo.uw23",
+     "tags": "alabama, militarypoliceschoolprotectiveservicestrainingfortmcclellan, Toast",
+     "large": "https://live.staticflickr.com/3458/3314417305_bf4706d8f5_b.jpg",
+     "w": 1024,
+     "h": 681,
+     "hash": "b5806b35c6cb3536",
+     "query": "Toast",
+     "source": "openverse",
+     "licence": "Public Domain Mark",
+     "provider": "flickr",
+     "cell": "004-C5"
+    },
+    {
+     "id": "3aca12bf-d5fc-4109-b15a-2e58db4d4f2f",
+     "page": "https://stocksnap.io/photo/toaster-toast-0UTZ00FWC6",
+     "user": "%u0141ukasz%20Popardowski",
+     "tags": "bread, breakfast, food, toast, toaster, Toaster Toast",
+     "large": "https://cdn.stocksnap.io/img-thumbs/960w/0UTZ00FWC6.jpg",
+     "w": 3661,
+     "h": 2441,
+     "hash": "d7e1cc85738b8c70",
+     "query": "Toast",
+     "source": "openverse",
+     "licence": "CC0",
+     "provider": "stocksnap",
+     "cell": "004-C6"
+    }
+   ]
+  },
+  "burger_pizzaiola": {
+   "title": "Burgers alla pizzaiola",
+   "candidates": [
+    {
+     "id": "cb69eefb-5465-414a-979a-05c7522528c9",
+     "page": "https://stocksnap.io/photo/bread-bun-UGX0HQQPWI",
+     "user": "JESHOOTS.com",
+     "tags": "bread, bun, burger, delicious, dinner, fastfood, food, hamburger, lettuce, lunch, meat, plate, snack, tasty, tomato, Bread Bun",
+     "large": "https://cdn.stocksnap.io/img-thumbs/960w/UGX0HQQPWI.jpg",
+     "w": 4272,
+     "h": 2848,
+     "hash": "c37e566e14899f24",
+     "query": "burger meat plate",
+     "source": "openverse",
+     "licence": "CC0",
+     "provider": "stocksnap",
+     "cell": "004-D1"
+    },
+    {
+     "id": "15f77c4e-d028-49cc-a6ae-89ac7dbb67e8",
+     "page": "https://stocksnap.io/photo/sandwich-food-2WJTKXOEY8",
+     "user": "Tom Sodoge",
+     "tags": "bum, burger, cheese, delicious, dressing, food, meat, plate, sandwich, vegetables, Sandwich Food",
+     "large": "https://cdn.stocksnap.io/img-thumbs/960w/2WJTKXOEY8.jpg",
+     "w": 5184,
+     "h": 3456,
+     "hash": "bdd6c2393496d903",
+     "query": "burger meat plate",
+     "source": "openverse",
+     "licence": "CC0",
+     "provider": "stocksnap",
+     "cell": "004-D2"
+    },
+    {
+     "id": "1d8a7de1-bacd-4407-b159-372c08129310",
+     "page": "https://wordpress.org/photos/photo/4516920ae1/",
+     "user": "Bigul Malayi",
+     "tags": "bun, burger, food, meat, A tasty burger on a white plate, filled with melted cheese, vegetables, chicken, and a soft bun. The cheese is spilling out, making it look delicious and warm. Captured from a coffee stored in Kozhikode, Kerala.",
+     "large": "https://pd.w.org/2025/11/4516920ae1cc43160.03012137-2048x1536.jpeg",
+     "w": 2048,
+     "h": 1536,
+     "hash": "a15c0bff20e0177e",
+     "query": "burger meat plate",
+     "source": "openverse",
+     "licence": "CC0",
+     "provider": "wordpress",
+     "cell": "004-D3"
+    },
+    {
+     "id": "f73a85ff-6e4e-4ccb-a896-09aa8024809f",
+     "page": "https://www.rawpixel.com/image/447598/free-photo-image-burger-burger-food-food",
+     "user": "Jakub Kapusnak",
+     "tags": "appetite, beef, brunch, bun, burger, cooked, cuisine, culinary, delicious, dining, dinner, dish, eat, eating, food, food photography, gourmet, hamburger, lettuce, lunch, meal, meat, menu, nutrition, plate, portion, recipe, restaurant, savory, tasty, vegetable, Closeup of beef burger",
+     "large": "https://img.rawpixel.com/s3fs-private/rawpixel_images/website_content/a019-jakubk-0070-burger-closeup.jpg?w=1200&h=1200&fit=clip&crop=default&dpr=1&q=75&vib=3&con=3&usm=15&cs=srgb&bg=F4F4F3&ixlib=js-2.2.1&s=9158212fce9ed91eaa057dde5444f9e0",
+     "w": 1200,
+     "h": 1200,
+     "hash": "8632b147ca4cb76b",
+     "query": "burger meat plate",
+     "source": "openverse",
+     "licence": "CC0",
+     "provider": "rawpixel",
+     "cell": "004-D4"
+    },
+    {
+     "id": "9618df23-2e2a-4938-885f-313b742e986b",
+     "page": "https://wordpress.org/photos/photo/71469d9234/",
+     "user": "Mohammed Kateregga",
+     "tags": "food, hamburger, meat, produce, tableware, vegetable, A chicken burger on a sesame seed bun served on a white rectangular plate with potato chips, steamed vegetables, and colorful sauces, alongside a glass of dark soda on a wooden table.",
+     "large": "https://pd.w.org/2026/04/71469d9234eb1d477.20437502-2048x1536.jpg",
+     "w": 2048,
+     "h": 1536,
+     "hash": "da4849ad7ed234c3",
+     "query": "burger meat plate",
+     "source": "openverse",
+     "licence": "CC0",
+     "provider": "wordpress",
+     "cell": "004-D5"
+    },
+    {
+     "id": "dab40618-425a-4bb5-bfce-2a7ea4d5d455",
+     "page": "https://wordpress.org/photos/photo/866a14276f/",
+     "user": "Manjil Aryal",
+     "tags": "#NepalPhotoFestival2026, bread, bun, food, hamburger, meat, tableware, Burger with a crispy patty, lettuce, tomato, and sesame bun on a plate, with side vegetables.",
+     "large": "https://pd.w.org/2026/05/866a14276f174512.37242142-1536x2048.jpeg",
+     "w": 1536,
+     "h": 2048,
+     "hash": "99e9cfbc049b31a4",
+     "query": "burger meat plate",
+     "source": "openverse",
+     "licence": "CC0",
+     "provider": "wordpress",
+     "cell": "004-D6"
+    }
+   ]
+  },
+  "burrito_bowl": {
+   "title": "Guacamole rice bowl with beans",
+   "candidates": [
+    {
+     "id": "7d516bc9-4d3e-449f-870a-36fd65ce6823",
+     "page": "https://www.flickr.com/photos/7633518@N08/54099161909",
+     "user": "sarahstierch",
+     "tags": "america, burritobowl, chipotle, food, lettuce, lunch, meal, mexicanamerican, napa, napacounty, napavalley, unitedstates, usa, Chicken burrito bowl",
+     "large": "https://live.staticflickr.com/65535/54099161909_4a34154802_b.jpg",
+     "w": 1024,
+     "h": 768,
+     "hash": "ee06040f2eb56cd7",
+     "query": "burrito bowl",
+     "source": "openverse",
+     "licence": "CC0",
+     "provider": "flickr",
+     "cell": "005-A1"
+    },
+    {
+     "id": "df625cd6-a7f7-4c89-8106-3e9ad69e4244",
+     "page": "https://www.rawpixel.com/image/5970823/avocado-bowl",
+     "user": "",
+     "tags": "avocado, bowl, food, fruit, photo, plant, Avocado & Bowl",
+     "large": "https://images.rawpixel.com/editor_1024/czNmcy1wcml2YXRlL3Jhd3BpeGVsX2ltYWdlcy93ZWJzaXRlX2NvbnRlbnQvbHIvaXMxMTAzMS1pbWFnZS1rd3lzajZ2My5qcGc.jpg",
+     "w": 4368,
+     "h": 2912,
+     "hash": "f298ad969c638cc5",
+     "query": "avocado bowl",
+     "source": "openverse",
+     "licence": "CC0",
+     "provider": "rawpixel",
+     "cell": "005-A2"
+    },
+    {
+     "id": "44055185-af73-4bd3-b0fc-09f81f3effa3",
+     "page": "https://www.rawpixel.com/image/3303908/free-photo-image-paper-plate-bowl",
+     "user": "",
+     "tags": "avocado, avocado smoothie, dial telephone, food, patato, plate, smoothie bowl, Flat lay retro telephone, green",
+     "large": "https://images.rawpixel.com/editor_1024/cHJpdmF0ZS9sci9pbWFnZXMvd2Vic2l0ZS8yMDIyLTA2L3Vwd2s2MTY2MjQ1NS13aWtpbWVkaWEtaW1hZ2Uta293cjg2cHQuanBn.jpg",
+     "w": 4092,
+     "h": 3840,
+     "hash": "e499936699796586",
+     "query": "avocado bowl",
+     "source": "openverse",
+     "licence": "CC0",
+     "provider": "rawpixel",
+     "cell": "005-A3"
+    },
+    {
+     "id": "535c4a8b-b308-41cc-9ef1-93154168a1f7",
+     "page": "https://www.rawpixel.com/image/5910745/photo-image-public-domain-food-free",
+     "user": "",
+     "tags": "avocado, caesar, caesar salad, healthy food, healthy salad bowl, salad, salad bowl, vegetable bowl, Free bowl salad toasted bread",
+     "large": "https://images.rawpixel.com/editor_1024/czNmcy1wcml2YXRlL3Jhd3BpeGVsX2ltYWdlcy93ZWJzaXRlX2NvbnRlbnQvbHIvcHgxNDM5MTM3LWltYWdlLWt3dnZ1amt3LmpwZw.jpg",
+     "w": 6179,
+     "h": 4119,
+     "hash": "f7caf1834a18348f",
+     "query": "avocado bowl",
+     "source": "openverse",
+     "licence": "CC0",
+     "provider": "rawpixel",
+     "cell": "005-A4"
+    },
+    {
+     "id": "4aba1cca-eed2-4e95-a31d-fbeffad55908",
+     "page": "https://www.rawpixel.com/image/5915018/image-public-domain-plant-green",
+     "user": "",
+     "tags": "avocado, food, green, plant avocado, vegetables food avocado, Free avocado cut half bowl",
+     "large": "https://images.rawpixel.com/editor_1024/czNmcy1wcml2YXRlL3Jhd3BpeGVsX2ltYWdlcy93ZWJzaXRlX2NvbnRlbnQvbHIvcHgxMDM0MjIxLWltYWdlLWt3dndobTRjLmpwZw.jpg",
+     "w": 4434,
+     "h": 3548,
+     "hash": "a057437f6c7c9063",
+     "query": "avocado bowl",
+     "source": "openverse",
+     "licence": "CC0",
+     "provider": "rawpixel",
+     "cell": "005-A5"
+    },
+    {
+     "id": "d835d944-6be7-4607-917f-2dae12aaaa80",
+     "page": "https://www.rawpixel.com/image/3283060/free-photo-image-healthy-food-breakfast-organic",
+     "user": "",
+     "tags": "avocado, breakfast, food, fruit, healthy, healthy breakfast, healthy food, organic food, Trendy smoothie bowl fresh fruit",
+     "large": "https://images.rawpixel.com/editor_1024/cHJpdmF0ZS9sci9pbWFnZXMvd2Vic2l0ZS8yMDIyLTA1L3Vwd2s2MTY2NzY4MC13aWtpbWVkaWEtaW1hZ2Uta293YjVyaWUuanBn.jpg",
+     "w": 4538,
+     "h": 3119,
+     "hash": "ad87d8d9b6b064a4",
+     "query": "avocado bowl",
+     "source": "openverse",
+     "licence": "CC0",
+     "provider": "rawpixel",
+     "cell": "005-A6"
+    }
+   ]
+  },
+  "cabbage_mushroom_stew": {
+   "title": "Cabbage and mushroom stew",
+   "candidates": [
+    {
+     "id": "4a089802-fb34-402f-9f96-37adc1e0f786",
+     "page": "https://www.flickr.com/photos/25802865@N08/55501165813",
+     "user": "chooyutshing",
+     "tags": "food, stewedcabbage, Stewed Cabbage",
+     "large": "https://live.staticflickr.com/65535/55501165813_4bf9c1caa4_b.jpg",
+     "w": 1024,
+     "h": 683,
+     "hash": "d20b0b7c6d673466",
+     "query": "cabbage stew",
+     "source": "openverse",
+     "licence": "Public Domain Mark",
+     "provider": "flickr",
+     "cell": "005-B1"
+    },
+    {
+     "id": "46d72a60-ee70-4e59-ae17-43ce465ce787",
+     "page": "https://www.flickr.com/photos/96541566@N06/55301797264",
+     "user": "Juhele_CZ",
+     "tags": "bacon, boiled, cabbage, cook, czechmeal, czechrepublic, easy, eat, food, freshona, friedonion, fusilli, home, homecooking, homemade, kitchen, lidl, meal, meat, pasta, pickledredcabbage, prague, redcabbage, simple, smokedporkneck, stewedcabbage, food_pasta_with_red_cabbage_and_smoked_pork_neck_003",
+     "large": "https://live.staticflickr.com/65535/55301797264_e68e07810e_b.jpg",
+     "w": 1024,
+     "h": 768,
+     "hash": "e5d0fc5fd20091ec",
+     "query": "cabbage stew",
+     "source": "openverse",
+     "licence": "CC0",
+     "provider": "flickr",
+     "cell": "005-B2"
+    },
+    {
+     "id": "585c23c0-9858-469a-b35f-2ae80242b2a8",
+     "page": "https://www.flickr.com/photos/96541566@N06/55300653632",
+     "user": "Juhele_CZ",
+     "tags": "bacon, boiled, cabbage, cook, czechmeal, czechrepublic, easy, eat, food, freshona, friedonion, fusilli, home, homecooking, homemade, kitchen, lidl, meal, meat, pasta, pickledredcabbage, prague, redcabbage, simple, smokedporkneck, stewedcabbage, food_pasta_with_red_cabbage_and_smoked_pork_neck_002",
+     "large": "https://live.staticflickr.com/65535/55300653632_fa437a788a_b.jpg",
+     "w": 1024,
+     "h": 768,
+     "hash": "80c18f3c1fbf3079",
+     "query": "cabbage stew",
+     "source": "openverse",
+     "licence": "CC0",
+     "provider": "flickr",
+     "cell": "005-B3"
+    },
+    {
+     "id": "a4a68229-17d3-4a79-9f15-2774b39b7965",
+     "page": "https://www.flickr.com/photos/96541566@N06/55301712608",
+     "user": "Juhele_CZ",
+     "tags": "bacon, boiled, cabbage, cook, czechmeal, czechrepublic, easy, eat, food, freshona, friedonion, fusilli, home, homecooking, homemade, kitchen, lidl, meal, meat, pasta, pickledredcabbage, prague, redcabbage, simple, smokedporkneck, stewedcabbage, food_pasta_with_red_cabbage_and_smoked_pork_neck_001",
+     "large": "https://live.staticflickr.com/65535/55301712608_7d009f43ca_b.jpg",
+     "w": 1024,
+     "h": 768,
+     "hash": "80cb8f4c1cbf3479",
+     "query": "cabbage stew",
+     "source": "openverse",
+     "licence": "CC0",
+     "provider": "flickr",
+     "cell": "005-B4"
+    },
+    {
+     "id": "b5491040-7777-4878-939a-9d0c5d5533a3",
+     "page": "https://wordpress.org/photos/photo/40769ce140/",
+     "user": "Joan Namunina",
+     "tags": "dishware, food, plate, produce, rice, tableware, vegetable, A white plate holds rice, pilau, beef stew, fried chicken, cabbage, topped with melon slices, with orange juice on the side.",
+     "large": "https://pd.w.org/2026/04/40769ce140ee26037.52720050-2048x1536.jpg",
+     "w": 2048,
+     "h": 1536,
+     "hash": "f58ac979807cd0e3",
+     "query": "cabbage stew",
+     "source": "openverse",
+     "licence": "CC0",
+     "provider": "wordpress",
+     "cell": "005-B5"
+    }
+   ]
+  },
+  "cacio_e_pepe": {
+   "title": "Cacio e pepe",
+   "candidates": [
+    {
+     "id": "8dd524f7-d92b-4964-976d-4b0517c57439",
+     "page": "https://www.flickr.com/photos/7633518@N08/54274695474",
+     "user": "sarahstierch",
+     "tags": "america, cacioepepe, california, cheese, food, pizza, pizzas, sonoma, sonomacounty, unitedstates, usa, vegetarianfood, whitepizza, Cacio e pepe pizza",
+     "large": "https://live.staticflickr.com/65535/54274695474_5db0ae6137_b.jpg",
+     "w": 1024,
+     "h": 768,
+     "hash": "d09f4a0e2d796d70",
+     "query": "Cacio e pepe",
+     "source": "openverse",
+     "licence": "CC0",
+     "provider": "flickr",
+     "cell": "005-C1"
+    },
+    {
+     "id": "fc4e82f0-0a3b-4385-a68c-346e04184886",
+     "page": "https://www.flickr.com/photos/7633518@N08/54274441866",
+     "user": "sarahstierch",
+     "tags": "america, cacioepepe, california, cheese, food, pizza, pizzas, sonoma, sonomacounty, unitedstates, usa, vegetarianfood, whitepizza, Cacio e pepe pizza",
+     "large": "https://live.staticflickr.com/65535/54274441866_374c0660b2_b.jpg",
+     "w": 1024,
+     "h": 768,
+     "hash": "d5076b086f386df0",
+     "query": "Cacio e pepe",
+     "source": "openverse",
+     "licence": "CC0",
+     "provider": "flickr",
+     "cell": "005-C2"
+    },
+    {
+     "id": "111d6985-f304-4be9-810d-0e443af9bb8f",
+     "page": "https://www.rawpixel.com/image/5922403/photo-image-public-domain-green-red",
+     "user": "",
+     "tags": "dry pasta, dry pasta noodles spaghetti, green pasta, italian food, pasta, spaghetti, yellow food, Free Italian pasta image",
+     "large": "https://images.rawpixel.com/editor_1024/czNmcy1wcml2YXRlL3Jhd3BpeGVsX2ltYWdlcy93ZWJzaXRlX2NvbnRlbnQvbHIvcHg1MjAwODYtaW1hZ2Uta3d2eG5mM3MuanBn.jpg",
+     "w": 4896,
+     "h": 3188,
+     "hash": "fc86916dc625e331",
+     "query": "dry pasta pasta",
+     "source": "openverse",
+     "licence": "CC0",
+     "provider": "rawpixel",
+     "cell": "005-C3"
+    },
+    {
+     "id": "6186b8a3-ac29-403d-beb6-176b6884b5f9",
+     "page": "https://www.rawpixel.com/image/5924945/photo-image-public-domain-green-food",
+     "user": "",
+     "tags": "dry pasta, food, fresh noodle, fresh pasta, green pasta, pasta, raw noodle, spaghetti, Free Italian pasta image",
+     "large": "https://images.rawpixel.com/editor_1024/czNmcy1wcml2YXRlL3Jhd3BpeGVsX2ltYWdlcy93ZWJzaXRlX2NvbnRlbnQvbHIvcHgxMDkxMzM1LWltYWdlLWt3dnk0aDB6LmpwZw.jpg",
+     "w": 2848,
+     "h": 3984,
+     "hash": "ea82b57ed0c4d8d2",
+     "query": "dry pasta pasta",
+     "source": "openverse",
+     "licence": "CC0",
+     "provider": "rawpixel",
+     "cell": "005-C4"
+    },
+    {
+     "id": "1dc7fc1f-3631-48ff-afd4-64e6618b67a3",
+     "page": "https://www.rawpixel.com/image/543435/free-photo-image-spaghetti-pasta-yellow",
+     "user": "Markus Spiske",
+     "tags": "close up, dry food, eating pasta, italian, pasta, pasta close, spaghetti, yellow, Close up of dry spaghetti",
+     "large": "https://images.rawpixel.com/editor_1024/czNmcy1wcml2YXRlL3Jhd3BpeGVsX2ltYWdlcy93ZWJzaXRlX2NvbnRlbnQvbHIvYTAxMC1tYXJrdXNzcGlza2Utbm92MTgtbXNwXzA3MTBfOTE0MS5qcGc.jpg",
+     "w": 4368,
+     "h": 2912,
+     "hash": "c092459a06df07ff",
+     "query": "dry pasta pasta",
+     "source": "openverse",
+     "licence": "CC0",
+     "provider": "rawpixel",
+     "cell": "005-C5"
+    },
+    {
+     "id": "79dc5d8c-02e7-4dd3-b2fe-706d348217f4",
+     "page": "https://www.rawpixel.com/image/5907896/image-public-domain-food-free",
+     "user": "",
+     "tags": "dry pasta, food, free, pasta, spaghetti, spoon, Free spaghetti image",
+     "large": "https://images.rawpixel.com/editor_1024/cHJpdmF0ZS9zdGF0aWMvaW1hZ2Uvd2Vic2l0ZS8yMDIyLTA0L2xyL3B4NTIwMDk3LWltYWdlLWt3dnZlMXJqLmpwZw.jpg",
+     "w": 4758,
+     "h": 3264,
+     "hash": "8ec9e13c1fd31c64",
+     "query": "dry pasta pasta",
+     "source": "openverse",
+     "licence": "CC0",
+     "provider": "rawpixel",
+     "cell": "005-C6"
+    }
+   ]
+  },
+  "caldo_verde": {
+   "title": "Caldo verde",
+   "candidates": [
+    {
+     "id": "1a4b6f86-b2a7-48eb-84b6-e80b655c012e",
+     "page": "https://www.flickr.com/photos/35034347371@N01/30480667",
+     "user": "roland",
+     "tags": "7610, cameraphone, cold, food, higgins, lifeblog, oscon, oscon05, portland, potato, restaurant, rolandtanglaophoto, soup, appetizer, bowl, bread, broth, cream, creamy, dairy product, dinner, dish, food, grow, hot, lunch, parsley, soup, spoon, still life, vegetable, warmly, Yummy cold potato soup at Higgins",
+     "large": "https://live.staticflickr.com/23/30480667_13258cfff6_b.jpg",
+     "w": 1024,
+     "h": 768,
+     "hash": "aa619162466bdacf",
+     "query": "potato soup",
+     "source": "openverse",
+     "licence": "CC0",
+     "provider": "flickr",
+     "cell": "005-D1"
+    },
+    {
+     "id": "0fec08d2-edde-4645-b1f7-63738a3d69b2",
+     "page": "https://www.flickr.com/photos/25802865@N08/55574040283",
+     "user": "chooyutshing",
+     "tags": "food, sweetpotatosoup, Sweet Potato Soup",
+     "large": "https://live.staticflickr.com/65535/55574040283_f661d82e50_b.jpg",
+     "w": 1024,
+     "h": 683,
+     "hash": "d20b492d6c776627",
+     "query": "potato soup",
+     "source": "openverse",
+     "licence": "Public Domain Mark",
+     "provider": "flickr",
+     "cell": "005-D2"
+    },
+    {
+     "id": "efb06dbf-21ef-4bb9-8906-617ee988fc69",
+     "page": "https://www.flickr.com/photos/25802865@N08/55261984251",
+     "user": "chooyutshing",
+     "tags": "food, sweetpotatoessoup, Sweet Potatoes Soup",
+     "large": "https://live.staticflickr.com/65535/55261984251_76a5715a89_b.jpg",
+     "w": 1024,
+     "h": 683,
+     "hash": "da0fa97c25316666",
+     "query": "potato soup",
+     "source": "openverse",
+     "licence": "Public Domain Mark",
+     "provider": "flickr",
+     "cell": "005-D3"
+    },
+    {
+     "id": "1480fe9a-aa21-47da-b330-8990d2239029",
+     "page": "https://www.flickr.com/photos/25802865@N08/54598168137",
+     "user": "chooyutshing",
+     "tags": "food, sweetpotatosoup, Sweet Potato Soup",
+     "large": "https://live.staticflickr.com/65535/54598168137_bbcce6b971_b.jpg",
+     "w": 1024,
+     "h": 683,
+     "hash": "d21a496d6d712676",
+     "query": "potato soup",
+     "source": "openverse",
+     "licence": "Public Domain Mark",
+     "provider": "flickr",
+     "cell": "005-D4"
+    },
+    {
+     "id": "e0130eff-e0e2-4075-9d34-f6a933a5bd5a",
+     "page": "https://www.rawpixel.com/image/5970827/potato-soup",
+     "user": "",
+     "tags": "bowl, egg, food, plant, potato soup, potatoes, soups, Potato Soup",
+     "large": "https://images.rawpixel.com/editor_1024/czNmcy1wcml2YXRlL3Jhd3BpeGVsX2ltYWdlcy93ZWJzaXRlX2NvbnRlbnQvbHIvaXMxMDg3NC1pbWFnZS1rd3lzajM4bi5qcGc.jpg",
+     "w": 5000,
+     "h": 3333,
+     "hash": "9ce253cf0e8eec90",
+     "query": "potato soup",
+     "source": "openverse",
+     "licence": "CC0",
+     "provider": "rawpixel",
+     "cell": "005-D5"
+    },
+    {
+     "id": "702eed8f-9c19-45e6-8d10-6ddb2755bb74",
+     "page": "https://www.flickr.com/photos/41284017@N08/10579690643",
+     "user": "USDAgov",
+     "tags": "carton, crew, cutting, departmentofagriculture, dirt, dirty, farmsquashzuchinnismechanicsvillevausda, farmwork, handlabor, harvest, labor, mechanicsville, migrantlabor, migrantworker, packing, picking, potato, richmond, rinse, soil, sorting, squash, sweetpotato, tractor, usda, usdadepartment, virginia, wash, worker, zuchinni, action, adventure, ball-shaped, equipment, exploration, industry, machine, machinery, nature, outdoors, power, soil, summer, tractor, vehicle, 20130920-OC-LSC-0682",
+     "large": "https://live.staticflickr.com/5522/10579690643_8e6650cf26_b.jpg",
+     "w": 1024,
+     "h": 984,
+     "hash": "f087c3599e8c8ec3",
+     "query": "potato soup",
+     "source": "openverse",
+     "licence": "Public Domain Mark",
+     "provider": "flickr",
+     "cell": "005-D6"
+    }
+   ]
+  },
+  "caribbean_rice_and_peas": {
+   "title": "Caribbean rice and peas",
+   "candidates": [
+    {
+     "id": "df9c4b2a-3539-444b-ba13-6ce974ad0cda",
+     "page": "https://www.flickr.com/photos/125321218@N07/48574350567",
+     "user": "suRANTo dwi saputra",
+     "tags": "brush, goddess, rice, sri, \u2026\u2026DEWI SRI - rice goddess....",
+     "large": "https://live.staticflickr.com/65535/48574350567_071e7dd369_b.jpg",
+     "w": 1024,
+     "h": 431,
+     "hash": "d93c6cac33269963",
+     "query": "rice rice",
+     "source": "openverse",
+     "licence": "CC0",
+     "provider": "flickr",
+     "cell": "006-A1"
+    },
+    {
+     "id": "e061a984-3307-44d7-95b3-5d03e950eca3",
+     "page": "https://www.flickr.com/photos/24046097@N00/289882539",
+     "user": "romainguy",
+     "tags": "china, creativecommons, field, longji, rice, rise, sun, sunrise, terraced, Rice Fields",
+     "large": "https://live.staticflickr.com/102/289882539_fbb19292e5_b.jpg",
+     "w": 1024,
+     "h": 683,
+     "hash": "9595d487e3611b69",
+     "query": "rice rice",
+     "source": "openverse",
+     "licence": "CC0",
+     "provider": "flickr",
+     "cell": "006-A2"
+    },
+    {
+     "id": "a05b1b80-640f-4e5a-b23c-8cdb0a9e216c",
+     "page": "https://www.flickr.com/photos/60455048@N02/34509465800",
+     "user": "Queensland State Archives",
+     "tags": "1970s, 1971, heritage, history, homehill, qsa, queensland, queenslandstatearchives, rice, Processing rice at Home Hill, 1971",
+     "large": "https://live.staticflickr.com/4270/34509465800_a1933f9bff_b.jpg",
+     "w": 1024,
+     "h": 735,
+     "hash": "9a2f43b89d17bc60",
+     "query": "rice rice",
+     "source": "openverse",
+     "licence": "Public Domain Mark",
+     "provider": "flickr",
+     "cell": "006-A3"
+    },
+    {
+     "id": "703d8ccd-703a-4362-b586-01e42afb3c2a",
+     "page": "https://www.flickr.com/photos/24046097@N00/279404448",
+     "user": "romainguy",
+     "tags": "china, field, rice, yangshuo, Rice Fields",
+     "large": "https://live.staticflickr.com/83/279404448_622b3217fe_b.jpg",
+     "w": 1024,
+     "h": 683,
+     "hash": "85c0f27adc977303",
+     "query": "rice rice",
+     "source": "openverse",
+     "licence": "CC0",
+     "provider": "flickr",
+     "cell": "006-A4"
+    },
+    {
+     "id": "8be73b1b-a30b-4ab3-84a8-418d14d79f6d",
+     "page": "https://www.flickr.com/photos/27784370@N05/12520029543",
+     "user": "U.S. Geological Survey",
+     "tags": "biology, rice, ricefields, sampling, science, usgs, water, Rice Field Sediment Sampling",
+     "large": "https://live.staticflickr.com/7303/12520029543_5f65d3c2d0_b.jpg",
+     "w": 1024,
+     "h": 769,
+     "hash": "b0ca95b4aaaab1d6",
+     "query": "rice rice",
+     "source": "openverse",
+     "licence": "CC0",
+     "provider": "flickr",
+     "cell": "006-A5"
+    },
+    {
+     "id": "19e24196-96f9-45af-b6cc-1ae75ffa4d02",
+     "page": "https://www.flickr.com/photos/7156765@N05/51415133556",
+     "user": "Onasill - Bill Badzo - 149 Million Views - Thank Y",
+     "tags": "1830s, 631, american, antebellum, carolina, charleston, civil, downtown, eastbay, faber, gold, history, house, mansion, nrhp, rice, river, sc, south, states, street, tourist, travel, united, war, yellow, Charleston - South Carolina - Faber House - 631 East Bay Street - UnitedStates",
+     "large": "https://live.staticflickr.com/65535/51415133556_7fc13abe48_b.jpg",
+     "w": 1024,
+     "h": 724,
+     "hash": "83e0d7cfe05b4d28",
+     "query": "rice rice",
+     "source": "openverse",
+     "licence": "Public Domain Mark",
+     "provider": "flickr",
+     "cell": "006-A6"
+    }
+   ]
+  },
+  "cauliflower_chickpea_tray": {
+   "title": "Spiced cauliflower and chickpea tray bake with yogurt",
+   "candidates": []
+  },
+  "cauliflower_soy_garlic": {
+   "title": "Stir-fried cauliflower with soy and garlic",
+   "candidates": [
+    {
+     "id": "1a2a0933-7ea9-41a8-b2e6-a837a1358736",
+     "page": "https://www.flickr.com/photos/25802865@N08/54974870373",
+     "user": "chooyutshing",
+     "tags": "cauliflower, food, Cauliflower",
+     "large": "https://live.staticflickr.com/65535/54974870373_7bd47e9380_b.jpg",
+     "w": 1024,
+     "h": 683,
+     "hash": "d60e295e65796c31",
+     "query": "Stir-fried cauliflower",
+     "source": "openverse",
+     "licence": "Public Domain Mark",
+     "provider": "flickr",
+     "cell": "006-C1"
+    }
+   ]
+  },
+  "chicken_mascarpone_mushrooms": {
+   "title": "Chicken with mushrooms and mascarpone",
+   "candidates": [
+    {
+     "id": "f3800e23-589a-46d2-8626-a0b939800bcc",
+     "page": "https://www.flickr.com/photos/35034347371@N01/515654",
+     "user": "roland",
+     "tags": "barbscooking, chicken, food, roast, vancouver, Barb's roast chicken with baked squash and stuffing",
+     "large": "https://live.staticflickr.com/1/515654_d474a8cbfb_b.jpg",
+     "w": 1024,
+     "h": 768,
+     "hash": "952f3db530b4a594",
+     "query": "Chicken",
+     "source": "openverse",
+     "licence": "CC0",
+     "provider": "flickr",
+     "cell": "006-D1"
+    },
+    {
+     "id": "09be92cf-27c2-48c9-8aed-b65b5103f00b",
+     "page": "https://www.flickr.com/photos/46583370@N04/7699900498",
+     "user": "Blarvar",
+     "tags": "barbeque, chicken, food, noodles, teriyaki, Teriyaki chicken",
+     "large": "https://live.staticflickr.com/8014/7699900498_4e95c2fc6d_b.jpg",
+     "w": 1024,
+     "h": 683,
+     "hash": "ced252c3725f2b88",
+     "query": "Chicken",
+     "source": "openverse",
+     "licence": "Public Domain Mark",
+     "provider": "flickr",
+     "cell": "006-D2"
+    },
+    {
+     "id": "36aab530-62cb-4638-89f4-1648e31af572",
+     "page": "https://www.flickr.com/photos/123529748@N03/18092872879",
+     "user": "Cole Kennedy",
+     "tags": "food, manhattan, pizza, BBQ Chicken Pizza",
+     "large": "https://live.staticflickr.com/8769/18092872879_7b093039ed_b.jpg",
+     "w": 1024,
+     "h": 1024,
+     "hash": "a8a94d2d6e6729d2",
+     "query": "Chicken",
+     "source": "openverse",
+     "licence": "Public Domain Mark",
+     "provider": "flickr",
+     "cell": "006-D3"
+    },
+    {
+     "id": "428ef25f-96e1-4a02-9f61-b0a2352cebc1",
+     "page": "https://www.flickr.com/photos/38451115@N04/4536306282",
+     "user": "pasukaru76",
+     "tags": "hardsuit, lego, moc, sigma105mm, space, Chicken Stomper",
+     "large": "https://live.staticflickr.com/4016/4536306282_4bce4f8eed_b.jpg",
+     "w": 1024,
+     "h": 683,
+     "hash": "b8cdc794c34a87e8",
+     "query": "Chicken",
+     "source": "openverse",
+     "licence": "CC0",
+     "provider": "flickr",
+     "cell": "006-D4"
+    },
+    {
+     "id": "b8b0a6a3-d4d1-4118-9bce-9b8ee937b2b4",
+     "page": "https://www.flickr.com/photos/38451115@N04/4512820072",
+     "user": "pasukaru76",
+     "tags": "bitterpill, futuron, lego, mecha, moc, sigma105mm, space, walker, Neo Futuron Chicken Walker",
+     "large": "https://live.staticflickr.com/2729/4512820072_8eccb99a9b_b.jpg",
+     "w": 1024,
+     "h": 1024,
+     "hash": "b0687ac74b3cc71c",
+     "query": "Chicken",
+     "source": "openverse",
+     "licence": "CC0",
+     "provider": "flickr",
+     "cell": "006-D5"
+    },
+    {
+     "id": "ecaebb66-e812-402d-9574-4d826cadf1e6",
+     "page": "https://www.flickr.com/photos/38451115@N04/4295878385",
+     "user": "pasukaru76",
+     "tags": "chicken, lego, microscale, moc, robot, sigma105mm, space, Space Chicken",
+     "large": "https://live.staticflickr.com/2739/4295878385_1e9de7936f_b.jpg",
+     "w": 1024,
+     "h": 1024,
+     "hash": "e06e9e97e9913468",
+     "query": "Chicken",
+     "source": "openverse",
+     "licence": "CC0",
+     "provider": "flickr",
+     "cell": "006-D6"
+    }
+   ]
+  }
+ },
+ "diagnostics": [
+  {
+   "query": "Fish",
+   "hits": 20
+  },
+  {
+   "query": "Aloo gobi, potato and cauliflower",
+   "hits": 0
+  },
+  {
+   "query": "aloo gobi",
+   "hits": 3
+  },
+  {
+   "fetch_error": "HTTPError 424"
+  },
+  {
+   "fetch_error": "HTTPError 424"
+  },
+  {
+   "fetch_error": "HTTPError 424"
+  },
+  {
+   "query": "potato curry",
+   "hits": 20
+  },
+  {
+   "query": "Avocado toast",
+   "hits": 20
+  },
+  {
+   "query": "Smoky aubergine dip plate",
+   "hits": 0
+  },
+  {
+   "query": "baba ganoush",
+   "hits": 3
+  },
+  {
+   "query": "aubergine dip",
+   "hits": 1
+  },
+  {
+   "query": "Baked brie",
+   "hits": 1
+  },
+  {
+   "fetch_error": "HTTPError 424"
+  },
+  {
+   "query": "baked brie honey",
+   "hits": 0
+  },
+  {
+   "query": "brie dip",
+   "hits": 2
+  },
+  {
+   "query": "Baked tortellini",
+   "hits": 1
+  },
+  {
+   "query": "baked tortellini tomato",
+   "hits": 0
+  },
+  {
+   "query": "filled pasta filled pasta",
+   "hits": 10
+  },
+  {
+   "query": "Banana oat pancakes",
+   "hits": 1
+  },
+  {
+   "query": "banana oat pancakes",
+   "hits": 1
+  },
+  {
+   "query": "banana pancakes",
+   "hits": 18
+  },
+  {
+   "fetch_error": "HTTPError 424"
+  },
+  {
+   "query": "Black bean soup",
+   "hits": 19
+  },
+  {
+   "query": "Black pepper beef",
+   "hits": 20
+  },
+  {
+   "fetch_error": "HTTPError 424"
+  },
+  {
+   "fetch_error": "HTTPError 424"
+  },
+  {
+   "fetch_error": "HTTPError 424"
+  },
+  {
+   "fetch_error": "HTTPError 424"
+  },
+  {
+   "fetch_error": "HTTPError 424"
+  },
+  {
+   "fetch_error": "HTTPError 424"
+  },
+  {
+   "fetch_error": "HTTPError 424"
+  },
+  {
+   "fetch_error": "HTTPError 424"
+  },
+  {
+   "fetch_error": "HTTPError 424"
+  },
+  {
+   "fetch_error": "HTTPError 424"
+  },
+  {
+   "fetch_error": "HTTPError 424"
+  },
+  {
+   "fetch_error": "HTTPError 424"
+  },
+  {
+   "fetch_error": "HTTPError 424"
+  },
+  {
+   "fetch_error": "HTTPError 424"
+  },
+  {
+   "fetch_error": "HTTPError 424"
+  },
+  {
+   "fetch_error": "HTTPError 424"
+  },
+  {
+   "fetch_error": "HTTPError 424"
+  },
+  {
+   "fetch_error": "HTTPError 424"
+  },
+  {
+   "fetch_error": "HTTPError 424"
+  },
+  {
+   "fetch_error": "HTTPError 424"
+  },
+  {
+   "query": "black pepper beef",
+   "hits": 20
+  },
+  {
+   "fetch_error": "HTTPError 424"
+  },
+  {
+   "fetch_error": "HTTPError 424"
+  },
+  {
+   "fetch_error": "HTTPError 424"
+  },
+  {
+   "fetch_error": "HTTPError 424"
+  },
+  {
+   "fetch_error": "HTTPError 424"
+  },
+  {
+   "fetch_error": "HTTPError 424"
+  },
+  {
+   "fetch_error": "HTTPError 424"
+  },
+  {
+   "fetch_error": "HTTPError 424"
+  },
+  {
+   "fetch_error": "HTTPError 424"
+  },
+  {
+   "fetch_error": "HTTPError 424"
+  },
+  {
+   "fetch_error": "HTTPError 424"
+  },
+  {
+   "fetch_error": "HTTPError 424"
+  },
+  {
+   "fetch_error": "HTTPError 424"
+  },
+  {
+   "fetch_error": "HTTPError 424"
+  },
+  {
+   "fetch_error": "HTTPError 424"
+  },
+  {
+   "fetch_error": "HTTPError 424"
+  },
+  {
+   "fetch_error": "HTTPError 424"
+  },
+  {
+   "fetch_error": "HTTPError 424"
+  },
+  {
+   "fetch_error": "HTTPError 424"
+  },
+  {
+   "fetch_error": "HTTPError 424"
+  },
+  {
+   "query": "beef steak stir fry",
+   "hits": 0
+  },
+  {
+   "query": "Brazilian black beans and rice",
+   "hits": 0
+  },
+  {
+   "query": "brazilian black beans rice",
+   "hits": 0
+  },
+  {
+   "query": "beans legumes",
+   "hits": 20
+  },
+  {
+   "query": "Bresaola salad",
+   "hits": 0
+  },
+  {
+   "query": "bresaola fennel orange salad",
+   "hits": 0
+  },
+  {
+   "query": "bresaola salad",
+   "hits": 0
+  },
+  {
+   "query": "Bresaola rolls",
+   "hits": 0
+  },
+  {
+   "query": "bresaola rolls soft cheese",
+   "hits": 0
+  },
+  {
+   "query": "bresaola meat plate",
+   "hits": 0
+  },
+  {
+   "query": "Bresaola",
+   "hits": 4
+  },
+  {
+   "query": "bresaola rucola",
+   "hits": 2
+  },
+  {
+   "query": "bresaola salad",
+   "hits": 0
+  },
+  {
+   "query": "Brie and apple tartine",
+   "hits": 0
+  },
+  {
+   "query": "brie apple tartine",
+   "hits": 0
+  },
+  {
+   "query": "bread toast",
+   "hits": 20
+  },
+  {
+   "fetch_error": "HTTPError 424"
+  },
+  {
+   "fetch_error": "HTTPError 424"
+  },
+  {
+   "query": "Toast",
+   "hits": 20
+  },
+  {
+   "query": "Burgers alla pizzaiola",
+   "hits": 0
+  },
+  {
+   "query": "burger pizzaiola",
+   "hits": 0
+  },
+  {
+   "query": "burger meat plate",
+   "hits": 8
+  },
+  {
+   "query": "Guacamole rice bowl",
+   "hits": 0
+  },
+  {
+   "query": "burrito bowl",
+   "hits": 3
+  },
+  {
+   "fetch_error": "HTTPError 424"
+  },
+  {
+   "query": "avocado bowl",
+   "hits": 20
+  },
+  {
+   "query": "Cabbage and mushroom stew",
+   "hits": 0
+  },
+  {
+   "query": "cabbage mushroom stew",
+   "hits": 0
+  },
+  {
+   "query": "cabbage stew",
+   "hits": 20
+  },
+  {
+   "fetch_error": "HTTPError 424"
+  },
+  {
+   "query": "Cacio e pepe",
+   "hits": 4
+  },
+  {
+   "fetch_error": "HTTPError 424"
+  },
+  {
+   "query": "cacio e pepe",
+   "hits": 4
+  },
+  {
+   "fetch_error": "HTTPError 424"
+  },
+  {
+   "query": "dry pasta pasta",
+   "hits": 15
+  },
+  {
+   "query": "Caldo verde",
+   "hits": 0
+  },
+  {
+   "query": "caldo verde",
+   "hits": 0
+  },
+  {
+   "query": "potato soup",
+   "hits": 20
+  },
+  {
+   "fetch_error": "HTTPError 424"
+  },
+  {
+   "fetch_error": "HTTPError 424"
+  },
+  {
+   "fetch_error": "HTTPError 424"
+  },
+  {
+   "query": "Caribbean rice and peas",
+   "hits": 0
+  },
+  {
+   "query": "caribbean rice and peas",
+   "hits": 0
+  },
+  {
+   "query": "rice rice",
+   "hits": 20
+  },
+  {
+   "query": "Spiced cauliflower and chickpea tray bake",
+   "hits": 0
+  },
+  {
+   "query": "cauliflower chickpea tray",
+   "hits": 0
+  },
+  {
+   "query": "cauliflower tray bake",
+   "hits": 0
+  },
+  {
+   "query": "Stir-fried cauliflower",
+   "hits": 1
+  },
+  {
+   "query": "cauliflower soy garlic",
+   "hits": 0
+  },
+  {
+   "query": "cauliflower stir fry",
+   "hits": 1
+  },
+  {
+   "fetch_error": "HTTPError 424"
+  },
+  {
+   "query": "Chicken",
+   "hits": 20
+  }
+ ]
+}
