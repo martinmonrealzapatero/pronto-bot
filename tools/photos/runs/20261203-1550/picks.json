@@ -1,0 +1,101 @@
+{
+ "candidates": "tools/photos/runs/20261203-1550/candidates.json",
+ "picks": {
+  "roast_chicken_root_veg": {
+   "cell": "001-B5",
+   "reason": "clear"
+  },
+  "korean_braised_chicken": {
+   "cell": "002-A2",
+   "reason": "close"
+  },
+  "lentil_feta_salad": {
+   "cell": "002-C5",
+   "reason": "close"
+  },
+  "risotto_funghi": {
+   "cell": "002-D2",
+   "reason": "clear"
+  },
+  "argentinian_beef_empanadas": {
+   "cell": "003-B2",
+   "reason": "clear"
+  },
+  "smoky_pork_paprika_potatoes": {
+   "cell": "004-A2",
+   "reason": "close"
+  },
+  "bacalhau_bake": {
+   "cell": "004-B2",
+   "reason": "close"
+  },
+  "frittata_mortadella_potatoes": {
+   "cell": "004-C4",
+   "reason": "close"
+  },
+  "irish_salmon_champ": {
+   "cell": "005-A1",
+   "reason": "clear"
+  },
+  "prawn_kiwi_avocado_salad": {
+   "cell": "005-B4",
+   "reason": "close"
+  },
+  "parmigiana": {
+   "cell": "005-C4",
+   "reason": "close"
+  },
+  "pasta_zucca_salsiccia": {
+   "cell": "005-D5",
+   "reason": "close"
+  },
+  "butter_chicken": {
+   "cell": "006-D1",
+   "reason": "clear"
+  },
+  "caponata_chickpeas": {
+   "cell": null,
+   "reason": "none fit"
+  },
+  "croque_monsieur": {
+   "cell": null,
+   "reason": "none fit"
+  },
+  "turkey_pesto_wrap": {
+   "cell": null,
+   "reason": "none fit"
+  },
+  "pasta_e_ceci": {
+   "cell": null,
+   "reason": "none fit"
+  },
+  "nicoise_pasta_salad": {
+   "cell": null,
+   "reason": "none fit"
+  },
+  "pisto_with_eggs": {
+   "cell": null,
+   "reason": "none fit"
+  },
+  "indonesian_chicken_satay": {
+   "cell": null,
+   "reason": "none fit"
+  },
+  "pasta_ceci_rosmarino_spinaci": {
+   "cell": null,
+   "reason": "none fit"
+  },
+  "orecchiette_broccoli": {
+   "cell": null,
+   "reason": "none fit"
+  },
+  "vietnamese_beef_noodle_salad": {
+   "cell": null,
+   "reason": "none fit"
+  },
+  "dal_tadka": {
+   "cell": null,
+   "reason": "none fit"
+  }
+ }
+}
