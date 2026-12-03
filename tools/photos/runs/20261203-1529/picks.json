@@ -1,0 +1,101 @@
+{
+ "candidates": "tools/photos/runs/20261203-1529/candidates.json",
+ "picks": {
+  "ricotta_apple_honey_toast": {
+   "cell": "001-A5",
+   "reason": "close"
+  },
+  "tuna_bean_salad": {
+   "cell": "001-B1",
+   "reason": "close"
+  },
+  "pasta_broccoli_salmone": {
+   "cell": "001-C2",
+   "reason": "clear"
+  },
+  "smoked_salmon_rye_cucumber": {
+   "cell": "001-D4",
+   "reason": "clear"
+  },
+  "scrambled_eggs_spinach_toast": {
+   "cell": "002-A5",
+   "reason": "close"
+  },
+  "hummus_egg_veg_plate": {
+   "cell": "002-D5",
+   "reason": "close"
+  },
+  "turkey_meatballs_tomato": {
+   "cell": "003-B2",
+   "reason": "close"
+  },
+  "poulet_moutarde": {
+   "cell": "004-C5",
+   "reason": "close"
+  },
+  "vegetable_pulao": {
+   "cell": "004-D1",
+   "reason": "clear"
+  },
+  "burger_pitta_tzatziki": {
+   "cell": "005-A3",
+   "reason": "close"
+  },
+  "goan_fish_curry": {
+   "cell": "005-B2",
+   "reason": "clear"
+  },
+  "georgian_aubergine_bean_salad": {
+   "cell": "005-C5",
+   "reason": "clear"
+  },
+  "trout_style_fish_leeks": {
+   "cell": "006-A2",
+   "reason": "close"
+  },
+  "avocado_egg_toast": {
+   "cell": null,
+   "reason": "runny-looking yolks"
+  },
+  "fregola_clams_style_prawns": {
+   "cell": null,
+   "reason": "no prawns in any"
+  },
+  "cauliflower_chickpea_tray": {
+   "cell": null,
+   "reason": "none fit"
+  },
+  "salmon_panzanella": {
+   "cell": null,
+   "reason": "runny egg or wrong dish"
+  },
+  "filipino_chicken_sinigang_style": {
+   "cell": null,
+   "reason": "lookalike soup"
+  },
+  "persian_chicken_rice_herbs": {
+   "cell": null,
+   "reason": "lookalike (biryani)"
+  },
+  "aloo_gobi": {
+   "cell": null,
+   "reason": "none fit"
+  },
+  "panino_salame": {
+   "cell": null,
+   "reason": "none fit"
+  },
+  "pasta_gorgonzola_walnuts": {
+   "cell": null,
+   "reason": "none fit"
+  },
+  "leeks_ham_gratin": {
+   "cell": null,
+   "reason": "none fit"
+  },
+  "caldo_verde": {
+   "cell": null,
+   "reason": "lookalike soup"
+  }
+ }
+}
