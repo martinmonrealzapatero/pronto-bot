@@ -78,6 +78,8 @@ def search_openverse(q):
             for h in res:
                 if (h.get("license") or "").lower() not in ("cc0", "pdm"):
                     continue
+                if (h.get("provider") or "").lower() == "flickr":
+                    continue  # Flickr refuses downloads from the publish step (HTTP 403)
                 out.append({"id": h["id"], "pageURL": h.get("foreign_landing_url") or "", "user": h.get("creator") or "",
                             "tags": ", ".join([t.get("name", "") for t in h.get("tags") or []] + [h.get("title") or ""]),
                             "largeImageURL": h["url"], "webformatURL": f"https://api.openverse.org/v1/images/{h['id']}/thumb/",
