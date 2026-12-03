@@ -1,0 +1,1569 @@
+{
+ "recipes": [
+  {
+   "id": "pizzoccheri-light",
+   "title": "Buckwheat pasta with cabbage and potatoes (pizzoccheri style)",
+   "cuisine": "italian",
+   "region": "Valtellina",
+   "kind": "pasta",
+   "minutes": 35,
+   "difficulty": "easy",
+   "technique": "boil",
+   "moods": [
+    "warm",
+    "hearty",
+    "cosy"
+   ],
+   "foods": [
+    "dry_pasta",
+    "cabbage",
+    "potato",
+    "hard_cheese",
+    "garlic"
+   ],
+   "extras": [
+    "sage"
+   ],
+   "swaps": [
+    {
+     "from": "cabbage",
+     "to": "spinach"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "gluten",
+    "milk"
+   ],
+   "steps": [
+    "Boil the cubed potato 5 minutes, add the shredded cabbage and the pasta and cook until the pasta is done.",
+    "Warm sliced garlic and sage in a little oil.",
+    "Drain, layer with the grated cheese and pour over the garlic oil."
+   ],
+   "photo_key": "pizzoccheri_light"
+  },
+  {
+   "id": "cassoeula-light",
+   "title": "Pork and savoy cabbage stew (cassoeula style)",
+   "cuisine": "italian",
+   "region": "Lombardy",
+   "kind": "stew",
+   "minutes": 60,
+   "difficulty": "medium",
+   "technique": "simmer",
+   "moods": [
+    "warm",
+    "hearty",
+    "cosy",
+    "festive"
+   ],
+   "foods": [
+    "pork_loin",
+    "sausage",
+    "cabbage",
+    "carrot",
+    "celery",
+    "onion"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "pork_loin",
+     "to": "chicken_thighs"
+    }
+   ],
+   "diets": [],
+   "allergens": [
+    "celery"
+   ],
+   "steps": [
+    "Brown the pork pieces and sausage; lift out.",
+    "Soften the onion, carrot and celery 8 minutes.",
+    "Return the meat with the shredded cabbage and a splash of water; cover and cook 45 minutes until the meat is cooked through and the cabbage is soft."
+   ],
+   "photo_key": "cassoeula_light"
+  },
+  {
+   "id": "risotto-zucchine-gamberi",
+   "title": "Courgette and prawn risotto",
+   "cuisine": "italian",
+   "region": "Liguria",
+   "kind": "risotto",
+   "minutes": 30,
+   "difficulty": "easy",
+   "technique": "simmer",
+   "moods": [
+    "warm",
+    "creamy",
+    "light"
+   ],
+   "foods": [
+    "rice",
+    "courgette",
+    "prawns",
+    "onion",
+    "stock"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "prawns",
+     "to": "peas"
+    }
+   ],
+   "diets": [
+    "pescatarian",
+    "halal"
+   ],
+   "allergens": [
+    "crustaceans",
+    "gluten",
+    "celery"
+   ],
+   "steps": [
+    "Soften the onion, add the rice and toast 1 minute.",
+    "Add hot stock a ladle at a time, stirring, for 16 minutes, with the diced courgette after 8.",
+    "Add the prawns for the last 4 minutes until opaque all the way through."
+   ],
+   "photo_key": "risotto_zucchine_gamberi"
+  },
+  {
+   "id": "orecchiette-broccoli",
+   "title": "Orecchiette with broccoli and chickpeas",
+   "cuisine": "italian",
+   "region": "Puglia",
+   "kind": "pasta",
+   "minutes": 25,
+   "difficulty": "easy",
+   "technique": "boil",
+   "moods": [
+    "warm",
+    "hearty"
+   ],
+   "foods": [
+    "dry_pasta",
+    "broccoli",
+    "chickpeas",
+    "garlic"
+   ],
+   "extras": [
+    "chilli"
+   ],
+   "swaps": [
+    {
+     "from": "chickpeas",
+     "to": "sausage"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "vegan",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "gluten"
+   ],
+   "steps": [
+    "Boil the pasta with the broccoli florets for the last 6 minutes.",
+    "Warm sliced garlic and chilli in oil and add the drained chickpeas.",
+    "Drain the pasta and broccoli and toss everything together with a splash of the water."
+   ],
+   "photo_key": "orecchiette_broccoli"
+  },
+  {
+   "id": "pasta-fagioli-veneta",
+   "title": "Pasta and beans (pasta e fagioli)",
+   "cuisine": "italian",
+   "region": "Veneto",
+   "kind": "soup",
+   "minutes": 35,
+   "difficulty": "easy",
+   "technique": "simmer",
+   "moods": [
+    "warm",
+    "cosy",
+    "hearty",
+    "comfort"
+   ],
+   "foods": [
+    "dry_pasta",
+    "beans",
+    "carrot",
+    "celery",
+    "onion",
+    "passata"
+   ],
+   "extras": [
+    "rosemary"
+   ],
+   "swaps": [],
+   "diets": [
+    "vegetarian",
+    "vegan",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "gluten",
+    "celery"
+   ],
+   "steps": [
+    "Soften the onion, carrot and celery in oil 8 minutes.",
+    "Add the beans, passata, rosemary and water; simmer 15 minutes and mash a few beans.",
+    "Add small pasta and cook until tender, adding water if needed."
+   ],
+   "photo_key": "pasta_fagioli_veneta"
+  },
+  {
+   "id": "caponata-chickpeas",
+   "title": "Sicilian aubergine caponata with chickpeas",
+   "cuisine": "italian",
+   "region": "Sicily",
+   "kind": "stew",
+   "minutes": 35,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "warm",
+    "zesty"
+   ],
+   "foods": [
+    "aubergine",
+    "celery",
+    "onion",
+    "tomato",
+    "chickpeas",
+    "olives",
+    "vinegar"
+   ],
+   "extras": [
+    "capers"
+   ],
+   "swaps": [],
+   "diets": [
+    "vegetarian",
+    "vegan",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "celery",
+    "sulphites"
+   ],
+   "steps": [
+    "Fry the diced aubergine in oil until soft; lift out.",
+    "Soften the onion and celery 6 minutes, add the chopped tomato for 5.",
+    "Return the aubergine with the chickpeas, olives, capers and a splash of vinegar; cook 5 minutes."
+   ],
+   "photo_key": "caponata_chickpeas"
+  },
+  {
+   "id": "pesce-spada-style-tuna-pasta",
+   "title": "Pasta with tuna, cherry tomatoes and olives",
+   "cuisine": "italian",
+   "region": "Sicily",
+   "kind": "pasta",
+   "minutes": 20,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "warm",
+    "quick",
+    "fresh"
+   ],
+   "foods": [
+    "dry_pasta",
+    "tuna_tin",
+    "cherry_tomato",
+    "olives",
+    "rocket"
+   ],
+   "extras": [
+    "capers"
+   ],
+   "swaps": [],
+   "diets": [
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "gluten",
+    "fish"
+   ],
+   "steps": [
+    "Boil the pasta.",
+    "Split the cherry tomatoes and cook them in oil 5 minutes with the olives and capers.",
+    "Toss in the drained tuna, the pasta and the rocket."
+   ],
+   "photo_key": "pesce_spada_style_tuna_pasta"
+  },
+  {
+   "id": "polenta-mushroom-sausage",
+   "title": "Polenta with mushrooms and sausage",
+   "cuisine": "italian",
+   "region": "Piedmont",
+   "kind": "meat_plate",
+   "minutes": 30,
+   "difficulty": "easy",
+   "technique": "simmer",
+   "moods": [
+    "warm",
+    "comfort",
+    "hearty",
+    "cosy"
+   ],
+   "foods": [
+    "sausage",
+    "mushroom",
+    "onion",
+    "parmesan",
+    "spinach"
+   ],
+   "extras": [
+    "polenta"
+   ],
+   "swaps": [
+    {
+     "from": "sausage",
+     "to": "beans"
+    }
+   ],
+   "diets": [],
+   "allergens": [
+    "milk"
+   ],
+   "steps": [
+    "Cook the polenta in salted water, stirring, until thick.",
+    "Fry crumbled sausage with the onion until cooked through, no pink.",
+    "Add the mushrooms for 6 minutes and the spinach until wilted.",
+    "Stir the parmesan into the polenta and top with the sausage."
+   ],
+   "photo_key": "polenta_mushroom_sausage"
+  },
+  {
+   "id": "chicken-peperonata",
+   "title": "Chicken with peperonata",
+   "cuisine": "italian",
+   "region": "Piedmont",
+   "kind": "meat_plate",
+   "minutes": 35,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "warm",
+    "comfort",
+    "high_protein"
+   ],
+   "foods": [
+    "chicken_breast",
+    "bell_pepper",
+    "onion",
+    "tomato",
+    "potato"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "chicken_breast",
+     "to": "turkey"
+    }
+   ],
+   "diets": [
+    "halal",
+    "kosher"
+   ],
+   "allergens": [],
+   "steps": [
+    "Roast cubed potato at 200°C for 25 minutes.",
+    "Cook the sliced peppers and onion in oil 15 minutes, add the chopped tomato for 5.",
+    "Cook the chicken in a pan 6 minutes a side until cooked through and serve on the peppers."
+   ],
+   "photo_key": "chicken_peperonata"
+  },
+  {
+   "id": "fregola-clams-style-prawns",
+   "title": "Fregola-style couscous with prawns and tomato",
+   "cuisine": "italian",
+   "region": "Sardinia",
+   "kind": "stew",
+   "minutes": 25,
+   "difficulty": "easy",
+   "technique": "simmer",
+   "moods": [
+    "warm",
+    "light",
+    "zesty"
+   ],
+   "foods": [
+    "couscous",
+    "prawns",
+    "cherry_tomato",
+    "garlic",
+    "parsley"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "prawns",
+     "to": "white_fish"
+    }
+   ],
+   "diets": [
+    "pescatarian",
+    "halal"
+   ],
+   "allergens": [
+    "gluten",
+    "crustaceans"
+   ],
+   "steps": [
+    "Cook the garlic and halved cherry tomatoes 5 minutes.",
+    "Add the prawns and cook until opaque all the way through.",
+    "Pour boiling water over the couscous, cover 5 minutes, fluff and stir it in with the parsley."
+   ],
+   "photo_key": "fregola_clams_style_prawns"
+  },
+  {
+   "id": "salmone-patate-limone",
+   "title": "Baked fish with lemon potatoes and green beans",
+   "cuisine": "italian",
+   "region": "Liguria",
+   "kind": "fish_plate",
+   "minutes": 35,
+   "difficulty": "easy",
+   "technique": "oven",
+   "moods": [
+    "warm",
+    "light",
+    "fresh"
+   ],
+   "foods": [
+    "white_fish",
+    "potato",
+    "green_beans",
+    "lemon"
+   ],
+   "extras": [
+    "oregano"
+   ],
+   "swaps": [
+    {
+     "from": "white_fish",
+     "to": "salmon"
+    }
+   ],
+   "diets": [
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "fish"
+   ],
+   "steps": [
+    "Roast thin potato slices with oil and oregano at 200°C for 20 minutes.",
+    "Lay the fish and green beans on top with lemon slices.",
+    "Bake 12 minutes until the fish flakes easily."
+   ],
+   "photo_key": "salmone_patate_limone"
+  },
+  {
+   "id": "canederli-in-brodo",
+   "title": "Bread dumplings with speck in broth (canederli)",
+   "cuisine": "italian",
+   "region": "Trentino",
+   "kind": "soup",
+   "minutes": 40,
+   "difficulty": "medium",
+   "technique": "simmer",
+   "moods": [
+    "warm",
+    "cosy",
+    "festive"
+   ],
+   "foods": [
+    "bread",
+    "speck",
+    "milk",
+    "eggs",
+    "stock",
+    "spinach"
+   ],
+   "extras": [
+    "chives"
+   ],
+   "swaps": [
+    {
+     "from": "speck",
+     "to": "spinach"
+    }
+   ],
+   "diets": [],
+   "allergens": [
+    "gluten",
+    "milk",
+    "eggs",
+    "celery"
+   ],
+   "steps": [
+    "Soak cubed stale bread in milk 10 minutes.",
+    "Mix in the beaten eggs, chopped speck and chives and shape firm balls.",
+    "Simmer them in stock 15 minutes until cooked through and set all the way; add the spinach for the last minute."
+   ],
+   "photo_key": "canederli_in_brodo"
+  },
+  {
+   "id": "scrambled-eggs-spinach-toast",
+   "title": "Scrambled eggs with spinach on toast",
+   "cuisine": "british",
+   "region": "UK",
+   "kind": "eggs",
+   "minutes": 10,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "warm",
+    "quick",
+    "high_protein"
+   ],
+   "foods": [
+    "eggs",
+    "spinach",
+    "sliced_bread",
+    "cherry_tomato"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "spinach",
+     "to": "mushroom"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "eggs",
+    "gluten"
+   ],
+   "steps": [
+    "Toast the bread.",
+    "Wilt the spinach in a pan.",
+    "Add the beaten eggs and stir over low heat until fully set, with no liquid left; serve with the halved tomatoes."
+   ],
+   "photo_key": "scrambled_eggs_spinach_toast"
+  },
+  {
+   "id": "avocado-egg-toast",
+   "title": "Avocado toast with hard-boiled egg",
+   "cuisine": "american",
+   "region": "US",
+   "kind": "toast",
+   "minutes": 15,
+   "difficulty": "easy",
+   "technique": "boil",
+   "moods": [
+    "fresh",
+    "quick",
+    "high_protein"
+   ],
+   "foods": [
+    "avocado",
+    "eggs",
+    "sliced_bread",
+    "cherry_tomato"
+   ],
+   "extras": [
+    "chilli"
+   ],
+   "swaps": [],
+   "diets": [
+    "vegetarian",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "eggs",
+    "gluten"
+   ],
+   "steps": [
+    "Boil the eggs 10 minutes until hard-boiled; cool and slice.",
+    "Toast the bread and mash the avocado on it.",
+    "Top with the egg, halved tomatoes and chilli."
+   ],
+   "photo_key": "avocado_egg_toast"
+  },
+  {
+   "id": "tuna-bean-salad",
+   "title": "Tuna, bean and red onion salad",
+   "cuisine": "italian",
+   "region": "Tuscany",
+   "kind": "salad",
+   "minutes": 10,
+   "difficulty": "easy",
+   "technique": "no_cook",
+   "moods": [
+    "cold",
+    "fresh",
+    "quick",
+    "high_protein"
+   ],
+   "foods": [
+    "tuna_tin",
+    "beans",
+    "onion",
+    "salad_leaves",
+    "cherry_tomato",
+    "lemon"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "beans",
+     "to": "chickpeas"
+    }
+   ],
+   "diets": [
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "fish"
+   ],
+   "steps": [
+    "Slice the onion very thin.",
+    "Toss the drained beans and tuna with the onion, leaves and halved tomatoes.",
+    "Dress with lemon and oil."
+   ],
+   "photo_key": "tuna_bean_salad"
+  },
+  {
+   "id": "chicken-couscous-salad",
+   "title": "Chicken couscous salad with cucumber and feta",
+   "cuisine": "middle_eastern",
+   "region": "Levant",
+   "kind": "salad",
+   "minutes": 25,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "fresh",
+    "light",
+    "high_protein"
+   ],
+   "foods": [
+    "chicken_breast",
+    "couscous",
+    "cucumber",
+    "cherry_tomato",
+    "feta",
+    "lemon"
+   ],
+   "extras": [
+    "mint"
+   ],
+   "swaps": [
+    {
+     "from": "feta",
+     "to": "chickpeas"
+    }
+   ],
+   "diets": [
+    "halal"
+   ],
+   "allergens": [
+    "gluten",
+    "milk"
+   ],
+   "steps": [
+    "Pour boiling water over the couscous, cover 5 minutes and fluff.",
+    "Cook the chicken in a pan 6 minutes a side until cooked through; slice.",
+    "Toss the couscous with diced cucumber, tomatoes, mint, lemon and oil; top with the chicken and feta."
+   ],
+   "photo_key": "chicken_couscous_salad"
+  },
+  {
+   "id": "prawn-broccoli-stir-fry",
+   "title": "Prawn and broccoli stir-fry with rice",
+   "cuisine": "chinese",
+   "region": "Guangdong",
+   "kind": "stir_fry",
+   "minutes": 20,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "warm",
+    "quick",
+    "light"
+   ],
+   "foods": [
+    "prawns",
+    "broccoli",
+    "carrot",
+    "soy_sauce",
+    "rice",
+    "garlic"
+   ],
+   "extras": [
+    "ginger"
+   ],
+   "swaps": [
+    {
+     "from": "prawns",
+     "to": "chicken_breast"
+    }
+   ],
+   "diets": [
+    "pescatarian",
+    "halal"
+   ],
+   "allergens": [
+    "crustaceans",
+    "soy",
+    "gluten"
+   ],
+   "steps": [
+    "Cook the rice.",
+    "Stir-fry the broccoli and sliced carrot 4 minutes with garlic and ginger.",
+    "Add the prawns and soy sauce and cook until the prawns are opaque all the way through."
+   ],
+   "photo_key": "prawn_broccoli_stir_fry"
+  },
+  {
+   "id": "turkey-meatballs-tomato",
+   "title": "Turkey meatballs in tomato sauce with green beans",
+   "cuisine": "italian",
+   "region": "Italy",
+   "kind": "meatballs",
+   "minutes": 30,
+   "difficulty": "easy",
+   "technique": "simmer",
+   "moods": [
+    "warm",
+    "comfort",
+    "high_protein"
+   ],
+   "foods": [
+    "turkey",
+    "passata",
+    "green_beans",
+    "onion",
+    "breadcrumbs",
+    "potato"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "turkey",
+     "to": "minced_beef"
+    }
+   ],
+   "diets": [
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "gluten"
+   ],
+   "steps": [
+    "Boil the cubed potato 12 minutes.",
+    "Mix the turkey mince with breadcrumbs and shape small balls.",
+    "Soften the onion, add the passata and the meatballs; simmer 15 minutes until cooked through.",
+    "Steam the green beans 6 minutes and serve together."
+   ],
+   "photo_key": "turkey_meatballs_tomato"
+  },
+  {
+   "id": "salmon-rice-bowl-veg",
+   "title": "Salmon rice bowl with cucumber and avocado",
+   "cuisine": "japanese",
+   "region": "Japan",
+   "kind": "bowl",
+   "minutes": 25,
+   "difficulty": "easy",
+   "technique": "oven",
+   "moods": [
+    "fresh",
+    "light",
+    "high_protein"
+   ],
+   "foods": [
+    "salmon",
+    "rice",
+    "cucumber",
+    "avocado",
+    "soy_sauce",
+    "carrot"
+   ],
+   "extras": [
+    "sesame seeds"
+   ],
+   "swaps": [
+    {
+     "from": "salmon",
+     "to": "tuna_tin"
+    }
+   ],
+   "diets": [
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "fish",
+    "soy",
+    "gluten",
+    "sesame"
+   ],
+   "steps": [
+    "Cook the rice.",
+    "Bake the salmon at 200°C for 12 minutes until it flakes easily.",
+    "Serve over the rice with sliced cucumber, avocado and grated carrot, a splash of soy sauce and sesame."
+   ],
+   "photo_key": "salmon_rice_bowl_veg"
+  },
+  {
+   "id": "chicken-fajita-tray",
+   "title": "Chicken fajita tray bake",
+   "cuisine": "mexican",
+   "region": "Mexico",
+   "kind": "tray_bake",
+   "minutes": 30,
+   "difficulty": "easy",
+   "technique": "oven",
+   "moods": [
+    "warm",
+    "spicy",
+    "smoky"
+   ],
+   "foods": [
+    "chicken_breast",
+    "bell_pepper",
+    "onion",
+    "flatbread",
+    "yogurt"
+   ],
+   "extras": [
+    "smoked paprika",
+    "cumin"
+   ],
+   "swaps": [
+    {
+     "from": "yogurt",
+     "to": "avocado"
+    }
+   ],
+   "diets": [
+    "halal"
+   ],
+   "allergens": [
+    "gluten",
+    "milk"
+   ],
+   "steps": [
+    "Toss chicken strips, sliced peppers and onion with oil, paprika and cumin in a tray.",
+    "Roast at 210°C for 20 minutes until the chicken is cooked through.",
+    "Serve in warm flatbreads with a spoon of yogurt."
+   ],
+   "photo_key": "chicken_fajita_tray"
+  },
+  {
+   "id": "egg-fried-rice-veg",
+   "title": "Egg fried rice with peas and carrot",
+   "cuisine": "chinese",
+   "region": "China",
+   "kind": "rice",
+   "minutes": 15,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "warm",
+    "quick",
+    "filling"
+   ],
+   "foods": [
+    "rice",
+    "eggs",
+    "peas",
+    "carrot",
+    "soy_sauce",
+    "onion"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "peas",
+     "to": "broccoli"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "eggs",
+    "soy",
+    "gluten"
+   ],
+   "steps": [
+    "Use cold cooked rice.",
+    "Stir-fry the onion, diced carrot and peas 4 minutes.",
+    "Push aside, scramble the eggs until fully set, then toss with the rice and soy sauce until piping hot."
+   ],
+   "photo_key": "egg_fried_rice_veg"
+  },
+  {
+   "id": "smoky-bean-chilli",
+   "title": "Smoky bean and pepper chilli",
+   "cuisine": "mexican",
+   "region": "Mexico",
+   "kind": "stew",
+   "minutes": 35,
+   "difficulty": "easy",
+   "technique": "simmer",
+   "moods": [
+    "warm",
+    "smoky",
+    "spicy",
+    "hearty"
+   ],
+   "foods": [
+    "beans",
+    "bell_pepper",
+    "chopped_tomatoes",
+    "onion",
+    "rice"
+   ],
+   "extras": [
+    "smoked paprika",
+    "cumin"
+   ],
+   "swaps": [],
+   "diets": [
+    "vegetarian",
+    "vegan",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [],
+   "steps": [
+    "Cook the rice.",
+    "Soften the onion and pepper 8 minutes with the spices.",
+    "Add the tomatoes and beans and simmer 20 minutes until thick."
+   ],
+   "photo_key": "smoky_bean_chilli"
+  },
+  {
+   "id": "smoky-pork-paprika-potatoes",
+   "title": "Smoky pork with paprika potatoes and cabbage",
+   "cuisine": "spanish",
+   "region": "Extremadura",
+   "kind": "meat_plate",
+   "minutes": 40,
+   "difficulty": "easy",
+   "technique": "oven",
+   "moods": [
+    "warm",
+    "smoky",
+    "hearty"
+   ],
+   "foods": [
+    "pork_loin",
+    "potato",
+    "cabbage",
+    "onion"
+   ],
+   "extras": [
+    "smoked paprika"
+   ],
+   "swaps": [
+    {
+     "from": "pork_loin",
+     "to": "chicken_thighs"
+    }
+   ],
+   "diets": [],
+   "allergens": [],
+   "steps": [
+    "Toss cubed potato and onion with oil and paprika and roast at 200°C for 25 minutes.",
+    "Cook the pork in a pan until cooked through, no pink (75°C inside).",
+    "Fry the shredded cabbage 5 minutes and serve together."
+   ],
+   "photo_key": "smoky_pork_paprika_potatoes"
+  },
+  {
+   "id": "festive-turkey-roast-veg",
+   "title": "Roast turkey breast with root vegetables",
+   "cuisine": "british",
+   "region": "UK",
+   "kind": "roast",
+   "minutes": 60,
+   "difficulty": "medium",
+   "technique": "oven",
+   "moods": [
+    "warm",
+    "festive",
+    "hearty"
+   ],
+   "foods": [
+    "turkey",
+    "potato",
+    "carrot",
+    "onion"
+   ],
+   "extras": [
+    "rosemary",
+    "thyme"
+   ],
+   "swaps": [
+    {
+     "from": "carrot",
+     "to": "pumpkin"
+    }
+   ],
+   "diets": [
+    "halal",
+    "kosher"
+   ],
+   "allergens": [],
+   "steps": [
+    "Toss chunks of potato, carrot and onion with oil and herbs in a tray.",
+    "Lay the turkey breast on top.",
+    "Roast at 190°C for 45 minutes until cooked through (75°C inside); rest 10 minutes."
+   ],
+   "photo_key": "festive_turkey_roast_veg"
+  },
+  {
+   "id": "german-chicken-cabbage-potato",
+   "title": "Chicken with braised red cabbage and potatoes",
+   "cuisine": "german",
+   "region": "Westphalia",
+   "kind": "meat_plate",
+   "minutes": 45,
+   "difficulty": "easy",
+   "technique": "simmer",
+   "moods": [
+    "warm",
+    "cosy",
+    "comfort"
+   ],
+   "foods": [
+    "chicken_thighs",
+    "cabbage",
+    "apple",
+    "potato",
+    "vinegar"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "chicken_thighs",
+     "to": "pork_loin"
+    }
+   ],
+   "diets": [
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "sulphites"
+   ],
+   "steps": [
+    "Cook the shredded cabbage with grated apple, a splash of vinegar and water, covered, 30 minutes.",
+    "Boil the potatoes 15 minutes.",
+    "Fry the chicken until cooked through (75°C inside) and serve together."
+   ],
+   "photo_key": "german_chicken_cabbage_potato"
+  },
+  {
+   "id": "persian-chicken-rice-herbs",
+   "title": "Persian herbed rice with chicken (sabzi polo)",
+   "cuisine": "persian",
+   "region": "Iran",
+   "kind": "rice",
+   "minutes": 40,
+   "difficulty": "easy",
+   "technique": "simmer",
+   "moods": [
+    "warm",
+    "fresh",
+    "comfort"
+   ],
+   "foods": [
+    "chicken_thighs",
+    "rice",
+    "spinach",
+    "parsley",
+    "onion"
+   ],
+   "extras": [
+    "dill",
+    "turmeric"
+   ],
+   "swaps": [],
+   "diets": [
+    "halal",
+    "kosher"
+   ],
+   "allergens": [],
+   "steps": [
+    "Cook the rice with turmeric, stirring in lots of chopped parsley, dill and spinach for the last 5 minutes.",
+    "Fry the onion and chicken pieces until the chicken is cooked through.",
+    "Serve the chicken over the herbed rice."
+   ],
+   "photo_key": "persian_chicken_rice_herbs"
+  },
+  {
+   "id": "persian-lentil-rice",
+   "title": "Persian lentils and rice with tomato salad",
+   "cuisine": "persian",
+   "region": "Iran",
+   "kind": "rice",
+   "minutes": 35,
+   "difficulty": "easy",
+   "technique": "simmer",
+   "moods": [
+    "warm",
+    "comfort"
+   ],
+   "foods": [
+    "lentils",
+    "rice",
+    "onion",
+    "tomato",
+    "cucumber"
+   ],
+   "extras": [
+    "cumin"
+   ],
+   "swaps": [],
+   "diets": [
+    "vegetarian",
+    "vegan",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [],
+   "steps": [
+    "Simmer the lentils 15 minutes, add the rice and cumin with water and cook covered 15 minutes.",
+    "Fry the onion until golden and spoon over.",
+    "Serve with a diced tomato and cucumber salad."
+   ],
+   "photo_key": "persian_lentil_rice"
+  },
+  {
+   "id": "peruvian-lomo-saltado-chicken",
+   "title": "Chicken lomo saltado",
+   "cuisine": "peruvian",
+   "region": "Lima",
+   "kind": "stir_fry",
+   "minutes": 30,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "warm",
+    "filling"
+   ],
+   "foods": [
+    "chicken_breast",
+    "onion",
+    "tomato",
+    "potato",
+    "soy_sauce",
+    "rice"
+   ],
+   "extras": [
+    "vinegar"
+   ],
+   "swaps": [
+    {
+     "from": "chicken_breast",
+     "to": "beef_steak"
+    }
+   ],
+   "diets": [
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "soy",
+    "gluten",
+    "sulphites"
+   ],
+   "steps": [
+    "Cook the rice and roast potato wedges at 210°C for 25 minutes.",
+    "Stir-fry the chicken strips until cooked through.",
+    "Add the onion and tomato wedges with soy sauce and a splash of vinegar for 3 minutes; serve with the potatoes and rice."
+   ],
+   "photo_key": "peruvian_lomo_saltado_chicken"
+  },
+  {
+   "id": "pasta-zucca-salsiccia",
+   "title": "Pasta with pumpkin and sausage",
+   "cuisine": "italian",
+   "region": "Lombardy",
+   "kind": "pasta",
+   "minutes": 30,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "warm",
+    "cosy",
+    "comfort"
+   ],
+   "foods": [
+    "dry_pasta",
+    "pumpkin",
+    "sausage",
+    "onion",
+    "spinach"
+   ],
+   "extras": [
+    "sage"
+   ],
+   "swaps": [
+    {
+     "from": "sausage",
+     "to": "chickpeas"
+    }
+   ],
+   "diets": [],
+   "allergens": [
+    "gluten"
+   ],
+   "steps": [
+    "Boil the pasta.",
+    "Fry crumbled sausage with the onion until cooked through, no pink.",
+    "Add diced pumpkin, sage and a splash of water; cook 12 minutes until soft.",
+    "Stir in the spinach and the drained pasta."
+   ],
+   "photo_key": "pasta_zucca_salsiccia"
+  },
+  {
+   "id": "farro-style-rice-salad-veg",
+   "title": "Rice salad with roasted vegetables and mozzarella",
+   "cuisine": "italian",
+   "region": "Emilia-Romagna",
+   "kind": "salad",
+   "minutes": 35,
+   "difficulty": "easy",
+   "technique": "oven",
+   "moods": [
+    "cold",
+    "fresh",
+    "filling"
+   ],
+   "foods": [
+    "rice",
+    "courgette",
+    "bell_pepper",
+    "cherry_tomato",
+    "mozzarella",
+    "basil"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "mozzarella",
+     "to": "chickpeas"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "milk"
+   ],
+   "steps": [
+    "Cook the rice and cool it.",
+    "Roast diced courgette and pepper at 210°C for 20 minutes.",
+    "Toss with the rice, halved tomatoes, torn mozzarella, basil and oil."
+   ],
+   "photo_key": "farro_style_rice_salad_veg"
+  },
+  {
+   "id": "trout-style-fish-leeks",
+   "title": "Fish with leeks and potatoes (lake style)",
+   "cuisine": "italian",
+   "region": "Lake Como",
+   "kind": "fish_plate",
+   "minutes": 35,
+   "difficulty": "easy",
+   "technique": "oven",
+   "moods": [
+    "warm",
+    "light",
+    "cosy"
+   ],
+   "foods": [
+    "white_fish",
+    "leek",
+    "potato",
+    "lemon",
+    "parsley"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "white_fish",
+     "to": "salmon"
+    }
+   ],
+   "diets": [
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "fish"
+   ],
+   "steps": [
+    "Roast thin potato slices and sliced leek with oil at 200°C for 20 minutes.",
+    "Lay the fish on top with lemon slices.",
+    "Bake 12 minutes until the fish flakes easily; finish with parsley."
+   ],
+   "photo_key": "trout_style_fish_leeks"
+  },
+  {
+   "id": "frittata-broccoli-ricotta",
+   "title": "Broccoli and ricotta frittata with salad",
+   "cuisine": "italian",
+   "region": "Italy",
+   "kind": "omelette",
+   "minutes": 25,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "warm",
+    "light",
+    "high_protein"
+   ],
+   "foods": [
+    "eggs",
+    "broccoli",
+    "ricotta",
+    "salad_leaves",
+    "cherry_tomato"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "broccoli",
+     "to": "courgette"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "eggs",
+    "milk"
+   ],
+   "steps": [
+    "Boil the broccoli florets 4 minutes and drain.",
+    "Beat the eggs, add the broccoli and spoons of ricotta, and cook in a pan on low, covered, until fully set, about 12 minutes.",
+    "Serve with the leaves and tomatoes."
+   ],
+   "photo_key": "frittata_broccoli_ricotta"
+  },
+  {
+   "id": "yogurt-kiwi-oat-crunch",
+   "title": "Yogurt with kiwi, orange and toasted oats",
+   "cuisine": "italian",
+   "region": "Italy",
+   "kind": "porridge",
+   "minutes": 10,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "fresh",
+    "sweet",
+    "quick"
+   ],
+   "foods": [
+    "yogurt",
+    "kiwi",
+    "orange",
+    "oats",
+    "honey"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "kiwi",
+     "to": "banana"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "milk",
+    "gluten"
+   ],
+   "steps": [
+    "Toast the oats in a dry pan with a little honey 3 minutes.",
+    "Spoon the yogurt into a bowl.",
+    "Top with sliced kiwi, orange segments and the oats."
+   ],
+   "photo_key": "yogurt_kiwi_oat_crunch"
+  },
+  {
+   "id": "ricotta-pancakes-berries",
+   "title": "Ricotta pancakes with strawberries",
+   "cuisine": "american",
+   "region": "US",
+   "kind": "pancakes",
+   "minutes": 20,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "warm",
+    "sweet",
+    "comfort"
+   ],
+   "foods": [
+    "ricotta",
+    "eggs",
+    "flour",
+    "milk",
+    "strawberries"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "strawberries",
+     "to": "banana"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "milk",
+    "eggs",
+    "gluten"
+   ],
+   "steps": [
+    "Whisk the ricotta, eggs, flour and milk into a thick batter.",
+    "Cook spoonfuls in a lightly oiled pan 2 to 3 minutes a side until set all the way through.",
+    "Serve with sliced strawberries."
+   ],
+   "photo_key": "ricotta_pancakes_berries"
+  },
+  {
+   "id": "bresaola-bean-lunch-bowl",
+   "title": "Bean, rocket and bresaola lunch bowl",
+   "cuisine": "italian",
+   "region": "Valtellina",
+   "kind": "bowl",
+   "minutes": 10,
+   "difficulty": "easy",
+   "technique": "no_cook",
+   "moods": [
+    "cold",
+    "fresh",
+    "quick",
+    "high_protein"
+   ],
+   "foods": [
+    "bresaola",
+    "beans",
+    "rocket",
+    "cherry_tomato",
+    "lemon"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "bresaola",
+     "to": "tuna_tin"
+    }
+   ],
+   "diets": [
+    "halal",
+    "kosher"
+   ],
+   "allergens": [],
+   "steps": [
+    "Toss the drained beans with rocket and halved tomatoes.",
+    "Dress with lemon and oil.",
+    "Top with the bresaola."
+   ],
+   "photo_key": "bresaola_bean_lunch_bowl"
+  },
+  {
+   "id": "cauliflower-chickpea-tray",
+   "title": "Spiced cauliflower and chickpea tray bake with yogurt",
+   "cuisine": "north_african",
+   "region": "Morocco",
+   "kind": "tray_bake",
+   "minutes": 35,
+   "difficulty": "easy",
+   "technique": "oven",
+   "moods": [
+    "warm",
+    "spicy"
+   ],
+   "foods": [
+    "cauliflower",
+    "chickpeas",
+    "onion",
+    "greek_yogurt",
+    "couscous"
+   ],
+   "extras": [
+    "cumin",
+    "harissa"
+   ],
+   "swaps": [],
+   "diets": [
+    "vegetarian",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "milk",
+    "gluten"
+   ],
+   "steps": [
+    "Toss cauliflower florets, chickpeas and onion with oil, cumin and harissa.",
+    "Roast at 210°C for 25 minutes.",
+    "Serve over couscous with a spoon of yogurt."
+   ],
+   "photo_key": "cauliflower_chickpea_tray"
+  }
+ ]
+}
