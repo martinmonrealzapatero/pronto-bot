@@ -1,43 +1,42 @@
-# Pronto / Tavola: handover (3 Dec 2026, 00:25 Rome)
+# Pronto / Tavola: handover (3 Dec 2026, 18:00 Rome)
 
 Read in this order: this file, then the project docs `pronto/task-recipes-photos.md` (its primary goal ranks first) and `pronto/task-recipes-photos-addendum.md` (wins over the task), `pronto/meal-scoring-design.md` (approved and live; its "Decisions" section wins), then the repo's CLAUDE.md. Martin's to-do and its pending list: `docs/plans/martin-todo.md` (the project copy is `pronto/martin-todo.md`).
 
-## Martin's standing decisions (2 Dec)
-- **Work autonomously.** Involve Martin only for money, how the app looks, or pivotal design or function decisions. He doesn't test on his phone: Claude verifies. **When his input is needed, send a push notification** (PushNotification tool).
-- **Deploys:** Claude deploys server changes itself when they pass every check, don't change how the app looks, and have a backup branch first. Push the branch `deploy/test-run` (normal push, never force); a database change goes in `.github/deploy-migration.txt` (leave the file empty for none). After a deploy, check `list_edge_functions` (versions go up) and the app smoke test (a 401 from `app` in the function logs).
-- **Paid re-checks are parked** until Martin says go (the 30-request real-model check, about $0.45 a run). Use the free stand-in (`pronto-model-main`) meanwhile.
+## Martin's standing decisions
+- **Work autonomously** (2 Dec). Involve Martin only for money, how the app looks, or pivotal design or function decisions. He doesn't test on his phone: Claude verifies. **When his input is needed, send a push notification.**
+- **Don't pay anything** (3 Dec, 16:27). The paid re-check (about $0.45) is paused; use the free stand-in (`pronto-model-main`).
+- **Deploys:** Claude deploys server changes itself when they pass every check, don't change how the app looks, and have a backup branch first. Push `deploy/test-run` (normal push, never force); a database change goes in `.github/deploy-migration.txt`. After a deploy, check `list_edge_functions` and the table.
 - Meal scoring approved (weights 35/20/14/11/10/10, healthy target 70%, time limit a hard rule, 6 candidates → best 3, "Use today" badge colour A).
 
+## Waiting on Martin
+- **Unsplash (push sent 3 Dec ~17:40):** its free API only allows hotlinking (no copies in our storage) plus a visible "Photo by X on Unsplash" credit with a link. That changes the look, so his call: add a credit line, or skip Unsplash. Nothing built for it. Note: the ~29 Kitchen photos Martin downloaded by hand from unsplash.com are fine (Unsplash License, no API).
+- Paid re-check: paused (no go).
+
 ## Live
-- **Recipe batch 06, deployed 2 Dec 22:50 UTC (commit eda6c23, migration 20261203000000_recipes_b06.sql):** 35 recipes, 262 in the table. coverage.md has no gaps left: all 100 foods in 4+ recipes, every cuisine with 4+ recipes has 4+ balanced. Backup branch `backup/2026-12-03-0000-before-recipes-b06` (e003e90).
-- **Recipe batch 07, deployed 2 Dec 23:05 UTC (commit d0bea85, migration 20261203010000_recipes_b07.sql):** 36 recipes, mostly balanced comfort, cosy and hearty dishes from the cuisines with few recipes (Spanish, Portuguese, German, Irish, Central and Eastern European, Indonesian, Filipino, Peruvian, Brazilian, Argentinian, Caribbean, West African, Persian, Georgian, Korean, Japanese, Indian, Thai). 298 in the table; 56% balanced. Backup `backup/2026-12-03-0010-before-recipes-b07` (94411a3). Note: the allergen word lists treat "coconut milk" as milk and tree nuts and "peanut butter" as milk, so those recipes carry the extra tags (safe direction; coconut dishes lose the vegan tag). Mirin isn't in the alcohol list; nikujaga was tagged kosher only by hand.
-- **Dish photos: 74 dishes in the library, 92 marked with no fitting photo** (7 runs judged on 2 Dec night: 10, 12, 14, 8, 10, 6 and 9 picked). Yield fell to about 1 in 3: Pixabay rarely has the exact dish. Picks kept in `tools/photos/runs/<stamp>/picks.json`; `tools/photos/picks.json` is empty between runs. Rules used: one clear dish, cooked eggs only (runny-looking yolks rejected), no raw meat, no padded or stretched images, "close" allowed when the dish is plainly the same kind.
-  - **Round procedure:** (1) copy library.json and rejected.json from principles-and-app into both photos/run and photos/publish (the publish run writes its library back over principles-and-app, so a stale library there loses entries); (2) `node --experimental-strip-types tools/photos/rank.ts`, first 24 keys into photos/run's queue.txt, with supabase/recipes/batches from deploy/test-run (fetch it first, or new dishes get no sheet); (3) push photos/run, wait about 1 minute, read the sheets on photos/sheets; (4) write picks.json plus the run's candidates.json under runs/<stamp>/, push photos/publish. The publish workflow now copies the two files onto principles-and-app instead of rebasing.
-  - **Next for photos:** a second source for the 92 rejected dishes (Martin's Unsplash key, calendar Thu 3 Dec 18:00, or Openverse), then rerun those keys.
-- **Base recipes feed the ideas, deployed 2 Dec 22:57 Rome (commit 73c4bde).** `_shared/base-recipes.ts` (pure) matches each kitchen food to the cookbook's 100 food keys (`_shared/food-keys.ts`, generated by `supabase/recipes/gen_food_keys.py` from foods.json; head noun wins, "Apple Greek yoghurt" → greek_yogurt) and picks up to 10 recipes: within the time limit, right slot (breakfast kinds only at breakfast, no desserts), nothing on the blocklist or refusals (title, foods, extras, steps and one word per allergen tag), not shown or cooked recently, at most 1 missing food (2 with buying), cuisine groups for requests ("Asian", "Mediterranean"), urgency first, at most 2 per cuisine and per kind, ties rotate by day. Listed in the prompt with the person's food numbers and what's missing; the model sets `base` to the id it built on (unlisted ids dropped). The balance tags still come from the model (guarded by code), because an adapted dish uses different foods. Logged in `ideas_scored`: `base_listed`, `base_used`, `base_shown` (counts only).
-  - Tests: `node --experimental-strip-types tools/recipes/base.test.ts` (32 pass; prints the picks for a request given as argument). Harness: `request_match.py` adds the same lines through `tools/recipes/base-cli.ts` (`BASE=0` turns them off).
-  - Free stand-in, 7 requests: all ideas meet the request; 14 of 42 built on a cookbook recipe; every base id was a listed one (`tests/real/results/standin-20261202-base/SCORES.md`). The session's safety check refused 3 stand-in launches (T01, T20, M01).
-  - **Not yet seen on a real request.** Check `select props from events where event='ideas_scored' and at > '2026-12-02 21:57+00'` (base_listed should be > 0) and the edge logs for "cookbook" errors.
-- **Recipe batch 05, deployed 2 Dec ~23:05 Rome (commit 6901942, migration 20261202230000_recipes_b05.sql):** 27 new recipes for the gaps (deli meats, cheeses, turkey, burger, fresh and filled pasta, pesto, smoked salmon, hummus, fruit breakfasts, balanced Chinese and Vietnamese, festive). 227 in the table, all tagged. The checker caught 15 near-duplicates of existing recipes; they were dropped. Chinese balanced is now 7 of 12.
-- **Meal scoring live since 2 Dec 19:02**; first real request 21:43: 6 candidates, 5 kept, best 3 shown, all 3 use the food due today, no errors.
-- "Use today" badge, step 1 ideas, photo pipeline: as before (see the 19:15 handover in git history).
-- Backups: branches `backup/2026-12-02-2215-before-base-recipes` (26c04d3) and `backup/2026-12-02-2310-before-recipes-b05` (73c4bde). The recipes table can be rebuilt from any earlier recipes migration (no personal data).
+- **Recipe batch 09, deployed 3 Dec 14:53 Rome (commit a40f5e5, migration 20261203140000_recipes_b09.sql):** 46 recipes in `supabase/recipes/b09_france_world.py`. **380 in the table (checked by SQL), 248 balanced (65%), no GAP lines.** Its helper `F()` takes diets and allergens from check.py's own rules (safe direction), drops kosher where meat meets dairy, and adds sulphites when a step uses vinegar. Backup `backup/2026-12-03-1500-before-recipes-b09` (edc6b4b).
+- Batches 06 to 08, base recipes in the ideas, meal scoring: as before (see git log and pronto/backups.md).
+- **Dish photos: 168 of 348 photo keys in the library, 180 marked with no fitting photo.** Every dish has now been judged once on Pixabay (runs 20261203-1529 to -1609, picks under `tools/photos/runs/<stamp>/`). Rules: one clear dish, cooked eggs only (runny-looking yolks rejected), no raw meat, no padded or stretched images, "close" allowed when plainly the same kind, and **one photo never stands for two dishes** (a hash check before each publish; two old duplicates removed: zuppa_lenticchie_zucca, tom_kha_gai).
+- **Kitchen food photos: 23 of the 100 common fridge foods published** (run 20261203-1613: onion to lemon in foods.json order; leek had no clean one). Stored at `foods/<key>/{l,m,s}.jpg` in the photos bucket, library keys `food_<key>` (kind "food"). Not wired into the app (that changes the look: mockup to Martin first).
+- The dish photo library is not yet wired into the app either (app still uses the bundled assets/dishes).
+
+## Photo tooling (branches photos/run and photos/publish)
+- `tools/photos/source.txt`: `pixabay` (default) or `openverse` (keyless, CC0 and public domain only, skips Flickr because it refuses downloads with 403; yield was 4 of 24, mostly poor).
+- Queue keys: a dish photo_key, or `food_<key>` for a fridge food (queries "<label> isolated", "fresh <label>", "<label>").
+- publish.py: records source and licence; a refused download is logged as "download refused" instead of stopping; waits and retries on HTTP 429. The workflow's push-back step now uses `checkout -f`, so an edited library.json (removals) goes through.
+- **Round procedure:** (1) copy library.json and rejected.json from principles-and-app into both worktrees; (2) queue 24 keys in photos/run and push; read sheets from photos/sheets; (3) write picks.json plus candidates.json under runs/<stamp>/, run the duplicate-hash check against the library, push photos/publish. Don't push photos/run and photos/publish at the same moment (Pixabay answered 429 once); leave about 3 minutes between photos/publish and deploy/test-run.
+- Ranked list of dish keys: `node --experimental-strip-types tools/photos/rank.ts` on deploy/test-run (copy the fresh library and rejected files next to it first).
 
 ## Next (no approval needed)
-1. **Photos:** 115 dishes still unjudged (rank.ts lists them); further Pixabay rounds give about 8 photos each. Better next step: a second photo source for the rejected ones (see Live).
-2. **Verify base recipes live** on the next real request (query above).
-3. **Next recipe batches (08 onwards):** volume toward the 800 in Phase 1 (298 now). Ideas: more Italian regional dishes (the pilot is in Milan), breakfasts and lunches, quick balanced dinners, festive (11) and smoky (8) moods. Write, `check.py`, `gen_sql.py` to a new migration, deploy.
-4. When base recipes have run on real requests, the paid re-check is the natural next step: ask Martin (about $0.45).
-
-## Waiting on Martin
-- Nothing blocking. Paid re-checks stay parked until he says go.
+1. **Kitchen food photos:** the other 77 fridge foods, foods.json order from `food_lemon` on (index 25 onwards), 24 per round; then leek again.
+2. **Recipe batch 10:** 380 now, Phase 1 aims at 800. Ideas: more French balanced (11 of 24), Italian balanced (55 of 112), breakfasts and lunches that the checker doesn't call near-duplicates, Japanese, Korean, Thai, Mexican.
+3. **Cooking-action step photos** (100 approved, `tools/step-photos`): needs a key; Pixabay could replace Pexels there (same procedure). Then mood photos.
+4. Dish photos for new batches as they are added (rank.ts lists the unjudged ones).
 
 ## Facts found
-- The cloud workspace can't reach supabase.co or photo sites. Read workflow results from the branches they push (`check/ideas-results`, `photos/sheets`, `photos/status`); the Supabase tools work for SQL, logs and function lists.
-- In a fresh session the repo first attaches read-only; Martin accepted push access on 2 Dec. Clone with `--depth 1`, then fetch `deploy/test-run` (main is far behind).
-- Force pushes are refused by the session's safety check: put new commits on top of the target branch (a separate `git worktree` works well).
-- `supabase secrets set` in Actions needs `--yes`. Deno can't be installed; use `node --experimental-strip-types --check` (no `!` non-null assertions in new files). The deploy has no type check, only the boot test.
+- The cloud workspace can't reach supabase.co or photo sites. Read workflow results from the branches they push (`photos/sheets`, `check/ideas-results`, `photos/status`); the Supabase tools work for SQL, logs and function lists. `gh secret list` is refused through the proxy.
+- In a fresh session clone with `--depth 1 -b deploy/test-run`; use separate `git worktree`s for photos/run and photos/publish. Force pushes are refused.
+- `supabase secrets set` in Actions needs `--yes`. Deno can't be installed; use `node --experimental-strip-types --check`.
 - Supabase `apply_migration` is refused; migrations go through the deploy workflow.
-- Run recipe batch scripts as `PYTHONDONTWRITEBYTECODE=1 python3 b0x.py` from supabase/recipes (with `-I` they can't import mk).
-- The `events` table columns are `event`, `at`, `props`, `participant_id`.
-- A deploy pushed while the photo publish workflow runs fails with "409 Function was deployed concurrently" (the publish rotates a function secret). Leave about 3 minutes between pushes to photos/publish and deploy/test-run; if it happens, `gh run rerun <id> --failed` fixes it.
+- Run recipe batch scripts as `PYTHONDONTWRITEBYTECODE=1 python3 b0x.py` from supabase/recipes.
+- A deploy pushed while the photo publish workflow runs fails with "409 Function was deployed concurrently"; `gh run rerun <id> --failed` fixes it, and also the occasional setup-cli rate limit.
+- Don't try to get around a site refusing downloads (for example with a browser-like user agent): the session's safety check refuses it, and rightly.

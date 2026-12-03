@@ -3,10 +3,17 @@
 Martin is out of usage. When he says to continue, start here. Add new requests below as he sends them.
 
 ## Pending list (kept up to date by Claude; newest decisions first)
-- **Parked until Martin says go: paid re-checks** (the 30-request check on the real model, about $0.45 each). The natural moment is now that base recipes feed the ideas.
+- **Needs Martin: Unsplash (3 Dec).** Its free API allows only linking to its photos (no copies in our storage) and needs a visible "Photo by X on Unsplash" credit with a link on each photo. That changes how the app looks. Options: add a small credit line on dish photos and hotlink, or skip Unsplash (Pixabay plus Openverse public-domain photos already cover 168 dishes). Nothing built for Unsplash until he decides.
+- **Parked until Martin says go: paid re-checks** (the 30-request check on the real model, about $0.45 each). Martin, 3 Dec: paused, don't pay anything.
 - **Martin's standing approvals (2 Dec):** Claude deploys server changes itself when they pass every check, don't change how the app looks, and have a backup branch first. Changes to the look: mockup to Martin first. Spending money: ask.
 - **Martin doesn't test on his phone; Claude verifies itself** and involves him only for money, the look, or pivotal design or function decisions.
 - Older open items: notifications that say what they're about (privacy sentence), Cook with me design, colour-coded buttons (later), Tally sign-up questions and privacy link.
+
+## 3 Dec afternoon
+- **Live 14:53 Rome:** recipe batch 09, 46 new recipes (380 in total, 65% balanced, no coverage gaps): French and Italian balanced dishes, breakfasts and lunches, festive and smoky dishes, and more Ethiopian, Caribbean, Argentinian, Georgian, Brazilian and Filipino. Backup branch backup/2026-12-03-1500-before-recipes-b09.
+- **Dish photos: 168 of 348 dishes now have their own photo** (was 74). Every dish has been judged once on Pixabay; 180 keep the fallback. Openverse (public domain and CC0 only, keyless) added as a second source: few good matches, and Flickr refuses downloads, so it now skips Flickr.
+- Two dishes shared one photo (lentil soup, chicken soup); fixed so each photo stands for one dish.
+- **Kitchen food photos started:** 23 of the 100 common fridge foods have a clean photo (one food, plain background), stored under foods/<key>/ in the photos bucket. Not shown in the app yet (wiring them in changes the look, so mockup first).
 
 ## 3 Dec, just after midnight
 - **Live ~22:50 UTC:** recipe batch 06, 35 new recipes (262 in total). Every one of the 100 common fridge foods is now in 4 or more recipes, and balanced Vietnamese and Scandinavian dishes are no longer short.
