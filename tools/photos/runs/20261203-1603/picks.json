@@ -1,0 +1,101 @@
+{
+ "candidates": "tools/photos/runs/20261203-1603/candidates.json",
+ "picks": {
+  "bibimbap": {
+   "cell": "001-A6",
+   "reason": "clear"
+  },
+  "portuguese_chicken_rice": {
+   "cell": "003-B2",
+   "reason": "clear"
+  },
+  "chili_con_carne": {
+   "cell": "003-C1",
+   "reason": "clear"
+  },
+  "cassoeula_light": {
+   "cell": "003-D5",
+   "reason": "close"
+  },
+  "thai_massaman_chicken": {
+   "cell": "004-A1",
+   "reason": "close"
+  },
+  "torta_salata_spinaci": {
+   "cell": "004-B1",
+   "reason": "clear"
+  },
+  "schnitzel": {
+   "cell": "004-C1",
+   "reason": "clear"
+  },
+  "indonesian_soto_ayam": {
+   "cell": "005-A2",
+   "reason": "close"
+  },
+  "yogurt_fruit_bowl": {
+   "cell": "005-B3",
+   "reason": "clear"
+  },
+  "vietnamese_chicken_cabbage_salad": {
+   "cell": "006-D5",
+   "reason": "close"
+  },
+  "irish_barley_vegetable_soup": {
+   "cell": null,
+   "reason": "none fit"
+  },
+  "german_lentil_stew": {
+   "cell": null,
+   "reason": "only a photo already used"
+  },
+  "gado_gado": {
+   "cell": null,
+   "reason": "none fit"
+  },
+  "peruvian_lomo_saltado_chicken": {
+   "cell": null,
+   "reason": "none fit"
+  },
+  "czech_potato_mushroom_soup": {
+   "cell": null,
+   "reason": "none fit"
+  },
+  "pasta_mortadella_pistachio": {
+   "cell": null,
+   "reason": "none fit"
+  },
+  "aji_de_gallina": {
+   "cell": null,
+   "reason": "none fit"
+  },
+  "caribbean_fish_pumpkin_curry": {
+   "cell": null,
+   "reason": "only a photo already used"
+  },
+  "swedish_turkey_meatballs_jam": {
+   "cell": null,
+   "reason": "none fit"
+  },
+  "amatriciana": {
+   "cell": null,
+   "reason": "none fit"
+  },
+  "smoky_turkey_pumpkin_stew": {
+   "cell": null,
+   "reason": "none fit"
+  },
+  "ethiopian_gomen_lentils": {
+   "cell": null,
+   "reason": "none fit"
+  },
+  "white_fish_provencal": {
+   "cell": null,
+   "reason": "none fit"
+  },
+  "patatas_bravas": {
+   "cell": null,
+   "reason": "runny-looking yolks"
+  }
+ }
+}
