@@ -129,7 +129,12 @@ def main():
         dish_words = set(words(r["title"])) | set(words(r["kind"].replace("_", " "))) | set(words(main_foods))
         picked = []
         if SOURCE == "openverse":
-            queries = [title, f"{main_foods} {r['kind'].replace('_', ' ')}"]
+            # Openverse matches all words, so keep queries short: the dish name before "with" or "(",
+            # the photo key, then the first food with the kind.
+            short = re.split(r"\(| with | in | on ", r["title"], 1)[0].strip()
+            keyq = " ".join(w for w in key.split("_") if w not in ("style", "light", "classic", "quick"))
+            first = r["foods"][0].replace("_", " ")
+            queries = list(dict.fromkeys([short, keyq, f"{first} {r['kind'].replace('_', ' ')}"]))
         for q in queries:
             for h in (search_openverse(q) if SOURCE == "openverse" else search(q)):
                 if h["id"] in seen_ids or (h.get("imageWidth") or 0) < MIN_W:
