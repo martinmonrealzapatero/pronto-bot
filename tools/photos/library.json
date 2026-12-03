@@ -89,6 +89,21 @@
    "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/banana_pancakes/s.jpg"
   }
  },
+ "bangers_mash": {
+  "author": "TheAndrasBarta",
+  "hash": "bf03540f492cdeb2",
+  "kind": "dish",
+  "licence": "Pixabay Content License",
+  "page": "https://pixabay.com/photos/bangers-mash-peas-gravy-sauce-2430853/",
+  "pixabay_id": 2430853,
+  "reason": "clear",
+  "source": "pixabay",
+  "urls": {
+   "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/bangers_mash/l.jpg",
+   "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/bangers_mash/m.jpg",
+   "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/bangers_mash/s.jpg"
+  }
+ },
  "banh_mi": {
   "author": "phuonghoangthuy",
   "hash": "dd1701b2c4da3cf8",
@@ -102,6 +117,21 @@
    "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/banh_mi/l.jpg",
    "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/banh_mi/m.jpg",
    "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/banh_mi/s.jpg"
+  }
+ },
+ "bbq_chicken_tray": {
+  "author": "LoboStudioHamburg",
+  "hash": "c4e06f44d529eaf1",
+  "kind": "dish",
+  "licence": "Pixabay Content License",
+  "page": "https://pixabay.com/photos/meat-barbecue-grill-bbq-barbeque-123668/",
+  "pixabay_id": 123668,
+  "reason": "close",
+  "source": "pixabay",
+  "urls": {
+   "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/bbq_chicken_tray/l.jpg",
+   "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/bbq_chicken_tray/m.jpg",
+   "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/bbq_chicken_tray/s.jpg"
   }
  },
  "bean_quesadilla": {
@@ -209,6 +239,21 @@
    "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/caprese/s.jpg"
   }
  },
+ "caribbean_channa_spinach": {
+  "author": "Adrega",
+  "hash": "9eb37a57620c649c",
+  "kind": "dish",
+  "licence": "Pixabay Content License",
+  "page": "https://pixabay.com/photos/food-naan-curry-asian-indian-2933528/",
+  "pixabay_id": 2933528,
+  "reason": "close",
+  "source": "pixabay",
+  "urls": {
+   "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/caribbean_channa_spinach/l.jpg",
+   "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/caribbean_channa_spinach/m.jpg",
+   "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/caribbean_channa_spinach/s.jpg"
+  }
+ },
  "cavolfiore_gratinato": {
   "author": "spyturbo30",
   "hash": "8149b3372b36ac2f",
@@ -239,6 +284,21 @@
    "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/chana_masala/s.jpg"
   }
  },
+ "cheeseburger": {
+  "author": "Engin_Akyurt",
+  "hash": "89971fce281375c6",
+  "kind": "dish",
+  "licence": "Pixabay Content License",
+  "page": "https://pixabay.com/photos/burger-bread-food-cheese-sandwich-4379863/",
+  "pixabay_id": 4379863,
+  "reason": "clear",
+  "source": "pixabay",
+  "urls": {
+   "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/cheeseburger/l.jpg",
+   "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/cheeseburger/m.jpg",
+   "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/cheeseburger/s.jpg"
+  }
+ },
  "chicken_adobo": {
   "author": "52600603",
   "hash": "ee9f1752aa88da44",
@@ -267,6 +327,21 @@
    "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/chicken_bulgogi/l.jpg",
    "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/chicken_bulgogi/m.jpg",
    "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/chicken_bulgogi/s.jpg"
+  }
+ },
+ "chicken_mushroom_green_beans": {
+  "author": "Huahom",
+  "hash": "b0a4afb7b2f0485a",
+  "kind": "dish",
+  "licence": "Pixabay Content License",
+  "page": "https://pixabay.com/photos/thai-basil-thai-ingredient-thai-food-2996229/",
+  "pixabay_id": 2996229,
+  "reason": "close",
+  "source": "pixabay",
+  "urls": {
+   "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/chicken_mushroom_green_beans/l.jpg",
+   "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/chicken_mushroom_green_beans/m.jpg",
+   "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/chicken_mushroom_green_beans/s.jpg"
   }
  },
  "chicken_orange_fennel": {
@@ -372,6 +447,21 @@
    "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/crostini_mortadella/l.jpg",
    "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/crostini_mortadella/m.jpg",
    "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/crostini_mortadella/s.jpg"
+  }
+ },
+ "ethiopian_shiro_style_chickpeas": {
+  "author": "pixel1",
+  "hash": "ea97c4788b2d98e4",
+  "kind": "dish",
+  "licence": "Pixabay Content License",
+  "page": "https://pixabay.com/photos/couscous-spinach-tomato-chickpeas-952775/",
+  "pixabay_id": 952775,
+  "reason": "close",
+  "source": "pixabay",
+  "urls": {
+   "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/ethiopian_shiro_style_chickpeas/l.jpg",
+   "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/ethiopian_shiro_style_chickpeas/m.jpg",
+   "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/ethiopian_shiro_style_chickpeas/s.jpg"
   }
  },
  "falafel_wrap": {
@@ -794,6 +884,21 @@
    "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/pea_mint_soup/s.jpg"
   }
  },
+ "persian_aubergine_yogurt_dip": {
+  "author": "shokotov",
+  "hash": "90f49f0f93c86927",
+  "kind": "dish",
+  "licence": "Pixabay Content License",
+  "page": "https://pixabay.com/photos/eggplant-roasted-vegetable-yoghurt-838314/",
+  "pixabay_id": 838314,
+  "reason": "close",
+  "source": "pixabay",
+  "urls": {
+   "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/persian_aubergine_yogurt_dip/l.jpg",
+   "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/persian_aubergine_yogurt_dip/m.jpg",
+   "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/persian_aubergine_yogurt_dip/s.jpg"
+  }
+ },
  "pho_ga": {
   "author": "Vu_Pham",
   "hash": "c43f72641dca6396",
@@ -899,6 +1004,21 @@
    "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/pork_chops_apples/s.jpg"
   }
  },
+ "pork_lentils_auvergne": {
+  "author": "mygraphx",
+  "hash": "f8808107973d9adf",
+  "kind": "dish",
+  "licence": "Pixabay Content License",
+  "page": "https://pixabay.com/photos/lentil-soup-lenses-stew-food-3738547/",
+  "pixabay_id": 3738547,
+  "reason": "close",
+  "source": "pixabay",
+  "urls": {
+   "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/pork_lentils_auvergne/l.jpg",
+   "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/pork_lentils_auvergne/m.jpg",
+   "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/pork_lentils_auvergne/s.jpg"
+  }
+ },
  "poulet_moutarde": {
   "author": "RitaE",
   "hash": "a49c970a5a2f5a3d",
@@ -912,6 +1032,21 @@
    "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/poulet_moutarde/l.jpg",
    "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/poulet_moutarde/m.jpg",
    "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/poulet_moutarde/s.jpg"
+  }
+ },
+ "prawn_broccoli_stir_fry": {
+  "author": "Wow_Pho",
+  "hash": "fb85845bc6189be4",
+  "kind": "dish",
+  "licence": "Pixabay Content License",
+  "page": "https://pixabay.com/photos/food-prawn-asian-715539/",
+  "pixabay_id": 715539,
+  "reason": "clear",
+  "source": "pixabay",
+  "urls": {
+   "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/prawn_broccoli_stir_fry/l.jpg",
+   "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/prawn_broccoli_stir_fry/m.jpg",
+   "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/prawn_broccoli_stir_fry/s.jpg"
   }
  },
  "ravioli_burro_salvia": {
@@ -957,6 +1092,21 @@
    "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/ricotta_strawberry_toast/l.jpg",
    "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/ricotta_strawberry_toast/m.jpg",
    "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/ricotta_strawberry_toast/s.jpg"
+  }
+ },
+ "risotto_zucchine_gamberi": {
+  "author": "DanielaElenaTentis",
+  "hash": "f1b5dad16d4a844c",
+  "kind": "dish",
+  "licence": "Pixabay Content License",
+  "page": "https://pixabay.com/photos/food-risotto-saffron-shrimps-1485024/",
+  "pixabay_id": 1485024,
+  "reason": "clear",
+  "source": "pixabay",
+  "urls": {
+   "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/risotto_zucchine_gamberi/l.jpg",
+   "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/risotto_zucchine_gamberi/m.jpg",
+   "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/risotto_zucchine_gamberi/s.jpg"
   }
  },
  "salmon_dill_potatoes": {
@@ -1017,6 +1167,21 @@
    "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/scrambled_eggs_spinach_toast/l.jpg",
    "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/scrambled_eggs_spinach_toast/m.jpg",
    "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/scrambled_eggs_spinach_toast/s.jpg"
+  }
+ },
+ "shakshuka": {
+  "author": "oraswet",
+  "hash": "dac2f4d7940b2b2a",
+  "kind": "dish",
+  "licence": "Pixabay Content License",
+  "page": "https://pixabay.com/photos/shakshuka-food-dish-cuisine-meal-6238787/",
+  "pixabay_id": 6238787,
+  "reason": "clear",
+  "source": "pixabay",
+  "urls": {
+   "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/shakshuka/l.jpg",
+   "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/shakshuka/m.jpg",
+   "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/shakshuka/s.jpg"
   }
  },
  "smoked_salmon_cream_cheese_toast": {
@@ -1154,6 +1319,21 @@
    "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/sundubu_jjigae/s.jpg"
   }
  },
+ "swedish_meatballs": {
+  "author": "TasteFoodtime",
+  "hash": "84e25bb139c965da",
+  "kind": "dish",
+  "licence": "Pixabay Content License",
+  "page": "https://pixabay.com/photos/swedish-meatballs-fried-potatoes-6053292/",
+  "pixabay_id": 6053292,
+  "reason": "close",
+  "source": "pixabay",
+  "urls": {
+   "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/swedish_meatballs/l.jpg",
+   "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/swedish_meatballs/m.jpg",
+   "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/swedish_meatballs/s.jpg"
+  }
+ },
  "thai_green_curry": {
   "author": "Huahom",
   "hash": "90652f5c36e2a70f",
@@ -1214,6 +1394,21 @@
    "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/tomato_ricotta_puff_tart/s.jpg"
   }
  },
+ "tortellini_panna": {
+  "author": "Hans",
+  "hash": "ef82b09f9f614348",
+  "kind": "dish",
+  "licence": "Pixabay Content License",
+  "page": "https://pixabay.com/photos/tortellini-noodles-pasta-italian-357886/",
+  "pixabay_id": 357886,
+  "reason": "clear",
+  "source": "pixabay",
+  "urls": {
+   "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/tortellini_panna/l.jpg",
+   "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/tortellini_panna/m.jpg",
+   "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/tortellini_panna/s.jpg"
+  }
+ },
  "tortilla_espanola": {
   "author": "iCurro",
   "hash": "c5490a5a2def346d",
@@ -1272,6 +1467,21 @@
    "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/tuna_mayo_onigiri/l.jpg",
    "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/tuna_mayo_onigiri/m.jpg",
    "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/tuna_mayo_onigiri/s.jpg"
+  }
+ },
+ "turkey_broccoli_pepper_stir_fry": {
+  "author": "gleenferdinand",
+  "hash": "d0340ff23cd364cb",
+  "kind": "dish",
+  "licence": "Pixabay Content License",
+  "page": "https://pixabay.com/photos/fried-rice-rice-paprika-broccoli-631188/",
+  "pixabay_id": 631188,
+  "reason": "close",
+  "source": "pixabay",
+  "urls": {
+   "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/turkey_broccoli_pepper_stir_fry/l.jpg",
+   "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/turkey_broccoli_pepper_stir_fry/m.jpg",
+   "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/turkey_broccoli_pepper_stir_fry/s.jpg"
   }
  },
  "turkey_meatballs_tomato": {
