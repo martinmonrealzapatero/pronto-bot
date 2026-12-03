@@ -1,0 +1,101 @@
+{
+ "candidates": "tools/photos/runs/20261203-1557/candidates.json",
+ "picks": {
+  "cauliflower_cheese": {
+   "cell": "001-B2",
+   "reason": "close"
+  },
+  "festive_turkey_roast_veg": {
+   "cell": "002-A5",
+   "reason": "close"
+  },
+  "yogurt_kiwi_oat_crunch": {
+   "cell": "003-A6",
+   "reason": "close"
+  },
+  "pork_cabbage_apple_roast": {
+   "cell": "003-B1",
+   "reason": "close"
+  },
+  "filipino_chop_suey_chicken": {
+   "cell": "004-B3",
+   "reason": "close"
+  },
+  "greek_salad": {
+   "cell": "004-C6",
+   "reason": "clear"
+  },
+  "soupe_au_pistou": {
+   "cell": "004-D1",
+   "reason": "close"
+  },
+  "spanakopita": {
+   "cell": "005-D1",
+   "reason": "clear"
+  },
+  "carbonara": {
+   "cell": "006-B3",
+   "reason": "clear"
+  },
+  "chicken_couscous_salad": {
+   "cell": "006-D3",
+   "reason": "close"
+  },
+  "hummus_wrap": {
+   "cell": null,
+   "reason": "none fit"
+  },
+  "kofte": {
+   "cell": null,
+   "reason": "none fit"
+  },
+  "pesce_spada_style_tuna_pasta": {
+   "cell": null,
+   "reason": "none fit"
+  },
+  "chicken_peperonata": {
+   "cell": null,
+   "reason": "none fit"
+  },
+  "polenta_mushroom_sausage": {
+   "cell": null,
+   "reason": "none fit"
+  },
+  "frittata_broccoli_ricotta": {
+   "cell": null,
+   "reason": "none fit"
+  },
+  "lomo_saltado": {
+   "cell": null,
+   "reason": "none fit"
+  },
+  "chicken_tarragon_leeks": {
+   "cell": null,
+   "reason": "none fit"
+  },
+  "ethiopian_doro_style_chicken": {
+   "cell": null,
+   "reason": "none fit"
+  },
+  "chicken_fajita_tray": {
+   "cell": null,
+   "reason": "none fit"
+  },
+  "ethiopian_atkilt": {
+   "cell": null,
+   "reason": "none fit"
+  },
+  "brown_rice_peas_courgette": {
+   "cell": null,
+   "reason": "none fit"
+  },
+  "japanese_nikujaga": {
+   "cell": null,
+   "reason": "none fit"
+  },
+  "lentejas": {
+   "cell": null,
+   "reason": "none fit"
+  }
+ }
+}

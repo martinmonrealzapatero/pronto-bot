@@ -164,6 +164,21 @@
    "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/bbq_chicken_tray/s.jpg"
   }
  },
+ "bean_avocado_rice_bowl": {
+  "author": "jorluorsu",
+  "hash": "cac0666991997a7e",
+  "kind": "dish",
+  "licence": "Pixabay Content License",
+  "page": "https://pixabay.com/photos/food-paisa-bowl-bandeja-paisa-5321841/",
+  "pixabay_id": 5321841,
+  "reason": "close",
+  "source": "pixabay",
+  "urls": {
+   "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/bean_avocado_rice_bowl/l.jpg",
+   "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/bean_avocado_rice_bowl/m.jpg",
+   "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/bean_avocado_rice_bowl/s.jpg"
+  }
+ },
  "bean_quesadilla": {
   "author": "u_zoc2qatanz",
   "hash": "d95e59d2834296ab",
@@ -479,6 +494,21 @@
    "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/cotoletta/s.jpg"
   }
  },
+ "crepes_ham_cheese": {
+  "author": "ykaiavu",
+  "hash": "d1a15669793164f3",
+  "kind": "dish",
+  "licence": "Pixabay Content License",
+  "page": "https://pixabay.com/photos/crepe-food-meal-wheat-ham-cheese-9426741/",
+  "pixabay_id": 9426741,
+  "reason": "clear",
+  "source": "pixabay",
+  "urls": {
+   "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/crepes_ham_cheese/l.jpg",
+   "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/crepes_ham_cheese/m.jpg",
+   "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/crepes_ham_cheese/s.jpg"
+  }
+ },
  "crostini_mortadella": {
   "author": "JoelFazhari",
   "hash": "8c0733ecc1954ff8",
@@ -492,6 +522,21 @@
    "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/crostini_mortadella/l.jpg",
    "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/crostini_mortadella/m.jpg",
    "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/crostini_mortadella/s.jpg"
+  }
+ },
+ "egg_fried_rice_veg": {
+  "author": "takedahrs",
+  "hash": "e39ede3905339461",
+  "kind": "dish",
+  "licence": "Pixabay Content License",
+  "page": "https://pixabay.com/photos/fried-rice-chinese-cuisine-food-1762493/",
+  "pixabay_id": 1762493,
+  "reason": "clear",
+  "source": "pixabay",
+  "urls": {
+   "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/egg_fried_rice_veg/l.jpg",
+   "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/egg_fried_rice_veg/m.jpg",
+   "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/egg_fried_rice_veg/s.jpg"
   }
  },
  "ethiopian_shiro_style_chickpeas": {
@@ -522,6 +567,21 @@
    "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/falafel_wrap/l.jpg",
    "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/falafel_wrap/m.jpg",
    "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/falafel_wrap/s.jpg"
+  }
+ },
+ "fattoush": {
+  "author": "JillWellington",
+  "hash": "df94ed42e027981b",
+  "kind": "dish",
+  "licence": "Pixabay Content License",
+  "page": "https://pixabay.com/photos/salad-fresh-veggies-vegetables-791891/",
+  "pixabay_id": 791891,
+  "reason": "close",
+  "source": "pixabay",
+  "urls": {
+   "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/fattoush/l.jpg",
+   "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/fattoush/m.jpg",
+   "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/fattoush/s.jpg"
   }
  },
  "filipino_pancit": {
@@ -629,6 +689,21 @@
    "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/gazpacho/s.jpg"
   }
  },
+ "georgian_ajapsandali": {
+  "author": "Engin_Akyurt",
+  "hash": "bafa9092858ec66e",
+  "kind": "dish",
+  "licence": "Pixabay Content License",
+  "page": "https://pixabay.com/photos/food-meat-dish-meal-cuisine-6228220/",
+  "pixabay_id": 6228220,
+  "reason": "clear",
+  "source": "pixabay",
+  "urls": {
+   "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/georgian_ajapsandali/l.jpg",
+   "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/georgian_ajapsandali/m.jpg",
+   "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/georgian_ajapsandali/s.jpg"
+  }
+ },
  "georgian_aubergine_bean_salad": {
   "author": "Einladung_zum_Essen",
   "hash": "ebb490598e5aa05f",
@@ -642,6 +717,21 @@
    "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/georgian_aubergine_bean_salad/l.jpg",
    "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/georgian_aubergine_bean_salad/m.jpg",
    "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/georgian_aubergine_bean_salad/s.jpg"
+  }
+ },
+ "gigantes": {
+  "author": "pixel1",
+  "hash": "f8b5c2952bca295a",
+  "kind": "dish",
+  "licence": "Pixabay Content License",
+  "page": "https://pixabay.com/photos/boston-baked-beans-molasses-671041/",
+  "pixabay_id": 671041,
+  "reason": "close",
+  "source": "pixabay",
+  "urls": {
+   "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/gigantes/l.jpg",
+   "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/gigantes/m.jpg",
+   "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/gigantes/s.jpg"
   }
  },
  "goan_fish_curry": {
@@ -702,6 +792,21 @@
    "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/hot_sour_soup/l.jpg",
    "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/hot_sour_soup/m.jpg",
    "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/hot_sour_soup/s.jpg"
+  }
+ },
+ "hummus_chicken_flatbread": {
+  "author": "jcvelis",
+  "hash": "86f422adf55227d8",
+  "kind": "dish",
+  "licence": "Pixabay Content License",
+  "page": "https://pixabay.com/photos/authentic-greek-greek-food-hummus-1649223/",
+  "pixabay_id": 1649223,
+  "reason": "close",
+  "source": "pixabay",
+  "urls": {
+   "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/hummus_chicken_flatbread/l.jpg",
+   "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/hummus_chicken_flatbread/m.jpg",
+   "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/hummus_chicken_flatbread/s.jpg"
   }
  },
  "hummus_egg_veg_plate": {
@@ -1199,6 +1304,36 @@
    "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/prawn_kiwi_avocado_salad/s.jpg"
   }
  },
+ "pumpkin_bean_stew": {
+  "author": "RitaE",
+  "hash": "926169872b9f6966",
+  "kind": "dish",
+  "licence": "Pixabay Content License",
+  "page": "https://pixabay.com/photos/goulash-soup-soup-flesh-vegetables-3773134/",
+  "pixabay_id": 3773134,
+  "reason": "close",
+  "source": "pixabay",
+  "urls": {
+   "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/pumpkin_bean_stew/l.jpg",
+   "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/pumpkin_bean_stew/m.jpg",
+   "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/pumpkin_bean_stew/s.jpg"
+  }
+ },
+ "ratatouille": {
+  "author": "PetiaS",
+  "hash": "faead0a5ca948d8a",
+  "kind": "dish",
+  "licence": "Pixabay Content License",
+  "page": "https://pixabay.com/photos/ratatouille-casserole-dish-5316199/",
+  "pixabay_id": 5316199,
+  "reason": "clear",
+  "source": "pixabay",
+  "urls": {
+   "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/ratatouille/l.jpg",
+   "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/ratatouille/m.jpg",
+   "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/ratatouille/s.jpg"
+  }
+ },
  "ravioli_burro_salvia": {
   "author": "Einladung_zum_Essen",
   "hash": "b81d80c60e3eda7d",
@@ -1229,6 +1364,21 @@
    "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/ricotta_apple_honey_toast/s.jpg"
   }
  },
+ "ricotta_pancakes_berries": {
+  "author": "RitaE",
+  "hash": "a7f2ec898d8491f8",
+  "kind": "dish",
+  "licence": "Pixabay Content License",
+  "page": "https://pixabay.com/photos/pancakes-schaumomelette-omelette-1984716/",
+  "pixabay_id": 1984716,
+  "reason": "close",
+  "source": "pixabay",
+  "urls": {
+   "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/ricotta_pancakes_berries/l.jpg",
+   "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/ricotta_pancakes_berries/m.jpg",
+   "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/ricotta_pancakes_berries/s.jpg"
+  }
+ },
  "ricotta_strawberry_toast": {
   "author": "waichi2021",
   "hash": "970d5928c65336bb",
@@ -1257,6 +1407,21 @@
    "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/risotto_funghi/l.jpg",
    "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/risotto_funghi/m.jpg",
    "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/risotto_funghi/s.jpg"
+  }
+ },
+ "risotto_zucca": {
+  "author": "Hansuan_Fabregas",
+  "hash": "cd3d748b0bf103d2",
+  "kind": "dish",
+  "licence": "Pixabay Content License",
+  "page": "https://pixabay.com/photos/pumpkin-risotto-pumpkin-food-dish-7556652/",
+  "pixabay_id": 7556652,
+  "reason": "clear",
+  "source": "pixabay",
+  "urls": {
+   "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/risotto_zucca/l.jpg",
+   "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/risotto_zucca/m.jpg",
+   "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/risotto_zucca/s.jpg"
   }
  },
  "risotto_zucchine_gamberi": {
@@ -1679,6 +1844,21 @@
    "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/turkey_broccoli_pepper_stir_fry/s.jpg"
   }
  },
+ "turkey_club": {
+  "author": "tehzeebkazmii",
+  "hash": "c33c3c3375c38c96",
+  "kind": "dish",
+  "licence": "Pixabay Content License",
+  "page": "https://pixabay.com/photos/sandwich-ham-cheese-lettuce-tomato-10383249/",
+  "pixabay_id": 10383249,
+  "reason": "clear",
+  "source": "pixabay",
+  "urls": {
+   "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/turkey_club/l.jpg",
+   "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/turkey_club/m.jpg",
+   "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/turkey_club/s.jpg"
+  }
+ },
  "turkey_meatballs_tomato": {
   "author": "MAKY_OREL",
   "hash": "ab63149f47f0d868",
@@ -1692,6 +1872,21 @@
    "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/turkey_meatballs_tomato/l.jpg",
    "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/turkey_meatballs_tomato/m.jpg",
    "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/turkey_meatballs_tomato/s.jpg"
+  }
+ },
+ "vegetable_couscous": {
+  "author": "chefmouhcine",
+  "hash": "d288386962e3cdcf",
+  "kind": "dish",
+  "licence": "Pixabay Content License",
+  "page": "https://pixabay.com/photos/chicken-recipe-flat-grill-barbecue-3447092/",
+  "pixabay_id": 3447092,
+  "reason": "clear",
+  "source": "pixabay",
+  "urls": {
+   "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/vegetable_couscous/l.jpg",
+   "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/vegetable_couscous/m.jpg",
+   "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/vegetable_couscous/s.jpg"
   }
  },
  "vegetable_pulao": {
@@ -1737,6 +1932,21 @@
    "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/yaki_udon/l.jpg",
    "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/yaki_udon/m.jpg",
    "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/yaki_udon/s.jpg"
+  }
+ },
+ "zuppa_lenticchie_zucca": {
+  "author": "mygraphx",
+  "hash": "f8808107973d9adf",
+  "kind": "dish",
+  "licence": "Pixabay Content License",
+  "page": "https://pixabay.com/photos/lentil-soup-lenses-stew-food-3738547/",
+  "pixabay_id": 3738547,
+  "reason": "close",
+  "source": "pixabay",
+  "urls": {
+   "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/zuppa_lenticchie_zucca/l.jpg",
+   "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/zuppa_lenticchie_zucca/m.jpg",
+   "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/zuppa_lenticchie_zucca/s.jpg"
   }
  }
 }
