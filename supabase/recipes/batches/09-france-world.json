@@ -1,0 +1,2091 @@
+{
+ "recipes": [
+  {
+   "id": "ratatouille-lentils",
+   "title": "Ratatouille with green lentils",
+   "cuisine": "french",
+   "region": "Provence",
+   "kind": "stew",
+   "minutes": 40,
+   "difficulty": "easy",
+   "technique": "simmer",
+   "moods": [
+    "warm",
+    "hearty"
+   ],
+   "foods": [
+    "aubergine",
+    "courgette",
+    "bell_pepper",
+    "tomato",
+    "onion",
+    "lentils"
+   ],
+   "extras": [
+    "thyme"
+   ],
+   "swaps": [
+    {
+     "from": "lentils",
+     "to": "chickpeas"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "vegan",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [],
+   "steps": [
+    "Simmer the lentils in water 20 minutes until tender; drain.",
+    "Soften the onion in oil, add the diced aubergine, courgette and pepper and cook 12 minutes.",
+    "Add the chopped tomato and thyme for 8 minutes and stir in the lentils."
+   ],
+   "photo_key": "ratatouille_lentils"
+  },
+  {
+   "id": "poulet-basquaise-rice",
+   "title": "Chicken with peppers and tomato (basquaise) and rice",
+   "cuisine": "french",
+   "region": "Basque Country",
+   "kind": "meat_plate",
+   "minutes": 40,
+   "difficulty": "easy",
+   "technique": "simmer",
+   "moods": [
+    "warm",
+    "comfort",
+    "smoky"
+   ],
+   "foods": [
+    "chicken_thighs",
+    "bell_pepper",
+    "onion",
+    "chopped_tomatoes",
+    "rice",
+    "garlic"
+   ],
+   "extras": [
+    "smoked paprika"
+   ],
+   "swaps": [
+    {
+     "from": "chicken_thighs",
+     "to": "chicken_breast"
+    }
+   ],
+   "diets": [
+    "halal",
+    "kosher"
+   ],
+   "allergens": [],
+   "steps": [
+    "Brown the chicken pieces in oil; lift out.",
+    "Soften the sliced peppers, onion and garlic 8 minutes with the paprika.",
+    "Add the tomatoes and the chicken; cover and simmer 25 minutes until the chicken is cooked through.",
+    "Serve with boiled rice."
+   ],
+   "photo_key": "poulet_basquaise_rice"
+  },
+  {
+   "id": "salmon-lentils-dijon",
+   "title": "Salmon on lentils with mustard dressing",
+   "cuisine": "french",
+   "region": "Lyon",
+   "kind": "fish_plate",
+   "minutes": 30,
+   "difficulty": "easy",
+   "technique": "oven",
+   "moods": [
+    "warm",
+    "light",
+    "high_protein"
+   ],
+   "foods": [
+    "salmon",
+    "lentils",
+    "carrot",
+    "celery",
+    "mustard",
+    "salad_leaves"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "salmon",
+     "to": "white_fish"
+    }
+   ],
+   "diets": [
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "celery",
+    "fish",
+    "mustard",
+    "sulphites"
+   ],
+   "steps": [
+    "Simmer the lentils with the diced carrot and celery 20 minutes until tender; drain.",
+    "Bake the salmon at 200°C for 12 minutes until it flakes easily.",
+    "Dress the lentils with mustard, vinegar and oil and serve with the salmon and leaves."
+   ],
+   "photo_key": "salmon_lentils_dijon"
+  },
+  {
+   "id": "soupe-au-pistou",
+   "title": "Vegetable and bean soup with basil (soupe au pistou)",
+   "cuisine": "french",
+   "region": "Provence",
+   "kind": "soup",
+   "minutes": 40,
+   "difficulty": "easy",
+   "technique": "simmer",
+   "moods": [
+    "warm",
+    "fresh",
+    "light"
+   ],
+   "foods": [
+    "courgette",
+    "green_beans",
+    "potato",
+    "beans",
+    "carrot",
+    "basil",
+    "garlic"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "beans",
+     "to": "chickpeas"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "vegan",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [],
+   "steps": [
+    "Soften the diced carrot in oil 5 minutes.",
+    "Add the cubed potato and water; simmer 15 minutes.",
+    "Add the courgette, green beans and beans for 10 minutes.",
+    "Crush the basil and garlic with oil and stir in at the table."
+   ],
+   "photo_key": "soupe_au_pistou"
+  },
+  {
+   "id": "chicken-tarragon-leeks",
+   "title": "Chicken with leeks and tarragon",
+   "cuisine": "french",
+   "region": "Burgundy",
+   "kind": "meat_plate",
+   "minutes": 35,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "warm",
+    "comfort"
+   ],
+   "foods": [
+    "chicken_breast",
+    "leek",
+    "potato",
+    "greek_yogurt",
+    "mustard"
+   ],
+   "extras": [
+    "tarragon"
+   ],
+   "swaps": [
+    {
+     "from": "greek_yogurt",
+     "to": "cream"
+    }
+   ],
+   "diets": [
+    "halal"
+   ],
+   "allergens": [
+    "milk",
+    "mustard"
+   ],
+   "steps": [
+    "Boil the halved small potatoes 15 minutes.",
+    "Cook the chicken in a pan 6 minutes a side until cooked through; lift out.",
+    "Soften the sliced leeks in the pan 8 minutes, take off the heat and stir in the yogurt, mustard and tarragon.",
+    "Slice the chicken and serve on the leeks with the potatoes."
+   ],
+   "photo_key": "chicken_tarragon_leeks"
+  },
+  {
+   "id": "nicoise-pasta-salad",
+   "title": "Pasta salad with tuna, beans and egg (niçoise style)",
+   "cuisine": "french",
+   "region": "Nice",
+   "kind": "salad",
+   "minutes": 25,
+   "difficulty": "easy",
+   "technique": "boil",
+   "moods": [
+    "cold",
+    "fresh",
+    "high_protein"
+   ],
+   "foods": [
+    "dry_pasta",
+    "tuna_tin",
+    "green_beans",
+    "eggs",
+    "cherry_tomato",
+    "olives"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "tuna_tin",
+     "to": "chickpeas"
+    }
+   ],
+   "diets": [
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "eggs",
+    "fish",
+    "gluten",
+    "sulphites"
+   ],
+   "steps": [
+    "Boil the eggs 10 minutes until hard-boiled; cool and quarter.",
+    "Boil the pasta, adding the green beans for the last 5 minutes; drain and cool.",
+    "Toss with the tuna, halved tomatoes, olives, oil and vinegar and top with the eggs."
+   ],
+   "photo_key": "nicoise_pasta_salad"
+  },
+  {
+   "id": "white-fish-provencal",
+   "title": "White fish with tomato, olives and courgette",
+   "cuisine": "french",
+   "region": "Provence",
+   "kind": "fish_plate",
+   "minutes": 25,
+   "difficulty": "easy",
+   "technique": "oven",
+   "moods": [
+    "warm",
+    "light",
+    "zesty"
+   ],
+   "foods": [
+    "white_fish",
+    "cherry_tomato",
+    "courgette",
+    "olives",
+    "couscous"
+   ],
+   "extras": [
+    "herbes de Provence"
+   ],
+   "swaps": [
+    {
+     "from": "white_fish",
+     "to": "salmon"
+    }
+   ],
+   "diets": [
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "fish",
+    "gluten"
+   ],
+   "steps": [
+    "Toss sliced courgette and halved tomatoes with oil and herbs in a dish; roast at 200°C for 10 minutes.",
+    "Lay the fish and olives on top and bake 12 minutes until the fish flakes easily.",
+    "Pour boiling water over the couscous, cover 5 minutes and fluff; serve together."
+   ],
+   "photo_key": "white_fish_provencal"
+  },
+  {
+   "id": "pork-lentils-auvergne",
+   "title": "Pork with lentils and carrots",
+   "cuisine": "french",
+   "region": "Auvergne",
+   "kind": "stew",
+   "minutes": 45,
+   "difficulty": "easy",
+   "technique": "simmer",
+   "moods": [
+    "warm",
+    "hearty",
+    "cosy"
+   ],
+   "foods": [
+    "pork_loin",
+    "lentils",
+    "carrot",
+    "onion",
+    "stock"
+   ],
+   "extras": [
+    "thyme"
+   ],
+   "swaps": [
+    {
+     "from": "pork_loin",
+     "to": "sausage"
+    }
+   ],
+   "diets": [],
+   "allergens": [
+    "celery",
+    "gluten"
+   ],
+   "steps": [
+    "Brown the pork pieces; lift out.",
+    "Soften the onion and sliced carrot 5 minutes.",
+    "Add the lentils, thyme, stock and the pork; simmer 30 minutes until the lentils are tender and the pork is cooked through."
+   ],
+   "photo_key": "pork_lentils_auvergne"
+  },
+  {
+   "id": "pasta-ceci-rosmarino-spinaci",
+   "title": "Wholewheat pasta with chickpeas and spinach",
+   "cuisine": "italian",
+   "region": "Lazio",
+   "kind": "pasta",
+   "minutes": 20,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "warm",
+    "quick",
+    "hearty"
+   ],
+   "foods": [
+    "dry_pasta",
+    "chickpeas",
+    "spinach",
+    "garlic",
+    "tomato"
+   ],
+   "extras": [
+    "rosemary",
+    "wholewheat"
+   ],
+   "swaps": [
+    {
+     "from": "chickpeas",
+     "to": "beans"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "vegan",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "gluten"
+   ],
+   "steps": [
+    "Boil the wholewheat pasta.",
+    "Warm the garlic and rosemary in oil, add the chopped tomato and chickpeas for 5 minutes.",
+    "Add the spinach until wilted and toss with the pasta and a splash of its water."
+   ],
+   "photo_key": "pasta_ceci_rosmarino_spinaci"
+  },
+  {
+   "id": "pollo-finocchio-arancia",
+   "title": "Chicken with fennel, orange and olives, with couscous",
+   "cuisine": "italian",
+   "region": "Sicily",
+   "kind": "tray_bake",
+   "minutes": 40,
+   "difficulty": "easy",
+   "technique": "oven",
+   "moods": [
+    "warm",
+    "zesty"
+   ],
+   "foods": [
+    "chicken_thighs",
+    "fennel",
+    "orange",
+    "olives",
+    "onion",
+    "couscous"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "fennel",
+     "to": "courgette"
+    }
+   ],
+   "diets": [
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "gluten"
+   ],
+   "steps": [
+    "Toss the sliced fennel and onion with oil in a tray with the chicken, orange slices and olives.",
+    "Roast at 200°C for 35 minutes until the chicken is cooked through.",
+    "Pour boiling water over the couscous, cover 5 minutes, fluff and serve with the pan juices."
+   ],
+   "photo_key": "pollo_finocchio_arancia"
+  },
+  {
+   "id": "zuppa-lenticchie-zucca",
+   "title": "Lentil and pumpkin soup",
+   "cuisine": "italian",
+   "region": "Umbria",
+   "kind": "soup",
+   "minutes": 35,
+   "difficulty": "easy",
+   "technique": "simmer",
+   "moods": [
+    "warm",
+    "cosy"
+   ],
+   "foods": [
+    "lentils",
+    "pumpkin",
+    "carrot",
+    "onion",
+    "celery",
+    "stock"
+   ],
+   "extras": [
+    "rosemary"
+   ],
+   "swaps": [
+    {
+     "from": "pumpkin",
+     "to": "potato"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "vegan",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "celery",
+    "gluten"
+   ],
+   "steps": [
+    "Soften the onion, carrot and celery in oil 6 minutes.",
+    "Add the lentils, cubed pumpkin, rosemary and stock.",
+    "Simmer 25 minutes until the lentils are soft."
+   ],
+   "photo_key": "zuppa_lenticchie_zucca"
+  },
+  {
+   "id": "brown-rice-peas-courgette",
+   "title": "Creamy brown rice with peas and courgette",
+   "cuisine": "italian",
+   "region": "Friuli",
+   "kind": "risotto",
+   "minutes": 30,
+   "difficulty": "easy",
+   "technique": "simmer",
+   "moods": [
+    "warm",
+    "light"
+   ],
+   "foods": [
+    "rice",
+    "peas",
+    "courgette",
+    "onion",
+    "parmesan",
+    "stock"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "peas",
+     "to": "green_beans"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "celery",
+    "gluten",
+    "milk"
+   ],
+   "steps": [
+    "Soften the onion, add the brown rice and toast 1 minute.",
+    "Add hot stock a ladle at a time with the diced courgette, stirring, until the rice is tender.",
+    "Stir in the peas for 3 minutes and finish with the parmesan."
+   ],
+   "photo_key": "brown_rice_peas_courgette"
+  },
+  {
+   "id": "salmon-panzanella",
+   "title": "Salmon with tomato and bread salad",
+   "cuisine": "italian",
+   "region": "Tuscany",
+   "kind": "fish_plate",
+   "minutes": 25,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "fresh",
+    "light"
+   ],
+   "foods": [
+    "salmon",
+    "bread",
+    "cherry_tomato",
+    "cucumber",
+    "onion",
+    "basil"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "salmon",
+     "to": "tuna_tin"
+    }
+   ],
+   "diets": [
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "fish",
+    "gluten",
+    "sulphites"
+   ],
+   "steps": [
+    "Toast cubes of stale bread in the oven at 200°C for 8 minutes.",
+    "Cook the salmon skin side down 4 minutes, turn and cook 3 more until it flakes easily.",
+    "Toss the bread with halved tomatoes, cucumber, thin onion, basil, oil and vinegar and serve with the salmon."
+   ],
+   "photo_key": "salmon_panzanella"
+  },
+  {
+   "id": "pasta-broccoli-salmone",
+   "title": "Pasta with salmon and broccoli",
+   "cuisine": "italian",
+   "region": "Italy",
+   "kind": "pasta",
+   "minutes": 20,
+   "difficulty": "easy",
+   "technique": "boil",
+   "moods": [
+    "warm",
+    "quick"
+   ],
+   "foods": [
+    "dry_pasta",
+    "salmon",
+    "broccoli",
+    "garlic",
+    "lemon"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "salmon",
+     "to": "tuna_tin"
+    }
+   ],
+   "diets": [
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "fish",
+    "gluten"
+   ],
+   "steps": [
+    "Boil the pasta with the broccoli florets for the last 5 minutes.",
+    "Cook the salmon cubes with garlic in oil until opaque all the way through.",
+    "Toss with the drained pasta, lemon zest and a splash of its water."
+   ],
+   "photo_key": "pasta_broccoli_salmone"
+  },
+  {
+   "id": "savoury-oats-egg-spinach",
+   "title": "Savoury oats with spinach and a fried egg",
+   "cuisine": "british",
+   "region": "UK",
+   "kind": "porridge",
+   "minutes": 15,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "warm",
+    "quick",
+    "high_protein"
+   ],
+   "foods": [
+    "oats",
+    "eggs",
+    "spinach",
+    "hard_cheese"
+   ],
+   "extras": [
+    "chilli"
+   ],
+   "swaps": [
+    {
+     "from": "spinach",
+     "to": "mushroom"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "eggs",
+    "gluten",
+    "milk"
+   ],
+   "steps": [
+    "Cook the oats in water with salt 5 minutes; stir in the spinach and cheese.",
+    "Fry the egg until the white and yolk are fully set.",
+    "Serve the egg on the oats with chilli."
+   ],
+   "photo_key": "savoury_oats_egg_spinach"
+  },
+  {
+   "id": "ricotta-apple-honey-toast",
+   "title": "Ricotta toast with apple, walnuts and honey",
+   "cuisine": "italian",
+   "region": "Italy",
+   "kind": "toast",
+   "minutes": 5,
+   "difficulty": "easy",
+   "technique": "no_cook",
+   "moods": [
+    "sweet",
+    "quick"
+   ],
+   "foods": [
+    "ricotta",
+    "sliced_bread",
+    "apple",
+    "honey"
+   ],
+   "extras": [
+    "walnuts",
+    "wholegrain"
+   ],
+   "swaps": [
+    {
+     "from": "apple",
+     "to": "banana"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "gluten",
+    "milk",
+    "tree_nuts"
+   ],
+   "steps": [
+    "Toast the wholegrain bread.",
+    "Spread with ricotta and top with thin apple slices and walnuts.",
+    "Drizzle with honey."
+   ],
+   "photo_key": "ricotta_apple_honey_toast"
+  },
+  {
+   "id": "hummus-egg-veg-plate",
+   "title": "Hummus plate with egg, cucumber and flatbread",
+   "cuisine": "middle_eastern",
+   "region": "Levant",
+   "kind": "dip",
+   "minutes": 15,
+   "difficulty": "easy",
+   "technique": "boil",
+   "moods": [
+    "fresh",
+    "light",
+    "high_protein"
+   ],
+   "foods": [
+    "hummus",
+    "eggs",
+    "cucumber",
+    "cherry_tomato",
+    "flatbread"
+   ],
+   "extras": [
+    "za'atar"
+   ],
+   "swaps": [
+    {
+     "from": "eggs",
+     "to": "chickpeas"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "eggs",
+    "gluten",
+    "sesame"
+   ],
+   "steps": [
+    "Boil the eggs 10 minutes until hard-boiled; cool and halve.",
+    "Spread the hummus on a plate and top with the eggs, diced cucumber and tomatoes.",
+    "Sprinkle with za'atar and oil and serve with warm flatbread."
+   ],
+   "photo_key": "hummus_egg_veg_plate"
+  },
+  {
+   "id": "bean-avocado-rice-bowl",
+   "title": "Black bean, avocado and rice lunch bowl",
+   "cuisine": "mexican",
+   "region": "Mexico",
+   "kind": "bowl",
+   "minutes": 20,
+   "difficulty": "easy",
+   "technique": "boil",
+   "moods": [
+    "fresh",
+    "filling"
+   ],
+   "foods": [
+    "beans",
+    "avocado",
+    "rice",
+    "cherry_tomato",
+    "onion",
+    "lemon"
+   ],
+   "extras": [
+    "cumin",
+    "brown rice"
+   ],
+   "swaps": [
+    {
+     "from": "beans",
+     "to": "chicken_breast"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "vegan",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [],
+   "steps": [
+    "Cook the brown rice.",
+    "Warm the beans with cumin.",
+    "Serve over the rice with diced avocado, tomato, thin onion and lemon juice."
+   ],
+   "photo_key": "bean_avocado_rice_bowl"
+  },
+  {
+   "id": "chicken-pesto-salad-bowl",
+   "title": "Chicken, courgette and pesto rice salad",
+   "cuisine": "italian",
+   "region": "Liguria",
+   "kind": "salad",
+   "minutes": 25,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "fresh",
+    "light",
+    "high_protein"
+   ],
+   "foods": [
+    "chicken_breast",
+    "rice",
+    "courgette",
+    "cherry_tomato",
+    "pesto",
+    "rocket"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "chicken_breast",
+     "to": "chickpeas"
+    }
+   ],
+   "diets": [
+    "halal"
+   ],
+   "allergens": [
+    "milk",
+    "tree_nuts"
+   ],
+   "steps": [
+    "Cook the rice; cool under cold water.",
+    "Cook the chicken in a pan 6 minutes a side until cooked through; slice.",
+    "Grill the courgette slices 2 minutes a side.",
+    "Toss the rice with pesto, tomatoes, courgette and rocket and top with the chicken."
+   ],
+   "photo_key": "chicken_pesto_salad_bowl"
+  },
+  {
+   "id": "smoked-salmon-rye-cucumber",
+   "title": "Smoked salmon on rye with cucumber and yogurt",
+   "cuisine": "scandinavian",
+   "region": "Denmark",
+   "kind": "sandwich",
+   "minutes": 10,
+   "difficulty": "easy",
+   "technique": "no_cook",
+   "moods": [
+    "fresh",
+    "quick",
+    "high_protein"
+   ],
+   "foods": [
+    "smoked_salmon",
+    "sliced_bread",
+    "cucumber",
+    "yogurt",
+    "lemon"
+   ],
+   "extras": [
+    "dill",
+    "rye"
+   ],
+   "swaps": [
+    {
+     "from": "smoked_salmon",
+     "to": "eggs"
+    }
+   ],
+   "diets": [
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "fish",
+    "gluten",
+    "milk"
+   ],
+   "steps": [
+    "Mix the yogurt with dill and lemon.",
+    "Spread on the rye bread.",
+    "Top with thin cucumber and the smoked salmon."
+   ],
+   "photo_key": "smoked_salmon_rye_cucumber"
+  },
+  {
+   "id": "lentil-feta-salad",
+   "title": "Lentil salad with feta, peppers and parsley",
+   "cuisine": "greek",
+   "region": "Greece",
+   "kind": "salad",
+   "minutes": 25,
+   "difficulty": "easy",
+   "technique": "boil",
+   "moods": [
+    "fresh",
+    "light"
+   ],
+   "foods": [
+    "lentils",
+    "feta",
+    "bell_pepper",
+    "cucumber",
+    "onion",
+    "parsley",
+    "lemon"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "feta",
+     "to": "tuna_tin"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "milk"
+   ],
+   "steps": [
+    "Simmer the lentils 20 minutes until tender; drain and cool.",
+    "Toss with diced pepper, cucumber, thin onion and parsley.",
+    "Dress with lemon and oil and crumble over the feta."
+   ],
+   "photo_key": "lentil_feta_salad"
+  },
+  {
+   "id": "festive-salmon-orange-fennel",
+   "title": "Roast salmon with orange, fennel and potatoes",
+   "cuisine": "scandinavian",
+   "region": "Sweden",
+   "kind": "fish_plate",
+   "minutes": 40,
+   "difficulty": "easy",
+   "technique": "oven",
+   "moods": [
+    "warm",
+    "festive",
+    "fresh"
+   ],
+   "foods": [
+    "salmon",
+    "orange",
+    "fennel",
+    "potato",
+    "salad_leaves"
+   ],
+   "extras": [
+    "dill"
+   ],
+   "swaps": [
+    {
+     "from": "salmon",
+     "to": "white_fish"
+    }
+   ],
+   "diets": [
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "fish"
+   ],
+   "steps": [
+    "Roast thin potato slices and sliced fennel with oil at 200°C for 20 minutes.",
+    "Lay the salmon on top with orange slices and dill.",
+    "Roast 14 minutes until the salmon flakes easily; serve with the leaves."
+   ],
+   "photo_key": "festive_salmon_orange_fennel"
+  },
+  {
+   "id": "festive-chicken-red-cabbage-apple",
+   "title": "Roast chicken thighs with red cabbage and apple",
+   "cuisine": "german",
+   "region": "Bavaria",
+   "kind": "roast",
+   "minutes": 50,
+   "difficulty": "easy",
+   "technique": "oven",
+   "moods": [
+    "warm",
+    "festive",
+    "cosy"
+   ],
+   "foods": [
+    "chicken_thighs",
+    "cabbage",
+    "apple",
+    "onion",
+    "potato",
+    "vinegar"
+   ],
+   "extras": [
+    "cloves"
+   ],
+   "swaps": [
+    {
+     "from": "chicken_thighs",
+     "to": "pork_loin"
+    }
+   ],
+   "diets": [
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "sulphites"
+   ],
+   "steps": [
+    "Cook the shredded cabbage, sliced apple and onion with a splash of vinegar and the cloves, covered, 30 minutes.",
+    "Roast the chicken and cubed potato at 200°C for 35 minutes until the chicken is cooked through.",
+    "Serve together."
+   ],
+   "photo_key": "festive_chicken_red_cabbage_apple"
+  },
+  {
+   "id": "smoky-chickpea-sweet-pepper-tray",
+   "title": "Smoky chickpea, pepper and pumpkin tray bake",
+   "cuisine": "spanish",
+   "region": "Spain",
+   "kind": "tray_bake",
+   "minutes": 35,
+   "difficulty": "easy",
+   "technique": "oven",
+   "moods": [
+    "warm",
+    "smoky"
+   ],
+   "foods": [
+    "chickpeas",
+    "bell_pepper",
+    "pumpkin",
+    "onion",
+    "greek_yogurt"
+   ],
+   "extras": [
+    "smoked paprika"
+   ],
+   "swaps": [
+    {
+     "from": "greek_yogurt",
+     "to": "avocado"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "milk"
+   ],
+   "steps": [
+    "Toss the chickpeas, sliced pepper, cubed pumpkin and onion with oil and paprika in a tray.",
+    "Roast at 210°C for 30 minutes.",
+    "Serve with a spoon of yogurt."
+   ],
+   "photo_key": "smoky_chickpea_sweet_pepper_tray"
+  },
+  {
+   "id": "smoky-turkey-pumpkin-stew",
+   "title": "Smoky turkey, pumpkin and cabbage stew with rice",
+   "cuisine": "american",
+   "region": "US",
+   "kind": "stew",
+   "minutes": 40,
+   "difficulty": "easy",
+   "technique": "simmer",
+   "moods": [
+    "warm",
+    "smoky",
+    "hearty"
+   ],
+   "foods": [
+    "turkey",
+    "pumpkin",
+    "cabbage",
+    "chopped_tomatoes",
+    "onion",
+    "rice"
+   ],
+   "extras": [
+    "smoked paprika"
+   ],
+   "swaps": [
+    {
+     "from": "turkey",
+     "to": "chickpeas"
+    }
+   ],
+   "diets": [
+    "halal",
+    "kosher"
+   ],
+   "allergens": [],
+   "steps": [
+    "Cook the rice.",
+    "Brown the turkey pieces with the onion until cooked through, no pink.",
+    "Add the paprika, tomatoes and cubed pumpkin; simmer 15 minutes, adding the shredded cabbage for the last 8.",
+    "Serve over the rice."
+   ],
+   "photo_key": "smoky_turkey_pumpkin_stew"
+  },
+  {
+   "id": "festive-stuffed-pumpkin",
+   "title": "Roast pumpkin with rice, mushroom and feta",
+   "cuisine": "middle_eastern",
+   "region": "Turkey",
+   "kind": "roast",
+   "minutes": 50,
+   "difficulty": "medium",
+   "technique": "oven",
+   "moods": [
+    "warm",
+    "festive",
+    "cosy"
+   ],
+   "foods": [
+    "pumpkin",
+    "rice",
+    "mushroom",
+    "onion",
+    "feta",
+    "spinach"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "feta",
+     "to": "chickpeas"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "milk"
+   ],
+   "steps": [
+    "Roast pumpkin wedges at 200°C for 30 minutes.",
+    "Cook the rice; fry the onion and mushrooms 8 minutes and wilt in the spinach.",
+    "Mix the rice with the mushrooms, pile on the pumpkin, top with feta and bake 10 minutes."
+   ],
+   "photo_key": "festive_stuffed_pumpkin"
+  },
+  {
+   "id": "ethiopian-gomen-lentils",
+   "title": "Ethiopian greens with lentils (gomen with misir)",
+   "cuisine": "ethiopian",
+   "region": "Ethiopia",
+   "kind": "stew",
+   "minutes": 35,
+   "difficulty": "easy",
+   "technique": "simmer",
+   "moods": [
+    "warm",
+    "spicy"
+   ],
+   "foods": [
+    "lentils",
+    "cabbage",
+    "onion",
+    "garlic",
+    "tomato",
+    "flatbread"
+   ],
+   "extras": [
+    "berbere",
+    "ginger"
+   ],
+   "swaps": [
+    {
+     "from": "cabbage",
+     "to": "spinach"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "vegan",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "gluten"
+   ],
+   "steps": [
+    "Simmer the red lentils with the chopped tomato and berbere 20 minutes.",
+    "Soften the onion, garlic and ginger in oil and add the shredded cabbage for 10 minutes.",
+    "Serve the two side by side with flatbread."
+   ],
+   "photo_key": "ethiopian_gomen_lentils"
+  },
+  {
+   "id": "ethiopian-doro-style-chicken",
+   "title": "Ethiopian-style spiced chicken stew with egg",
+   "cuisine": "ethiopian",
+   "region": "Ethiopia",
+   "kind": "stew",
+   "minutes": 50,
+   "difficulty": "medium",
+   "technique": "simmer",
+   "moods": [
+    "warm",
+    "spicy",
+    "cosy"
+   ],
+   "foods": [
+    "chicken_thighs",
+    "onion",
+    "eggs",
+    "tomato",
+    "spinach",
+    "tomato_paste",
+    "rice"
+   ],
+   "extras": [
+    "berbere",
+    "ginger"
+   ],
+   "swaps": [
+    {
+     "from": "chicken_thighs",
+     "to": "chicken_breast"
+    }
+   ],
+   "diets": [
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "eggs"
+   ],
+   "steps": [
+    "Cook the chopped onion slowly 15 minutes until soft.",
+    "Add the garlic, ginger, berbere and tomato paste, then the chicken and a splash of water.",
+    "Add the chopped tomato and simmer 30 minutes until the chicken is cooked through, stirring in the spinach at the end; boil the eggs 10 minutes until hard-boiled and add them halved.",
+    "Serve with rice."
+   ],
+   "photo_key": "ethiopian_doro_style_chicken"
+  },
+  {
+   "id": "ethiopian-atkilt",
+   "title": "Ethiopian cabbage, carrot and potato (atkilt wat)",
+   "cuisine": "ethiopian",
+   "region": "Ethiopia",
+   "kind": "stew",
+   "minutes": 35,
+   "difficulty": "easy",
+   "technique": "simmer",
+   "moods": [
+    "warm",
+    "comfort"
+   ],
+   "foods": [
+    "cabbage",
+    "carrot",
+    "potato",
+    "onion",
+    "chickpeas"
+   ],
+   "extras": [
+    "turmeric",
+    "ginger"
+   ],
+   "swaps": [
+    {
+     "from": "chickpeas",
+     "to": "lentils"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "vegan",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [],
+   "steps": [
+    "Soften the onion in oil with the turmeric and ginger.",
+    "Add the sliced carrot and cubed potato with a splash of water; cover 10 minutes.",
+    "Add the shredded cabbage and chickpeas and cook 12 minutes until tender."
+   ],
+   "photo_key": "ethiopian_atkilt"
+  },
+  {
+   "id": "filipino-chicken-sinigang-style",
+   "title": "Sour chicken and vegetable soup (sinigang style)",
+   "cuisine": "filipino",
+   "region": "Philippines",
+   "kind": "soup",
+   "minutes": 35,
+   "difficulty": "easy",
+   "technique": "simmer",
+   "moods": [
+    "warm",
+    "zesty",
+    "light"
+   ],
+   "foods": [
+    "chicken_thighs",
+    "tomato",
+    "onion",
+    "green_beans",
+    "spinach",
+    "lemon"
+   ],
+   "extras": [
+    "tamarind"
+   ],
+   "swaps": [
+    {
+     "from": "chicken_thighs",
+     "to": "prawns"
+    }
+   ],
+   "diets": [
+    "halal",
+    "kosher"
+   ],
+   "allergens": [],
+   "steps": [
+    "Simmer the chicken with the chopped tomato and onion in water 20 minutes until cooked through.",
+    "Add the green beans for 6 minutes and the spinach for 1.",
+    "Season with tamarind and lemon."
+   ],
+   "photo_key": "filipino_chicken_sinigang_style"
+  },
+  {
+   "id": "caribbean-fish-peppers-eggs",
+   "title": "Caribbean-style fish with peppers and eggs",
+   "cuisine": "caribbean",
+   "region": "Jamaica",
+   "kind": "fish_plate",
+   "minutes": 25,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "warm",
+    "spicy"
+   ],
+   "foods": [
+    "white_fish",
+    "bell_pepper",
+    "onion",
+    "tomato",
+    "eggs",
+    "rice"
+   ],
+   "extras": [
+    "thyme",
+    "scotch bonnet"
+   ],
+   "swaps": [
+    {
+     "from": "white_fish",
+     "to": "tuna_tin"
+    }
+   ],
+   "diets": [
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "eggs",
+    "fish"
+   ],
+   "steps": [
+    "Cook the rice.",
+    "Soften the onion and pepper with thyme and a little chilli 6 minutes; add the tomato for 3.",
+    "Add the fish pieces and cook until opaque; stir in the beaten eggs until fully set."
+   ],
+   "photo_key": "caribbean_fish_peppers_eggs"
+  },
+  {
+   "id": "brazilian-chicken-rice-beans",
+   "title": "Brazilian chicken with rice, beans and greens",
+   "cuisine": "brazilian",
+   "region": "Brazil",
+   "kind": "meat_plate",
+   "minutes": 35,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "warm",
+    "hearty"
+   ],
+   "foods": [
+    "chicken_breast",
+    "rice",
+    "beans",
+    "cabbage",
+    "garlic",
+    "lemon"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "cabbage",
+     "to": "spinach"
+    }
+   ],
+   "diets": [
+    "halal",
+    "kosher"
+   ],
+   "allergens": [],
+   "steps": [
+    "Cook the rice and warm the beans with garlic.",
+    "Cook the chicken in a pan 6 minutes a side until cooked through; squeeze over lemon.",
+    "Stir-fry the finely shredded cabbage with garlic 3 minutes and serve all together."
+   ],
+   "photo_key": "brazilian_chicken_rice_beans"
+  },
+  {
+   "id": "irish-salmon-champ",
+   "title": "Salmon with champ (spring-onion mash) and greens",
+   "cuisine": "irish",
+   "region": "Ireland",
+   "kind": "fish_plate",
+   "minutes": 30,
+   "difficulty": "easy",
+   "technique": "oven",
+   "moods": [
+    "warm",
+    "comfort"
+   ],
+   "foods": [
+    "salmon",
+    "potato",
+    "onion",
+    "milk",
+    "broccoli"
+   ],
+   "extras": [
+    "spring onions"
+   ],
+   "swaps": [
+    {
+     "from": "salmon",
+     "to": "white_fish"
+    }
+   ],
+   "diets": [
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "fish",
+    "milk"
+   ],
+   "steps": [
+    "Boil the potatoes 15 minutes; mash with warm milk and the sliced spring onions.",
+    "Bake the salmon at 200°C for 12 minutes until it flakes easily.",
+    "Steam the broccoli 5 minutes and serve together."
+   ],
+   "photo_key": "irish_salmon_champ"
+  },
+  {
+   "id": "georgian-chicken-walnut-beans",
+   "title": "Georgian chicken with walnut and herb sauce, beans",
+   "cuisine": "georgian",
+   "region": "Georgia",
+   "kind": "meat_plate",
+   "minutes": 35,
+   "difficulty": "easy",
+   "technique": "simmer",
+   "moods": [
+    "warm"
+   ],
+   "foods": [
+    "chicken_breast",
+    "beans",
+    "garlic",
+    "onion",
+    "parsley",
+    "salad_leaves"
+   ],
+   "extras": [
+    "walnuts",
+    "coriander"
+   ],
+   "swaps": [
+    {
+     "from": "beans",
+     "to": "potato"
+    }
+   ],
+   "diets": [
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "tree_nuts"
+   ],
+   "steps": [
+    "Poach the chicken in simmering water 15 minutes until cooked through; slice.",
+    "Blend the walnuts with garlic, coriander, parsley and a little of the cooking water.",
+    "Warm the beans with the onion and serve with the chicken, sauce and leaves."
+   ],
+   "photo_key": "georgian_chicken_walnut_beans"
+  },
+  {
+   "id": "eastern-european-beetroot-style-soup",
+   "title": "Cabbage, carrot and bean soup (borscht style)",
+   "cuisine": "eastern_european",
+   "region": "Ukraine",
+   "kind": "soup",
+   "minutes": 40,
+   "difficulty": "easy",
+   "technique": "simmer",
+   "moods": [
+    "warm",
+    "cosy"
+   ],
+   "foods": [
+    "cabbage",
+    "carrot",
+    "potato",
+    "beans",
+    "onion",
+    "tomato_paste",
+    "yogurt"
+   ],
+   "extras": [
+    "dill"
+   ],
+   "swaps": [
+    {
+     "from": "beans",
+     "to": "sausage"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "milk"
+   ],
+   "steps": [
+    "Soften the onion and grated carrot in oil 6 minutes with the tomato paste.",
+    "Add the cubed potato and water; simmer 12 minutes.",
+    "Add the shredded cabbage and beans for 12 minutes; serve with yogurt and dill."
+   ],
+   "photo_key": "eastern_european_beetroot_style_soup"
+  },
+  {
+   "id": "west-african-fish-tomato-stew",
+   "title": "West African fish and tomato stew with rice",
+   "cuisine": "west_african",
+   "region": "Nigeria",
+   "kind": "stew",
+   "minutes": 35,
+   "difficulty": "easy",
+   "technique": "simmer",
+   "moods": [
+    "warm",
+    "spicy"
+   ],
+   "foods": [
+    "white_fish",
+    "chopped_tomatoes",
+    "bell_pepper",
+    "onion",
+    "spinach",
+    "rice"
+   ],
+   "extras": [
+    "chilli",
+    "ginger"
+   ],
+   "swaps": [
+    {
+     "from": "white_fish",
+     "to": "chicken_breast"
+    }
+   ],
+   "diets": [
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "fish"
+   ],
+   "steps": [
+    "Cook the rice.",
+    "Blend the tomatoes, pepper, onion, ginger and chilli; cook the sauce 15 minutes.",
+    "Add the fish and cook until it flakes easily; stir in the spinach."
+   ],
+   "photo_key": "west_african_fish_tomato_stew"
+  },
+  {
+   "id": "argentinian-chicken-chimichurri-veg",
+   "title": "Argentinian grilled chicken with chimichurri and roast veg",
+   "cuisine": "argentinian",
+   "region": "Argentina",
+   "kind": "meat_plate",
+   "minutes": 40,
+   "difficulty": "easy",
+   "technique": "oven",
+   "moods": [
+    "warm",
+    "smoky"
+   ],
+   "foods": [
+    "chicken_breast",
+    "courgette",
+    "bell_pepper",
+    "potato",
+    "parsley",
+    "garlic",
+    "vinegar"
+   ],
+   "extras": [
+    "oregano"
+   ],
+   "swaps": [
+    {
+     "from": "chicken_breast",
+     "to": "beef_steak"
+    }
+   ],
+   "diets": [
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "sulphites"
+   ],
+   "steps": [
+    "Roast cubed potato, courgette and pepper at 210°C for 30 minutes.",
+    "Chop the parsley, garlic and oregano with oil and vinegar.",
+    "Cook the chicken in a hot pan 6 minutes a side until cooked through and spoon over the chimichurri."
+   ],
+   "photo_key": "argentinian_chicken_chimichurri_veg"
+  },
+  {
+   "id": "ethiopian-shiro-style-chickpeas",
+   "title": "Ethiopian spiced chickpea stew with spinach (shiro style)",
+   "cuisine": "ethiopian",
+   "region": "Ethiopia",
+   "kind": "stew",
+   "minutes": 30,
+   "difficulty": "easy",
+   "technique": "simmer",
+   "moods": [
+    "warm",
+    "spicy",
+    "comfort"
+   ],
+   "foods": [
+    "chickpeas",
+    "tomato",
+    "spinach",
+    "onion",
+    "garlic",
+    "flatbread"
+   ],
+   "extras": [
+    "berbere"
+   ],
+   "swaps": [
+    {
+     "from": "spinach",
+     "to": "cabbage"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "vegan",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "gluten"
+   ],
+   "steps": [
+    "Soften the onion and garlic in oil 6 minutes with the berbere.",
+    "Add the chopped tomato and chickpeas with a splash of water and simmer 15 minutes, mashing some chickpeas.",
+    "Stir in the spinach until wilted and serve with flatbread."
+   ],
+   "photo_key": "ethiopian_shiro_style_chickpeas"
+  },
+  {
+   "id": "argentinian-carbonada-style",
+   "title": "Argentinian beef, pumpkin and potato stew (carbonada style)",
+   "cuisine": "argentinian",
+   "region": "Argentina",
+   "kind": "stew",
+   "minutes": 60,
+   "difficulty": "easy",
+   "technique": "simmer",
+   "moods": [
+    "warm",
+    "hearty",
+    "cosy"
+   ],
+   "foods": [
+    "beef_steak",
+    "pumpkin",
+    "potato",
+    "carrot",
+    "onion",
+    "tomato"
+   ],
+   "extras": [
+    "oregano"
+   ],
+   "swaps": [
+    {
+     "from": "beef_steak",
+     "to": "chickpeas"
+    }
+   ],
+   "diets": [
+    "halal",
+    "kosher"
+   ],
+   "allergens": [],
+   "steps": [
+    "Brown the beef pieces in oil; lift out.",
+    "Soften the onion, add the chopped tomato and oregano for 5 minutes.",
+    "Return the beef with the cubed pumpkin, potato and carrot and water to cover; simmer 45 minutes until the beef is cooked through and tender."
+   ],
+   "photo_key": "argentinian_carbonada_style"
+  },
+  {
+   "id": "argentinian-guiso-lentejas",
+   "title": "Argentinian lentil and vegetable stew (guiso de lentejas)",
+   "cuisine": "argentinian",
+   "region": "Argentina",
+   "kind": "stew",
+   "minutes": 40,
+   "difficulty": "easy",
+   "technique": "simmer",
+   "moods": [
+    "warm",
+    "hearty",
+    "cosy"
+   ],
+   "foods": [
+    "lentils",
+    "carrot",
+    "bell_pepper",
+    "potato",
+    "onion",
+    "tomato_paste"
+   ],
+   "extras": [
+    "smoked paprika"
+   ],
+   "swaps": [
+    {
+     "from": "lentils",
+     "to": "beans"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "vegan",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [],
+   "steps": [
+    "Soften the onion, pepper and carrot in oil 8 minutes with the paprika and tomato paste.",
+    "Add the lentils, cubed potato and water.",
+    "Simmer 25 minutes until the lentils and potato are tender."
+   ],
+   "photo_key": "argentinian_guiso_lentejas"
+  },
+  {
+   "id": "brazilian-galinhada",
+   "title": "Brazilian chicken rice with peppers and peas (galinhada)",
+   "cuisine": "brazilian",
+   "region": "Goiás",
+   "kind": "rice",
+   "minutes": 40,
+   "difficulty": "easy",
+   "technique": "simmer",
+   "moods": [
+    "warm",
+    "comfort"
+   ],
+   "foods": [
+    "chicken_thighs",
+    "rice",
+    "bell_pepper",
+    "tomato",
+    "peas",
+    "onion"
+   ],
+   "extras": [
+    "turmeric"
+   ],
+   "swaps": [
+    {
+     "from": "chicken_thighs",
+     "to": "chicken_breast"
+    }
+   ],
+   "diets": [
+    "halal",
+    "kosher"
+   ],
+   "allergens": [],
+   "steps": [
+    "Brown the chicken pieces with the onion and turmeric.",
+    "Add the diced pepper, chopped tomato and rice and stir 1 minute.",
+    "Add water, cover and cook 20 minutes; add the peas for the last 5, until the rice is tender and the chicken is cooked through."
+   ],
+   "photo_key": "brazilian_galinhada"
+  },
+  {
+   "id": "caribbean-channa-spinach",
+   "title": "Caribbean curried chickpeas with spinach and flatbread",
+   "cuisine": "caribbean",
+   "region": "Trinidad",
+   "kind": "curry",
+   "minutes": 25,
+   "difficulty": "easy",
+   "technique": "simmer",
+   "moods": [
+    "warm",
+    "spicy"
+   ],
+   "foods": [
+    "chickpeas",
+    "spinach",
+    "tomato",
+    "onion",
+    "garlic",
+    "flatbread"
+   ],
+   "extras": [
+    "curry powder"
+   ],
+   "swaps": [
+    {
+     "from": "spinach",
+     "to": "cabbage"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "vegan",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "gluten"
+   ],
+   "steps": [
+    "Soften the onion and garlic with the curry powder 5 minutes.",
+    "Add the chopped tomato and chickpeas with a splash of water; simmer 12 minutes.",
+    "Stir in the spinach until wilted and serve with flatbread."
+   ],
+   "photo_key": "caribbean_channa_spinach"
+  },
+  {
+   "id": "caribbean-jerk-salmon-slaw",
+   "title": "Jerk-spiced salmon with rice, beans and slaw",
+   "cuisine": "caribbean",
+   "region": "Jamaica",
+   "kind": "fish_plate",
+   "minutes": 30,
+   "difficulty": "easy",
+   "technique": "oven",
+   "moods": [
+    "warm",
+    "spicy",
+    "fresh"
+   ],
+   "foods": [
+    "salmon",
+    "rice",
+    "beans",
+    "cabbage",
+    "carrot",
+    "lemon"
+   ],
+   "extras": [
+    "jerk seasoning"
+   ],
+   "swaps": [
+    {
+     "from": "salmon",
+     "to": "chicken_breast"
+    }
+   ],
+   "diets": [
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "fish"
+   ],
+   "steps": [
+    "Cook the rice and stir in the warmed beans.",
+    "Rub the salmon with jerk seasoning and bake at 200°C for 12 minutes until it flakes easily.",
+    "Toss the shredded cabbage and grated carrot with lemon and oil and serve together."
+   ],
+   "photo_key": "caribbean_jerk_salmon_slaw"
+  },
+  {
+   "id": "filipino-chop-suey-chicken",
+   "title": "Filipino chicken and vegetable stir-fry (chop suey)",
+   "cuisine": "filipino",
+   "region": "Philippines",
+   "kind": "stir_fry",
+   "minutes": 20,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "warm",
+    "quick",
+    "light"
+   ],
+   "foods": [
+    "chicken_breast",
+    "broccoli",
+    "carrot",
+    "cabbage",
+    "soy_sauce",
+    "rice"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "chicken_breast",
+     "to": "prawns"
+    }
+   ],
+   "diets": [
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "gluten",
+    "soy"
+   ],
+   "steps": [
+    "Cook the rice.",
+    "Stir-fry the chicken strips until cooked through, no pink; lift out.",
+    "Stir-fry the broccoli, sliced carrot and cabbage 5 minutes, return the chicken with the soy sauce and a splash of water."
+   ],
+   "photo_key": "filipino_chop_suey_chicken"
+  },
+  {
+   "id": "georgian-aubergine-bean-salad",
+   "title": "Georgian aubergine and bean salad with walnuts",
+   "cuisine": "georgian",
+   "region": "Georgia",
+   "kind": "salad",
+   "minutes": 30,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "fresh"
+   ],
+   "foods": [
+    "aubergine",
+    "beans",
+    "tomato",
+    "cucumber",
+    "parsley"
+   ],
+   "extras": [
+    "walnuts",
+    "coriander"
+   ],
+   "swaps": [
+    {
+     "from": "beans",
+     "to": "chickpeas"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "vegan",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "sulphites",
+    "tree_nuts"
+   ],
+   "steps": [
+    "Cook the aubergine slices in a little oil until soft; cool and cut into strips.",
+    "Toss with the beans, diced tomato, cucumber, parsley and coriander.",
+    "Dress with oil and vinegar and scatter the chopped walnuts."
+   ],
+   "photo_key": "georgian_aubergine_bean_salad"
+  },
+  {
+   "id": "georgian-chakhokhbili",
+   "title": "Georgian chicken stew with tomato and peppers (chakhokhbili)",
+   "cuisine": "georgian",
+   "region": "Georgia",
+   "kind": "stew",
+   "minutes": 45,
+   "difficulty": "easy",
+   "technique": "simmer",
+   "moods": [
+    "warm",
+    "cosy"
+   ],
+   "foods": [
+    "chicken_thighs",
+    "tomato",
+    "carrot",
+    "onion",
+    "rice",
+    "garlic"
+   ],
+   "extras": [
+    "coriander",
+    "dill"
+   ],
+   "swaps": [
+    {
+     "from": "chicken_thighs",
+     "to": "chicken_breast"
+    }
+   ],
+   "diets": [
+    "halal",
+    "kosher"
+   ],
+   "allergens": [],
+   "steps": [
+    "Brown the chicken pieces in a dry pan; lift out.",
+    "Soften the onion and grated carrot in the fat, add the chopped tomato and garlic.",
+    "Return the chicken; cover and simmer 30 minutes until the chicken is cooked through; finish with coriander and dill.",
+    "Serve with boiled rice."
+   ],
+   "photo_key": "georgian_chakhokhbili"
+  }
+ ]
+}
