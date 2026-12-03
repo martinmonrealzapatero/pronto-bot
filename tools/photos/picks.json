@@ -1,101 +1,101 @@
 {
- "candidates": "tools/photos/runs/20261203-1541/candidates.json",
+ "candidates": "tools/photos/runs/20261203-1544/candidates.json",
  "picks": {
-  "avocado_egg_toast": {
-   "cell": "001-C4",
+  "tortellini_panna": {
+   "cell": "001-A1",
    "reason": "clear"
   },
-  "banana_oat_pancakes": {
-   "cell": "002-C6",
+  "risotto_zucchine_gamberi": {
+   "cell": "001-B1",
    "reason": "clear"
   },
-  "black_bean_soup": {
-   "cell": "002-D4",
+  "cheeseburger": {
+   "cell": "001-C6",
+   "reason": "clear"
+  },
+  "chicken_mushroom_green_beans": {
+   "cell": "001-D2",
    "reason": "close"
   },
-  "bresaola_rucola": {
-   "cell": "004-A2",
+  "pork_lentils_auvergne": {
+   "cell": "002-B2",
+   "reason": "close"
+  },
+  "bangers_mash": {
+   "cell": "003-B1",
    "reason": "clear"
   },
-  "acqua_pazza": {
-   "cell": null,
-   "reason": "none fit (Pixabay and Openverse)"
+  "shakshuka": {
+   "cell": "004-B4",
+   "reason": "clear"
   },
-  "aloo_gobi": {
-   "cell": null,
-   "reason": "none fit (Pixabay and Openverse)"
+  "turkey_broccoli_pepper_stir_fry": {
+   "cell": "004-D4",
+   "reason": "close"
   },
-  "baba_ganoush": {
-   "cell": null,
-   "reason": "none fit (Pixabay and Openverse)"
+  "caribbean_channa_spinach": {
+   "cell": "005-A2",
+   "reason": "close"
   },
-  "baked_brie_honey": {
-   "cell": null,
-   "reason": "none fit (Pixabay and Openverse)"
+  "bbq_chicken_tray": {
+   "cell": "005-B6",
+   "reason": "close"
   },
-  "baked_tortellini_tomato": {
-   "cell": null,
-   "reason": "none fit (Pixabay and Openverse)"
+  "swedish_meatballs": {
+   "cell": "005-D1",
+   "reason": "close"
   },
-  "black_pepper_beef": {
-   "cell": null,
-   "reason": "none fit (Pixabay and Openverse)"
+  "ethiopian_shiro_style_chickpeas": {
+   "cell": "006-A1",
+   "reason": "close"
   },
-  "brazilian_black_beans_rice": {
-   "cell": null,
-   "reason": "none fit (Pixabay and Openverse)"
+  "prawn_broccoli_stir_fry": {
+   "cell": "006-B3",
+   "reason": "clear"
   },
-  "bresaola_fennel_orange_salad": {
-   "cell": null,
-   "reason": "none fit (Pixabay and Openverse)"
+  "persian_aubergine_yogurt_dip": {
+   "cell": "006-D3",
+   "reason": "close"
   },
-  "bresaola_rolls_soft_cheese": {
+  "egg_curry": {
    "cell": null,
-   "reason": "none fit (Pixabay and Openverse)"
+   "reason": "runny-looking yolks"
   },
-  "brie_apple_tartine": {
+  "salmon_rice_bowl_veg": {
    "cell": null,
-   "reason": "none fit (Pixabay and Openverse)"
+   "reason": "only raw sushi"
   },
-  "brie_apple_toast": {
+  "salmon_en_croute": {
    "cell": null,
-   "reason": "none fit (Pixabay and Openverse)"
+   "reason": "lookalike"
   },
-  "burger_pizzaiola": {
+  "frittata_salami_peas": {
    "cell": null,
-   "reason": "none fit (Pixabay and Openverse)"
+   "reason": "none fit"
   },
-  "burrito_bowl": {
+  "kung_pao_chicken": {
    "cell": null,
-   "reason": "none fit (Pixabay and Openverse)"
+   "reason": "runny egg or wrong dish"
   },
-  "cabbage_mushroom_stew": {
+  "pasta_salmone": {
    "cell": null,
-   "reason": "none fit (Pixabay and Openverse)"
+   "reason": "wrong salmon"
   },
-  "cacio_e_pepe": {
+  "georgian_chicken_walnut_beans": {
    "cell": null,
-   "reason": "none fit (Pixabay and Openverse)"
+   "reason": "lookalike"
   },
-  "caldo_verde": {
+  "bresaola_bean_lunch_bowl": {
    "cell": null,
-   "reason": "none fit (Pixabay and Openverse)"
+   "reason": "none fit"
   },
-  "caribbean_rice_and_peas": {
+  "vietnamese_prawn_summer_rolls": {
    "cell": null,
-   "reason": "none fit (Pixabay and Openverse)"
+   "reason": "none fit"
   },
-  "cauliflower_chickpea_tray": {
+  "caribbean_jerk_salmon_slaw": {
    "cell": null,
-   "reason": "none fit (Pixabay and Openverse)"
-  },
-  "cauliflower_soy_garlic": {
-   "cell": null,
-   "reason": "none fit (Pixabay and Openverse)"
-  },
-  "chicken_mascarpone_mushrooms": {
-   "cell": null,
-   "reason": "none fit (Pixabay and Openverse)"
+   "reason": "none fit"
   }
  }
 }
