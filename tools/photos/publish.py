@@ -70,13 +70,13 @@ def main():
             if im.width > w:
                 im = im.resize((w, round(im.height * w / im.width)), Image.LANCZOS)
             buf = io.BytesIO(); im.save(buf, "JPEG", quality=82, optimize=True)
-            path = f"dishes/{key}/{name}.jpg"
+            path = f"foods/{key[5:]}/{name}.jpg" if key.startswith("food_") else f"dishes/{key}/{name}.jpg"
             code, msg = upload(path, buf.getvalue())
             if code >= 300:
                 sys.exit(f"upload failed {key} {name}: HTTP {code} {msg}")
             paths[name] = f"{URL}/storage/v1/object/public/{BUCKET}/{path}"
         src = c.get("source", "pixabay")
-        lib[key] = {"kind": "dish", "source": src, ("pixabay_id" if src == "pixabay" else f"{src}_id"): c["id"],
+        lib[key] = {"kind": "food" if key.startswith("food_") else "dish", "source": src, ("pixabay_id" if src == "pixabay" else f"{src}_id"): c["id"],
                     "page": c["page"], "author": c["user"], "licence": c.get("licence", "Pixabay Content License"), "hash": str(imagehash.phash(img)), "urls": paths,
                     "reason": p.get("reason", "")}
         rej.pop(key, None)

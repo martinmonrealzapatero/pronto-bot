@@ -1,61 +1,101 @@
 {
- "candidates": "tools/photos/runs/20261203-1609/candidates.json",
+ "candidates": "tools/photos/runs/20261203-1613/candidates.json",
  "picks": {
-  "quiche_lorraine": {
-   "cell": "001-A4",
+  "food_onion": {
+   "cell": "001-A6",
    "reason": "clear"
   },
-  "pancakes_jam_yogurt": {
-   "cell": "001-B3",
+  "food_garlic": {
+   "cell": "001-B2",
    "reason": "clear"
   },
-  "minestrone": {
-   "cell": "001-C1",
+  "food_potato": {
+   "cell": "001-C5",
    "reason": "clear"
   },
-  "fish_finger_sandwich": {
-   "cell": "002-A5",
-   "reason": "close"
+  "food_carrot": {
+   "cell": "001-D6",
+   "reason": "clear"
   },
-  "scandi_smoked_salmon_potato_salad": {
-   "cell": "002-D4",
-   "reason": "close"
+  "food_tomato": {
+   "cell": "002-A1",
+   "reason": "clear"
   },
-  "burger_bowl_wedges": {
-   "cell": "003-A3",
-   "reason": "close"
+  "food_cherry_tomato": {
+   "cell": "002-B2",
+   "reason": "clear"
   },
-  "festive_stuffed_pumpkin": {
+  "food_courgette": {
+   "cell": "002-C1",
+   "reason": "clear"
+  },
+  "food_bell_pepper": {
+   "cell": "002-D2",
+   "reason": "clear"
+  },
+  "food_aubergine": {
+   "cell": "003-A5",
+   "reason": "clear"
+  },
+  "food_mushroom": {
+   "cell": "003-B6",
+   "reason": "clear"
+  },
+  "food_salad_leaves": {
+   "cell": "003-C2",
+   "reason": "clear"
+  },
+  "food_rocket": {
+   "cell": "003-D5",
+   "reason": "clear"
+  },
+  "food_spinach": {
+   "cell": "004-A3",
+   "reason": "clear"
+  },
+  "food_broccoli": {
+   "cell": "004-B3",
+   "reason": "clear"
+  },
+  "food_cauliflower": {
+   "cell": "004-C1",
+   "reason": "clear"
+  },
+  "food_cucumber": {
+   "cell": "004-D3",
+   "reason": "clear"
+  },
+  "food_celery": {
+   "cell": "005-A1",
+   "reason": "clear"
+  },
+  "food_green_beans": {
+   "cell": "005-C6",
+   "reason": "clear"
+  },
+  "food_peas": {
+   "cell": "005-D3",
+   "reason": "clear"
+  },
+  "food_fennel": {
+   "cell": "006-A6",
+   "reason": "clear"
+  },
+  "food_pumpkin": {
+   "cell": "006-B1",
+   "reason": "clear"
+  },
+  "food_cabbage": {
+   "cell": "006-C6",
+   "reason": "clear"
+  },
+  "food_lemon": {
+   "cell": "006-D5",
+   "reason": "clear"
+  },
+  "food_leek": {
    "cell": null,
-   "reason": "none fit"
-  },
-  "canederli_in_brodo": {
-   "cell": null,
-   "reason": "none fit"
-  },
-  "pesto_salmon_green_beans": {
-   "cell": null,
-   "reason": "none fit"
-  },
-  "potato_leek_gorgonzola_bake": {
-   "cell": null,
-   "reason": "none fit"
-  },
-  "mujadara": {
-   "cell": null,
-   "reason": "none fit"
-  },
-  "georgian_chakhokhbili": {
-   "cell": null,
-   "reason": "none fit"
-  },
-  "pollo_cacciatora": {
-   "cell": null,
-   "reason": "none fit"
-  },
-  "harira": {
-   "cell": null,
-   "reason": "none fit"
+   "reason": "none clear enough"
   }
  }
 }
