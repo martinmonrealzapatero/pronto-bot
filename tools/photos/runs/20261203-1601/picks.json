@@ -1,0 +1,101 @@
+{
+ "candidates": "tools/photos/runs/20261203-1601/candidates.json",
+ "picks": {
+  "pasta_fagioli_veneta": {
+   "cell": "001-B1",
+   "reason": "close"
+  },
+  "jacket_potato": {
+   "cell": "001-C4",
+   "reason": "close"
+  },
+  "eastern_european_beetroot_style_soup": {
+   "cell": "002-B1",
+   "reason": "close"
+  },
+  "fish_orange_fennel_olives": {
+   "cell": "002-C1",
+   "reason": "close"
+  },
+  "feijoada": {
+   "cell": "003-C1",
+   "reason": "clear"
+  },
+  "chicken_pesto_salad_bowl": {
+   "cell": "004-A4",
+   "reason": "close"
+  },
+  "saffron_chicken_rice": {
+   "cell": "004-C1",
+   "reason": "close"
+  },
+  "chicken_shawarma": {
+   "cell": "004-D3",
+   "reason": "clear"
+  },
+  "indian_saag_chicken": {
+   "cell": "005-A1",
+   "reason": "close"
+  },
+  "west_african_chicken_peanut_stew": {
+   "cell": "005-B4",
+   "reason": "close"
+  },
+  "argentinian_carbonada_style": {
+   "cell": "005-D3",
+   "reason": "close"
+  },
+  "pierogi": {
+   "cell": "006-B1",
+   "reason": "clear"
+  },
+  "overnight_oats_banana_kiwi": {
+   "cell": "006-C1",
+   "reason": "close"
+  },
+  "jollof_rice": {
+   "cell": "006-D4",
+   "reason": "clear"
+  },
+  "tagliatelle_ragu": {
+   "cell": null,
+   "reason": "none fit"
+  },
+  "smoky_chickpea_sweet_pepper_tray": {
+   "cell": null,
+   "reason": "none fit"
+  },
+  "argentinian_chicken_chimichurri_veg": {
+   "cell": null,
+   "reason": "none fit"
+  },
+  "poulet_basquaise_rice": {
+   "cell": null,
+   "reason": "none fit"
+  },
+  "insalata_di_riso": {
+   "cell": null,
+   "reason": "none fit"
+  },
+  "enchiladas": {
+   "cell": null,
+   "reason": "none fit"
+  },
+  "argentinian_guiso_lentejas": {
+   "cell": null,
+   "reason": "none fit"
+  },
+  "trofie_pesto": {
+   "cell": null,
+   "reason": "none fit"
+  },
+  "chicken_chilindron": {
+   "cell": null,
+   "reason": "none fit"
+  },
+  "finnish_salmon_leek_soup": {
+   "cell": null,
+   "reason": "none fit"
+  }
+ }
+}

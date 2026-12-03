@@ -1,99 +1,99 @@
 {
- "candidates": "tools/photos/runs/20261203-1557/candidates.json",
+ "candidates": "tools/photos/runs/20261203-1601/candidates.json",
  "picks": {
-  "cauliflower_cheese": {
-   "cell": "001-B2",
+  "pasta_fagioli_veneta": {
+   "cell": "001-B1",
    "reason": "close"
   },
-  "festive_turkey_roast_veg": {
-   "cell": "002-A5",
+  "jacket_potato": {
+   "cell": "001-C4",
    "reason": "close"
   },
-  "yogurt_kiwi_oat_crunch": {
-   "cell": "003-A6",
+  "eastern_european_beetroot_style_soup": {
+   "cell": "002-B1",
    "reason": "close"
   },
-  "pork_cabbage_apple_roast": {
-   "cell": "003-B1",
+  "fish_orange_fennel_olives": {
+   "cell": "002-C1",
    "reason": "close"
   },
-  "filipino_chop_suey_chicken": {
-   "cell": "004-B3",
-   "reason": "close"
-  },
-  "greek_salad": {
-   "cell": "004-C6",
+  "feijoada": {
+   "cell": "003-C1",
    "reason": "clear"
   },
-  "soupe_au_pistou": {
-   "cell": "004-D1",
+  "chicken_pesto_salad_bowl": {
+   "cell": "004-A4",
    "reason": "close"
   },
-  "spanakopita": {
-   "cell": "005-D1",
-   "reason": "clear"
-  },
-  "carbonara": {
-   "cell": "006-B3",
-   "reason": "clear"
-  },
-  "chicken_couscous_salad": {
-   "cell": "006-D3",
+  "saffron_chicken_rice": {
+   "cell": "004-C1",
    "reason": "close"
   },
-  "hummus_wrap": {
+  "chicken_shawarma": {
+   "cell": "004-D3",
+   "reason": "clear"
+  },
+  "indian_saag_chicken": {
+   "cell": "005-A1",
+   "reason": "close"
+  },
+  "west_african_chicken_peanut_stew": {
+   "cell": "005-B4",
+   "reason": "close"
+  },
+  "argentinian_carbonada_style": {
+   "cell": "005-D3",
+   "reason": "close"
+  },
+  "pierogi": {
+   "cell": "006-B1",
+   "reason": "clear"
+  },
+  "overnight_oats_banana_kiwi": {
+   "cell": "006-C1",
+   "reason": "close"
+  },
+  "jollof_rice": {
+   "cell": "006-D4",
+   "reason": "clear"
+  },
+  "tagliatelle_ragu": {
    "cell": null,
    "reason": "none fit"
   },
-  "kofte": {
+  "smoky_chickpea_sweet_pepper_tray": {
    "cell": null,
    "reason": "none fit"
   },
-  "pesce_spada_style_tuna_pasta": {
+  "argentinian_chicken_chimichurri_veg": {
    "cell": null,
    "reason": "none fit"
   },
-  "chicken_peperonata": {
+  "poulet_basquaise_rice": {
    "cell": null,
    "reason": "none fit"
   },
-  "polenta_mushroom_sausage": {
+  "insalata_di_riso": {
    "cell": null,
    "reason": "none fit"
   },
-  "frittata_broccoli_ricotta": {
+  "enchiladas": {
    "cell": null,
    "reason": "none fit"
   },
-  "lomo_saltado": {
+  "argentinian_guiso_lentejas": {
    "cell": null,
    "reason": "none fit"
   },
-  "chicken_tarragon_leeks": {
+  "trofie_pesto": {
    "cell": null,
    "reason": "none fit"
   },
-  "ethiopian_doro_style_chicken": {
+  "chicken_chilindron": {
    "cell": null,
    "reason": "none fit"
   },
-  "chicken_fajita_tray": {
-   "cell": null,
-   "reason": "none fit"
-  },
-  "ethiopian_atkilt": {
-   "cell": null,
-   "reason": "none fit"
-  },
-  "brown_rice_peas_courgette": {
-   "cell": null,
-   "reason": "none fit"
-  },
-  "japanese_nikujaga": {
-   "cell": null,
-   "reason": "none fit"
-  },
-  "lentejas": {
+  "finnish_salmon_leek_soup": {
    "cell": null,
    "reason": "none fit"
   }
