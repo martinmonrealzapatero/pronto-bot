@@ -29,6 +29,21 @@
    "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/argentinian_beef_empanadas/s.jpg"
   }
  },
+ "argentinian_carbonada_style": {
+  "author": "Hansuan_Fabregas",
+  "hash": "9bd266a77564960a",
+  "kind": "dish",
+  "licence": "Pixabay Content License",
+  "page": "https://pixabay.com/photos/stew-beef-food-potatoes-carrots-7556613/",
+  "pixabay_id": 7556613,
+  "reason": "close",
+  "source": "pixabay",
+  "urls": {
+   "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/argentinian_carbonada_style/l.jpg",
+   "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/argentinian_carbonada_style/m.jpg",
+   "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/argentinian_carbonada_style/s.jpg"
+  }
+ },
  "avgolemono": {
   "author": "Anestiev",
   "hash": "c40ad0ab64aef2f5",
@@ -464,6 +479,36 @@
    "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/chicken_orange_fennel/s.jpg"
   }
  },
+ "chicken_pesto_salad_bowl": {
+  "author": "merakistudio",
+  "hash": "cfb239646799186c",
+  "kind": "dish",
+  "licence": "Pixabay Content License",
+  "page": "https://pixabay.com/photos/rice-fish-vegetables-meal-food-6484336/",
+  "pixabay_id": 6484336,
+  "reason": "close",
+  "source": "pixabay",
+  "urls": {
+   "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/chicken_pesto_salad_bowl/l.jpg",
+   "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/chicken_pesto_salad_bowl/m.jpg",
+   "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/chicken_pesto_salad_bowl/s.jpg"
+  }
+ },
+ "chicken_shawarma": {
+  "author": "merakistudio",
+  "hash": "92b84ec7799a61c9",
+  "kind": "dish",
+  "licence": "Pixabay Content License",
+  "page": "https://pixabay.com/photos/chicken-vegetables-meal-food-dish-6484332/",
+  "pixabay_id": 6484332,
+  "reason": "clear",
+  "source": "pixabay",
+  "urls": {
+   "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/chicken_shawarma/l.jpg",
+   "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/chicken_shawarma/m.jpg",
+   "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/chicken_shawarma/s.jpg"
+  }
+ },
  "chicken_tagine": {
   "author": "RitaE",
   "hash": "aac105d6dacbcd98",
@@ -569,6 +614,21 @@
    "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/crostini_mortadella/s.jpg"
   }
  },
+ "eastern_european_beetroot_style_soup": {
+  "author": "ivabalk",
+  "hash": "adadf091c9c4d28b",
+  "kind": "dish",
+  "licence": "Pixabay Content License",
+  "page": "https://pixabay.com/photos/russian-borscht-soup-rich-4005732/",
+  "pixabay_id": 4005732,
+  "reason": "close",
+  "source": "pixabay",
+  "urls": {
+   "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/eastern_european_beetroot_style_soup/l.jpg",
+   "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/eastern_european_beetroot_style_soup/m.jpg",
+   "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/eastern_european_beetroot_style_soup/s.jpg"
+  }
+ },
  "egg_fried_rice_veg": {
   "author": "takedahrs",
   "hash": "e39ede3905339461",
@@ -627,6 +687,21 @@
    "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/fattoush/l.jpg",
    "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/fattoush/m.jpg",
    "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/fattoush/s.jpg"
+  }
+ },
+ "feijoada": {
+  "author": "gylmarkc",
+  "hash": "b3d794c3cb89b884",
+  "kind": "dish",
+  "licence": "Pixabay Content License",
+  "page": "https://pixabay.com/photos/bean-stew-black-beans-beans-bacon-5181845/",
+  "pixabay_id": 5181845,
+  "reason": "clear",
+  "source": "pixabay",
+  "urls": {
+   "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/feijoada/l.jpg",
+   "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/feijoada/m.jpg",
+   "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/feijoada/s.jpg"
   }
  },
  "festive_turkey_roast_veg": {
@@ -702,6 +777,21 @@
    "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/fish_chermoula/l.jpg",
    "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/fish_chermoula/m.jpg",
    "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/fish_chermoula/s.jpg"
+  }
+ },
+ "fish_orange_fennel_olives": {
+  "author": "katiklinski",
+  "hash": "d0fe1f228cc9e2d8",
+  "kind": "dish",
+  "licence": "Pixabay Content License",
+  "page": "https://pixabay.com/photos/fish-vegetables-sea-bream-fennel-7886076/",
+  "pixabay_id": 7886076,
+  "reason": "close",
+  "source": "pixabay",
+  "urls": {
+   "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/fish_orange_fennel_olives/l.jpg",
+   "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/fish_orange_fennel_olives/m.jpg",
+   "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/fish_orange_fennel_olives/s.jpg"
   }
  },
  "frittata_mortadella_potatoes": {
@@ -914,6 +1004,21 @@
    "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/hummus_egg_veg_plate/s.jpg"
   }
  },
+ "indian_saag_chicken": {
+  "author": "joannawielgosz",
+  "hash": "99e23d1e65d1942d",
+  "kind": "dish",
+  "licence": "Pixabay Content License",
+  "page": "https://pixabay.com/photos/curry-food-dish-meal-cuisine-7249247/",
+  "pixabay_id": 7249247,
+  "reason": "close",
+  "source": "pixabay",
+  "urls": {
+   "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/indian_saag_chicken/l.jpg",
+   "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/indian_saag_chicken/m.jpg",
+   "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/indian_saag_chicken/s.jpg"
+  }
+ },
  "irish_salmon_champ": {
   "author": "mygraphx",
   "hash": "e56540d38bcccf86",
@@ -929,6 +1034,21 @@
    "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/irish_salmon_champ/s.jpg"
   }
  },
+ "jacket_potato": {
+  "author": "allybally4b",
+  "hash": "87cf7a293954a2b1",
+  "kind": "dish",
+  "licence": "Pixabay Content License",
+  "page": "https://pixabay.com/photos/potato-vegetable-roast-potato-4109794/",
+  "pixabay_id": 4109794,
+  "reason": "close",
+  "source": "pixabay",
+  "urls": {
+   "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/jacket_potato/l.jpg",
+   "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/jacket_potato/m.jpg",
+   "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/jacket_potato/s.jpg"
+  }
+ },
  "japchae": {
   "author": "ReinhardThrainer",
   "hash": "a98bc20a4bd364df",
@@ -942,6 +1062,21 @@
    "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/japchae/l.jpg",
    "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/japchae/m.jpg",
    "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/japchae/s.jpg"
+  }
+ },
+ "jollof_rice": {
+  "author": "MD-OSMAN-GANI",
+  "hash": "e2de192cd7815e31",
+  "kind": "dish",
+  "licence": "Pixabay Content License",
+  "page": "https://pixabay.com/photos/biryani-chicken-rice-meal-dinner-8326234/",
+  "pixabay_id": 8326234,
+  "reason": "clear",
+  "source": "pixabay",
+  "urls": {
+   "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/jollof_rice/l.jpg",
+   "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/jollof_rice/m.jpg",
+   "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/jollof_rice/s.jpg"
   }
  },
  "kartoffelpuffer": {
@@ -1094,6 +1229,21 @@
    "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/menemen/s.jpg"
   }
  },
+ "overnight_oats_banana_kiwi": {
+  "author": "congerdesign",
+  "hash": "fc42413e368b1bae",
+  "kind": "dish",
+  "licence": "Pixabay Content License",
+  "page": "https://pixabay.com/photos/porridge-banana-baby-food-meal-7951848/",
+  "pixabay_id": 7951848,
+  "reason": "close",
+  "source": "pixabay",
+  "urls": {
+   "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/overnight_oats_banana_kiwi/l.jpg",
+   "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/overnight_oats_banana_kiwi/m.jpg",
+   "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/overnight_oats_banana_kiwi/s.jpg"
+  }
+ },
  "oyakodon": {
   "author": "PublicDomainPictures",
   "hash": "eb9be1b4829282cf",
@@ -1167,6 +1317,21 @@
    "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/pasta_broccoli_salmone/l.jpg",
    "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/pasta_broccoli_salmone/m.jpg",
    "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/pasta_broccoli_salmone/s.jpg"
+  }
+ },
+ "pasta_fagioli_veneta": {
+  "author": "valtercirillo",
+  "hash": "a1974f833c8d748e",
+  "kind": "dish",
+  "licence": "Pixabay Content License",
+  "page": "https://pixabay.com/photos/pasta-and-beans-soup-italian-cuisine-1978554/",
+  "pixabay_id": 1978554,
+  "reason": "close",
+  "source": "pixabay",
+  "urls": {
+   "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/pasta_fagioli_veneta/l.jpg",
+   "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/pasta_fagioli_veneta/m.jpg",
+   "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/pasta_fagioli_veneta/s.jpg"
   }
  },
  "pasta_salami_tomato": {
@@ -1257,6 +1422,21 @@
    "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/pide/l.jpg",
    "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/pide/m.jpg",
    "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/pide/s.jpg"
+  }
+ },
+ "pierogi": {
+  "author": "pasja1000",
+  "hash": "919fd22917e8cf82",
+  "kind": "dish",
+  "licence": "Pixabay Content License",
+  "page": "https://pixabay.com/photos/dumplings-polish-cuisine-cooking-3437689/",
+  "pixabay_id": 3437689,
+  "reason": "clear",
+  "source": "pixabay",
+  "urls": {
+   "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/pierogi/l.jpg",
+   "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/pierogi/m.jpg",
+   "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/pierogi/s.jpg"
   }
  },
  "pizza_margherita": {
@@ -1559,6 +1739,21 @@
    "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/roast_chicken_root_veg/s.jpg"
   }
  },
+ "saffron_chicken_rice": {
+  "author": "salahgraphic",
+  "hash": "d7ad6050770b2e4b",
+  "kind": "dish",
+  "licence": "Pixabay Content License",
+  "page": "https://pixabay.com/photos/eastern-food-catering-food-rise-4625963/",
+  "pixabay_id": 4625963,
+  "reason": "close",
+  "source": "pixabay",
+  "urls": {
+   "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/saffron_chicken_rice/l.jpg",
+   "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/saffron_chicken_rice/m.jpg",
+   "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/saffron_chicken_rice/s.jpg"
+  }
+ },
  "salmon_dill_potatoes": {
   "author": "DanielaElenaTentis",
   "hash": "e298864f8e2573b3",
@@ -1859,21 +2054,6 @@
    "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/thai_red_curry_pumpkin/s.jpg"
   }
  },
- "tom_kha_gai": {
-  "author": "Anestiev",
-  "hash": "c40ad0ab64aef2f5",
-  "kind": "dish",
-  "licence": "Pixabay Content License",
-  "page": "https://pixabay.com/photos/chicken-soup-chicken-soup-food-2030706/",
-  "pixabay_id": 2030706,
-  "reason": "close",
-  "source": "pixabay",
-  "urls": {
-   "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/tom_kha_gai/l.jpg",
-   "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/tom_kha_gai/m.jpg",
-   "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/tom_kha_gai/s.jpg"
-  }
- },
  "tomato_ricotta_puff_tart": {
   "author": "RitaE",
   "hash": "c1162ebf13c9e516",
@@ -2054,6 +2234,21 @@
    "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/vietnamese_caramel_salmon/s.jpg"
   }
  },
+ "west_african_chicken_peanut_stew": {
+  "author": "omisido",
+  "hash": "d3a0caf46dd234c3",
+  "kind": "dish",
+  "licence": "Pixabay Content License",
+  "page": "https://pixabay.com/photos/chicken-teriyaki-chicken-teriyaki-4813454/",
+  "pixabay_id": 4813454,
+  "reason": "close",
+  "source": "pixabay",
+  "urls": {
+   "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/west_african_chicken_peanut_stew/l.jpg",
+   "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/west_african_chicken_peanut_stew/m.jpg",
+   "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/west_african_chicken_peanut_stew/s.jpg"
+  }
+ },
  "yaki_udon": {
   "author": "yugo107",
   "hash": "8e51707f2a259f94",
@@ -2082,21 +2277,6 @@
    "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/yogurt_kiwi_oat_crunch/l.jpg",
    "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/yogurt_kiwi_oat_crunch/m.jpg",
    "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/yogurt_kiwi_oat_crunch/s.jpg"
-  }
- },
- "zuppa_lenticchie_zucca": {
-  "author": "mygraphx",
-  "hash": "f8808107973d9adf",
-  "kind": "dish",
-  "licence": "Pixabay Content License",
-  "page": "https://pixabay.com/photos/lentil-soup-lenses-stew-food-3738547/",
-  "pixabay_id": 3738547,
-  "reason": "close",
-  "source": "pixabay",
-  "urls": {
-   "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/zuppa_lenticchie_zucca/l.jpg",
-   "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/zuppa_lenticchie_zucca/m.jpg",
-   "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/zuppa_lenticchie_zucca/s.jpg"
   }
  }
 }
