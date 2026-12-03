@@ -1,0 +1,101 @@
+{
+ "candidates": "tools/photos/runs/20261203-1553/candidates.json",
+ "picks": {
+  "gigantes": {
+   "cell": "001-A6",
+   "reason": "close"
+  },
+  "pumpkin_bean_stew": {
+   "cell": "002-C3",
+   "reason": "close"
+  },
+  "hummus_chicken_flatbread": {
+   "cell": "002-D2",
+   "reason": "close"
+  },
+  "fattoush": {
+   "cell": "003-A5",
+   "reason": "close"
+  },
+  "ricotta_pancakes_berries": {
+   "cell": "003-B4",
+   "reason": "close"
+  },
+  "risotto_zucca": {
+   "cell": "003-D2",
+   "reason": "clear"
+  },
+  "bean_avocado_rice_bowl": {
+   "cell": "004-B1",
+   "reason": "close"
+  },
+  "egg_fried_rice_veg": {
+   "cell": "004-C1",
+   "reason": "clear"
+  },
+  "crepes_ham_cheese": {
+   "cell": "005-A1",
+   "reason": "clear"
+  },
+  "zuppa_lenticchie_zucca": {
+   "cell": "005-B2",
+   "reason": "close"
+  },
+  "vegetable_couscous": {
+   "cell": "005-C2",
+   "reason": "clear"
+  },
+  "ratatouille": {
+   "cell": "005-D1",
+   "reason": "clear"
+  },
+  "georgian_ajapsandali": {
+   "cell": "006-A1",
+   "reason": "clear"
+  },
+  "turkey_club": {
+   "cell": "006-D6",
+   "reason": "clear"
+  },
+  "thit_kho": {
+   "cell": null,
+   "reason": "none fit"
+  },
+  "pollo_finocchio_arancia": {
+   "cell": null,
+   "reason": "none fit"
+  },
+  "polpette_al_sugo": {
+   "cell": null,
+   "reason": "none fit"
+  },
+  "farro_style_rice_salad_veg": {
+   "cell": null,
+   "reason": "none fit"
+  },
+  "ratatouille_lentils": {
+   "cell": null,
+   "reason": "none fit"
+  },
+  "onion_soup": {
+   "cell": null,
+   "reason": "none fit"
+  },
+  "brazilian_moqueca": {
+   "cell": null,
+   "reason": "none fit"
+  },
+  "pasta_mascarpone_spinach": {
+   "cell": null,
+   "reason": "none fit"
+  },
+  "savoury_oats_egg_spinach": {
+   "cell": null,
+   "reason": "runny-looking yolks"
+  },
+  "salmon_lentils_dijon": {
+   "cell": null,
+   "reason": "none fit"
+  }
+ }
+}

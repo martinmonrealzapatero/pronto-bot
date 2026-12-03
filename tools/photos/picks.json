@@ -1,99 +1,99 @@
 {
- "candidates": "tools/photos/runs/20261203-1550/candidates.json",
+ "candidates": "tools/photos/runs/20261203-1553/candidates.json",
  "picks": {
-  "roast_chicken_root_veg": {
-   "cell": "001-B5",
-   "reason": "clear"
-  },
-  "korean_braised_chicken": {
-   "cell": "002-A2",
+  "gigantes": {
+   "cell": "001-A6",
    "reason": "close"
   },
-  "lentil_feta_salad": {
-   "cell": "002-C5",
+  "pumpkin_bean_stew": {
+   "cell": "002-C3",
    "reason": "close"
   },
-  "risotto_funghi": {
+  "hummus_chicken_flatbread": {
    "cell": "002-D2",
+   "reason": "close"
+  },
+  "fattoush": {
+   "cell": "003-A5",
+   "reason": "close"
+  },
+  "ricotta_pancakes_berries": {
+   "cell": "003-B4",
+   "reason": "close"
+  },
+  "risotto_zucca": {
+   "cell": "003-D2",
    "reason": "clear"
   },
-  "argentinian_beef_empanadas": {
-   "cell": "003-B2",
+  "bean_avocado_rice_bowl": {
+   "cell": "004-B1",
+   "reason": "close"
+  },
+  "egg_fried_rice_veg": {
+   "cell": "004-C1",
    "reason": "clear"
   },
-  "smoky_pork_paprika_potatoes": {
-   "cell": "004-A2",
-   "reason": "close"
-  },
-  "bacalhau_bake": {
-   "cell": "004-B2",
-   "reason": "close"
-  },
-  "frittata_mortadella_potatoes": {
-   "cell": "004-C4",
-   "reason": "close"
-  },
-  "irish_salmon_champ": {
+  "crepes_ham_cheese": {
    "cell": "005-A1",
    "reason": "clear"
   },
-  "prawn_kiwi_avocado_salad": {
-   "cell": "005-B4",
+  "zuppa_lenticchie_zucca": {
+   "cell": "005-B2",
    "reason": "close"
   },
-  "parmigiana": {
-   "cell": "005-C4",
-   "reason": "close"
-  },
-  "pasta_zucca_salsiccia": {
-   "cell": "005-D5",
-   "reason": "close"
-  },
-  "butter_chicken": {
-   "cell": "006-D1",
+  "vegetable_couscous": {
+   "cell": "005-C2",
    "reason": "clear"
   },
-  "caponata_chickpeas": {
+  "ratatouille": {
+   "cell": "005-D1",
+   "reason": "clear"
+  },
+  "georgian_ajapsandali": {
+   "cell": "006-A1",
+   "reason": "clear"
+  },
+  "turkey_club": {
+   "cell": "006-D6",
+   "reason": "clear"
+  },
+  "thit_kho": {
    "cell": null,
    "reason": "none fit"
   },
-  "croque_monsieur": {
+  "pollo_finocchio_arancia": {
    "cell": null,
    "reason": "none fit"
   },
-  "turkey_pesto_wrap": {
+  "polpette_al_sugo": {
    "cell": null,
    "reason": "none fit"
   },
-  "pasta_e_ceci": {
+  "farro_style_rice_salad_veg": {
    "cell": null,
    "reason": "none fit"
   },
-  "nicoise_pasta_salad": {
+  "ratatouille_lentils": {
    "cell": null,
    "reason": "none fit"
   },
-  "pisto_with_eggs": {
+  "onion_soup": {
    "cell": null,
    "reason": "none fit"
   },
-  "indonesian_chicken_satay": {
+  "brazilian_moqueca": {
    "cell": null,
    "reason": "none fit"
   },
-  "pasta_ceci_rosmarino_spinaci": {
+  "pasta_mascarpone_spinach": {
    "cell": null,
    "reason": "none fit"
   },
-  "orecchiette_broccoli": {
+  "savoury_oats_egg_spinach": {
    "cell": null,
-   "reason": "none fit"
+   "reason": "runny-looking yolks"
   },
-  "vietnamese_beef_noodle_salad": {
-   "cell": null,
-   "reason": "none fit"
-  },
-  "dal_tadka": {
+  "salmon_lentils_dijon": {
    "cell": null,
    "reason": "none fit"
   }
