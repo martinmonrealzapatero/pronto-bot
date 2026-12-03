@@ -45,3 +45,21 @@ only; no report text or personal details here.
   in code, varied cuisines, recently shown ideas avoided, distinct dish
   photos, last request kept on Home, Kitchen scrolls to an opened section.
   Merge 134e488, deploy run 46751109001 OK, web app published.
+
+## 2026-12-03 (nightly run)
+
+- 2 new bug reports; setup OK (91 tests pass). No code changed, nothing deployed.
+- needs_martin (2):
+  - e5b9494a (thank-you message after a fix not seen): the 2 Dec 10:30
+    follow-ups were written to the app chat and logged (feedback_reply_sent);
+    push was attempted, but push errors other than 404/410 are swallowed
+    without a log (app-channel.ts notify). Proposed: log push failures and
+    send one combined line per person instead of one per report.
+  - 487440f6 (Fridge quick swipe asks about the same food again): cause
+    reproduced with beliefOf: a "low" food confirmed a minute ago is still
+    "probably" (0.95 x 0.6), and swipeCandidates includes "probably", so it
+    returns on every visit; past-date foods kept as still here return too.
+    Proposed: skip foods checked in the last day (needs checked_at in the
+    kitchen items) and cap swipe rounds per day. Undo for a wrong tap and a
+    minimum gap between questions are design calls. Not fixed: changes the
+    belief used for ideas and touches past-date food.
