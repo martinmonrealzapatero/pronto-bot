@@ -9,9 +9,9 @@ Read in this order: this file, then the project docs `pronto/task-recipes-photos
 - Meal scoring approved (weights 35/20/14/11/10/10, healthy target 70%, time limit a hard rule, 6 candidates → best 3, "Use today" badge colour A).
 
 ## Waiting on Martin
-- **Unsplash (push sent 3 Dec ~17:40):** its free API only allows hotlinking (no copies in our storage) plus a visible "Photo by X on Unsplash" credit with a link. That changes the look, so his call: add a credit line, or skip Unsplash. Nothing built for it. Note: the ~29 Kitchen photos Martin downloaded by hand from unsplash.com are fine (Unsplash License, no API).
+- **Unsplash: decided by Martin (3 Dec 17:33).** No visible credits anywhere in the app. Unsplash API is dropped (its rules need a visible credit). Photos Martin downloads by hand from unsplash.com are fine with no credit (Unsplash License; just don't compile them into a competing photo service). Credits stay hidden: photographer, source page and licence live in library.json records only. When Martin hand-picks Unsplash photos, Claude adds them to the library at l/m/s (1200/600/160 px) with source "unsplash-manual".
+- Photo quality: the stored photos are fine (1200/600/160 px from Pixabay's large image). The mockup's big tiles looked soft because they were blown up from 192 px copies; mockup now says so and has no credit lines (version 1796315712-c79a).
 - Paid re-check: paused (no go).
-- **Unsplash talk, 3 Dec 17:25-17:32:** Martin asked about speed and cost; answered that hotlinking from images.unsplash.com is fast (CDN, sized by URL), costs us nothing, and image loads don't count against the API limit (50 an hour in demo mode, only for searches). Real costs: the per-photo credit, a privacy-notice sentence (phones load from Unsplash), dependence, and the download trigger. Other free options: Foodiesfeed (CC0-like, no credit, no API, avoid its AI photos), Wikimedia Commons (mixed, credit usually), StockSnap and Burst (little food); AI or paid stock not advised. **Mockup made:** artifact "Pixabay vs Unsplash photos" (https://claude.ai/artifact/CzChvBCu6wmMXb2ENcENqP), Kitchen "Fruit and veg" rows with Pixabay cut-outs vs his hand-picked Unsplash photos plus the credit line. Claude's view: Pixabay cut-outs read better in small Kitchen rows; Unsplash may win on big dish photos. **Offered, not yet started:** when the key arrives, a side-by-side sheet for 12 dishes (Pixabay pick vs best Unsplash photo), no app change. Waiting for Martin's answer.
 - One-off branches photos/export and photos/export-out (exported 5 food photos for the mockup) can be deleted.
 
 ## Live
@@ -29,7 +29,7 @@ Read in this order: this file, then the project docs `pronto/task-recipes-photos
 - Ranked list of dish keys: `node --experimental-strip-types tools/photos/rank.ts` on deploy/test-run (copy the fresh library and rejected files next to it first).
 
 ## Next (no approval needed)
-1. **Kitchen food photos:** the other 77 fridge foods, foods.json order from `food_lemon` on (index 25 onwards), 24 per round; then leek again.
+1. **Kitchen food photos:** round 2 (apple to brie) queued on photos/run at 17:37 (ed6e3a5): read its sheets, pick, publish. Then the remaining 53 from `food_*` after brie in foods.json order, 24 per round; then leek again.
 2. **Recipe batch 10:** 380 now, Phase 1 aims at 800. Ideas: more French balanced (11 of 24), Italian balanced (55 of 112), breakfasts and lunches that the checker doesn't call near-duplicates, Japanese, Korean, Thai, Mexican.
 3. **Cooking-action step photos** (100 approved, `tools/step-photos`): needs a key; Pixabay could replace Pexels there (same procedure). Then mood photos.
 4. Dish photos for new batches as they are added (rank.ts lists the unjudged ones).
