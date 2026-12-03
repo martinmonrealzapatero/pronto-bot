@@ -284,6 +284,21 @@
    "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/bun_tom/s.jpg"
   }
  },
+ "burger_bowl_wedges": {
+  "author": "TheoCrazzolara",
+  "hash": "c03f1ce04b977ab1",
+  "kind": "dish",
+  "licence": "Pixabay Content License",
+  "page": "https://pixabay.com/photos/burger-meal-hamburger-food-4641173/",
+  "pixabay_id": 4641173,
+  "reason": "close",
+  "source": "pixabay",
+  "urls": {
+   "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/burger_bowl_wedges/l.jpg",
+   "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/burger_bowl_wedges/m.jpg",
+   "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/burger_bowl_wedges/s.jpg"
+  }
+ },
  "burger_pitta_tzatziki": {
   "author": "TheoCrazzolara",
   "hash": "c73e30c30fc43973",
@@ -824,6 +839,21 @@
    "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/fish_chermoula/s.jpg"
   }
  },
+ "fish_finger_sandwich": {
+  "author": "tehzeebkazmii",
+  "hash": "8f38783133ce9a66",
+  "kind": "dish",
+  "licence": "Pixabay Content License",
+  "page": "https://pixabay.com/photos/burger-fish-burger-fried-fish-10448255/",
+  "pixabay_id": 10448255,
+  "reason": "close",
+  "source": "pixabay",
+  "urls": {
+   "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/fish_finger_sandwich/l.jpg",
+   "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/fish_finger_sandwich/m.jpg",
+   "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/fish_finger_sandwich/s.jpg"
+  }
+ },
  "fish_orange_fennel_olives": {
   "author": "katiklinski",
   "hash": "d0fe1f228cc9e2d8",
@@ -1289,6 +1319,21 @@
    "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/menemen/s.jpg"
   }
  },
+ "minestrone": {
+  "author": "MichWich",
+  "hash": "bad506cb33c6c986",
+  "kind": "dish",
+  "licence": "Pixabay Content License",
+  "page": "https://pixabay.com/photos/soup-vegetable-soup-minestrone-8021564/",
+  "pixabay_id": 8021564,
+  "reason": "clear",
+  "source": "pixabay",
+  "urls": {
+   "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/minestrone/l.jpg",
+   "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/minestrone/m.jpg",
+   "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/minestrone/s.jpg"
+  }
+ },
  "overnight_oats_banana_kiwi": {
   "author": "congerdesign",
   "hash": "fc42413e368b1bae",
@@ -1332,6 +1377,21 @@
    "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/pad_kra_pao/l.jpg",
    "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/pad_kra_pao/m.jpg",
    "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/pad_kra_pao/s.jpg"
+  }
+ },
+ "pancakes_jam_yogurt": {
+  "author": "luk1004",
+  "hash": "f8bd86a611f596c0",
+  "kind": "dish",
+  "licence": "Pixabay Content License",
+  "page": "https://pixabay.com/photos/food-dining-snack-dessert-bread-3083223/",
+  "pixabay_id": 3083223,
+  "reason": "clear",
+  "source": "pixabay",
+  "urls": {
+   "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/pancakes_jam_yogurt/l.jpg",
+   "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/pancakes_jam_yogurt/m.jpg",
+   "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/pancakes_jam_yogurt/s.jpg"
   }
  },
  "panzanella": {
@@ -1679,6 +1739,21 @@
    "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/pumpkin_bean_stew/s.jpg"
   }
  },
+ "quiche_lorraine": {
+  "author": "jess1981",
+  "hash": "fe529b56f243848c",
+  "kind": "dish",
+  "licence": "Pixabay Content License",
+  "page": "https://pixabay.com/photos/quiche-food-lorraine-1644211/",
+  "pixabay_id": 1644211,
+  "reason": "clear",
+  "source": "pixabay",
+  "urls": {
+   "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/quiche_lorraine/l.jpg",
+   "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/quiche_lorraine/m.jpg",
+   "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/quiche_lorraine/s.jpg"
+  }
+ },
  "ratatouille": {
   "author": "PetiaS",
   "hash": "faead0a5ca948d8a",
@@ -1872,6 +1947,21 @@
    "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/salmone_al_forno/l.jpg",
    "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/salmone_al_forno/m.jpg",
    "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/salmone_al_forno/s.jpg"
+  }
+ },
+ "scandi_smoked_salmon_potato_salad": {
+  "author": "eak_kkk",
+  "hash": "81f17c43682cefd8",
+  "kind": "dish",
+  "licence": "Pixabay Content License",
+  "page": "https://pixabay.com/photos/smoked-salmon-salad-salmon-1768890/",
+  "pixabay_id": 1768890,
+  "reason": "close",
+  "source": "pixabay",
+  "urls": {
+   "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/scandi_smoked_salmon_potato_salad/l.jpg",
+   "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/scandi_smoked_salmon_potato_salad/m.jpg",
+   "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/dishes/scandi_smoked_salmon_potato_salad/s.jpg"
   }
  },
  "schnitzel": {
