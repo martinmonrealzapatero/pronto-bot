@@ -1,0 +1,61 @@
+{
+ "candidates": "tools/photos/runs/20261203-1609/candidates.json",
+ "picks": {
+  "quiche_lorraine": {
+   "cell": "001-A4",
+   "reason": "clear"
+  },
+  "pancakes_jam_yogurt": {
+   "cell": "001-B3",
+   "reason": "clear"
+  },
+  "minestrone": {
+   "cell": "001-C1",
+   "reason": "clear"
+  },
+  "fish_finger_sandwich": {
+   "cell": "002-A5",
+   "reason": "close"
+  },
+  "scandi_smoked_salmon_potato_salad": {
+   "cell": "002-D4",
+   "reason": "close"
+  },
+  "burger_bowl_wedges": {
+   "cell": "003-A3",
+   "reason": "close"
+  },
+  "festive_stuffed_pumpkin": {
+   "cell": null,
+   "reason": "none fit"
+  },
+  "canederli_in_brodo": {
+   "cell": null,
+   "reason": "none fit"
+  },
+  "pesto_salmon_green_beans": {
+   "cell": null,
+   "reason": "none fit"
+  },
+  "potato_leek_gorgonzola_bake": {
+   "cell": null,
+   "reason": "none fit"
+  },
+  "mujadara": {
+   "cell": null,
+   "reason": "none fit"
+  },
+  "georgian_chakhokhbili": {
+   "cell": null,
+   "reason": "none fit"
+  },
+  "pollo_cacciatora": {
+   "cell": null,
+   "reason": "none fit"
+  },
+  "harira": {
+   "cell": null,
+   "reason": "none fit"
+  }
+ }
+}

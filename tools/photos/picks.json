@@ -1,101 +1,61 @@
 {
- "candidates": "tools/photos/runs/20261203-1603/candidates.json",
+ "candidates": "tools/photos/runs/20261203-1609/candidates.json",
  "picks": {
-  "bibimbap": {
-   "cell": "001-A6",
+  "quiche_lorraine": {
+   "cell": "001-A4",
    "reason": "clear"
   },
-  "portuguese_chicken_rice": {
-   "cell": "003-B2",
+  "pancakes_jam_yogurt": {
+   "cell": "001-B3",
    "reason": "clear"
   },
-  "chili_con_carne": {
-   "cell": "003-C1",
+  "minestrone": {
+   "cell": "001-C1",
    "reason": "clear"
   },
-  "cassoeula_light": {
-   "cell": "003-D5",
+  "fish_finger_sandwich": {
+   "cell": "002-A5",
    "reason": "close"
   },
-  "thai_massaman_chicken": {
-   "cell": "004-A1",
+  "scandi_smoked_salmon_potato_salad": {
+   "cell": "002-D4",
    "reason": "close"
   },
-  "torta_salata_spinaci": {
-   "cell": "004-B1",
-   "reason": "clear"
-  },
-  "schnitzel": {
-   "cell": "004-C1",
-   "reason": "clear"
-  },
-  "indonesian_soto_ayam": {
-   "cell": "005-A2",
+  "burger_bowl_wedges": {
+   "cell": "003-A3",
    "reason": "close"
   },
-  "yogurt_fruit_bowl": {
-   "cell": "005-B3",
-   "reason": "clear"
-  },
-  "vietnamese_chicken_cabbage_salad": {
-   "cell": "006-D5",
-   "reason": "close"
-  },
-  "irish_barley_vegetable_soup": {
+  "festive_stuffed_pumpkin": {
    "cell": null,
    "reason": "none fit"
   },
-  "german_lentil_stew": {
-   "cell": null,
-   "reason": "only a photo already used"
-  },
-  "gado_gado": {
+  "canederli_in_brodo": {
    "cell": null,
    "reason": "none fit"
   },
-  "peruvian_lomo_saltado_chicken": {
+  "pesto_salmon_green_beans": {
    "cell": null,
    "reason": "none fit"
   },
-  "czech_potato_mushroom_soup": {
+  "potato_leek_gorgonzola_bake": {
    "cell": null,
    "reason": "none fit"
   },
-  "pasta_mortadella_pistachio": {
+  "mujadara": {
    "cell": null,
    "reason": "none fit"
   },
-  "aji_de_gallina": {
+  "georgian_chakhokhbili": {
    "cell": null,
    "reason": "none fit"
   },
-  "caribbean_fish_pumpkin_curry": {
-   "cell": null,
-   "reason": "only a photo already used"
-  },
-  "swedish_turkey_meatballs_jam": {
+  "pollo_cacciatora": {
    "cell": null,
    "reason": "none fit"
   },
-  "amatriciana": {
+  "harira": {
    "cell": null,
    "reason": "none fit"
-  },
-  "smoky_turkey_pumpkin_stew": {
-   "cell": null,
-   "reason": "none fit"
-  },
-  "ethiopian_gomen_lentils": {
-   "cell": null,
-   "reason": "none fit"
-  },
-  "white_fish_provencal": {
-   "cell": null,
-   "reason": "none fit"
-  },
-  "patatas_bravas": {
-   "cell": null,
-   "reason": "runny-looking yolks"
   }
  }
 }
