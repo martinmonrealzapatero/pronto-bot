@@ -29,7 +29,7 @@ Read in this order: this file, then the project docs `pronto/task-recipes-photos
 - Ranked list of dish keys: `node --experimental-strip-types tools/photos/rank.ts` on deploy/test-run (copy the fresh library and rejected files next to it first).
 
 ## Next (no approval needed)
-1. **Kitchen food photos:** round 2 (apple to brie) queued on photos/run at 17:37 (ed6e3a5): read its sheets, pick, publish. Then the remaining 53 from `food_*` after brie in foods.json order, 24 per round; then leek again.
+1. **Kitchen food photos: 67 of 100 published** (4 Dec, rounds 20261204-2240 and -2247). After `food_flatbread` in foods.json order comes the rest, 24 per round. No fit yet: leek, eggs, greek yogurt, mascarpone, cream, pecorino, soft cheese, tinned tuna (brand labels), bresaola (no results): these go on the Unsplash hand-download list or a retry with other words. Fixes made: food searches now drop "(...)" and "/" from labels (photos/run), and publish.py asks Pixabay for a fresh link when one has expired (photos/publish; Pixabay links die after about a day, so publish the same day as the sheets anyway).
 2. **Recipe batch 10:** 380 now, Phase 1 aims at 800. Ideas: more French balanced (11 of 24), Italian balanced (55 of 112), breakfasts and lunches that the checker doesn't call near-duplicates, Japanese, Korean, Thai, Mexican.
 3. **Cooking-action step photos** (100 approved, `tools/step-photos`): needs a key; Pixabay could replace Pexels there (same procedure). Then mood photos.
 4. Dish photos for new batches as they are added (rank.ts lists the unjudged ones).
