@@ -76,10 +76,11 @@ def main():
                 # Pixabay's image links expire after about a day: ask the API for a fresh one.
                 if e.code not in (400, 403, 404, 410) or c.get("provider", "pixabay") != "pixabay":
                     raise
+                print(f"{key}: link expired, asking Pixabay for a fresh one")
                 img = download(fresh_large(c["id"]))
         except Exception as e:
             # A refused download must not stop the run: record it and go on.
-            print(f"{key}: download failed ({type(e).__name__} {getattr(e, 'code', '')}), left without a photo")
+            print(f"{key}: download failed ({type(e).__name__} {getattr(e, 'code', '')} {str(e)[:80]}), left without a photo")
             rej[key] = "download refused"; continue
         paths = {}
         for name, w in SIZES.items():
