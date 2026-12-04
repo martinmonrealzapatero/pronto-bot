@@ -131,7 +131,11 @@ def main():
             print("no recipe for", key); continue
         title = re.sub(r"[-,]", " ", r["title"])
         if r["kind"] == "ingredient":
-            queries = [f"{r['title']} isolated", f"fresh {r['title']}", r["title"]]
+            # Plain words only: Pixabay finds nothing for "Parmesan / Grana" or "Soft cheese (stracchino, crescenza)"
+            t = re.sub(r"\s*\(.*?\)", "", r["title"]).split("/")[0].strip()
+            alts = re.findall(r"\((.*?)\)", r["title"])
+            alt = alts[0].split(",")[0].strip() if alts else ""
+            queries = [f"{t} isolated", f"fresh {t}", t] + ([alt] if alt else [])
             dish_words = set(words(r["title"])) | {w for a in r["aliases"] for w in words(a)}
         main_foods = " ".join(f.replace("_", " ") for f in r["foods"][:3])
         if r["kind"] != "ingredient":
