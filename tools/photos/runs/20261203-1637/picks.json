@@ -1,0 +1,81 @@
+{
+ "candidates": "tools/photos/runs/20261203-1637/candidates.json",
+ "picks": {
+  "food_apple": {
+   "cell": "001-A5",
+   "reason": "clear"
+  },
+  "food_banana": {
+   "cell": "001-B1",
+   "reason": "clear"
+  },
+  "food_orange": {
+   "cell": "001-C6",
+   "reason": "close"
+  },
+  "food_strawberries": {
+   "cell": "001-D4",
+   "reason": "clear"
+  },
+  "food_avocado": {
+   "cell": "002-A3",
+   "reason": "clear"
+  },
+  "food_kiwi": {
+   "cell": "002-B1",
+   "reason": "clear"
+  },
+  "food_basil": {
+   "cell": "002-C2",
+   "reason": "clear"
+  },
+  "food_parsley": {
+   "cell": "002-D5",
+   "reason": "clear"
+  },
+  "food_milk": {
+   "cell": "003-B4",
+   "reason": "clear"
+  },
+  "food_butter": {
+   "cell": "003-C1",
+   "reason": "close"
+  },
+  "food_yogurt": {
+   "cell": "003-D1",
+   "reason": "close"
+  },
+  "food_mozzarella": {
+   "cell": "004-B2",
+   "reason": "clear"
+  },
+  "food_ricotta": {
+   "cell": "005-A1",
+   "reason": "clear"
+  },
+  "food_gorgonzola": {
+   "cell": "006-A6",
+   "reason": "close"
+  },
+  "food_feta": {
+   "cell": "006-C2",
+   "reason": "clear"
+  },
+  "food_eggs": {
+   "cell": null,
+   "reason": "none fit"
+  },
+  "food_greek_yogurt": {
+   "cell": null,
+   "reason": "none fit"
+  },
+  "food_mascarpone": {
+   "cell": null,
+   "reason": "none fit"
+  },
+  "food_cream": {
+   "cell": null,
+   "reason": "none fit"
+  }
+ }
+}

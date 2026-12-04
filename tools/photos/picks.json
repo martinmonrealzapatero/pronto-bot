@@ -1,101 +1,81 @@
 {
- "candidates": "tools/photos/runs/20261203-1613/candidates.json",
+ "candidates": "tools/photos/runs/20261203-1637/candidates.json",
  "picks": {
-  "food_onion": {
-   "cell": "001-A6",
+  "food_apple": {
+   "cell": "001-A5",
    "reason": "clear"
   },
-  "food_garlic": {
-   "cell": "001-B2",
+  "food_banana": {
+   "cell": "001-B1",
    "reason": "clear"
   },
-  "food_potato": {
-   "cell": "001-C5",
+  "food_orange": {
+   "cell": "001-C6",
+   "reason": "close"
+  },
+  "food_strawberries": {
+   "cell": "001-D4",
    "reason": "clear"
   },
-  "food_carrot": {
-   "cell": "001-D6",
+  "food_avocado": {
+   "cell": "002-A3",
    "reason": "clear"
   },
-  "food_tomato": {
-   "cell": "002-A1",
+  "food_kiwi": {
+   "cell": "002-B1",
    "reason": "clear"
   },
-  "food_cherry_tomato": {
-   "cell": "002-B2",
+  "food_basil": {
+   "cell": "002-C2",
    "reason": "clear"
   },
-  "food_courgette": {
-   "cell": "002-C1",
+  "food_parsley": {
+   "cell": "002-D5",
    "reason": "clear"
   },
-  "food_bell_pepper": {
-   "cell": "002-D2",
+  "food_milk": {
+   "cell": "003-B4",
    "reason": "clear"
   },
-  "food_aubergine": {
-   "cell": "003-A5",
+  "food_butter": {
+   "cell": "003-C1",
+   "reason": "close"
+  },
+  "food_yogurt": {
+   "cell": "003-D1",
+   "reason": "close"
+  },
+  "food_mozzarella": {
+   "cell": "004-B2",
    "reason": "clear"
   },
-  "food_mushroom": {
-   "cell": "003-B6",
-   "reason": "clear"
-  },
-  "food_salad_leaves": {
-   "cell": "003-C2",
-   "reason": "clear"
-  },
-  "food_rocket": {
-   "cell": "003-D5",
-   "reason": "clear"
-  },
-  "food_spinach": {
-   "cell": "004-A3",
-   "reason": "clear"
-  },
-  "food_broccoli": {
-   "cell": "004-B3",
-   "reason": "clear"
-  },
-  "food_cauliflower": {
-   "cell": "004-C1",
-   "reason": "clear"
-  },
-  "food_cucumber": {
-   "cell": "004-D3",
-   "reason": "clear"
-  },
-  "food_celery": {
+  "food_ricotta": {
    "cell": "005-A1",
    "reason": "clear"
   },
-  "food_green_beans": {
-   "cell": "005-C6",
-   "reason": "clear"
-  },
-  "food_peas": {
-   "cell": "005-D3",
-   "reason": "clear"
-  },
-  "food_fennel": {
+  "food_gorgonzola": {
    "cell": "006-A6",
+   "reason": "close"
+  },
+  "food_feta": {
+   "cell": "006-C2",
    "reason": "clear"
   },
-  "food_pumpkin": {
-   "cell": "006-B1",
-   "reason": "clear"
-  },
-  "food_cabbage": {
-   "cell": "006-C6",
-   "reason": "clear"
-  },
-  "food_lemon": {
-   "cell": "006-D5",
-   "reason": "clear"
-  },
-  "food_leek": {
+  "food_eggs": {
    "cell": null,
-   "reason": "none clear enough"
+   "reason": "none fit"
+  },
+  "food_greek_yogurt": {
+   "cell": null,
+   "reason": "none fit"
+  },
+  "food_mascarpone": {
+   "cell": null,
+   "reason": "none fit"
+  },
+  "food_cream": {
+   "cell": null,
+   "reason": "none fit"
   }
  }
 }
