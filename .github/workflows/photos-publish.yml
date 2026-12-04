@@ -36,6 +36,7 @@ jobs:
       - name: Publish picks
         env:
           SUPABASE_URL: https://icriegnfvpktzfllagnt.supabase.co
+          PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
         run: python3 -u tools/photos/publish.py 2>&1 | tee "$RUNNER_TEMP/publish.log"; exit ${PIPESTATUS[0]}
       - name: Replace the token
         if: always()

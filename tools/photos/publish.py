@@ -11,7 +11,7 @@ the photo with its credit and licence in tools/photos/library.json. Rejections a
 in tools/photos/rejected.json so the gap list knows. Uploads go through the photos-admin function with a one-run token
 (PHOTOS_UPLOAD_TOKEN, set by the workflow); never printed.
 """
-import io, json, os, sys, time, urllib.error, urllib.request
+import io, json, os, sys, time, urllib.error, urllib.parse, urllib.request
 from PIL import Image
 import imagehash
 
@@ -44,6 +44,17 @@ def download(url):
                 raise
 
 
+def fresh_large(pid):
+    key = os.environ.get("PIXABAY_API_KEY", "").strip()
+    if not key:
+        raise RuntimeError("link expired and no PIXABAY_API_KEY")
+    url = "https://pixabay.com/api/?" + urllib.parse.urlencode({"key": key, "id": pid})
+    hits = json.load(urllib.request.urlopen(url, timeout=30)).get("hits", [])
+    if not hits:
+        raise RuntimeError("photo no longer on Pixabay")
+    return hits[0]["largeImageURL"]
+
+
 def main():
     picks = json.load(open(os.path.join(HERE, "picks.json")))
     cand = json.load(open(os.path.join(ROOT, picks["candidates"])))
@@ -59,7 +70,13 @@ def main():
         if k2 != key:
             sys.exit(f"{key}: cell {p['cell']} belongs to {k2}")
         try:
-            img = download(c["large"])
+            try:
+                img = download(c["large"])
+            except urllib.error.HTTPError as e:
+                # Pixabay's image links expire after about a day: ask the API for a fresh one.
+                if e.code not in (400, 403, 404, 410) or c.get("provider", "pixabay") != "pixabay":
+                    raise
+                img = download(fresh_large(c["id"]))
         except Exception as e:
             # A refused download must not stop the run: record it and go on.
             print(f"{key}: download failed ({type(e).__name__} {getattr(e, 'code', '')}), left without a photo")
