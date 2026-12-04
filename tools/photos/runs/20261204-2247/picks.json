@@ -1,0 +1,101 @@
+{
+ "candidates": "tools/photos/runs/20261204-2247/candidates.json",
+ "picks": {
+  "food_burger": {
+   "cell": "001-A2",
+   "reason": "close"
+  },
+  "food_pork_loin": {
+   "cell": "001-B1",
+   "reason": "clear"
+  },
+  "food_sausage": {
+   "cell": "001-C3",
+   "reason": "clear"
+  },
+  "food_turkey": {
+   "cell": "001-D2",
+   "reason": "close"
+  },
+  "food_salmon": {
+   "cell": "002-A1",
+   "reason": "clear"
+  },
+  "food_white_fish": {
+   "cell": "002-B1",
+   "reason": "close"
+  },
+  "food_prawns": {
+   "cell": "002-C1",
+   "reason": "clear"
+  },
+  "food_ham": {
+   "cell": "003-A3",
+   "reason": "clear"
+  },
+  "food_prosciutto": {
+   "cell": "003-B2",
+   "reason": "clear"
+  },
+  "food_salami": {
+   "cell": "003-C2",
+   "reason": "clear"
+  },
+  "food_pancetta": {
+   "cell": "003-D1",
+   "reason": "close"
+  },
+  "food_speck": {
+   "cell": "004-A1",
+   "reason": "clear"
+  },
+  "food_mortadella": {
+   "cell": "004-C1",
+   "reason": "close"
+  },
+  "food_hummus": {
+   "cell": "004-D6",
+   "reason": "clear"
+  },
+  "food_olives": {
+   "cell": "005-A4",
+   "reason": "clear"
+  },
+  "food_smoked_salmon": {
+   "cell": "005-B5",
+   "reason": "clear"
+  },
+  "food_fresh_pasta": {
+   "cell": "005-C6",
+   "reason": "clear"
+  },
+  "food_filled_pasta": {
+   "cell": "005-D1",
+   "reason": "clear"
+  },
+  "food_gnocchi": {
+   "cell": "006-A1",
+   "reason": "clear"
+  },
+  "food_bread": {
+   "cell": "006-B6",
+   "reason": "close"
+  },
+  "food_sliced_bread": {
+   "cell": "006-C5",
+   "reason": "clear"
+  },
+  "food_flatbread": {
+   "cell": "006-D4",
+   "reason": "close"
+  },
+  "food_tuna_tin": {
+   "cell": null,
+   "reason": "none fit (brand labels)"
+  },
+  "food_bresaola": {
+   "cell": null,
+   "reason": "no results"
+  }
+ }
+}
