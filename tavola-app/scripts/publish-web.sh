@@ -17,14 +17,20 @@ tags = ('<link rel="manifest" href="/tavola/manifest.json"/>'
         '<meta name="apple-mobile-web-app-capable" content="yes"/>'
         '<meta name="mobile-web-app-capable" content="yes"/>'
         '<meta name="apple-mobile-web-app-title" content="Tavola"/>'
-        '<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>')
+        '<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>'
+        # If a script file fails to load (an old copy of the page after an update), reload once.
+        '<script>addEventListener("error",function(e){var t=e.target;if(t&&t.tagName==="SCRIPT"){try{if(sessionStorage.getItem("tavola-reloaded"))return;sessionStorage.setItem("tavola-reloaded","1")}catch(x){}location.reload()}},true);'
+        'addEventListener("load",function(){setTimeout(function(){try{sessionStorage.removeItem("tavola-reloaded")}catch(x){}},5000)})</script>')
 if 'rel="manifest"' not in s:
     s = s.replace("</head>", tags + "</head>", 1)
 open(p, "w").write(s)
 PY
 grep -q 'rel="manifest"' dist-prod/index.html
 [ -d "$SITE/.git" ] || { echo "No site clone at $SITE"; exit 1; }
+# Keep old script files so a phone still holding the previous version can finish loading it.
+OLD=$(mktemp -d); [ -d "$SITE/_expo/static/js/web" ] && cp -r "$SITE/_expo/static/js/web/." "$OLD/"
 find "$SITE" -mindepth 1 -maxdepth 1 ! -name .git ! -name README.md ! -name .nojekyll -exec rm -rf {} +
+mkdir -p "$SITE/_expo/static/js/web" && cp -r "$OLD/." "$SITE/_expo/static/js/web/" && rm -rf "$OLD"
 cp -r dist-prod/. "$SITE/"
 cp "$SITE/index.html" "$SITE/404.html"
 cd "$SITE" && git add -A && git commit -qm "${PUBLISH_MESSAGE:-Web app update}" && git push -q origin main
