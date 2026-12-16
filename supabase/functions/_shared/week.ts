@@ -28,6 +28,8 @@ export const UPKEEP_EVENTS = [
   "fridge_updated", "kitchen_item", "item_binned", "opened_by_message", "freeze_done", "freezer_update", "defrost_done",
   "stock_answer", "left_check_answer", "lunch_check_answer", "bin_answer",
   "check_answer", "item_cleared", "missing_marked",
+  // A use-by date from the pack (food details, or while the dishes load; Martin, 15 Dec).
+  "date_set",
 ];
 
 // The Monday of the week a moment falls in, in the person's time zone, as YYYY-MM-DD.

@@ -3,16 +3,17 @@
 // feel like eating tonight?"), when and a mood, then a few dishes from the
 // person's kitchen as photo cards (dishes.tsx). The photo changes each time
 // the app opens (Martin, 22 Nov).
-import { useCallback, useEffect, useState } from "react";
-import { Image, ImageBackground, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Image, ImageBackground, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { router, useFocusEffect } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { SignedOut, supabase } from "../lib/api";
+import { call, SignedOut, supabase } from "../lib/api";
 import { useFeed } from "../lib/feed";
 import { Ask, HERO, lastAskFor, MOOD, tallPhotoFor, useCook, useDishes } from "../lib/dishes";
 import { FoodIcon } from "../lib/FoodIcon";
 import { StreakRisk } from "../lib/Streak";
 import { Avatar, Busy, T, ring, ringRound } from "../lib/ui";
+import { DateAsk, WaitDates } from "../lib/WaitDates";
 import { color, font, radius, size, space, web } from "../lib/theme";
 
 // The next meals you cook, from your settings (Martin, 25 Nov): with lunch
@@ -76,13 +77,25 @@ export default function Home() {
   const busy = !!d.busy;
   const custom = mood === "custom";
 
+  // While the dishes load, a few pack dates (Martin, 16 Dec): shown only when
+  // Pronto has foods whose date is still its guess. Never holds up the dishes.
+  const [wait, setWait] = useState<{ foods: DateAsk[]; ready: boolean; error: string } | null>(null);
+  const waitOpen = useRef(false);
   const go = async () => {
     if (busy) return;
+    call<{ foods: DateAsk[] }>("date_asks").then((r) => {
+      if (r.foods?.length && !waitOpen.current) { waitOpen.current = true; setWait({ foods: r.foods, ready: false, error: "" }); }
+    }).catch(() => {});
     try {
       await d.ask({ when, mood, ...(custom && text.trim() ? { text: text.trim() } : {}) });
-      router.navigate("/dishes");
-    } catch { /* the error shows below */ }
+      if (waitOpen.current) setWait((w) => (w ? { ...w, ready: true } : w));
+      else router.navigate("/dishes");
+    } catch (e: any) {
+      // The error shows below, and on the wait screen if it's open.
+      setWait((w) => (w ? { ...w, error: e?.message ?? "Something went wrong. Try again." } : w));
+    }
   };
+  const closeWait = () => { waitOpen.current = false; setWait(null); };
 
   if (!feed.status && !failed) {
     // Still finding out who this is: the photo and a spinner, never the
@@ -218,6 +231,10 @@ export default function Home() {
           </View>
         </View>
       </ScrollView>
+      <Modal visible={!!wait} animationType="slide" onRequestClose={closeWait}>
+        {wait && <WaitDates foods={wait.foods} ready={wait.ready} error={wait.error}
+          onSeeDishes={() => { closeWait(); router.navigate("/dishes"); }} onClose={closeWait} />}
+      </Modal>
     </View>
   );
 }

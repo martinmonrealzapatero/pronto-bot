@@ -22,7 +22,7 @@ import { expiryAlert } from "../_shared/expiry.ts";
 import { emptyListNudge, hasFoodToCook, quietState, sendSilenceCheck } from "../_shared/quiet.ts";
 import { weeklySummary } from "../_shared/weekly.ts";
 import { withoutPush } from "../_shared/app-channel.ts";
-import { feedbackLine, fixRunSummary } from "../_shared/report.ts";
+import { feedbackDigest, fixRunSummary } from "../_shared/report.ts";
 import { announceEmail, emailOn, emailRecipients, weeklyEmail } from "../_shared/weekly-email.ts";
 import { cleanSentCopies } from "../_shared/mail-cleanup.ts";
 import { streakWarning } from "../_shared/streak-warning.ts";
@@ -257,14 +257,19 @@ export async function runJobs(only: string | null = null) {
       where f.notified_at is null and f.handled_at is not null
         and f.status in ('fixed', 'built', 'not_reproduced') and p.status = 'approved'
         and (${only}::uuid is null or p.id = ${only})`;
+    // One message per person, however many reports were answered (Martin, 15 Dec).
+    const byPerson = new Map<string, any[]>();
     for (const f of paused ? [] : answered) {
       const m = localMinutes(f.tz);
       if (m < 10 * 60 + 30 || m >= 13 * 60) continue;
-      const line = feedbackLine(f);
-      await sql`update feedback set notified_at = now() where id = ${f.id}`;
-      if (line && await each("feedback reply", () => sendMessage(f.telegram_chat_id, line))) {
-        await logEvent(f.pid, "feedback_reply_sent", { status: f.status });
-        done.feedbackReplies++;
+      byPerson.set(f.pid, [...(byPerson.get(f.pid) ?? []), f]);
+    }
+    for (const [pid, fs] of byPerson) {
+      const text = feedbackDigest(fs);
+      await sql`update feedback set notified_at = now() where id = any(${fs.map((f) => f.id)}::uuid[])`;
+      if (text && await each("feedback reply", () => sendMessage(fs[0].telegram_chat_id, text))) {
+        await logEvent(pid, "feedback_reply_sent", { count: fs.length, statuses: fs.map((f) => f.status) });
+        done.feedbackReplies += fs.length;
       }
     }
 

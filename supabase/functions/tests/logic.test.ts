@@ -891,3 +891,24 @@ Deno.test("typed request: foods asked for and cooking time (request-match check,
   assertEquals(minutesAsked("quick Thai with the chicken"), 20);
   assertEquals(minutesAsked("Asian"), undefined);
 });
+
+// Quick-check rounds and one combined thank-you (Martin, 15 Dec 2026).
+import { checkRounds } from "../_shared/check-rounds.ts";
+import { feedbackDigest } from "../_shared/report.ts";
+Deno.test("quick check: answers within 10 minutes are one round", () => {
+  const d = (m: number) => new Date(2026, 11, 15, 12, m);
+  assertEquals(checkRounds([]), 0);
+  assertEquals(checkRounds([d(0), d(1), d(2)]), 1);
+  assertEquals(checkRounds([d(0), d(20), d(21), d(50)]), 3);
+});
+Deno.test("several answered reports become one message", () => {
+  const one = feedbackDigest([{ kind: "bug", status: "fixed", what: "A", fix_note: "Done." }]);
+  assert(one?.includes("we fixed it"));
+  const many = feedbackDigest([
+    { kind: "bug", status: "fixed", what: "A", fix_note: "Done." },
+    { kind: "idea", status: "built", what: "B", fix_note: null },
+    { kind: "bug", status: "not_reproduced", what: "C", fix_note: null },
+  ])!;
+  assert(many.startsWith("🛠️ Thanks to your reports, we made 2 changes"));
+  assertEquals(many.split("\n\n").length, 5);
+});

@@ -162,6 +162,23 @@ export function feedbackLine(f: { kind: string; status: string; what: string; fi
   return null;
 }
 
+// Several answered reports for one person go out as ONE message (report of
+// 2 Dec: 8 separate lines arrived at once and were easy to miss).
+export function feedbackDigest(rows: { kind: string; status: string; what: string; fix_note: string | null }[]): string | null {
+  const lines = rows.map(feedbackLine).filter((l): l is string => !!l);
+  if (lines.length <= 1) return lines[0] ?? null;
+  const done = rows.filter((r) => r.status === "fixed" || r.status === "built").length;
+  const head = done
+    ? `🛠️ Thanks to your reports, we made ${done} change${done === 1 ? "" : "s"} to Pronto:`
+    : "🛠️ An update on your reports:";
+  const items = rows.map((r) => {
+    const about = r.what.length > 70 ? r.what.slice(0, 67).trimEnd() + "…" : r.what;
+    if (r.status === "not_reproduced") return `• "${about}": we couldn't make it happen yet. If it does again, a screenshot in the Report tab helps.`;
+    return `• "${about}"${r.fix_note ? ": " + r.fix_note : ""}`;
+  });
+  return [head, ...items, "Thank you for helping make Pronto better!"].join("\n\n");
+}
+
 // Martin's morning summary of what the 3am run did (plain text).
 const STATUS_WORDS: Record<string, string> = {
   fixed: "✅ Fixed and live", not_reproduced: "🔍 Couldn't reproduce", needs_martin: "✋ Needs you",

@@ -37,6 +37,8 @@ import { quickMinutes } from "../_shared/scoring.ts";
 import { T } from "../_shared/texts.ts";
 import { exportData } from "../_shared/owner.ts";
 import { beliefs, chanceOf, clearAskKeyboard, confirmGone, confirmHave, quickCheck } from "../_shared/belief.ts";
+import { checkRounds, MAX_CHECK_ROUNDS } from "../_shared/check-rounds.ts";
+import { revive } from "../_shared/history.ts";
 import { nearDateDiscount } from "../_shared/shelf-life.ts";
 import { readPackDate } from "../_shared/pack-date.ts";
 const EXPORTS_PER_DAY = 3;
@@ -152,8 +154,17 @@ function eggsLeft(r: { units_left: number | null; name: string; raw_text: string
 
 async function kitchen(pid: string) {
   const belief = await beliefs(pid);
+  // Quick-check limits (Martin, 15 Dec): a food confirmed in the last day is
+  // not asked again, and at most 2 rounds of questions a day.
+  const answers = await sql`
+    select e.at from events e join participants p on p.id = e.participant_id
+    where e.participant_id = ${pid} and e.event = 'check_answer' and coalesce(e.props->>'where', 'swipe') = 'swipe'
+      and (e.at at time zone coalesce(p.time_zone, 'Europe/Rome'))::date = (now() at time zone coalesce(p.time_zone, 'Europe/Rome'))::date
+    order by e.at`;
+  const roundsDone = checkRounds(answers.map((a) => new Date(a.at)));
   const rows = await sql`
     select i.id, i.name, i.food_group, i.storage, i.status, i.est_use_by::text as use_by, i.pack_count,
+      coalesce(i.checked_at > now() - interval '24 hours', false) as checked_recently,
       i.frozen_at::date::text as frozen, i.shelf_life_source = 'pack_date' as from_label, i.is_staple,
       i.units_left, i.raw_text, i.icon, i.price_eur, i.discount_eur,
       (i.est_use_by - (now() at time zone coalesce(p.time_zone, 'Europe/Rome'))::date)::int as days_left
@@ -170,7 +181,10 @@ async function kitchen(pid: string) {
     from_label: !!r.from_label,
     // How sure Pronto is that it's still there (belief.ts): "unsure" gets a
     // small mark, "probably_gone" moves to "Check these first".
-    belief: belief.get(r.id)?.belief ?? "sure",
+    // Confirmed by the person in the last day: Pronto takes their word (15 Dec).
+    belief: r.checked_recently ? "sure" : belief.get(r.id)?.belief ?? "sure",
+    // May the Kitchen quick check ask about it now? (see checkRounds)
+    ask_ok: !r.checked_recently && roundsDone < MAX_CHECK_ROUNDS,
     // Eggs are counted one by one; everything else by packs.
     // Single pieces left: eggs always; other foods once someone said pieces ("3 piadine left").
     units: r.food_group === "eggs" ? eggsLeft(r as any) : r.units_left ?? null,
@@ -482,20 +496,94 @@ Deno.serve(async (req) => {
         const id = String(body.id ?? "");
         if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) return json({ error: "food not found" }, 400);
         const [it] = await sql`
-          select i.status, p.status as person from items i join participants p on p.id = i.participant_id
+          select i.status, i.est_left, i.confidence::float as confidence, i.checked_at, i.used_at, p.status as person
+          from items i join participants p on p.id = i.participant_id
           where i.id = ${id} and i.participant_id = ${pid}`;
         if (!it || it.person !== "approved") return json({ error: "food not found" }, 404);
         if (it.status !== "gone") {
           const before = await chanceOf(pid, id);
+          // Kept so the answer can be taken back (‹ in the quick check, Martin 15 Dec).
+          const prev = { status: it.status, est_left: it.est_left, confidence: it.confidence, checked_at: it.checked_at, used_at: it.used_at };
+          const where = body.where === "wait" ? "wait" : "swipe";
           if (body.have === true) {
             await confirmHave(pid, id);
             const [tz] = await sql`select time_zone from participants where id = ${pid}`;
             await keepLowRisk(id, tz?.time_zone ?? "Europe/Rome");
           } else await confirmGone(pid, id);
-          await logEvent(pid, "check_answer", { answer: body.have === true ? "have" : "gone", where: "swipe", ...before });
+          await logEvent(pid, "check_answer", { answer: body.have === true ? "have" : "gone", where, id, prev, ...before });
         }
         return json({ status: "approved", items: await kitchen(pid), week: await week(pid).catch(() => null) });
       }
+      case "swipe_undo": {
+        // Take back the last quick-check answer about one food (within an hour):
+        // the food goes back exactly as it was, and the answer no longer counts.
+        const id = String(body.id ?? "");
+        if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) return json({ error: "food not found" }, 400);
+        const [ev] = await sql`
+          select id, props from events where participant_id = ${pid} and event = 'check_answer'
+            and props->>'id' = ${id} and at > now() - interval '1 hour'
+          order by at desc limit 1`;
+        if (ev?.props?.prev) {
+          const p = ev.props.prev;
+          await sql`update items set status = ${p.status}, est_left = ${p.est_left ?? null}, confidence = ${p.confidence ?? null},
+              checked_at = ${p.checked_at ?? null}, used_at = ${p.used_at ?? null}
+            where id = ${id} and participant_id = ${pid}`;
+          await sql`delete from events where id = ${ev.id}`;
+        }
+        return json({ status: "approved", items: await kitchen(pid), week: await week(pid).catch(() => null) });
+      }
+
+      case "recent_gone": {
+        // "Recently gone" at the bottom of Kitchen (Martin, 15 Dec): foods that
+        // left the kitchen in the last 24 hours, newest first, to bring back a slip.
+        const rows = await sql`
+          select i.id, i.name, i.food_group, i.icon, coalesce(i.used_at, i.checked_at) as gone_at
+          from items i where i.participant_id = ${pid} and i.status = 'gone'
+            and coalesce(i.used_at, i.checked_at) > now() - interval '24 hours'
+          order by coalesce(i.used_at, i.checked_at) desc limit 20`;
+        return json({ gone: rows.map((r) => ({ id: r.id, name: r.name, group: r.food_group, icon: r.icon, gone_at: new Date(r.gone_at).toISOString() })) });
+      }
+
+      case "bring_back": {
+        // Bring a food back from "Recently gone": back on the list as it was (opened or not).
+        const id = String(body.id ?? "");
+        if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) return json({ error: "food not found" }, 400);
+        const [it] = await sql`select opened_at from items where id = ${id} and participant_id = ${pid} and status = 'gone'
+          and coalesce(used_at, checked_at) > now() - interval '24 hours'`;
+        if (it) await revive(pid, id, it.opened_at ? "partly" : "full", "recently_gone");
+        return json({ status: "approved", items: await kitchen(pid), week: await week(pid).catch(() => null) });
+      }
+
+      case "date_asks": {
+        // While the dish ideas load (Martin, 15 Dec): up to 3 foods whose use-by
+        // date is still Pronto's estimate, riskiest first, to ask for the pack date.
+        // Never one dated from the pack, asked in the last day, or with no date on it.
+        const rows = await sql`
+          select i.id, i.name, i.food_group, i.icon, i.est_use_by::text as use_by
+          from items i
+          where i.participant_id = ${pid} and i.status <> 'gone' and i.storage <> 'freezer'
+            and i.est_use_by is not null and coalesce(i.shelf_life_source, '') not in ('pack_date', 'person')
+            -- Loose fruit and veg, cupboard food and drinks rarely carry a date worth asking for.
+            and i.food_group not in ('fruit_veg_hardy', 'leafy', 'pantry', 'drink')
+            and i.est_use_by > current_date - 3 and i.est_use_by < current_date + 60
+            and not exists (select 1 from events e where e.participant_id = ${pid} and e.event in ('date_ask_skipped', 'date_asked')
+              and e.props->>'id' = i.id::text and e.at > now() - case when e.event = 'date_ask_skipped' then interval '30 days' else interval '1 day' end)
+          order by case when i.food_group in ('raw_meat', 'raw_fish', 'fish', 'chilled_ready', 'fresh_pasta', 'dairy', 'cured_meat') then 0 else 1 end,
+            i.est_use_by
+          limit 3`;
+        for (const r of rows) await logEvent(pid, "date_asked", { id: r.id });
+        return json({ foods: rows.map((r) => ({ id: r.id, name: r.name, group: r.food_group, icon: r.icon, use_by: r.use_by })) });
+      }
+
+      case "date_skip": {
+        // "No date on it": don't ask about this food again for a month.
+        const id = String(body.id ?? "");
+        if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) return json({ error: "food not found" }, 400);
+        const [own] = await sql`select 1 from items where id = ${id} and participant_id = ${pid}`;
+        if (own) await logEvent(pid, "date_ask_skipped", { id });
+        return json({ ok: true });
+      }
+
       case "clear_old": {
         const { newIds } = await inAppRequest(() => sendMessage(chat, T.clearOldAsk, clearAskKeyboard("old")));
         await quiet(pid, newIds);

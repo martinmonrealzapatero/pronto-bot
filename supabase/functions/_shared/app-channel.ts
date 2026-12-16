@@ -171,6 +171,9 @@ async function notify(pid: string, text = "") {
     } catch (e: any) {
       // The browser unsubscribed or the address expired: forget it.
       if (e?.statusCode === 404 || e?.statusCode === 410) await sql`delete from push_subscriptions where id = ${s.id}`;
+      // Any other failure is logged (status code only, never the text), so we can
+      // tell whether a phone missed a notification (report of 2 Dec).
+      else await sql`insert into events (participant_id, event, props) values (${pid}, 'push_failed', ${JSON.stringify({ status: e?.statusCode ?? null })}::jsonb)`.catch(() => {});
     }
   }
 }

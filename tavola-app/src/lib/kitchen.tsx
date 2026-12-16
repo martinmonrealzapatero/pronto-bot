@@ -6,7 +6,7 @@
 //  - All: each section's foods as photos, 3 at a time, swiped or paged with
 //    arrows; the last page always shows the last 3 (no empty spaces).
 // Labels: no shelf names; "Next expiry: Tomorrow", never a bare "next".
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Image, ImageSourcePropType, Platform, Pressable, StyleSheet, Text, View } from "react-native";
 import { Item } from "./api";
 import { FoodIcon } from "./FoodIcon";
@@ -145,10 +145,26 @@ export function Header({ total, soonN, onReceipt, children }: { total: number; s
 }
 
 // ---------- quick check card (overlaps the header) ----------
-export function CheckCard({ item, left, total, onAnswer, onLater }: { item: Item; left: number; total: number; onAnswer: (have: boolean) => void; onLater: () => void }) {
+export function CheckCard({ item, left, total, onAnswer, onLater, was, canBack, canFwd, onBack, onFwd }: {
+  item: Item; left: number; total: number; onAnswer: (have: boolean) => void; onLater: () => void;
+  // Going back (Martin, 15 Dec): the answer already given to this food, and the arrows.
+  was?: boolean | null; canBack?: boolean; canFwd?: boolean; onBack?: () => void; onFwd?: () => void;
+}) {
   const done = total - left;
+  // Swipe right = back, left = forward (a short drag is still a tap).
+  const x0 = useRef<number | null>(null);
+  const swipe = {
+    onStartShouldSetResponder: () => false,
+    onMoveShouldSetResponder: (e: any) => x0.current !== null && Math.abs(e.nativeEvent.pageX - x0.current) > 12,
+    onTouchStart: (e: any) => { x0.current = e.nativeEvent.pageX; },
+    onResponderRelease: (e: any) => {
+      const dx = e.nativeEvent.pageX - (x0.current ?? e.nativeEvent.pageX); x0.current = null;
+      if (dx > 50 && canBack) onBack?.(); else if (dx < -50 && canFwd) onFwd?.();
+    },
+  };
+  const arrow = (on: boolean) => ({ color: on ? color.text : "#C9D3CD" });
   return (
-    <View style={[s.check, web({ boxShadow: "0 10px 28px rgba(11,74,48,0.16)" })]} accessibilityLabel="Quick check">
+    <View style={[s.check, web({ boxShadow: "0 10px 28px rgba(11,74,48,0.16)", touchAction: "pan-y" } as any)]} accessibilityLabel="Quick check" {...swipe}>
       <View style={{ flexDirection: "row", alignItems: "center", gap: space(3) }}>
         <FoodPic item={item} px={52} r={14} />
         <View style={{ flex: 1 }}>
@@ -159,17 +175,86 @@ export function CheckCard({ item, left, total, onAnswer, onLater }: { item: Item
           <Text style={s.later}>Later</Text>
         </Pressable>
       </View>
-      <View style={s.segs} importantForAccessibility="no">
-        {Array.from({ length: total }).map((_, n) => <View key={n} style={[s.seg, { backgroundColor: n < done ? "#2E9E5B" : n === done ? "#9FD3B2" : "#E6ECE8" }]} />)}
+      <View style={{ flexDirection: "row", alignItems: "center", marginHorizontal: -space(3), marginVertical: -space(2) }}>
+        <Pressable accessibilityRole="button" accessibilityLabel="Previous food" accessibilityState={{ disabled: !canBack }} disabled={!canBack} onPress={onBack}
+          style={({ focused }: any) => [s.arrowBtn, ringRound(focused)]}>
+          <Text style={[s.qArrowText, arrow(!!canBack)]}>‹</Text>
+        </Pressable>
+        <View style={[s.segs, { flex: 1 }]} importantForAccessibility="no">
+          {Array.from({ length: total }).map((_, n) => <View key={n} style={[s.seg, { backgroundColor: n < done ? "#2E9E5B" : n === done ? "#9FD3B2" : "#E6ECE8" }]} />)}
+        </View>
+        <Pressable accessibilityRole="button" accessibilityLabel="Next food" accessibilityState={{ disabled: !canFwd }} disabled={!canFwd} onPress={onFwd}
+          style={({ focused }: any) => [s.arrowBtn, ringRound(focused)]}>
+          <Text style={[s.qArrowText, arrow(!!canFwd)]}>›</Text>
+        </Pressable>
       </View>
       <View style={{ flexDirection: "row", gap: space(2.5) }}>
-        <Pressable accessibilityRole="button" onPress={() => onAnswer(false)} style={({ pressed, focused }: any) => [s.ans, s.ansGone, pressed && { opacity: 0.8 }, ringRound(focused)]}>
-          <Text style={s.ansGoneText}>It's gone</Text>
+        <Pressable accessibilityRole="button" accessibilityState={{ selected: was === false }} onPress={() => onAnswer(false)}
+          style={({ pressed, focused }: any) => [s.ans, s.ansGone, was === false && s.ansWas, pressed && { opacity: 0.8 }, ringRound(focused)]}>
+          <Text style={s.ansGoneText}>{was === false ? "✓ It's gone" : "It's gone"}</Text>
         </Pressable>
-        <Pressable accessibilityRole="button" onPress={() => onAnswer(true)} style={({ pressed, focused }: any) => [s.ans, s.ansHave, pressed && { opacity: 0.85 }, ringRound(focused)]}>
-          <Text style={s.ansHaveText}>Still have it</Text>
+        <Pressable accessibilityRole="button" accessibilityState={{ selected: was === true }} onPress={() => onAnswer(true)}
+          style={({ pressed, focused }: any) => [s.ans, s.ansHave, was === true && s.ansHaveWas, pressed && { opacity: 0.85 }, ringRound(focused)]}>
+          <Text style={s.ansHaveText}>{was === true ? "✓ Still have it" : "Still have it"}</Text>
         </Pressable>
       </View>
+    </View>
+  );
+}
+
+// After the last answer (Martin, 15 Dec): one slim line with ‹ to go back and ×.
+// It hides itself after 10 seconds, but not while a finger or the mouse is on it.
+export function CheckDoneBar({ summary, onBack, onClose }: { summary: string; onBack: () => void; onClose: () => void }) {
+  const held = useRef(false);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const start = () => { if (timer.current) clearTimeout(timer.current); timer.current = setTimeout(() => { if (!held.current) onClose(); }, 10_000); };
+  useEffect(() => { start(); return () => { if (timer.current) clearTimeout(timer.current); }; }, []);
+  const hold = (on: boolean) => { held.current = on; if (!on) start(); };
+  return (
+    <View style={s.doneBar} accessibilityLiveRegion="polite"
+      onTouchStart={() => hold(true)} onTouchEnd={() => hold(false)}
+      {...({ onMouseEnter: () => hold(true), onMouseLeave: () => hold(false) } as any)}>
+      <Pressable accessibilityRole="button" accessibilityLabel="Go back to the last food" onPress={onBack} style={({ focused }: any) => [s.arrowBtn, ringRound(focused)]}>
+        <Text style={[s.qArrowText, { color: "#0B4A30" }]}>‹</Text>
+      </Pressable>
+      <Text style={s.doneBarText} numberOfLines={1}><Text style={{ fontFamily: font.bodyBold }}>Kitchen checked</Text>{` · ${summary}`}</Text>
+      <Pressable accessibilityRole="button" accessibilityLabel="Close" onPress={onClose} style={({ focused }: any) => [s.arrowBtn, ringRound(focused)]}>
+        <Text style={[s.doneBarText, { fontFamily: font.bodyBold, fontSize: 16 }]}>✕</Text>
+      </Pressable>
+    </View>
+  );
+}
+
+// "Recently gone" (Martin, 15 Dec): one folded line at the very bottom of Kitchen.
+export type GoneFood = { id: string; name: string; group: string; icon: string | null; gone_at: string };
+export function RecentlyGone({ foods, onBack }: { foods: GoneFood[]; onBack: (f: GoneFood) => void }) {
+  const [open, setOpen] = useState(false);
+  if (!foods.length) return null;
+  const when = (iso: string) => {
+    const d = new Date(iso), now = new Date();
+    const t = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit" }).format(d);
+    return d.toDateString() === now.toDateString() ? `Gone today, ${t}` : `Gone yesterday, ${t}`;
+  };
+  return (
+    <View style={s.goneWrap}>
+      <Pressable accessibilityRole="button" accessibilityState={{ expanded: open }} onPress={() => setOpen(!open)}
+        style={({ focused }: any) => [s.goneHead, ring(focused)]}>
+        <Text style={s.goneTitle}>Recently gone</Text>
+        <Text style={[s.goneChev, open && { transform: [{ rotate: "90deg" }] }]} importantForAccessibility="no">›</Text>
+      </Pressable>
+      {open && foods.map((f) => (
+        <View key={f.id} style={s.goneRow}>
+          <View style={{ opacity: 0.75 }}><FoodPic item={{ ...(f as any), storage: "fridge", status: "gone" } as Item} px={36} r={10} /></View>
+          <View style={{ flex: 1 }}>
+            <Text style={s.goneName} numberOfLines={1}>{f.name}</Text>
+            <Text style={s.goneWhen}>{when(f.gone_at)}</Text>
+          </View>
+          <Pressable accessibilityRole="button" accessibilityLabel={`Bring back the ${f.name.toLowerCase()}`} onPress={() => onBack(f)}
+            style={({ focused }: any) => [{ minHeight: 44, justifyContent: "center", paddingLeft: space(2) }, ring(focused)]}>
+            <Text style={s.goneBack}>Bring back</Text>
+          </Pressable>
+        </View>
+      ))}
     </View>
   );
 }
@@ -372,6 +457,20 @@ const s = StyleSheet.create({
   checkQ: { fontFamily: font.bodyBold, fontSize: 16, color: color.text },
   checkWhy: { fontFamily: font.body, fontSize: 12, color: "#56645C", marginTop: 2 },
   later: { fontFamily: font.bodyBold, fontSize: 13, color: "#3E4B44" },
+  arrowBtn: { width: 44, height: 44, alignItems: "center", justifyContent: "center", borderRadius: 22 },
+  qArrowText: { fontFamily: font.bodyBold, fontSize: 26, lineHeight: 28, marginTop: -3 },
+  ansWas: { borderWidth: 2.5, borderColor: color.text },
+  ansHaveWas: { borderWidth: 2.5, borderColor: "#0B4A30" },
+  doneBar: { flexDirection: "row", alignItems: "center", height: 48, borderRadius: 22, backgroundColor: "#E4F4EA", paddingHorizontal: 2 },
+  doneBarText: { flex: 1, fontFamily: font.body, fontSize: 14, color: "#0B4A30" },
+  goneWrap: { marginTop: space(6), borderTopWidth: 1, borderTopColor: color.edge },
+  goneHead: { minHeight: 52, flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: space(1) },
+  goneTitle: { fontFamily: font.bodyBold, fontSize: 14, color: "#3E4B44" },
+  goneChev: { fontFamily: font.bodyBold, fontSize: 20, color: "#3E4B44" },
+  goneRow: { flexDirection: "row", alignItems: "center", gap: space(3), minHeight: 56, borderTopWidth: 1, borderTopColor: "#F1F4F2", paddingHorizontal: space(1) },
+  goneName: { fontFamily: font.bodyBold, fontSize: 14, color: "#3E4B44" },
+  goneWhen: { fontFamily: font.body, fontSize: 12, color: "#6B7871" },
+  goneBack: { fontFamily: font.bodyBold, fontSize: 13, color: color.mint },
   segs: { flexDirection: "row", gap: 4 },
   seg: { flex: 1, height: 4, borderRadius: 2 },
   ans: { flex: 1, height: 46, borderRadius: 23, alignItems: "center", justifyContent: "center" },

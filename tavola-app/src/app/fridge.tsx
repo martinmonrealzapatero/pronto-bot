@@ -10,8 +10,9 @@ import { call, Change, Item } from "../lib/api";
 import { useFeed } from "../lib/feed";
 import { amount, Spot, spot, SPOTS } from "../lib/food";
 import { FoodIcon } from "../lib/FoodIcon";
-import { AllGrid, CheckCard, due, FoodPic, Header, ORDER, SECTION, Sections, Switch, Timeline, View3 } from "../lib/kitchen";
+import { AllGrid, CheckCard, CheckDoneBar, due, FoodPic, GoneFood, Header, ORDER, RecentlyGone, SECTION, Sections, Switch, Timeline, View3 } from "../lib/kitchen";
 import { SwipeCheck, swipeCandidates } from "../lib/SwipeCheck";
+import { FoodSheet } from "../lib/FoodSheet";
 import { Action, Busy, Message, T, styles, ring, ringRound } from "../lib/ui";
 import { pickDatePhoto } from "../lib/receipt";
 import { color, font, glow, radius, size, space, urgency } from "../lib/theme";
@@ -111,6 +112,14 @@ export default function Fridge() {
   const [checkList, setCheckList] = useState<Item[] | null>(null);
   const [checkStep, setCheckStep] = useState(0);
   const [checkHidden, setCheckHidden] = useState(false);
+  // The answer given to each food in this round, so ‹ can go back and change it.
+  const [checkAnswers, setCheckAnswers] = useState<Record<string, boolean>>({});
+  const [barClosed, setBarClosed] = useState(false);
+  // "Recently gone": foods that left the kitchen in the last 24 hours.
+  const [gone, setGone] = useState<GoneFood[]>([]);
+  // The open food follows the list: a saved date or count shows at once; gone closes it.
+  useEffect(() => { if (!open || !items) return; const now = items.find((i) => i.id === open.id); if (!now) setOpen(null); else if (now !== open) setOpen(now); }, [items]);
+  useEffect(() => { call<{ gone: GoneFood[] }>("recent_gone").then((r) => setGone(r.gone ?? [])).catch(() => {}); }, [items]);
   useEffect(() => { if (items && checkList === null) setCheckList(swipeCandidates(items).slice(0, 5)); }, [items]);
 
   useFocusEffect(useCallback(() => { feed.loadKitchen().catch(() => {}); }, []));
@@ -207,9 +216,18 @@ export default function Fridge() {
   const soonN = soon.length;
   const answerCheck = (have: boolean) => {
     const it = checking; if (!it) return;
-    setCheckStep((n) => n + 1);
-    feed.swipe(it, have).then(load).catch(() => {});
+    const was = checkAnswers[it.id];
+    setCheckAnswers((a) => ({ ...a, [it.id]: have }));
+    setCheckStep((n) => n + 1); setBarClosed(false);
+    if (was === have) return; // same answer as before: nothing to change
+    // A changed answer: first put the food back as it was, then record the new one.
+    (was === undefined ? Promise.resolve() : feed.swipeUndo(it)).then(() => feed.swipe(it, have)).then(load).catch(() => {});
   };
+  const checkBack = () => { setCheckStep((n) => Math.max(0, n - 1)); setCheckHidden(false); };
+  const checkFwd = () => { if (checking && checkAnswers[checking.id] !== undefined) setCheckStep((n) => n + 1); };
+  const checkedAll = !checkHidden && checkList !== null && checkList.length > 0 && checkStep >= checkList.length && !barClosed;
+  const goneNames = (checkList ?? []).filter((i) => checkAnswers[i.id] === false).map((i) => i.name.toLowerCase());
+  const checkSummary = goneNames.length === 0 ? "all still here" : goneNames.length === 1 ? `${goneNames[0]} gone` : `${goneNames.length} gone`;
 
   return (
     <View style={{ flex: 1, backgroundColor: "#FFFFFF" }}>
@@ -219,7 +237,7 @@ export default function Fridge() {
         {/* The Kitchen Martin chose (1 Dec): a photo header with + Receipt and
             search, the quick check over it, then Sections / Use soon / All. */}
         <Header total={all.length} soonN={soonN} onReceipt={() => router.navigate("/receipt")}>
-          <View style={[s.searchBar, { marginBottom: checking ? 64 : space(5) }]}>
+          <View style={[s.searchBar, { marginBottom: checking || checkedAll ? 64 : space(5) }]}>
             <Text style={s.searchIcon} importantForAccessibility="no">⌕</Text>
             <TextInput value={query} onChangeText={search} placeholder="Search a food" placeholderTextColor="rgba(255,255,255,0.92)"
               accessibilityLabel="Search a food" returnKeyType="search" autoCorrect={false}
@@ -237,7 +255,14 @@ export default function Fridge() {
           {checking && (
             <View style={{ marginTop: -50 }}>
               <CheckCard item={checking} left={checkList!.length - checkStep} total={checkList!.length}
-                onAnswer={answerCheck} onLater={() => setCheckHidden(true)} />
+                onAnswer={answerCheck} onLater={() => setCheckHidden(true)}
+                was={checkAnswers[checking.id] ?? null} canBack={checkStep > 0} canFwd={checkAnswers[checking.id] !== undefined}
+                onBack={checkBack} onFwd={checkFwd} />
+            </View>
+          )}
+          {checkedAll && (
+            <View style={{ marginTop: -50 }}>
+              <CheckDoneBar summary={checkSummary} onBack={checkBack} onClose={() => setBarClosed(true)} />
             </View>
           )}
 
@@ -281,7 +306,7 @@ export default function Fridge() {
           )}
 
           {all.length > 0 && (
-            <View style={{ marginTop: checking ? 0 : space(5), gap: space(4) }}>
+            <View style={{ marginTop: checking || checkedAll ? 0 : space(5), gap: space(4) }}>
               <Switch view={view} soonN={soonN} onPick={(v) => { clear(); setView(v); }} />
               {view === "sections" && (
                 <View ref={sections}>
@@ -303,6 +328,7 @@ export default function Fridge() {
               {view === "all" && <AllGrid groups={secGroups} onFood={open_} />}
             </View>
           )}
+          <RecentlyGone foods={gone} onBack={(f) => feed.bringBack(f.id).then(load).catch(() => {})} />
         </View>
       </ScrollView>
 
@@ -325,113 +351,13 @@ export default function Fridge() {
       <Modal visible={!!open} transparent animationType="slide" onRequestClose={() => setOpen(null)}>
         <Pressable style={s.scrim} onPress={() => { setOpen(null); setEditing(false); setCounting(null); }} accessibilityLabel="Close" />
         {open && (
-          <View style={[s.sheet, glow.panel]} accessibilityViewIsModal>
-            <View style={{ flexDirection: "row", alignItems: "center", gap: space(4) }}>
-              <FoodPic item={open} px={76} r={22} />
-              <View style={{ flex: 1 }}>
-                <T kind="title">{open.name}</T>
-                <T kind="small">{({ freezer: "In the freezer", counter: "On the counter", pantry: "In the cupboard" } as Record<string, string>)[open.storage] ?? "In the fridge"}</T>
-              </View>
-            </View>
-            <View style={s.facts}>
-              <View style={[s.fact, glow.panel]}>
-                <Text style={s.factLabel}>{open.storage === "freezer" ? "Frozen" : "Use by"}</Text>
-                <Text style={[s.factValue, { color: open.storage === "freezer" ? color.frozen : urgency(open.days_left).tone }]}>
-                  {open.storage === "freezer" ? (open.frozen ? `since ${day(open.frozen)}` : "yes")
-                    : open.use_by && open.days_left !== null ? day(open.use_by) : "keeps long"}
-                </Text>
-                {open.storage !== "freezer" && open.days_left !== null && <Text style={s.factNote}>{urgency(open.days_left).label}</Text>}
-              </View>
-              <View style={[s.fact, glow.panel]}>
-                <Text style={s.factLabel}>What's left</Text>
-                <Text style={s.factValue}>{amount(open).split(", ")[0]}</Text>
-                {amount(open).includes(", ") && <Text style={s.factNote}>{amount(open).split(", ")[1]}</Text>}
-              </View>
-            </View>
-            {open.storage !== "freezer" && open.use_by && open.days_left !== null && (
-              editing ? (
-                <View style={{ marginTop: space(3), gap: space(2) }} accessibilityLabel="Edit the use-by date">
-                  <T kind="small">Use by</T>
-                  {!!photoNote && <View accessibilityLiveRegion="polite"><T kind="small">{photoNote}</T></View>}
-                  <View style={{ flexDirection: "row", alignItems: "center", gap: space(2) }}>
-                    <Action kind="plain" label="− 1 day" onPress={() => setDraft(shift(draft!, -1))} />
-                    <Text style={[s.factValue, { flex: 1, textAlign: "center" }]} accessibilityLiveRegion="polite">{day(draft!)}</Text>
-                    <Action kind="plain" label="+ 1 day" onPress={() => setDraft(shift(draft!, 1))} />
-                  </View>
-                  <View style={{ flexDirection: "row", gap: space(2) }}>
-                    <View style={{ flex: 1 }}><Action kind="plain" label="+ 1 week" onPress={() => setDraft(shift(draft!, 7))} /></View>
-                    <View style={{ flex: 1 }}><Action kind="strong" label="Save date" disabled={!!feed.busy}
-                      onPress={() => feed.setDate(open, draft!).then(() => { setEditing(false); setOpen(null); }).catch(() => {})} /></View>
-                  </View>
-                </View>
-              ) : (
-                <View style={{ marginTop: space(3), flexDirection: "row", alignItems: "center", gap: space(2) }}>
-                  <T kind="small" style={{ flex: 1 }}>{open.from_label ? "Your date." : "Pronto's estimate. The date on the pack comes first."}</T>
-                  <Action kind="quiet" label="Edit date" onPress={() => { setPhotoNote(""); setDraft(open.use_by!); setEditing(true); }} />
-                </View>
-              )
-            )}
-            {/* The date from a photo of the pack (Martin, 1 Dec): read, then shown
-                in Edit date to check and save. The photo isn't kept. */}
-            {open.storage !== "freezer" && open.use_by && open.days_left !== null && (
-              <View style={{ marginTop: space(2), gap: space(2) }}>
-                {reading ? <Busy label="Reading the date…" /> : (
-                  <Action kind="plain" label="📷 Photo of the date" hint="Pronto reads the date on the pack; the photo isn't kept"
-                    onPress={() => dateFromPhoto(open)} />
-                )}
-                {!editing && !!photoNote && <View accessibilityLiveRegion="polite"><T kind="small">{photoNote}</T></View>}
-              </View>
-            )}
-            {open.storage !== "freezer" && (open.units != null || open.packs > 1) && (
-              counting === null ? (
-                <View style={{ marginTop: space(3), flexDirection: "row", alignItems: "center", gap: space(2) }}>
-                  <T kind="small" style={{ flex: 1 }}>{open.units != null ? (open.group === "eggs" ? "Used some eggs?" : "Used some pieces?") : "Used one of the packs?"}</T>
-                  <Action kind="quiet" label="Change how many" onPress={() => setCounting(open.units ?? open.packs)} />
-                </View>
-              ) : (
-                <View style={{ marginTop: space(3), gap: space(2) }} accessibilityLabel="How many are left">
-                  <T kind="small">{open.units != null ? (open.group === "eggs" ? "Eggs left" : "Pieces left") : "Packs left"}</T>
-                  <View style={{ flexDirection: "row", alignItems: "center", gap: space(2) }}>
-                    <Action kind="plain" label="−" onPress={() => setCounting(Math.max(0, counting - 1))} />
-                    <Text style={[s.factValue, { flex: 1, textAlign: "center" }]} accessibilityLiveRegion="polite">{counting}</Text>
-                    <Action kind="plain" label="+" onPress={() => setCounting(Math.min(99, counting + 1))} />
-                  </View>
-                  <Action kind="strong" label={counting === 0 ? "Save: all used up" : "Save"} disabled={!!feed.busy}
-                    onPress={() => feed.setCount(open, counting).then(() => { setCounting(null); setOpen(null); }).catch(() => {})} />
-                </View>
-              )
-            )}
-            <View style={s.actions}>
-              {choices(open).map(([label, what], n) => (
-                <Action key={what} kind={n === 0 ? "strong" : "plain"} label={label} disabled={!!feed.busy} onPress={() => change(open, what)} />
-              ))}
-            </View>
-            {/* Food going off soon: the obvious next question is what to cook with it. */}
-            {open.storage !== "freezer" && open.days_left !== null && open.days_left <= 3 && (
-              <View style={{ marginTop: space(3) }}>
-                <Action label={`Ideas with ${open.name.toLowerCase()}`} hint="Asks Pronto in the chat"
-                  onPress={() => { const n = open.name; setOpen(null); feed.say(`What can I cook with the ${n.toLowerCase()}?`).catch(() => {}); router.navigate("/pronto"); }} />
-              </View>
-            )}
-            {/* Keep it where you keep it: remembered for your next receipt (Martin, 17 November). */}
-            {["fruit_veg_hardy", "bread", "eggs"].includes(open.group) && (open.storage === "counter" || open.storage === "fridge") && (
-              <View style={{ marginTop: space(3) }}>
-                <Action kind="plain" label={open.storage === "fridge" ? "I keep it on the counter" : "I keep it in the fridge"}
-                  hint="Pronto remembers for next time"
-                  onPress={() => { const it = open; setOpen(null); feed.move(it, it.storage === "fridge" ? "counter" : "fridge").catch(() => {}); }} />
-              </View>
-            )}
-            <View style={{ marginTop: space(3) }}>
-              {/* The chat, with the start of a message about this food ready to finish
-                  (fix run 1 Dec, report 9de57c1f). Nothing is sent until they tap Send. */}
-              <Action kind="plain" label="Ask Pronto about this"
-                onPress={() => { const it = open; setOpen(null); setEditing(false); setCounting(null);
-                  router.navigate({ pathname: "/pronto", params: { about: it.name } }); }} />
-            </View>
-            <View style={{ marginTop: space(3) }}>
-              <Action kind="quiet" label="Close" onPress={() => { setOpen(null); setEditing(false); setCounting(null); }} />
-            </View>
-          </View>
+          <FoodSheet key={open.id} item={open} busy={!!feed.busy}
+            onClose={() => setOpen(null)}
+            onDate={(d) => { const it = open; feed.setDate(it, d).then(load).catch(() => {}); }}
+            onChange={(what) => change(open, what)}
+            onCount={(n) => { const it = open; feed.setCount(it, n).then(() => { if (n === 0) setOpen(null); }).catch(() => {}); }}
+            onCook={() => { const n = open.name; setOpen(null); feed.say(`What can I cook with the ${n.toLowerCase()}?`).catch(() => {}); router.navigate("/pronto"); }}
+            onAsk={() => { const it = open; setOpen(null); router.navigate({ pathname: "/pronto", params: { about: it.name } }); }} />
         )}
       </Modal>
     </View>

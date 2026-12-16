@@ -156,7 +156,10 @@ export function useFeed() {
     // Keep a food on the counter or in the fridge; remembered for next time.
     move: (item: Item, to: "counter" | "fridge") => run("Moving…", () => call("move", { id: item.id, to })),
     setDate: (item: Item, date: string) => run("Saving…", () => call("set_date", { id: item.id, date })),
-    swipe: (item: Item, have: boolean) => run("", () => call("swipe", { id: item.id, have })),
+    swipe: (item: Item, have: boolean, where?: "wait") => run("", () => call("swipe", { id: item.id, have, where })),
+    // Take back a quick-check answer (Martin, 15 Dec): the food goes back as it was.
+    swipeUndo: (item: Item) => run("", () => call("swipe_undo", { id: item.id })),
+    bringBack: (id: string) => run("", () => call("bring_back", { id })),
   };
 }
 

@@ -19,7 +19,8 @@ export function swipeCandidates(items: Item[]): Item[] {
   const rank = (i: Item) => (i.days_left !== null && i.days_left < 0 && i.belief !== "sure" ? (fresh(i) ? 0 : 1) : ORDER[i.belief ?? ""] ?? 9);
   const seen = new Set<string>();
   return items
-    .filter((i) => i.storage !== "freezer" && rank(i) < 9)
+    // ask_ok false: confirmed in the last day, or 2 rounds already today (server).
+    .filter((i) => i.storage !== "freezer" && i.ask_ok !== false && rank(i) < 9)
     .sort((a, b) => rank(a) - rank(b) || (a.days_left ?? 0) - (b.days_left ?? 0))
     .filter((i) => { const k = i.name.toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; })
     .slice(0, 6);

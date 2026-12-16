@@ -37,6 +37,8 @@ export type Item = {
   belief?: "sure" | "probably" | "unsure" | "probably_gone";
   // Bought at a big discount, no pack date yet: shown as "Near date".
   near_date?: boolean;
+  // false: the quick check must not ask about it now (confirmed in the last day, or 2 rounds today).
+  ask_ok?: boolean;
 };
 // "Your week": the same words as the Sunday summary. null when switched off.
 export type DayState = "done" | "frozen" | "away" | "today" | "later" | "missed";
