@@ -23,7 +23,8 @@ import { sql } from "../_shared/db.ts";
 import { logError } from "../_shared/log.ts";
 import { handleUpdate, nextSetupStep } from "../telegram/handler.ts";
 import { awayChange } from "../_shared/free-text.ts";
-import { APP_CHAT_BASE, feed, inAppRequest, processAuthDeletions, quiet, saveUpload } from "../_shared/app-channel.ts";
+import { APP_CHAT_BASE, feed, inAppRequest, processAuthDeletions, quiet, saveUpload, withPush } from "../_shared/app-channel.ts";
+import { decrypt, encrypt } from "../_shared/crypto.ts";
 import { shortName } from "../_shared/fridge-view.ts";
 import { logEvent } from "../_shared/events.ts";
 import { sendMessage } from "../_shared/telegram.ts";
@@ -55,6 +56,8 @@ const UPLOADS_PER_DAY = 10;
 // Browsers' push services only: the server never posts to any other address.
 const PUSH_HOSTS = /^https:\/\/(fcm\.googleapis\.com|[a-z0-9.-]+\.push\.apple\.com|updates\.push\.services\.mozilla\.com|[a-z0-9.-]+\.notify\.windows\.com)\//;
 const MAX_UPLOAD = 10 * 1024 * 1024;
+// A profile photo, resized on the phone to 256 px: well under this.
+const MAX_PHOTO = 300 * 1024;
 const ORIGIN = Deno.env.get("APP_ORIGIN") ?? "*";
 
 const cors = {
@@ -286,26 +289,42 @@ Deno.serve(async (req) => {
       return json({ status: now?.status ?? "left", feed: now ? await feed(pid, ids) : [], left: now ? undefined : T.leaveDone });
     };
 
+    // How long each kind of request takes, in the function logs (the action's
+    // name and milliseconds only, nothing about the person), to find slow screens.
+    const started = Date.now();
+    const action = String(body.action ?? "").slice(0, 20);
+    try {
     switch (body.action) {
       case "me": {
         const [p] = await sql`select status, code, case when away_until >= current_date then to_char(away_until, 'YYYY-MM-DD') end as away_until,
           case when away_until >= current_date and away_from > current_date then to_char(away_from, 'YYYY-MM-DD') end as away_from,
-          default_servings, weekday_cook_minutes, meal_slots, tour_done_at is not null as tour_done from participants where id = ${pid}`;
+          default_servings, weekday_cook_minutes, meal_slots, push_details, tour_done_at is not null as tour_done from participants where id = ${pid}`;
+        // Everything at once (17 Dec: Home waited about 8 seconds for these one after another).
+        const ok = p?.status === "approved";
+        const [setupOk, items, receipt, wk, off, mail] = await Promise.all([
+          ok ? setupDone(pid) : Promise.resolve(true),
+          feed(pid, null, Math.max(0, Number(body.after ?? 0))),
+          sql`select 1 from receipts where participant_id = ${pid} limit 1`,
+          ok ? week(pid).catch(() => null) : Promise.resolve(null),
+          weekOff(pid).catch(() => false),
+          ok ? emailState(authId, pid) : Promise.resolve(null),
+        ]);
         return json({
           // The first-use tour runs once per person (saved on the account).
-          tour: p?.status === "approved" && !p?.tour_done,
+          tour: ok && !p?.tour_done,
           status: p?.status ?? "left",
           // Approved, but the setup taps (time zone, meals, cooking time, breakfast)
           // aren't finished: ideas can't be scheduled until they are, so the app says so.
-          setup: p?.status === "approved" && !(await setupDone(pid)),
-          feed: await feed(pid, null, Math.max(0, Number(body.after ?? 0))),
+          setup: ok && !setupOk,
+          feed: items,
           push_key: Deno.env.get("VAPID_PUBLIC_KEY") ?? null,
           // The notification offer waits until the first receipt is in.
-          has_receipt: !!(await sql`select 1 from receipts where participant_id = ${pid} limit 1`).length,
-          week: p?.status === "approved" ? await week(pid).catch(() => null) : null,
-          week_on: !(await weekOff(pid).catch(() => false)),
+          has_receipt: !!receipt.length,
+          week: wk,
+          week_on: !off,
+          push_details: p?.push_details !== false,
           // Weekly email (opt-in): shown only once Martin switched it on for the pilot.
-          email: p?.status === "approved" ? await emailState(authId, pid) : null,
+          email: mail,
           // The last day away, if the person said they're away and it hasn't passed.
           away_until: p?.away_until ?? null,
           away_from: p?.away_from ?? null,
@@ -319,8 +338,35 @@ Deno.serve(async (req) => {
       case "say": {
         const text = String(body.text ?? "").trim().slice(0, 2000);
         if (!text) return json({ feed: [] });
-        const { newIds } = await run({ message: { message_id: 0, date: 0, from, chat: chatRef, text } });
+        // A notification only if they've left the Pronto chat by the time the answer comes (17 Dec).
+        const { newIds } = await withPush({ kind: "answer" }, () => run({ message: { message_id: 0, date: 0, from, chat: chatRef, text } }));
         return reply(newIds);
+      }
+
+      // Which screen is open: only its name, only the latest (17 Dec). A reply or a
+      // read receipt then skips the notification while that screen is on.
+      case "screen": {
+        const name = String(body.name ?? "");
+        if (!/^[a-z]{1,20}$/.test(name)) return json({ error: "bad screen" }, 400);
+        await sql`update participants set last_screen = ${name}, last_screen_at = now() where id = ${pid}`;
+        return json({ ok: true });
+      }
+
+      // Profile photo (17 Dec): encrypted, shown only to its owner, never sent to the AI.
+      case "photo_get": {
+        const [r] = await sql`select payload from profile_photos where participant_id = ${pid}`;
+        return json({ photo: r ? await decrypt(r.payload) : null });
+      }
+      case "photo_set": {
+        const data = String(body.data ?? "");
+        if (!/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(data) || data.length > MAX_PHOTO) return json({ error: "photo too big or not an image" }, 400);
+        await sql`insert into profile_photos (participant_id, payload) values (${pid}, ${await encrypt(data)})
+          on conflict (participant_id) do update set payload = excluded.payload, updated_at = now()`;
+        return json({ ok: true });
+      }
+      case "photo_remove": {
+        await sql`delete from profile_photos where participant_id = ${pid}`;
+        return json({ ok: true });
       }
 
       case "tap": {
@@ -355,7 +401,7 @@ Deno.serve(async (req) => {
         const message = type === "application/pdf"
           ? { document: { file_id: fileId, mime_type: type, file_name: "receipt.pdf" } }
           : { photo: [{ file_id: fileId, width: 0, height: 0 }] };
-        const { newIds } = await run({ message: { message_id: 0, date: 0, from, chat: chatRef, ...message } });
+        const { newIds } = await withPush({ kind: "receipt" }, () => run({ message: { message_id: 0, date: 0, from, chat: chatRef, ...message } }));
         return reply(newIds);
       }
 
@@ -510,7 +556,7 @@ Deno.serve(async (req) => {
             const [tz] = await sql`select time_zone from participants where id = ${pid}`;
             await keepLowRisk(id, tz?.time_zone ?? "Europe/Rome");
           } else await confirmGone(pid, id);
-          await logEvent(pid, "check_answer", { answer: body.have === true ? "have" : "gone", where, id, prev, ...before });
+          await logEvent(pid, "check_answer", { answer: body.have === true ? "have" : "gone", where, id, prev, ...before } as any /* prev: the food's earlier state, no text */);
         }
         return json({ status: "approved", items: await kitchen(pid), week: await week(pid).catch(() => null) });
       }
@@ -833,6 +879,12 @@ Deno.serve(async (req) => {
           if (modeOf(p) !== mode) await setEmailMode(pid, mode);
           return json({ email: await emailState(authId, pid) });
         }
+        // Notifications, "Show details" (17 Dec): off = the lock screen says only "Something new from Pronto".
+        if (typeof body.push_details === "boolean") {
+          await sql`update participants set push_details = ${body.push_details} where id = ${pid}`;
+          await logEvent(pid, "settings_changed", { field: "push_details" });
+          return json({ push_details: body.push_details });
+        }
         // "Your week" on Today and the Sunday summary: one switch for both.
         if (typeof body.week !== "boolean") return json({ error: "nothing to change" }, 400);
         if ((await weekOff(pid)) === body.week) await logEvent(pid, body.week ? "week_on" : "week_off");
@@ -852,6 +904,9 @@ Deno.serve(async (req) => {
       }
     }
     return json({ error: "unknown action" }, 400);
+    } finally {
+      if (/^[a-z_]+$/.test(action)) console.log(`timing ${action} ${Date.now() - started}ms`);
+    }
   } catch (e) {
     logError("app", e);
     return json({ error: "something went wrong" }, 500);

@@ -7,7 +7,8 @@
 // No AI call. The person can stop it with one tap, or in Settings.
 import { sql } from "./db.ts";
 import { editKeyboard, Keyboard, sendMessage } from "./telegram.ts";
-import { withoutPush } from "./app-channel.ts";
+import { withPush } from "./app-channel.ts";
+import { weekPush } from "./push-text.ts";
 import { logEvent } from "./events.ts";
 import { rhythmLine, Week, weekLines, weekOff, weekStart, weekSummary } from "./week.ts";
 import { T } from "./texts.ts";
@@ -59,7 +60,8 @@ export async function weeklySummary(p: P, now = new Date()): Promise<boolean> {
   if (sent || await weekOff(p.id)) return false;
   const w = await weekSummary(p.id, p.time_zone, now);
   await logEvent(p.id, "weekly_sent", { meals: w.meals, used: w.used, days: w.days });
-  await withoutPush(() => sendMessage(p.telegram_chat_id, weeklyText(w), BUTTONS, true));
+  // A notification on Sunday (Martin, 17 Dec), within the daily limit.
+  await withPush(weekPush({ used: w.used, meals: w.meals, eur: w.usedEur }), () => sendMessage(p.telegram_chat_id, weeklyText(w), BUTTONS, true));
   return true;
 }
 

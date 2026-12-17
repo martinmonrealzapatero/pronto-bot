@@ -21,7 +21,8 @@ import { dailyDecay } from "../_shared/stock.ts";
 import { expiryAlert } from "../_shared/expiry.ts";
 import { emptyListNudge, hasFoodToCook, quietState, sendSilenceCheck } from "../_shared/quiet.ts";
 import { weeklySummary } from "../_shared/weekly.ts";
-import { withoutPush } from "../_shared/app-channel.ts";
+import { withoutPush, withPush } from "../_shared/app-channel.ts";
+import { fixedPush } from "../_shared/push-text.ts";
 import { feedbackDigest, fixRunSummary } from "../_shared/report.ts";
 import { announceEmail, emailOn, emailRecipients, weeklyEmail } from "../_shared/weekly-email.ts";
 import { cleanSentCopies } from "../_shared/mail-cleanup.ts";
@@ -247,9 +248,10 @@ export async function runJobs(only: string | null = null) {
       }
     }
 
-    // Follow-up on reports and ideas (Martin, 18 November): sent from 10:30
-    // (not earlier, so nobody is bothered first thing) until 13:00 in the
-    // person's time zone, once each.
+    // Follow-up on reports and ideas (Martin, 18 November): in the morning,
+    // 10:00-12:00 in the person's time zone (10:00 is the end of quiet hours;
+    // Martin, 17 Dec), once each. A notification only when something was
+    // actually fixed or built; "couldn't reproduce" waits quietly in the app.
     const answered: any[] = await sql`
       select f.id, f.kind, f.status, f.what, f.fix_note, p.id as pid, p.telegram_chat_id,
              coalesce(p.time_zone, 'Europe/Rome') as tz
@@ -261,14 +263,16 @@ export async function runJobs(only: string | null = null) {
     const byPerson = new Map<string, any[]>();
     for (const f of paused ? [] : answered) {
       const m = localMinutes(f.tz);
-      if (m < 10 * 60 + 30 || m >= 13 * 60) continue;
+      if (m < 10 * 60 || m >= 12 * 60) continue;
       byPerson.set(f.pid, [...(byPerson.get(f.pid) ?? []), f]);
     }
     for (const [pid, fs] of byPerson) {
       const text = feedbackDigest(fs);
       await sql`update feedback set notified_at = now() where id = any(${fs.map((f) => f.id)}::uuid[])`;
-      if (text && await each("feedback reply", () => sendMessage(fs[0].telegram_chat_id, text))) {
-        await logEvent(pid, "feedback_reply_sent", { count: fs.length, statuses: fs.map((f) => f.status) });
+      const fixed = fs.filter((f) => f.status === "fixed" || f.status === "built");
+      const send = () => sendMessage(fs[0].telegram_chat_id, text!);
+      if (text && await each("feedback reply", () => fixed.length ? withPush(fixedPush(fixed), send) : withoutPush(send))) {
+        await logEvent(pid, "feedback_reply_sent", { count: fs.length, statuses: fs.map((f) => f.status) } as any /* status words only */);
         done.feedbackReplies += fs.length;
       }
     }

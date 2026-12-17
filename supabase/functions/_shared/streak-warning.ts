@@ -9,6 +9,8 @@ import { logEvent } from "./events.ts";
 import { localMinutes } from "./time.ts";
 import { weekSummary } from "./week.ts";
 import { T } from "./texts.ts";
+import { withPush } from "./app-channel.ts";
+import { streakPush } from "./push-text.ts";
 
 export async function streakWarning(p: { id: string; telegram_chat_id: number; time_zone: string }, now = new Date()): Promise<boolean> {
   const m = localMinutes(p.time_zone);
@@ -20,6 +22,6 @@ export async function streakWarning(p: { id: string; telegram_chat_id: number; t
   const w = await weekSummary(p.id, p.time_zone, now);
   if (!w.risk) return false;
   await logEvent(p.id, "streak_warned", { risk: w.risk, days: w.days });
-  await sendMessage(p.telegram_chat_id, w.risk === "reset" ? T.streakReset(w.days) : T.streakFreeze(w.days, w.freezes ?? 0));
+  await withPush(streakPush(w.days, w.risk), () => sendMessage(p.telegram_chat_id, w.risk === "reset" ? T.streakReset(w.days) : T.streakFreeze(w.days, w.freezes ?? 0)));
   return true;
 }

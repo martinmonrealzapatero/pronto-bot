@@ -6,11 +6,13 @@
 // - a message becomes an encrypted item in app_messages (their feed);
 // - an edit changes that item; other calls (pins, menus, typing) do nothing;
 // - outside an app request (the evening ideas, reminders), a web push says
-//   only that something is waiting, never what.
+//   what's waiting (push-text.ts), within the limits in notify().
 import { AsyncLocalStorage } from "node:async_hooks";
 import { sql } from "./db.ts";
 import { decrypt, encrypt } from "./crypto.ts";
 import { APP_T, T } from "./texts.ts";
+import { inQuietHours } from "./time.ts";
+import { MAX_PUSHES_PER_DAY, type Push, pushPayload, REACTIVE_SCREEN } from "./push-text.ts";
 
 export const APP_CHAT_BASE = 7_000_000_000_000;
 export const isAppChat = (id: unknown) => Number(id) >= APP_CHAT_BASE;
@@ -28,6 +30,13 @@ export const inAppRequest = <T>(fn: () => Promise<T>) => {
 // most the morning "use today" and the evening ideas (engagement review).
 const silent = new AsyncLocalStorage<true>();
 export const withoutPush = <T>(fn: () => Promise<T>) => silent.run(true, fn);
+
+// Set around a message to say what its notification is about (push-text.ts).
+// A message with no kind gets a notification only outside an app request, worded
+// from its first sentence. receipt and answer also notify during a request,
+// unless the person is on that very screen (Martin, 17 Dec).
+const pushKind = new AsyncLocalStorage<Push>();
+export const withPush = <T>(p: Push, fn: () => Promise<T>) => pushKind.run(p, fn);
 
 // Pronto's messages were written for Telegram. Where one points to something
 // the app doesn't have (the paperclip, the bottom buttons, /start), the app
@@ -63,8 +72,14 @@ export async function appTelegram(method: string, body: Record<string, any>) {
     }));
     const [row] = await sql`insert into app_messages (participant_id, payload) values (${pid}, ${payload}) returning id`;
     const ctx = request.getStore();
+    const p = pushKind.getStore();
     if (ctx) ctx.newIds.push(Number(row.id));
-    else if (!silent.getStore()) await notify(pid, forApp(body.text ?? ""));
+    if (silent.getStore()) { /* waits in the feed */ }
+    else if (!ctx) await notify(pid, forApp(body.text ?? ""), p ?? { kind: "other" });
+    else if (p && REACTIVE_SCREEN[p.kind] && !(ctx as any).pushed) {
+      (ctx as any).pushed = true; // one notification per request
+      await notify(pid, forApp(body.text ?? ""), p);
+    }
     return { message_id: Number(row.id), chat: { id: chatId } };
   }
   if (method === "editMessageText" || method === "editMessageReplyMarkup") {
@@ -128,34 +143,21 @@ function btoaBytes(bytes: Uint8Array) {
   return btoa(s);
 }
 
-// "Your ideas are ready": a web push with no content beyond that line.
-// VAPID keys are Supabase secrets. In the local simulator the push is only recorded.
-// What the notification says (Martin, 29 Nov: say what it's about, not
-// "Pronto has something to say"). The title is the message's first sentence,
-// the body the next words, both cut to fit a lock screen. Anything that
-// touches allergies, diet or health stays generic. Switched on by the secret
-// PUSH_DETAILS=on, only once the privacy notice says notifications can name
-// foods and meals.
-const SENSITIVE = /allerg|intoller|intoleran|celiac|coeliac|gluten|lactos|lattosio|vegan|vegetarian|diet|halal|kosher|pregnan|incinta|medic|health|salute/i;
-export function pushText(text: string): { title: string; body: string } {
-  const generic = { title: "Pronto", body: "Something new from Pronto is waiting in the app." };
-  if (Deno.env.get("PUSH_DETAILS") !== "on") return generic;
-  const plain = text.replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/\s+/g, " ").trim();
-  if (!plain || SENSITIVE.test(plain)) return generic;
-  const cut = (t: string, n: number) => {
-    if (t.length <= n) return t;
-    const w = t.slice(0, n - 1); const sp = w.lastIndexOf(" ");
-    return `${(sp > n * 0.5 ? w.slice(0, sp) : w).replace(/[,;:\s]+$/, "")}…`;
-  };
-  const m = plain.match(/^(.+?[.!?])(\s|$)/);
-  const first = (m ? m[1] : plain).replace(/[.]$/, "");
-  const rest = m ? plain.slice(m[0].length).trim() : "";
-  return { title: cut(first, 40), body: rest ? cut(rest, 90) : "Tap to open Tavola." };
-}
-
-async function notify(pid: string, text = "") {
+// The web push. Never in quiet hours (21:30-10:00 in their time zone), at most
+// MAX_PUSHES_PER_DAY a day and one of each kind, and a reply or a read receipt
+// not while they're on that screen. Logged as push_sent with its kind only.
+async function notify(pid: string, text: string, p: Push) {
   const subs = await sql`select id, endpoint, keys from push_subscriptions where participant_id = ${pid}`;
   if (!subs.length) return;
+  const [me] = await sql`select coalesce(time_zone, 'Europe/Rome') as tz, push_details, last_screen,
+    last_screen_at > now() - interval '2 minutes' as screen_fresh from participants where id = ${pid}`;
+  if (!me || inQuietHours(me.tz)) return;
+  const screen = REACTIVE_SCREEN[p.kind];
+  if (screen && screen.includes(me.last_screen) && me.screen_fresh) return;
+  const today: any[] = await sql`select props->>'kind' as kind from events where participant_id = ${pid} and event = 'push_sent'
+    and (at at time zone ${me.tz})::date = (now() at time zone ${me.tz})::date`;
+  if (today.length >= MAX_PUSHES_PER_DAY) return;
+  if (!screen && today.some((t) => t.kind === p.kind)) return;
   if (Deno.env.get("LLM_SIM_DIR")) {
     await sql`insert into events (participant_id, event, props) values (${pid}, 'push_simulated', '{}')`;
     return;
@@ -164,7 +166,8 @@ async function notify(pid: string, text = "") {
   if (!pub || !priv || !subject) return;
   const webpush = (await import("npm:web-push@3.6.7")).default;
   webpush.setVapidDetails(subject, pub, priv);
-  const body = JSON.stringify(pushText(text));
+  const body = JSON.stringify(pushPayload(p, text, me.push_details !== false));
+  await sql`insert into events (participant_id, event, props) values (${pid}, 'push_sent', ${JSON.stringify({ kind: p.kind })}::jsonb)`;
   for (const s of subs) {
     try {
       await webpush.sendNotification({ endpoint: s.endpoint, keys: s.keys }, body, { TTL: 6 * 3600 });

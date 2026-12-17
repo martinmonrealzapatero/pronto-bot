@@ -8,7 +8,7 @@ import { Image, ImageBackground, Modal, Platform, Pressable, ScrollView, StyleSh
 import { router, useFocusEffect } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { call, SignedOut, supabase } from "../lib/api";
-import { useFeed } from "../lib/feed";
+import { quickStart, useFeed } from "../lib/feed";
 import { Ask, HERO, lastAskFor, MOOD, tallPhotoFor, useCook, useDishes } from "../lib/dishes";
 import { FoodIcon } from "../lib/FoodIcon";
 import { StreakRisk } from "../lib/Streak";
@@ -22,6 +22,11 @@ import { color, font, radius, size, space, web } from "../lib/theme";
 // and tomorrow night (from 21:00, tomorrow night first).
 function nextMeals(meals: string | undefined, now = new Date()): [Ask["when"], string][] {
   const m = now.getHours() * 60 + now.getMinutes();
+  // After midnight (until 5:00) today's meals are, to the person, tomorrow's
+  // (Martin, 17 Dec: "lunch today" at 00:18 felt wrong). Same meals, honest names.
+  if (lateNight(now)) {
+    return meals === "dinner_only" ? [["tonight", "Tomorrow\nnight"]] : [["lunch_today", "Lunch\ntomorrow"], ["tonight", "Dinner\ntomorrow"]];
+  }
   if (meals === "dinner_only") return m >= 21 * 60 ? [["tomorrow", "Tomorrow\nnight"]] : [["tonight", "Tonight"], ["tomorrow", "Tomorrow\nnight"]];
   if (m < 16 * 60 + 30) return [["lunch_today", "Lunch\ntoday"], ["tonight", "Tonight"], ["lunch", "Lunch\ntomorrow"]];
   return [["tonight", "Tonight"], ["lunch", "Lunch\ntomorrow"], ["tomorrow", "Dinner\ntomorrow"]];
@@ -34,16 +39,22 @@ const QUESTION: Record<Ask["when"], string> = {
 };
 const IDEAS = ["Something warm", "No oven", "High protein", "Under 20 min"];
 
+const lateNight = (now = new Date()) => now.getHours() < 5;
+// After midnight it's still the evening for the person.
+const LATE_QUESTION: Partial<Record<Ask["when"], string>> = {
+  lunch_today: "What do you fancy for lunch tomorrow?",
+  tonight: "What should we cook tomorrow night?",
+};
 function greeting() {
   const h = new Date().getHours();
-  return h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening";
+  return h < 5 ? "Good evening" : h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening";
 }
 
 export default function Home() {
   const feed = useFeed();
   const d = useDishes();
   const insets = useSafeAreaInsets();
-  const WHEN = nextMeals(feed.settings?.meals);
+  const WHEN = nextMeals(feed.settings?.meals ?? quickStart?.meals);
   // What they asked last time (still there after going back from the dishes).
   const last = lastAskFor();
   const [picked, setWhen] = useState<Ask["when"] | null>(last?.when ?? null);
@@ -62,7 +73,8 @@ export default function Home() {
     d.load().catch(() => {});
   }, []));
 
-  const approved = feed.status === "approved";
+  // Until the server answers, last visit's "approved" lets Home show at once.
+  const approved = feed.status === "approved" || (!feed.status && !!quickStart);
   const items = feed.kitchen ?? [];
   // "Use first": what goes off soonest, as small pictures under the question.
   const soon = items.filter((i) => i.storage !== "freezer" && i.days_left !== null && i.days_left >= 0 && i.days_left <= 3)
@@ -97,7 +109,7 @@ export default function Home() {
   };
   const closeWait = () => { waitOpen.current = false; setWait(null); };
 
-  if (!feed.status && !failed) {
+  if (!feed.status && !failed && !quickStart) {
     // Still finding out who this is: the photo and a spinner, never the
     // welcome button, so someone already in lands on Home by themselves
     // (fix run 1 Dec, report 0f109fbb: "I can only press Continue with Pronto").
@@ -163,7 +175,7 @@ export default function Home() {
 
         <View style={s.bottom}>
           <Text style={s.hello}>{greeting()}</Text>
-          <Text style={s.question} accessibilityRole="header">{QUESTION[when]}</Text>
+          <Text style={s.question} accessibilityRole="header">{(lateNight() && LATE_QUESTION[when]) || QUESTION[when]}</Text>
 
           {ready && !busy && (
             <Pressable accessibilityRole="button" onPress={() => (cooking ? router.navigate({ pathname: "/cook", params: { n: String(session!.n) } }) : router.navigate("/dishes"))}

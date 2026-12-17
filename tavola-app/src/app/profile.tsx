@@ -1,4 +1,4 @@
-// You: your streak and your week, going away, your settings and your data.
+// Profile: your photo, your streak and five sections (redesign, Martin 17 Dec).
 // Settings ask Pronto in plain words, so the same consent steps and
 // confirmations apply as anywhere else (allergies need consent; leaving
 // deletes everything); the answer appears in the chat. The "Your week"
@@ -8,7 +8,8 @@ import { Image, Linking, Modal, Platform, Pressable, ScrollView, StyleSheet, Tex
 import { router } from "expo-router";
 import { call, devMode, supabase } from "../lib/api";
 import { useFeed } from "../lib/feed";
-import { StreakCard } from "../lib/Streak";
+import { ICONS } from "../lib/icons";
+import type { DayState, Week } from "../lib/api";
 import PushPrompt from "../lib/push";
 import { Action, Badge, Busy, Card, T, styles, ring, ringRound } from "../lib/ui";
 import { color, font, glow, radius, size, space } from "../lib/theme";
@@ -80,29 +81,159 @@ const LINE = {
   profile: require("../../assets/tabs/profile.png"),
 };
 
-// A section as one button (redesign, 21 Nov): title and a one-line summary;
-// the details open on tap, so the page isn't a wall of boxes.
-function Fold({ icon, title, sub, children }: { icon: keyof typeof LINE; title: string; sub: string; children: React.ReactNode }) {
+// Profile redesign (Martin, 17 Dec, P7D on the canvas): a compact header with
+// the photo and the streak number, the week as a line of flames, one card that
+// is red until today is done and green after, and five sections that each open
+// their own page. No stacks of boxes: thin lines between rows.
+type Section = "cooking" | "progress" | "notifications" | "help" | "account";
+const SECTIONS: { key: Section; icon: keyof typeof LINE; title: string }[] = [
+  { key: "cooking", icon: "meals", title: "Cooking" },
+  { key: "progress", icon: "leaf", title: "Progress" },
+  { key: "notifications", icon: "bell", title: "Notifications" },
+  { key: "help", icon: "idea", title: "Help and feedback" },
+  { key: "account", icon: "lock", title: "Account and privacy" },
+];
+
+const flameImg = ICONS["🔥"];
+function Flame({ px, dim }: { px: number; dim?: boolean }) {
+  return <Image source={flameImg} style={{ width: px, height: px, opacity: dim ? 0.3 : 1 }} importantForAccessibility="no" />;
+}
+function Ice({ px }: { px: number }) {
+  return (
+    <View style={{ width: px, height: px, borderRadius: px * 0.28, backgroundColor: "#E2F2FC", borderWidth: 1, borderColor: "#9ED2F2", alignItems: "center", justifyContent: "center" }} importantForAccessibility="no">
+      <Text style={{ fontSize: px * 0.62, lineHeight: px * 0.8 }}>🧊</Text>
+    </View>
+  );
+}
+
+// The last 7 days as a line: a flame for a day kept, ice for a day a freeze covered.
+function WeekLine({ days }: { days: { day: string; state: DayState }[] }) {
+  const label = (d: string, i: number) => {
+    if (i === days.length - 1) return "Today";
+    const w = new Date(`${d}T12:00:00Z`).toLocaleDateString("en-GB", { weekday: "short", timeZone: "UTC" });
+    return w.slice(0, 2);
+  };
+  return (
+    <View style={s.line} accessibilityRole="summary"
+      accessibilityLabel={`Last 7 days: ${days.map((d) => d.state === "done" ? "kept" : d.state === "frozen" ? "freeze used" : d.state === "today" ? "today not done yet" : d.state === "away" ? "away" : "missed").join(", ")}`}>
+      <View style={s.lineRule} />
+      {days.map((d, i) => {
+        const today = i === days.length - 1;
+        return (
+          <View key={d.day} style={s.node}>
+            {d.state === "done" ? <Flame px={26} /> : d.state === "frozen" ? <Ice px={26} /> : <Flame px={26} dim />}
+            <Text style={[s.nodeText, today && { color: d.state === "done" ? color.mint : "#C62F22", fontFamily: font.bodyBold }]}>{label(d.day, i)}</Text>
+          </View>
+        );
+      })}
+    </View>
+  );
+}
+
+// Hours left today on this phone's clock.
+const hoursLeft = () => { const n = new Date(); return Math.max(1, 24 - n.getHours() - (n.getMinutes() > 0 ? 1 : 0)); };
+
+// Red 2 (Martin, 17 Dec): red until today is done, then green, so finishing feels good.
+function TodayCard({ week, onUpdate }: { week: NonNullable<Week>; onUpdate: () => void }) {
+  const n = week.streak ?? 0;
+  if (week.streak_today) {
+    return (
+      <View style={[s.card, { backgroundColor: "#E4F4EA" }]} accessibilityLiveRegion="polite">
+        <Text style={[s.cardTitle, { color: "#0B4A30" }]}>✓ Done for today</Text>
+        <Text style={[s.cardSub, { color: "#2E6B4A" }]}>Your streak is safe. See you tomorrow.</Text>
+      </View>
+    );
+  }
+  const h = hoursLeft();
+  const title = n >= 1 ? (week.risk === "reset" ? "Your streak ends tonight" : "Not done today yet") : "Start a streak today";
+  const sub = n >= 1 ? `One kitchen change keeps it · ${h} h left` : "One change to your kitchen counts";
+  return (
+    <Pressable accessibilityRole="button" accessibilityHint="Opens your kitchen" onPress={onUpdate}
+      style={({ focused, pressed }: any) => [s.card, { backgroundColor: n >= 1 ? "#D93A2B" : color.mint, flexDirection: "row", alignItems: "center" }, pressed && { opacity: 0.9 }, ringRound(focused)]}>
+      <View style={{ flex: 1 }}>
+        <Text style={[s.cardTitle, { color: "#FFFFFF" }]}>{title}</Text>
+        <Text style={[s.cardSub, { color: "#FFFFFF", opacity: 0.92 }]}>{sub}</Text>
+      </View>
+      <Text style={{ color: "#FFFFFF", fontSize: 22, fontFamily: font.bodyBold }} importantForAccessibility="no">→</Text>
+    </Pressable>
+  );
+}
+
+// A row of the main list or of a section page.
+function Line({ icon, title, sub, value, onPress, hint, danger }: { icon?: keyof typeof LINE; title: string; sub?: string; value?: string; onPress: () => void; hint?: string; danger?: boolean }) {
+  // Inside a section page (no icon) a row reads like the others there: regular weight.
+  return (
+    <Pressable accessibilityRole="button" accessibilityHint={hint} onPress={onPress}
+      style={({ pressed, focused }: any) => [s.lineRow, pressed && { backgroundColor: color.glassStrong }, ringRound(focused)]}>
+      {icon && <Image source={LINE[icon]} style={{ width: 22, height: 22, tintColor: color.mint }} importantForAccessibility="no" />}
+      <View style={{ flex: 1 }}>
+        <Text style={[s.lineTitle, !icon && { fontFamily: font.body }, danger && { color: color.danger }]}>{title}</Text>
+        {!!sub && <Text style={s.lineSub} numberOfLines={1}>{sub}</Text>}
+      </View>
+      {!!value && <Text style={s.lineValue} numberOfLines={1}>{value}</Text>}
+      <Text style={s.chevron} importantForAccessibility="no">›</Text>
+    </Pressable>
+  );
+}
+
+// A row that opens its controls in place (inside a section page).
+function Open({ title, value, children }: { title: string; value?: string; children: React.ReactNode }) {
   const [open, setOpen] = useState(false);
   return (
-    <View style={[s.fold, glow.panel]}>
-      <Pressable accessibilityRole="button" accessibilityState={{ expanded: open }} accessibilityLabel={`${title}. ${sub}`} onPress={() => setOpen(!open)}
-        style={({ pressed, focused }: any) => [s.foldHead, pressed && { backgroundColor: color.glassStrong }, ringRound(focused)]}>
-        <View style={s.foldIcon}><Image source={LINE[icon]} style={{ width: 22, height: 22, tintColor: "#0B4A30" }} importantForAccessibility="no" /></View>
-        <View style={{ flex: 1 }}>
-          <Text style={s.foldTitle}>{title}</Text>
-          <Text style={s.foldSub} numberOfLines={1}>{sub}</Text>
-        </View>
+    <View style={s.openWrap}>
+      <Pressable accessibilityRole="button" accessibilityState={{ expanded: open }} onPress={() => setOpen(!open)}
+        style={({ pressed, focused }: any) => [s.lineRow, { borderBottomWidth: 0 }, pressed && { backgroundColor: color.glassStrong }, ringRound(focused)]}>
+        <Text style={[s.lineTitle, { flex: 1, fontFamily: font.body }]}>{title}</Text>
+        {!!value && <Text style={s.lineValue} numberOfLines={1}>{value}</Text>}
         <Text style={s.chevron} importantForAccessibility="no">{open ? "▾" : "›"}</Text>
       </Pressable>
-      {open && <View style={s.foldBody}>{children}</View>}
+      {open && <View style={{ paddingBottom: space(4), gap: space(2) }}>{children}</View>}
     </View>
+  );
+}
+
+// The profile photo (Martin, 17 Dec): chosen on the phone, made 256 px square
+// there, saved encrypted, shown only to this person. Never sent to the AI.
+function pickPhoto(): Promise<string | null> {
+  return new Promise((resolve) => {
+    if (typeof document === "undefined") return resolve(null);
+    const input = document.createElement("input");
+    input.type = "file"; input.accept = "image/*";
+    input.onchange = () => {
+      const f = input.files?.[0];
+      if (!f) return resolve(null);
+      const img = new (globalThis as any).Image();
+      img.onload = () => {
+        const c = document.createElement("canvas"); c.width = c.height = 256;
+        const side = Math.min(img.width, img.height);
+        c.getContext("2d")!.drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, 256, 256);
+        URL.revokeObjectURL(img.src);
+        resolve(c.toDataURL("image/jpeg", 0.82));
+      };
+      img.onerror = () => resolve(null);
+      img.src = URL.createObjectURL(f);
+    };
+    input.click();
+  });
+}
+
+function Me({ photo, onPick, initial }: { photo: string | null; onPick: () => void; initial: string }) {
+  return (
+    <Pressable accessibilityRole="button" accessibilityLabel={photo ? "Change your profile photo" : "Add a profile photo"} onPress={onPick}
+      style={({ focused }: any) => [{ width: 60, height: 60 }, ringRound(focused)]}>
+      {photo
+        ? <Image source={{ uri: photo }} style={s.photo} accessibilityIgnoresInvertColors />
+        : <View style={[s.photo, { backgroundColor: color.mint, alignItems: "center", justifyContent: "center" }]}><Text style={s.initial}>{initial}</Text></View>}
+      <View style={s.camera}><Text style={{ fontSize: 12 }} importantForAccessibility="no">📷</Text></View>
+    </Pressable>
   );
 }
 
 export default function Profile() {
   const feed = useFeed();
   useEffect(() => { feed.refresh().catch(() => {}); }, []);
+  const [section, setSection] = useState<Section | null>(null);
+  const [readMore, setReadMore] = useState(false);
   // Meals cooked and favourites (Martin, 18 November).
   const [meals, setMeals] = useState<{ id: string; dish: string; day: string; favourite: boolean }[]>([]);
   const [allMeals, setAllMeals] = useState(false);
@@ -110,6 +241,21 @@ export default function Profile() {
     call<{ meals: typeof meals }>("meals", extra).then((r) => setMeals(r.meals ?? [])).catch(() => {});
   useEffect(() => { loadMeals(); }, []);
   const favourites = [...new Map(meals.filter((m) => m.favourite).map((m) => [m.dish.toLowerCase(), m])).values()];
+  const [photo, setPhoto] = useState<string | null>(null);
+  const [photoNote, setPhotoNote] = useState("");
+  useEffect(() => { call<{ photo: string | null }>("photo_get").then((r) => setPhoto(r.photo)).catch(() => {}); }, []);
+  const changePhoto = async () => {
+    const data = await pickPhoto();
+    if (!data) return;
+    setPhotoNote("");
+    try { await call("photo_set", { data }); setPhoto(data); } catch (e) { setPhotoNote(e instanceof Error ? e.message : "That photo didn't save. Try another."); }
+  };
+  const removePhoto = () => call("photo_remove").then(() => setPhoto(null)).catch(() => {});
+  const [initial, setInitial] = useState("");
+  useEffect(() => {
+    if (devMode) return setInitial("M");
+    supabase.auth.getSession().then(({ data }) => setInitial((data.session?.user?.email ?? "").charAt(0).toUpperCase())).catch(() => {});
+  }, []);
   const [download, setDownload] = useState<"" | "busy" | "done" | string>("");
   const [privacy, setPrivacy] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -141,231 +287,269 @@ export default function Profile() {
   const ask = (words: string) => { router.navigate("/pronto"); feed.say(words).catch(() => {}); };
   const approved = feed.status === "approved";
   const busy = !!feed.busy;
-  const streak = feed.week?.run ? Number(feed.week.run.match(/\d+/)?.[0] ?? 0) : 0;
   const week = feed.week;
+  const st = feed.settings;
+  const n = week?.streak ?? 0;
+  const days = week?.last_days ?? [];
+  const signOut = () => { try { localStorage.removeItem("tavola-quickstart"); } catch { /* */ } supabase.auth.signOut().then(() => router.navigate("/pronto")); };
 
-  return (
-    <ScrollView style={styles.page} contentContainerStyle={[styles.column, { paddingTop: space(12), paddingBottom: space(10) }]}>
-      {/* As in the mockup (Martin, 22 Nov): a short header, the streak card, then sections. */}
-      <View style={s.header}>
-        <View style={s.me}><Image source={LINE.profile} style={{ width: 28, height: 28, tintColor: "#FFFFFF" }} importantForAccessibility="no" /></View>
-        <View style={{ flex: 1 }}>
-          <T kind="title">My profile</T>
-          {feed.settings && <T kind="small">{`Cooking for ${feed.settings.servings} · ${feed.settings.meals === "dinner_only" ? "dinner ideas" : "lunch and dinner ideas"}`}</T>}
-        </View>
-      </View>
-      {busy ? <Busy label={feed.busy} /> : null}
-      {!!feed.error && <T style={{ color: color.danger, marginTop: space(3) }}>{feed.error}</T>}
+  const summary: Record<Section, string> = {
+    cooking: st ? `${st.servings} ${st.servings === 1 ? "person" : "people"} · ${st.meals === "dinner_only" ? "dinner" : "lunch and dinner"}${feed.awayUntil ? " · away" : ""}` : "Servings, meals, allergies, away",
+    progress: week ? `${(week.used_eur ?? 0) >= 1 ? `€${Number(week.used_eur).toFixed(2)} saved this week · ` : ""}${meals.length} ${meals.length === 1 ? "meal" : "meals"} cooked` : "What you saved and cooked",
+    notifications: `${feed.pushDetails === false ? "Details hidden" : "Ideas, reminders, fixes"}${feed.email && feed.email.mode !== "off" ? " · weekly email" : ""}`,
+    help: "Improvements for Pronto · tell a friend",
+    account: "Your data · sign out · leave",
+  };
 
-      {approved && week && (
-        <View style={{ marginTop: space(5) }}>
-          <StreakCard week={week} onUpdate={() => router.navigate("/fridge")} />
-        </View>
-      )}
-      {approved && week && (
-        <View style={{ marginTop: space(5) }}>
-          {/* Used in time and thrown away, kept apart (Martin, 23 Nov): the
-              pilot's real numbers on waste. */}
-          <Fold icon="leaf" title="This week you saved"
-            sub={week.used ? `${(week.used_eur ?? 0) >= 1 ? `€${week.used_eur} of food not wasted · ` : ""}${week.used} ${week.used === 1 ? "food" : "foods"} used in time${week.binned ? ` · ${week.binned} thrown away` : ""}`
-              : week.binned ? `${week.binned} ${week.binned === 1 ? "food" : "foods"} thrown away this week` : "Food you use before it goes off counts here"}>
-            <T kind="small">{"Food you used up before its date, so it didn't end up in the bin. The amount is roughly what it cost you."}</T>
-            <View style={s.savedRow}>
-              <View style={[s.savedBox, { backgroundColor: "#E8F6EE" }]}>
-                <Text style={[s.mid, { color: color.mint }]}>{(week.used_eur ?? 0) >= 1 ? `€${week.used_eur}` : `${week.used ?? 0}`}</Text>
-                <T kind="small">{`${week.used ?? 0} ${week.used === 1 ? "food" : "foods"} used in time`}</T>
-              </View>
-              <View style={[s.savedBox, { backgroundColor: "#FDEDEA" }]}>
-                <Text style={[s.mid, { color: color.today }]}>{(week.binned_eur ?? 0) >= 1 ? `€${week.binned_eur}` : `${week.binned ?? 0}`}</Text>
-                <T kind="small">{`${week.binned ?? 0} thrown away`}</T>
-              </View>
-            </View>
-            {!!week.used_names?.length && <T kind="small"><Text style={{ fontFamily: font.bodyBold }}>Used: </Text>{week.used_names.join(", ")}</T>}
-            {!!week.binned_names?.length && <T kind="small"><Text style={{ fontFamily: font.bodyBold }}>Thrown away: </Text>{week.binned_names.join(", ")}</T>}
-            {!week.used && !week.binned && <T kind="small">Use a food before its date and it counts here.</T>}
-            {(week.meals ?? 0) > 0 && <T kind="small">{`${week.meals} ${week.meals === 1 ? "meal" : "meals"} cooked at home`}</T>}
-            <T kind="small" style={{ marginTop: space(2) }}>{`${week.note} When you mark a food, choose "Finished" or "Threw it away", so these stay right.`}</T>
-          </Fold>
-        </View>
-      )}
-
-      
-      {approved && (
-        <Fold icon="star" title="My meals" sub={meals.length ? `${meals.length} cooked · ${favourites.length} ${favourites.length === 1 ? "favourite" : "favourites"}` : "What you cooked and your favourites"}>
-          <T kind="heading">My favourite meals</T>
-          {favourites.length === 0
-            ? <T kind="small">After you cook something, tap "⭐ Save to favourites". Pronto will suggest your favourites when you have the food for them.</T>
-            : favourites.map((m) => (
-              <View key={m.id} style={s.mealRow}>
-                <Text style={[s.mealName, { flex: 1 }]}>{m.dish}</Text>
-                <Action kind="quiet" label="Remove" hint={`Removes ${m.dish} from favourites`} onPress={() => loadMeals({ fav: m.id, on: false })} />
-              </View>
-            ))}
-          <T kind="heading" style={{ marginTop: space(3) }}>Meals I cooked</T>
-          {meals.length === 0
-            ? <T kind="small">Meals you cook from Pronto's ideas, or tell Pronto about, show up here with the date.</T>
-            : (allMeals ? meals : meals.slice(0, 6)).map((m) => (
-              <View key={m.id} style={s.mealRow}>
-                <View style={{ flex: 1 }}>
-                  <Text style={s.mealName}>{m.dish}</Text>
-                  <T kind="small">{new Date(`${m.day}T12:00:00Z`).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" })}</T>
-                </View>
-                <Pressable accessibilityRole="button" accessibilityLabel={m.favourite ? `Remove ${m.dish} from favourites` : `Save ${m.dish} to favourites`}
-                  onPress={() => loadMeals({ fav: m.id, on: !m.favourite })} hitSlop={10}
-                  style={({ focused }: any) => [{ padding: space(2) }, ring(focused)]}>
-                  <Text style={{ fontSize: 22, opacity: m.favourite ? 1 : 0.35 }}>⭐</Text>
-                </Pressable>
-              </View>
-            ))}
-          {meals.length > 6 && !allMeals && <Action kind="quiet" label={`Show all ${meals.length}`} onPress={() => setAllMeals(true)} />}
-        </Fold>
-      )}
-
-      {approved && feed.settings && (
-        <Fold icon="meals" title="Meals and servings" sub={`For ${feed.settings.servings} · up to ${feed.settings.cook_minutes} min · ${feed.settings.meals === "dinner_only" ? "dinner" : "lunch and dinner"}`}>
-          <T kind="small">Cooking for</T>
-          <View style={{ flexDirection: "row", alignItems: "center", gap: space(3) }}>
-            <Action label="−" disabled={busy || feed.settings.servings <= 1} onPress={() => save({ servings: feed.settings!.servings - 1 })} hint="One person fewer" />
-            <Text style={s.mid} accessibilityLiveRegion="polite">{feed.settings.servings} {feed.settings.servings === 1 ? "person" : "people"}</Text>
-            <Action label="+" disabled={busy || feed.settings.servings >= 8} onPress={() => save({ servings: feed.settings!.servings + 1 })} hint="One person more" />
-          </View>
-          <T kind="small">Cooking time on weekdays</T>
-          <Choice options={COOK} value={feed.settings.cook_minutes} disabled={busy} onPick={(v) => save({ cook_minutes: v })} />
-          <T kind="small">Ideas for</T>
-          <Choice options={[["Dinner", "dinner_only"], ["Lunch and dinner", "lunch_and_dinner"]]} value={feed.settings.meals} disabled={busy}
-            onPick={(v) => save({ meals: v })} />
-          {saved && <Text style={{ color: color.mint }} accessibilityLiveRegion="polite">✓ Saved</Text>}
-        </Fold>
-      )}
-
-      {approved && (
-        <Fold icon="away" title="Going away?" sub={feed.awayUntil ? `Away until ${niceDay(feed.awayUntil)}` : "Pause ideas and keep your streak"}>
-          {feed.awayUntil ? (
+  // A section's own page, with "‹ Profile" to go back (Martin, 17 Dec: open a
+  // section, see only what's in it).
+  if (section) {
+    const title = SECTIONS.find((x) => x.key === section)!.title;
+    return (
+      <ScrollView style={styles.page} contentContainerStyle={[styles.column, { paddingTop: space(10), paddingBottom: space(10) }]}>
+        <Pressable accessibilityRole="button" accessibilityLabel="Back to your profile" onPress={() => setSection(null)} hitSlop={10}
+          style={({ focused }: any) => [{ alignSelf: "flex-start", paddingVertical: space(1) }, ringRound(focused)]}>
+          <Text style={s.back}>‹ Profile</Text>
+        </Pressable>
+        <T kind="hero" style={{ marginTop: space(2) }}>{title}</T>
+        {busy ? <Busy label={feed.busy} /> : null}
+        {!!feed.error && <T style={{ color: color.danger, marginTop: space(3) }}>{feed.error}</T>}
+        <View style={{ marginTop: space(4) }}>
+          {section === "cooking" && st && (
             <>
-              <T>{feed.awayFrom ? `Away from ${niceDay(feed.awayFrom)}` : `Away until ${niceDay(feed.awayUntil)}`}, back on {niceDay(plusDays(feed.awayUntil, 1))}. No ideas or reminders while you're away, and your streak waits for you.</T>
-              <View style={{ alignItems: "flex-start", marginTop: space(2) }}>
-                <Action label={feed.awayFrom ? "Cancel this trip" : "I'm back"} disabled={busy} onPress={() => feed.away("back").catch(() => {})} />
-              </View>
+              <Open title="Cooking for" value={`${st.servings} ${st.servings === 1 ? "person" : "people"}`}>
+                <View style={{ flexDirection: "row", alignItems: "center", gap: space(3) }}>
+                  <Action label="−" disabled={busy || st.servings <= 1} onPress={() => save({ servings: st.servings - 1 })} hint="One person fewer" />
+                  <Text style={s.mid} accessibilityLiveRegion="polite">{st.servings} {st.servings === 1 ? "person" : "people"}</Text>
+                  <Action label="+" disabled={busy || st.servings >= 8} onPress={() => save({ servings: st.servings + 1 })} hint="One person more" />
+                </View>
+              </Open>
+              <Open title="Ideas for" value={st.meals === "dinner_only" ? "Dinner" : "Lunch and dinner"}>
+                <Choice options={[["Dinner", "dinner_only"], ["Lunch and dinner", "lunch_and_dinner"]]} value={st.meals} disabled={busy} onPick={(v) => save({ meals: v })} />
+              </Open>
+              <Open title="Weekday cooking time" value={`${st.cook_minutes} min`}>
+                <Choice options={COOK} value={st.cook_minutes} disabled={busy} onPick={(v) => save({ cook_minutes: v })} />
+              </Open>
+              {saved && <Text style={{ color: color.mint, marginVertical: space(2) }} accessibilityLiveRegion="polite">✓ Saved</Text>}
+              <Line title="Allergies and diet" hint="Opens the chat with Pronto" onPress={() => ask("which allergies or diet do you have saved for me?")} />
+              <Open title="Away mode" value={feed.awayUntil ? `Until ${niceDay(feed.awayUntil)}` : "Off"}>
+                {feed.awayUntil ? (
+                  <>
+                    <T kind="small">{feed.awayFrom ? `Away from ${niceDay(feed.awayFrom)}` : `Away until ${niceDay(feed.awayUntil)}`}, back on {niceDay(plusDays(feed.awayUntil, 1))}. No ideas or reminders while you're away, and your streak waits for you.</T>
+                    <View style={{ alignItems: "flex-start" }}><Action label={feed.awayFrom ? "Cancel this trip" : "I'm back"} disabled={busy} onPress={() => feed.away("back").catch(() => {})} /></View>
+                  </>
+                ) : backOn ? (
+                  <View style={{ gap: space(2) }} accessibilityLabel="Choose the day you're back">
+                    <T kind="small">I'm back on</T>
+                    <View style={{ flexDirection: "row", alignItems: "center", gap: space(2) }}>
+                      <Action kind="plain" label="− 1 day" disabled={backOn <= plusDays(null, 1)} onPress={() => setBackOn(plusDays(backOn, -1))} />
+                      <T style={{ flex: 1, textAlign: "center", fontWeight: "700" }}>{niceDay(backOn)}</T>
+                      <Action kind="plain" label="+ 1 day" onPress={() => setBackOn(plusDays(backOn, 1))} />
+                    </View>
+                    <View style={{ flexDirection: "row", gap: space(2) }}>
+                      <View style={{ flex: 1 }}><Action kind="plain" label="+ 1 week" onPress={() => setBackOn(plusDays(backOn, 7))} /></View>
+                      <View style={{ flex: 1 }}><Action kind="strong" label="Save" disabled={busy} onPress={() => feed.away(lastDayBefore(backOn)).then(() => setBackOn(null)).catch(() => {})} /></View>
+                    </View>
+                    <View style={{ alignItems: "flex-start" }}><Action kind="quiet" label="Cancel" onPress={() => setBackOn(null)} /></View>
+                  </View>
+                ) : (
+                  <>
+                    <T kind="small">Pause ideas and reminders while you're away. Your streak waits for you.</T>
+                    <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space(2) }}>
+                      <Action label="The weekend" hint={`Saturday and Sunday, back on ${niceDay(weekend().back)}`} disabled={busy} onPress={() => { const w = weekend(); feed.away(lastDayBefore(w.back), w.from).catch(() => {}); }} />
+                      <Action label="1 week" hint={`Back on ${niceDay(plusDays(null, 7))}`} disabled={busy} onPress={() => feed.away(lastDayBefore(plusDays(null, 7))).catch(() => {})} />
+                      <Action label="Choose the day I'm back" disabled={busy} onPress={() => setBackOn(plusDays(null, 3))} />
+                    </View>
+                  </>
+                )}
+              </Open>
             </>
-          ) : (
+          )}
+
+          {section === "progress" && (
             <>
-              <T kind="small">Pronto stops ideas and reminders while you're away, and your streak is paused.</T>
-              {backOn ? (
-                <View style={{ marginTop: space(2), gap: space(2) }} accessibilityLabel="Choose the day you're back">
-                  <T kind="small">I'm back on</T>
-                  <View style={{ flexDirection: "row", alignItems: "center", gap: space(2) }}>
-                    <Action kind="plain" label="− 1 day" disabled={backOn <= plusDays(null, 1)} onPress={() => setBackOn(plusDays(backOn, -1))} />
-                    <T style={{ flex: 1, textAlign: "center", fontWeight: "700" }}>{niceDay(backOn)}</T>
-                    <Action kind="plain" label="+ 1 day" onPress={() => setBackOn(plusDays(backOn, 1))} />
+              {week && (
+                <Open title="This week you saved" value={(week.used_eur ?? 0) >= 1 ? `€${Number(week.used_eur).toFixed(2)}` : `${week.used ?? 0} ${week.used === 1 ? "food" : "foods"}`}>
+                  <T kind="small">{`${week.used ?? 0} ${week.used === 1 ? "food" : "foods"} used before its date${week.binned ? `, ${week.binned} thrown away` : ""}. The amount is roughly what it cost you.`}</T>
+                  {!!week.used_names?.length && <T kind="small"><Text style={{ fontFamily: font.bodyBold }}>Used: </Text>{week.used_names.join(", ")}</T>}
+                  {!!week.binned_names?.length && <T kind="small"><Text style={{ fontFamily: font.bodyBold }}>Thrown away: </Text>{week.binned_names.join(", ")}</T>}
+                  <T kind="small">When you mark a food, choose "Finished" or "Threw it away", so these stay right.</T>
+                </Open>
+              )}
+              <Open title="Favourite meals" value={`${favourites.length}`}>
+                {favourites.length === 0
+                  ? <T kind="small">After you cook something, tap "⭐ Save to favourites". Pronto will suggest your favourites when you have the food for them.</T>
+                  : favourites.map((m) => (
+                    <View key={m.id} style={s.mealRow}>
+                      <Text style={[s.mealName, { flex: 1 }]}>{m.dish}</Text>
+                      <Action kind="quiet" label="Remove" hint={`Removes ${m.dish} from favourites`} onPress={() => loadMeals({ fav: m.id, on: false })} />
+                    </View>
+                  ))}
+              </Open>
+              <Open title="Meals I cooked" value={`${meals.length}`}>
+                {meals.length === 0
+                  ? <T kind="small">Meals you cook from Pronto's ideas, or tell Pronto about, show up here with the date.</T>
+                  : (allMeals ? meals : meals.slice(0, 6)).map((m) => (
+                    <View key={m.id} style={s.mealRow}>
+                      <View style={{ flex: 1 }}>
+                        <Text style={s.mealName}>{m.dish}</Text>
+                        <T kind="small">{new Date(`${m.day}T12:00:00Z`).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" })}</T>
+                      </View>
+                      <Pressable accessibilityRole="button" accessibilityLabel={m.favourite ? `Remove ${m.dish} from favourites` : `Save ${m.dish} to favourites`}
+                        onPress={() => loadMeals({ fav: m.id, on: !m.favourite })} hitSlop={10} style={({ focused }: any) => [{ padding: space(2) }, ring(focused)]}>
+                        <Text style={{ fontSize: 22, opacity: m.favourite ? 1 : 0.35 }}>⭐</Text>
+                      </Pressable>
+                    </View>
+                  ))}
+                {meals.length > 6 && !allMeals && <Action kind="quiet" label={`Show all ${meals.length}`} onPress={() => setAllMeals(true)} />}
+              </Open>
+              <Open title="Your week and streak" value={feed.weekOn ? "On" : "Off"}>
+                <T kind="small">{feed.weekOn ? "On. Your streak shows here, and Pronto adds a short summary on Sunday evening." : "Off. No streak, and no Sunday summary."}</T>
+                <View style={{ alignItems: "flex-start" }}><Action kind="quiet" label={feed.weekOn ? "Turn off" : "Turn on"} disabled={busy} onPress={() => feed.setWeek(!feed.weekOn).catch(() => {})} /></View>
+              </Open>
+            </>
+          )}
+
+          {section === "notifications" && (
+            <>
+              <View style={{ paddingVertical: space(3) }}><PushPrompt where="profile" /></View>
+              <Open title="Show details" value={feed.pushDetails === false ? "Off" : "On"}>
+                <T kind="small">{feed.pushDetails === false
+                  ? "Off. Your lock screen only says \"Something new from Pronto\"."
+                  : "On. Notifications say what's waiting, for example \"Tonight: pasta with spinach\". They never mention allergies, diet or health."}</T>
+                <View style={{ alignItems: "flex-start" }}><Action kind="quiet" label={feed.pushDetails === false ? "Show details" : "Hide details"} disabled={busy} onPress={() => feed.setPushDetails(feed.pushDetails === false).catch(() => {})} /></View>
+              </Open>
+              <T kind="small" style={{ marginTop: space(3) }}>At most 3 a day, only between 10:00 and 21:30, and only when there's something to see.</T>
+              {feed.email && (
+                <Open title="Weekly email" value={feed.email.mode === "off" ? "Off" : feed.email.mode === "on" ? "Every week" : "When needed"}>
+                  <T kind="small">
+                    {feed.email.mode === "off" ? "Off. Pronto won't email you."
+                      : feed.email.mode === "on" ? `Every week. On Sunday evening, an email${feed.email.address ? ` to ${feed.email.address}` : ""} with the foods to use up that week.`
+                        : `Only when needed. If Pronto can't send you notifications, or you haven't used it for 3 days, it emails you${feed.email.address ? ` at ${feed.email.address}` : ""} on Sunday evening.`}
+                  </T>
+                  <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space(2) }}>
+                    {feed.email.mode !== "on" && <Action kind="quiet" label="Every week" disabled={busy} onPress={() => feed.setEmail("on").catch(() => {})} />}
+                    {feed.email.mode !== "auto" && <Action kind="quiet" label="Only when needed" disabled={busy} onPress={() => feed.setEmail("auto").catch(() => {})} />}
+                    {feed.email.mode !== "off" && <Action kind="quiet" label="Turn off" disabled={busy} onPress={() => feed.setEmail("off").catch(() => {})} />}
                   </View>
-                  <View style={{ flexDirection: "row", gap: space(2) }}>
-                    <View style={{ flex: 1 }}><Action kind="plain" label="+ 1 week" onPress={() => setBackOn(plusDays(backOn, 7))} /></View>
-                    <View style={{ flex: 1 }}><Action kind="strong" label="Save" disabled={busy}
-                      onPress={() => feed.away(lastDayBefore(backOn)).then(() => setBackOn(null)).catch(() => {})} /></View>
-                  </View>
-                  <View style={{ alignItems: "flex-start" }}><Action kind="quiet" label="Cancel" onPress={() => setBackOn(null)} /></View>
-                </View>
-              ) : (
-                <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space(2), marginTop: space(2) }}>
-                  <Action label="The weekend" hint={`Saturday and Sunday, back on ${niceDay(weekend().back)}`} disabled={busy} onPress={() => { const w = weekend(); feed.away(lastDayBefore(w.back), w.from).catch(() => {}); }} />
-                  <Action label="1 week" hint={`Back on ${niceDay(plusDays(null, 7))}`} disabled={busy} onPress={() => feed.away(lastDayBefore(plusDays(null, 7))).catch(() => {})} />
-                  <Action label="Choose the day I'm back" disabled={busy} onPress={() => setBackOn(plusDays(null, 3))} />
-                </View>
+                </Open>
               )}
             </>
           )}
-        </Fold>
-      )}
 
-      {GROUPS.map(([title, rows]) => (
-        <Fold key={title} icon="help" title="Allergies, diet and help" sub="Ask Pronto in the chat">
-          <View>
-            {rows.map(([label, words], n) => (
-              <View key={label} style={n > 0 && s.divider}><Row label={label} disabled={busy} onPress={() => ask(words)} /></View>
-            ))}
-          </View>
-        </Fold>
-      ))}
+          {section === "help" && (
+            <>
+              <Open title="Improvements for Pronto"><IdeaBox /></Open>
+              <Open title="Tell a friend"><TellAFriend /></Open>
+              <Line title="What Pronto can do" hint="Opens the chat with Pronto" onPress={() => ask("help")} />
+              <Line title="Report a problem" hint="Opens the Report tab" onPress={() => router.navigate("/report")} />
+              <Line title="Show the tour again" hint="Three quick steps on how Pronto works" onPress={() => { feed.tourAgain().then(() => router.navigate("/pronto")).catch(() => {}); }} />
+            </>
+          )}
 
-      <Fold icon="week" title="Your week and streak" sub={feed.weekOn ? "On" : "Off"}>
-        <View style={{ gap: space(3) }}>
-          <T kind="small">
-            {feed.weekOn
-              ? "On. You see your numbers and streak here, and Pronto adds a short summary on Sunday evening."
-              : "Off. No weekly numbers or streak, and no Sunday summary."}
-          </T>
-          <View style={{ alignItems: "flex-start" }}>
-            <Action kind="quiet" label={feed.weekOn ? "Turn off" : "Turn on"} disabled={busy} onPress={() => feed.setWeek(!feed.weekOn).catch(() => {})} />
-          </View>
-        </View>
-      </Fold>
-
-      {approved && (
-        <Fold icon="bell" title="Notifications" sub="Dinner ideas and the weekly email">
-          <View style={{ gap: space(3) }}>
-            <PushPrompt where="profile" />
-            {feed.email && (
-              <View style={[s.divider, { paddingTop: space(3), gap: space(3) }]}>
-                <T kind="heading">Weekly email</T>
-                <T kind="small">
-                  {feed.email.mode === "off"
-                    ? "Off. Pronto won't email you."
-                    : feed.email.mode === "on"
-                      ? `Every week. On Sunday evening, an email${feed.email.address ? ` to ${feed.email.address}` : ""} with the foods to use up that week.`
-                      : `Only when needed. If Pronto can't send you notifications, or you haven't used it for 3 days, it emails you${feed.email.address ? ` at ${feed.email.address}` : ""} on Sunday evening with the foods to use up that week.`}
-                </T>
-                <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space(2) }}>
-                  {feed.email.mode !== "on" && <Action kind="quiet" label="Every week" disabled={busy} onPress={() => feed.setEmail("on").catch(() => {})} />}
-                  {feed.email.mode !== "auto" && <Action kind="quiet" label="Only when needed" disabled={busy} onPress={() => feed.setEmail("auto").catch(() => {})} />}
-                  {feed.email.mode !== "off" && <Action kind="quiet" label="Turn off" disabled={busy} onPress={() => feed.setEmail("off").catch(() => {})} />}
+          {section === "account" && (
+            <>
+              <Open title="Profile photo" value={photo ? "Added" : "None"}>
+                <T kind="small">Only you see it. It's never sent to the AI.</T>
+                <View style={{ flexDirection: "row", gap: space(2) }}>
+                  <Action label={photo ? "Change photo" : "Add a photo"} onPress={changePhoto} />
+                  {photo && <Action kind="quiet" label="Remove" onPress={removePhoto} />}
                 </View>
-              </View>
-            )}
+              </Open>
+              <Line title="How Pronto uses your data" hint="Shows a short summary" onPress={() => setPrivacy(true)} />
+              <Open title="Download my data">
+                <T kind="small">A file with everything Pronto holds about you, made when you ask and saved only to this device.</T>
+                <View style={{ alignItems: "flex-start" }}><Action label={download === "busy" ? "Preparing your file…" : "Download my data"} disabled={download === "busy"} onPress={downloadData} /></View>
+                {download === "done" && <T kind="small">Downloaded. Check your downloads folder.</T>}
+                {download && download !== "busy" && download !== "done" && <T kind="small" style={{ color: color.danger }}>{download}</T>}
+              </Open>
+              {!devMode && <Line title="Sign out on this device" onPress={signOut} />}
+              <Line title="Leave and delete my data" danger hint="Pronto asks you to confirm in the chat" onPress={() => ask("I want to leave the pilot and delete my data")} />
+            </>
+          )}
+        </View>
+        <PrivacySheet open={privacy} onClose={() => setPrivacy(false)} />
+      </ScrollView>
+    );
+  }
+
+  return (
+    <ScrollView style={styles.page} contentContainerStyle={[styles.column, { paddingTop: space(12), paddingBottom: space(10) }]}>
+      <View style={s.header}>
+        <Me photo={photo} onPick={changePhoto} initial={initial || "·"} />
+        <View style={{ flex: 1 }}>
+          <T kind="title">My profile</T>
+          {st && <T kind="small">{`Cooking for ${st.servings}`}</T>}
+        </View>
+        {approved && week && feed.weekOn && (
+          <View style={s.count} accessibilityLabel={`${n} day streak`}>
+            <Flame px={28} dim={!week.streak_today} />
+            <Text style={[s.countText, !week.streak_today && { color: color.muted }]}>{n}</Text>
           </View>
-        </Fold>
+        )}
+      </View>
+      {!!photoNote && <T kind="small" style={{ color: color.danger, marginTop: space(2) }}>{photoNote}</T>}
+      {busy ? <Busy label={feed.busy} /> : null}
+      {!!feed.error && <T style={{ color: color.danger, marginTop: space(3) }}>{feed.error}</T>}
+
+      {approved && week && feed.weekOn && (
+        <View style={{ marginTop: space(6) }}>
+          <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "baseline" }}>
+            <Text style={s.kicker}>THIS WEEK</Text>
+            <Pressable accessibilityRole="button" onPress={() => setReadMore(true)} hitSlop={10} style={({ focused }: any) => ringRound(focused)}>
+              <Text style={s.link}>Read more</Text>
+            </Pressable>
+          </View>
+          {days.length > 0 && <WeekLine days={days} />}
+          <View style={{ marginTop: space(4) }}><TodayCard week={week} onUpdate={() => router.navigate("/fridge")} /></View>
+        </View>
       )}
 
-      {approved && <Fold icon="idea" title="Ideas to make Pronto better" sub="Tell Martin what would help"><IdeaBox /></Fold>}
-
-      {approved && <Fold icon="star" title="Tell a friend" sub="Share the sign-up link"><TellAFriend /></Fold>}
-
-      <Fold icon="lock" title="Privacy and my data" sub="See, download or delete it">
-        <View style={{ gap: space(3) }}>
-          <Row label="How Pronto uses your data" hint="Shows a short summary" onPress={() => setPrivacy(true)} />
-          <Row label="Show the tour again" hint="Three quick steps on how Pronto works" onPress={() => { feed.tourAgain().then(() => router.navigate("/pronto")).catch(() => {}); }} />
-          <T kind="small">A file with everything Pronto holds about you: your answers, fridge list, meals and Pronto's messages to you. It's made when you ask and goes only to this device.</T>
-          <View style={{ alignItems: "flex-start" }}>
-            <Action label={download === "busy" ? "Preparing your file…" : "Download my data"} disabled={download === "busy"} onPress={downloadData} />
-          </View>
-          {download === "done" && <T kind="small">Downloaded. Check your downloads folder.</T>}
-          {download && download !== "busy" && download !== "done" && <T kind="small" style={{ color: color.danger }}>{download}</T>}
-        </View>
-      </Fold>
-
-      <View style={{ marginTop: space(8), gap: space(3), alignItems: "flex-start" }}>
-        <Text style={s.group}>Leaving</Text>
-        <Action kind="danger" label="Leave and delete my data" disabled={busy} onPress={() => ask("I want to leave the pilot and delete my data")} />
-        {!devMode && <Action kind="quiet" label="Sign out on this device" onPress={() => supabase.auth.signOut().then(() => router.navigate("/pronto"))} />}
+      <View style={{ marginTop: space(5) }}>
+        {SECTIONS.filter((x) => approved || x.key === "account" || x.key === "help").map((x) => (
+          <Line key={x.key} icon={x.icon} title={x.title} sub={summary[x.key]} onPress={() => setSection(x.key)} />
+        ))}
       </View>
-      <Modal visible={privacy} transparent animationType="slide" onRequestClose={() => setPrivacy(false)}>
-        <Pressable style={s.scrim} onPress={() => setPrivacy(false)} accessibilityLabel="Close" />
+
+      <Modal visible={readMore} transparent animationType="slide" onRequestClose={() => setReadMore(false)}>
+        <Pressable style={s.scrim} onPress={() => setReadMore(false)} accessibilityLabel="Close" />
         <View style={[s.sheet, glow.panel]} accessibilityViewIsModal>
-          <T kind="title">Your data, in short</T>
+          <T kind="title">How your streak works</T>
           <View style={{ gap: space(3), marginTop: space(4) }}>
-            <T>• An AI service (Anthropic's Claude) reads your receipts and messages so Pronto can reply, and the date on any pack photo you take (the photo isn't kept).</T>
-            <T>• Your messages aren't stored: only what kind of request each was.</T>
-            <T>• Problem reports and ideas you send us are kept for 30 days so we can fix and improve Pronto, then deleted.</T>
-            <T>• Receipt photos are deleted within 48 hours. Your fridge list is kept until 60 days after the pilot ends.</T>
-            <T>• Allergies and diet are saved only with your consent, encrypted.</T>
-            <T>• Download a copy any time below, or leave and delete everything.</T>
+            <T>• Each day you change something in your kitchen (mark a food, add a receipt, tell Pronto what you cooked), your streak grows by one.</T>
+            <T>• Miss a day and a streak freeze 🧊 covers it: your streak stays, but that day doesn't add to it.</T>
+            <T>{`• You earn a freeze for every 7 days in a row, 2 at most. You have ${week?.freezes ?? 0} now.`}</T>
+            <T>• With no freezes left, a missed day starts it again from 0.</T>
           </View>
-          <View style={{ gap: space(3), marginTop: space(6) }}>
-            <Action kind="strong" label="Read the full privacy notice" onPress={() => Linking.openURL(NOTICE)} />
-            <Action kind="quiet" label="Close" onPress={() => setPrivacy(false)} />
-          </View>
+          <View style={{ marginTop: space(6) }}><Action kind="quiet" label="Close" onPress={() => setReadMore(false)} /></View>
         </View>
       </Modal>
+      <PrivacySheet open={privacy} onClose={() => setPrivacy(false)} />
     </ScrollView>
+  );
+}
+
+function PrivacySheet({ open, onClose }: { open: boolean; onClose: () => void }) {
+  return (
+    <Modal visible={open} transparent animationType="slide" onRequestClose={onClose}>
+      <Pressable style={s.scrim} onPress={onClose} accessibilityLabel="Close" />
+      <View style={[s.sheet, glow.panel]} accessibilityViewIsModal>
+        <T kind="title">Your data, in short</T>
+        <View style={{ gap: space(3), marginTop: space(4) }}>
+          <T>• An AI service (Anthropic's Claude) reads your receipts and messages so Pronto can reply, and the date on any pack photo you take (the photo isn't kept).</T>
+          <T>• Your messages aren't stored: only what kind of request each was.</T>
+          <T>• Problem reports and ideas you send us are kept for 30 days so we can fix and improve Pronto, then deleted.</T>
+          <T>• Receipt photos are deleted within 48 hours. Your fridge list is kept until 60 days after the pilot ends.</T>
+          <T>• Your profile photo, if you add one, is encrypted, seen only by you and never sent to the AI.</T>
+          <T>• Allergies and diet are saved only with your consent, encrypted.</T>
+          <T>• Download a copy any time, or leave and delete everything.</T>
+        </View>
+        <View style={{ gap: space(3), marginTop: space(6) }}>
+          <Action kind="strong" label="Read the full privacy notice" onPress={() => Linking.openURL(NOTICE)} />
+          <Action kind="quiet" label="Close" onPress={onClose} />
+        </View>
+      </View>
+    </Modal>
   );
 }
 
@@ -407,9 +591,8 @@ function IdeaBox() {
       .catch((e) => setState(e instanceof Error ? e.message : "It didn't send. Try again."));
   };
   return (
-    <View style={{ marginTop: space(8) }}>
-      <Text style={s.group}>Ideas to make Pronto better</Text>
-      <View style={[s.list, glow.panel, { padding: space(4), gap: space(3) }]}>
+    <View>
+      <View style={{ gap: space(3) }}>
         {state === "sent" ? (
           <>
             <T>Thank you! Martin reads every idea. If yours gets built, Pronto will tell you.</T>
@@ -432,6 +615,26 @@ function IdeaBox() {
 }
 
 const s = StyleSheet.create({
+  photo: { width: 60, height: 60, borderRadius: 30 },
+  initial: { fontFamily: font.display, fontSize: 26, color: "#FFFFFF" },
+  camera: { position: "absolute", right: -2, bottom: -2, width: 24, height: 24, borderRadius: 12, backgroundColor: "#FFFFFF", alignItems: "center", justifyContent: "center", ...({ boxShadow: "0 1px 4px rgba(18,32,26,0.2)" } as any) },
+  count: { flexDirection: "row", alignItems: "center", gap: 4 },
+  countText: { fontFamily: font.display, fontSize: 30, color: color.text, letterSpacing: -1 },
+  kicker: { fontFamily: font.bodyBold, fontSize: 13, letterSpacing: 1.2, color: "#E0622F" },
+  link: { fontFamily: font.bodyBold, fontSize: 14, color: color.mint },
+  line: { marginTop: space(4), flexDirection: "row", justifyContent: "space-between" },
+  lineRule: { position: "absolute", left: 14, right: 14, top: 13, height: 2, backgroundColor: "#F2DCCD" },
+  node: { alignItems: "center", gap: 6, backgroundColor: color.night, paddingHorizontal: 2 },
+  nodeText: { fontFamily: font.body, fontSize: 12, color: color.muted },
+  card: { borderRadius: 20, paddingVertical: space(4), paddingHorizontal: space(4), gap: 2 },
+  cardTitle: { fontFamily: font.bodyBold, fontSize: 16 },
+  cardSub: { fontFamily: font.body, fontSize: 14 },
+  lineRow: { flexDirection: "row", alignItems: "center", gap: space(3), minHeight: 64, paddingVertical: space(3), borderBottomWidth: 1, borderBottomColor: color.edge },
+  lineTitle: { fontFamily: font.bodyBold, fontSize: size.m, color: color.text },
+  lineSub: { fontFamily: font.body, fontSize: size.xs, color: color.muted, marginTop: 2 },
+  lineValue: { fontFamily: font.body, fontSize: size.s, color: color.muted, maxWidth: 160 },
+  openWrap: { borderBottomWidth: 1, borderBottomColor: color.edge },
+  back: { fontFamily: font.bodyBold, fontSize: 15, color: color.mint },
   savedRow: { flexDirection: "row", gap: space(3), marginVertical: space(3) },
   savedBox: { flex: 1, borderRadius: radius.m, padding: space(3), gap: 2 },
   header: { flexDirection: "row", alignItems: "center", gap: space(4) },

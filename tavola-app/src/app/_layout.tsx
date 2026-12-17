@@ -7,7 +7,7 @@ import { SafeAreaProvider, useSafeAreaInsets } from "react-native-safe-area-cont
 import { useFonts } from "expo-font";
 import { BricolageGrotesque_500Medium, BricolageGrotesque_700Bold } from "@expo-google-fonts/bricolage-grotesque";
 import { AtkinsonHyperlegible_400Regular, AtkinsonHyperlegible_700Bold } from "@expo-google-fonts/atkinson-hyperlegible";
-import { devMode, supabase } from "../lib/api";
+import { call, devMode, supabase } from "../lib/api";
 import { color, font, glow, size, space } from "../lib/theme";
 import SignIn from "../lib/sign-in";
 import { useFeed } from "../lib/feed";
@@ -93,6 +93,7 @@ export default function Root() {
             <TabBar />
             <Tour />
             <StreakCelebrationGate />
+            <Presence />
           </>
         ) : (
           <SignIn />
@@ -143,4 +144,29 @@ function ReadNote() {
 function StreakCelebrationGate() {
   const feed = useFeed();
   return feed.tour ? null : <StreakCelebration week={feed.week} />;
+}
+
+// Notifications (Martin, 17 Dec): opening the app clears Tavola's notifications
+// from the phone, and the server learns which screen is open (its name only)
+// so a reply or a read receipt doesn't notify someone already looking at it.
+function screenName(path: string) {
+  const n = path.replace(/^\//, "").split("/")[0];
+  return /^[a-z]{1,20}$/.test(n) ? n : "home";
+}
+function clearNotifications() {
+  if (typeof navigator === "undefined" || !("serviceWorker" in navigator)) return;
+  navigator.serviceWorker.getRegistration().then((r) => r?.active?.postMessage("clear")).catch(() => {});
+}
+function Presence() {
+  const path = usePathname();
+  useEffect(() => {
+    if (typeof document === "undefined") return;
+    const onShow = () => { if (document.visibilityState === "visible") { clearNotifications(); call("screen", { name: screenName(path) }).catch(() => {}); } };
+    const onHide = () => { if (document.visibilityState === "hidden") call("screen", { name: "away" }).catch(() => {}); };
+    onShow();
+    document.addEventListener("visibilitychange", onShow);
+    document.addEventListener("visibilitychange", onHide);
+    return () => { document.removeEventListener("visibilitychange", onShow); document.removeEventListener("visibilitychange", onHide); };
+  }, [path]);
+  return null;
 }

@@ -16,7 +16,9 @@ import { T } from "./texts.ts";
 import { allergenWords, blocklist, isBlocked } from "./safety.ts";
 import { portionsLeft, recipeUses, stockQuestion, useUp } from "./stock.ts";
 import { beliefs, ideasCheck, missingButton, questionBudget } from "./belief.ts";
-import { expiryLine } from "./expiry.ts";
+import { dueSoon, expiryLine } from "./expiry.ts";
+import { withPush } from "./app-channel.ts";
+import { ideasPush } from "./push-text.ts";
 import { byWhen, shortName } from "./fridge-view.ts";
 import { logError } from "./log.ts";
 import { planFor, planLine } from "./plan.ts";
@@ -532,7 +534,12 @@ async function sendOptions(
     text += `\n\n${escapeHtml(q.text)}`;
     buttons.push(...(q.keyboard as typeof buttons));
   }
-  await sendMessage(chatId, text, buttons, true);
+  // The notification names the top dish (push-text.ts); only for the scheduled ideas.
+  const push = scheduled ? ideasPush({
+    slot, tomorrow, useToday: (await dueSoon(p.id, tz)).today.map((d) => shortName(d.name).toLowerCase()),
+    dishes: chosen.map((o) => ({ title: o.title, minutes: o.minutes, uses: o.item_ids.length })),
+  }) : null;
+  await (push ? withPush(push, () => sendMessage(chatId, text, buttons, true)) : sendMessage(chatId, text, buttons, true));
   await logEvent(p.id, "daily_sent", { slot, on_request: onRequest, options: chosen.length });
   return true;
 }

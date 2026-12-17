@@ -10,6 +10,17 @@ let shared: FeedItem[] = [];
 export type MineItem = { after: number; text: string; key: number };
 let mine: MineItem[] = [];
 let status = "";
+// Remembered on this phone from the last visit, so Home shows straight away
+// while the server answers (17 Dec: Home waited about 13 seconds). Only
+// "approved" and which meals: nothing about the person's food or account.
+const KEEP = "tavola-quickstart";
+function remembered(): { status: string; meals: string } | null {
+  try { const v = JSON.parse(localStorage.getItem(KEEP) ?? "null"); return v?.status === "approved" ? v : null; } catch { return null; }
+}
+function remember(st: string, meals?: string) {
+  try { if (st === "approved") localStorage.setItem(KEEP, JSON.stringify({ status: st, meals: meals ?? "dinner_only" })); else localStorage.removeItem(KEEP); } catch { /* private mode */ }
+}
+export const quickStart = remembered();
 let week: Week = null;
 let weekOn = true;
 // The weekly email switch (null: not offered in the pilot yet).
@@ -21,6 +32,8 @@ let awayFrom: string | null = null;
 export type Settings = { servings: number; cook_minutes: number; meals: string };
 let settings: Settings | null = null;
 let tour = false;
+// Notifications, "Show details" (17 Dec).
+let pushDetails: boolean | null = null;
 let items: Item[] | null = null;
 // Set when the person has left: Pronto's last words, shown once on a plain page.
 let left = "";
@@ -37,7 +50,7 @@ function merge(feed: FeedItem[]) {
   shared = [...byId.values()].sort((a, b) => a.id - b.id);
 }
 
-type Reply = { tour?: boolean; feed?: FeedItem[]; status?: string; left?: string; items?: Item[]; week?: Week; week_on?: boolean; email?: EmailPref; setup?: boolean; away_until?: string | null; away_from?: string | null; settings?: Settings };
+type Reply = { push_details?: boolean; tour?: boolean; feed?: FeedItem[]; status?: string; left?: string; items?: Item[]; week?: Week; week_on?: boolean; email?: EmailPref; setup?: boolean; away_until?: string | null; away_from?: string | null; settings?: Settings };
 
 export function useFeed() {
   const [, setTick] = useState(0);
@@ -64,7 +77,9 @@ export function useFeed() {
       if (out.away_until !== undefined) awayUntil = out.away_until;
       if (out.away_until !== undefined) awayFrom = out.away_from ?? null;
       if (out.settings) settings = out.settings;
+      if (out.status) remember(out.status, out.settings?.meals ?? settings?.meals);
       if (typeof out.tour === "boolean") tour = out.tour;
+      if (typeof out.push_details === "boolean") pushDetails = out.push_details;
       if (out.status === "left") left = out.left || GOODBYE;
       emit();
     } catch (e: any) {
@@ -92,6 +107,7 @@ export function useFeed() {
     awayFrom,
     settings,
     tour,
+    pushDetails,
     kitchen: items,
     left,
     reading,
@@ -138,6 +154,7 @@ export function useFeed() {
       if (out.feed) merge(out.feed);
       return { ...(await call<Reply>("me")), feed: out.feed };
     }),
+    setPushDetails: (on: boolean) => run("Saving…", () => call("prefs", { push_details: on })),
     setWeek: (on: boolean) => run("Saving…", () => call("prefs", { week: on })),
     setEmail: (mode: "auto" | "on" | "off") => run("Saving…", () => call("prefs", { email: mode })),
     // Servings, cooking time, which meals: saved straight away, no chat.

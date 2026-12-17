@@ -11,6 +11,8 @@ import { shortName } from "./fridge-view.ts";
 import { T } from "./texts.ts";
 import { inQuietHours, localMinutes } from "./time.ts";
 import { freezeButtons } from "./freezer.ts";
+import { withPush } from "./app-channel.ts";
+import { expiryPush } from "./push-text.ts";
 
 type Due = { today: { id: string; name: string; food_group: string }[]; tomorrow: { id: string; name: string }[] };
 
@@ -55,7 +57,8 @@ export async function expiryAlert(p: { id: string; telegram_chat_id: number; tim
   lines.push(T.freezeIfNot);
   const keyboard: Keyboard = meat.length ? freezeButtons(meat) : [];
   await logEvent(p.id, "expiry_alert_sent", { today: due.today.length, tomorrow: due.tomorrow.length });
-  await sendMessage(p.telegram_chat_id, lines.join("\n"), keyboard.length ? keyboard : undefined, true);
+  const push = expiryPush(meat.map((d) => shortName(d.name).toLowerCase()));
+  await withPush(push, () => sendMessage(p.telegram_chat_id, lines.join("\n"), keyboard.length ? keyboard : undefined, true));
   return true;
 }
 

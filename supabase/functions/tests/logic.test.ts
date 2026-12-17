@@ -912,3 +912,27 @@ Deno.test("several answered reports become one message", () => {
   assert(many.startsWith("🛠️ Thanks to your reports, we made 2 changes"));
   assertEquals(many.split("\n\n").length, 5);
 });
+
+// Notifications say what they're about (Martin, 17 Dec).
+import { expiryPush, fixedPush, ideasPush, pushPayload, streakPush, weekPush } from "../_shared/push-text.ts";
+Deno.test("push: ideas name the top dish and fit a lock screen", () => {
+  const p = ideasPush({ slot: "lunch", dishes: [{ title: "Chicken and rocket wrap", minutes: 15, uses: 3 }, { title: "x", minutes: 10, uses: 2 }], useToday: [] });
+  assertEquals(p.title, "Lunch idea: chicken and rocket wrap");
+  assertEquals(p.body, "Uses 3 things you have, ready in 15 min. Pronto has 1 more. Want to see?");
+  const d = ideasPush({ slot: "dinner", dishes: [{ title: "Pasta with spinach and ricotta", minutes: 20, uses: 2 }], useToday: ["spinach"] });
+  assertEquals(d.title, "Tonight: pasta with spinach and ricotta");
+  assertEquals(d.body, "Your spinach is best used today. Want to see?");
+  for (const x of [p, d]) { assert(x.title!.length <= 40); assert(x.body!.length <= 90); }
+});
+Deno.test("push: fixed only names what was fixed", () => {
+  assertEquals(fixedPush([{ kind: "bug", what: "Go back in the quick check" }]).title, "Fixed: go back in the quick check");
+  assertEquals(fixedPush([{ kind: "bug", what: "a" }, { kind: "idea", what: "b" }]).title, "2 of your reports are fixed");
+});
+Deno.test("push: details off and sensitive text stay generic", () => {
+  const p = expiryPush(["chicken"]);
+  assertEquals(pushPayload(p, "", false).title, "Pronto");
+  assertEquals(pushPayload({ kind: "answer" }, "Your gluten-free list is saved.", true).title, "Pronto");
+  assertEquals(pushPayload({ kind: "answer" }, "Yes, you can freeze the salmon. It keeps 3 months.", true).body, "Yes, you can freeze the salmon");
+  assertEquals(pushPayload(streakPush(5, "reset"), "", true).tag, "tavola-streak");
+  assertEquals(weekPush({ used: 4, meals: 9, eur: 6.4 }).title, "Your week: €6.40 of food saved");
+});
