@@ -1,0 +1,24 @@
+Warning: --project-ref is deprecated and will be removed in v4. Use --remote=<ref> instead
+Target: project icriegnfvpktzfllagnt
+WARN: auth.email.enable_signup is deprecated and will be removed in v4, use auth.email.enabled instead.
+WARN: auth.sms.enable_signup is deprecated and will be removed in v4, use auth.sms.enabled instead.
+Confirmed by --yes: Set 1 secret on project icriegnfvpktzfllagnt
+│
+◇  Setting secrets...
+Finished supabase secrets set.
+token set
+food_tuna_tin: published
+food_pizza_dough: published
+food_dry_pasta: published
+food_pesto: published
+food_mustard: published
+food_cream: published
+food_bresaola: published
+food_passata: published
+food_stock: published
+food_tomato_paste: published
+food_vinegar: published
+food_soy_sauce: published
+food_mayonnaise: published
+food_breadcrumbs: published
+14 published, 186 without a photo in total, library 249
