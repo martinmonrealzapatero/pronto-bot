@@ -3,7 +3,7 @@
 // the 200 checked recipes. Run: node --experimental-strip-types tools/recipes/base.test.ts
 // Optional: add a request as the first argument to print the picks for it.
 import { readFileSync, readdirSync } from "node:fs";
-import { baseLines, foodKeys, pickBase, type BaseAsk, type BaseRecipe, type KitchenFood } from "../../supabase/functions/_shared/base-recipes.ts";
+import { baseLines, foodKeys, pickBase, skeletonLines, standsFor, type BaseAsk, type BaseRecipe, type KitchenFood } from "../../supabase/functions/_shared/base-recipes.ts";
 
 let failed = 0;
 const ok = (cond: boolean, what: string) => { console.log(`${cond ? "PASS" : "FAIL"}  ${what}`); if (!cond) failed++; };
@@ -44,7 +44,7 @@ ok(all.every((p) => p.missing.length <= 1), "at most 1 missing food each");
 const cuis = new Map<string, number>(); all.forEach((p) => cuis.set(p.recipe.cuisine, (cuis.get(p.recipe.cuisine) ?? 0) + 1));
 ok(Math.max(...cuis.values()) <= 2, `at most 2 per cuisine (${[...cuis].map(([c, n]) => `${c} ${n}`).join(", ")})`);
 const urgentKeys = new Set(kitchen.filter((k) => k.days !== null && k.days <= 1).flatMap((k) => foodKeys(k.name, k.food_group)));
-ok(all.slice(0, 3).every((p) => p.have.some((h) => urgentKeys.has(h.key))), "top 3 use a food with 1 day left");
+ok(all.slice(0, 3).every((p) => [...p.have.map((h) => h.key), ...p.standIns.map((x) => x.by)].some((k) => urgentKeys.has(k))), "top 3 use a food with 1 day left");
 
 // 3. Safety: blocked words keep recipes out.
 const veg = pickBase(recipes, kitchen, ask({ isOut: outFor(["chicken", "beef", "prawn", "shrimp", "ham", "prosciutto", "burger", "fish", "salmon", "tuna", "meat"]) }));
@@ -66,8 +66,20 @@ ok(bf.every((p) => ["porridge", "pancakes", "toast", "eggs", "omelette"].include
 const again = pickBase(recipes, kitchen, ask({ avoidTitles: all.slice(0, 3).map((p) => p.recipe.title) }));
 ok(!again.some((p) => all.slice(0, 3).some((a) => a.recipe.id === p.recipe.id)), "titles already shown are not listed again");
 
+// 5. Skeletons (Martin, 18 Dec): a food that plays the same part fills a gap.
+const small: KitchenFood[] = [["Chicken slices", "raw_meat", 1], ["Courgettes", "fruit_veg_hardy", 1], ["Rice", "pantry", null], ["Ricotta", "dairy", 4], ["Carrots", "fruit_veg_hardy", 8]]
+  .map(([name, food_group, days]) => ({ name, food_group, days, staple: false }) as KitchenFood);
+const sk = pickBase(recipes, small, ask());
+ok(sk.length >= 8 && sk.some((p) => p.standIns.length > 0), `a 5-food fridge gets ${sk.length} skeletons, ${sk.filter((p) => p.standIns.length).length} with a stand-in`);
+ok(pickBase(recipes, small, ask(), 999).every((p) => { const u = [...p.have.map((h) => h.index), ...p.standIns.map((x) => x.index)]; return p.standIns.every((x) => u.filter((i) => i === x.index).length === 1); }), "no food fills two parts");
+ok(pickBase(recipes, small, ask(), 999).every((p) => p.have.length >= 1 && p.standIns.length <= Math.max(1, Math.floor(p.recipe.foods.length / 2))), "it stays that dish: at most half its parts change");
+ok(!standsFor("tomato").includes("passata") && standsFor("passata").includes("tomato"), "passata never stands in for a fresh tomato");
+ok(!standsFor("carrot", "salad").includes("potato") && standsFor("carrot", "stew").includes("potato"), "no raw potato in a salad");
+const gentle = pickBase(recipes, small, ask({ need: "gentle" }));
+ok(gentle.length > 0 && gentle.every((p) => !p.recipe.moods.includes("spicy") && !/curry|chilli|fried|bean|lentil/i.test(p.recipe.title)), `gentle: ${gentle.map((p) => p.recipe.title).join("; ")}`);
+ok(skeletonLines(recipes[0]).includes(recipes[0].steps[0]), "the recipe writer gets the tested method");
 const lines = baseLines(all);
-ok(lines.split("\n").length === all.length + 1 && lines.length < 2500, `prompt block: ${lines.split("\n").length} lines, ${lines.length} characters`);
+ok(lines.split("\n").length === all.length + 1 && lines.length < 3200, `prompt block: ${lines.split("\n").length} lines, ${lines.length} characters`);
 
 const req = process.argv[2];
 if (req !== undefined) console.log("\n" + baseLines(pickBase(recipes, kitchen, ask({ request: req }))));

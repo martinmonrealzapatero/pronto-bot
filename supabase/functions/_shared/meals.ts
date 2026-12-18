@@ -24,7 +24,8 @@ import { logError } from "./log.ts";
 import { planFor, planLine } from "./plan.ts";
 import type { Plan } from "./plan-core.ts";
 import { freezeButtons } from "./freezer.ts";
-import { baseLines, pickBase, type BaseRecipe } from "./base-recipes.ts";
+import { baseLines, pickBase, skeletonLines, type BaseRecipe } from "./base-recipes.ts";
+import { BRIEF, fitsNeed, namesFeeling, needOf, quietReason } from "./feeling.ts";
 import { choose, needs as scoringNeeds, scoringFrom, type Candidate, type Context, type PastMeal, type Tags, balanceScore } from "./scoring.ts";
 
 type P = {
@@ -239,7 +240,10 @@ export async function sendIdeas(
   // The use-up plan (plan-core.ts, Martin 18 Nov): tonight's ideas are built
   // around foods that keep the whole week working. Not for breakfast, and not
   // when they asked about a particular food.
-  const plan: Plan | null = slot !== "breakfast" && !askedFor.length
+  // How they feel, read as a style of food (feeling.ts, Martin 18 Dec). Then what needs
+  // using up doesn't lead: plain food that suits them does.
+  const feltNeed = needOf(opts.request ?? "");
+  const plan: Plan | null = slot !== "breakfast" && !askedFor.length && !feltNeed
     ? await planFor(p as any, safe as any).catch((e) => { logError("plan", e); return null; })
     : null;
   const planIds = new Set((plan?.tonight ?? []).map((i) => i.id));
@@ -269,7 +273,7 @@ export async function sendIdeas(
     avoidTitles: [...recent.map((r) => String(r.dish_name)), ...shown, ...(opts.avoid ?? []), ...week.cooked],
     isOut: (t) => isBlocked(t, blocked) || (refused.length > 0 && mentionsRefused(t, refused)),
     allergenWord: (tag) => allergenWords(tag)[0] ?? tag,
-    day,
+    day, need: feltNeed,
   });
   // When they asked about a food, only recipes that use it.
   if (askedFor.length) basePicks = basePicks.filter((b) => b.have.some((h) => askedIds.has(safe[h.index]?.id)));
@@ -286,16 +290,17 @@ export async function sendIdeas(
     .join("\n");
   const user = [
     `Meal: ${slot}${opts.tomorrow ? " (tomorrow)" : ""}. Servings: ${servings}. Cooking time: up to ${minutes} minutes (hard limit). Meals to suggest: ${scoring.candidates}.`,
-    todayFoods.length ? `Expires today: ${todayFoods.map((i) => safe.indexOf(i)).join(", ")}. At least 2 meals use it wherever that fits the request.` : "",
+    todayFoods.length && !feltNeed ? `Expires today: ${todayFoods.map((i) => safe.indexOf(i)).join(", ")}. At least 2 meals use it wherever that fits the request.` : "",
     need.health >= 6 ? "This week has had few balanced meals: where the request allows, lean towards dishes with plenty of vegetables and a lean protein (never say so to them)." : "",
     slot === "breakfast" ? "Breakfast: simple morning food (for example yoghurt with fruit, eggs on toast, porridge), from their usual breakfast foods where possible. No raw meat or fish dishes; ham or eggs are fine." : "",
     plan && planIds.size
       ? `Plan: build each meal around one of these main foods: ${[...planIds].map((id) => safe.findIndex((i) => i.id === id)).join(", ")}.${plan.tonightSides.length ? ` Sides due now, use where they fit: ${plan.tonightSides.map((i) => safe.findIndex((x) => x.id === i.id)).filter((n) => n >= 0).join(", ")}.` : ""}`
-      : urgent ? `Most urgent food: ${safe.indexOf(urgent)}.` : "",
+      : urgent && !feltNeed ? `Most urgent food: ${safe.indexOf(urgent)}.` : "",
     recent.length ? `Recent dishes: ${recent.map((r) => r.dish_name).join(", ")}.` : "",
     shown.length ? `Ideas already shown recently: ${[...new Set(shown)].join(", ")}.` : "",
     favourites.length ? `Their favourite dishes: ${favourites.join(", ")}. When their food allows one that isn't a recent dish, make it one of the ideas (at most one per message).` : "",
     opts.request ? `Request (the brief: every meal meets all of it): ${opts.request}` : "",
+    feltNeed ? `What that means for the food (this comes before variety, creativity and using food up): ${BRIEF[feltNeed]}` : "",
     refused.length ? `They don't want: ${refused.join(", ")}. No idea may contain it, not even as a small side; this beats the plan.` : "",
     askedFor.length ? `They asked about ${askedFor.map((i) => shortName(i.name).toLowerCase()).join(", ")}: every idea uses at least one of these (list it in item_ids), not all of them.` : "",
     opts.longer ? "They have more time today: dishes that take longer (oven, slow-cooked, homemade) are welcome." : "",
@@ -328,7 +333,10 @@ export async function sendIdeas(
   // Four are asked for so one can fail a check and three still go out.
   const first = (await ask(""))?.options ?? [];
   // An idea that still names a food they said no to is dropped.
-  const wanted = (os: Option[]) => os.filter((o) => !refused.length || !mentionsRefused(o.title, refused));
+  // So is one that doesn't suit how they feel, and no idea's words say how they feel.
+  const wanted = (os: Option[]) => os.filter((o) => !refused.length || !mentionsRefused(o.title, refused))
+    .filter((o) => !feltNeed || (!namesFeeling(o.title) && fitsNeed(feltNeed, o as any, safe.filter((i) => o.item_ids.includes(i.id)).map((i) => shortName(i.name)))))
+    .map((o) => feltNeed ? { ...o, reason: quietReason(o.reason) } : o);
   let options = wanted(checkOptions(first, safe, blocked, urgent, !!opts.allowBuying));
   if (first.length !== options.length) await logEvent(p.id, "ideas_dropped", { returned: first.length, kept: options.length });
   if (!options.length) {
@@ -730,6 +738,11 @@ export async function sendRecipe(
   // Items to buy (only after "I'm open to buying a few things") are part of the recipe.
   const toBuy = o.to_buy ?? [];
   const foods = [...items.map((i) => `- ${shortName(i.name)}`), ...toBuy.map((b) => `- ${b.item} (to buy)`)].join("\n");
+  // The tested recipe this idea was built on gives the method (skeletons, Martin 18 Dec).
+  // Never one that names a food on their blocklist, and not in the strict retries below.
+  const base = o.base ? (await loadCookbook()).find((r) => r.id === o.base) : undefined;
+  const shape = base && !isBlocked([base.title, ...base.foods.map((f) => f.replace(/_/g, " ")), ...base.extras, ...base.steps].join(" ; "), blocked)
+    ? `\n${skeletonLines(base)}` : "";
   const write = (extra: string) =>
     askJson<{ ingredients: { name: string; amount: string }[]; steps: string[]; doneness: string }>({
       purpose: "daily_ideas",
@@ -765,7 +778,7 @@ export async function sendRecipe(
   const index = ((row?.options ?? []) as Option[]).findIndex((x) => x.title === o.title);
   const kept = index >= 0 ? (row.options[index] as Option & { recipe?: Recipe; recipe_servings?: number }) : null;
   const reuse = !tweak && kept?.recipe && kept.recipe_servings === servings && passes(kept.recipe) ? kept.recipe : null;
-  let recipe: Recipe | null = reuse ?? await write("");
+  let recipe: Recipe | null = reuse ?? await write(shape);
   if (!passes(recipe)) {
     await logEvent(p.id, "recipe_rewritten");
     recipe = await write(STRICT);

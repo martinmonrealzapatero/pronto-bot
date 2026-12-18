@@ -1,0 +1,1596 @@
+{
+ "recipes": [
+  {
+   "id": "japanese-chicken-soboro-bowl",
+   "title": "Minced turkey and egg rice bowl (soboro)",
+   "cuisine": "japanese",
+   "region": "Japan",
+   "kind": "bowl",
+   "minutes": 25,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "warm",
+    "comfort",
+    "high_protein"
+   ],
+   "foods": [
+    "turkey",
+    "eggs",
+    "green_beans",
+    "rice",
+    "soy_sauce",
+    "honey"
+   ],
+   "extras": [
+    "ginger"
+   ],
+   "swaps": [
+    {
+     "from": "turkey",
+     "to": "minced_beef"
+    }
+   ],
+   "diets": [
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "eggs",
+    "gluten",
+    "soy"
+   ],
+   "steps": [
+    "Cook the rice.",
+    "Cook the finely chopped turkey with the ginger, soy sauce and honey for 7 minutes, stirring, until no pink is left and the liquid has gone.",
+    "Scramble the eggs in a little oil until fully set; boil the green beans 5 minutes and slice.",
+    "Lay the turkey, egg and beans in three stripes over the rice."
+   ],
+   "photo_key": "japanese_chicken_soboro_bowl"
+  },
+  {
+   "id": "japanese-soba-veg-broth",
+   "title": "Noodles in broth with mushrooms and spinach",
+   "cuisine": "japanese",
+   "region": "Japan",
+   "kind": "noodles",
+   "minutes": 20,
+   "difficulty": "easy",
+   "technique": "simmer",
+   "moods": [
+    "warm",
+    "light",
+    "quick"
+   ],
+   "foods": [
+    "mushroom",
+    "spinach",
+    "eggs",
+    "soy_sauce"
+   ],
+   "extras": [
+    "soba noodles",
+    "ginger",
+    "spring onions"
+   ],
+   "swaps": [
+    {
+     "from": "mushroom",
+     "to": "carrot"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "eggs",
+    "gluten",
+    "soy"
+   ],
+   "steps": [
+    "Simmer the sliced mushrooms with the ginger and soy sauce in water for 8 minutes.",
+    "Boil the noodles and the eggs separately, the eggs for 10 minutes until hard-boiled.",
+    "Wilt the spinach in the broth.",
+    "Pour over the noodles and top with the halved eggs and spring onions."
+   ],
+   "photo_key": "japanese_soba_veg_broth"
+  },
+  {
+   "id": "japanese-miso-salmon-greens",
+   "title": "Miso salmon with cabbage and rice",
+   "cuisine": "japanese",
+   "region": "Hokkaido",
+   "kind": "fish_plate",
+   "minutes": 25,
+   "difficulty": "easy",
+   "technique": "oven",
+   "moods": [
+    "warm",
+    "high_protein"
+   ],
+   "foods": [
+    "salmon",
+    "cabbage",
+    "carrot",
+    "rice",
+    "honey"
+   ],
+   "extras": [
+    "miso"
+   ],
+   "swaps": [
+    {
+     "from": "salmon",
+     "to": "white_fish"
+    }
+   ],
+   "diets": [
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "fish",
+    "gluten",
+    "soy"
+   ],
+   "steps": [
+    "Cook the rice.",
+    "Spread the salmon with the miso mixed with the honey.",
+    "Put the shredded cabbage and thin carrot slices in a dish with a splash of water, lay the salmon on top and cover.",
+    "Bake at 200°C for 15 minutes until the salmon flakes easily."
+   ],
+   "photo_key": "japanese_miso_salmon_greens"
+  },
+  {
+   "id": "japanese-curry-vegetables",
+   "title": "Mild Japanese curry with carrots and potatoes",
+   "cuisine": "japanese",
+   "region": "Japan",
+   "kind": "curry",
+   "minutes": 40,
+   "difficulty": "easy",
+   "technique": "simmer",
+   "moods": [
+    "warm",
+    "comfort"
+   ],
+   "foods": [
+    "carrot",
+    "potato",
+    "onion",
+    "chicken_thighs",
+    "rice",
+    "apple",
+    "stock"
+   ],
+   "extras": [
+    "curry powder"
+   ],
+   "swaps": [
+    {
+     "from": "chicken_thighs",
+     "to": "chickpeas"
+    }
+   ],
+   "diets": [
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "celery",
+    "gluten"
+   ],
+   "steps": [
+    "Brown the chicken pieces and onion in oil for 6 minutes and stir in the curry powder.",
+    "Add the carrot and potato chunks, grated apple and stock.",
+    "Simmer 25 minutes until the vegetables are soft, the sauce is thick and the chicken is cooked through.",
+    "Serve with rice."
+   ],
+   "photo_key": "japanese_curry_vegetables"
+  },
+  {
+   "id": "japanese-tofu-steak-mushroom",
+   "title": "Tofu steaks with mushrooms and greens",
+   "cuisine": "japanese",
+   "region": "Japan",
+   "kind": "meat_plate",
+   "minutes": 20,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "warm",
+    "quick",
+    "light"
+   ],
+   "foods": [
+    "mushroom",
+    "spinach",
+    "rice",
+    "soy_sauce",
+    "garlic"
+   ],
+   "extras": [
+    "firm tofu",
+    "ginger"
+   ],
+   "swaps": [
+    {
+     "from": "mushroom",
+     "to": "aubergine"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "vegan",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "gluten",
+    "soy"
+   ],
+   "steps": [
+    "Cook the rice.",
+    "Pat thick tofu slices dry and brown them in oil for 4 minutes a side; lift out.",
+    "Cook the mushrooms, garlic and ginger 5 minutes, add the spinach and soy sauce.",
+    "Spoon over the tofu and rice."
+   ],
+   "photo_key": "japanese_tofu_steak_mushroom"
+  },
+  {
+   "id": "japanese-hiyashi-noodle-salad",
+   "title": "Cold noodle salad with egg, ham and cucumber",
+   "cuisine": "japanese",
+   "region": "Japan",
+   "kind": "salad",
+   "minutes": 20,
+   "difficulty": "easy",
+   "technique": "boil",
+   "moods": [
+    "cold",
+    "fresh",
+    "quick"
+   ],
+   "foods": [
+    "eggs",
+    "ham",
+    "cucumber",
+    "cherry_tomato",
+    "soy_sauce",
+    "vinegar"
+   ],
+   "extras": [
+    "noodles",
+    "sesame oil"
+   ],
+   "swaps": [
+    {
+     "from": "ham",
+     "to": "chicken_breast"
+    }
+   ],
+   "diets": [],
+   "allergens": [
+    "eggs",
+    "gluten",
+    "sesame",
+    "soy",
+    "sulphites"
+   ],
+   "steps": [
+    "Boil the noodles and cool under cold water.",
+    "Cook the beaten eggs as a thin omelette until fully set; roll and slice.",
+    "Arrange the ham, cucumber and tomatoes in strips over the noodles with the egg.",
+    "Dress with soy sauce, vinegar and sesame oil."
+   ],
+   "photo_key": "japanese_hiyashi_noodle_salad"
+  },
+  {
+   "id": "japanese-pork-ginger",
+   "title": "Ginger pork with shredded cabbage (shogayaki)",
+   "cuisine": "japanese",
+   "region": "Japan",
+   "kind": "stir_fry",
+   "minutes": 20,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "warm",
+    "quick"
+   ],
+   "foods": [
+    "pork_loin",
+    "onion",
+    "cabbage",
+    "rice",
+    "soy_sauce",
+    "honey",
+    "tomato"
+   ],
+   "extras": [
+    "ginger"
+   ],
+   "swaps": [
+    {
+     "from": "pork_loin",
+     "to": "chicken_thighs"
+    }
+   ],
+   "diets": [],
+   "allergens": [
+    "gluten",
+    "soy"
+   ],
+   "steps": [
+    "Cook the rice and shred the cabbage very finely.",
+    "Cook the thin pork slices and onion in a hot pan for 5 minutes until the pork is cooked through.",
+    "Add the ginger, soy sauce and honey and let it bubble 1 minute.",
+    "Serve with the cabbage, tomato and rice."
+   ],
+   "photo_key": "japanese_pork_ginger"
+  },
+  {
+   "id": "korean-spicy-tofu-cabbage-soup",
+   "title": "Korean cabbage and tofu soup",
+   "cuisine": "korean",
+   "region": "Korea",
+   "kind": "soup",
+   "minutes": 25,
+   "difficulty": "easy",
+   "technique": "simmer",
+   "moods": [
+    "warm",
+    "spicy",
+    "light"
+   ],
+   "foods": [
+    "cabbage",
+    "carrot",
+    "mushroom",
+    "garlic"
+   ],
+   "extras": [
+    "firm tofu",
+    "gochujang",
+    "spring onions"
+   ],
+   "swaps": [
+    {
+     "from": "mushroom",
+     "to": "courgette"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "vegan",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "gluten",
+    "soy"
+   ],
+   "steps": [
+    "Cook the garlic and gochujang in oil for 1 minute.",
+    "Add the shredded cabbage, sliced carrot and mushrooms and water to cover well.",
+    "Simmer 12 minutes, then add the tofu cubes for 4 minutes.",
+    "Top with spring onions."
+   ],
+   "photo_key": "korean_spicy_tofu_cabbage_soup"
+  },
+  {
+   "id": "korean-beef-lettuce-wraps",
+   "title": "Korean beef lettuce wraps (ssam)",
+   "cuisine": "korean",
+   "region": "Korea",
+   "kind": "wrap",
+   "minutes": 20,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "fresh",
+    "quick",
+    "high_protein"
+   ],
+   "foods": [
+    "beef_steak",
+    "salad_leaves",
+    "carrot",
+    "cucumber",
+    "rice",
+    "soy_sauce"
+   ],
+   "extras": [
+    "gochujang",
+    "sesame oil"
+   ],
+   "swaps": [
+    {
+     "from": "beef_steak",
+     "to": "pork_loin"
+    }
+   ],
+   "diets": [
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "gluten",
+    "sesame",
+    "soy"
+   ],
+   "steps": [
+    "Cook the rice.",
+    "Cook the thinly sliced beef in a very hot pan with soy sauce for 4 minutes until cooked through.",
+    "Cut the carrot and cucumber into sticks.",
+    "Fill large lettuce leaves with rice, beef, vegetables and a little gochujang mixed with sesame oil."
+   ],
+   "photo_key": "korean_beef_lettuce_wraps"
+  },
+  {
+   "id": "korean-courgette-pancakes",
+   "title": "Courgette and egg pancakes (hobak jeon)",
+   "cuisine": "korean",
+   "region": "Korea",
+   "kind": "pancakes",
+   "minutes": 20,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "warm",
+    "quick"
+   ],
+   "foods": [
+    "courgette",
+    "eggs",
+    "flour",
+    "carrot",
+    "soy_sauce",
+    "vinegar"
+   ],
+   "extras": [
+    "spring onions"
+   ],
+   "swaps": [
+    {
+     "from": "courgette",
+     "to": "potato"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "eggs",
+    "gluten",
+    "soy",
+    "sulphites"
+   ],
+   "steps": [
+    "Grate the courgette and carrot, salt and squeeze dry.",
+    "Mix with the eggs, flour and spring onions.",
+    "Cook small pancakes in a little oil for 4 minutes a side until set all the way through.",
+    "Serve with soy sauce mixed with a little vinegar."
+   ],
+   "photo_key": "korean_courgette_pancakes"
+  },
+  {
+   "id": "korean-tuna-rice-bowl",
+   "title": "Korean tuna and vegetable rice bowl",
+   "cuisine": "korean",
+   "region": "Korea",
+   "kind": "bowl",
+   "minutes": 20,
+   "difficulty": "easy",
+   "technique": "no_cook",
+   "moods": [
+    "fresh",
+    "quick",
+    "spicy"
+   ],
+   "foods": [
+    "tuna_tin",
+    "rice",
+    "carrot",
+    "cucumber",
+    "salad_leaves",
+    "avocado"
+   ],
+   "extras": [
+    "gochujang",
+    "sesame oil"
+   ],
+   "swaps": [
+    {
+     "from": "tuna_tin",
+     "to": "eggs"
+    }
+   ],
+   "diets": [
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "fish",
+    "gluten",
+    "sesame",
+    "soy"
+   ],
+   "steps": [
+    "Cook the rice.",
+    "Cut the carrot and cucumber into thin strips and dice the avocado.",
+    "Top the rice with the drained tuna, vegetables and leaves.",
+    "Dress with gochujang thinned with sesame oil and a little water."
+   ],
+   "photo_key": "korean_tuna_rice_bowl"
+  },
+  {
+   "id": "korean-potato-soy-braise",
+   "title": "Soy-braised potatoes with eggs and green beans",
+   "cuisine": "korean",
+   "region": "Korea",
+   "kind": "stew",
+   "minutes": 30,
+   "difficulty": "easy",
+   "technique": "simmer",
+   "moods": [
+    "warm",
+    "comfort"
+   ],
+   "foods": [
+    "potato",
+    "eggs",
+    "green_beans",
+    "soy_sauce",
+    "honey",
+    "garlic"
+   ],
+   "extras": [
+    "sesame seeds"
+   ],
+   "swaps": [
+    {
+     "from": "eggs",
+     "to": "chickpeas"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "eggs",
+    "gluten",
+    "sesame",
+    "soy"
+   ],
+   "steps": [
+    "Boil the eggs 10 minutes until hard-boiled; cool and peel.",
+    "Cook the potato cubes in oil for 5 minutes.",
+    "Add soy sauce, honey, garlic and water to half cover; simmer 12 minutes.",
+    "Add the green beans and eggs for 6 minutes until the sauce is sticky; finish with sesame."
+   ],
+   "photo_key": "korean_potato_soy_braise"
+  },
+  {
+   "id": "thai-fish-green-beans-curry",
+   "title": "Thai yellow fish curry with green beans",
+   "cuisine": "thai",
+   "region": "Southern Thailand",
+   "kind": "curry",
+   "minutes": 25,
+   "difficulty": "easy",
+   "technique": "simmer",
+   "moods": [
+    "warm",
+    "spicy"
+   ],
+   "foods": [
+    "white_fish",
+    "green_beans",
+    "bell_pepper",
+    "rice"
+   ],
+   "extras": [
+    "yellow curry paste",
+    "coconut milk"
+   ],
+   "swaps": [
+    {
+     "from": "white_fish",
+     "to": "prawns"
+    }
+   ],
+   "diets": [
+    "pescatarian",
+    "halal"
+   ],
+   "allergens": [
+    "crustaceans",
+    "fish",
+    "milk",
+    "tree_nuts"
+   ],
+   "steps": [
+    "Cook the rice.",
+    "Warm the curry paste in a little oil for 1 minute and stir in the coconut milk.",
+    "Add the green beans and sliced pepper and simmer 8 minutes.",
+    "Add the fish in chunks for 5 minutes until it flakes easily."
+   ],
+   "photo_key": "thai_fish_green_beans_curry"
+  },
+  {
+   "id": "thai-pork-meatball-cabbage-soup",
+   "title": "Thai clear soup with pork meatballs and cabbage",
+   "cuisine": "thai",
+   "region": "Thailand",
+   "kind": "soup",
+   "minutes": 25,
+   "difficulty": "easy",
+   "technique": "simmer",
+   "moods": [
+    "warm",
+    "light"
+   ],
+   "foods": [
+    "pork_loin",
+    "cabbage",
+    "carrot",
+    "soy_sauce",
+    "garlic"
+   ],
+   "extras": [
+    "glass noodles",
+    "coriander"
+   ],
+   "swaps": [
+    {
+     "from": "pork_loin",
+     "to": "turkey"
+    }
+   ],
+   "diets": [],
+   "allergens": [
+    "gluten",
+    "soy"
+   ],
+   "steps": [
+    "Chop the pork very finely with the garlic and soy sauce and shape small balls.",
+    "Simmer the sliced carrot in water for 5 minutes, add the meatballs and cook 8 minutes until cooked through with no pink.",
+    "Add the shredded cabbage and glass noodles for 4 minutes.",
+    "Top with coriander."
+   ],
+   "photo_key": "thai_pork_meatball_cabbage_soup"
+  },
+  {
+   "id": "thai-style-apple-prawn-salad",
+   "title": "Sharp apple and prawn salad, Thai style",
+   "cuisine": "thai",
+   "region": "Thailand",
+   "kind": "salad",
+   "minutes": 15,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "fresh",
+    "zesty",
+    "crunchy",
+    "quick"
+   ],
+   "foods": [
+    "prawns",
+    "apple",
+    "carrot",
+    "cucumber",
+    "lemon"
+   ],
+   "extras": [
+    "fish sauce",
+    "chilli",
+    "peanuts"
+   ],
+   "swaps": [
+    {
+     "from": "prawns",
+     "to": "chicken_breast"
+    }
+   ],
+   "diets": [
+    "pescatarian",
+    "halal"
+   ],
+   "allergens": [
+    "crustaceans",
+    "fish",
+    "peanuts",
+    "tree_nuts"
+   ],
+   "steps": [
+    "Cook the prawns in a hot pan for 3 to 4 minutes until opaque all the way through.",
+    "Cut the apple, carrot and cucumber into thin sticks.",
+    "Dress with lemon juice, fish sauce and chilli.",
+    "Toss with the prawns and top with chopped peanuts."
+   ],
+   "photo_key": "thai_style_apple_prawn_salad"
+  },
+  {
+   "id": "thai-chicken-aubergine-basil",
+   "title": "Thai chicken with aubergine, green beans and basil",
+   "cuisine": "thai",
+   "region": "Thailand",
+   "kind": "stir_fry",
+   "minutes": 25,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "warm",
+    "spicy"
+   ],
+   "foods": [
+    "chicken_thighs",
+    "aubergine",
+    "green_beans",
+    "basil",
+    "rice",
+    "garlic"
+   ],
+   "extras": [
+    "fish sauce",
+    "chilli"
+   ],
+   "swaps": [
+    {
+     "from": "chicken_thighs",
+     "to": "turkey"
+    }
+   ],
+   "diets": [
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "fish"
+   ],
+   "steps": [
+    "Cook the rice.",
+    "Stir-fry the chicken strips over high heat for 6 minutes until cooked through; lift out.",
+    "Cook the aubergine cubes in oil for 8 minutes until soft, then add the green beans, garlic and chilli for 4.",
+    "Return the chicken with the fish sauce and a splash of water and stir in the basil."
+   ],
+   "photo_key": "thai_chicken_aubergine_basil"
+  },
+  {
+   "id": "thai-tofu-skewers-peanut",
+   "title": "Tofu and pepper skewers with peanut sauce",
+   "cuisine": "thai",
+   "region": "Thailand",
+   "kind": "skewers",
+   "minutes": 25,
+   "difficulty": "easy",
+   "technique": "grill",
+   "moods": [
+    "warm",
+    "smoky"
+   ],
+   "foods": [
+    "bell_pepper",
+    "courgette",
+    "cucumber",
+    "rice",
+    "soy_sauce"
+   ],
+   "extras": [
+    "firm tofu",
+    "peanut butter"
+   ],
+   "swaps": [
+    {
+     "from": "bell_pepper",
+     "to": "mushroom"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "gluten",
+    "milk",
+    "peanuts",
+    "soy",
+    "tree_nuts"
+   ],
+   "steps": [
+    "Cook the rice.",
+    "Thread tofu cubes, pepper and courgette on skewers and brush with soy sauce.",
+    "Grill in a hot ridged pan for 10 minutes, turning.",
+    "Loosen the peanut butter with warm water and soy sauce and serve with the skewers, rice and cucumber."
+   ],
+   "photo_key": "thai_tofu_skewers_peanut"
+  },
+  {
+   "id": "vietnamese-fish-dill-tomato-soup",
+   "title": "Vietnamese sour fish soup with tomato and dill",
+   "cuisine": "vietnamese",
+   "region": "Northern Vietnam",
+   "kind": "soup",
+   "minutes": 25,
+   "difficulty": "easy",
+   "technique": "simmer",
+   "moods": [
+    "warm",
+    "light",
+    "zesty"
+   ],
+   "foods": [
+    "white_fish",
+    "tomato",
+    "celery",
+    "lemon",
+    "rice"
+   ],
+   "extras": [
+    "fish sauce",
+    "dill"
+   ],
+   "swaps": [
+    {
+     "from": "white_fish",
+     "to": "prawns"
+    }
+   ],
+   "diets": [
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "celery",
+    "fish"
+   ],
+   "steps": [
+    "Cook the rice.",
+    "Cook the tomato wedges in oil for 3 minutes, add water and fish sauce and simmer 8 minutes.",
+    "Add the sliced celery and the fish and cook 6 minutes until the fish flakes easily.",
+    "Finish with lemon juice and dill and serve with the rice."
+   ],
+   "photo_key": "vietnamese_fish_dill_tomato_soup"
+  },
+  {
+   "id": "vietnamese-turkey-noodle-bowl",
+   "title": "Turkey meatball noodle bowl with herbs (bun cha style)",
+   "cuisine": "vietnamese",
+   "region": "Hanoi",
+   "kind": "bowl",
+   "minutes": 30,
+   "difficulty": "easy",
+   "technique": "grill",
+   "moods": [
+    "fresh"
+   ],
+   "foods": [
+    "turkey",
+    "carrot",
+    "cucumber",
+    "salad_leaves",
+    "lemon",
+    "garlic"
+   ],
+   "extras": [
+    "rice noodles",
+    "fish sauce",
+    "mint"
+   ],
+   "swaps": [
+    {
+     "from": "turkey",
+     "to": "pork_loin"
+    }
+   ],
+   "diets": [
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "fish",
+    "gluten"
+   ],
+   "steps": [
+    "Chop the turkey finely with the garlic and fish sauce and shape small flat patties.",
+    "Grill in a hot pan for 4 minutes a side until cooked through with no pink.",
+    "Cook the rice noodles and cool under cold water.",
+    "Serve with grated carrot, cucumber, leaves and mint and a lemon, fish sauce and water dressing."
+   ],
+   "photo_key": "vietnamese_turkey_noodle_bowl"
+  },
+  {
+   "id": "vietnamese-steamed-egg-mushroom",
+   "title": "Steamed egg with mushrooms and rice",
+   "cuisine": "vietnamese",
+   "region": "Vietnam",
+   "kind": "eggs",
+   "minutes": 25,
+   "difficulty": "easy",
+   "technique": "steam",
+   "moods": [
+    "warm",
+    "light"
+   ],
+   "foods": [
+    "eggs",
+    "mushroom",
+    "carrot",
+    "rice",
+    "soy_sauce"
+   ],
+   "extras": [
+    "spring onions"
+   ],
+   "swaps": [
+    {
+     "from": "mushroom",
+     "to": "peas"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "eggs",
+    "gluten",
+    "soy"
+   ],
+   "steps": [
+    "Cook the rice.",
+    "Beat the eggs with the same amount of water and mix in finely chopped mushrooms and grated carrot.",
+    "Pour into a small dish, cover and steam over low heat for 14 minutes until fully set.",
+    "Top with soy sauce and spring onions."
+   ],
+   "photo_key": "vietnamese_steamed_egg_mushroom"
+  },
+  {
+   "id": "vietnamese-beef-tomato-stew",
+   "title": "Vietnamese beef and carrot stew (bo kho style)",
+   "cuisine": "vietnamese",
+   "region": "Southern Vietnam",
+   "kind": "stew",
+   "minutes": 80,
+   "difficulty": "easy",
+   "technique": "slow_cook",
+   "moods": [
+    "warm",
+    "cosy"
+   ],
+   "foods": [
+    "beef_steak",
+    "carrot",
+    "tomato_paste",
+    "onion",
+    "bread"
+   ],
+   "extras": [
+    "star anise",
+    "lemongrass",
+    "ginger"
+   ],
+   "swaps": [
+    {
+     "from": "beef_steak",
+     "to": "chicken_thighs"
+    }
+   ],
+   "diets": [
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "gluten"
+   ],
+   "steps": [
+    "Brown the beef pieces with the onion in oil.",
+    "Add the tomato paste, star anise, lemongrass and ginger and stir 1 minute.",
+    "Add water to cover and simmer 45 minutes.",
+    "Add the carrot chunks and cook 25 minutes until the beef is cooked through and tender; serve with bread."
+   ],
+   "photo_key": "vietnamese_beef_tomato_stew"
+  },
+  {
+   "id": "chinese-chicken-celery-walnut",
+   "title": "Chicken with celery, carrot and walnuts",
+   "cuisine": "chinese",
+   "region": "China",
+   "kind": "stir_fry",
+   "minutes": 20,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "warm",
+    "crunchy",
+    "quick"
+   ],
+   "foods": [
+    "chicken_breast",
+    "celery",
+    "carrot",
+    "soy_sauce",
+    "rice",
+    "garlic"
+   ],
+   "extras": [
+    "walnuts"
+   ],
+   "swaps": [
+    {
+     "from": "chicken_breast",
+     "to": "turkey"
+    }
+   ],
+   "diets": [
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "celery",
+    "gluten",
+    "soy",
+    "tree_nuts"
+   ],
+   "steps": [
+    "Cook the rice.",
+    "Stir-fry the diced chicken for 6 minutes until cooked through; lift out.",
+    "Stir-fry the sliced celery and carrot with the garlic for 4 minutes.",
+    "Return the chicken with the soy sauce and walnuts."
+   ],
+   "photo_key": "chinese_chicken_celery_walnut"
+  },
+  {
+   "id": "chinese-sweetcorn-egg-drop-soup",
+   "title": "Egg drop soup with sweetcorn and chicken",
+   "cuisine": "chinese",
+   "region": "China",
+   "kind": "soup",
+   "minutes": 20,
+   "difficulty": "easy",
+   "technique": "simmer",
+   "moods": [
+    "warm",
+    "light",
+    "quick"
+   ],
+   "foods": [
+    "chicken_breast",
+    "eggs",
+    "carrot",
+    "spinach",
+    "stock"
+   ],
+   "extras": [
+    "sweetcorn"
+   ],
+   "swaps": [
+    {
+     "from": "chicken_breast",
+     "to": "turkey"
+    }
+   ],
+   "diets": [
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "celery",
+    "eggs",
+    "gluten"
+   ],
+   "steps": [
+    "Simmer the diced chicken and carrot in the stock for 8 minutes until the chicken is cooked through.",
+    "Add the sweetcorn and spinach for 2 minutes.",
+    "Pour in the beaten egg in a thin stream, stirring, until set."
+   ],
+   "photo_key": "chinese_sweetcorn_egg_drop_soup"
+  },
+  {
+   "id": "chinese-tofu-mince-mapo",
+   "title": "Mild mapo tofu with peas",
+   "cuisine": "chinese",
+   "region": "Sichuan",
+   "kind": "stew",
+   "minutes": 20,
+   "difficulty": "easy",
+   "technique": "simmer",
+   "moods": [
+    "warm",
+    "spicy",
+    "quick"
+   ],
+   "foods": [
+    "minced_beef",
+    "peas",
+    "rice",
+    "soy_sauce",
+    "garlic",
+    "leek"
+   ],
+   "extras": [
+    "firm tofu",
+    "chilli bean paste",
+    "ginger"
+   ],
+   "swaps": [
+    {
+     "from": "minced_beef",
+     "to": "turkey"
+    }
+   ],
+   "diets": [
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "gluten",
+    "soy"
+   ],
+   "steps": [
+    "Cook the rice.",
+    "Brown the mince with the chopped leek, garlic and ginger for 7 minutes until no pink is left.",
+    "Stir in the chilli bean paste, soy sauce and a little water.",
+    "Add the tofu cubes and peas and simmer 5 minutes; serve over the rice."
+   ],
+   "photo_key": "chinese_tofu_mince_mapo"
+  },
+  {
+   "id": "chinese-braised-aubergine-potato-pepper",
+   "title": "Three treasures: potato, aubergine and pepper",
+   "cuisine": "chinese",
+   "region": "Northeast China",
+   "kind": "stir_fry",
+   "minutes": 30,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "warm",
+    "comfort"
+   ],
+   "foods": [
+    "potato",
+    "aubergine",
+    "bell_pepper",
+    "garlic",
+    "soy_sauce"
+   ],
+   "extras": [
+    "firm tofu"
+   ],
+   "swaps": [
+    {
+     "from": "potato",
+     "to": "green_beans"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "vegan",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "gluten",
+    "soy"
+   ],
+   "steps": [
+    "Cook thin potato slices in oil for 8 minutes until tender; lift out.",
+    "Cook the aubergine chunks for 8 minutes until soft, then the pepper and garlic for 3.",
+    "Add tofu cubes, the potatoes, soy sauce and a splash of water and let it bubble 3 minutes."
+   ],
+   "photo_key": "chinese_braised_aubergine_potato_pepper"
+  },
+  {
+   "id": "chinese-cabbage-turkey-dumplings",
+   "title": "Boiled turkey and cabbage dumplings",
+   "cuisine": "chinese",
+   "region": "Northern China",
+   "kind": "dumplings",
+   "minutes": 45,
+   "difficulty": "medium",
+   "technique": "boil",
+   "moods": [
+    "warm",
+    "comfort"
+   ],
+   "foods": [
+    "turkey",
+    "cabbage",
+    "carrot",
+    "flour",
+    "soy_sauce",
+    "vinegar"
+   ],
+   "extras": [
+    "ginger",
+    "spring onions"
+   ],
+   "swaps": [
+    {
+     "from": "turkey",
+     "to": "pork_loin"
+    }
+   ],
+   "diets": [
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "gluten",
+    "soy",
+    "sulphites"
+   ],
+   "steps": [
+    "Mix the flour with warm water and a pinch of salt, knead 5 minutes and rest 15.",
+    "Chop the turkey, cabbage, carrot, ginger and spring onions very finely and season with soy sauce.",
+    "Roll small thin circles, fill and pinch closed.",
+    "Boil for 8 minutes until they float and the filling is cooked through with no pink.",
+    "Serve with soy sauce and vinegar."
+   ],
+   "photo_key": "chinese_cabbage_turkey_dumplings"
+  },
+  {
+   "id": "chinese-smashed-cucumber-chicken",
+   "title": "Cold chicken with smashed cucumber and sesame",
+   "cuisine": "chinese",
+   "region": "Sichuan",
+   "kind": "salad",
+   "minutes": 25,
+   "difficulty": "easy",
+   "technique": "simmer",
+   "moods": [
+    "cold",
+    "fresh",
+    "crunchy"
+   ],
+   "foods": [
+    "chicken_breast",
+    "cucumber",
+    "carrot",
+    "soy_sauce",
+    "vinegar",
+    "garlic"
+   ],
+   "extras": [
+    "tahini",
+    "chilli oil"
+   ],
+   "swaps": [
+    {
+     "from": "chicken_breast",
+     "to": "eggs"
+    }
+   ],
+   "diets": [
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "gluten",
+    "sesame",
+    "soy",
+    "sulphites"
+   ],
+   "steps": [
+    "Simmer the chicken gently in water for 14 minutes until cooked through; cool and shred.",
+    "Smash the cucumber lightly and cut into chunks; grate the carrot.",
+    "Mix the tahini with soy sauce, vinegar, garlic and a little water.",
+    "Toss everything and finish with a few drops of chilli oil."
+   ],
+   "photo_key": "chinese_smashed_cucumber_chicken"
+  },
+  {
+   "id": "indian-chickpea-flour-pancakes-spinach",
+   "title": "Chickpea pancakes with spinach and yogurt (chilla)",
+   "cuisine": "indian",
+   "region": "North India",
+   "kind": "pancakes",
+   "minutes": 20,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "warm",
+    "quick",
+    "spicy"
+   ],
+   "foods": [
+    "spinach",
+    "onion",
+    "tomato",
+    "yogurt"
+   ],
+   "extras": [
+    "chickpea flour",
+    "cumin",
+    "chilli"
+   ],
+   "swaps": [
+    {
+     "from": "spinach",
+     "to": "courgette"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "gluten",
+    "milk"
+   ],
+   "steps": [
+    "Whisk the chickpea flour with water, cumin and salt to a pouring batter and rest 5 minutes.",
+    "Stir in chopped spinach, onion, tomato and chilli.",
+    "Cook thin pancakes in a little oil for 3 minutes a side until set.",
+    "Serve with the yogurt."
+   ],
+   "photo_key": "indian_chickpea_flour_pancakes_spinach"
+  },
+  {
+   "id": "indian-cauliflower-pea-keema",
+   "title": "Cauliflower, pea and turkey keema",
+   "cuisine": "indian",
+   "region": "North India",
+   "kind": "curry",
+   "minutes": 30,
+   "difficulty": "easy",
+   "technique": "simmer",
+   "moods": [
+    "warm",
+    "spicy",
+    "high_protein"
+   ],
+   "foods": [
+    "turkey",
+    "cauliflower",
+    "peas",
+    "tomato",
+    "onion",
+    "rice"
+   ],
+   "extras": [
+    "garam masala",
+    "ginger"
+   ],
+   "swaps": [
+    {
+     "from": "turkey",
+     "to": "lentils"
+    }
+   ],
+   "diets": [
+    "halal",
+    "kosher"
+   ],
+   "allergens": [],
+   "steps": [
+    "Cook the rice.",
+    "Soften the onion and ginger in oil for 6 minutes, add the garam masala and the finely chopped turkey and cook until no pink is left.",
+    "Add the chopped tomato and tiny cauliflower florets with a splash of water; cover for 12 minutes.",
+    "Stir in the peas for 3 minutes."
+   ],
+   "photo_key": "indian_cauliflower_pea_keema"
+  },
+  {
+   "id": "indian-sambar-veg-lentils",
+   "title": "South Indian lentil and vegetable stew (sambar)",
+   "cuisine": "indian",
+   "region": "Tamil Nadu",
+   "kind": "legumes",
+   "minutes": 40,
+   "difficulty": "easy",
+   "technique": "simmer",
+   "moods": [
+    "warm",
+    "spicy",
+    "zesty"
+   ],
+   "foods": [
+    "lentils",
+    "aubergine",
+    "carrot",
+    "green_beans",
+    "tomato",
+    "rice"
+   ],
+   "extras": [
+    "tamarind",
+    "mustard seeds",
+    "curry powder"
+   ],
+   "swaps": [
+    {
+     "from": "aubergine",
+     "to": "courgette"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "vegan",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "mustard"
+   ],
+   "steps": [
+    "Simmer red lentils in water for 15 minutes until soft.",
+    "Add the carrot, green beans, aubergine, tomato and curry powder and cook 15 minutes.",
+    "Stir in a little tamarind.",
+    "Sizzle the mustard seeds in oil, pour over and serve with rice."
+   ],
+   "photo_key": "indian_sambar_veg_lentils"
+  },
+  {
+   "id": "indian-tandoori-fish-tray",
+   "title": "Tandoori-style fish with peppers and onions",
+   "cuisine": "indian",
+   "region": "Punjab",
+   "kind": "tray_bake",
+   "minutes": 30,
+   "difficulty": "easy",
+   "technique": "oven",
+   "moods": [
+    "warm",
+    "smoky",
+    "spicy"
+   ],
+   "foods": [
+    "white_fish",
+    "bell_pepper",
+    "onion",
+    "yogurt",
+    "lemon",
+    "flatbread"
+   ],
+   "extras": [
+    "tandoori spice"
+   ],
+   "swaps": [
+    {
+     "from": "white_fish",
+     "to": "chicken_breast"
+    }
+   ],
+   "diets": [
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "fish",
+    "gluten",
+    "milk"
+   ],
+   "steps": [
+    "Mix the yogurt with the spice and lemon and coat the fish and sliced peppers and onion.",
+    "Spread on a tray.",
+    "Bake at 220°C for 16 minutes until the fish flakes easily and the edges darken.",
+    "Serve with warm flatbread."
+   ],
+   "photo_key": "indian_tandoori_fish_tray"
+  },
+  {
+   "id": "indonesian-tempeh-green-bean-sambal",
+   "title": "Tempeh and green beans in sweet soy",
+   "cuisine": "indonesian",
+   "region": "Java",
+   "kind": "stir_fry",
+   "minutes": 20,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "warm",
+    "quick",
+    "spicy"
+   ],
+   "foods": [
+    "green_beans",
+    "carrot",
+    "rice",
+    "soy_sauce",
+    "honey",
+    "garlic"
+   ],
+   "extras": [
+    "tempeh",
+    "chilli"
+   ],
+   "swaps": [
+    {
+     "from": "green_beans",
+     "to": "broccoli"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "gluten",
+    "soy"
+   ],
+   "steps": [
+    "Cook the rice.",
+    "Brown thin tempeh strips in oil for 6 minutes; lift out.",
+    "Stir-fry the green beans and carrot with the garlic and chilli for 5 minutes.",
+    "Return the tempeh with the soy sauce and honey and cook until sticky."
+   ],
+   "photo_key": "indonesian_tempeh_green_bean_sambal"
+  },
+  {
+   "id": "filipino-ginger-fish-greens",
+   "title": "Fish simmered with ginger, tomato and greens",
+   "cuisine": "filipino",
+   "region": "Philippines",
+   "kind": "fish_plate",
+   "minutes": 20,
+   "difficulty": "easy",
+   "technique": "simmer",
+   "moods": [
+    "warm",
+    "light",
+    "quick"
+   ],
+   "foods": [
+    "white_fish",
+    "spinach",
+    "tomato",
+    "rice",
+    "onion"
+   ],
+   "extras": [
+    "ginger",
+    "fish sauce"
+   ],
+   "swaps": [
+    {
+     "from": "white_fish",
+     "to": "salmon"
+    }
+   ],
+   "diets": [
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "fish"
+   ],
+   "steps": [
+    "Cook the rice.",
+    "Simmer the ginger, onion and tomato in a little water for 6 minutes.",
+    "Add the fish and fish sauce, cover and cook 7 minutes until it flakes easily.",
+    "Wilt in the spinach and serve with the rice."
+   ],
+   "photo_key": "filipino_ginger_fish_greens"
+  }
+ ]
+}

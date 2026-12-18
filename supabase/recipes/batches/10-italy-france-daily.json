@@ -1,0 +1,2283 @@
+{
+ "recipes": [
+  {
+   "id": "orecchiette-cauliflower-chickpeas",
+   "title": "Pasta with cauliflower, chickpeas and crunchy crumbs",
+   "cuisine": "italian",
+   "region": "Puglia",
+   "kind": "pasta",
+   "minutes": 25,
+   "difficulty": "easy",
+   "technique": "boil",
+   "moods": [
+    "warm",
+    "crunchy",
+    "hearty"
+   ],
+   "foods": [
+    "dry_pasta",
+    "cauliflower",
+    "chickpeas",
+    "garlic",
+    "breadcrumbs"
+   ],
+   "extras": [
+    "chilli flakes"
+   ],
+   "swaps": [
+    {
+     "from": "chickpeas",
+     "to": "beans"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "vegan",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "gluten"
+   ],
+   "steps": [
+    "Toast the breadcrumbs in a dry pan with a little oil for 3 minutes until brown; set aside.",
+    "Boil the pasta with the cauliflower in small florets until both are tender; keep some of the water.",
+    "Warm the garlic and chilli in oil, add the chickpeas and cook 4 minutes.",
+    "Add the pasta, cauliflower and a splash of the water, mash a few florets into the sauce and top with the crumbs."
+   ],
+   "photo_key": "orecchiette_cauliflower_chickpeas"
+  },
+  {
+   "id": "pasta-turkey-ragu-carrot",
+   "title": "Pasta with light turkey ragù",
+   "cuisine": "italian",
+   "region": "Emilia-Romagna",
+   "kind": "pasta",
+   "minutes": 40,
+   "difficulty": "easy",
+   "technique": "simmer",
+   "moods": [
+    "warm",
+    "comfort",
+    "high_protein"
+   ],
+   "foods": [
+    "dry_pasta",
+    "turkey",
+    "carrot",
+    "celery",
+    "onion",
+    "passata"
+   ],
+   "extras": [
+    "rosemary"
+   ],
+   "swaps": [
+    {
+     "from": "turkey",
+     "to": "minced_beef"
+    }
+   ],
+   "diets": [
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "celery",
+    "gluten"
+   ],
+   "steps": [
+    "Soften the finely diced onion, carrot and celery in oil for 8 minutes.",
+    "Add the finely chopped turkey and cook 6 minutes, breaking it up, until no pink is left.",
+    "Add the passata and rosemary and simmer 20 minutes.",
+    "Boil the pasta, drain and toss with the ragù."
+   ],
+   "photo_key": "pasta_turkey_ragu_carrot"
+  },
+  {
+   "id": "pasta-peppers-tuna-olives",
+   "title": "Pasta with peppers, tuna and olives",
+   "cuisine": "italian",
+   "region": "Calabria",
+   "kind": "pasta",
+   "minutes": 25,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "warm",
+    "zesty"
+   ],
+   "foods": [
+    "dry_pasta",
+    "bell_pepper",
+    "tuna_tin",
+    "olives",
+    "onion",
+    "lemon"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "tuna_tin",
+     "to": "chickpeas"
+    }
+   ],
+   "diets": [
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "fish",
+    "gluten"
+   ],
+   "steps": [
+    "Cook the sliced peppers and onion in oil over medium heat for 12 minutes until soft and sweet.",
+    "Boil the pasta.",
+    "Add the drained tuna and olives to the peppers for 2 minutes.",
+    "Toss with the pasta, lemon zest and a splash of its water."
+   ],
+   "photo_key": "pasta_peppers_tuna_olives"
+  },
+  {
+   "id": "pasta-prawns-peas-lemon",
+   "title": "Pasta with prawns, peas and lemon",
+   "cuisine": "italian",
+   "region": "Liguria",
+   "kind": "pasta",
+   "minutes": 20,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "fresh",
+    "quick",
+    "light"
+   ],
+   "foods": [
+    "dry_pasta",
+    "prawns",
+    "peas",
+    "rocket",
+    "lemon",
+    "garlic"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "prawns",
+     "to": "salmon"
+    }
+   ],
+   "diets": [
+    "pescatarian",
+    "halal"
+   ],
+   "allergens": [
+    "crustaceans",
+    "gluten"
+   ],
+   "steps": [
+    "Boil the pasta, adding the peas for the last 3 minutes.",
+    "Cook the prawns with the garlic in oil for 3 to 4 minutes until pink outside and opaque all the way through.",
+    "Toss with the pasta, peas, lemon juice and a splash of the water, then fold in the rocket."
+   ],
+   "photo_key": "pasta_prawns_peas_lemon"
+  },
+  {
+   "id": "pasta-aubergine-lentil-ragu",
+   "title": "Pasta with aubergine and lentil ragù",
+   "cuisine": "italian",
+   "region": "Sicily",
+   "kind": "pasta",
+   "minutes": 40,
+   "difficulty": "easy",
+   "technique": "simmer",
+   "moods": [
+    "warm",
+    "hearty",
+    "comfort"
+   ],
+   "foods": [
+    "dry_pasta",
+    "aubergine",
+    "lentils",
+    "mushroom",
+    "carrot",
+    "passata"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "lentils",
+     "to": "minced_beef"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "vegan",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "gluten"
+   ],
+   "steps": [
+    "Simmer the lentils in water for 20 minutes until tender; drain.",
+    "Cook the diced aubergine, mushrooms and carrot in oil for 12 minutes until soft.",
+    "Add the passata and lentils and simmer 10 minutes.",
+    "Boil the pasta and toss with the ragù."
+   ],
+   "photo_key": "pasta_aubergine_lentil_ragu"
+  },
+  {
+   "id": "pasta-e-patate-peas",
+   "title": "Pasta, potato and pea soup",
+   "cuisine": "italian",
+   "region": "Campania",
+   "kind": "soup",
+   "minutes": 35,
+   "difficulty": "easy",
+   "technique": "simmer",
+   "moods": [
+    "warm",
+    "comfort",
+    "cosy"
+   ],
+   "foods": [
+    "dry_pasta",
+    "potato",
+    "peas",
+    "carrot",
+    "celery",
+    "pecorino"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "peas",
+     "to": "beans"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "celery",
+    "gluten",
+    "milk"
+   ],
+   "steps": [
+    "Soften the diced carrot and celery in oil for 5 minutes.",
+    "Add the small potato cubes and water to cover well; simmer 12 minutes.",
+    "Add short pasta and cook until tender, stirring often, with the peas in for the last 4 minutes.",
+    "Rest 2 minutes and stir in the pecorino."
+   ],
+   "photo_key": "pasta_e_patate_peas"
+  },
+  {
+   "id": "spaghetti-courgette-egg-light",
+   "title": "Spaghetti with courgettes and egg",
+   "cuisine": "italian",
+   "region": "Lazio",
+   "kind": "pasta",
+   "minutes": 25,
+   "difficulty": "medium",
+   "technique": "pan",
+   "moods": [
+    "warm",
+    "light"
+   ],
+   "foods": [
+    "dry_pasta",
+    "courgette",
+    "eggs",
+    "pecorino",
+    "basil"
+   ],
+   "extras": [
+    "black pepper"
+   ],
+   "swaps": [
+    {
+     "from": "pecorino",
+     "to": "parmesan"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "eggs",
+    "gluten",
+    "milk"
+   ],
+   "steps": [
+    "Cook thin courgette slices in oil for 10 minutes until golden.",
+    "Boil the pasta; keep some of the water.",
+    "Beat the eggs with the pecorino and pepper.",
+    "Toss the pasta with the courgettes over low heat, add the egg and stir for 2 minutes until the egg is fully cooked and clings to the pasta, loosening with a little water; finish with basil."
+   ],
+   "photo_key": "spaghetti_courgette_egg_light"
+  },
+  {
+   "id": "pasta-fredda-green-beans-mozzarella",
+   "title": "Cold pasta with green beans, tomato and mozzarella",
+   "cuisine": "italian",
+   "region": "Campania",
+   "kind": "salad",
+   "minutes": 20,
+   "difficulty": "easy",
+   "technique": "boil",
+   "moods": [
+    "cold",
+    "fresh",
+    "quick"
+   ],
+   "foods": [
+    "dry_pasta",
+    "green_beans",
+    "cherry_tomato",
+    "mozzarella",
+    "basil",
+    "olives"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "mozzarella",
+     "to": "tuna_tin"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "gluten",
+    "milk"
+   ],
+   "steps": [
+    "Boil short pasta, adding the cut green beans for the last 6 minutes; drain and cool under cold water.",
+    "Halve the tomatoes and cube the mozzarella.",
+    "Toss everything with olives, torn basil and olive oil."
+   ],
+   "photo_key": "pasta_fredda_green_beans_mozzarella"
+  },
+  {
+   "id": "gnocchi-tomato-spinach-beans",
+   "title": "Gnocchi with tomato, spinach and white beans",
+   "cuisine": "italian",
+   "region": "Tuscany",
+   "kind": "gnocchi",
+   "minutes": 20,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "warm",
+    "quick",
+    "comfort"
+   ],
+   "foods": [
+    "gnocchi",
+    "spinach",
+    "beans",
+    "chopped_tomatoes",
+    "garlic"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "beans",
+     "to": "chickpeas"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "vegan",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "gluten"
+   ],
+   "steps": [
+    "Warm the garlic in oil, add the tomatoes and simmer 8 minutes.",
+    "Add the beans and spinach and cook until the spinach wilts.",
+    "Boil the gnocchi until they float, lift them into the sauce and stir gently."
+   ],
+   "photo_key": "gnocchi_tomato_spinach_beans"
+  },
+  {
+   "id": "gnocchi-mushroom-chicken",
+   "title": "Gnocchi with chicken, mushrooms and peas",
+   "cuisine": "italian",
+   "region": "Veneto",
+   "kind": "gnocchi",
+   "minutes": 25,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "warm",
+    "comfort",
+    "filling"
+   ],
+   "foods": [
+    "gnocchi",
+    "chicken_breast",
+    "mushroom",
+    "peas",
+    "onion",
+    "parsley"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "chicken_breast",
+     "to": "turkey"
+    }
+   ],
+   "diets": [
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "gluten"
+   ],
+   "steps": [
+    "Cook the diced chicken in oil for 6 minutes until cooked through; lift out.",
+    "Cook the sliced mushrooms and onion for 8 minutes until golden.",
+    "Boil the gnocchi with the peas until the gnocchi float.",
+    "Toss everything together with a splash of the water and the parsley."
+   ],
+   "photo_key": "gnocchi_mushroom_chicken"
+  },
+  {
+   "id": "risotto-fennel-salmon",
+   "title": "Risotto with fennel and salmon",
+   "cuisine": "italian",
+   "region": "Veneto",
+   "kind": "risotto",
+   "minutes": 35,
+   "difficulty": "medium",
+   "technique": "simmer",
+   "moods": [
+    "warm",
+    "light"
+   ],
+   "foods": [
+    "rice",
+    "fennel",
+    "salmon",
+    "onion",
+    "lemon",
+    "stock"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "salmon",
+     "to": "prawns"
+    }
+   ],
+   "diets": [
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "celery",
+    "fish",
+    "gluten"
+   ],
+   "steps": [
+    "Soften the thinly sliced fennel and onion in oil for 8 minutes.",
+    "Add the rice and toast 1 minute, then add hot stock a ladle at a time, stirring, for 16 minutes.",
+    "Add the salmon in small cubes and cook 4 minutes until it is opaque all the way through and the rice is tender.",
+    "Finish with lemon zest."
+   ],
+   "photo_key": "risotto_fennel_salmon"
+  },
+  {
+   "id": "risotto-spinach-lentils",
+   "title": "Risotto with spinach and lentils",
+   "cuisine": "italian",
+   "region": "Umbria",
+   "kind": "risotto",
+   "minutes": 40,
+   "difficulty": "easy",
+   "technique": "simmer",
+   "moods": [
+    "warm",
+    "hearty",
+    "cosy"
+   ],
+   "foods": [
+    "rice",
+    "spinach",
+    "lentils",
+    "carrot",
+    "onion",
+    "parmesan",
+    "stock"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "spinach",
+     "to": "cabbage"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "celery",
+    "gluten",
+    "milk"
+   ],
+   "steps": [
+    "Simmer the lentils in water for 20 minutes until tender; drain.",
+    "Soften the diced onion and carrot in oil for 6 minutes, add the rice and toast 1 minute.",
+    "Add hot stock a ladle at a time, stirring, until the rice is tender, about 18 minutes.",
+    "Stir in the lentils, spinach and parmesan until the spinach wilts."
+   ],
+   "photo_key": "risotto_spinach_lentils"
+  },
+  {
+   "id": "baked-fish-potato-crust-tomato",
+   "title": "Baked fish with sliced potatoes and cherry tomatoes",
+   "cuisine": "italian",
+   "region": "Puglia",
+   "kind": "fish_plate",
+   "minutes": 45,
+   "difficulty": "easy",
+   "technique": "oven",
+   "moods": [
+    "warm",
+    "comfort"
+   ],
+   "foods": [
+    "white_fish",
+    "potato",
+    "cherry_tomato",
+    "olives",
+    "salad_leaves"
+   ],
+   "extras": [
+    "oregano"
+   ],
+   "swaps": [
+    {
+     "from": "white_fish",
+     "to": "salmon"
+    }
+   ],
+   "diets": [
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "fish"
+   ],
+   "steps": [
+    "Slice the potatoes very thinly, toss with oil and oregano and bake in a dish at 200°C for 25 minutes.",
+    "Lay the fish on top with the halved tomatoes and olives.",
+    "Bake 14 minutes until the fish flakes easily and serve with the leaves."
+   ],
+   "photo_key": "baked_fish_potato_crust_tomato"
+  },
+  {
+   "id": "fish-livornese-beans",
+   "title": "White fish Livorno style with beans and greens",
+   "cuisine": "italian",
+   "region": "Tuscany",
+   "kind": "fish_plate",
+   "minutes": 25,
+   "difficulty": "easy",
+   "technique": "simmer",
+   "moods": [
+    "warm",
+    "zesty",
+    "high_protein"
+   ],
+   "foods": [
+    "white_fish",
+    "chopped_tomatoes",
+    "beans",
+    "spinach",
+    "garlic",
+    "olives"
+   ],
+   "extras": [
+    "chilli flakes"
+   ],
+   "swaps": [
+    {
+     "from": "beans",
+     "to": "chickpeas"
+    }
+   ],
+   "diets": [
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "fish"
+   ],
+   "steps": [
+    "Warm the garlic and chilli in oil, add the tomatoes and olives and simmer 8 minutes.",
+    "Stir in the beans and spinach.",
+    "Nestle in the fish, cover and cook 7 minutes until it flakes easily."
+   ],
+   "photo_key": "fish_livornese_beans"
+  },
+  {
+   "id": "chicken-caponata",
+   "title": "Chicken with aubergine and tomato caponata",
+   "cuisine": "italian",
+   "region": "Sicily",
+   "kind": "meat_plate",
+   "minutes": 40,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "warm",
+    "zesty"
+   ],
+   "foods": [
+    "chicken_breast",
+    "aubergine",
+    "celery",
+    "tomato",
+    "olives",
+    "vinegar"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "chicken_breast",
+     "to": "turkey"
+    }
+   ],
+   "diets": [
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "celery",
+    "sulphites"
+   ],
+   "steps": [
+    "Cook the diced aubergine in oil for 12 minutes until soft and golden; lift out.",
+    "Cook the sliced celery 5 minutes, add the chopped tomato and olives and simmer 10 minutes.",
+    "Return the aubergine with a spoon of vinegar.",
+    "Cook the chicken in a hot pan for 6 minutes a side until cooked through, slice and serve with the caponata."
+   ],
+   "photo_key": "chicken_caponata"
+  },
+  {
+   "id": "turkey-rolls-spinach-carrot",
+   "title": "Turkey rolls with spinach and carrots",
+   "cuisine": "italian",
+   "region": "Piedmont",
+   "kind": "meat_plate",
+   "minutes": 35,
+   "difficulty": "medium",
+   "technique": "simmer",
+   "moods": [
+    "warm",
+    "light"
+   ],
+   "foods": [
+    "turkey",
+    "spinach",
+    "carrot",
+    "soft_cheese",
+    "onion",
+    "stock"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "soft_cheese",
+     "to": "ricotta"
+    }
+   ],
+   "diets": [
+    "halal"
+   ],
+   "allergens": [
+    "celery",
+    "gluten",
+    "milk"
+   ],
+   "steps": [
+    "Wilt the spinach, squeeze it dry and spread it on the thin turkey slices with the soft cheese; roll up and fix with a toothpick.",
+    "Brown the rolls in oil for 4 minutes; lift out.",
+    "Soften the onion and sliced carrots in the same pan for 6 minutes, add the stock and the rolls.",
+    "Cover and simmer 12 minutes until the turkey is cooked through with no pink in the middle."
+   ],
+   "photo_key": "turkey_rolls_spinach_carrot"
+  },
+  {
+   "id": "pork-fennel-apple-pan",
+   "title": "Pork with fennel and apple",
+   "cuisine": "italian",
+   "region": "Trentino-Alto Adige",
+   "kind": "meat_plate",
+   "minutes": 30,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "warm",
+    "cosy"
+   ],
+   "foods": [
+    "pork_loin",
+    "fennel",
+    "apple",
+    "potato",
+    "salad_leaves"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "pork_loin",
+     "to": "chicken_breast"
+    }
+   ],
+   "diets": [],
+   "allergens": [],
+   "steps": [
+    "Boil the halved small potatoes for 15 minutes.",
+    "Cook the pork slices in a hot pan for 3 to 4 minutes a side until cooked through; rest them.",
+    "Cook the sliced fennel and apple in the same pan for 10 minutes until golden, with a splash of water.",
+    "Serve together with the potatoes and leaves."
+   ],
+   "photo_key": "pork_fennel_apple_pan"
+  },
+  {
+   "id": "beef-rocket-beans-tagliata",
+   "title": "Sliced beef with rocket, tomatoes and beans",
+   "cuisine": "italian",
+   "region": "Tuscany",
+   "kind": "meat_plate",
+   "minutes": 20,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "quick",
+    "high_protein",
+    "fresh"
+   ],
+   "foods": [
+    "beef_steak",
+    "rocket",
+    "cherry_tomato",
+    "beans",
+    "parmesan",
+    "vinegar"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "beef_steak",
+     "to": "chicken_breast"
+    }
+   ],
+   "diets": [
+    "halal"
+   ],
+   "allergens": [
+    "milk",
+    "sulphites"
+   ],
+   "steps": [
+    "Cook the steak in a very hot pan for 5 minutes a side until cooked through; rest 5 minutes.",
+    "Warm the beans with the halved tomatoes in the same pan for 3 minutes.",
+    "Slice the beef over the rocket and beans, dress with oil and vinegar and add parmesan shavings."
+   ],
+   "photo_key": "beef_rocket_beans_tagliata"
+  },
+  {
+   "id": "stuffed-peppers-rice-turkey",
+   "title": "Peppers stuffed with rice and turkey",
+   "cuisine": "italian",
+   "region": "Lazio",
+   "kind": "tray_bake",
+   "minutes": 55,
+   "difficulty": "medium",
+   "technique": "oven",
+   "moods": [
+    "warm",
+    "comfort",
+    "filling"
+   ],
+   "foods": [
+    "bell_pepper",
+    "turkey",
+    "rice",
+    "courgette",
+    "passata",
+    "parmesan"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "turkey",
+     "to": "lentils"
+    }
+   ],
+   "diets": [
+    "halal"
+   ],
+   "allergens": [
+    "milk"
+   ],
+   "steps": [
+    "Boil the rice until almost tender; drain.",
+    "Cook the finely chopped turkey and diced courgette in oil for 8 minutes until the turkey shows no pink.",
+    "Mix with the rice and half the passata and fill the halved peppers.",
+    "Spoon over the rest of the passata and the parmesan and bake at 200°C for 30 minutes until the peppers are soft."
+   ],
+   "photo_key": "stuffed_peppers_rice_turkey"
+  },
+  {
+   "id": "stuffed-courgettes-ricotta-peas",
+   "title": "Courgettes stuffed with ricotta and peas",
+   "cuisine": "italian",
+   "region": "Liguria",
+   "kind": "tray_bake",
+   "minutes": 40,
+   "difficulty": "easy",
+   "technique": "oven",
+   "moods": [
+    "warm",
+    "light"
+   ],
+   "foods": [
+    "courgette",
+    "ricotta",
+    "peas",
+    "eggs",
+    "breadcrumbs",
+    "basil"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "ricotta",
+     "to": "soft_cheese"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "eggs",
+    "gluten",
+    "milk"
+   ],
+   "steps": [
+    "Halve the courgettes lengthways and scoop out the middle; bake the shells at 200°C for 10 minutes.",
+    "Chop the scooped flesh and mix with the ricotta, peas, beaten egg and basil.",
+    "Fill the shells, top with breadcrumbs and bake 20 minutes until the filling is fully set."
+   ],
+   "photo_key": "stuffed_courgettes_ricotta_peas"
+  },
+  {
+   "id": "polenta-peperonata-chickpeas",
+   "title": "Polenta with peperonata and chickpeas",
+   "cuisine": "italian",
+   "region": "Lombardy",
+   "kind": "legumes",
+   "minutes": 30,
+   "difficulty": "easy",
+   "technique": "simmer",
+   "moods": [
+    "warm",
+    "comfort"
+   ],
+   "foods": [
+    "bell_pepper",
+    "chickpeas",
+    "onion",
+    "passata",
+    "basil"
+   ],
+   "extras": [
+    "polenta"
+   ],
+   "swaps": [
+    {
+     "from": "chickpeas",
+     "to": "beans"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "vegan",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [],
+   "steps": [
+    "Cook the sliced peppers and onion in oil for 12 minutes until soft.",
+    "Add the passata and chickpeas and simmer 10 minutes.",
+    "Cook quick polenta in simmering water, stirring, for 5 minutes.",
+    "Serve the peperonata over the polenta with basil."
+   ],
+   "photo_key": "polenta_peperonata_chickpeas"
+  },
+  {
+   "id": "umbrian-lentils-poached-egg",
+   "title": "Umbrian lentils with spinach and poached egg",
+   "cuisine": "italian",
+   "region": "Umbria",
+   "kind": "legumes",
+   "minutes": 35,
+   "difficulty": "easy",
+   "technique": "simmer",
+   "moods": [
+    "warm",
+    "cosy",
+    "high_protein"
+   ],
+   "foods": [
+    "lentils",
+    "spinach",
+    "carrot",
+    "celery",
+    "eggs",
+    "tomato_paste"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "eggs",
+     "to": "feta"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "celery",
+    "eggs"
+   ],
+   "steps": [
+    "Soften the diced carrot and celery in oil for 5 minutes with the tomato paste.",
+    "Add the lentils and water and simmer 20 minutes until tender; stir in the spinach.",
+    "Poach the eggs in barely simmering water for 5 minutes until the white and yolk are fully set.",
+    "Serve the eggs on the lentils."
+   ],
+   "photo_key": "umbrian_lentils_poached_egg"
+  },
+  {
+   "id": "zuppa-verde-beans-courgette",
+   "title": "Green soup with courgette, spinach and beans",
+   "cuisine": "italian",
+   "region": "Liguria",
+   "kind": "soup",
+   "minutes": 25,
+   "difficulty": "easy",
+   "technique": "simmer",
+   "moods": [
+    "warm",
+    "light",
+    "fresh"
+   ],
+   "foods": [
+    "courgette",
+    "spinach",
+    "beans",
+    "onion",
+    "stock",
+    "pesto"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "beans",
+     "to": "peas"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "celery",
+    "gluten",
+    "milk",
+    "tree_nuts"
+   ],
+   "steps": [
+    "Soften the onion in oil for 5 minutes, add the diced courgette for 5 more.",
+    "Add the stock and beans and simmer 10 minutes.",
+    "Stir in the spinach until wilted and serve with a spoon of pesto."
+   ],
+   "photo_key": "zuppa_verde_beans_courgette"
+  },
+  {
+   "id": "minestra-fish-fennel-tomato",
+   "title": "Tomato and fennel fish soup",
+   "cuisine": "italian",
+   "region": "Marche",
+   "kind": "soup",
+   "minutes": 30,
+   "difficulty": "easy",
+   "technique": "simmer",
+   "moods": [
+    "warm",
+    "light",
+    "zesty"
+   ],
+   "foods": [
+    "white_fish",
+    "fennel",
+    "chopped_tomatoes",
+    "potato",
+    "garlic",
+    "bread"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "white_fish",
+     "to": "prawns"
+    }
+   ],
+   "diets": [
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "fish",
+    "gluten"
+   ],
+   "steps": [
+    "Soften the sliced fennel and garlic in oil for 8 minutes.",
+    "Add the small potato cubes, tomatoes and water to cover; simmer 14 minutes.",
+    "Add the fish in chunks and cook 5 minutes until it flakes easily.",
+    "Serve with toasted bread."
+   ],
+   "photo_key": "minestra_fish_fennel_tomato"
+  },
+  {
+   "id": "frittata-peppers-potatoes-oven",
+   "title": "Oven frittata with peppers and spinach",
+   "cuisine": "italian",
+   "region": "Basilicata",
+   "kind": "omelette",
+   "minutes": 30,
+   "difficulty": "easy",
+   "technique": "oven",
+   "moods": [
+    "warm",
+    "high_protein"
+   ],
+   "foods": [
+    "eggs",
+    "bell_pepper",
+    "spinach",
+    "feta",
+    "salad_leaves"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "feta",
+     "to": "hard_cheese"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "eggs",
+    "milk"
+   ],
+   "steps": [
+    "Cook the sliced peppers in oil for 10 minutes, then wilt in the spinach.",
+    "Beat the eggs with the crumbled feta and mix with the vegetables in a small oven dish.",
+    "Bake at 190°C for 18 minutes until set all the way through and serve with the leaves."
+   ],
+   "photo_key": "frittata_peppers_potatoes_oven"
+  },
+  {
+   "id": "insalata-chicken-fennel-apple",
+   "title": "Chicken, fennel and apple salad with yogurt dressing",
+   "cuisine": "italian",
+   "region": "Trentino-Alto Adige",
+   "kind": "salad",
+   "minutes": 20,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "fresh",
+    "crunchy",
+    "quick"
+   ],
+   "foods": [
+    "chicken_breast",
+    "fennel",
+    "apple",
+    "greek_yogurt",
+    "salad_leaves",
+    "lemon"
+   ],
+   "extras": [
+    "walnuts"
+   ],
+   "swaps": [
+    {
+     "from": "chicken_breast",
+     "to": "turkey"
+    }
+   ],
+   "diets": [
+    "halal"
+   ],
+   "allergens": [
+    "milk",
+    "tree_nuts"
+   ],
+   "steps": [
+    "Cook the chicken in a pan for 6 minutes a side until cooked through; cool a little and slice.",
+    "Slice the fennel and apple very thinly and toss with lemon juice.",
+    "Mix the yogurt with lemon and oil and dress the leaves, fennel and apple.",
+    "Top with the chicken and chopped walnuts."
+   ],
+   "photo_key": "insalata_chicken_fennel_apple"
+  },
+  {
+   "id": "poulet-provencal-beans",
+   "title": "Provençal chicken with white beans and tomato",
+   "cuisine": "french",
+   "region": "Provence",
+   "kind": "stew",
+   "minutes": 40,
+   "difficulty": "easy",
+   "technique": "simmer",
+   "moods": [
+    "warm",
+    "hearty"
+   ],
+   "foods": [
+    "chicken_thighs",
+    "beans",
+    "chopped_tomatoes",
+    "courgette",
+    "olives",
+    "garlic"
+   ],
+   "extras": [
+    "thyme"
+   ],
+   "swaps": [
+    {
+     "from": "chicken_thighs",
+     "to": "chicken_breast"
+    }
+   ],
+   "diets": [
+    "halal",
+    "kosher"
+   ],
+   "allergens": [],
+   "steps": [
+    "Brown the chicken pieces in oil; lift out.",
+    "Cook the diced courgette and garlic for 5 minutes, then add the tomatoes and thyme.",
+    "Return the chicken, cover and simmer 20 minutes.",
+    "Add the beans and olives for 8 minutes until the chicken is cooked through."
+   ],
+   "photo_key": "poulet_provencal_beans"
+  },
+  {
+   "id": "blanquette-turkey-yogurt",
+   "title": "Light turkey blanquette with carrots and leeks",
+   "cuisine": "french",
+   "region": "Normandy",
+   "kind": "stew",
+   "minutes": 40,
+   "difficulty": "easy",
+   "technique": "simmer",
+   "moods": [
+    "warm",
+    "creamy",
+    "cosy"
+   ],
+   "foods": [
+    "turkey",
+    "carrot",
+    "leek",
+    "mushroom",
+    "rice",
+    "greek_yogurt",
+    "stock"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "greek_yogurt",
+     "to": "cream"
+    }
+   ],
+   "diets": [
+    "halal"
+   ],
+   "allergens": [
+    "celery",
+    "gluten",
+    "milk"
+   ],
+   "steps": [
+    "Simmer the turkey pieces in the stock with the sliced carrots for 15 minutes.",
+    "Add the sliced leeks and mushrooms and cook 10 minutes until the turkey is cooked through.",
+    "Boil the rice.",
+    "Take the stew off the heat, stir in the yogurt and serve over the rice."
+   ],
+   "photo_key": "blanquette_turkey_yogurt"
+  },
+  {
+   "id": "salade-lyonnaise-style-lentils",
+   "title": "Green salad with lentils and hard-boiled egg",
+   "cuisine": "french",
+   "region": "Lyon",
+   "kind": "salad",
+   "minutes": 25,
+   "difficulty": "easy",
+   "technique": "boil",
+   "moods": [
+    "fresh",
+    "high_protein"
+   ],
+   "foods": [
+    "salad_leaves",
+    "lentils",
+    "eggs",
+    "carrot",
+    "mustard",
+    "vinegar"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "lentils",
+     "to": "beans"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "eggs",
+    "mustard",
+    "sulphites"
+   ],
+   "steps": [
+    "Simmer the lentils for 20 minutes until tender; drain.",
+    "Boil the eggs 10 minutes until hard-boiled; cool and quarter.",
+    "Whisk the mustard with vinegar and oil and dress the warm lentils.",
+    "Serve over the leaves with grated carrot and the eggs."
+   ],
+   "photo_key": "salade_lyonnaise_style_lentils"
+  },
+  {
+   "id": "papillote-salmon-leek-carrot",
+   "title": "Salmon parcels with leek and carrot",
+   "cuisine": "french",
+   "region": "Brittany",
+   "kind": "fish_plate",
+   "minutes": 30,
+   "difficulty": "easy",
+   "technique": "oven",
+   "moods": [
+    "warm",
+    "light"
+   ],
+   "foods": [
+    "salmon",
+    "leek",
+    "carrot",
+    "potato",
+    "lemon"
+   ],
+   "extras": [
+    "tarragon"
+   ],
+   "swaps": [
+    {
+     "from": "salmon",
+     "to": "white_fish"
+    }
+   ],
+   "diets": [
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "fish"
+   ],
+   "steps": [
+    "Boil the sliced potatoes for 12 minutes until tender.",
+    "Soften thin strips of leek and carrot in a little oil for 5 minutes.",
+    "Put the vegetables on baking paper, top with the salmon, tarragon and lemon and fold into closed parcels.",
+    "Bake at 200°C for 14 minutes until the salmon flakes easily; serve with the potatoes."
+   ],
+   "photo_key": "papillote_salmon_leek_carrot"
+  },
+  {
+   "id": "gratin-provencal-tian",
+   "title": "Baked courgette, tomato and aubergine with soft cheese (tian)",
+   "cuisine": "french",
+   "region": "Provence",
+   "kind": "tray_bake",
+   "minutes": 50,
+   "difficulty": "easy",
+   "technique": "oven",
+   "moods": [
+    "warm",
+    "light"
+   ],
+   "foods": [
+    "courgette",
+    "tomato",
+    "aubergine",
+    "soft_cheese",
+    "chickpeas",
+    "garlic"
+   ],
+   "extras": [
+    "thyme"
+   ],
+   "swaps": [
+    {
+     "from": "chickpeas",
+     "to": "beans"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "milk"
+   ],
+   "steps": [
+    "Spread the chickpeas and chopped garlic in an oiled oven dish.",
+    "Arrange overlapping slices of courgette, tomato and aubergine on top with oil and thyme.",
+    "Bake at 190°C for 35 minutes until soft.",
+    "Dot with the soft cheese and bake 5 minutes more."
+   ],
+   "photo_key": "gratin_provencal_tian"
+  },
+  {
+   "id": "beef-carrots-french",
+   "title": "Beef braised with carrots",
+   "cuisine": "french",
+   "region": "Burgundy",
+   "kind": "stew",
+   "minutes": 90,
+   "difficulty": "easy",
+   "technique": "slow_cook",
+   "moods": [
+    "warm",
+    "cosy",
+    "hearty"
+   ],
+   "foods": [
+    "beef_steak",
+    "carrot",
+    "mushroom",
+    "celery",
+    "mustard",
+    "bread",
+    "stock"
+   ],
+   "extras": [
+    "thyme"
+   ],
+   "swaps": [
+    {
+     "from": "beef_steak",
+     "to": "chicken_thighs"
+    }
+   ],
+   "diets": [
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "celery",
+    "gluten",
+    "mustard"
+   ],
+   "steps": [
+    "Brown the beef pieces in oil; lift out.",
+    "Cook the mushrooms and sliced celery for 8 minutes.",
+    "Return the beef with the thick carrot slices, thyme and stock; cover and simmer 75 minutes until the beef is cooked through and tender.",
+    "Stir in the mustard and serve with toasted bread."
+   ],
+   "photo_key": "beef_carrots_french"
+  },
+  {
+   "id": "omelette-champignons-salade",
+   "title": "Mushroom omelette with green salad",
+   "cuisine": "french",
+   "region": "Paris",
+   "kind": "omelette",
+   "minutes": 15,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "warm",
+    "quick",
+    "high_protein"
+   ],
+   "foods": [
+    "eggs",
+    "mushroom",
+    "salad_leaves",
+    "hard_cheese",
+    "parsley"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "hard_cheese",
+     "to": "soft_cheese"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "eggs",
+    "milk"
+   ],
+   "steps": [
+    "Cook the sliced mushrooms in oil for 7 minutes until golden.",
+    "Pour in the beaten eggs and cook over medium heat until set all the way through.",
+    "Add the cheese and parsley, fold and serve with the dressed leaves."
+   ],
+   "photo_key": "omelette_champignons_salade"
+  },
+  {
+   "id": "pea-lettuce-chicken-braise",
+   "title": "Chicken with braised peas and lettuce",
+   "cuisine": "french",
+   "region": "Loire",
+   "kind": "meat_plate",
+   "minutes": 30,
+   "difficulty": "easy",
+   "technique": "simmer",
+   "moods": [
+    "fresh",
+    "light"
+   ],
+   "foods": [
+    "chicken_breast",
+    "peas",
+    "salad_leaves",
+    "carrot",
+    "potato",
+    "stock"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "chicken_breast",
+     "to": "salmon"
+    }
+   ],
+   "diets": [
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "celery",
+    "gluten"
+   ],
+   "steps": [
+    "Brown the chicken for 3 minutes a side; lift out.",
+    "Add the thinly sliced carrot, small potato cubes and stock; simmer 10 minutes.",
+    "Return the chicken, cover and cook 10 minutes until cooked through.",
+    "Add the peas and shredded lettuce for 3 minutes."
+   ],
+   "photo_key": "pea_lettuce_chicken_braise"
+  },
+  {
+   "id": "baked-oats-carrot-orange",
+   "title": "Baked oats with carrot and orange",
+   "cuisine": "british",
+   "region": "UK",
+   "kind": "porridge",
+   "minutes": 35,
+   "difficulty": "easy",
+   "technique": "oven",
+   "moods": [
+    "warm",
+    "sweet",
+    "cosy"
+   ],
+   "foods": [
+    "oats",
+    "carrot",
+    "orange",
+    "eggs",
+    "yogurt",
+    "honey"
+   ],
+   "extras": [
+    "cinnamon"
+   ],
+   "swaps": [
+    {
+     "from": "honey",
+     "to": "banana"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "eggs",
+    "gluten",
+    "milk"
+   ],
+   "steps": [
+    "Mix the oats with the yogurt, beaten egg, honey and cinnamon.",
+    "Fold in the grated carrot and the orange zest and juice and spread in a small oven dish.",
+    "Bake at 180°C for 25 minutes until set and golden."
+   ],
+   "photo_key": "baked_oats_carrot_orange"
+  },
+  {
+   "id": "strawberry-kiwi-oat-yogurt-jar",
+   "title": "Strawberry and kiwi yogurt jar with toasted oats",
+   "cuisine": "scandinavian",
+   "region": "Sweden",
+   "kind": "porridge",
+   "minutes": 10,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "cold",
+    "fresh",
+    "quick",
+    "sweet"
+   ],
+   "foods": [
+    "greek_yogurt",
+    "strawberries",
+    "kiwi",
+    "oats"
+   ],
+   "extras": [
+    "pumpkin seeds"
+   ],
+   "swaps": [
+    {
+     "from": "greek_yogurt",
+     "to": "yogurt"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "gluten",
+    "milk"
+   ],
+   "steps": [
+    "Toast the oats and seeds in a dry pan for 4 minutes; cool.",
+    "Layer the yogurt with sliced strawberries and kiwi in a jar.",
+    "Top with the oats just before eating so they stay crunchy."
+   ],
+   "photo_key": "strawberry_kiwi_oat_yogurt_jar"
+  },
+  {
+   "id": "orange-oat-porridge-walnut",
+   "title": "Orange and banana porridge with walnuts",
+   "cuisine": "british",
+   "region": "UK",
+   "kind": "porridge",
+   "minutes": 10,
+   "difficulty": "easy",
+   "technique": "simmer",
+   "moods": [
+    "warm",
+    "quick",
+    "sweet"
+   ],
+   "foods": [
+    "oats",
+    "milk",
+    "orange",
+    "banana"
+   ],
+   "extras": [
+    "walnuts"
+   ],
+   "swaps": [
+    {
+     "from": "milk",
+     "to": "yogurt"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "gluten",
+    "milk",
+    "tree_nuts"
+   ],
+   "steps": [
+    "Simmer the oats in the milk for 5 minutes, stirring.",
+    "Stir in the mashed banana and a little orange zest.",
+    "Top with orange pieces and chopped walnuts."
+   ],
+   "photo_key": "orange_oat_porridge_walnut"
+  },
+  {
+   "id": "mushroom-tomato-egg-toast",
+   "title": "Tomato and mushroom breakfast with egg on toast",
+   "cuisine": "british",
+   "region": "UK",
+   "kind": "eggs",
+   "minutes": 15,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "warm",
+    "quick",
+    "high_protein"
+   ],
+   "foods": [
+    "eggs",
+    "mushroom",
+    "tomato",
+    "sliced_bread",
+    "parsley"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "eggs",
+     "to": "beans"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "eggs",
+    "gluten"
+   ],
+   "steps": [
+    "Cook the halved tomatoes and sliced mushrooms in oil for 7 minutes.",
+    "Fry the eggs with a lid on until the white and yolk are fully set.",
+    "Serve on toasted wholegrain bread with parsley."
+   ],
+   "photo_key": "mushroom_tomato_egg_toast"
+  },
+  {
+   "id": "egg-bites-courgette-feta",
+   "title": "Baked egg bites with courgette and feta",
+   "cuisine": "greek",
+   "region": "Greece",
+   "kind": "eggs",
+   "minutes": 30,
+   "difficulty": "easy",
+   "technique": "oven",
+   "moods": [
+    "warm",
+    "high_protein"
+   ],
+   "foods": [
+    "eggs",
+    "courgette",
+    "feta",
+    "spinach"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "feta",
+     "to": "hard_cheese"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "eggs",
+    "milk"
+   ],
+   "steps": [
+    "Grate the courgette, squeeze it dry and mix with chopped spinach and crumbled feta.",
+    "Divide between oiled muffin moulds and pour over the beaten eggs.",
+    "Bake at 180°C for 20 minutes until fully set."
+   ],
+   "photo_key": "egg_bites_courgette_feta"
+  },
+  {
+   "id": "apple-cinnamon-oat-pancakes",
+   "title": "Apple and oat pancakes",
+   "cuisine": "german",
+   "region": "Germany",
+   "kind": "pancakes",
+   "minutes": 20,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "warm",
+    "sweet",
+    "quick"
+   ],
+   "foods": [
+    "oats",
+    "eggs",
+    "apple",
+    "milk"
+   ],
+   "extras": [
+    "cinnamon"
+   ],
+   "swaps": [
+    {
+     "from": "milk",
+     "to": "yogurt"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "eggs",
+    "gluten",
+    "milk"
+   ],
+   "steps": [
+    "Blend the oats with the eggs, milk and cinnamon and rest 5 minutes.",
+    "Stir in the grated apple.",
+    "Cook small pancakes over medium heat for 3 minutes a side until set all the way through."
+   ],
+   "photo_key": "apple_cinnamon_oat_pancakes"
+  },
+  {
+   "id": "bean-breakfast-toast-tomato",
+   "title": "Garlicky white beans and spinach on toast",
+   "cuisine": "italian",
+   "region": "Tuscany",
+   "kind": "toast",
+   "minutes": 15,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "warm",
+    "quick",
+    "filling"
+   ],
+   "foods": [
+    "beans",
+    "spinach",
+    "cherry_tomato",
+    "garlic",
+    "bread"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "beans",
+     "to": "chickpeas"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "vegan",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "gluten"
+   ],
+   "steps": [
+    "Warm the garlic in oil, add the halved tomatoes and cook 4 minutes.",
+    "Add the beans, mash a few, then stir in the spinach until wilted.",
+    "Spoon over toasted wholegrain bread."
+   ],
+   "photo_key": "bean_breakfast_toast_tomato"
+  },
+  {
+   "id": "carrot-hummus-feta-sandwich",
+   "title": "Hummus, grated carrot and feta sandwich",
+   "cuisine": "middle_eastern",
+   "region": "Levant",
+   "kind": "sandwich",
+   "minutes": 10,
+   "difficulty": "easy",
+   "technique": "no_cook",
+   "moods": [
+    "fresh",
+    "quick",
+    "crunchy"
+   ],
+   "foods": [
+    "hummus",
+    "carrot",
+    "feta",
+    "salad_leaves",
+    "sliced_bread"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "feta",
+     "to": "eggs"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "gluten",
+    "milk",
+    "sesame"
+   ],
+   "steps": [
+    "Spread the hummus on two slices of wholegrain bread.",
+    "Add the grated carrot, crumbled feta and leaves.",
+    "Press together and cut in half."
+   ],
+   "photo_key": "carrot_hummus_feta_sandwich"
+  },
+  {
+   "id": "tuna-celery-apple-sandwich",
+   "title": "Tuna, celery and apple sandwich",
+   "cuisine": "american",
+   "region": "US",
+   "kind": "sandwich",
+   "minutes": 10,
+   "difficulty": "easy",
+   "technique": "no_cook",
+   "moods": [
+    "fresh",
+    "quick",
+    "crunchy"
+   ],
+   "foods": [
+    "tuna_tin",
+    "celery",
+    "apple",
+    "greek_yogurt",
+    "sliced_bread",
+    "mustard"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "tuna_tin",
+     "to": "chickpeas"
+    }
+   ],
+   "diets": [
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "celery",
+    "fish",
+    "gluten",
+    "milk",
+    "mustard"
+   ],
+   "steps": [
+    "Mix the drained tuna with the yogurt and mustard.",
+    "Stir in the finely diced celery and apple.",
+    "Fill slices of wholegrain bread."
+   ],
+   "photo_key": "tuna_celery_apple_sandwich"
+  },
+  {
+   "id": "chicken-avocado-tomato-sandwich",
+   "title": "Chicken, avocado and tomato sandwich",
+   "cuisine": "american",
+   "region": "US",
+   "kind": "sandwich",
+   "minutes": 20,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "fresh",
+    "quick",
+    "filling"
+   ],
+   "foods": [
+    "chicken_breast",
+    "avocado",
+    "tomato",
+    "salad_leaves",
+    "bread",
+    "lemon"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "chicken_breast",
+     "to": "eggs"
+    }
+   ],
+   "diets": [
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "gluten"
+   ],
+   "steps": [
+    "Cook the thinly sliced chicken in a pan for 3 minutes a side until cooked through.",
+    "Mash the avocado with lemon and spread on toasted bread.",
+    "Fill with the chicken, sliced tomato and leaves."
+   ],
+   "photo_key": "chicken_avocado_tomato_sandwich"
+  },
+  {
+   "id": "roast-veg-mozzarella-ciabatta",
+   "title": "Grilled courgette, pepper and mozzarella sandwich",
+   "cuisine": "italian",
+   "region": "Campania",
+   "kind": "sandwich",
+   "minutes": 20,
+   "difficulty": "easy",
+   "technique": "grill",
+   "moods": [
+    "warm",
+    "quick",
+    "smoky"
+   ],
+   "foods": [
+    "courgette",
+    "bell_pepper",
+    "mozzarella",
+    "bread",
+    "basil"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "mozzarella",
+     "to": "hummus"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "gluten",
+    "milk"
+   ],
+   "steps": [
+    "Grill the courgette and pepper slices in a hot ridged pan for 4 minutes a side.",
+    "Layer in the bread with the sliced mozzarella, basil and a little oil.",
+    "Press in the hot pan for 2 minutes a side."
+   ],
+   "photo_key": "roast_veg_mozzarella_ciabatta"
+  },
+  {
+   "id": "salmon-egg-potato-lunch-box",
+   "title": "Salmon, egg and green bean lunch box",
+   "cuisine": "french",
+   "region": "Nice",
+   "kind": "bowl",
+   "minutes": 25,
+   "difficulty": "easy",
+   "technique": "boil",
+   "moods": [
+    "cold",
+    "fresh",
+    "high_protein"
+   ],
+   "foods": [
+    "salmon",
+    "eggs",
+    "green_beans",
+    "potato",
+    "mustard"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "salmon",
+     "to": "tuna_tin"
+    }
+   ],
+   "diets": [
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "eggs",
+    "fish",
+    "mustard"
+   ],
+   "steps": [
+    "Boil the cubed potatoes 12 minutes, adding the green beans for the last 5; drain.",
+    "Boil the eggs 10 minutes until hard-boiled; cool and quarter.",
+    "Cook the salmon 4 minutes a side until it flakes easily; cool.",
+    "Pack together with a mustard and oil dressing."
+   ],
+   "photo_key": "salmon_egg_potato_lunch_box"
+  },
+  {
+   "id": "couscous-chickpea-orange-carrot",
+   "title": "Couscous with chickpeas, carrot and orange",
+   "cuisine": "north_african",
+   "region": "Morocco",
+   "kind": "salad",
+   "minutes": 15,
+   "difficulty": "easy",
+   "technique": "no_cook",
+   "moods": [
+    "cold",
+    "quick",
+    "zesty"
+   ],
+   "foods": [
+    "couscous",
+    "chickpeas",
+    "carrot",
+    "orange",
+    "parsley",
+    "lemon"
+   ],
+   "extras": [
+    "cumin"
+   ],
+   "swaps": [
+    {
+     "from": "chickpeas",
+     "to": "lentils"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "vegan",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "gluten"
+   ],
+   "steps": [
+    "Pour boiling water over the couscous with the cumin, cover 5 minutes and fluff.",
+    "Stir in the chickpeas, grated carrot, orange pieces and parsley.",
+    "Dress with lemon juice and oil."
+   ],
+   "photo_key": "couscous_chickpea_orange_carrot"
+  },
+  {
+   "id": "rice-salad-eggs-peas-cucumber",
+   "title": "Rice salad with egg, peas and cucumber",
+   "cuisine": "italian",
+   "region": "Lombardy",
+   "kind": "salad",
+   "minutes": 25,
+   "difficulty": "easy",
+   "technique": "boil",
+   "moods": [
+    "cold",
+    "fresh"
+   ],
+   "foods": [
+    "rice",
+    "eggs",
+    "peas",
+    "cucumber",
+    "cherry_tomato",
+    "olives"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "eggs",
+     "to": "tuna_tin"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "eggs"
+   ],
+   "steps": [
+    "Boil the rice with the peas in for the last 4 minutes; cool under cold water.",
+    "Boil the eggs 10 minutes until hard-boiled; cool and chop.",
+    "Mix with the diced cucumber, halved tomatoes, olives and oil."
+   ],
+   "photo_key": "rice_salad_eggs_peas_cucumber"
+  },
+  {
+   "id": "broccoli-chickpea-crunch-salad",
+   "title": "Crunchy broccoli, chickpea and apple salad",
+   "cuisine": "american",
+   "region": "US",
+   "kind": "salad",
+   "minutes": 15,
+   "difficulty": "easy",
+   "technique": "no_cook",
+   "moods": [
+    "cold",
+    "crunchy",
+    "quick"
+   ],
+   "foods": [
+    "broccoli",
+    "chickpeas",
+    "apple",
+    "yogurt",
+    "lemon"
+   ],
+   "extras": [
+    "sunflower seeds"
+   ],
+   "swaps": [
+    {
+     "from": "chickpeas",
+     "to": "chicken_breast"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "milk"
+   ],
+   "steps": [
+    "Cut the broccoli into very small florets, pour over boiling water for 1 minute and drain.",
+    "Mix the yogurt with lemon, salt and oil.",
+    "Toss with the broccoli, chickpeas, diced apple and seeds."
+   ],
+   "photo_key": "broccoli_chickpea_crunch_salad"
+  },
+  {
+   "id": "leek-potato-white-fish-chowder",
+   "title": "Fish, leek and potato chowder",
+   "cuisine": "irish",
+   "region": "Ireland",
+   "kind": "soup",
+   "minutes": 30,
+   "difficulty": "easy",
+   "technique": "simmer",
+   "moods": [
+    "warm",
+    "creamy",
+    "comfort"
+   ],
+   "foods": [
+    "white_fish",
+    "leek",
+    "potato",
+    "milk",
+    "peas"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "white_fish",
+     "to": "salmon"
+    }
+   ],
+   "diets": [
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "fish",
+    "milk"
+   ],
+   "steps": [
+    "Soften the sliced leeks in oil for 6 minutes.",
+    "Add the potato cubes and water to cover; simmer 12 minutes.",
+    "Add the milk, peas and fish in chunks and simmer gently 6 minutes until the fish flakes easily."
+   ],
+   "photo_key": "leek_potato_white_fish_chowder"
+  }
+ ]
+}

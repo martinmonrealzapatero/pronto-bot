@@ -456,6 +456,9 @@ export const T = {
   lowWhich: (food: string) => `Which ${food} is running low?`,
   healthConcern:
     "I can't give health advice, so I'm not the right one to ask about this. Please check with a doctor or pharmacist, or call 112 in an emergency.",
+  // Before plain, gentle ideas (Martin, 18 Dec). Doesn't repeat what they said.
+  gentleLead:
+    "Plain and simple it is. I can't give health advice, so if anything is worrying you, check with a doctor or pharmacist, or call 112 in an emergency.",
   frozenSince: (when: string) => `frozen ${when}`,
   defrostingMark: "defrosting",
   freezerQuestionFailed: "I couldn't answer that just now. Please try again in a moment, or check the pack.",

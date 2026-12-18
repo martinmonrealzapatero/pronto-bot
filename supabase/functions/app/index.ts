@@ -37,6 +37,7 @@ import { planFor } from "../_shared/plan.ts";
 import { latestSuggestionToday, minutesAsked, sendIdeas } from "../_shared/meals.ts";
 import { quickMinutes } from "../_shared/scoring.ts";
 import { T } from "../_shared/texts.ts";
+import { needOf, needsCare } from "../_shared/feeling.ts";
 import { exportData } from "../_shared/owner.ts";
 import { beliefs, chanceOf, clearAskKeyboard, confirmGone, confirmHave, quickCheck } from "../_shared/belief.ts";
 import { checkRounds, MAX_CHECK_ROUNDS } from "../_shared/check-rounds.ts";
@@ -463,6 +464,8 @@ Deno.serve(async (req) => {
           const request = mood === "quick" ? `Something quick, ready in about ${quickMinutes(p?.weekday_cook_minutes ?? 30)} minutes.`
             : mood === "light" ? "Something light and fresh."
             : typed ? `What I want: ${typed}` : undefined;
+          // Warning signs get the doctor message, never dishes (feeling.ts).
+          if (typed && needsCare(typed)) return json({ error: T.healthConcern }, 422);
           await logEvent(pid, "app_dishes_asked", { when, mood });
           const out = await inAppRequest(() => sendIdeas(p as any, when === "lunch" || when === "lunch_today" ? "lunch" : "dinner", {
             ...(request ? { request } : {}),
@@ -488,6 +491,8 @@ Deno.serve(async (req) => {
         const withData = (d: string) => msgs.filter((m) => m.buttons.flat().some((b) => b.data === d)).map((m) => m.id).pop() ?? null;
         return json({
           feed: newIds.length ? await feed(pid, newIds) : [],
+          // Shown once above the dishes, never stored (feeling.ts).
+          tip: ask && needOf(String(ask.mood) === "custom" ? String(ask.text ?? "") : "") ? T.gentleLead : null,
           dishes: {
             id: s.id, slot: s.slot, servings: s.servings, outcome: s.outcome, chosen: s.tapped_option,
             ideas_msg: withData(`s:${s.id}:1`), recipe_msg: withData(`k:${s.id}:cooked`),

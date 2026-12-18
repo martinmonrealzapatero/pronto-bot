@@ -4,7 +4,13 @@
 // on one (and says which) or invent its own. Pure: no database, tested in
 // tools/recipes/base.test.ts. Safety stays in code: a recipe that names anything
 // on the person's blocklist is never listed, and every idea is checked again after.
+//
+// Recipes are SKELETONS, not fixed lists (Martin, 18 Dec): each food plays a part (a quick
+// veg, a white fish, something creamy) and any food of theirs that plays the same part can
+// take its place, soonest to expire first. What must stay is the shape of the dish: its
+// method, seasoning and the result it aims for.
 import { FOOD_KEYS } from "./food-keys.ts";
+import { type Need, skeletonFits } from "./feeling.ts";
 
 export type BaseRecipe = {
   id: string; title: string; cuisine: string; kind: string; minutes: number;
@@ -21,14 +27,57 @@ export type BaseAsk = {
   isOut: (text: string) => boolean; // blocklist and refusals, in code
   allergenWord: (tag: string) => string; // a word the blocklist uses for this allergen
   day: string; // YYYY-MM-DD, so ties rotate from day to day
+  need?: Need | null; // how they feel, as a style of food (feeling.ts)
 };
-export type BasePick = { recipe: BaseRecipe; have: { key: string; index: number }[]; missing: string[]; score: number };
+export type StandIn = { key: string; index: number; by: string };
+export type BasePick = { recipe: BaseRecipe; have: { key: string; index: number }[]; standIns: StandIn[]; missing: string[]; score: number };
 
 // Foods a recipe uses in small amounts: not counted as missing (the model leaves them out if absent).
 const BASICS = new Set([
   "garlic", "onion", "lemon", "basil", "parsley", "butter", "stock", "flour", "sugar", "soy_sauce", "mayonnaise",
   "mustard", "honey", "tomato_paste", "vinegar", "white_wine", "breadcrumbs",
 ]);
+// The parts foods play. Two foods in the same group can stand in for each other.
+export const PARTS: Record<string, string[]> = {
+  "quick veg": ["courgette", "bell_pepper", "mushroom", "green_beans", "broccoli", "cauliflower", "peas", "aubergine", "fennel", "leek"],
+  "cooking greens": ["spinach", "cabbage", "rocket"],
+  "salad leaves": ["salad_leaves", "rocket", "spinach"],
+  "root veg": ["potato", "carrot", "pumpkin"],
+  "soup base veg": ["carrot", "celery", "fennel", "leek"],
+  "crisp salad veg": ["cucumber", "fennel", "celery", "bell_pepper", "carrot"],
+  "fresh tomato": ["tomato", "cherry_tomato"],
+  "tomato sauce": ["passata", "chopped_tomatoes", "tomato", "cherry_tomato"],
+  "fruit": ["apple", "orange", "strawberries", "kiwi", "banana"],
+  "white meat": ["chicken_breast", "chicken_thighs", "turkey", "pork_loin"],
+  "mince": ["minced_beef", "burger", "sausage"],
+  "beef": ["beef_steak", "minced_beef"],
+  "fish": ["salmon", "white_fish", "prawns"],
+  "ready fish": ["tuna_tin", "smoked_salmon"],
+  "pulses": ["chickpeas", "beans", "lentils"],
+  "cold cuts": ["ham", "prosciutto", "speck", "salami", "mortadella", "bresaola"],
+  "cooking ham": ["pancetta", "speck", "ham", "sausage"],
+  "something creamy": ["ricotta", "soft_cheese", "mascarpone", "greek_yogurt", "yogurt", "cream"],
+  "melting cheese": ["mozzarella", "hard_cheese", "brie", "gorgonzola", "soft_cheese"],
+  "cheese on top": ["parmesan", "pecorino", "hard_cheese", "feta"],
+  "fresh cheese": ["feta", "mozzarella", "ricotta", "brie"],
+  "pasta": ["dry_pasta", "fresh_pasta", "gnocchi"],
+  "grain": ["rice", "couscous"],
+  "bread": ["bread", "sliced_bread", "flatbread"],
+};
+// In these kinds most veg is eaten raw, so cooking veg can't stand in.
+const RAW_KINDS = new Set(["salad", "sandwich", "wrap", "toast", "dip"]);
+const COOKED_PARTS = new Set(["quick veg", "cooking greens", "root veg", "soup base veg", "tomato sauce"]);
+// Sauce can't stand in for a fresh tomato (the other way round is fine).
+const NEVER: Record<string, string[]> = { tomato: ["passata", "chopped_tomatoes"], cherry_tomato: ["passata", "chopped_tomatoes"] };
+export function standsFor(key: string, kind = ""): string[] {
+  const out = new Set<string>();
+  for (const [part, keys] of Object.entries(PARTS)) {
+    if (!keys.includes(key) || (RAW_KINDS.has(kind) && COOKED_PARTS.has(part))) continue;
+    for (const k of keys) if (k !== key && !NEVER[key]?.includes(k)) out.add(k);
+  }
+  return [...out];
+}
+
 const FILLED = /tortellini|ravioli|cappelletti|mezzelune|agnolotti|margherite|girasoli|fagottini/i;
 const BREAKFAST_KINDS = new Set(["porridge", "pancakes", "toast", "eggs", "omelette"]);
 const NOT_INGREDIENTS = new Set(["chilled_ready"]); // ready dishes are meals, not ingredients
@@ -137,16 +186,31 @@ export function pickBase(recipes: BaseRecipe[], kitchen: KitchenFood[], ask: Bas
     if (ask.isOut(recipeText(r, ask.allergenWord))) continue;
     if (asked.length && !asked.includes(r.cuisine)) continue;
 
+    if (ask.need && !skeletonFits(ask.need, r)) continue;
     const have: { key: string; index: number }[] = [];
-    const missing: string[] = [];
+    const open: string[] = []; // parts of the skeleton they don't have the named food for
     for (const f of r.foods) {
       const at = where.get(f);
       if (at?.length) have.push({ key: f, index: at[0] });
-      else if (!BASICS.has(f)) missing.push(f);
+      else if (!BASICS.has(f)) open.push(f);
     }
     // At least one real food of theirs (not a basic, not a may-have staple).
     const real = have.filter((h) => !BASICS.has(h.key) && !kitchen[h.index].staple);
     if (!real.length) continue;
+    // Fill the open parts from their kitchen: a food that plays the same part, the one
+    // that expires first. Each food is used once, and at most half the parts change, so
+    // it is still that dish.
+    const used = new Set(have.map((h) => h.index));
+    const named = r.foods.filter((f) => !BASICS.has(f)).length;
+    const mayChange = Math.max(1, Math.floor(named / 2));
+    const standIns: StandIn[] = [];
+    const missing: string[] = [];
+    for (const f of open) {
+      const at = standIns.length >= mayChange ? [] : standsFor(f, r.kind).flatMap((k) => (where.get(k) ?? []).map((index) => ({ by: k, index })))
+        .filter((x) => !used.has(x.index) && !r.foods.includes(x.by))
+        .sort((x, y) => (kitchen[x.index].days ?? 999) - (kitchen[y.index].days ?? 999));
+      if (at.length) { standIns.push({ key: f, ...at[0] }); used.add(at[0].index); } else missing.push(f);
+    }
     if (missing.length > (ask.allowBuying ? 2 : 1)) continue;
 
     let score = 0;
@@ -155,14 +219,20 @@ export function pickBase(recipes: BaseRecipe[], kitchen: KitchenFood[], ask: Bas
       // Using food up leads (weight 35 of 100 in scoring): a food due today or tomorrow outweighs several that keep.
       score += d === null ? 0.25 : d <= 0 ? 5 : d <= 1 ? 4 : d <= 3 ? 2 : 0.5;
     }
+    // A stand-in that needs using up counts too, a little less than the dish's own food.
+    for (const x of standIns) {
+      const d = kitchen[x.index].days;
+      score += (d === null ? 0 : d <= 0 ? 4 : d <= 1 ? 3 : d <= 3 ? 1.5 : 0.25) - 0.75;
+    }
     score -= 2 * missing.length;
+    if (ask.need && ["soup", "rice", "porridge", "risotto"].includes(r.kind)) score += 2;
     if (quick && r.moods.includes("quick")) score += 1.5;
     if (light && (r.moods.includes("light") || r.moods.includes("fresh"))) score += 1.5;
     for (const m of ["warm", "comfort", "hearty", "spicy", "crunchy", "creamy", "zesty", "cosy", "fresh", "cold"]) {
       if (req.includes(m) && r.moods.includes(m)) score += 1;
     }
     if (req && req.split(/\W+/).filter((w) => w.length > 3).some((w) => title.includes(w))) score += 2;
-    scored.push({ recipe: r, have, missing, score: score + jitter(r.id, ask.day) });
+    scored.push({ recipe: r, have, standIns, missing, score: score + jitter(r.id, ask.day) });
   }
   scored.sort((a, b) => b.score - a.score);
 
@@ -188,11 +258,20 @@ export function baseLines(picks: BasePick[]): string {
   const lines = picks.map((p) => {
     const r = p.recipe;
     const nums = [...new Set(p.have.map((h) => h.index))].join(", ");
+    const swaps = p.standIns.length ? `; ${p.standIns.map((x) => `food ${x.index} in place of ${foodLabel(x.key).toLowerCase()}`).join(", ")}` : "";
     const miss = p.missing.length ? `; not in their kitchen: ${p.missing.map(foodLabel).join(", ").toLowerCase()}` : "";
-    return `- ${r.id}: ${r.title} (${r.cuisine.replace(/_/g, " ")}, ${r.kind.replace(/_/g, " ")}, ${r.minutes} min; their foods: ${nums}${miss})`;
+    return `- ${r.id}: ${r.title} (${r.cuisine.replace(/_/g, " ")}, ${r.kind.replace(/_/g, " ")}, ${r.minutes} min; their foods: ${nums}${swaps}${miss})`;
   });
   return [
-    "Pronto's cookbook: tested home recipes that fit their kitchen. Build most meals on one of these when it fits the request (adapt it to their foods: leave out or stand in for what they don't have, and say so in the reason), and set base to its id. For a meal of your own, base is \"\".",
+    "Pronto's cookbook: tested home recipes, to use as skeletons. Keep the shape of the dish (its method, seasoning and the result it aims for) and fill its parts from their kitchen: use the swaps given, or better ones of the same part that need using up sooner, and leave out what they don't have. Build most meals on one of these when it fits the request, and set base to its id. Name the meal after what is really in it, not the original's foods. For a meal of your own, base is \"\".",
     ...lines,
+  ].join("\n");
+}
+
+// For the recipe itself: the tested method behind the idea, as a shape to follow.
+export function skeletonLines(r: BaseRecipe): string {
+  return [
+    `Skeleton (a tested recipe this dish is built on: "${r.title}", about ${r.minutes} minutes). Follow its method, order and timing, and aim for the same kind of result. Its own foods are only examples: use the person's foods listed above for each part, adjust times to them (a soft veg cooks faster than a hard one), and skip any step whose food isn't listed. Never bring in a food from the skeleton that isn't listed above.`,
+    ...r.steps.map((st, i) => `${i + 1}. ${st}`),
   ].join("\n");
 }

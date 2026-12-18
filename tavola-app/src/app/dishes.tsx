@@ -44,6 +44,7 @@ export default function Dishes() {
           </View>
         )}
         {list.length > 0 && <T kind="small" style={{ textAlign: "center", marginVertical: space(3) }}>{`${list.length} ${list.length === 1 ? "dish" : "dishes"} from your kitchen`}</T>}
+        {list.length > 0 && !!d.tip && <T kind="small" style={{ textAlign: "center", marginBottom: space(4) }}>{d.tip}</T>}
         <View style={{ gap: space(5) }}>
           {list.map((o) => {
             const chosen = d.dishes?.chosen === o.n;

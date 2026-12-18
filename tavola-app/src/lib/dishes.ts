@@ -30,6 +30,8 @@ const emit = () => listeners.forEach((l) => l());
 // memory while the app is open, so going back shows it ready to change instead
 // of an empty box (Martin, 1 Dec). Not saved anywhere: gone when the app closes.
 let lastAsk: Ask | null = null;
+// A line from Pronto above these dishes (plain food when someone isn't well). Not kept.
+let tip: string | null = null;
 export const lastAskFor = () => lastAsk;
 
 export function useDishes() {
@@ -48,8 +50,9 @@ export function useDishes() {
     setError("");
     setBusy(ask ? "Pronto is choosing dishes from your kitchen… about 20 seconds." : "");
     try {
-      const out = await call<{ dishes: Dishes; feed?: FeedItem[] }>("dishes", ask ? { ask } : {});
+      const out = await call<{ dishes: Dishes; feed?: FeedItem[]; tip?: string | null }>("dishes", ask ? { ask } : {});
       current = out.dishes;
+      if (ask) tip = out.tip ?? null;
       loaded = true;
       emit();
       if (ask) feed.refresh().catch(() => {});
@@ -72,6 +75,7 @@ export function useDishes() {
 
   return {
     dishes: current,
+    tip,
     loaded,
     busy: busy || "",
     error,

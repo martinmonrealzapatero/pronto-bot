@@ -22,7 +22,7 @@ IT = {
     "potatoes": r"patat[ae]", "sweet_potatoes": r"patat[ae] dolc[ie]|patate americane", "carrots": r"carot[ae]",
     "onions": r"cipoll[ae]", "red_onions": r"cipoll[ae] ross[ae]|cipolla di tropea", "spring_onions": r"cipollott[io]",
     "shallots": r"scalogn[io]", "garlic": r"aglio", "leeks": r"porr[io]", "celery": r"sedano", "celeriac": r"sedano rapa",
-    "fennel": r"finocch[io]", "courgettes": r"zucchin[ae]", "aubergines": r"melanzan[ae]", "cucumber": r"cetriol[io]",
+    "fennel": r"finocchi|finocchio", "courgettes": r"zucchin[ae]", "aubergines": r"melanzan[ae]", "cucumber": r"cetriol[io]",
     "bell_peppers": r"peperon[ei]", "chilli_peppers": r"peperoncin[io]", "pumpkin": r"zucca", "butternut_squash": r"zucca butternut",
     "broccoli": r"broccol[io]", "cauliflower": r"cavolfior[ei]", "romanesco_broccoli": r"cavolo romanesco|broccolo romanesco",
     "savoy_cabbage": r"verza|cavolo verza", "white_cabbage": r"cavolo cappuccio( bianco)?", "red_cabbage": r"cavolo cappuccio rosso|cavolo rosso",
@@ -35,7 +35,7 @@ IT = {
     "sweetcorn": r"mais", "okra": r"okra", "ginger": r"zenzero", "rhubarb": r"rabarbaro",
     "basil": r"basilico", "parsley": r"prezzemolo", "rosemary": r"rosmarino", "sage": r"salvia", "thyme": r"timo", "mint": r"menta",
     "dill": r"aneto", "coriander": r"coriandolo", "chopped_chives": r"erba cipollina", "bay_leaves": r"allor[oi]",
-    "eggs": r"uov[ao]", "milk": r"latte", "natural_yogurt": r"yogurt (bianco|naturale|intero)", "mozzarella": r"mozzarell[ae]",
+    "eggs": r"uov[ao]", "milk": r"latte", "natural_yogurt": r"yogurt (bianco|naturale|intero)", "mozzarella": r"mozzarell[ae]|fior di latte",
     "burrata": r"burrat[ae]", "ricotta": r"ricotta", "pecorino": r"pecorino", "gorgonzola": r"gorgonzola", "fontina": r"fontina",
     "emmental": r"emmental|emmenthal", "gruyere": r"gruy[eè]re", "gouda": r"gouda", "caciocavallo": r"caciocavallo",
     "goat_cheese": r"formaggio di capra|caprino", "cream_cheese": r"formaggio spalmabile|philadelphia", "quark_fresh_cheese": r"quark",
@@ -79,13 +79,29 @@ IT = {
     "pancetta": r"", "zoodles": r"spaghetti di zucchine",
 }
 IT = {k: v for k, v in IT.items() if v and k in KEYS}
+# Other everyday English names for the same food (Pronto shows English names).
+EN = {
+    "mandarins": r"clementines?|tangerines?|satsumas?", "courgettes": r"zucchini", "aubergines": r"eggplants?",
+    "white_cabbage": r"cabbages?", "brown_lentils": r"lentils?", "wheat_flour": r"flour",
+    "white_sugar": r"sugar", "cooked_ham": r"ham", "prosciutto_crudo": r"parma ham|raw ham|cured ham", "whole_salami": r"salami",
+    "green_olives": r"olives?", "chilli_peppers": r"chill?i|chill?ies", "sweetcorn": r"corn", "prawns": r"shrimps?",
+    "raw_seasoned_chicken_legs": r"chicken (?:legs?|drumsticks?)", "hake_fish": r"hake", "pork_loin_roast": r"pork loin",
+    "smoked_salmon": r"smoked salmon",
+    "kiwi": r"kiwi ?fruits?", "broccoli": r"broccoletti", "butternut_squash": r"butternut|squash", "bread": r"loaf",
+}
+assert set(EN) <= KEYS, set(EN) - KEYS
 
 def en_pattern(name):
     w = re.sub(r"[^a-z0-9' ]+", " ", name.lower()).split()
     if not w: return None
     last = w[-1]
-    stem = re.sub(r"(ies|es|s)$", "", last) if len(last) > 4 else last
-    tail = re.escape(stem) + (r"(?:s|es|ies|y)?" if stem != last or len(last) > 3 else "")
+    # Singular and plural both match: courgette(s), tomato(es), berry/berries.
+    if re.search(r"ies$", last) and len(last) > 4: tail = re.escape(last[:-3]) + "(?:y|ies)"
+    elif re.search(r"(?:sh|ch|x|ss|o)es$", last): tail = re.escape(last[:-2]) + "(?:es)?"
+    elif re.search(r"[^su]s$", last) and len(last) > 3: tail = re.escape(last[:-1]) + "s?"
+    elif re.search(r"[^aeiou]y$", last): tail = re.escape(last[:-1]) + "(?:y|ies)"
+    elif re.search(r"(?:sh|ch|x|s|o)$", last): tail = re.escape(last) + "(?:es|s)?"
+    else: tail = re.escape(last) + "s?"
     return r"\b" + r"\s+".join([re.escape(x) for x in w[:-1]] + [tail]) + r"\b"
 
 rows = []
@@ -94,6 +110,7 @@ for m in M:
     p = en_pattern(m["ingredient"])
     if p: rows.append((len(m["ingredient"]), p, k))
     if k in IT: rows.append((max(len(a) for a in IT[k].split("|")), r"\b(?:" + IT[k] + r")\b", k))
+    if k in EN: rows.append((max(len(a) for a in EN[k].split("|")), r"\b(?:" + EN[k] + r")\b", k))
 rows.sort(key=lambda r: -r[0])
 for _, p, _ in rows: re.compile(p)
 

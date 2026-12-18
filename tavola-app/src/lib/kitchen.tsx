@@ -21,27 +21,27 @@ import { color, font, radius, size, space, web } from "./theme";
 // assets/kitchen/SOURCE.md). Only clear matches get a photo; anything else
 // keeps its icon, so a food never shows a wrong picture.
 // Dishes made with the food (ricotta spinach pasta) are not the food itself.
-const NOT_FRESH = /pasta|tortell|ravioli|mezzelun|cappellett|agnolott|gnocchi|lasagn|pizza|panin|sandwich|toast|piadin|wrap|quiche|frittat|burger|polpett|crocchett|insalata di|salad|bowl|risott|torta|succo|juice|chips|crisps|cake|torta|biscott|gelato|ice ?cream|sauce|sugo|pesto|crema|cream|soup|zupp|vellutat|hummus|purè|puree|snack|barrett|passata|pelati|polpa|concentrat|condit|aceto|vinegar|aroma|flavou?r|gusto/i;
+const NOT_FRESH = /pasta|tortell|ravioli|mezzelun|cappellett|agnolott|gnocchi|lasagn|pizza|panin|sandwich|toast|piadin|wrap|quiche|frittat|burger|polpett|crocchett|insalata di|salad|bowl|risott|torta|succo|juice|chips|crisps|cake|torta|biscott|gelato|ice ?cream|sauce|sugo|pesto|crema|cream|soup|zupp|vellutat|hummus|purè|puree|snack|barrett|passata|pelati|polpa|concentrat|condit|aceto|vinegar|aroma|flavou?r|gusto|curry|onigiri|noodle|\bstew\b|marmalade|starch|iced tea|(lemon|mint|peach) tea|(banana|garlic) bread|milk chocolate|al latte|butter (bean|biscuit)|(corn|rice|cream) ?(cracker|cake)|corn ?flour|sugar snap|\bsalsa\b|\bpaste\b|(chopped|tinned|canned|peeled|diced|stewed) tomato|\b(oat|rice|coconut|hazelnut|condensed)\s+(milk|drink)|latte (di |d')(avena|riso|cocco|nocciol)/i;
 const PHOTOS: [RegExp, ImageSourcePropType][] = [
   [/avocado/i, require("../../assets/kitchen/t-avocado.jpg")],
   [/spinac|spinach/i, require("../../assets/kitchen/t-spinach.jpg")],
-  [/pomodorin|ciliegin|datterin|cherry tomato|pomodori\b|tomatoes\b/i, require("../../assets/kitchen/t-cherry-tomatoes.jpg")],
+  [/pomodorin|ciliegin|datterin|cherry tomato(es)?/i, require("../../assets/kitchen/t-cherry-tomatoes.jpg")],
   [/carot|carrot/i, require("../../assets/kitchen/t-carrots.jpg")],
   [/peperon(?!cin)|bell pepper|\bpeppers?\b/i, require("../../assets/kitchen/t-peppers.jpg")],
   [/patat(?!in)|potato(?!.*chip)/i, require("../../assets/kitchen/t-potatoes.jpg")],
   [/\bmel[ae]\b|\bapples?\b/i, require("../../assets/kitchen/t-apples.jpg")],
   [/banan/i, require("../../assets/kitchen/t-bananas.jpg")],
   [/emmental|emmenthal|gruy[eè]re|asiago|fontina|cheddar|\bedam\b|gouda|maasdam|leerdammer/i, require("../../assets/kitchen/t-cheese.jpg")],
-  [/^\s*(plain |natural |greek |bianco )?(yogurt|skyr)( greco| bianco| naturale| plain| natural)?\s*$/i, require("../../assets/kitchen/t-greek-yogurt.jpg")],
+  [/^\s*(plain |natural |greek |bianco |0% |low[- ]fat |whole )*(yogh?urt|skyr)( greco| bianco| naturale| plain| natural)?\s*$/i, require("../../assets/kitchen/t-greek-yogurt.jpg")],
   [/\buov[ao]\b|\buova\b|\beggs?\b/i, require("../../assets/kitchen/t-eggs.jpg")],
   [/\bburro\b|\bbutter\b/i, require("../../assets/kitchen/t-butter.jpg")],
   [/\blatte\b(?! di cocco| condensat)|\bmilk\b(?!.*chocolate)/i, require("../../assets/kitchen/t-milk.jpg")],
   [/macinat|\bmince/i, require("../../assets/kitchen/t-minced-beef.jpg")],
-  [/pancetta/i, require("../../assets/kitchen/t-pancetta.jpg")],
+  [/pancetta|\bbacon\b|guanciale|lardons/i, require("../../assets/kitchen/t-pancetta.jpg")],
   [/salmon(?!.*(affumicat|smoked))/i, require("../../assets/kitchen/t-salmon.jpg")],
   [/pisell|\bpeas\b/i, require("../../assets/kitchen/t-peas.jpg")],
   [/spaghett/i, require("../../assets/kitchen/t-spaghetti.jpg")],
-  [/\briso\b(?! soffiat)|\brice\b(?! cake)/i, require("../../assets/kitchen/t-rice.jpg")],
+  [/\briso\b(?! soffiat)|\brice\b(?! cake)|arborio|carnaroli/i, require("../../assets/kitchen/t-rice.jpg")],
   [/\bceci\b|chickpea/i, require("../../assets/kitchen/t-chickpeas.jpg")],
 ];
 // Then the ingredient photo set (998 foods, 18 Dec), stored online in the
@@ -49,7 +49,52 @@ const PHOTOS: [RegExp, ImageSourcePropType][] = [
 // wide photo for the food sheet. The longest name found in the food's name wins
 // ("cherry tomatoes" over "tomatoes").
 const PHOTO_BASE = `${process.env.EXPO_PUBLIC_SUPABASE_URL ?? ""}/storage/v1/object/public/photos/ingredients`;
+// The 100 common foods have a checked photo of their own (folder "foods", 4 and 18 Dec).
+// Used when nothing above matched, so no everyday food is left with an icon (Martin, 18 Dec).
+const COMMON_BASE = PHOTO_BASE.replace(/ingredients$/, "foods");
+const COMMON: [RegExp, string][] = [
+  [/(pasta|impasto|base) (per )?pizza|pasta sfoglia|pasta bris/i, "pizza_dough"],
+  [/stock( cube)?s?$|broth|brodo|bouillon|\bdado\b/i, "stock"],
+  [/tortell|raviol|cappellett|mezzelun|agnolott|margherite|girasol|fagottin|panzerott/i, "filled_pasta"],
+  [/fresh (egg )?pasta|pasta fresca|tagliatell|pappardell|lasagn[ae] sheets|fresh lasagne/i, "fresh_pasta"],
+  [/\bpasta\b|trofie|\bziti|zitone|orecchiette|linguine|bucatini|mezze maniche|tortiglioni/i, "dry_pasta"],
+  [/rocket|arugula|rucol/i, "rocket"], [/salad (leaves|mix|bag)|mixed (salad|leaves)|insalat(a|ina)( mista)?\s*$|^insalata/i, "salad_leaves"],
+  [/parm(esan|igian)|grana/i, "parmesan"], [/ricotta/i, "ricotta"], [/gorgonzola|blue cheese/i, "gorgonzola"], [/\bfeta\b/i, "feta"],
+  [/\bbrie\b|camembert|taleggio/i, "brie"], [/provolone|scamorza|sliced cheese|cheese slices|fette di formaggio|caciotta/i, "hard_cheese"],
+  [/hamburger|burger|svizzere/i, "burger"], [/sausage|salsicc|wurstel|würstel|hot ?dog|frankfurter/i, "sausage"],
+  [/mortadella/i, "mortadella"], [/bresaola/i, "bresaola"], [/hummus/i, "hummus"], [/gnocchi/i, "gnocchi"],
+  [/turkey|tacchino/i, "turkey"], [/pork (chop|steak|loin|fillet)|braciol|lonza|maiale|\bpork\b/i, "pork_loin"],
+  [/chicken|pollo/i, "chicken_breast"], [/sea ?bass|branzino|spigola|mackerel|sgombro|trout|trota|whole fish|pesce intero/i, "white_fish"],
+  [/\bbeef\b|\bmanzo\b|\bsteak|bistecc|\bveal\b|vitell/i, "beef_steak"],
+  [/tuna|tonno/i, "tuna_tin"], [/pesto/i, "pesto"], [/passata|tomato sauce|sugo|salsa di pomodoro/i, "passata"],
+  [/tomato (paste|puree|concentrate)|concentrato/i, "tomato_paste"], [/soy sauce|salsa di soia|tamari/i, "soy_sauce"],
+  [/mayo|maionese/i, "mayonnaise"], [/mustard|senape/i, "mustard"], [/vinegar|aceto|balsamic/i, "vinegar"],
+  [/bread ?crumbs|pangrattato|pan grattato|panko/i, "breadcrumbs"], [/pizza (dough|base)|(pasta|impasto|base) (per )?pizza/i, "pizza_dough"],
+  [/puff pastry|short ?crust|pasta sfoglia|pasta bris|pastry/i, "pizza_dough"],
+  [/^((fresh|whipping|whipped|cooking|single|double|sour|pouring|long[- ]life) )*cream( \(.*)?$|\bpanna\b/i, "cream"],
+  [/(toast|sandwich|sliced) bread|bread slices|pan ?carr/i, "sliced_bread"],
+];
+// A few everyday names whose best photo is in the ingredient set.
+const COMMON_SET: [RegExp, string][] = [
+  [/piadin|\bwraps?\b|tortilla|flatbread/i, "flour_tortillas"], [/\bcod\b|merluzz|white fish|haddock|plaice|platessa|fish fillet|filett[oi] di pesce/i, "frozen_fish_fillets"],
+  [/(chopped|tinned|canned|peeled|diced) tomato|pelati|polpa|pomodori a pezzi/i, "stewed_tomatoes"], [/\bjam\b|marmellat|confettur/i, "strawberry_jam"],
+  [/cream cheese|stracchin|crescenza|mascarpone|soft cheese|philadelphia|formaggio (fresco|spalmabile)/i, "cream_cheese"],
+];
+// Ready dishes and products that only mention a food: the icon is the honest picture.
+const A_DISH = /\b(?:soap|shower|sun|hand|face) ?cream\b|curry|onigiri|soup|zupp|vellutat|minestr|\bsalad\b(?! (leaves|mix|bag))|insalata di|sandwich|panino|tramezz|lasagn[ae]\b(?! sheets)|quiche|frittat|risott|\bbowl\b|\bstew\b|casserole|nugget|cordon|breaded|impanat|crocchett|polpett|meatball|meal|\bkit\b|crisp|chips|cracker|biscuit|biscott|cake|torta|ice ?cream|gelato|yogh?urt|skyr|flavou?r|gusto|aroma|marmalade|\brolls?\b|drink|juice|\bpizza\b(?! (dough|base))/i;
+function commonPhoto(name: string, group: string): string | null {
+  if (/cream cheese/i.test(name)) return `${PHOTO_BASE}/cream_cheese/t.jpg`;
+  if (A_DISH.test(name)) return null;
+  for (const [re, k] of COMMON_SET) if (re.test(name)) return `${PHOTO_BASE}/${k}/t.jpg`;
+  for (const [re, k] of COMMON) if (re.test(name)) {
+    // "Ricotta spinach pasta" from the fresh counter is filled pasta.
+    const filled = k === "dry_pasta" && group === "fresh_pasta" && /ricotta|spinac|speck|meat|carne|ham|prosciutt|cheese|formagg|pumpkin|zucca|mushroom|fungh|artichoke|carciof|prawn|salmon/i.test(name);
+    return `${COMMON_BASE}/${filled ? "filled_pasta" : k}/m.jpg`;
+  }
+  return null;
+}
 const KEY_CACHE = new Map<string, string | null>();
+const KEY_LEN = new Map<string, number>(); // how much of the name the photo's food covers
 export function ingredientKey(name: string): string | null {
   if (KEY_CACHE.has(name)) return KEY_CACHE.get(name)!;
   let best: string | null = null, len = 0;
@@ -58,14 +103,26 @@ export function ingredientKey(name: string): string | null {
     if (m && m[0].length > len) { best = key; len = m[0].length; }
   }
   KEY_CACHE.set(name, best);
+  KEY_LEN.set(name, len);
   return best;
 }
 export function photoFor(i: Item, size: "t" | "m" = "t"): ImageSourcePropType | null {
   // Flavoured foods (mango skyr) keep their icon with the flavour badge.
-  if (NOT_FRESH.test(i.name) || flavour(i)) return null;
-  for (const [re, src] of PHOTOS) if (re.test(i.name)) return src;
-  const key = PHOTO_BASE.startsWith("http") ? ingredientKey(i.name) : null;
-  return key ? { uri: `${PHOTO_BASE}/${key}/${size}.jpg` } : null;
+  if (flavour(i)) return null;
+  const online = PHOTO_BASE.startsWith("http");
+  const common = () => {
+    const u = online ? commonPhoto(i.name, i.group) : null;
+    return u ? { uri: size === "m" ? u.replace("/t.jpg", "/m.jpg") : u } : null;
+  };
+  if (NOT_FRESH.test(i.name)) return common();
+  // The closest name wins: "smoked salmon" and "sweet potatoes" have their own
+  // photo, so they must not get the plain salmon or potato one. A plural or
+  // an ending (a few letters) isn't a closer name: the hand-picked photo stays.
+  let own: ImageSourcePropType | null = null, len = 0;
+  for (const [re, src] of PHOTOS) { const m = re.exec(i.name); if (m) { own = src; len = m[0].length; break; } }
+  const key = online ? ingredientKey(i.name) : null;
+  if (own && (!key || KEY_LEN.get(i.name)! <= len + 3)) return own;
+  return key ? { uri: `${PHOTO_BASE}/${key}/${size}.jpg` } : common();
 }
 
 // A food's picture in a rounded square: its photo, or its icon on a soft tint.

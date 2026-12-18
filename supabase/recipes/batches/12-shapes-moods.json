@@ -1,0 +1,2296 @@
+{
+ "recipes": [
+  {
+   "id": "chicken-rice-carrot-broth",
+   "title": "Chicken and rice in clear broth with carrot",
+   "cuisine": "chinese",
+   "region": "China",
+   "kind": "soup",
+   "minutes": 30,
+   "difficulty": "easy",
+   "technique": "simmer",
+   "moods": [
+    "warm",
+    "light",
+    "cosy"
+   ],
+   "foods": [
+    "chicken_breast",
+    "rice",
+    "carrot"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "chicken_breast",
+     "to": "turkey"
+    }
+   ],
+   "diets": [
+    "halal",
+    "kosher"
+   ],
+   "allergens": [],
+   "steps": [
+    "Simmer the rice and small carrot cubes in plenty of water with a pinch of salt for 12 minutes.",
+    "Add the chicken in small pieces and simmer 10 minutes until it is cooked through.",
+    "Keep it loose with a little more hot water and serve warm."
+   ],
+   "photo_key": "chicken_rice_carrot_broth"
+  },
+  {
+   "id": "rice-porridge-egg-courgette",
+   "title": "Soft rice porridge with courgette and egg",
+   "cuisine": "chinese",
+   "region": "China",
+   "kind": "porridge",
+   "minutes": 40,
+   "difficulty": "easy",
+   "technique": "simmer",
+   "moods": [
+    "warm",
+    "comfort"
+   ],
+   "foods": [
+    "rice",
+    "courgette",
+    "eggs"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "eggs",
+     "to": "chicken_breast"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "eggs"
+   ],
+   "steps": [
+    "Simmer the rice in about ten times its volume of water for 30 minutes, stirring now and then, until it falls apart.",
+    "Add the finely grated courgette for 4 minutes.",
+    "Stir in the beaten egg until fully set and season with a little salt."
+   ],
+   "photo_key": "rice_porridge_egg_courgette"
+  },
+  {
+   "id": "poached-fish-potato-carrot",
+   "title": "Poached white fish with potatoes and carrots",
+   "cuisine": "italian",
+   "region": "Italy",
+   "kind": "fish_plate",
+   "minutes": 25,
+   "difficulty": "easy",
+   "technique": "simmer",
+   "moods": [
+    "warm",
+    "light"
+   ],
+   "foods": [
+    "white_fish",
+    "potato",
+    "carrot"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "white_fish",
+     "to": "chicken_breast"
+    }
+   ],
+   "diets": [
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "fish"
+   ],
+   "steps": [
+    "Boil the potato and carrot chunks in salted water for 14 minutes until soft.",
+    "Lower the heat, add the fish and poach 6 minutes until it flakes easily.",
+    "Lift everything out and serve with a little olive oil."
+   ],
+   "photo_key": "poached_fish_potato_carrot"
+  },
+  {
+   "id": "riso-in-bianco-chicken",
+   "title": "Plain rice with poached chicken and courgette",
+   "cuisine": "italian",
+   "region": "Italy",
+   "kind": "rice",
+   "minutes": 25,
+   "difficulty": "easy",
+   "technique": "boil",
+   "moods": [
+    "warm",
+    "light"
+   ],
+   "foods": [
+    "rice",
+    "chicken_breast",
+    "courgette"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "chicken_breast",
+     "to": "white_fish"
+    }
+   ],
+   "diets": [
+    "halal",
+    "kosher"
+   ],
+   "allergens": [],
+   "steps": [
+    "Simmer the chicken gently in water for 14 minutes until cooked through; slice.",
+    "Boil the rice in the same water, with the courgette slices in for the last 6 minutes; drain.",
+    "Serve with the chicken, a pinch of salt and a little olive oil."
+   ],
+   "photo_key": "riso_in_bianco_chicken"
+  },
+  {
+   "id": "mashed-potato-pumpkin-turkey",
+   "title": "Soft potato and pumpkin mash with turkey",
+   "cuisine": "italian",
+   "region": "Veneto",
+   "kind": "meat_plate",
+   "minutes": 30,
+   "difficulty": "easy",
+   "technique": "boil",
+   "moods": [
+    "warm",
+    "comfort"
+   ],
+   "foods": [
+    "potato",
+    "pumpkin",
+    "turkey"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "turkey",
+     "to": "chicken_breast"
+    }
+   ],
+   "diets": [
+    "halal",
+    "kosher"
+   ],
+   "allergens": [],
+   "steps": [
+    "Boil the potato and pumpkin chunks for 18 minutes until very soft.",
+    "Cook the turkey slices in a pan with a splash of water, covered, for 6 minutes until cooked through.",
+    "Mash the vegetables with a little olive oil and some of their water and serve with the turkey."
+   ],
+   "photo_key": "mashed_potato_pumpkin_turkey"
+  },
+  {
+   "id": "pastina-carrot-egg",
+   "title": "Little pasta in broth with carrot and egg",
+   "cuisine": "italian",
+   "region": "Emilia-Romagna",
+   "kind": "soup",
+   "minutes": 20,
+   "difficulty": "easy",
+   "technique": "simmer",
+   "moods": [
+    "warm",
+    "quick",
+    "cosy"
+   ],
+   "foods": [
+    "dry_pasta",
+    "carrot",
+    "eggs"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "eggs",
+     "to": "chicken_breast"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "eggs",
+    "gluten"
+   ],
+   "steps": [
+    "Simmer the finely grated carrot in salted water for 5 minutes.",
+    "Add small pasta and cook until soft.",
+    "Stir in the beaten egg until fully set and serve warm."
+   ],
+   "photo_key": "pastina_carrot_egg"
+  },
+  {
+   "id": "baked-potato-steamed-egg-spinach",
+   "title": "Baked potato with soft spinach and scrambled egg",
+   "cuisine": "british",
+   "region": "UK",
+   "kind": "eggs",
+   "minutes": 50,
+   "difficulty": "easy",
+   "technique": "oven",
+   "moods": [
+    "warm",
+    "comfort"
+   ],
+   "foods": [
+    "potato",
+    "spinach",
+    "eggs"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "eggs",
+     "to": "turkey"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "eggs"
+   ],
+   "steps": [
+    "Bake the potato at 200°C for 45 minutes until soft inside.",
+    "Steam the spinach in a pan with a splash of water for 2 minutes.",
+    "Scramble the eggs over low heat until fully set.",
+    "Split the potato and fill with the spinach and eggs."
+   ],
+   "photo_key": "baked_potato_steamed_egg_spinach"
+  },
+  {
+   "id": "banana-oat-water-porridge",
+   "title": "Plain oats with banana",
+   "cuisine": "british",
+   "region": "UK",
+   "kind": "porridge",
+   "minutes": 10,
+   "difficulty": "easy",
+   "technique": "simmer",
+   "moods": [
+    "warm",
+    "quick",
+    "sweet"
+   ],
+   "foods": [
+    "oats",
+    "banana"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "banana",
+     "to": "apple"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "vegan",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "gluten"
+   ],
+   "steps": [
+    "Simmer the oats in water for 6 minutes, stirring, until soft.",
+    "Mash in half the banana.",
+    "Slice the rest on top and serve warm."
+   ],
+   "photo_key": "banana_oat_water_porridge"
+  },
+  {
+   "id": "turkey-courgette-pasta-plain",
+   "title": "Pasta with turkey and courgette in olive oil",
+   "cuisine": "italian",
+   "region": "Italy",
+   "kind": "pasta",
+   "minutes": 25,
+   "difficulty": "easy",
+   "technique": "boil",
+   "moods": [
+    "warm",
+    "light"
+   ],
+   "foods": [
+    "dry_pasta",
+    "turkey",
+    "courgette"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "turkey",
+     "to": "chicken_breast"
+    }
+   ],
+   "diets": [
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "gluten"
+   ],
+   "steps": [
+    "Boil the pasta until soft, with the sliced courgette in for the last 6 minutes.",
+    "Cook the turkey strips in a covered pan with a splash of water for 6 minutes until cooked through.",
+    "Toss together with olive oil and a little pasta water."
+   ],
+   "photo_key": "turkey_courgette_pasta_plain"
+  },
+  {
+   "id": "carrot-pumpkin-soup-toast",
+   "title": "Smooth carrot and pumpkin soup with toast",
+   "cuisine": "french",
+   "region": "France",
+   "kind": "soup",
+   "minutes": 30,
+   "difficulty": "easy",
+   "technique": "simmer",
+   "moods": [
+    "warm",
+    "light",
+    "cosy"
+   ],
+   "foods": [
+    "carrot",
+    "pumpkin",
+    "potato",
+    "bread"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "pumpkin",
+     "to": "courgette"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "vegan",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "gluten"
+   ],
+   "steps": [
+    "Simmer the carrot, pumpkin and potato chunks in salted water for 20 minutes until very soft.",
+    "Blend until smooth, thinning with hot water.",
+    "Serve with plain toast."
+   ],
+   "photo_key": "carrot_pumpkin_soup_toast"
+  },
+  {
+   "id": "fish-tacos-cabbage-yogurt",
+   "title": "Baked fish tacos with cabbage and lemon yogurt",
+   "cuisine": "mexican",
+   "region": "Baja California",
+   "kind": "tacos",
+   "minutes": 25,
+   "difficulty": "easy",
+   "technique": "oven",
+   "moods": [
+    "fresh",
+    "zesty",
+    "crunchy"
+   ],
+   "foods": [
+    "white_fish",
+    "cabbage",
+    "carrot",
+    "yogurt",
+    "lemon",
+    "flatbread"
+   ],
+   "extras": [
+    "smoked paprika"
+   ],
+   "swaps": [
+    {
+     "from": "white_fish",
+     "to": "prawns"
+    }
+   ],
+   "diets": [
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "fish",
+    "gluten",
+    "milk"
+   ],
+   "steps": [
+    "Rub the fish with paprika and oil and bake at 210°C for 12 minutes until it flakes easily.",
+    "Toss the shredded cabbage and grated carrot with lemon.",
+    "Mix the yogurt with lemon and salt.",
+    "Fill warm flatbreads with the fish, slaw and yogurt."
+   ],
+   "photo_key": "fish_tacos_cabbage_yogurt"
+  },
+  {
+   "id": "mushroom-bean-tacos-avocado",
+   "title": "Smoky mushroom and bean tacos",
+   "cuisine": "mexican",
+   "region": "Central Mexico",
+   "kind": "tacos",
+   "minutes": 20,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "warm",
+    "smoky",
+    "quick"
+   ],
+   "foods": [
+    "mushroom",
+    "beans",
+    "avocado",
+    "onion",
+    "flatbread",
+    "lemon"
+   ],
+   "extras": [
+    "chipotle"
+   ],
+   "swaps": [
+    {
+     "from": "mushroom",
+     "to": "bell_pepper"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "vegan",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "gluten"
+   ],
+   "steps": [
+    "Cook the sliced mushrooms and onion over high heat for 8 minutes until brown.",
+    "Add the beans and chipotle and cook 3 minutes.",
+    "Mash the avocado with lemon.",
+    "Fill warm flatbreads and top with the avocado."
+   ],
+   "photo_key": "mushroom_bean_tacos_avocado"
+  },
+  {
+   "id": "turkey-sweetcorn-pepper-tacos",
+   "title": "Turkey, pepper and sweetcorn tacos",
+   "cuisine": "mexican",
+   "region": "Northern Mexico",
+   "kind": "tacos",
+   "minutes": 25,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "warm",
+    "spicy"
+   ],
+   "foods": [
+    "turkey",
+    "bell_pepper",
+    "tomato",
+    "salad_leaves",
+    "flatbread"
+   ],
+   "extras": [
+    "sweetcorn",
+    "cumin"
+   ],
+   "swaps": [
+    {
+     "from": "turkey",
+     "to": "minced_beef"
+    }
+   ],
+   "diets": [
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "gluten"
+   ],
+   "steps": [
+    "Cook the finely chopped turkey with the cumin for 6 minutes until no pink is left.",
+    "Add the diced pepper and sweetcorn for 6 minutes.",
+    "Fill warm flatbreads with the turkey, diced tomato and shredded leaves."
+   ],
+   "photo_key": "turkey_sweetcorn_pepper_tacos"
+  },
+  {
+   "id": "cauliflower-tacos-roast",
+   "title": "Roast cauliflower and chickpea tacos",
+   "cuisine": "mexican",
+   "region": "Mexico City",
+   "kind": "tacos",
+   "minutes": 35,
+   "difficulty": "easy",
+   "technique": "oven",
+   "moods": [
+    "warm",
+    "crunchy",
+    "smoky"
+   ],
+   "foods": [
+    "cauliflower",
+    "chickpeas",
+    "cabbage",
+    "yogurt",
+    "lemon",
+    "flatbread"
+   ],
+   "extras": [
+    "smoked paprika",
+    "cumin"
+   ],
+   "swaps": [
+    {
+     "from": "chickpeas",
+     "to": "beans"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "gluten",
+    "milk"
+   ],
+   "steps": [
+    "Toss small cauliflower florets and the chickpeas with oil and the spices.",
+    "Roast at 220°C for 25 minutes until brown at the edges.",
+    "Dress the shredded cabbage with lemon.",
+    "Fill warm flatbreads and finish with yogurt."
+   ],
+   "photo_key": "cauliflower_tacos_roast"
+  },
+  {
+   "id": "spinach-mushroom-quesadilla",
+   "title": "Spinach and mushroom quesadilla",
+   "cuisine": "mexican",
+   "region": "Oaxaca",
+   "kind": "quesadilla",
+   "minutes": 15,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "warm",
+    "quick",
+    "comfort"
+   ],
+   "foods": [
+    "spinach",
+    "mushroom",
+    "hard_cheese",
+    "flatbread",
+    "tomato"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "mushroom",
+     "to": "courgette"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "gluten",
+    "milk"
+   ],
+   "steps": [
+    "Cook the sliced mushrooms for 6 minutes, then wilt in the spinach.",
+    "Spread on half of each flatbread with the grated cheese and fold.",
+    "Toast in a dry pan for 3 minutes a side.",
+    "Serve with chopped tomato."
+   ],
+   "photo_key": "spinach_mushroom_quesadilla"
+  },
+  {
+   "id": "chicken-pepper-quesadilla",
+   "title": "Chicken and pepper quesadilla",
+   "cuisine": "mexican",
+   "region": "Northern Mexico",
+   "kind": "quesadilla",
+   "minutes": 25,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "warm",
+    "filling"
+   ],
+   "foods": [
+    "chicken_breast",
+    "bell_pepper",
+    "mozzarella",
+    "flatbread",
+    "avocado",
+    "lemon"
+   ],
+   "extras": [
+    "cumin"
+   ],
+   "swaps": [
+    {
+     "from": "chicken_breast",
+     "to": "turkey"
+    }
+   ],
+   "diets": [
+    "halal"
+   ],
+   "allergens": [
+    "gluten",
+    "milk"
+   ],
+   "steps": [
+    "Cook the thin chicken strips and sliced pepper with the cumin for 8 minutes until the chicken is cooked through.",
+    "Fill the flatbreads with the chicken, pepper and mozzarella and fold.",
+    "Toast in a dry pan for 3 minutes a side.",
+    "Serve with avocado mashed with lemon."
+   ],
+   "photo_key": "chicken_pepper_quesadilla"
+  },
+  {
+   "id": "tuna-sweetcorn-quesadilla",
+   "title": "Tuna, tomato and rocket quesadilla",
+   "cuisine": "mexican",
+   "region": "Mexico",
+   "kind": "quesadilla",
+   "minutes": 15,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "warm",
+    "quick"
+   ],
+   "foods": [
+    "tuna_tin",
+    "cherry_tomato",
+    "rocket",
+    "hard_cheese",
+    "flatbread"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "tuna_tin",
+     "to": "chickpeas"
+    }
+   ],
+   "diets": [
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "fish",
+    "gluten",
+    "milk"
+   ],
+   "steps": [
+    "Mix the drained tuna with the chopped tomatoes and grated cheese.",
+    "Spread on half of each flatbread and fold.",
+    "Toast in a dry pan for 3 minutes a side.",
+    "Open, tuck in the rocket and cut into wedges."
+   ],
+   "photo_key": "tuna_sweetcorn_quesadilla"
+  },
+  {
+   "id": "burrito-bowl-turkey-rice",
+   "title": "Burrito bowl with turkey, beans and salad",
+   "cuisine": "mexican",
+   "region": "Mexico",
+   "kind": "bowl",
+   "minutes": 30,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "fresh",
+    "filling",
+    "high_protein"
+   ],
+   "foods": [
+    "turkey",
+    "beans",
+    "rice",
+    "cherry_tomato",
+    "salad_leaves",
+    "avocado"
+   ],
+   "extras": [
+    "cumin"
+   ],
+   "swaps": [
+    {
+     "from": "turkey",
+     "to": "chicken_breast"
+    }
+   ],
+   "diets": [
+    "halal",
+    "kosher"
+   ],
+   "allergens": [],
+   "steps": [
+    "Cook the rice.",
+    "Cook the finely chopped turkey with the cumin for 7 minutes until no pink is left; add the beans to warm.",
+    "Pile on the rice with the tomatoes, leaves and diced avocado."
+   ],
+   "photo_key": "burrito_bowl_turkey_rice"
+  },
+  {
+   "id": "mexican-fish-tomato-olive-veracruz",
+   "title": "Fish Veracruz style with tomato, olives and peppers",
+   "cuisine": "mexican",
+   "region": "Veracruz",
+   "kind": "fish_plate",
+   "minutes": 30,
+   "difficulty": "easy",
+   "technique": "simmer",
+   "moods": [
+    "warm",
+    "zesty"
+   ],
+   "foods": [
+    "white_fish",
+    "chopped_tomatoes",
+    "bell_pepper",
+    "olives",
+    "onion",
+    "rice"
+   ],
+   "extras": [
+    "oregano"
+   ],
+   "swaps": [
+    {
+     "from": "white_fish",
+     "to": "prawns"
+    }
+   ],
+   "diets": [
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "fish"
+   ],
+   "steps": [
+    "Cook the rice.",
+    "Soften the sliced onion and pepper in oil for 8 minutes.",
+    "Add the tomatoes, olives and oregano and simmer 8 minutes.",
+    "Nestle in the fish, cover and cook 7 minutes until it flakes easily."
+   ],
+   "photo_key": "mexican_fish_tomato_olive_veracruz"
+  },
+  {
+   "id": "salmon-courgette-skewers",
+   "title": "Salmon and courgette skewers with lemon couscous",
+   "cuisine": "turkish",
+   "region": "Aegean",
+   "kind": "skewers",
+   "minutes": 25,
+   "difficulty": "easy",
+   "technique": "grill",
+   "moods": [
+    "fresh",
+    "light",
+    "zesty"
+   ],
+   "foods": [
+    "salmon",
+    "courgette",
+    "cherry_tomato",
+    "couscous",
+    "lemon",
+    "parsley"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "salmon",
+     "to": "white_fish"
+    }
+   ],
+   "diets": [
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "fish",
+    "gluten"
+   ],
+   "steps": [
+    "Pour boiling water over the couscous, cover 5 minutes, fluff and add lemon and parsley.",
+    "Thread salmon cubes, courgette slices and tomatoes on skewers and brush with oil.",
+    "Grill in a hot ridged pan for 8 minutes, turning, until the salmon flakes easily."
+   ],
+   "photo_key": "salmon_courgette_skewers"
+  },
+  {
+   "id": "turkey-pepper-skewers-yogurt",
+   "title": "Smoky turkey and pepper skewers with yogurt",
+   "cuisine": "turkish",
+   "region": "Adana",
+   "kind": "skewers",
+   "minutes": 25,
+   "difficulty": "easy",
+   "technique": "grill",
+   "moods": [
+    "warm",
+    "smoky",
+    "high_protein"
+   ],
+   "foods": [
+    "turkey",
+    "bell_pepper",
+    "onion",
+    "yogurt",
+    "flatbread",
+    "salad_leaves"
+   ],
+   "extras": [
+    "smoked paprika",
+    "cumin"
+   ],
+   "swaps": [
+    {
+     "from": "turkey",
+     "to": "chicken_breast"
+    }
+   ],
+   "diets": [
+    "halal"
+   ],
+   "allergens": [
+    "gluten",
+    "milk"
+   ],
+   "steps": [
+    "Mix the turkey cubes with the spices, oil and half the yogurt.",
+    "Thread with the pepper and onion pieces.",
+    "Grill for 12 minutes, turning, until the turkey is cooked through with no pink.",
+    "Serve in flatbread with leaves and the rest of the yogurt."
+   ],
+   "photo_key": "turkey_pepper_skewers_yogurt"
+  },
+  {
+   "id": "pork-apple-skewers",
+   "title": "Pork and apple skewers with cabbage slaw",
+   "cuisine": "german",
+   "region": "Germany",
+   "kind": "skewers",
+   "minutes": 30,
+   "difficulty": "easy",
+   "technique": "grill",
+   "moods": [
+    "warm",
+    "crunchy"
+   ],
+   "foods": [
+    "pork_loin",
+    "apple",
+    "cabbage",
+    "carrot",
+    "mustard",
+    "yogurt"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "pork_loin",
+     "to": "chicken_breast"
+    }
+   ],
+   "diets": [],
+   "allergens": [
+    "milk",
+    "mustard"
+   ],
+   "steps": [
+    "Thread pork cubes and apple wedges on skewers and brush with oil and mustard.",
+    "Grill for 12 minutes, turning, until the pork is cooked through.",
+    "Toss the shredded cabbage and grated carrot with the yogurt and serve alongside."
+   ],
+   "photo_key": "pork_apple_skewers"
+  },
+  {
+   "id": "prawn-mushroom-skewers-rice",
+   "title": "Prawn and mushroom skewers with garlic rice",
+   "cuisine": "spanish",
+   "region": "Andalusia",
+   "kind": "skewers",
+   "minutes": 20,
+   "difficulty": "easy",
+   "technique": "grill",
+   "moods": [
+    "warm",
+    "quick",
+    "smoky"
+   ],
+   "foods": [
+    "prawns",
+    "mushroom",
+    "rice",
+    "spinach",
+    "garlic",
+    "lemon"
+   ],
+   "extras": [
+    "smoked paprika"
+   ],
+   "swaps": [
+    {
+     "from": "prawns",
+     "to": "salmon"
+    }
+   ],
+   "diets": [
+    "pescatarian",
+    "halal"
+   ],
+   "allergens": [
+    "crustaceans"
+   ],
+   "steps": [
+    "Cook the rice and stir in the spinach until it wilts.",
+    "Thread the prawns and mushrooms on skewers and brush with oil, garlic and paprika.",
+    "Grill for 3 to 4 minutes a side until the prawns are opaque all the way through.",
+    "Serve on the rice with lemon."
+   ],
+   "photo_key": "prawn_mushroom_skewers_rice"
+  },
+  {
+   "id": "jacket-potato-lentil-tomato",
+   "title": "Jacket potato with lentil and tomato sauce",
+   "cuisine": "british",
+   "region": "UK",
+   "kind": "legumes",
+   "minutes": 55,
+   "difficulty": "easy",
+   "technique": "oven",
+   "moods": [
+    "warm",
+    "hearty",
+    "filling"
+   ],
+   "foods": [
+    "potato",
+    "lentils",
+    "chopped_tomatoes",
+    "carrot",
+    "celery"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "lentils",
+     "to": "beans"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "vegan",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "celery"
+   ],
+   "steps": [
+    "Bake the potatoes at 200°C for 50 minutes until soft inside.",
+    "Soften the diced carrot and celery in oil for 6 minutes.",
+    "Add the lentils, tomatoes and water and simmer 25 minutes until tender.",
+    "Split the potatoes and spoon over the lentils."
+   ],
+   "photo_key": "jacket_potato_lentil_tomato"
+  },
+  {
+   "id": "chickpeas-tomato-feta-baked",
+   "title": "Baked chickpeas with tomato, peppers and feta",
+   "cuisine": "greek",
+   "region": "Crete",
+   "kind": "legumes",
+   "minutes": 35,
+   "difficulty": "easy",
+   "technique": "oven",
+   "moods": [
+    "warm",
+    "hearty"
+   ],
+   "foods": [
+    "chickpeas",
+    "bell_pepper",
+    "cherry_tomato",
+    "feta",
+    "onion",
+    "bread"
+   ],
+   "extras": [
+    "oregano"
+   ],
+   "swaps": [
+    {
+     "from": "feta",
+     "to": "mozzarella"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "gluten",
+    "milk"
+   ],
+   "steps": [
+    "Toss the chickpeas, sliced pepper, onion and tomatoes with oil and oregano in an oven dish.",
+    "Bake at 200°C for 20 minutes.",
+    "Crumble over the feta and bake 8 minutes more.",
+    "Serve with bread."
+   ],
+   "photo_key": "chickpeas_tomato_feta_baked"
+  },
+  {
+   "id": "white-beans-leeks-mustard",
+   "title": "White beans with leeks, mushrooms and mustard",
+   "cuisine": "french",
+   "region": "Southwest France",
+   "kind": "legumes",
+   "minutes": 25,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "warm",
+    "creamy",
+    "comfort"
+   ],
+   "foods": [
+    "beans",
+    "leek",
+    "mushroom",
+    "mustard",
+    "greek_yogurt",
+    "parsley"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "greek_yogurt",
+     "to": "soft_cheese"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "milk",
+    "mustard"
+   ],
+   "steps": [
+    "Cook the sliced leeks and mushrooms in oil for 10 minutes until soft.",
+    "Add the beans and a splash of water and simmer 5 minutes.",
+    "Take off the heat and stir in the yogurt, mustard and parsley."
+   ],
+   "photo_key": "white_beans_leeks_mustard"
+  },
+  {
+   "id": "lentils-roast-fennel-orange",
+   "title": "Lentils with roast fennel and orange",
+   "cuisine": "spanish",
+   "region": "Valencia",
+   "kind": "legumes",
+   "minutes": 35,
+   "difficulty": "easy",
+   "technique": "oven",
+   "moods": [
+    "warm",
+    "zesty",
+    "fresh"
+   ],
+   "foods": [
+    "lentils",
+    "fennel",
+    "orange",
+    "rocket",
+    "onion"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "fennel",
+     "to": "carrot"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "vegan",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [],
+   "steps": [
+    "Roast the fennel and onion wedges with oil at 210°C for 25 minutes.",
+    "Simmer the lentils 20 minutes until tender; drain.",
+    "Toss the warm lentils with the fennel, orange pieces, a little juice and the rocket."
+   ],
+   "photo_key": "lentils_roast_fennel_orange"
+  },
+  {
+   "id": "chickpeas-courgette-cinnamon-couscous",
+   "title": "Chickpeas and courgettes with cinnamon and couscous",
+   "cuisine": "north_african",
+   "region": "Tunisia",
+   "kind": "legumes",
+   "minutes": 30,
+   "difficulty": "easy",
+   "technique": "simmer",
+   "moods": [
+    "warm",
+    "cosy"
+   ],
+   "foods": [
+    "chickpeas",
+    "courgette",
+    "chopped_tomatoes",
+    "couscous",
+    "onion"
+   ],
+   "extras": [
+    "cinnamon",
+    "cumin"
+   ],
+   "swaps": [
+    {
+     "from": "courgette",
+     "to": "pumpkin"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "vegan",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "gluten"
+   ],
+   "steps": [
+    "Soften the onion in oil with the spices for 6 minutes.",
+    "Add the courgette chunks, tomatoes and chickpeas and simmer 15 minutes.",
+    "Pour boiling water over the couscous, cover 5 minutes and fluff.",
+    "Serve the stew over the couscous."
+   ],
+   "photo_key": "chickpeas_courgette_cinnamon_couscous"
+  },
+  {
+   "id": "borlotti-cabbage-potato-mash",
+   "title": "Mashed beans and potato with braised cabbage",
+   "cuisine": "italian",
+   "region": "Valtellina",
+   "kind": "legumes",
+   "minutes": 35,
+   "difficulty": "easy",
+   "technique": "boil",
+   "moods": [
+    "warm",
+    "hearty",
+    "comfort"
+   ],
+   "foods": [
+    "beans",
+    "potato",
+    "cabbage",
+    "garlic",
+    "pecorino"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "beans",
+     "to": "chickpeas"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "milk"
+   ],
+   "steps": [
+    "Boil the potato chunks for 15 minutes, adding the beans for the last 3; mash with oil and a little water.",
+    "Cook the shredded cabbage with the garlic in oil and a splash of water for 10 minutes until soft.",
+    "Serve the cabbage on the mash with the pecorino."
+   ],
+   "photo_key": "borlotti_cabbage_potato_mash"
+  },
+  {
+   "id": "flatbread-chickpea-spinach-yogurt",
+   "title": "Warm flatbread with spiced chickpeas and spinach",
+   "cuisine": "middle_eastern",
+   "region": "Lebanon",
+   "kind": "flatbread",
+   "minutes": 15,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "warm",
+    "quick",
+    "spicy"
+   ],
+   "foods": [
+    "flatbread",
+    "chickpeas",
+    "spinach",
+    "yogurt",
+    "tomato"
+   ],
+   "extras": [
+    "cumin"
+   ],
+   "swaps": [
+    {
+     "from": "chickpeas",
+     "to": "lentils"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "gluten",
+    "milk"
+   ],
+   "steps": [
+    "Cook the chickpeas with the cumin in oil for 5 minutes, crushing a few.",
+    "Wilt in the spinach.",
+    "Spread the warm flatbread with yogurt and top with the chickpeas and chopped tomato."
+   ],
+   "photo_key": "flatbread_chickpea_spinach_yogurt"
+  },
+  {
+   "id": "flatbread-courgette-ricotta-lemon",
+   "title": "Flatbread with courgette, ricotta and lemon",
+   "cuisine": "italian",
+   "region": "Liguria",
+   "kind": "flatbread",
+   "minutes": 20,
+   "difficulty": "easy",
+   "technique": "oven",
+   "moods": [
+    "fresh",
+    "quick",
+    "light"
+   ],
+   "foods": [
+    "flatbread",
+    "courgette",
+    "ricotta",
+    "lemon",
+    "rocket"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "ricotta",
+     "to": "soft_cheese"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "gluten",
+    "milk"
+   ],
+   "steps": [
+    "Toss thin courgette ribbons with oil and lemon zest.",
+    "Spread the flatbread with ricotta and lay the courgette on top.",
+    "Bake at 220°C for 9 minutes until the edges crisp.",
+    "Top with rocket."
+   ],
+   "photo_key": "flatbread_courgette_ricotta_lemon"
+  },
+  {
+   "id": "lahmacun-style-beef-flatbread",
+   "title": "Thin flatbread with spiced beef and tomato (lahmacun style)",
+   "cuisine": "turkish",
+   "region": "Gaziantep",
+   "kind": "flatbread",
+   "minutes": 25,
+   "difficulty": "easy",
+   "technique": "oven",
+   "moods": [
+    "warm",
+    "spicy"
+   ],
+   "foods": [
+    "flatbread",
+    "minced_beef",
+    "tomato",
+    "bell_pepper",
+    "onion",
+    "parsley",
+    "lemon"
+   ],
+   "extras": [
+    "smoked paprika"
+   ],
+   "swaps": [
+    {
+     "from": "minced_beef",
+     "to": "turkey"
+    }
+   ],
+   "diets": [
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "gluten"
+   ],
+   "steps": [
+    "Chop the tomato, pepper and onion very finely and squeeze out the juice.",
+    "Mix with the mince and paprika and spread very thinly on the flatbreads.",
+    "Bake at 230°C for 12 minutes until the beef is cooked through with no pink.",
+    "Finish with parsley and lemon and roll up."
+   ],
+   "photo_key": "lahmacun_style_beef_flatbread"
+  },
+  {
+   "id": "pizza-tuna-onion-peppers",
+   "title": "Pizza with tuna, peppers and onion",
+   "cuisine": "italian",
+   "region": "Campania",
+   "kind": "pizza",
+   "minutes": 25,
+   "difficulty": "easy",
+   "technique": "oven",
+   "moods": [
+    "warm",
+    "comfort"
+   ],
+   "foods": [
+    "pizza_dough",
+    "passata",
+    "tuna_tin",
+    "bell_pepper",
+    "onion",
+    "olives"
+   ],
+   "extras": [
+    "oregano"
+   ],
+   "swaps": [
+    {
+     "from": "tuna_tin",
+     "to": "mozzarella"
+    }
+   ],
+   "diets": [
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "fish",
+    "gluten"
+   ],
+   "steps": [
+    "Stretch the dough on an oiled tray and spread with passata.",
+    "Add thin slices of pepper and onion and bake at 240°C for 8 minutes.",
+    "Add the drained tuna, olives and oregano and bake 7 minutes more."
+   ],
+   "photo_key": "pizza_tuna_onion_peppers"
+  },
+  {
+   "id": "white-pizza-potato-broccoli",
+   "title": "White pizza with broccoli and potato",
+   "cuisine": "italian",
+   "region": "Lazio",
+   "kind": "pizza",
+   "minutes": 35,
+   "difficulty": "easy",
+   "technique": "oven",
+   "moods": [
+    "warm",
+    "crunchy"
+   ],
+   "foods": [
+    "pizza_dough",
+    "potato",
+    "broccoli",
+    "mozzarella",
+    "garlic"
+   ],
+   "extras": [
+    "rosemary"
+   ],
+   "swaps": [
+    {
+     "from": "broccoli",
+     "to": "spinach"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "gluten",
+    "milk"
+   ],
+   "steps": [
+    "Boil small broccoli florets for 3 minutes; drain.",
+    "Slice the potato paper thin and toss with oil, garlic and rosemary.",
+    "Stretch the dough on an oiled tray, top with the potato and broccoli and bake at 230°C for 14 minutes.",
+    "Add the mozzarella and bake 5 minutes more."
+   ],
+   "photo_key": "white_pizza_potato_broccoli"
+  },
+  {
+   "id": "tuna-fennel-orange-toast",
+   "title": "Tuna, fennel and orange toast",
+   "cuisine": "italian",
+   "region": "Sicily",
+   "kind": "toast",
+   "minutes": 10,
+   "difficulty": "easy",
+   "technique": "no_cook",
+   "moods": [
+    "fresh",
+    "crunchy",
+    "quick",
+    "zesty"
+   ],
+   "foods": [
+    "tuna_tin",
+    "fennel",
+    "orange",
+    "bread",
+    "olives"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "tuna_tin",
+     "to": "beans"
+    }
+   ],
+   "diets": [
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "fish",
+    "gluten"
+   ],
+   "steps": [
+    "Slice the fennel very thinly and toss with orange pieces and chopped olives.",
+    "Toast the bread and rub with a little oil.",
+    "Top with the drained tuna and the fennel."
+   ],
+   "photo_key": "tuna_fennel_orange_toast"
+  },
+  {
+   "id": "ricotta-spinach-gnudi",
+   "title": "Ricotta and spinach dumplings with tomato (gnudi)",
+   "cuisine": "italian",
+   "region": "Tuscany",
+   "kind": "dumplings",
+   "minutes": 35,
+   "difficulty": "medium",
+   "technique": "boil",
+   "moods": [
+    "warm",
+    "comfort"
+   ],
+   "foods": [
+    "ricotta",
+    "spinach",
+    "eggs",
+    "flour",
+    "parmesan",
+    "passata"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "ricotta",
+     "to": "soft_cheese"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "eggs",
+    "gluten",
+    "milk"
+   ],
+   "steps": [
+    "Wilt the spinach, squeeze it very dry and chop.",
+    "Mix with the ricotta, egg, parmesan and enough flour to hold together; roll into small balls.",
+    "Simmer the passata with oil for 10 minutes.",
+    "Boil the dumplings gently for 5 minutes until they float and are set all the way through, then lift into the sauce."
+   ],
+   "photo_key": "ricotta_spinach_gnudi"
+  },
+  {
+   "id": "bread-dumplings-mushroom-yogurt",
+   "title": "Bread and parsley dumplings with mushrooms",
+   "cuisine": "central_european",
+   "region": "Czechia",
+   "kind": "dumplings",
+   "minutes": 40,
+   "difficulty": "medium",
+   "technique": "simmer",
+   "moods": [
+    "warm",
+    "cosy",
+    "comfort"
+   ],
+   "foods": [
+    "bread",
+    "eggs",
+    "milk",
+    "mushroom",
+    "parsley",
+    "onion",
+    "yogurt"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "mushroom",
+     "to": "cabbage"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "eggs",
+    "gluten",
+    "milk"
+   ],
+   "steps": [
+    "Soak cubes of stale bread in the warm milk, then mix with the beaten egg and parsley and shape balls.",
+    "Simmer gently for 12 minutes until set all the way through.",
+    "Cook the mushrooms and onion for 8 minutes until golden, take off the heat and stir in the yogurt.",
+    "Serve the dumplings with the mushrooms."
+   ],
+   "photo_key": "bread_dumplings_mushroom_yogurt"
+  },
+  {
+   "id": "spinach-pancakes-ricotta-tomato",
+   "title": "Green spinach pancakes with ricotta and tomatoes",
+   "cuisine": "scandinavian",
+   "region": "Finland",
+   "kind": "pancakes",
+   "minutes": 25,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "warm",
+    "fresh"
+   ],
+   "foods": [
+    "spinach",
+    "flour",
+    "milk",
+    "eggs",
+    "ricotta",
+    "cherry_tomato"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "ricotta",
+     "to": "soft_cheese"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "eggs",
+    "gluten",
+    "milk"
+   ],
+   "steps": [
+    "Blend the spinach with the milk, eggs and flour and rest 5 minutes.",
+    "Cook thin pancakes in a little oil for 2 minutes a side until set.",
+    "Fill with the ricotta and halved tomatoes and fold."
+   ],
+   "photo_key": "spinach_pancakes_ricotta_tomato"
+  },
+  {
+   "id": "savoury-pancakes-mushroom-spinach-egg",
+   "title": "Savoury pancakes with mushrooms, spinach and egg",
+   "cuisine": "french",
+   "region": "Brittany",
+   "kind": "pancakes",
+   "minutes": 30,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "warm",
+    "filling"
+   ],
+   "foods": [
+    "flour",
+    "milk",
+    "eggs",
+    "mushroom",
+    "spinach",
+    "hard_cheese"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "hard_cheese",
+     "to": "ham"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "eggs",
+    "gluten",
+    "milk"
+   ],
+   "steps": [
+    "Whisk the flour, milk and one egg and rest 10 minutes; cook thin pancakes for 2 minutes a side.",
+    "Cook the sliced mushrooms for 7 minutes and wilt in the spinach.",
+    "Scramble the other eggs until fully set.",
+    "Fill the pancakes with the vegetables, eggs and cheese and warm in the pan."
+   ],
+   "photo_key": "savoury_pancakes_mushroom_spinach_egg"
+  },
+  {
+   "id": "smoky-aubergine-lentil-stew",
+   "title": "Smoky aubergine and lentil stew",
+   "cuisine": "turkish",
+   "region": "Anatolia",
+   "kind": "stew",
+   "minutes": 40,
+   "difficulty": "easy",
+   "technique": "simmer",
+   "moods": [
+    "warm",
+    "smoky",
+    "hearty"
+   ],
+   "foods": [
+    "aubergine",
+    "lentils",
+    "bell_pepper",
+    "chopped_tomatoes",
+    "onion",
+    "yogurt"
+   ],
+   "extras": [
+    "smoked paprika"
+   ],
+   "swaps": [
+    {
+     "from": "lentils",
+     "to": "chickpeas"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "milk"
+   ],
+   "steps": [
+    "Grill the whole aubergine in a hot dry pan for 15 minutes, turning, until blackened and soft; peel and chop.",
+    "Soften the onion and pepper with the paprika for 8 minutes.",
+    "Add the lentils, tomatoes and water and simmer 20 minutes until tender.",
+    "Stir in the aubergine and top with yogurt."
+   ],
+   "photo_key": "smoky_aubergine_lentil_stew"
+  },
+  {
+   "id": "smoky-fish-potato-pepper-stew",
+   "title": "Smoky fish, potato and pepper stew",
+   "cuisine": "spanish",
+   "region": "Basque Country",
+   "kind": "stew",
+   "minutes": 35,
+   "difficulty": "easy",
+   "technique": "simmer",
+   "moods": [
+    "warm",
+    "smoky"
+   ],
+   "foods": [
+    "white_fish",
+    "potato",
+    "bell_pepper",
+    "onion",
+    "tomato"
+   ],
+   "extras": [
+    "smoked paprika"
+   ],
+   "swaps": [
+    {
+     "from": "white_fish",
+     "to": "tuna_tin"
+    }
+   ],
+   "diets": [
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "fish"
+   ],
+   "steps": [
+    "Soften the sliced pepper and onion in oil for 8 minutes with the paprika.",
+    "Add the potato chunks, chopped tomato and water to cover and simmer 16 minutes.",
+    "Add the fish in chunks for 5 minutes until it flakes easily."
+   ],
+   "photo_key": "smoky_fish_potato_pepper_stew"
+  },
+  {
+   "id": "smoky-corn-chicken-chowder",
+   "title": "Smoky chicken and sweetcorn soup",
+   "cuisine": "american",
+   "region": "US",
+   "kind": "soup",
+   "minutes": 30,
+   "difficulty": "easy",
+   "technique": "simmer",
+   "moods": [
+    "warm",
+    "smoky",
+    "creamy"
+   ],
+   "foods": [
+    "chicken_breast",
+    "potato",
+    "carrot",
+    "milk",
+    "leek"
+   ],
+   "extras": [
+    "sweetcorn",
+    "smoked paprika"
+   ],
+   "swaps": [
+    {
+     "from": "chicken_breast",
+     "to": "white_fish"
+    }
+   ],
+   "diets": [
+    "halal"
+   ],
+   "allergens": [
+    "milk"
+   ],
+   "steps": [
+    "Soften the sliced leek with the paprika in oil for 5 minutes.",
+    "Add the diced potato, carrot and water to cover and simmer 12 minutes.",
+    "Add the diced chicken and cook 7 minutes until cooked through.",
+    "Stir in the sweetcorn and milk and warm gently."
+   ],
+   "photo_key": "smoky_corn_chicken_chowder"
+  },
+  {
+   "id": "festive-beef-roast-veg-mustard",
+   "title": "Sliced roast beef with roots and mustard yogurt",
+   "cuisine": "british",
+   "region": "UK",
+   "kind": "roast",
+   "minutes": 50,
+   "difficulty": "medium",
+   "technique": "oven",
+   "moods": [
+    "warm",
+    "festive"
+   ],
+   "foods": [
+    "beef_steak",
+    "carrot",
+    "potato",
+    "broccoli",
+    "mustard",
+    "yogurt"
+   ],
+   "extras": [
+    "thyme"
+   ],
+   "swaps": [
+    {
+     "from": "beef_steak",
+     "to": "turkey"
+    }
+   ],
+   "diets": [
+    "halal"
+   ],
+   "allergens": [
+    "milk",
+    "mustard"
+   ],
+   "steps": [
+    "Roast the carrot and potato chunks with oil and thyme at 210°C for 35 minutes.",
+    "Brown the thick beef on all sides, then roast beside the vegetables for the last 20 minutes until cooked through; rest 5 minutes.",
+    "Steam the broccoli for 5 minutes.",
+    "Slice the beef and serve with the mustard mixed into the yogurt."
+   ],
+   "photo_key": "festive_beef_roast_veg_mustard"
+  },
+  {
+   "id": "festive-baked-fish-tomato-herb",
+   "title": "Festive baked fish with herbs, potatoes and fennel",
+   "cuisine": "portuguese",
+   "region": "Lisbon",
+   "kind": "roast",
+   "minutes": 50,
+   "difficulty": "easy",
+   "technique": "oven",
+   "moods": [
+    "warm",
+    "festive"
+   ],
+   "foods": [
+    "white_fish",
+    "potato",
+    "fennel",
+    "parsley",
+    "lemon",
+    "olives",
+    "breadcrumbs"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "white_fish",
+     "to": "salmon"
+    }
+   ],
+   "diets": [
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "fish",
+    "gluten"
+   ],
+   "steps": [
+    "Roast thin slices of potato and fennel with oil at 200°C for 30 minutes.",
+    "Mix the breadcrumbs with parsley, lemon zest and oil.",
+    "Lay the fish on the vegetables with the olives, press on the crumbs and bake 14 minutes until the fish flakes easily."
+   ],
+   "photo_key": "festive_baked_fish_tomato_herb"
+  },
+  {
+   "id": "festive-mushroom-chestnut-risotto",
+   "title": "Mushroom and pumpkin risotto with chestnuts",
+   "cuisine": "italian",
+   "region": "Piedmont",
+   "kind": "risotto",
+   "minutes": 40,
+   "difficulty": "medium",
+   "technique": "simmer",
+   "moods": [
+    "warm",
+    "festive",
+    "cosy"
+   ],
+   "foods": [
+    "rice",
+    "mushroom",
+    "pumpkin",
+    "onion",
+    "parmesan",
+    "stock"
+   ],
+   "extras": [
+    "chestnuts"
+   ],
+   "swaps": [
+    {
+     "from": "pumpkin",
+     "to": "spinach"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "celery",
+    "gluten",
+    "milk",
+    "tree_nuts"
+   ],
+   "steps": [
+    "Cook the mushrooms and small pumpkin cubes in oil for 10 minutes; lift out half.",
+    "Add the onion and rice and toast 2 minutes.",
+    "Add hot stock a ladle at a time, stirring, until the rice is tender, about 18 minutes.",
+    "Stir in the rest of the vegetables, crumbled cooked chestnuts and the parmesan."
+   ],
+   "photo_key": "festive_mushroom_chestnut_risotto"
+  },
+  {
+   "id": "crunchy-cabbage-apple-chicken-slaw",
+   "title": "Crunchy cabbage, apple and chicken slaw",
+   "cuisine": "american",
+   "region": "US",
+   "kind": "salad",
+   "minutes": 20,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "cold",
+    "crunchy",
+    "fresh",
+    "quick"
+   ],
+   "foods": [
+    "chicken_breast",
+    "cabbage",
+    "apple",
+    "carrot",
+    "yogurt",
+    "mustard"
+   ],
+   "extras": [
+    "pumpkin seeds"
+   ],
+   "swaps": [
+    {
+     "from": "chicken_breast",
+     "to": "turkey"
+    }
+   ],
+   "diets": [
+    "halal"
+   ],
+   "allergens": [
+    "milk",
+    "mustard"
+   ],
+   "steps": [
+    "Cook the chicken in a pan for 6 minutes a side until cooked through; cool and slice.",
+    "Shred the cabbage finely, grate the carrot and slice the apple.",
+    "Mix the yogurt with mustard, salt and oil and toss with the vegetables.",
+    "Top with the chicken and seeds."
+   ],
+   "photo_key": "crunchy_cabbage_apple_chicken_slaw"
+  },
+  {
+   "id": "cold-cucumber-yogurt-soup-chickpeas",
+   "title": "Cold cucumber and yogurt soup with crunchy chickpeas",
+   "cuisine": "turkish",
+   "region": "Turkey",
+   "kind": "soup",
+   "minutes": 30,
+   "difficulty": "easy",
+   "technique": "oven",
+   "moods": [
+    "cold",
+    "fresh",
+    "crunchy"
+   ],
+   "foods": [
+    "cucumber",
+    "yogurt",
+    "chickpeas",
+    "garlic",
+    "lemon"
+   ],
+   "extras": [
+    "mint"
+   ],
+   "swaps": [
+    {
+     "from": "chickpeas",
+     "to": "bread"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "milk"
+   ],
+   "steps": [
+    "Toss the dried chickpeas with oil and roast at 210°C for 25 minutes until crunchy.",
+    "Blend the cucumber with the yogurt, garlic, lemon and mint and chill.",
+    "Serve cold with the chickpeas on top."
+   ],
+   "photo_key": "cold_cucumber_yogurt_soup_chickpeas"
+  },
+  {
+   "id": "cold-lentil-tomato-cucumber-tuna",
+   "title": "Cold lentils with tuna, cucumber and tomato",
+   "cuisine": "italian",
+   "region": "Marche",
+   "kind": "salad",
+   "minutes": 25,
+   "difficulty": "easy",
+   "technique": "boil",
+   "moods": [
+    "cold",
+    "fresh",
+    "high_protein"
+   ],
+   "foods": [
+    "lentils",
+    "tuna_tin",
+    "cucumber",
+    "cherry_tomato",
+    "parsley",
+    "lemon"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "tuna_tin",
+     "to": "feta"
+    }
+   ],
+   "diets": [
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "fish"
+   ],
+   "steps": [
+    "Simmer the lentils 20 minutes until tender; drain and cool under cold water.",
+    "Toss with the drained tuna, diced cucumber, halved tomatoes and parsley.",
+    "Dress with lemon juice and oil."
+   ],
+   "photo_key": "cold_lentil_tomato_cucumber_tuna"
+  },
+  {
+   "id": "baked-apples-oats-yogurt",
+   "title": "Baked apples with oats and yogurt",
+   "cuisine": "british",
+   "region": "UK",
+   "kind": "dessert",
+   "minutes": 35,
+   "difficulty": "easy",
+   "technique": "oven",
+   "moods": [
+    "warm",
+    "sweet",
+    "cosy"
+   ],
+   "foods": [
+    "apple",
+    "oats",
+    "honey",
+    "greek_yogurt"
+   ],
+   "extras": [
+    "cinnamon",
+    "walnuts"
+   ],
+   "swaps": [
+    {
+     "from": "honey",
+     "to": "banana"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "gluten",
+    "milk",
+    "tree_nuts"
+   ],
+   "steps": [
+    "Core the apples and stand them in an oven dish.",
+    "Fill with the oats mixed with honey, cinnamon and chopped walnuts.",
+    "Bake at 180°C for 28 minutes until soft and serve with the yogurt."
+   ],
+   "photo_key": "baked_apples_oats_yogurt"
+  },
+  {
+   "id": "warm-orange-strawberry-ricotta",
+   "title": "Ricotta with warm orange and strawberries",
+   "cuisine": "italian",
+   "region": "Sicily",
+   "kind": "dessert",
+   "minutes": 10,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "sweet",
+    "fresh",
+    "quick"
+   ],
+   "foods": [
+    "ricotta",
+    "orange",
+    "strawberries",
+    "honey"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "strawberries",
+     "to": "kiwi"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "milk"
+   ],
+   "steps": [
+    "Warm the orange pieces with the honey for 3 minutes.",
+    "Add the halved strawberries and take off the heat.",
+    "Spoon over the ricotta."
+   ],
+   "photo_key": "warm_orange_strawberry_ricotta"
+  },
+  {
+   "id": "sweet-couscous-apple-yogurt-breakfast",
+   "title": "Warm couscous with apple, orange and yogurt",
+   "cuisine": "north_african",
+   "region": "Morocco",
+   "kind": "porridge",
+   "minutes": 10,
+   "difficulty": "easy",
+   "technique": "no_cook",
+   "moods": [
+    "warm",
+    "sweet",
+    "quick"
+   ],
+   "foods": [
+    "couscous",
+    "apple",
+    "orange",
+    "yogurt",
+    "honey"
+   ],
+   "extras": [
+    "cinnamon"
+   ],
+   "swaps": [
+    {
+     "from": "apple",
+     "to": "banana"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "gluten",
+    "milk"
+   ],
+   "steps": [
+    "Pour boiling water over the couscous with the cinnamon, cover 5 minutes and fluff.",
+    "Stir in the grated apple and honey.",
+    "Top with orange pieces and yogurt."
+   ],
+   "photo_key": "sweet_couscous_apple_yogurt_breakfast"
+  }
+ ]
+}

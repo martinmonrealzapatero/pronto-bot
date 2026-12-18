@@ -27,6 +27,7 @@ import { portionsLeft } from "./stock.ts";
 import { findItems, nameMatches } from "./find-items.ts";
 import { historyLines, nice, recentlyGone, revive } from "./history.ts";
 import { recentItems, rememberItems } from "./recent.ts";
+import { needOf } from "./feeling.ts";
 import { defrostTap, freezerQuestion, freezerUpdate, pendingHeadsUp, unfreeze } from "./freezer.ts";
 
 const OWNER_ID = Deno.env.get("OWNER_TELEGRAM_ID") ?? "";
@@ -327,7 +328,13 @@ async function routeOne(p: Participant, chatId: number, text: string, category: 
   if (category === "recipe_request") return recipeRequest(p, chatId, routed?.idea ?? 0, text, routed?.meal);
   if (category === "not_available") return notAvailable(p, chatId, text, routed?.feature ?? "");
   if (category === "filter_override") return sendMessage(chatId, T.filterStays);
-  if (category === "health_concern") return sendMessage(chatId, T.healthConcern);
+  // "My stomach's bad": plain, gentle ideas, with the doctor line first. Warning signs and
+  // anything needing care get only the doctor message (feeling.ts, in code).
+  if (category === "health_concern") {
+    if (!needOf(text)) return sendMessage(chatId, T.healthConcern);
+    await sendIdeas(p as any, slotFor(p, routed?.meal), { request: text, lead: T.gentleLead });
+    return;
+  }
   if (category === "freezer_update") return freezerUpdate(p, chatId, routed?.foods ?? []);
   // How long leftovers keep in the fridge: a fixed answer from official
   // guidance, in code (UI round 3: the model refused to give any number).
