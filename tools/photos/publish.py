@@ -82,6 +82,9 @@ def main():
             # A refused download must not stop the run: record it and go on.
             print(f"{key}: download failed ({type(e).__name__} {getattr(e, 'code', '')} {str(e)[:80]}), left without a photo")
             rej[key] = "download refused"; continue
+        if p.get("crop"):  # part of the photo, as fractions: left, top, right, bottom
+            x0, y0, x1, y1 = p["crop"]
+            img = img.crop((round(x0 * img.width), round(y0 * img.height), round(x1 * img.width), round(y1 * img.height)))
         paths = {}
         for name, w in SIZES.items():
             im = img.copy()
