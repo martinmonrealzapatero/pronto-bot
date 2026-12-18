@@ -48,6 +48,24 @@ def words(text):
     return [w for w in re.findall(r"[a-zà-ü]+", text.lower()) if w not in STOP and len(w) > 2]
 
 
+# Foods whose plain name finds dishes instead: better searches, and tags the photo must have.
+MORE = {
+    "food_mascarpone": (["cream cheese bowl", "mascarpone cheese", "clotted cream", "quark bowl"], "mascarpone quark curd cheese"),
+    "food_cream": (["whipped cream bowl", "cream jug", "sour cream", "pouring cream"], "cream"),
+    "food_soft_cheese": (["cream cheese", "fresh cheese", "cheese spread", "soft cheese", "cottage cheese"], "cheese quark"),
+    "food_bresaola": (["dried beef slices", "beef carpaccio", "cured meat slices", "cold cuts", "air dried meat"], "beef carpaccio bresaola cured dried coldcuts jamon"),
+    "food_pastry": (["puff pastry dough", "rolled dough", "pie crust dough", "shortcrust", "dough rolling pin"], "dough crust"),
+    "food_passata": (["tomato sauce", "tomato puree", "tomato sauce jar", "marinara sauce"], "sauce puree ketchup passata"),
+    "food_soy_sauce": (["soy sauce bowl", "soya sauce", "soy sauce bottle", "dipping sauce"], "soy soya sauce"),
+    "food_mayonnaise": (["mayonnaise bowl", "aioli", "mayo dip", "white sauce dip"], "mayonnaise mayo aioli dip"),
+    "food_stock": (["bouillon", "broth bowl", "clear soup", "chicken broth"], "bouillon broth stock"),
+    "food_tomato_paste": (["tomato paste", "tomato concentrate", "ketchup bowl", "tomato pesto"], "paste ketchup concentrate puree"),
+    "food_vinegar": (["balsamic vinegar", "apple cider vinegar", "vinegar bottle", "oil and vinegar"], "vinegar balsamic"),
+    "food_breadcrumbs": (["bread crumbs", "panko", "breadcrumb", "crumbs bread"], "crumbs breadcrumbs crumb panko"),
+    "food_piadina": (["tortilla flatbread", "flatbread stack", "wheat tortilla"], "tortilla flatbread pita"),
+    "food_tortellini": (["tortellini"], "tortellini"),
+}
+
 UA = {"User-Agent": "Mozilla/5.0 (TavolaPhotoBot; +https://github.com/martinmonrealzapatero)"}
 DIAG = []
 
@@ -137,6 +155,9 @@ def main():
             alt = alts[0].split(",")[0].strip() if alts else ""
             queries = [f"{t} isolated", f"fresh {t}", t] + ([alt] if alt else [])
             dish_words = set(words(r["title"])) | {w for a in r["aliases"] for w in words(a)}
+            if key in MORE:
+                queries, tagw = MORE[key]
+                dish_words = set(tagw.split())
         main_foods = " ".join(f.replace("_", " ") for f in r["foods"][:3])
         if r["kind"] != "ingredient":
             queries = [title, f"{main_foods} {r['kind'].replace('_', ' ')}", f"{r['cuisine'].replace('_', ' ')} {r['kind'].replace('_', ' ')}"]
