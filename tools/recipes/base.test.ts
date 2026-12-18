@@ -76,7 +76,7 @@ ok(pickBase(recipes, small, ask(), 999).every((p) => p.have.length >= 1 && p.sta
 ok(!standsFor("tomato").includes("passata") && standsFor("passata").includes("tomato"), "passata never stands in for a fresh tomato");
 ok(!standsFor("carrot", "salad").includes("potato") && standsFor("carrot", "stew").includes("potato"), "no raw potato in a salad");
 const gentle = pickBase(recipes, small, ask({ need: "gentle" }));
-ok(gentle.length > 0 && gentle.every((p) => !p.recipe.moods.includes("spicy") && !/curry|chilli|fried|bean|lentil/i.test(p.recipe.title)), `gentle: ${gentle.map((p) => p.recipe.title).join("; ")}`);
+ok(gentle.length > 0 && gentle.every((p) => !p.recipe.moods.includes("spicy") && !/curry|chilli|fried|bean|lentil/i.test(p.recipe.title.replace(/green beans?/gi, ""))), `gentle: ${gentle.map((p) => p.recipe.title).join("; ")}`);
 ok(skeletonLines(recipes[0]).includes(recipes[0].steps[0]), "the recipe writer gets the tested method");
 const lines = baseLines(all);
 ok(lines.split("\n").length === all.length + 1 && lines.length < 3200, `prompt block: ${lines.split("\n").length} lines, ${lines.length} characters`);

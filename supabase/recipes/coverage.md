@@ -1,121 +1,122 @@
 # Recipe base coverage
 
-584 recipes.
+652 recipes.
 
 ## Cuisines
 
-- italian: 173
-- french: 40
-- british: 33
-- mexican: 26
-- chinese: 25
-- american: 22
-- japanese: 20
-- spanish: 20
-- middle_eastern: 19
-- greek: 18
-- indian: 17
-- scandinavian: 16
+- italian: 191
+- french: 42
+- british: 39
+- mexican: 28
+- chinese: 27
+- american: 27
+- japanese: 21
+- middle_eastern: 21
+- greek: 21
+- spanish: 21
+- scandinavian: 21
+- indian: 18
+- north_african: 17
+- turkish: 16
+- korean: 15
 - thai: 14
-- korean: 14
+- german: 14
 - vietnamese: 13
-- north_african: 13
-- turkish: 13
-- german: 12
+- irish: 9
+- persian: 8
 - filipino: 7
-- persian: 7
+- georgian: 7
+- portuguese: 7
+- indonesian: 6
 - caribbean: 6
 - argentinian: 6
-- georgian: 6
-- portuguese: 6
-- irish: 6
-- indonesian: 5
+- central_european: 6
 - peruvian: 5
 - brazilian: 5
 - ethiopian: 5
-- central_european: 5
-- west_african: 4
-- eastern_european: 3
+- west_african: 5
+- eastern_european: 4
 
 ## Moods (requests)
 
-- cold: 44
-- comfort: 140
-- cosy: 93
-- creamy: 41
-- crunchy: 39
+- cold: 45
+- comfort: 146
+- cosy: 98
+- creamy: 44
+- crunchy: 40
 - festive: 24
-- filling: 44
-- fresh: 126
-- hearty: 78
-- high_protein: 73
-- light: 112
-- quick: 206
+- filling: 49
+- fresh: 143
+- hearty: 80
+- high_protein: 81
+- light: 138
+- quick: 257
 - smoky: 29
 - spicy: 65
-- sweet: 42
-- warm: 471
-- zesty: 45
+- sweet: 48
+- warm: 523
+- zesty: 46
 
-## Balanced (score 7+): 428 of 584 (73%, target 40%+)
+## Balanced (score 7+): 486 of 652 (74%, target 40%+)
 
-- quick: 143 balanced of 206
-- light: 98 balanced of 112
-- comfort: 81 balanced of 140
+- quick: 184 balanced of 257
+- light: 124 balanced of 138
+- comfort: 87 balanced of 146
 - spicy: 51 balanced of 65
-- warm: 331 balanced of 471
-- fresh: 111 balanced of 126
-- american: 19 balanced of 22
+- warm: 375 balanced of 523
+- fresh: 126 balanced of 143
+- american: 22 balanced of 27
 - argentinian: 4 balanced of 6
 - brazilian: 4 balanced of 5
-- british: 18 balanced of 33
+- british: 22 balanced of 39
 - caribbean: 4 balanced of 6
-- central_european: 5 balanced of 5
-- chinese: 19 balanced of 25
+- central_european: 6 balanced of 6
+- chinese: 21 balanced of 27
+- eastern_european: 4 balanced of 4
 - ethiopian: 4 balanced of 5
 - filipino: 6 balanced of 7
-- french: 25 balanced of 40
-- georgian: 4 balanced of 6
-- german: 9 balanced of 12
-- greek: 13 balanced of 18
-- indian: 15 balanced of 17
-- indonesian: 5 balanced of 5
-- irish: 6 balanced of 6
-- italian: 109 balanced of 173
-- japanese: 16 balanced of 20
-- korean: 14 balanced of 14
-- mexican: 21 balanced of 26
-- middle_eastern: 15 balanced of 19
-- north_african: 12 balanced of 13
-- persian: 5 balanced of 7
+- french: 27 balanced of 42
+- georgian: 5 balanced of 7
+- german: 11 balanced of 14
+- greek: 16 balanced of 21
+- indian: 16 balanced of 18
+- indonesian: 6 balanced of 6
+- irish: 8 balanced of 9
+- italian: 123 balanced of 191
+- japanese: 17 balanced of 21
+- korean: 15 balanced of 15
+- mexican: 23 balanced of 28
+- middle_eastern: 17 balanced of 21
+- north_african: 15 balanced of 17
+- persian: 6 balanced of 8
 - peruvian: 4 balanced of 5
-- portuguese: 6 balanced of 6
-- scandinavian: 13 balanced of 16
-- spanish: 16 balanced of 20
+- portuguese: 7 balanced of 7
+- scandinavian: 18 balanced of 21
+- spanish: 17 balanced of 21
 - thai: 12 balanced of 14
-- turkish: 9 balanced of 13
+- turkish: 12 balanced of 16
 - vietnamese: 9 balanced of 13
-- west_african: 4 balanced of 4
+- west_african: 5 balanced of 5
 
 ## Kinds
 
-- stew: 50
+- soup: 54
+- stew: 51
 - salad: 47
-- soup: 47
-- meat_plate: 39
-- pasta: 38
-- fish_plate: 36
-- toast: 24
+- meat_plate: 41
+- pasta: 41
+- toast: 41
+- fish_plate: 38
+- eggs: 28
+- porridge: 24
+- omelette: 23
+- rice: 22
 - stir_fry: 21
-- rice: 18
-- bowl: 18
+- bowl: 20
 - legumes: 18
 - curry: 17
-- eggs: 17
-- omelette: 16
-- porridge: 16
+- pancakes: 15
 - tray_bake: 14
-- pancakes: 12
 - roast: 12
 - sandwich: 11
 - wrap: 9
@@ -126,10 +127,10 @@
 - filled_pasta: 7
 - gnocchi: 7
 - tacos: 6
+- meatballs: 6
 - pie: 6
 - noodles: 5
 - dip: 5
-- meatballs: 5
 - pizza: 5
 - tart: 5
 - dessert: 5

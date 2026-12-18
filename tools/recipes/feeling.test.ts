@@ -1,6 +1,6 @@
 // Tests for _shared/feeling.ts: how someone feels, read as a style of food, with warning
 // signs kept out. Run: node --experimental-strip-types tools/recipes/feeling.test.ts
-import { BRIEF, fitsNeed, namesFeeling, needOf, needsCare, quietReason } from "../../supabase/functions/_shared/feeling.ts";
+import { BRIEF, fitsNeed, namesFeeling, needOf, needsCare, quietReason, skeletonFits } from "../../supabase/functions/_shared/feeling.ts";
 let failed = 0;
 const ok = (c: boolean, w: string) => { console.log(`${c ? "PASS" : "FAIL"}  ${w}`); if (!c) failed++; };
 const want: [string, string | null][] = [
@@ -32,4 +32,7 @@ ok(quietReason("Ready in 15 minutes, uses your chicken") === "Ready in 15 minute
 ok(!quietReason("Filled pasta, still simple").includes("Plain and"), "'filled', 'still' are not 'ill'");
 ok(namesFeeling("Tummy-settling rice") && !namesFeeling("Grilled chicken"), "titles checked");
 ok(Object.values(BRIEF).every((b) => /Never mention their body/.test(b)), "every brief says not to name the feeling");
+const sk = (title: string, foods: string[]) => skeletonFits("gentle", { title, kind: "rice", moods: ["warm"], foods, extras: [] });
+ok(sk("Rice with egg and tender green beans", ["rice", "eggs", "green_beans"]), "gentle skeleton: green beans are fine");
+ok(!sk("Rice with beans", ["rice", "carrot"]) && !sk("Rice and beans", ["rice", "beans"]), "gentle skeleton: no beans");
 console.log(failed ? `${failed} FAILED` : "All passed"); process.exit(failed ? 1 : 0);

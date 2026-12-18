@@ -75,7 +75,7 @@ export function skeletonFits(need: Need, r: { title: string; kind: string; moods
   if (["fritters", "cutlet", "burger", "gratin", "pie", "tart", "pizza"].includes(r.kind)) return false;
   if (r.moods.includes("spicy") || r.moods.includes("crunchy")) return false;
   if (need === "gentle") {
-    return r.foods.every((f) => PLAIN.has(f)) && !NOT_GENTLE.test(r.title.replace(/\b(garlic|onion|lemon)\w*/gi, " ")) &&
+    return r.foods.every((f) => PLAIN.has(f)) && !NOT_GENTLE.test(r.title.replace(/\b(garlic|onion|lemon)\w*|\bgreen beans?\b/gi, " ")) &&
       !/coconut|curry|paste|chil|pepper|kimchi|fish sauce|miso|paprika|cumin/i.test(r.extras.join(" ; "));
   }
   if (need === "soft") return ["soup", "porridge", "risotto", "stew", "rice", "eggs", "omelette", "fish_plate"].includes(r.kind);
