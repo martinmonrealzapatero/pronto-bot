@@ -68,6 +68,8 @@ export const namesFeeling = (text: string) => TELLS.test(text);
 const PLAIN = new Set(["rice", "potato", "carrot", "courgette", "pumpkin", "peas", "spinach", "green_beans", "chicken_breast",
   "chicken_thighs", "turkey", "white_fish", "eggs", "bread", "sliced_bread", "dry_pasta", "couscous", "oats", "banana", "stock",
   "garlic", "onion", "lemon", "parsley", "basil", "celery", "flour", "honey"]);
+// A stand-in must be plain too.
+export const standInFits = (need: Need, key: string) => need !== "gentle" || PLAIN.has(key);
 // Which cookbook skeletons fit (base-recipes.ts): mild kinds and foods only.
 export function skeletonFits(need: Need, r: { title: string; kind: string; moods: string[]; foods: string[]; extras: string[] }): boolean {
   if (["fritters", "cutlet", "burger", "gratin", "pie", "tart", "pizza"].includes(r.kind)) return false;

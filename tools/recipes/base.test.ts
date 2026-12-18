@@ -47,7 +47,7 @@ const urgentKeys = new Set(kitchen.filter((k) => k.days !== null && k.days <= 1)
 ok(all.slice(0, 3).every((p) => [...p.have.map((h) => h.key), ...p.standIns.map((x) => x.by)].some((k) => urgentKeys.has(k))), "top 3 use a food with 1 day left");
 
 // 3. Safety: blocked words keep recipes out.
-const veg = pickBase(recipes, kitchen, ask({ isOut: outFor(["chicken", "beef", "prawn", "shrimp", "ham", "prosciutto", "burger", "fish", "salmon", "tuna", "meat"]) }));
+const veg = pickBase(recipes, kitchen, ask({ isOut: outFor(["chicken", "beef", "sausage", "pancetta", "pork", "turkey", "prawn", "shrimp", "ham", "prosciutto", "burger", "fish", "salmon", "tuna", "meat"]) }));
 ok(veg.every((p) => !/chicken|beef|prawn|ham|burger|fish|salmon|tuna|steak|sausage|pancetta/i.test(p.recipe.title + p.recipe.foods.join(" "))), `vegetarian: ${veg.length} listed, none with meat or fish`);
 const gf = pickBase(recipes, kitchen, ask({ isOut: outFor(["wheat", "pasta", "bread", "flour"]) }));
 ok(gf.every((p) => !p.recipe.allergens.includes("gluten")), `gluten allergy: ${gf.length} listed, none tagged gluten`);

@@ -10,7 +10,7 @@
 // take its place, soonest to expire first. What must stay is the shape of the dish: its
 // method, seasoning and the result it aims for.
 import { FOOD_KEYS } from "./food-keys.ts";
-import { type Need, skeletonFits } from "./feeling.ts";
+import { type Need, skeletonFits, standInFits } from "./feeling.ts";
 
 export type BaseRecipe = {
   id: string; title: string; cuisine: string; kind: string; minutes: number;
@@ -57,6 +57,7 @@ export const PARTS: Record<string, string[]> = {
   "cold cuts": ["ham", "prosciutto", "speck", "salami", "mortadella", "bresaola"],
   "cooking ham": ["pancetta", "speck", "ham", "sausage"],
   "something creamy": ["ricotta", "soft_cheese", "mascarpone", "greek_yogurt", "yogurt", "cream"],
+  "breakfast dairy": ["milk", "yogurt", "greek_yogurt"],
   "melting cheese": ["mozzarella", "hard_cheese", "brie", "gorgonzola", "soft_cheese"],
   "cheese on top": ["parmesan", "pecorino", "hard_cheese", "feta"],
   "fresh cheese": ["feta", "mozzarella", "ricotta", "brie"],
@@ -207,7 +208,7 @@ export function pickBase(recipes: BaseRecipe[], kitchen: KitchenFood[], ask: Bas
     const missing: string[] = [];
     for (const f of open) {
       const at = standIns.length >= mayChange ? [] : standsFor(f, r.kind).flatMap((k) => (where.get(k) ?? []).map((index) => ({ by: k, index })))
-        .filter((x) => !used.has(x.index) && !r.foods.includes(x.by))
+        .filter((x) => !used.has(x.index) && !r.foods.includes(x.by) && (!ask.need || standInFits(ask.need, x.by)))
         .sort((x, y) => (kitchen[x.index].days ?? 999) - (kitchen[y.index].days ?? 999));
       if (at.length) { standIns.push({ key: f, ...at[0] }); used.add(at[0].index); } else missing.push(f);
     }

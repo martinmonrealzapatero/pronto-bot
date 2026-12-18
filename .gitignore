@@ -18,3 +18,4 @@ exports/
 .vscode/
 node_modules/
 tavola-app/dist-prod/
+__pycache__/
