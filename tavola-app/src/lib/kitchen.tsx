@@ -11,6 +11,7 @@ import { useEffect, useRef, useState } from "react";
 import { Image, ImageSourcePropType, Platform, Pressable, StyleSheet, Text, View } from "react-native";
 import { Item } from "./api";
 import { FoodIcon } from "./FoodIcon";
+import { INGREDIENT_PHOTOS } from "./ingredient-photos";
 import { flavour, Spot, spot } from "./food";
 import { ring, ringRound } from "./ui";
 import { color, font, radius, size, space, web } from "./theme";
@@ -43,17 +44,36 @@ const PHOTOS: [RegExp, ImageSourcePropType][] = [
   [/\briso\b(?! soffiat)|\brice\b(?! cake)/i, require("../../assets/kitchen/t-rice.jpg")],
   [/\bceci\b|chickpea/i, require("../../assets/kitchen/t-chickpeas.jpg")],
 ];
-export function photoFor(i: Item): ImageSourcePropType | null {
+// Then the ingredient photo set (998 foods, 18 Dec), stored online in the
+// "photos" bucket: "t" is a square crop for the small pictures, "m" a 600 px
+// wide photo for the food sheet. The longest name found in the food's name wins
+// ("cherry tomatoes" over "tomatoes").
+const PHOTO_BASE = `${process.env.EXPO_PUBLIC_SUPABASE_URL ?? ""}/storage/v1/object/public/photos/ingredients`;
+const KEY_CACHE = new Map<string, string | null>();
+export function ingredientKey(name: string): string | null {
+  if (KEY_CACHE.has(name)) return KEY_CACHE.get(name)!;
+  let best: string | null = null, len = 0;
+  for (const [re, key] of INGREDIENT_PHOTOS) {
+    const m = re.exec(name);
+    if (m && m[0].length > len) { best = key; len = m[0].length; }
+  }
+  KEY_CACHE.set(name, best);
+  return best;
+}
+export function photoFor(i: Item, size: "t" | "m" = "t"): ImageSourcePropType | null {
   // Flavoured foods (mango skyr) keep their icon with the flavour badge.
   if (NOT_FRESH.test(i.name) || flavour(i)) return null;
   for (const [re, src] of PHOTOS) if (re.test(i.name)) return src;
-  return null;
+  const key = PHOTO_BASE.startsWith("http") ? ingredientKey(i.name) : null;
+  return key ? { uri: `${PHOTO_BASE}/${key}/${size}.jpg` } : null;
 }
 
 // A food's picture in a rounded square: its photo, or its icon on a soft tint.
+// An online photo that fails to load (no connection) falls back to the icon.
 export function FoodPic({ item, px, r = 13 }: { item: Item; px: number; r?: number }) {
   const p = photoFor(item);
-  if (p) return <Image source={p} style={{ width: px, height: px, borderRadius: r }} resizeMode="cover" accessibilityIgnoresInvertColors />;
+  const [failed, setFailed] = useState(false);
+  if (p && !failed) return <Image source={p} onError={() => setFailed(true)} style={{ width: px, height: px, borderRadius: r, backgroundColor: SECTION[spot(item)]?.tint ?? "#F4F8F5" }} resizeMode="cover" accessibilityIgnoresInvertColors />;
   return (
     <View style={{ width: px, height: px, borderRadius: r, backgroundColor: SECTION[spot(item)]?.tint ?? "#F4F8F5", alignItems: "center", justifyContent: "center" }}>
       <FoodIcon item={item} px={Math.round(px * 0.6)} />

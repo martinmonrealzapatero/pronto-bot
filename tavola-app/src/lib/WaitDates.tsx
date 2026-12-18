@@ -34,7 +34,7 @@ export function WaitDates({ foods, ready, error, onSeeDishes, onClose }: {
   // Pilot measurement: each date question seen, and Skip all.
   useEffect(() => { if (!done && cur) track("kitchen_prompt_viewed", { channel: "wait_screen", topic: "date", item: cur.id }); }, [cur?.id, done]);
   const asItem = { ...(cur as any), storage: "fridge", status: "full", packs: 1, units: null, days_left: null } as Item;
-  const pic = cur ? photoFor(asItem) ?? SECTION[spot(asItem)]?.hero ?? null : null;
+  const pic = cur ? photoFor(asItem, "m") ?? SECTION[spot(asItem)]?.hero ?? null : null;
   const next = () => { setPicked(null); setI((n) => n + 1); };
   const save = () => {
     if (!picked || !cur) return;

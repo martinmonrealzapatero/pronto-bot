@@ -1,9 +1,9 @@
 // Photo library uploads (step 2c). Used only by the GitHub workflow
-// photos-publish.yml: it stores Tavola's own copies of picked photos in the
+// photos-publish.yml (and ingredient-photos.yml): it stores Tavola's own copies of picked photos in the
 // public Storage bucket "photos". No personal data passes through here.
 // Access: the header x-upload-token must equal the secret PHOTOS_UPLOAD_TOKEN,
 // which the workflow sets to a random value for each run and replaces after it.
-const PATH = /^(dishes|foods|actions|moods)\/[a-z0-9_]+\/[lms]\.jpg$/;
+const PATH = /^(dishes|foods|actions|moods|ingredients)\/[a-z0-9_]+\/[lmst]\.jpg$/;
 
 Deno.serve(async (req) => {
   const token = Deno.env.get("PHOTOS_UPLOAD_TOKEN") ?? "";

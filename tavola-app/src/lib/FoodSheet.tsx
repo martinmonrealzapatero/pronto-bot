@@ -44,7 +44,7 @@ export function FoodSheet({ item, busy, onClose, onDate, onChange, onCount, onCo
   const count = item.units ?? item.packs;
   const unit = item.units != null ? (item.group === "eggs" ? (count === 1 ? "egg" : "eggs") : (count === 1 ? "piece" : "pieces")) : (count === 1 ? "pack" : "packs");
   const statusWord = frozen ? "Frozen" : WORD[item.status] ?? "In your kitchen";
-  const hero = photoFor(item) ?? SECTION[spot(item)]?.hero ?? null;
+  const hero = photoFor(item, "m") ?? SECTION[spot(item)]?.hero ?? null;
 
   // The choices, current one ticked. Only the changes that make sense for this food.
   const keep: Status[] = frozen ? [
