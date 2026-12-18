@@ -25,7 +25,7 @@ _src = os.path.join(os.path.dirname(os.path.abspath(__file__)), "source.txt")
 SOURCE = (open(_src).read().strip() if os.path.exists(_src) else "pixabay") or "pixabay"
 MIN_W = 1200 if SOURCE == "pixabay" else 1000
 OUT = sys.argv[1]
-PER_ROW, ROWS = 6, 4
+PER_ROW, ROWS = 12, 4
 CELL_W, CELL_H, HEAD = 320, 240, 34
 STOP = {"with", "and", "the", "style", "a", "of", "in", "on", "al", "alla", "di", "e", "con", "de", "la", "le", "s"}
 FOOD_WORDS = {"food", "dish", "meal", "cuisine", "lunch", "dinner", "breakfast", "plate", "bowl", "cooking", "dessert"}
@@ -56,12 +56,12 @@ MORE = {
     "food_bresaola": (["dried beef slices", "beef carpaccio", "cured meat slices", "cold cuts", "air dried meat"], "beef carpaccio bresaola cured dried coldcuts jamon"),
     "food_pastry": (["puff pastry dough", "rolled dough", "pie crust dough", "shortcrust", "dough rolling pin"], "dough crust"),
     "food_passata": (["tomato sauce", "tomato puree", "tomato sauce jar", "marinara sauce"], "sauce puree ketchup passata"),
-    "food_soy_sauce": (["soy sauce bowl", "soya sauce", "soy sauce bottle", "dipping sauce"], "soy soya sauce"),
-    "food_mayonnaise": (["mayonnaise bowl", "aioli", "mayo dip", "white sauce dip"], "mayonnaise mayo aioli dip"),
+    "food_soy_sauce": (["any:soy sauce", "any:soya sauce", "any:soy", "any:dip sauce sushi", "any:dark sauce bowl", "any:shoyu"], "soy soya shoyu sauce"),
+    "food_mayonnaise": (["any:mayonnaise", "any:mayo", "any:aioli", "any:tartar sauce", "any:garlic dip", "any:remoulade"], "mayonnaise mayo aioli remoulade dip tartar mayonaise"),
     "food_stock": (["bouillon", "broth bowl", "clear soup", "chicken broth"], "bouillon broth stock"),
     "food_tomato_paste": (["tomato paste", "tomato concentrate", "ketchup bowl", "tomato pesto"], "paste ketchup concentrate puree"),
     "food_vinegar": (["balsamic vinegar", "apple cider vinegar", "vinegar bottle", "oil and vinegar"], "vinegar balsamic"),
-    "food_breadcrumbs": (["bread crumbs", "panko", "breadcrumb", "crumbs bread"], "crumbs breadcrumbs crumb panko"),
+    "food_breadcrumbs": (["any:breadcrumbs", "any:bread crumbs", "any:panko", "any:crumbs", "any:crumble", "any:rusk"], "crumbs breadcrumbs crumb panko crumble breadcrumb"),
     "food_piadina": (["tortilla flatbread", "flatbread stack", "wheat tortilla"], "tortilla flatbread pita"),
     "food_tortellini": (["tortellini"], "tortellini"),
 }
@@ -76,8 +76,8 @@ def get(url):
 
 def search(q):
     url = "https://pixabay.com/api/?" + urllib.parse.urlencode({
-        "key": KEY, "q": q[:95], "image_type": "photo", "safesearch": "true", "min_width": 1200,
-        "per_page": 30, "category": "food"})
+        "key": KEY, "q": q.removeprefix("any:")[:95], "image_type": "photo", "safesearch": "true", "min_width": 1200,
+        "per_page": 50, **({} if q.startswith("any:") else {"category": "food"})})
     try:
         hits = json.load(get(url)).get("hits", [])
         DIAG.append({"query": q, "hits": len(hits)})
