@@ -1,6 +1,6 @@
 # Pronto / Tavola: handover (3 Dec 2026, 18:00 Rome)
 
-> Newest state (18 Dec evening: photos live, recipe skeletons, how-I-feel requests, 584 recipes): read the project doc pronto/HANDOVER.md first.
+> Newest state (18 Dec evening: recipe batch 14 live, 652 recipes): read the project doc pronto/HANDOVER.md first.
 
 Read in this order: this file, then the project docs `pronto/task-recipes-photos.md` (its primary goal ranks first) and `pronto/task-recipes-photos-addendum.md` (wins over the task), `pronto/meal-scoring-design.md` (approved and live; its "Decisions" section wins), then the repo's CLAUDE.md. Martin's to-do and its pending list: `docs/plans/martin-todo.md` (the project copy is `pronto/martin-todo.md`).
 
