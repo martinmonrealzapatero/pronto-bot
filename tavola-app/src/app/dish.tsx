@@ -2,6 +2,7 @@
 // suggested, the foods you have and what to buy, the recipe once chosen, and
 // "Start cooking" for the step-by-step mode. Choosing taps the same button
 // as in the chat, so Pronto plans it and writes the recipe as before.
+import { track } from "../lib/track";
 import { useEffect, useState } from "react";
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
@@ -31,6 +32,8 @@ export default function DishPage() {
   const { n } = useLocalSearchParams<{ n: string }>();
   const [tab, setTab] = useState<"have" | "buy">("have");
   useEffect(() => { if (!d.loaded) d.load().catch(() => {}); }, []);
+  // Pilot measurement: which of the 3 cards was opened (its number only).
+  useEffect(() => { if (n) track("dish_opened", { dish: `n${String(n).replace(/\D/g, "").slice(0, 2)}`, source: "results" }); }, [n]);
   const dish = d.dishes?.options.find((o) => String(o.n) === String(n));
   const chosen = !!dish && d.dishes?.chosen === dish.n;
   const recipe = chosen ? dish?.recipe : null;

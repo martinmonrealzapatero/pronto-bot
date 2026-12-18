@@ -936,3 +936,17 @@ Deno.test("push: details off and sensitive text stay generic", () => {
   assertEquals(pushPayload(streakPush(5, "reset"), "", true).tag, "tavola-streak");
   assertEquals(weekPush({ used: 4, meals: 9, eur: 6.4 }).title, "Your week: €6.40 of food saved");
 });
+
+// Pilot measurement: only listed events and safe values are kept (18 Dec).
+import { cleanEvent } from "../_shared/track.ts";
+Deno.test("track: unknown events, text and old rows are dropped", () => {
+  const now = Date.parse("2026-12-18T12:00:00Z");
+  const at = "2026-12-18T11:59:00Z";
+  assertEquals(cleanEvent({ event: "chat_text", at }, now), null);
+  assertEquals(cleanEvent({ event: "screen_viewed", at: "2026-12-10T00:00:00Z" }, now), null);
+  const e = cleanEvent({ event: "kitchen_prompt_viewed", at, r: "kitchen", props: { channel: "quick_check", topic: "Still have the spinach?", item: "6787a1ac-d51f-4021-a351-26d5b818361b", extra: "x" } }, now)!;
+  assertEquals(e.props.channel, "quick_check");
+  assertEquals(e.props.topic, undefined);
+  assertEquals((e.props as any).extra, undefined);
+  assertEquals(e.props.screen, "kitchen");
+});

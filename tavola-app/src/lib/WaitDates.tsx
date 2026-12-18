@@ -3,6 +3,7 @@
 // time, to get the real date from the pack. Optional, never holds up the
 // dishes: when they're ready the loading line turns into a button. Answers are
 // saved for next time (Pronto doesn't wait for them) and count for the streak.
+import { track } from "./track";
 import { useEffect, useRef, useState } from "react";
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { call, Item } from "./api";
@@ -30,6 +31,8 @@ export function WaitDates({ foods, ready, error, onSeeDishes, onClose }: {
   }, []);
   const done = skipped || i >= foods.length;
   const cur = foods[Math.min(i, foods.length - 1)];
+  // Pilot measurement: each date question seen, and Skip all.
+  useEffect(() => { if (!done && cur) track("kitchen_prompt_viewed", { channel: "wait_screen", topic: "date", item: cur.id }); }, [cur?.id, done]);
   const asItem = { ...(cur as any), storage: "fridge", status: "full", packs: 1, units: null, days_left: null } as Item;
   const pic = cur ? photoFor(asItem) ?? SECTION[spot(asItem)]?.hero ?? null : null;
   const next = () => { setPicked(null); setI((n) => n + 1); };
@@ -61,7 +64,7 @@ export function WaitDates({ foods, ready, error, onSeeDishes, onClose }: {
             <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
               <Text style={s.loadText}>{`Pronto is cooking up ideas · ${pct}%`}</Text>
               {!done && (
-                <Pressable accessibilityRole="button" onPress={() => setSkipped(true)} style={({ focused }: any) => [{ minHeight: 44, justifyContent: "center" }, ring(focused)]}>
+                <Pressable accessibilityRole="button" onPress={() => { foods.slice(i).forEach((f) => track("kitchen_prompt_skipped", { channel: "wait_screen", topic: "date", item: f.id, mode: "skip_all" })); setSkipped(true); }} style={({ focused }: any) => [{ minHeight: 44, justifyContent: "center" }, ring(focused)]}>
                   <Text style={s.skip}>Skip all</Text>
                 </Pressable>
               )}

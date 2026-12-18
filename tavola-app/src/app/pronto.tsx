@@ -3,6 +3,7 @@
 // As in the mockup (22 Nov): Pronto at the top, the conversation on light
 // green (Pronto in white, you in green), and any one thing to do next as a
 // card in it. At the bottom: + for a receipt, a box to type, and Send.
+import { newId, track } from "../lib/track";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Image, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, ScrollViewInstance, StyleSheet, Text, TextInput, TextInputInstance, View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
@@ -126,7 +127,12 @@ export default function Chat() {
     const picking = how === "pdf" ? pickPdf() : pickPhoto(how === "camera");
     setAdding(false);
     const file = await picking;
-    if (file) await feed.upload(file.type, file.base64).then(() => feed.loadKitchen()).catch(() => {});
+    if (file) {
+      const job = newId(); const t0 = Date.now();
+      track("receipt_submitted", { job, attempt: "first" });
+      await feed.upload(file.type, file.base64).then(() => { track("receipt_result_viewed", { job, elapsed_ms: Date.now() - t0, outcome: "ready" }); return feed.loadKitchen(); })
+        .catch(() => track("receipt_result_viewed", { job, elapsed_ms: Date.now() - t0, outcome: "error" }));
+    }
   }
 
   // The conversation: Pronto's messages, with what you typed this visit in between.

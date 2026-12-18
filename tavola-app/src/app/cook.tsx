@@ -2,6 +2,7 @@
 // big text for a kitchen, a timer when a step gives minutes, and at the end
 // the finished dish with "I cooked it" (Pronto marks the foods as used, the
 // same button as under the recipe in the chat) or "Not today".
+import { track } from "../lib/track";
 import { useEffect, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
@@ -86,8 +87,8 @@ export default function Cook() {
               {d.busy ? <Busy label={d.busy} on="cream" /> : (
                 <>
                   <Action kind="strong" label="I cooked it" hint="Pronto marks these foods as used"
-                    onPress={() => d.cooked()?.then(() => { cookSession.end(); setDone("cooked"); }).catch(() => {})} />
-                  <Action label="Not today" hint="Keeps the foods in your kitchen" onPress={() => d.notToday()?.then(() => { cookSession.end(); setDone("later"); }).catch(() => {})} />
+                    onPress={() => d.cooked()?.then(() => { track("cook_completed", { outcome: "cooked" }); cookSession.end(); setDone("cooked"); }).catch(() => {})} />
+                  <Action label="Not today" hint="Keeps the foods in your kitchen" onPress={() => d.notToday()?.then(() => { track("cook_completed", { outcome: "later" }); cookSession.end(); setDone("later"); }).catch(() => {})} />
                 </>
               )}
               {!!d.error && <T style={{ color: color.danger }}>{d.error}</T>}

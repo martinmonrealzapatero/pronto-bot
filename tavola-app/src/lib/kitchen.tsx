@@ -6,6 +6,7 @@
 //  - All: each section's foods as photos, 3 at a time, swiped or paged with
 //    arrows; the last page always shows the last 3 (no empty spaces).
 // Labels: no shelf names; "Next expiry: Tomorrow", never a bare "next".
+import { track } from "./track";
 import { useEffect, useRef, useState } from "react";
 import { Image, ImageSourcePropType, Platform, Pressable, StyleSheet, Text, View } from "react-native";
 import { Item } from "./api";
@@ -150,6 +151,8 @@ export function CheckCard({ item, left, total, onAnswer, onLater, was, canBack, 
   // Going back (Martin, 15 Dec): the answer already given to this food, and the arrows.
   was?: boolean | null; canBack?: boolean; canFwd?: boolean; onBack?: () => void; onFwd?: () => void;
 }) {
+  // Pilot measurement: this question was seen (the answer is recorded by the server).
+  useEffect(() => { track("kitchen_prompt_viewed", { channel: "quick_check", topic: "stock", item: item.id }); }, [item.id]);
   const done = total - left;
   // Swipe right = back, left = forward (a short drag is still a tap).
   const x0 = useRef<number | null>(null);

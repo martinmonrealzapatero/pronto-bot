@@ -3,6 +3,7 @@
 // everything else as short rows by kind, the cupboard folded. Each food shows
 // once. Tap any food for its date and what to do with it; Pronto does the
 // change in code, at once, and its reply (with Undo) floats above the tabs.
+import { track } from "../lib/track";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Modal, Pressable, RefreshControl, ScrollView, ScrollViewInstance, StyleSheet, Text, TextInput, View, ViewInstance } from "react-native";
 import { router, useFocusEffect } from "expo-router";
@@ -92,7 +93,11 @@ export default function Fridge() {
     if (q.trim().length < 2) { setFound(null); return; }
     // The server also matches the Italian receipt line and small typos.
     timer.current = setTimeout(() => {
-      call<{ found: { id: string }[] }>("search", { q }).then((r) => setFound((r.found ?? []).map((f) => f.id))).catch(() => setFound([]));
+      call<{ found: { id: string }[] }>("search", { q }).then((r) => {
+        setFound((r.found ?? []).map((f) => f.id));
+        // Pilot measurement: a search and whether it found something (never the words).
+        track("feature_used", { feature: "search", result: r.found?.length ? "found" : "empty" });
+      }).catch(() => setFound([]));
     }, 250);
   };
   const clear = () => { if (timer.current) clearTimeout(timer.current); setQuery(""); setFound(null); };

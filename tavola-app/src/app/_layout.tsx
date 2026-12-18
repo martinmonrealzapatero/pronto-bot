@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { screenView, track } from "../lib/track";
 import { setReportFrom } from "./report";
 import { CookBar } from "../lib/CookBar";
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
@@ -161,6 +162,12 @@ function Presence() {
   const path = usePathname();
   useEffect(() => {
     if (typeof document === "undefined") return;
+    screenView(screenName(path));
+    // Opened from a notification (sw.js adds ?n=<kind>): counted once, then removed from the address.
+    try {
+      const u = new URL(location.href); const k = u.searchParams.get("n");
+      if (k && /^[a-z]{1,10}$/.test(k)) { track("message_opened", { kind: k }); u.searchParams.delete("n"); history.replaceState(history.state, "", u.toString()); }
+    } catch { /* */ }
     const onShow = () => { if (document.visibilityState === "visible") { clearNotifications(); call("screen", { name: screenName(path) }).catch(() => {}); } };
     const onHide = () => { if (document.visibilityState === "hidden") call("screen", { name: "away" }).catch(() => {}); };
     onShow();

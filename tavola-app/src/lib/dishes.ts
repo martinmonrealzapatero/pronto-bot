@@ -2,6 +2,7 @@
 // One shared copy while the app is open, like feed.ts. Choosing a dish or
 // saying it was cooked taps the same buttons as in the chat, so Pronto
 // records it exactly as before (planned, cooked, ingredients used).
+import { track } from "./track";
 import { useEffect, useState } from "react";
 import { call, FeedItem } from "./api";
 import { useFeed } from "./feed";
@@ -161,6 +162,8 @@ let cook: CookSession | null = (() => {
   } catch { return null; }
 })();
 const cookListeners = new Set<() => void>();
+// A run's id for measurement: made from the dish request's id and the dish number, no names.
+const runId = () => (cook ? `${String(cook.sid).replace(/[^0-9a-f-]/gi, "").slice(0, 28)}${cook.n}` : "");
 function saveCook(next: CookSession | null) {
   cook = next;
   try { globalThis.localStorage?.setItem("tavola_cook", JSON.stringify({ day: new Date().toDateString(), s: next })); } catch { /* no storage */ }
@@ -168,13 +171,30 @@ function saveCook(next: CookSession | null) {
 }
 export const cookSession = {
   get: () => cook,
+  // Pilot measurement (18 Dec): a run is this dish today; steps and timers by number only.
   start: (sid: string, n: number, title: string, steps: number) => {
     if (cook && cook.sid === sid && cook.n === n) return;
     saveCook({ sid, n, title, step: 0, steps, timer: null, rang: false });
+    track("cook_started", { run: runId(), steps });
   },
-  step: (step: number) => cook && saveCook({ ...cook, step }),
-  setTimer: (t: CookSession["timer"]) => cook && saveCook({ ...cook, timer: t, rang: false }),
-  rang: () => cook && saveCook({ ...cook, rang: true }),
+  step: (step: number) => {
+    if (!cook) return;
+    const before = cook.step;
+    saveCook({ ...cook, step });
+    if (step !== before) track("cook_step_viewed", { run: runId(), step: step + 1, direction: step > before ? "next" : "back" });
+  },
+  setTimer: (t: CookSession["timer"]) => {
+    if (!cook) return;
+    const was = cook.timer;
+    saveCook({ ...cook, timer: t, rang: false });
+    if (t?.endsAt && !was?.endsAt && t.left === t.total) track("timer_started", { run: runId(), step: t.step + 1, duration_s: t.total });
+    else if (!t && was) track("timer_stopped", { run: runId(), step: was.step + 1, mode: "reset" });
+  },
+  rang: () => {
+    if (!cook) return;
+    saveCook({ ...cook, rang: true });
+    if (cook.timer) track("timer_finished", { run: runId(), step: cook.timer.step + 1 });
+  },
   end: () => saveCook(null),
 };
 export function timeLeft(t: CookTimer | null): number {

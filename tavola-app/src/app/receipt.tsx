@@ -1,6 +1,7 @@
 // Add a receipt (reached from links; the chat's + button does the same).
 // A photo or a PDF: Pronto reads it and asks you to check the list. The file
 // is kept encrypted for at most 48 hours, then deleted.
+import { newId, track } from "../lib/track";
 import { useEffect } from "react";
 import { ScrollView, View } from "react-native";
 import { router } from "expo-router";
@@ -19,7 +20,11 @@ export default function Receipt() {
   async function send(get: () => Promise<Picked>) {
     const file = await get();
     if (!file) return;
-    await feed.upload(file.type, file.base64).catch(() => {});
+    const job = newId(); const t0 = Date.now();
+    track("receipt_submitted", { job, attempt: "first" });
+    await feed.upload(file.type, file.base64)
+      .then(() => track("receipt_result_viewed", { job, elapsed_ms: Date.now() - t0, outcome: "ready" }))
+      .catch(() => track("receipt_result_viewed", { job, elapsed_ms: Date.now() - t0, outcome: "error" }));
   }
   const answers = !reading ? [] : feed.items.filter((m) => m.id > reading.since);
   // Once its answer is on this screen, the "Your receipt is read" note is done with.

@@ -3,6 +3,7 @@
 // confirmations apply as anywhere else (allergies need consent; leaving
 // deletes everything); the answer appears in the chat. The "Your week"
 // switch and going away are done directly.
+import { track } from "../lib/track";
 import { useEffect, useState } from "react";
 import { Image, Linking, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { router } from "expo-router";
@@ -507,7 +508,7 @@ export default function Profile() {
 
       <View style={{ marginTop: space(5) }}>
         {SECTIONS.filter((x) => approved || x.key === "account" || x.key === "help").map((x) => (
-          <Line key={x.key} icon={x.icon} title={x.title} sub={summary[x.key]} onPress={() => setSection(x.key)} />
+          <Line key={x.key} icon={x.icon} title={x.title} sub={summary[x.key]} onPress={() => { track("feature_used", { feature: `${x.key}_opened` }); setSection(x.key); }} />
         ))}
       </View>
 

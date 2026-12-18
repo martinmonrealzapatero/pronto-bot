@@ -47,6 +47,7 @@ export async function runJobs(only: string | null = null) {
   const done = {
     nudged: 0, expired: 0, fileRefsCleared: 0, retried: 0, ideasSent: 0, assumedCooked: 0,
     silenceChecks: 0, streakWarnings: 0, weekliesSent: 0, emptyListNudges: 0, feedbackReplies: 0, emailsSent: 0, mailCopiesDeleted: 0,
+    kitchenSnapshots: 0,
   };
   try {
     // While Pronto is paused, nothing goes out to participants; deletions
@@ -300,6 +301,27 @@ export async function runJobs(only: string | null = null) {
         const r = await cleanSentCopies();
         if (r.ok) done.mailCopiesDeleted = r.deleted ?? 0;
         else logError("jobs: mail clean-up", new Error(r.error));
+      }
+      // Pilot measurement (18 Dec, the measurement plan): once a day, just after
+      // midnight in Milan, counts of each consenting person's kitchen. Counts only.
+      if (rome < 15) {
+        const snaps: any[] = await sql`
+          select p.id,
+            count(i.id) filter (where i.status <> 'gone') as active,
+            count(i.id) filter (where i.status <> 'gone' and i.shelf_life_source = 'pack_date') as confirmed,
+            count(i.id) filter (where i.status <> 'gone' and coalesce(i.shelf_life_source, '') <> 'pack_date') as estimated,
+            count(i.id) filter (where i.status <> 'gone' and (i.checked_at is null or i.checked_at < now() - interval '7 days')) as stale_unchecked,
+            extract(day from now() - max(i.checked_at))::int as days_since_check
+          from participants p left join items i on i.participant_id = p.id
+          where p.analytics_consent is true and p.status = 'approved'
+            and not exists (select 1 from events e where e.participant_id = p.id and e.event = 'kitchen_snapshot_taken' and e.at > now() - interval '20 hours')
+          group by p.id`;
+        for (const r of snaps) {
+          await sql`insert into events (participant_id, event, props) values (${r.id}, 'kitchen_snapshot_taken', ${JSON.stringify({
+            v1: true, active: Number(r.active), confirmed: Number(r.confirmed), estimated: Number(r.estimated),
+            stale_unchecked: Number(r.stale_unchecked), days_since_check: r.days_since_check ?? null })}::jsonb)`;
+        }
+        done.kitchenSnapshots = snaps.length;
       }
       // Reports and ideas: deleted after 30 days.
       await sql`delete from feedback where created_at < now() - interval '30 days'`;

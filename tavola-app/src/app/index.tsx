@@ -3,6 +3,7 @@
 // feel like eating tonight?"), when and a mood, then a few dishes from the
 // person's kitchen as photo cards (dishes.tsx). The photo changes each time
 // the app opens (Martin, 22 Nov).
+import { newId, track } from "../lib/track";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Image, ImageBackground, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { router, useFocusEffect } from "expo-router";
@@ -95,14 +96,19 @@ export default function Home() {
   const waitOpen = useRef(false);
   const go = async () => {
     if (busy) return;
+    // Pilot measurement: the request, how long until results, and leaving early.
+    const job = newId(); const t0 = Date.now();
+    track("dishes_requested", { job, attempt: "first" });
     call<{ foods: DateAsk[] }>("date_asks").then((r) => {
       if (r.foods?.length && !waitOpen.current) { waitOpen.current = true; setWait({ foods: r.foods, ready: false, error: "" }); }
     }).catch(() => {});
     try {
       await d.ask({ when, mood, ...(custom && text.trim() ? { text: text.trim() } : {}) });
+      track("dishes_results_viewed", { job, elapsed_ms: Date.now() - t0, outcome: "ready" });
       if (waitOpen.current) setWait((w) => (w ? { ...w, ready: true } : w));
       else router.navigate("/dishes");
     } catch (e: any) {
+      track("dishes_results_viewed", { job, elapsed_ms: Date.now() - t0, outcome: "error" });
       // The error shows below, and on the wait screen if it's open.
       setWait((w) => (w ? { ...w, error: e?.message ?? "Something went wrong. Try again." } : w));
     }

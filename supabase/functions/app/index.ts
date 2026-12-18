@@ -25,6 +25,7 @@ import { handleUpdate, nextSetupStep } from "../telegram/handler.ts";
 import { awayChange } from "../_shared/free-text.ts";
 import { APP_CHAT_BASE, feed, inAppRequest, processAuthDeletions, quiet, saveUpload, withPush } from "../_shared/app-channel.ts";
 import { decrypt, encrypt } from "../_shared/crypto.ts";
+import { cleanEvent, type Tracked } from "../_shared/track.ts";
 import { shortName } from "../_shared/fridge-view.ts";
 import { logEvent } from "../_shared/events.ts";
 import { sendMessage } from "../_shared/telegram.ts";
@@ -298,7 +299,7 @@ Deno.serve(async (req) => {
       case "me": {
         const [p] = await sql`select status, code, case when away_until >= current_date then to_char(away_until, 'YYYY-MM-DD') end as away_until,
           case when away_until >= current_date and away_from > current_date then to_char(away_from, 'YYYY-MM-DD') end as away_from,
-          default_servings, weekday_cook_minutes, meal_slots, push_details, tour_done_at is not null as tour_done from participants where id = ${pid}`;
+          default_servings, weekday_cook_minutes, meal_slots, push_details, analytics_consent, tour_done_at is not null as tour_done from participants where id = ${pid}`;
         // Everything at once (17 Dec: Home waited about 8 seconds for these one after another).
         const ok = p?.status === "approved";
         const [setupOk, items, receipt, wk, off, mail] = await Promise.all([
@@ -323,6 +324,8 @@ Deno.serve(async (req) => {
           week: wk,
           week_on: !off,
           push_details: p?.push_details !== false,
+          // Pilot measurement: true, false, or null (not asked yet).
+          measurement: p?.analytics_consent ?? null,
           // Weekly email (opt-in): shown only once Martin switched it on for the pilot.
           email: mail,
           // The last day away, if the person said they're away and it hasn't passed.
@@ -350,6 +353,25 @@ Deno.serve(async (req) => {
         if (!/^[a-z]{1,20}$/.test(name)) return json({ error: "bad screen" }, 400);
         await sql`update participants set last_screen = ${name}, last_screen_at = now() where id = ${pid}`;
         return json({ ok: true });
+      }
+
+      // Pilot measurement (18 Dec): stored only after the person said yes.
+      case "track": {
+        const list = Array.isArray(body.events) ? body.events.slice(0, 50) : [];
+        const [me] = await sql`select analytics_consent from participants where id = ${pid}`;
+        if (me?.analytics_consent !== true) return json({ ok: true, stored: 0 });
+        const rows = list.map((e: unknown) => cleanEvent(e)).filter(Boolean) as Tracked[];
+        for (const r of rows) {
+          await sql`insert into events (participant_id, event, at, props) values (${pid}, ${r.event}, ${r.at}, ${JSON.stringify(r.props)}::jsonb)`;
+        }
+        return json({ ok: true, stored: rows.length });
+      }
+      // Yes or no to pilot measurement. No deletes what was recorded with it.
+      case "measurement": {
+        if (typeof body.on !== "boolean") return json({ error: "bad choice" }, 400);
+        await sql`update participants set analytics_consent = ${body.on}, analytics_consent_at = now() where id = ${pid}`;
+        if (!body.on) await sql`delete from events where participant_id = ${pid} and props ? 'v1'`;
+        return json({ measurement: body.on });
       }
 
       // Profile photo (17 Dec): encrypted, shown only to its owner, never sent to the AI.

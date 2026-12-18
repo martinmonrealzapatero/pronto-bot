@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Button, call, Change, FeedItem, Item, Left, Week } from "./api";
 import { finishReading, Reading, startReading } from "./reading";
+import { setMeasurement } from "./track";
 
 let shared: FeedItem[] = [];
 // What the person typed this visit, shown in the chat on this device only.
@@ -34,6 +35,8 @@ let settings: Settings | null = null;
 let tour = false;
 // Notifications, "Show details" (17 Dec).
 let pushDetails: boolean | null = null;
+// Pilot measurement (18 Dec): true, false or null (not asked yet).
+let measurement: boolean | null = null;
 let items: Item[] | null = null;
 // Set when the person has left: Pronto's last words, shown once on a plain page.
 let left = "";
@@ -50,7 +53,7 @@ function merge(feed: FeedItem[]) {
   shared = [...byId.values()].sort((a, b) => a.id - b.id);
 }
 
-type Reply = { push_details?: boolean; tour?: boolean; feed?: FeedItem[]; status?: string; left?: string; items?: Item[]; week?: Week; week_on?: boolean; email?: EmailPref; setup?: boolean; away_until?: string | null; away_from?: string | null; settings?: Settings };
+type Reply = { measurement?: boolean | null; push_details?: boolean; tour?: boolean; feed?: FeedItem[]; status?: string; left?: string; items?: Item[]; week?: Week; week_on?: boolean; email?: EmailPref; setup?: boolean; away_until?: string | null; away_from?: string | null; settings?: Settings };
 
 export function useFeed() {
   const [, setTick] = useState(0);
@@ -80,6 +83,7 @@ export function useFeed() {
       if (out.status) remember(out.status, out.settings?.meals ?? settings?.meals);
       if (typeof out.tour === "boolean") tour = out.tour;
       if (typeof out.push_details === "boolean") pushDetails = out.push_details;
+      if (out.measurement !== undefined) { measurement = out.measurement; setMeasurement(measurement); }
       if (out.status === "left") left = out.left || GOODBYE;
       emit();
     } catch (e: any) {
@@ -108,6 +112,7 @@ export function useFeed() {
     settings,
     tour,
     pushDetails,
+    measurement,
     kitchen: items,
     left,
     reading,
@@ -154,6 +159,7 @@ export function useFeed() {
       if (out.feed) merge(out.feed);
       return { ...(await call<Reply>("me")), feed: out.feed };
     }),
+    setMeasurement: (on: boolean) => run("Saving…", async () => { await call("measurement", { on }); measurement = on; setMeasurement(on); return {} as Reply; }),
     setPushDetails: (on: boolean) => run("Saving…", () => call("prefs", { push_details: on })),
     setWeek: (on: boolean) => run("Saving…", () => call("prefs", { week: on })),
     setEmail: (mode: "auto" | "on" | "off") => run("Saving…", () => call("prefs", { email: mode })),

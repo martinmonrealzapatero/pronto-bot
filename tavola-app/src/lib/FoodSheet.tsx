@@ -2,7 +2,8 @@
 // rows, Use by and Status, each opening its own small screen; one big
 // "Cook with it" photo; "Ask Pronto about this". Greens only, red only for a
 // date that has passed. Canvas "Tavola app redesign", row "Food details W4".
-import { useState } from "react";
+import { track } from "./track";
+import { useEffect, useState } from "react";
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { Change, Item } from "./api";
 import { Calendar } from "./Calendar";
@@ -29,6 +30,12 @@ export function FoodSheet({ item, busy, onClose, onDate, onChange, onCount, onCo
   onAsk: () => void;
 }) {
   const [view, setView] = useState<"main" | "date" | "status">("main");
+  // Pilot measurement: the sheet opened, and the date or status question seen.
+  useEffect(() => { track("feature_used", { feature: "food_sheet_opened" }); }, [item.id]);
+  useEffect(() => {
+    if (view === "date") track("kitchen_prompt_viewed", { channel: "sheet", topic: "date", item: item.id });
+    if (view === "status") track("kitchen_prompt_viewed", { channel: "sheet", topic: "stock", item: item.id });
+  }, [view]);
   const [picked, setPicked] = useState<string | null>(null);
   const frozen = item.storage === "freezer";
   const past = item.days_left !== null && item.days_left < 0;
