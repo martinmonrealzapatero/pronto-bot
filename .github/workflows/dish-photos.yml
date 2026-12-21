@@ -1,0 +1,54 @@
+name: Dish photos upload
+# One-off: stores the 483 new dish photos (21 Dec 2026) in the public
+# Storage bucket "photos" under dishes/. Same one-run token as photos-publish.yml.
+on:
+  push:
+    branches: [photos/dish-files]
+permissions:
+  contents: write
+concurrency: photos
+env:
+  PROJECT_REF: icriegnfvpktzfllagnt
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - name: One-run upload token
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          t=$(openssl rand -hex 32)
+          echo "::add-mask::$t"
+          echo "PHOTOS_UPLOAD_TOKEN=$t" >> "$GITHUB_ENV"
+          printf 'PHOTOS_UPLOAD_TOKEN=%s\n' "$t" > /tmp/t.env
+          supabase secrets set --env-file /tmp/t.env --project-ref "$PROJECT_REF" --yes > /dev/null 2>&1 || { rm -f /tmp/t.env; echo "secrets set failed"; exit 1; }
+          rm -f /tmp/t.env
+          sleep 20
+      - name: Upload
+        env:
+          SUPABASE_URL: https://icriegnfvpktzfllagnt.supabase.co
+        run: python3 -u tools/upload.py 2>&1 | tee "$RUNNER_TEMP/upload.log"; exit ${PIPESTATUS[0]}
+      - name: Replace the token
+        if: always()
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          printf 'PHOTOS_UPLOAD_TOKEN=%s\n' "$(openssl rand -hex 32)" > /tmp/t.env
+          supabase secrets set --env-file /tmp/t.env --project-ref "$PROJECT_REF" --yes > /dev/null
+          rm -f /tmp/t.env
+      - name: Status for Claude (branch photos/status)
+        if: always()
+        run: |
+          git config user.name "photos bot"
+          git config user.email "actions@users.noreply.github.com"
+          tail -40 "$RUNNER_TEMP/upload.log" 2>/dev/null | grep -v -i "token=" > "$RUNNER_TEMP/status.log" || echo "no upload log" > "$RUNNER_TEMP/status.log"
+          git checkout -q --orphan photos/status
+          git rm -rq --cached . > /dev/null 2>&1 || true
+          cp "$RUNNER_TEMP/status.log" status.log
+          git add status.log && git commit -qm "dish upload status $(date -u +%F-%H%M)"
+          git push -qf origin photos/status
