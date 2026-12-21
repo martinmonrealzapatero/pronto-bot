@@ -45,6 +45,7 @@ import { revive } from "../_shared/history.ts";
 import { nearDateDiscount } from "../_shared/shelf-life.ts";
 import { daysIfKept, RAW_MEAT_FISH, rowDays, shelfRow, uncertainty } from "../_shared/shelf-match.ts";
 import { readPackDate } from "../_shared/pack-date.ts";
+import { dishPhotos, type PhotoRecipe } from "../_shared/dish-photo.ts";
 const EXPORTS_PER_DAY = 3;
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL") ?? "";
@@ -255,6 +256,16 @@ async function reportFile(req: Request, url: URL, authId: string) {
     console.error("report_file failed", e instanceof Error ? e.message : "unknown");
     return json({ error: "That didn't send. Try again." }, 500);
   }
+}
+
+// The cookbook's dishes and their photos, read once per server instance for
+// 10 minutes (no personal data). If it can't be read, ideas keep their kind photo.
+let book: { at: number; rows: PhotoRecipe[] } | null = null;
+async function photoBook(): Promise<PhotoRecipe[]> {
+  if (book && Date.now() - book.at < 10 * 60_000) return book.rows;
+  const rows = await sql`select id, title, kind, foods, photo_key from recipes`.catch((e) => { logError("photo book", e); return []; });
+  book = { at: Date.now(), rows: rows as unknown as PhotoRecipe[] };
+  return book.rows;
 }
 
 Deno.serve(async (req) => {
@@ -482,10 +493,17 @@ Deno.serve(async (req) => {
         const [s] = await sql`select id, slot, servings, options, tapped_option, outcome, sent_at from suggestions where id = ${sid}`;
         const opts = (s.options ?? []) as any[];
         const ids = [...new Set(opts.flatMap((o) => o.item_ids ?? []))];
+        const rows = ids.length ? await sql`select id, name, icon from items where id = any(${ids}::uuid[])` : [];
         const names = new Map<string, { name: string; icon: string | null }>(
-          (ids.length ? await sql`select id, name, icon from items where id = any(${ids}::uuid[])` : [])
-            .map((r: any) => [r.id, { name: shortName(r.name), icon: r.icon ?? null }]),
+          rows.map((r: any) => [r.id, { name: shortName(r.name), icon: r.icon ?? null }]),
         );
+        // A real photo per idea where a cookbook dish matches (dish-photo.ts); the
+        // food names are used here only and not kept.
+        const full = new Map(rows.map((r: any) => [r.id, String(r.name)]));
+        const photos = dishPhotos(opts.map((o) => ({
+          title: String(o.title ?? ""), kind: o.kind, base: o.base,
+          words: [...(o.item_ids ?? []).map((id: string) => full.get(id) ?? ""), ...(o.to_buy ?? []).map((b: any) => String(b.item ?? ""))].join(" ; "),
+        })), await photoBook());
         // The messages carrying this suggestion's buttons, so the app can tap them.
         const recent = await sql`select id from app_messages where participant_id = ${pid} order by id desc limit 40`;
         const msgs = await feed(pid, recent.map((r) => Number(r.id)));
@@ -498,7 +516,7 @@ Deno.serve(async (req) => {
             id: s.id, slot: s.slot, servings: s.servings, outcome: s.outcome, chosen: s.tapped_option,
             ideas_msg: withData(`s:${s.id}:1`), recipe_msg: withData(`k:${s.id}:cooked`),
             options: opts.map((o, i) => ({
-              n: i + 1, title: o.title, emoji: o.emoji, minutes: o.minutes, note: o.note ?? o.reason ?? "",
+              n: i + 1, title: o.title, emoji: o.emoji, minutes: o.minutes, note: o.note ?? o.reason ?? "", photo: photos[i],
               uses: (o.item_ids ?? []).map((id: string) => names.get(id)).filter(Boolean),
               to_buy: o.to_buy ?? [], recipe: o.recipe ?? null, use_today: !!o.use_today,
             })),

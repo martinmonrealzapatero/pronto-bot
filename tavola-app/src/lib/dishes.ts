@@ -13,6 +13,7 @@ export type StepCard = { title: string; uses: string[]; parts: { place: string; 
 export type Recipe = { ingredients: { name: string; amount: string }[]; steps: string[]; doneness: string; cards?: StepCard[] };
 export type Dish = {
   n: number; title: string; emoji: string; minutes: number; note: string;
+  photo?: string | null; // a cookbook dish's own photo (dish-photo.ts on the server), when one matches
   uses: { name: string; icon: string | null }[];
   to_buy: { item: string; why: string }[];
   recipe: Recipe | null;
@@ -115,6 +116,11 @@ const TALL: Record<string, number> = {
 // idea gets a different photo (dish-kind.ts).
 export function tallPhotoFor(title: string, others: string[] = [title]): number {
   return TALL[kindFor(title, others)] ?? TALL.veg;
+}
+// A matched dish's own photo (21 Dec), from the public "photos" bucket. l: 1200 px wide.
+const DISH_BASE = `${process.env.EXPO_PUBLIC_SUPABASE_URL ?? ""}/storage/v1/object/public/photos/dishes`;
+export function ownPhoto(key: string | null | undefined, size: "l" | "m" = "l"): { uri: string } | null {
+  return key && DISH_BASE.startsWith("http") && /^[a-z0-9_]+$/.test(key) ? { uri: `${DISH_BASE}/${key}/${size}.jpg` } : null;
 }
 export function photoFor(title: string, others: string[] = [title]): number {
   return P[kindFor(title, others)] ?? P.veg;
