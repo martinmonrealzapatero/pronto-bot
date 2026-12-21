@@ -12,8 +12,8 @@ EXPO_PUBLIC_SUPABASE_ANON_KEY=sb_publishable_tFp_RQFfXrXitVyGlKWuPQ_ZVsqXfJR \
 # Home Screen app: manifest and icons (iPhone needs these for notifications).
 python3 - <<'PY'
 p = "dist-prod/index.html"; s = open(p).read()
-tags = ('<link rel="manifest" href="/tavola/manifest.json"/>'
-        '<link rel="apple-touch-icon" href="/tavola/icons/apple-touch-icon.png"/>'
+tags = ('<link rel="manifest" href="/manifest.json"/>'
+        '<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png"/>'
         '<meta name="apple-mobile-web-app-capable" content="yes"/>'
         '<meta name="mobile-web-app-capable" content="yes"/>'
         '<meta name="apple-mobile-web-app-title" content="Tavola"/>'

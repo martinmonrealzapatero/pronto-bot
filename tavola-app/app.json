@@ -32,9 +32,6 @@
       "expo-router",
       "expo-font"
     ],
-    "scheme": "tavola",
-    "experiments": {
-      "baseUrl": "/tavola"
-    }
+    "scheme": "tavola"
   }
 }

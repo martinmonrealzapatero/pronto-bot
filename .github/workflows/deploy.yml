@@ -60,7 +60,7 @@ jobs:
           npx --yes web-push@3.6.7 generate-vapid-keys --json > /tmp/vapid.json
           pub=$(jq -r .publicKey /tmp/vapid.json); priv=$(jq -r .privateKey /tmp/vapid.json)
           echo "::add-mask::$priv"
-          printf 'VAPID_PUBLIC_KEY=%s\nVAPID_PRIVATE_KEY=%s\nVAPID_SUBJECT=%s\nAPP_ORIGIN=%s\n' "$pub" "$priv" "https://martinmonrealzapatero.github.io/tavola/" "https://martinmonrealzapatero.github.io" > /tmp/push.env
+          printf 'VAPID_PUBLIC_KEY=%s\nVAPID_PRIVATE_KEY=%s\nVAPID_SUBJECT=%s\nAPP_ORIGIN=%s\n' "$pub" "$priv" "https://usetavola.com/" "https://usetavola.com" > /tmp/push.env
           supabase secrets set --env-file /tmp/push.env --project-ref "$PROJECT_REF" --yes > /dev/null
           rm -f /tmp/vapid.json /tmp/push.env
           echo "Push keys set"

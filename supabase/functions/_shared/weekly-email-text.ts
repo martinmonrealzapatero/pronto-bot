@@ -1,7 +1,7 @@
 // The words of the weekly email (weekly-email.ts sends it). No imports, so the
 // text can be checked on its own. Plain text, written by Pronto's code only.
 
-export const APP_URL = "https://martinmonrealzapatero.github.io/tavola/";
+export const APP_URL = "https://usetavola.com/";
 export const EMAIL_SUBJECT = "Pronto: foods to use up this week";
 const MAX_LINES = 12;
 const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];

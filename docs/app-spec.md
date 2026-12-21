@@ -79,7 +79,7 @@ Claude drafts the changes; Martin approves them.
 - Database change for the app applied to the test project (security check: only the intended "no policies" notes).
 - Pronto deployed to the test project by the GitHub "Deploy to test" workflow (Actions tab, Run workflow). Token: test project only, 90 days.
 - Sign-in emails: Gmail (tavola.pilot@gmail.com) through Supabase custom SMTP; email templates show the 6-digit code.
-- Website live at https://martinmonrealzapatero.github.io/tavola/ (public repo martinmonrealzapatero/tavola holds only the built site).
+- Website live at https://usetavola.com/ (custom domain since 21 Dec 2026; before that https://martinmonrealzapatero.github.io/tavola/) (public repo martinmonrealzapatero/tavola holds only the built site).
 - Waiting: first real sign-in by Martin; notifications (VAPID keys need Martin to enter them as secrets); APP_ORIGIN secret (CORS currently allows any site, which is low risk because sign-in uses tokens, not cookies); privacy notice for the app goes live only when participants move over.
 
 ## Status (11 November, evening)
