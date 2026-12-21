@@ -3,6 +3,14 @@
 Martin is out of usage. When he says to continue, start here. Add new requests below as he sends them.
 
 ## Pending list (kept up to date by Claude; newest decisions first)
+- **LIVE 21 Dec ~08:30 Rome (server f4a7d77, web published; backup backup/2026-12-21-0830-before-streak-bar):**
+  - Red streak bar above the tabs (canvas ProfileFinalRed4): every tab, streak ≥1 not done today, from 18:00; not in Cook with me or the receipt review, not over the receipt note, a running timer or the tour; × hides it for the day; tap opens the Kitchen. Profile red card and Home warning removed.
+  - Cook with me A3 · 2 (Martin's pick): dish photo on top, white sheet, per step a title, round photos of the foods that go in, one part per place ("In the pan · low heat"), deep green timer. Recipes written from now on come as step cards; older kept recipes fall back to plain steps.
+  - Recipe writer rules: where, how hot, how long, how to tell it's done, plain words for cooking terms, one part per place; same method as the base recipe. The 652 cookbook skeletons were not rewritten (people never see them; the writer now clarifies them).
+  - Not checked on a real phone or with a real recipe (no paid check). Timer note no longer promises ringing on a locked phone (not built: needs scheduled push).
+- **Technique photos: on hold (Martin, 21 Dec).** Ask pilot participants at the end of week 2 whether step photos would help; if yes, start with about 15 "what done looks like" photos.
+- **Pilot measurement:** consent box on the Tally form (separate, optional, unticked; agreed short text), switch in Profile → Account and privacy (canvas OptInSwitch, wording updated). Waiting: pilot end date; then notice update, build, switch on.
+- **Dish photos:** all 651 recipe photo keys in storage (21 Dec). Next: check them and wire them into the app (it still uses the bundled assets/dishes).
 - **Martin to action: Unsplash photos by hand (decided 3 Dec 17:33).** No visible credits in the app; credits kept hidden in the photo records. The Unsplash API is out (it needs a visible credit) and Claude can't mass-download from the site (Unsplash forbids it), so Martin downloads by hand from the list in docs/plans/unsplash-download-list.md (180 dishes without a photo, most-suggested first, plus leek). File name: dish number in front of Unsplash's own name. Then he tells Claude where the folder is.
 - **Claude, when the first photos arrive:** check each (rules as Pixabay), crop, store at 1200/600/160 px under source `unsplash-manual` with photographer and photo id from the file name, run the duplicate check, update the library. Import tool to be added to photos/publish then.
 - **Parked until Martin says go: paid re-checks** (the 30-request check on the real model, about $0.45 each). Martin, 3 Dec: paused, don't pay anything.
