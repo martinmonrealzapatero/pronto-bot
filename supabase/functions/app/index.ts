@@ -43,6 +43,7 @@ import { beliefs, chanceOf, clearAskKeyboard, confirmGone, confirmHave, quickChe
 import { checkRounds, MAX_CHECK_ROUNDS } from "../_shared/check-rounds.ts";
 import { revive } from "../_shared/history.ts";
 import { nearDateDiscount } from "../_shared/shelf-life.ts";
+import { daysIfKept, RAW_MEAT_FISH, rowDays, shelfRow, uncertainty } from "../_shared/shelf-match.ts";
 import { readPackDate } from "../_shared/pack-date.ts";
 const EXPORTS_PER_DAY = 3;
 
@@ -628,24 +629,43 @@ Deno.serve(async (req) => {
       }
 
       case "date_asks": {
-        // While the dish ideas load (Martin, 15 Dec): up to 3 foods whose use-by
-        // date is still Pronto's estimate, riskiest first, to ask for the pack date.
-        // Never one dated from the pack, asked in the last day, or with no date on it.
+        // While the dish ideas load (Martin, 15 Dec): up to 3 foods whose date
+        // is still Pronto's estimate, to ask for the pack date. It never waits
+        // for the answers: dishes come anyway, answers improve later meals and
+        // measure how accurate each estimate is (Martin, 21 Dec). Order: how
+        // unsure the estimate is (shelf-match.ts uncertainty): prepacked raw
+        // meat and fish first, then risky foods with weak evidence and a wide range.
+        // Never one dated from the pack or asked in the last day. A "no date on it"
+        // keeps a food out for a month, raw meat and fish for a day only (Martin:
+        // people buy at most a few, so checking them again is little work).
         const rows = await sql`
-          select i.id, i.name, i.food_group, i.icon, i.est_use_by::text as use_by
+          select i.id, i.name, i.food_group, i.icon, i.est_use_by::text as use_by, i.shelf_row,
+            exists (select 1 from events e where e.participant_id = ${pid} and e.event = 'date_ask_skipped'
+              and e.props->>'id' = i.id::text and e.at > now() - interval '30 days') as skipped_month,
+            exists (select 1 from events e where e.participant_id = ${pid} and e.event in ('date_ask_skipped', 'date_asked')
+              and e.props->>'id' = i.id::text and e.at > now() - interval '1 day') as asked_today
           from items i
           where i.participant_id = ${pid} and i.status <> 'gone' and i.storage <> 'freezer'
             and i.est_use_by is not null and coalesce(i.shelf_life_source, '') not in ('pack_date', 'person')
-            -- Loose fruit and veg, cupboard food and drinks rarely carry a date worth asking for.
-            and i.food_group not in ('fruit_veg_hardy', 'leafy', 'pantry', 'drink')
+            and i.food_group not in ('pantry', 'drink')
             and i.est_use_by > current_date - 3 and i.est_use_by < current_date + 60
-            and not exists (select 1 from events e where e.participant_id = ${pid} and e.event in ('date_ask_skipped', 'date_asked')
-              and e.props->>'id' = i.id::text and e.at > now() - case when e.event = 'date_ask_skipped' then interval '30 days' else interval '1 day' end)
-          order by case when i.food_group in ('raw_meat', 'raw_fish', 'fish', 'chilled_ready', 'fresh_pasta', 'dairy', 'cured_meat') then 0 else 1 end,
-            i.est_use_by
-          limit 3`;
-        for (const r of rows) await logEvent(pid, "date_asked", { id: r.id });
-        return json({ foods: rows.map((r) => ({ id: r.id, name: r.name, group: r.food_group, icon: r.icon, use_by: r.use_by })) });
+          order by i.est_use_by limit 60`;
+        const ranked = rows
+          .filter((r) => !r.asked_today)
+          .map((r) => {
+            const row = shelfRow(r.shelf_row);
+            const meat = !!row && RAW_MEAT_FISH.has(row[1]) || (!row && r.food_group === "raw_meat");
+            return { r, meat, score: uncertainty(row, r.food_group) };
+          })
+          // Loose fruit and veg have no printed date (score 0); foods without a
+          // table row keep the old rule (no loose fruit, veg or salad).
+          .filter((x) => x.score > 0 && !(x.r.shelf_row == null && ["fruit_veg_hardy", "leafy"].includes(x.r.food_group)))
+          .filter((x) => x.meat || !x.r.skipped_month)
+          .sort((a, b) => b.score - a.score || String(a.r.use_by).localeCompare(String(b.r.use_by)))
+          .slice(0, 3)
+          .map((x) => x.r);
+        for (const r of ranked) await logEvent(pid, "date_asked", { id: r.id });
+        return json({ foods: ranked.map((r) => ({ id: r.id, name: r.name, group: r.food_group, icon: r.icon, use_by: r.use_by })) });
       }
 
       case "date_skip": {
@@ -793,12 +813,18 @@ Deno.serve(async (req) => {
         const id = String(body.id ?? ""), to = String(body.to ?? "");
         if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id) || !["counter", "fridge"].includes(to)) return json({ error: "food not found" }, 400);
         const [it] = await sql`
-          select i.storage, i.food_group, i.est_use_by::text as use_by, i.shelf_life_source from items i join participants p on p.id = i.participant_id
+          select i.storage, i.food_group, i.est_use_by::text as use_by, i.shelf_life_source, i.shelf_row from items i join participants p on p.id = i.participant_id
           where i.id = ${id} and i.participant_id = ${pid} and p.status = 'approved' and i.status <> 'gone'
             and i.food_group in ('fruit_veg_hardy', 'bread', 'eggs') and i.storage in ('counter', 'fridge')`;
         if (!it) return json({ error: "This food stays where it is." }, 404);
         if (it.storage !== to) {
-          const factor = it.food_group === "fruit_veg_hardy" && it.shelf_life_source !== "pack_date" ? (to === "fridge" ? 2 : 0.5) : 1;
+          // The Italian table knows how long this food keeps in each place
+          // (21 Dec): the time left scales by the ratio. Otherwise the old rule.
+          const row = shelfRow(it.shelf_row);
+          const there = row ? daysIfKept(row, to) : null;
+          const factor = it.shelf_life_source === "pack_date" ? 1
+            : row && there !== null ? there / rowDays(row)
+            : it.food_group === "fruit_veg_hardy" ? (to === "fridge" ? 2 : 0.5) : 1;
           await sql`update items set storage = ${to}, storage_by_person = true,
             est_use_by = case when est_use_by is null or ${factor}::float = 1 then est_use_by
               else current_date + greatest(1, round(greatest(0, est_use_by - current_date) * ${factor}::float))::int end

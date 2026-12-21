@@ -1,0 +1,20 @@
+Targeted Italian evidence: 12 row decisions checked
+Precision audit: 663 rows reconciled
+Lookup groups needing variant resolution: 64
+Precision audit grade changes: 6
+Catalog: 663 rows, 269 sources, 197 fallback rules
+Grades: {'A': 118, 'B': 311, 'C': 234}
+Remaining C: {'quality': 163, 'safety': 71}
+Audit decisions: 33 Grade changes: {('C', 'B'): 5, ('B', 'C'): 9}
+Catalog label expectations: 314 rows, including 156 use-by rows
+Synthetic label days (0,): raw reminders later than label 279/314, capped 0
+Synthetic label days (1,): raw reminders later than label 213/314, capped 0
+Synthetic label days (2,): raw reminders later than label 166/314, capped 0
+Synthetic label days (0, 1, 2, 7): raw reminders later than label 795/1256, capped 0
+Published delivery floor minus hypothetical 0 days: raw reminder later in 0/12 stress cases, capped 0
+Published delivery floor minus hypothetical 1 days: raw reminder later in 1/12 stress cases, capped 0
+Published delivery floor minus hypothetical 2 days: raw reminder later in 0/11 stress cases, capped 0
+Published delivery floor minus hypothetical 7 days: raw reminder later in 3/11 stress cases, capped 0
+Clock and label policy: 12 cases passed
+Elapsed opening limits: 7 reference cases passed
+PASS
