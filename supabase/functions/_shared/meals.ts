@@ -695,6 +695,22 @@ export async function ideasTap(
 // Recipe on tap (scripts section 6). Written only for the chosen dish, from
 // that idea's own foods, then checked in code like the ideas themselves.
 
+// Cook with me shows each step as a card (Martin, 21 Dec, canvas A3 · 2): a
+// title, the foods that go in now (their photos) and one part per place
+// ("In the pan · low heat"). The chat and every check keep using plain steps,
+// made here from the cards, so nothing else changes.
+export type Card = { title: string; uses: string[]; parts: { place: string; heat: string; text: string }[] };
+export function fromCards(r: { ingredients: { name: string; amount: string }[]; steps: Card[]; doneness: string }) {
+  const cards = (r.steps ?? []).filter((c) => c && Array.isArray(c.parts) && c.parts.some((x) => x?.text?.trim()))
+    .slice(0, 8)
+    .map((c) => ({
+      title: String(c.title ?? "").slice(0, 40),
+      uses: (c.uses ?? []).filter((u) => r.ingredients.some((i) => i.name === u)).slice(0, 3),
+      parts: c.parts.filter((x) => x?.text?.trim()).slice(0, 2).map((x) => ({ place: x.place, heat: x.heat, text: x.text.trim() })),
+    }));
+  return { ingredients: r.ingredients, steps: cards.map((c) => c.parts.map((x) => x.text).join(" ")), doneness: r.doneness, cards };
+}
+
 const RECIPE_SYSTEM = `${PRINCIPLES}
 
 Your job now: you write short, clear home recipes.
@@ -703,7 +719,14 @@ Meat, poultry, fish and eggs are always fully cooked: give a simple doneness che
 All cooking times and temperatures are estimates, and the steps should say so:
 - For anything that comes in a package with its own instructions (pasta, rice, couscous, ready meals, sauces, pre-cooked or frozen vegetables), tell the person to follow the packet and give your time only as a guide, for example "Cook for about 9–10 minutes (check the packet, times vary)."
 - For fresh food (meat, fish, eggs, vegetables), give an approximate time and let the doneness check decide, for example "about 4 minutes per side, until no longer pink inside".
-At most 8 short steps. Do not give medical or nutrition advice.`;
+At most 8 short steps. Do not give medical or nutrition advice.
+Write every step so someone who rarely cooks can follow it (Martin, 21 Dec):
+- Say where it happens (which pan, pot, bowl, board, tray or the oven) and how hot (low, medium or high heat, or the oven temperature).
+- Say roughly how long and how to tell it's done.
+- Explain a cooking word in plain words the first time it comes up, for example "simmer (bubbling gently on low heat)".
+- If two things happen at the same time in different places (sauce in a pan, pasta in a pot), give each its own part, with its own place.
+- Keep the method of the recipe you were given; only make it clearer.
+For each step give a short title (2 to 4 words), the listed foods that go in at that step (their names exactly as in your ingredients list, none if nothing new goes in), and its parts: one part per place, each with the place, the heat and the instruction.`;
 
 const RECIPE_SCHEMA = {
   type: "object",
@@ -717,7 +740,31 @@ const RECIPE_SCHEMA = {
         additionalProperties: false,
       },
     },
-    steps: { type: "array", items: { type: "string" } },
+    steps: {
+      type: "array",
+      items: {
+        type: "object",
+        properties: {
+          title: { type: "string" },
+          uses: { type: "array", items: { type: "string" } },
+          parts: {
+            type: "array",
+            items: {
+              type: "object",
+              properties: {
+                place: { type: "string", enum: ["pan", "pot", "oven", "tray", "bowl", "board", "grill", "blender", "plate", "none"] },
+                heat: { type: "string", enum: ["off", "low", "medium", "high", "oven"] },
+                text: { type: "string" },
+              },
+              required: ["place", "heat", "text"],
+              additionalProperties: false,
+            },
+          },
+        },
+        required: ["title", "uses", "parts"],
+        additionalProperties: false,
+      },
+    },
     doneness: { type: "string" },
   },
   required: ["ingredients", "steps", "doneness"],
@@ -744,7 +791,7 @@ export async function sendRecipe(
   const shape = base && !isBlocked([base.title, ...base.foods.map((f) => f.replace(/_/g, " ")), ...base.extras, ...base.steps].join(" ; "), blocked)
     ? `\n${skeletonLines(base)}` : "";
   const write = (extra: string) =>
-    askJson<{ ingredients: { name: string; amount: string }[]; steps: string[]; doneness: string }>({
+    askJson<{ ingredients: { name: string; amount: string }[]; steps: Card[]; doneness: string }>({
       purpose: "daily_ideas",
       model: main,
       system: RECIPE_SYSTEM,
@@ -753,7 +800,7 @@ export async function sendRecipe(
       effort: "low",
       maxTokens: 4000,
       participantId: p.id,
-    }).catch((e) => {
+    }).then((r) => (r ? fromCards(r) : null)).catch((e) => {
       logError("recipe", e);
       return null;
     });
@@ -773,7 +820,7 @@ export async function sendRecipe(
   const STRICT =
     "\nUse strictly only the foods listed above, plus salt, pepper, oil and water. Do not mention any other food at all, not even as an option, a swap or a garnish.";
   // The same recipe each time it's shown: written once, kept with the idea.
-  type Recipe = { ingredients: { name: string; amount: string }[]; steps: string[]; doneness: string };
+  type Recipe = { ingredients: { name: string; amount: string }[]; steps: string[]; doneness: string; cards?: Card[] };
   const [row] = await sql`select options from suggestions where id = ${suggestionId}`;
   const index = ((row?.options ?? []) as Option[]).findIndex((x) => x.title === o.title);
   const kept = index >= 0 ? (row.options[index] as Option & { recipe?: Recipe; recipe_servings?: number }) : null;

@@ -8,7 +8,9 @@ import { call, FeedItem } from "./api";
 import { useFeed } from "./feed";
 import { Kind, kindsFor } from "./dish-kind";
 
-export type Recipe = { ingredients: { name: string; amount: string }[]; steps: string[]; doneness: string };
+// cards: the same steps laid out for Cook with me (21 Dec); older recipes have none.
+export type StepCard = { title: string; uses: string[]; parts: { place: string; heat: string; text: string }[] };
+export type Recipe = { ingredients: { name: string; amount: string }[]; steps: string[]; doneness: string; cards?: StepCard[] };
 export type Dish = {
   n: number; title: string; emoji: string; minutes: number; note: string;
   uses: { name: string; icon: string | null }[];
