@@ -15,6 +15,7 @@ export type Scoring = {
   healthTarget: number; // share of the week's meals that are balanced
   balancedAt: number; // balance score that counts as balanced
   candidates: number; // ideas asked of the model (4 = no extra cost; 8 = option B, needs Martin's yes)
+  cookbook: number; // points for an idea built on a tested cookbook recipe (Martin, 21 Dec: cookbook first)
 };
 
 // Weights from the design (Martin approved them on 2 Dec); settings.scoring can override any field.
@@ -24,6 +25,7 @@ export const DEFAULT_SCORING: Scoring = {
   healthTarget: 0.7, // Martin, 2 Dec: 70% of the week's meals balanced
   balancedAt: 7,
   candidates: 6, // option B with 6 ideas: Martin approved, 2 Dec (about +$0.003 a request)
+  cookbook: 15, // enough to win over a similar own idea; a food expiring today still comes first
 };
 
 export function scoringFrom(stored: unknown): Scoring {
@@ -76,6 +78,7 @@ export type Candidate = {
   title: string; minutes: number; kind: string; cuisine: string; main: string; tags: Tags;
   foodsDays: (number | null)[]; // days left of the foods it uses
   hard?: boolean; // a "hard" dish
+  base?: string; // the cookbook recipe it is built on, if any
 };
 
 export function needs(c: Context, s: Scoring = DEFAULT_SCORING): Record<Factor, number> {
@@ -134,7 +137,7 @@ export function choose<T extends Candidate>(cands: T[], c: Context, show = 3, s:
     if (x.minutes > c.limit) { dropped.push({ title: x.title, why: `over the ${c.limit} min limit` }); return false; }
     return true;
   });
-  const scored = allowed.map((x) => ({ ...x, score: total(n, fits(x, c, s), s), usesToday: x.foodsDays.some((d) => d === 0) }))
+  const scored = allowed.map((x) => ({ ...x, score: total(n, fits(x, c, s), s) + (x.base ? s.cookbook ?? 0 : 0), usesToday: x.foodsDays.some((d) => d === 0) }))
     .sort((a, b) => b.score - a.score);
   const todayInKitchen = c.urgentDays.some((d) => d === 0);
   const picked: typeof scored = [];

@@ -264,7 +264,7 @@ export function baseLines(picks: BasePick[]): string {
     return `- ${r.id}: ${r.title} (${r.cuisine.replace(/_/g, " ")}, ${r.kind.replace(/_/g, " ")}, ${r.minutes} min; their foods: ${nums}${swaps}${miss})`;
   });
   return [
-    "Pronto's cookbook: tested home recipes, to use as skeletons. Keep the shape of the dish (its method, seasoning and the result it aims for) and fill its parts from their kitchen: use the swaps given, or better ones of the same part that need using up sooner, and leave out what they don't have. Build most meals on one of these when it fits the request, and set base to its id. Name the meal after what is really in it, not the original's foods. For a meal of your own, base is \"\".",
+    "Pronto's cookbook: tested home recipes, to use as skeletons. Keep the shape of the dish (its method, seasoning and the result it aims for) and fill its parts from their kitchen: use the swaps given, or better ones of the same part that need using up sooner, and leave out what they don't have. Build every meal you can on one of these (Pronto prefers its tested recipes), each on a different one, and set base to its id; make a meal of your own only when none of these fits the request. Name the meal after what is really in it, not the original's foods. For a meal of your own, base is \"\".",
     ...lines,
   ].join("\n");
 }
