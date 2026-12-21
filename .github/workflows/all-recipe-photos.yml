@@ -1,0 +1,22 @@
+name: All recipe photos to GitHub
+# One-off (21 Dec 2026): copies the 651 cookbook photos from the public photo store
+# into this branch. Reads only public files; needs no secrets.
+on:
+  push:
+    branches: [photos/all-recipe-photos]
+    paths: [keys.txt, tools/fetch_all.py]
+permissions:
+  contents: write
+jobs:
+  copy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -u tools/fetch_all.py
+      - run: |
+          git config user.name "photos bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add dishes
+          git commit -qm "All 651 recipe photos in 3 sizes"
+          git push -q origin HEAD:photos/all-recipe-photos
