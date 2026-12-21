@@ -3,6 +3,14 @@
 Martin is out of usage. When he says to continue, start here. Add new requests below as he sends them.
 
 ## Pending list (kept up to date by Claude; newest decisions first)
+- **LIVE 21 Dec ~09:05 Rome (server 6893ac9, web f65558e; backups backup/2026-12-21-0855-before-dish-ideas-5-8 in both repos):**
+  - Ideas screen = design 5.8 "Forest band" (canvas 7G5HGuywGbSWgUiwArf32A): dark green band, the "Use up your <food>" dish as the big photo (food going off within 2 days), "Fastest" and "Something new" beside it (dish-roles.ts, code only), buttons "3 new ideas" and "Tweak" (chips Quicker, Lighter, More filling, Something warm, Surprise me + own words; the ideas on screen are never repeated).
+  - Limits (Martin): 10 requests a day, new rounds included; at most 3 new rounds per meal. Each round logged (app_dishes_asked: round, chips, typed yes/no, never the text) to watch API cost.
+  - Real dish names with a short English line under them (model field `english`); cuisine on top of the dish page ("THAI · DINNER · FOR 1").
+  - Each idea gets a cookbook dish's own photo when it is the same kind of dish and every food the photo shows is in the idea (dish-photo.ts); else the kind photo. About 1 in 5 recent ideas matched.
+  - Cookbook recipes first: the prompt asks to build every idea it can on a listed recipe, and recipe-based ideas get +15 in scoring.
+  - Photos: all 651 recipe photos in storage; also on GitHub (pronto-bot branches photos/dish-files and photos/all-recipe-photos, repo tavola-dish-photos).
+  - Checked: type check, server type check, 103 tests, screenshots with sample data. Not checked with a real request on a phone.
 - **LIVE 21 Dec ~08:30 Rome (server f4a7d77, web published; backup backup/2026-12-21-0830-before-streak-bar):**
   - Red streak bar above the tabs (canvas ProfileFinalRed4): every tab, streak ≥1 not done today, from 18:00; not in Cook with me or the receipt review, not over the receipt note, a running timer or the tour; × hides it for the day; tap opens the Kitchen. Profile red card and Home warning removed.
   - Cook with me A3 · 2 (Martin's pick): dish photo on top, white sheet, per step a title, round photos of the foods that go in, one part per place ("In the pan · low heat"), deep green timer. Recipes written from now on come as step cards; older kept recipes fall back to plain steps.
@@ -10,7 +18,6 @@ Martin is out of usage. When he says to continue, start here. Add new requests b
   - Not checked on a real phone or with a real recipe (no paid check). Timer note no longer promises ringing on a locked phone (not built: needs scheduled push).
 - **Technique photos: on hold (Martin, 21 Dec).** Ask pilot participants at the end of week 2 whether step photos would help; if yes, start with about 15 "what done looks like" photos.
 - **Pilot measurement:** consent box on the Tally form (separate, optional, unticked; agreed short text), switch in Profile → Account and privacy (canvas OptInSwitch, wording updated). Waiting: pilot end date; then notice update, build, switch on.
-- **Dish photos:** all 651 recipe photo keys in storage (21 Dec). Next: check them and wire them into the app (it still uses the bundled assets/dishes).
 - **Martin to action: Unsplash photos by hand (decided 3 Dec 17:33).** No visible credits in the app; credits kept hidden in the photo records. The Unsplash API is out (it needs a visible credit) and Claude can't mass-download from the site (Unsplash forbids it), so Martin downloads by hand from the list in docs/plans/unsplash-download-list.md (180 dishes without a photo, most-suggested first, plus leek). File name: dish number in front of Unsplash's own name. Then he tells Claude where the folder is.
 - **Claude, when the first photos arrive:** check each (rules as Pixabay), crop, store at 1200/600/160 px under source `unsplash-manual` with photographer and photo id from the file name, run the duplicate check, update the library. Import tool to be added to photos/publish then.
 - **Parked until Martin says go: paid re-checks** (the 30-request check on the real model, about $0.45 each). Martin, 3 Dec: paused, don't pay anything.
