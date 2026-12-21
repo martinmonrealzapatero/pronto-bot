@@ -46,6 +46,7 @@ import { nearDateDiscount } from "../_shared/shelf-life.ts";
 import { daysIfKept, RAW_MEAT_FISH, rowDays, shelfRow, uncertainty } from "../_shared/shelf-match.ts";
 import { readPackDate } from "../_shared/pack-date.ts";
 import { dishPhotos, type PhotoRecipe } from "../_shared/dish-photo.ts";
+import { dishRoles } from "../_shared/dish-roles.ts";
 const EXPORTS_PER_DAY = 3;
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL") ?? "";
@@ -258,6 +259,12 @@ async function reportFile(req: Request, url: URL, authId: string) {
   }
 }
 
+// The quick choices under "Tweak" (Martin, 21 Dec), as words for Pronto's brief.
+const TWEAKS: Record<string, string> = {
+  quicker: "Quicker than these.", lighter: "Lighter.", filling: "More filling.",
+  warm: "Something warm.", different: "Something different from what I usually cook.",
+};
+
 // The cookbook's dishes and their photos, read once per server instance for
 // 10 minutes (no personal data). If it can't be read, ideas keep their kind photo.
 let book: { at: number; rows: PhotoRecipe[] } | null = null;
@@ -468,22 +475,37 @@ Deno.serve(async (req) => {
         let newIds: number[] = [];
         if (ask) {
           const [{ n }] = await sql`select count(*)::int as n from events where participant_id = ${pid} and event = 'app_dishes_asked' and at > now() - interval '1 day'`;
-          if (n >= 15) return json({ error: "That's a lot of ideas for one day. Try again tomorrow, or ask Pronto in the chat." }, 429);
+          // Cost limit (Martin, 21 Dec): 10 requests a day, new rounds included.
+          if (n >= 10) return json({ error: "That's a lot of ideas for one day. Try again tomorrow, or ask Pronto in the chat." }, 429);
           // lunch_today (Martin, 25 Nov): lunch today; lunch = lunch tomorrow; tomorrow = dinner tomorrow.
           const when = ["lunch_today", "tonight", "lunch", "tomorrow"].includes(String(ask.when)) ? String(ask.when) : "tonight";
-          const mood = ["any", "quick", "light", "custom"].includes(String(ask.mood)) ? String(ask.mood) : "any";
-          const typed = mood === "custom" ? String(ask.text ?? "").replace(/\s+/g, " ").trim().slice(0, 300) : "";
+          // "3 new ideas" and "Tweak" on the ideas screen (Martin, 21 Dec): more = a new round
+          // for the same meal, never the ideas on screen again; chips come from a fixed list.
+          const more = ask.more === true;
+          const chips = (Array.isArray(ask.chips) ? ask.chips : []).map(String).filter((c) => c in TWEAKS).slice(0, 5);
+          const ownWords = String(ask.text ?? "").replace(/\s+/g, " ").trim().slice(0, 300);
+          const mood = chips.length ? "custom" : ["any", "quick", "light", "custom"].includes(String(ask.mood)) ? String(ask.mood) : "any";
+          const typed = mood === "custom" ? [...chips.map((c) => TWEAKS[c]), ownWords].filter(Boolean).join(" ").slice(0, 400) : "";
           const request = mood === "quick" ? `Something quick, ready in about ${quickMinutes(p?.weekday_cook_minutes ?? 30)} minutes.`
             : mood === "light" ? "Something light and fresh."
             : typed ? `What I want: ${typed}` : undefined;
           // Warning signs get the doctor message, never dishes (feeling.ts).
           if (typed && needsCare(typed)) return json({ error: T.healthConcern }, 422);
-          await logEvent(pid, "app_dishes_asked", { when, mood });
+          // Cost watch: which round this is today and how it was asked. Chips are fixed
+          // words; typed text is never logged, only whether there was any.
+          const [{ r }] = more ? await sql`select count(*)::int as r from events where participant_id = ${pid} and event = 'app_dishes_asked'
+            and props->>'more' = 'true' and props->>'when' = ${when} and at > now() - interval '12 hours'` : [{ r: -1 }];
+          // At most 3 new rounds for one meal (Martin, 21 Dec).
+          if (r >= 3) return json({ error: "That's 3 new rounds for this meal. Pick one of these, or ask Pronto in the chat." }, 429);
+          await logEvent(pid, "app_dishes_asked", { when, mood, ...(more ? { more: true, round: r + 1, chips: chips.join(","), typed: !!ownWords } : {}) });
+          const onScreen = more ? await sql`select options from suggestions where id = ${await latestSuggestionToday(pid, tz)}`.catch(() => []) : [];
+          const avoid = ((onScreen[0]?.options ?? []) as any[]).map((o) => String(o.title ?? "")).filter(Boolean);
           const out = await inAppRequest(() => sendIdeas(p as any, when === "lunch" || when === "lunch_today" ? "lunch" : "dinner", {
             ...(request ? { request } : {}),
             // Quick is relative to their usual time (Martin, 2 Dec): scoring.ts quickMinutes.
-            ...(mood === "quick" ? { minutes: quickMinutes(p?.weekday_cook_minutes ?? 30) } : typed && minutesAsked(typed) ? { minutes: minutesAsked(typed) } : {}),
+            ...(mood === "quick" || chips.includes("quicker") ? { minutes: quickMinutes(p?.weekday_cook_minutes ?? 30) } : typed && minutesAsked(typed) ? { minutes: minutesAsked(typed) } : {}),
             mood: mood === "any" ? "anything" : mood as "quick" | "light" | "custom",
+            ...(avoid.length ? { avoid } : {}),
             ...(when === "lunch" || when === "tomorrow" ? { tomorrow: true } : {}),
           }));
           newIds = out.newIds;
@@ -493,7 +515,8 @@ Deno.serve(async (req) => {
         const [s] = await sql`select id, slot, servings, options, tapped_option, outcome, sent_at from suggestions where id = ${sid}`;
         const opts = (s.options ?? []) as any[];
         const ids = [...new Set(opts.flatMap((o) => o.item_ids ?? []))];
-        const rows = ids.length ? await sql`select id, name, icon from items where id = any(${ids}::uuid[])` : [];
+        const rows = ids.length ? await sql`select id, name, icon, is_staple,
+            (est_use_by - (now() at time zone ${tz})::date)::int as days from items where id = any(${ids}::uuid[])` : [];
         const names = new Map<string, { name: string; icon: string | null }>(
           rows.map((r: any) => [r.id, { name: shortName(r.name), icon: r.icon ?? null }]),
         );
@@ -504,6 +527,16 @@ Deno.serve(async (req) => {
           title: String(o.title ?? ""), kind: o.kind, base: o.base,
           words: [...(o.item_ids ?? []).map((id: string) => full.get(id) ?? ""), ...(o.to_buy ?? []).map((b: any) => String(b.item ?? ""))].join(" ; "),
         })), await photoBook());
+        // Each idea's job on the screen (dish-roles.ts): use it up, fastest, something new.
+        const cooked = new Set((await sql`select lower(dish_name) as d from meal_log where participant_id = ${pid} and dish_name is not null`
+          .catch(() => [] as any[])).map((r: any) => String(r.d)));
+        const byId = new Map(rows.map((r: any) => [r.id, r]));
+        const { roles, order } = dishRoles(opts.map((o) => ({
+          minutes: Number(o.minutes) || 0,
+          cookedBefore: cooked.has(String(o.title ?? "").toLowerCase()),
+          foods: (o.item_ids ?? []).map((id: string) => byId.get(id)).filter((r: any) => r && !r.is_staple)
+            .map((r: any) => ({ name: shortName(r.name).toLowerCase(), days: r.days ?? null })),
+        })));
         // The messages carrying this suggestion's buttons, so the app can tap them.
         const recent = await sql`select id from app_messages where participant_id = ${pid} order by id desc limit 40`;
         const msgs = await feed(pid, recent.map((r) => Number(r.id)));
@@ -514,9 +547,9 @@ Deno.serve(async (req) => {
           tip: ask && needOf(String(ask.mood) === "custom" ? String(ask.text ?? "") : "") ? T.gentleLead : null,
           dishes: {
             id: s.id, slot: s.slot, servings: s.servings, outcome: s.outcome, chosen: s.tapped_option,
-            ideas_msg: withData(`s:${s.id}:1`), recipe_msg: withData(`k:${s.id}:cooked`),
+            ideas_msg: withData(`s:${s.id}:1`), recipe_msg: withData(`k:${s.id}:cooked`), order: order.map((i) => i + 1),
             options: opts.map((o, i) => ({
-              n: i + 1, title: o.title, emoji: o.emoji, minutes: o.minutes, note: o.note ?? o.reason ?? "", photo: photos[i],
+              n: i + 1, title: o.title, emoji: o.emoji, minutes: o.minutes, note: o.note ?? o.reason ?? "", english: o.english ?? null, cuisine: o.cuisine ?? null, photo: photos[i], role: roles[i].role, role_food: roles[i].food ?? null, role_days: roles[i].days ?? null,
               uses: (o.item_ids ?? []).map((id: string) => names.get(id)).filter(Boolean),
               to_buy: o.to_buy ?? [], recipe: o.recipe ?? null, use_today: !!o.use_today,
             })),

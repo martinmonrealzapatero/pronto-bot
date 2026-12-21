@@ -20,6 +20,7 @@ export const TRACKED: Record<string, string[]> = {
   receipt_submitted: ["job", "attempt"],
   receipt_result_viewed: ["job", "elapsed_ms", "outcome"],
   dish_opened: ["dish", "source"],
+  ideas_more: ["mode", "chips", "typed"], // "3 new ideas" or "Tweak" (21 Dec): how many chips, never the text
   cook_started: ["run", "steps"],
   cook_step_viewed: ["run", "step", "direction"],
   timer_started: ["run", "step", "duration_s"],

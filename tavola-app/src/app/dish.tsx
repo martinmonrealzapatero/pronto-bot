@@ -61,8 +61,10 @@ export default function DishPage() {
           <DishPicture dish={dish} height={360} others={d.dishes?.options.map((x) => x.title)} />
           <View style={[StyleSheet.absoluteFill, web({ backgroundImage: "linear-gradient(180deg, rgba(5,28,17,0.4) 0%, rgba(5,28,17,0) 28%, rgba(5,28,17,0) 50%, rgba(5,28,17,0.75) 100%)" })]} />
           <View style={s.heroText}>
-            <Text style={s.kicker}>{`${d.dishes?.slot === "lunch" ? "LUNCH" : "DINNER"} · FOR ${d.dishes?.servings ?? 1}`}</Text>
+            {/* The cuisine on top (Martin, 21 Dec: "what cuisine you're cooking"), the English line under a foreign name. */}
+            <Text style={s.kicker}>{[dish.cuisine?.replace(/_/g, " ").toUpperCase(), d.dishes?.slot === "lunch" ? "LUNCH" : "DINNER", `FOR ${d.dishes?.servings ?? 1}`].filter(Boolean).join(" · ")}</Text>
             <Text style={s.heroTitle} accessibilityRole="header">{dish.title}</Text>
+            {!!dish.english && <Text style={s.heroEnglish}>{dish.english}</Text>}
           </View>
         </View>
 
@@ -147,6 +149,7 @@ const s = StyleSheet.create({
   page: { flex: 1, backgroundColor: "#FFFFFF" },
   heroText: { position: "absolute", left: space(5), right: space(5), bottom: space(10), gap: 4 },
   kicker: { fontFamily: font.bodyBold, fontSize: size.xs, letterSpacing: 1, color: "#FFFFFF" },
+  heroEnglish: { fontFamily: font.body, fontSize: 17, color: "#E4F4EA", marginTop: 2 },
   heroTitle: { fontFamily: font.display, fontSize: 32, lineHeight: 37, color: "#FFFFFF", letterSpacing: -0.6 },
   sheet: { marginTop: -24, backgroundColor: "#FFFFFF", borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: space(5), gap: space(4), width: "100%", maxWidth: 620, alignSelf: "center" },
   stats: { flexDirection: "row", gap: space(2) },

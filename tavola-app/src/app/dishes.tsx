@@ -1,101 +1,207 @@
-// Today's dishes as photo cards, like a hotel list (redesign, 21 Nov): photo,
-// name, minutes, which foods of yours it uses, Pronto's one-line reason, and
-// "See dish". Not a tab: reached from Home.
-import { useEffect } from "react";
-import { Image, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+// Today's dishes, design 5.8 "Forest band" (Martin approved, 21 Dec): a dark green
+// band, the "use it up" dish as the big photo, the fastest and something new beside
+// it, then "3 new ideas" and "Tweak". Each idea's job comes from the server
+// (dish-roles.ts). Not a tab: reached from Home.
+import { useEffect, useState } from "react";
+import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { router } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useDishes } from "../lib/dishes";
+import { Dish, lastAskFor, useDishes } from "../lib/dishes";
 import { DishPicture } from "../lib/DishPicture";
+import { track } from "../lib/track";
 import { Action, Busy, T, ring } from "../lib/ui";
-import { color, font, radius, size, space, web } from "../lib/theme";
+import { color, font, size, space, web } from "../lib/theme";
+
+const BAND = "#0F2A1D";
+const LEAF = "#9FE0B8";
+const SHADE = "linear-gradient(180deg, rgba(8,24,16,0) 40%, rgba(8,24,16,0.9) 100%)";
+
+// The quick choices under Tweak; the keys are the server's (app/index.ts TWEAKS).
+const CHIPS: [string, string][] = [["quicker", "Quicker"], ["lighter", "Lighter"], ["filling", "More filling"], ["warm", "Something warm"], ["different", "Surprise me"]];
+
+const badge = (o: Dish) =>
+  o.role === "use" && o.role_food ? `Use up your ${o.role_food}` : o.role === "fast" ? "Fastest" : o.role === "new" ? "Something new" : null;
+const goesOff = (o: Dish) =>
+  o.role !== "use" || !o.role_food ? null
+    : `Your ${o.role_food} goes off ${o.role_days === 0 ? "today" : o.role_days === 1 ? "tomorrow" : `in ${o.role_days} days`}.`;
+const line = (o: Dish) => [o.english, `${o.minutes} min`].filter(Boolean).join(" · ");
 
 export default function Dishes() {
   const d = useDishes();
   const insets = useSafeAreaInsets();
+  const [tweak, setTweak] = useState(false);
+  const [chips, setChips] = useState<string[]>([]);
+  const [words, setWords] = useState("");
   useEffect(() => { if (!d.loaded) d.load().catch(() => {}); }, []);
   const list = d.dishes?.options ?? [];
+  const order = (d.dishes?.order ?? list.map((o) => o.n)).map((n) => list.find((o) => o.n === n)).filter(Boolean) as Dish[];
+  const [hero, ...rest] = order.length ? order : list;
+  const titles = list.map((x) => x.title);
+  const day = new Intl.DateTimeFormat("en-GB", { weekday: "long" }).format(new Date());
   const when = d.dishes?.slot === "lunch" ? "Lunch" : "Dinner";
+  const open = (o: Dish) => router.navigate({ pathname: "/dish", params: { n: String(o.n) } });
+
+  // A new round for the same meal: the ideas on screen are never shown again.
+  const more = (mode: "new" | "tweak") => {
+    const last = lastAskFor();
+    const ask = { when: last?.when ?? (d.dishes?.slot === "lunch" ? "lunch_today" : "tonight"), mood: "any", more: true,
+      ...(mode === "tweak" ? { chips, text: words.trim() } : {}) } as const;
+    track("ideas_more", { mode, chips: mode === "tweak" ? chips.length : 0, typed: mode === "tweak" && !!words.trim() });
+    setTweak(false); setChips([]); setWords("");
+    d.ask(ask as any).catch(() => {});
+  };
 
   return (
     <View style={{ flex: 1, backgroundColor: color.night }}>
-      <View style={[s.head, { paddingTop: insets.top + space(3) }]}>
-        <View style={s.search}>
-          <Pressable accessibilityRole="button" accessibilityLabel="Back" onPress={() => router.navigate("/")} style={({ focused }: any) => [s.icon, ring(focused)]}>
-            <Text style={s.iconText}>←</Text>
-          </Pressable>
-          <View style={{ flex: 1, alignItems: "center" }}>
-            <Text style={s.searchTitle}>{when} · for {d.dishes?.servings ?? 1}</Text>
-            <Text style={s.searchSub}>From your kitchen</Text>
+      <ScrollView contentContainerStyle={{ paddingBottom: space(10) }}>
+        <View style={[s.band, { height: insets.top + 300 }]} />
+        <View style={[s.column, { paddingTop: insets.top + space(3) }]}>
+          <View style={s.top}>
+            <Pressable accessibilityRole="button" accessibilityLabel="Back" onPress={() => router.navigate("/")} style={({ focused }: any) => [s.back, ring(focused)]}>
+              <Text style={s.backText}>←</Text>
+            </Pressable>
+            <View style={{ flex: 1 }}>
+              <Text style={s.kicker}>{`${when}, ${day}`}</Text>
+              <Text style={s.h1} accessibilityRole="header">Pick your mood</Text>
+            </View>
           </View>
-          <Pressable accessibilityRole="button" accessibilityLabel="Ask for different dishes" onPress={() => router.navigate("/")} style={({ focused }: any) => [s.icon, ring(focused)]}>
-            <Text style={s.iconText}>✎</Text>
-          </Pressable>
-        </View>
-      </View>
 
-      <ScrollView contentContainerStyle={[s.column, { paddingBottom: space(10) }]}>
-        {!!d.busy && <Busy label={d.busy} on="cream" />}
-        {!!d.error && <T style={{ color: color.danger }}>{d.error}</T>}
-        {d.loaded && !list.length && !d.busy && (
-          <View style={{ gap: space(4), paddingTop: space(8), alignItems: "center" }}>
-            <T style={{ textAlign: "center" }}>No ideas yet today. Tell Pronto what you feel like on Home.</T>
-            <Action kind="strong" label="Back to Home" onPress={() => router.navigate("/")} />
-          </View>
-        )}
-        {list.length > 0 && <T kind="small" style={{ textAlign: "center", marginVertical: space(3) }}>{`${list.length} ${list.length === 1 ? "dish" : "dishes"} from your kitchen`}</T>}
-        {list.length > 0 && !!d.tip && <T kind="small" style={{ textAlign: "center", marginBottom: space(4) }}>{d.tip}</T>}
-        <View style={{ gap: space(5) }}>
-          {list.map((o) => {
-            const chosen = d.dishes?.chosen === o.n;
-            return (
-              <View key={o.n} style={[s.card, web({ boxShadow: "0 6px 22px rgba(11,74,48,0.09)" })]}>
-                <View>
-                  <DishPicture dish={o} height={196} others={list.map((x) => x.title)} />
-                  {/* No "Uses your …" label on the photo (Martin, 25 Nov: keep it clean). */}
-                  {chosen && <View style={s.pick}><Text style={[s.tagText, { color: color.onMint }]}>Your pick</Text></View>}
+          {!!d.busy && <View style={s.note}><Busy label={d.busy} on="cream" /></View>}
+          {!!d.error && <View style={s.note}><T style={{ color: color.danger }}>{d.error}</T></View>}
+          {!!d.tip && !d.busy && <View style={s.note}><T kind="small">{d.tip}</T></View>}
+          {d.loaded && !list.length && !d.busy && (
+            <View style={[s.note, { gap: space(4), alignItems: "center" }]}>
+              <T style={{ textAlign: "center" }}>No ideas yet today. Tell Pronto what you feel like on Home.</T>
+              <Action kind="strong" label="Back to Home" onPress={() => router.navigate("/")} />
+            </View>
+          )}
+
+          {!!hero && !d.busy && (
+            <View style={{ gap: space(3) }}>
+              <Pressable accessibilityRole="button" accessibilityLabel={`${badge(hero) ? `${badge(hero)}. ` : ""}${hero.title}, ${line(hero)}. ${goesOff(hero) ?? ""} Opens the dish.`}
+                onPress={() => open(hero)} style={({ focused }: any) => [s.big, web({ boxShadow: "0 16px 36px rgba(11,74,48,0.28)" }), ring(focused)]}>
+                <DishPicture dish={hero} height={330} others={titles} />
+                <View style={[StyleSheet.absoluteFill, web({ backgroundImage: SHADE })]} />
+                {d.dishes?.chosen === hero.n ? <Tag text="Your pick" strong /> : badge(hero) && <Tag text={badge(hero)!} dot={hero.role === "use"} />}
+                <View style={s.words}>
+                  <Text style={s.bigTitle}>{hero.title}</Text>
+                  <Text style={s.sub}>{line(hero)}</Text>
+                  {!!goesOff(hero) && <Text style={s.why}>{goesOff(hero)}</Text>}
                 </View>
-                <View style={s.body}>
-                  <Text style={s.title} accessibilityRole="header">{o.title}</Text>
-                  <Text style={s.meta}>{`⏱ ${o.minutes} min${o.to_buy.length ? ` · ${o.to_buy.length} to buy` : " · nothing to buy"}`}</Text>
-                  <T kind="small">{o.note}</T>
-                  <View style={{ alignItems: "flex-end", marginTop: space(2) }}>
-                    <Pressable accessibilityRole="button" accessibilityLabel={`See ${o.title}`}
-                      onPress={() => router.navigate({ pathname: "/dish", params: { n: String(o.n) } })}
-                      style={({ pressed, focused }: any) => [s.see, pressed && { opacity: 0.85 }, ring(focused)]}>
-                      <Text style={s.seeText}>See dish</Text>
-                    </Pressable>
-                  </View>
-                </View>
+              </Pressable>
+
+              <View style={s.pair}>
+                {rest.map((o) => (
+                  <Pressable key={o.n} accessibilityRole="button" accessibilityLabel={`${badge(o) ? `${badge(o)}. ` : ""}${o.title}, ${line(o)}. Opens the dish.`}
+                    onPress={() => open(o)} style={({ focused }: any) => [s.small, web({ boxShadow: "0 6px 22px rgba(11,74,48,0.12)" }), ring(focused)]}>
+                    <DishPicture dish={o} height={236} others={titles} />
+                    <View style={[StyleSheet.absoluteFill, web({ backgroundImage: SHADE })]} />
+                    {d.dishes?.chosen === o.n ? <Tag text="Your pick" strong small /> : badge(o) && <Tag text={badge(o)!} small leaf={o.role === "new"} />}
+                    <View style={[s.words, { left: space(3), right: space(3), bottom: space(3) }]}>
+                      <Text style={s.smallTitle} numberOfLines={2}>{o.title}</Text>
+                      <Text style={s.smallSub} numberOfLines={2}>{line(o)}</Text>
+                    </View>
+                  </Pressable>
+                ))}
               </View>
-            );
-          })}
+
+              <View style={s.buttons}>
+                <Pressable accessibilityRole="button" accessibilityLabel="3 new ideas" onPress={() => more("new")}
+                  style={({ pressed, focused }: any) => [s.btn, s.btnDark, pressed && { opacity: 0.85 }, ring(focused)]}>
+                  <Text style={[s.btnText, { color: "#F3F7F1" }]}>3 new ideas</Text>
+                </Pressable>
+                <Pressable accessibilityRole="button" accessibilityLabel="Tweak the ideas" onPress={() => setTweak(true)}
+                  style={({ pressed, focused }: any) => [s.btn, s.btnLine, pressed && { opacity: 0.85 }, ring(focused)]}>
+                  <Text style={[s.btnText, { color: BAND }]}>⚙︎  Tweak</Text>
+                </Pressable>
+              </View>
+            </View>
+          )}
         </View>
-        {list.length > 0 && (
-          <View style={{ marginTop: space(6) }}>
-            <Action label="Not feeling these? Ask Pronto" onPress={() => router.navigate("/pronto")} />
-          </View>
-        )}
       </ScrollView>
+
+      {tweak && (
+        <View style={StyleSheet.absoluteFill}>
+          <Pressable accessibilityLabel="Close" onPress={() => setTweak(false)} style={[StyleSheet.absoluteFill, { backgroundColor: "rgba(8,24,16,0.45)" }]} />
+          <View style={[s.sheet, { paddingBottom: insets.bottom + space(5) }]} accessibilityViewIsModal>
+            <View style={s.grip} />
+            <Text style={s.sheetTitle} accessibilityRole="header">Tweak the ideas</Text>
+            <T kind="small">What would you change?</T>
+            <View style={s.chips}>
+              {CHIPS.map(([k, label]) => {
+                const on = chips.includes(k);
+                return (
+                  <Pressable key={k} accessibilityRole="button" accessibilityState={{ selected: on }}
+                    onPress={() => setChips(on ? chips.filter((c) => c !== k) : [...chips, k])}
+                    style={({ focused }: any) => [s.chip, on && s.chipOn, ring(focused)]}>
+                    <Text style={[s.chipText, on && { color: "#F3F7F1" }]}>{label}</Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+            <Text style={s.label} nativeID="tweak-words">Anything else?</Text>
+            <TextInput value={words} onChangeText={setWords} maxLength={300} accessibilityLabelledBy="tweak-words"
+              placeholder="e.g. something with the rice, no soup" placeholderTextColor={color.faint} style={s.input} />
+            <View style={s.buttons}>
+              <Pressable accessibilityRole="button" onPress={() => setTweak(false)} style={({ focused }: any) => [s.btn, s.btnGrey, ring(focused)]}>
+                <Text style={[s.btnText, { color: color.text }]}>Cancel</Text>
+              </Pressable>
+              <Pressable accessibilityRole="button" disabled={!chips.length && !words.trim()} onPress={() => more("tweak")}
+                style={({ focused }: any) => [s.btn, s.btnDark, { flex: 1.6 }, !chips.length && !words.trim() && { opacity: 0.5 }, ring(focused)]}>
+                <Text style={[s.btnText, { color: "#F3F7F1" }]}>3 new ideas</Text>
+              </Pressable>
+            </View>
+          </View>
+        </View>
+      )}
+    </View>
+  );
+}
+
+function Tag({ text, dot, leaf, small, strong }: { text: string; dot?: boolean; leaf?: boolean; small?: boolean; strong?: boolean }) {
+  return (
+    <View style={[s.tag, small && { top: space(3), left: space(3), paddingVertical: 5, paddingHorizontal: 10 },
+      leaf && { backgroundColor: LEAF }, strong && { backgroundColor: color.mint }]}>
+      {dot && <View style={s.dot} />}
+      <Text style={[s.tagText, small && { fontSize: 12 }, dot && { color: color.danger }, strong && { color: color.onMint }]}>{text}</Text>
     </View>
   );
 }
 
 const s = StyleSheet.create({
-  head: { backgroundColor: "#FFFFFF", paddingHorizontal: space(4), paddingBottom: space(3), borderBottomWidth: 1, borderBottomColor: color.edge },
-  search: { flexDirection: "row", alignItems: "center", minHeight: 58, borderWidth: 1.5, borderColor: color.edgeStrong, borderRadius: 29, paddingHorizontal: 6, width: "100%", maxWidth: 620, alignSelf: "center" },
-  icon: { width: 44, height: 44, alignItems: "center", justifyContent: "center", borderRadius: 22 },
-  iconText: { fontSize: 22, color: color.text },
-  searchTitle: { fontFamily: font.bodyBold, fontSize: size.m, color: color.text },
-  searchSub: { fontFamily: font.body, fontSize: size.xs, color: color.muted },
-  column: { width: "100%", maxWidth: 620, alignSelf: "center", paddingHorizontal: space(4), paddingTop: space(2) },
-  card: { backgroundColor: "#FFFFFF", borderRadius: radius.l, overflow: "hidden", borderWidth: 1, borderColor: color.edge },
-  tag: { position: "absolute", left: space(3), bottom: space(3), maxWidth: "85%", backgroundColor: "#FFFFFF", borderRadius: radius.pill, paddingVertical: 6, paddingHorizontal: space(3) },
-  pick: { position: "absolute", left: space(3), top: space(3), backgroundColor: color.mint, borderRadius: 999, paddingVertical: 6, paddingHorizontal: space(3) },
-  tagText: { fontFamily: font.bodyBold, fontSize: size.xs, color: "#0B4A30" },
-  body: { padding: space(4), gap: space(2) },
-  title: { fontFamily: font.display, fontSize: size.l, lineHeight: 26, color: color.text, letterSpacing: -0.3 },
-  meta: { fontFamily: font.bodyBold, fontSize: size.xs, color: color.mint },
-  see: { minHeight: 46, paddingHorizontal: space(6), borderRadius: radius.pill, backgroundColor: color.mint, justifyContent: "center" },
-  seeText: { fontFamily: font.bodyBold, fontSize: size.s, color: color.onMint },
+  band: { position: "absolute", left: 0, right: 0, top: 0, backgroundColor: BAND, borderBottomLeftRadius: 36, borderBottomRightRadius: 36 },
+  column: { width: "100%", maxWidth: 620, alignSelf: "center", paddingHorizontal: space(4), gap: space(4) },
+  top: { flexDirection: "row", alignItems: "center", gap: space(2) },
+  back: { width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center" },
+  backText: { fontSize: 22, color: "#F3F7F1" },
+  kicker: { fontFamily: font.bodyBold, fontSize: size.xs, letterSpacing: 0.8, textTransform: "uppercase", color: LEAF },
+  h1: { fontFamily: font.display, fontSize: 30, lineHeight: 34, color: "#F3F7F1", letterSpacing: -0.5 },
+  note: { backgroundColor: "#FFFFFF", borderRadius: 20, padding: space(4) },
+  big: { height: 330, borderRadius: 26, overflow: "hidden" },
+  pair: { flexDirection: "row", gap: space(3) },
+  small: { flex: 1, height: 236, borderRadius: 22, overflow: "hidden" },
+  words: { position: "absolute", left: space(4), right: space(4), bottom: space(4), gap: 2 },
+  bigTitle: { fontFamily: font.display, fontSize: 28, lineHeight: 32, color: "#FFFFFF" },
+  sub: { fontFamily: font.body, fontSize: size.s, color: "#E4F4EA" },
+  why: { fontFamily: font.bodyBold, fontSize: size.s, color: "#FFFFFF" },
+  smallTitle: { fontFamily: font.bodyBold, fontSize: 18, lineHeight: 22, color: "#FFFFFF" },
+  smallSub: { fontFamily: font.body, fontSize: size.xs, color: "#E4F4EA" },
+  tag: { position: "absolute", top: space(4), left: space(4), flexDirection: "row", alignItems: "center", gap: 6, backgroundColor: "#FFFFFF", borderRadius: 999, paddingVertical: 6, paddingHorizontal: 12 },
+  tagText: { fontFamily: font.bodyBold, fontSize: size.xs, color: BAND },
+  dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: color.danger },
+  buttons: { flexDirection: "row", gap: space(3) },
+  btn: { flex: 1, minHeight: 52, borderRadius: 999, alignItems: "center", justifyContent: "center" },
+  btnDark: { backgroundColor: BAND },
+  btnLine: { backgroundColor: "#FFFFFF", borderWidth: 1.5, borderColor: BAND },
+  btnGrey: { backgroundColor: "#FFFFFF", borderWidth: 1.5, borderColor: color.edgeStrong },
+  btnText: { fontFamily: font.bodyBold, fontSize: size.s },
+  sheet: { position: "absolute", left: 0, right: 0, bottom: 0, backgroundColor: "#FFFFFF", borderTopLeftRadius: 28, borderTopRightRadius: 28, paddingHorizontal: space(5), paddingTop: space(3), gap: space(3), maxWidth: 620, alignSelf: "center", width: "100%" },
+  grip: { alignSelf: "center", width: 40, height: 4, borderRadius: 2, backgroundColor: color.edgeStrong },
+  sheetTitle: { fontFamily: font.display, fontSize: 22, color: BAND },
+  chips: { flexDirection: "row", flexWrap: "wrap", gap: space(2) },
+  chip: { minHeight: 44, paddingHorizontal: 14, borderRadius: 999, borderWidth: 1.5, borderColor: color.edgeStrong, justifyContent: "center", backgroundColor: "#FFFFFF" },
+  chipOn: { backgroundColor: BAND, borderColor: BAND },
+  chipText: { fontFamily: font.bodyBold, fontSize: size.s, color: BAND },
+  label: { fontFamily: font.bodyBold, fontSize: size.xs, color: color.muted },
+  input: { minHeight: 48, borderRadius: 14, borderWidth: 1.5, borderColor: color.edgeStrong, paddingHorizontal: 14, fontFamily: font.body, fontSize: size.s, color: color.text },
 });

@@ -43,11 +43,12 @@ type Option = {
   // Scoring facts (meal-scoring design, Martin 2 Dec), kept with the suggestion for the week's memory.
   kind?: string; cuisine?: string; tags?: Tags; balance?: number; use_today?: boolean; score?: number;
   base?: string; // id of the cookbook recipe it was built on, if any
+  english?: string; // a few plain English words for a dish named in another language
 };
 type RawOption = {
   title: string; emoji: string; minutes: number; reason: string; ingredients: number[]; to_buy?: { item: string; why: string }[];
   kind?: string; cuisine?: string; veg?: number; protein?: string; carb?: string; fried?: boolean; rich?: boolean;
-  base?: string;
+  base?: string; english?: string;
 };
 
 const SYSTEM = `${PRINCIPLES}
@@ -65,7 +66,7 @@ Rules:
 - Portions are rough estimates of what is left: the main foods of a meal must have about enough portions for the servings (or be combined so together they do).
 - Meat and eggs are always fully cooked: never soft-boiled, jammy, runny or "to your liking". Never suggest raw meat or beef tartare served raw. For dishes usually made with raw egg (tiramisu, mousse, mayonnaise), only an egg-free version or one with cooked eggs, and say so in the title.
 - Avoid the recent dishes listed, and the ideas already shown recently, including close variants (the same main food cooked the same way under a new name).
-- Variety, inside the request (Martin, 1-2 Dec: ideas felt repetitive and too Italian): the meals are all different kinds of dish (not 4 pasta dishes, not the same base twice), with different cooking methods (pan, oven, simmered, no-cook) and different main foods. Without a cuisine in the request, take them from different cuisines and at most 1 in 4 Italian: Mediterranean, Middle Eastern, Indian, Thai, Chinese, Japanese, Korean, Mexican, French, Spanish, Greek, North African and others, cooked simply with what they have. With a cuisine in the request, all of them are that cuisine, spread across its countries or regions (for "Asian": for example Thai, Japanese, Korean, Indian). Name the dish as it is known (shakshuka, fried rice, bibimbap), never claim an ingredient they don't have.
+- Variety, inside the request (Martin, 1-2 Dec: ideas felt repetitive and too Italian): the meals are all different kinds of dish (not 4 pasta dishes, not the same base twice), with different cooking methods (pan, oven, simmered, no-cook) and different main foods. Without a cuisine in the request, take them from different cuisines and at most 1 in 4 Italian: Mediterranean, Middle Eastern, Indian, Thai, Chinese, Japanese, Korean, Mexican, French, Spanish, Greek, North African and others, cooked simply with what they have. With a cuisine in the request, all of them are that cuisine, spread across its countries or regions (for "Asian": for example Thai, Japanese, Korean, Indian). Name the dish as it is known (shakshuka, fried rice, bibimbap), never claim an ingredient they don't have. When that name is not English (larb gai, aglio e olio), english is 2 to 6 plain English words saying what it is ("warm minced chicken salad"); otherwise english is "".
 - For each meal also give facts about the dish for Pronto's code (never shown to the person): kind (one of: pasta, filled_pasta, gnocchi, risotto, rice, noodles, soup, stew, curry, salad, bowl, stir_fry, eggs, omelette, sandwich, wrap, tacos, flatbread, pizza, toast, tart, pie, tray_bake, roast, grill, burger, meatballs, fritters, skewers, gratin, pancakes, dumplings, porridge, dip, dessert, cutlet, fish_plate, meat_plate, legumes, quesadilla, other); cuisine (lower case, for example thai, italian, middle_eastern); veg (0 none, 1 some, 2 half the plate or more); protein (the main one: plant, fish, poultry, egg, dairy, red, processed, none); carb (whole, refined, potato, none); fried (deep or shallow fried, or breaded and fried); rich (a cream, butter or cheese sauce base, or pastry).
 - Be creative. Known dishes are welcome, and so are new ones you invent for exactly the foods they have: with only 3 or 4 foods, invent a dish that makes the most of those few rather than a plain fallback. Aim for meals that make them curious to cook tonight.
 - Dish names are said plainly: never name what isn't in it ("garlic-free", "dairy-free", "without onion"), except for the raw-egg dishes above.
@@ -93,6 +94,7 @@ const SCHEMA = {
           fried: { type: "boolean" },
           rich: { type: "boolean" },
           base: { type: "string" },
+          english: { type: "string" },
           to_buy: {
             type: "array",
             items: {
@@ -103,7 +105,7 @@ const SCHEMA = {
             },
           },
         },
-        required: ["title", "emoji", "minutes", "reason", "ingredients", "to_buy", "kind", "cuisine", "veg", "protein", "carb", "fried", "rich", "base"],
+        required: ["title", "emoji", "minutes", "reason", "ingredients", "to_buy", "kind", "cuisine", "veg", "protein", "carb", "fried", "rich", "base", "english"],
         additionalProperties: false,
       },
     },
@@ -481,6 +483,7 @@ function checkOptions(
       cuisine: String(o.cuisine ?? "").toLowerCase().trim().replace(/[\s-]+/g, "_"),
       tags: guardTags(o, used, `${o.title} ${o.reason}`),
       base: String(o.base ?? "").trim() || undefined,
+      english: String(o.english ?? "").replace(/\s+/g, " ").trim().slice(0, 60) || undefined,
     });
   }
   return options;
