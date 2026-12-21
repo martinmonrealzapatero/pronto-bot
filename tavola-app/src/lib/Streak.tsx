@@ -4,6 +4,7 @@
 // Our own flame (Fluent emoji, MIT) and colours; no one else's artwork.
 import { useEffect, useRef, useState } from "react";
 import { Animated, Image, Modal, Pressable, StyleSheet, Text, View } from "react-native";
+import { router } from "expo-router";
 import type { DayState, Week } from "./api";
 import { ICONS } from "./icons";
 import { Action, T, ring } from "./ui";
@@ -136,6 +137,42 @@ export function StreakRisk({ week, onUpdate }: { week: Week; onUpdate: () => voi
   );
 }
 
+// The red bar above the tabs (Martin, 21 Dec, canvas ProfileFinalRed4): on every
+// tab, only on a day not done yet with a streak to keep, only from 18:00 (in the
+// morning "ends tonight" is pressure, not help). Not in Cook with me or the
+// receipt review (their own buttons sit there), not over the receipt note or the
+// cooking timer. × hides it for the rest of the day; a tap opens the Kitchen.
+export function streakBarShows(week: Week, weekOn: boolean, path: string, hour: number, hidden: boolean): boolean {
+  if (!week || !weekOn || hidden) return false;
+  if ((week.streak ?? 0) < 1 || week.streak_today) return false;
+  if (hour < 18) return false;
+  return !path.startsWith("/cook") && !path.startsWith("/receipt");
+}
+const barKey = () => `pronto-streakbar-${new Date().toLocaleDateString("en-CA")}`;
+export function StreakBar({ week, weekOn, path, blocked }: { week: Week; weekOn: boolean; path: string; blocked: boolean }) {
+  const [now, setNow] = useState(() => new Date());
+  const [hidden, setHidden] = useState(() => { try { return !!globalThis.localStorage?.getItem(barKey()); } catch { return false; } });
+  useEffect(() => { const t = setInterval(() => setNow(new Date()), 60_000); return () => clearInterval(t); }, []);
+  if (blocked || !streakBarShows(week, weekOn, path, now.getHours(), hidden)) return null;
+  const h = Math.max(1, 24 - now.getHours() - (now.getMinutes() > 0 ? 1 : 0));
+  const title = week!.risk === "reset" ? "Your streak ends tonight" : "Not done today yet";
+  const hide = () => { try { globalThis.localStorage?.setItem(barKey(), "1"); } catch { /* fine */ } setHidden(true); };
+  return (
+    <View style={s.barWrap}>
+      <View style={s.redBar}>
+        <Pressable accessibilityRole="button" accessibilityLabel={`${title}, ${h} hours left. Opens your kitchen`} onPress={() => router.navigate("/fridge")}
+          style={({ focused }: any) => [{ flex: 1, minHeight: 48, justifyContent: "center" }, ring(focused)]}>
+          <Text style={s.barText} numberOfLines={1}>{title} <Text style={{ fontFamily: font.body }}>{`· ${h} h left`}</Text></Text>
+        </Pressable>
+        <Pressable accessibilityRole="button" accessibilityLabel="Hide for today" onPress={hide} hitSlop={6}
+          style={({ focused }: any) => [s.barX, ring(focused)]}>
+          <Text style={{ color: "#FFFFFF", fontSize: 18, fontFamily: font.bodyBold }} importantForAccessibility="no">×</Text>
+        </Pressable>
+      </View>
+    </View>
+  );
+}
+
 // Once a day, when the streak has just grown: a short celebration.
 export function StreakCelebration({ week }: { week: Week }) {
   const [show, setShow] = useState(false);
@@ -176,6 +213,10 @@ const s = StyleSheet.create({
   freezeLeft: { fontFamily: font.bodyBold, fontSize: size.xs, color: color.text, marginTop: 4 },
   cube: { width: 30, height: 30, borderRadius: 9, alignItems: "center", justifyContent: "center" },
   risk: { flexDirection: "row", alignItems: "center", gap: space(3), padding: space(4), borderRadius: radius.l, backgroundColor: "#FFE9DA", borderWidth: 1, borderColor: "#F6B98F" },
+  barWrap: { paddingHorizontal: space(4), paddingTop: space(2), backgroundColor: color.night },
+  redBar: { flexDirection: "row", alignItems: "center", minHeight: 52, borderRadius: 26, backgroundColor: "#C62F22", paddingLeft: space(5), paddingRight: space(1), width: "100%", maxWidth: 520, alignSelf: "center" },
+  barText: { fontFamily: font.bodyBold, fontSize: 15, color: "#FFFFFF" },
+  barX: { width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center" },
   riskTitle: { fontFamily: font.bodyBold, fontSize: size.s, color: color.flameText },
   riskSub: { fontFamily: font.body, fontSize: size.xs, color: "#6B4100", marginTop: 2 },
   dots: { flexDirection: "row", justifyContent: "space-between", marginTop: space(4) },

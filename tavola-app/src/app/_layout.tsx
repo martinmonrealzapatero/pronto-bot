@@ -14,7 +14,8 @@ import SignIn from "../lib/sign-in";
 import { useFeed } from "../lib/feed";
 import { Avatar, T, styles, ringRound } from "../lib/ui";
 import { Tour } from "../lib/Tour";
-import { StreakCelebration } from "../lib/Streak";
+import { StreakBar, StreakCelebration } from "../lib/Streak";
+import { useCook, timeLeft } from "../lib/dishes";
 import { showReadNote } from "../lib/reading";
 
 // Redesign (Martin, 21 Nov): Home asks what you feel like eating and shows
@@ -91,6 +92,7 @@ export default function Root() {
             <View style={{ flex: 1 }}><Slot /></View>
             <ReadNote />
             <CookBar />
+            <StreakBarGate />
             <TabBar />
             <Tour />
             <StreakCelebrationGate />
@@ -139,6 +141,17 @@ function ReadNote() {
       </Pressable>
     </View>
   );
+}
+
+// The red streak bar above the tabs (Martin, 21 Dec), never stacked on the
+// receipt note, a running cooking timer or the tour.
+function StreakBarGate() {
+  const feed = useFeed();
+  const path = usePathname();
+  const cook = useCook();
+  const timer = !!cook?.timer?.endsAt && timeLeft(cook.timer) >= 0;
+  const blocked = feed.tour || showReadNote(feed.reading, path) || timer;
+  return <StreakBar week={feed.week} weekOn={feed.weekOn} path={path} blocked={!!blocked} />;
 }
 
 // The streak celebration, anywhere in the app, but never on top of the tour.

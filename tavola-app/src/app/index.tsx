@@ -12,7 +12,6 @@ import { call, SignedOut, supabase } from "../lib/api";
 import { quickStart, useFeed } from "../lib/feed";
 import { Ask, HERO, lastAskFor, MOOD, tallPhotoFor, useCook, useDishes } from "../lib/dishes";
 import { FoodIcon } from "../lib/FoodIcon";
-import { StreakRisk } from "../lib/Streak";
 import { Avatar, Busy, T, ring, ringRound } from "../lib/ui";
 import { DateAsk, WaitDates } from "../lib/WaitDates";
 import { color, font, radius, size, space, web } from "../lib/theme";
@@ -162,12 +161,6 @@ export default function Home() {
             {soon.map((i) => <FoodIcon key={i.id} item={i} px={22} />)}
             <Text style={s.useFirstText} numberOfLines={1}>Use first: {soon.map((i) => i.name.toLowerCase()).join(", ")}</Text>
           </Pressable>
-        )}
-        {/* Only when the streak is at risk tonight (Martin, 23 Nov). */}
-        {feed.week?.risk && !feed.week.streak_today && (
-          <View style={{ marginHorizontal: space(5), marginTop: space(3), maxWidth: 560 }}>
-            <StreakRisk week={feed.week} onUpdate={() => router.navigate("/fridge")} />
-          </View>
         )}
 
         {top && (

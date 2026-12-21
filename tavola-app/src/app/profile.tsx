@@ -131,10 +131,8 @@ function WeekLine({ days }: { days: { day: string; state: DayState }[] }) {
   );
 }
 
-// Hours left today on this phone's clock.
-const hoursLeft = () => { const n = new Date(); return Math.max(1, 24 - n.getHours() - (n.getMinutes() > 0 ? 1 : 0)); };
 
-// Red 2 (Martin, 17 Dec): red until today is done, then green, so finishing feels good.
+// Red 2 (17 Dec) replaced 21 Dec: the red warning moved to the bar above the tabs.
 function TodayCard({ week, onUpdate }: { week: NonNullable<Week>; onUpdate: () => void }) {
   const n = week.streak ?? 0;
   if (week.streak_today) {
@@ -145,12 +143,13 @@ function TodayCard({ week, onUpdate }: { week: NonNullable<Week>; onUpdate: () =
       </View>
     );
   }
-  const h = hoursLeft();
-  const title = n >= 1 ? (week.risk === "reset" ? "Your streak ends tonight" : "Not done today yet") : "Start a streak today";
-  const sub = n >= 1 ? `One kitchen change keeps it · ${h} h left` : "One change to your kitchen counts";
+  // Not done yet with a streak to keep: the red bar above the tabs says it (Martin, 21 Dec).
+  if (n >= 1) return null;
+  const title = "Start a streak today";
+  const sub = "One change to your kitchen counts";
   return (
     <Pressable accessibilityRole="button" accessibilityHint="Opens your kitchen" onPress={onUpdate}
-      style={({ focused, pressed }: any) => [s.card, { backgroundColor: n >= 1 ? "#D93A2B" : color.mint, flexDirection: "row", alignItems: "center" }, pressed && { opacity: 0.9 }, ringRound(focused)]}>
+      style={({ focused, pressed }: any) => [s.card, { backgroundColor: color.mint, flexDirection: "row", alignItems: "center" }, pressed && { opacity: 0.9 }, ringRound(focused)]}>
       <View style={{ flex: 1 }}>
         <Text style={[s.cardTitle, { color: "#FFFFFF" }]}>{title}</Text>
         <Text style={[s.cardSub, { color: "#FFFFFF", opacity: 0.92 }]}>{sub}</Text>
