@@ -145,7 +145,7 @@ function Join() {
         <Text style={s.h1dark}>Join the pilot</Text>
         <Text style={s.lead}>Free, and it runs until 15 February. Leave any time by telling Pronto.</Text>
         {!who.name && (
-          <TextInput value={name} onChangeText={setName} placeholder="Your first name" placeholderTextColor={C.faint} style={s.input} accessibilityLabel="Your first name" />
+          <TextInput value={name} onChangeText={setName} placeholder="Your name" placeholderTextColor={C.faint} style={s.input} accessibilityLabel="Your name" />
         )}
         {!!invite && (
           <View style={s.inviteRow}><Text style={s.muted}>Invite code</Text><Text style={s.inviteCode}>{invite} ✓</Text></View>
