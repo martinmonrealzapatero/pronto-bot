@@ -19,7 +19,6 @@ You use the Tavola app, a website you can add to your phone's home screen, to se
 - **Technical data when you use the app:** like any website, the services that deliver it record IP addresses in their server logs: GitHub, which hosts the app's files, and Supabase, which runs Pronto. The app keeps you signed in by storing a sign-in token in your browser. It uses no cookies, analytics or tracking.
 - **Pronto's messages to you:** what Pronto wrote to you (ideas, recipes, answers), encrypted, so the app can show them. They can mention foods or settings you told Pronto about.
 - **Notifications, only if you turn them on:** the address your browser gives us for sending you notifications. It is a random address that identifies your browser for this app only. We also keep the name of the app screen you last had open (for example "pronto" or "kitchen") and when, replaced each time, so we don't notify you about something you are already looking at.
-- **Your profile photo, only if you add one:** stored encrypted in our database in Frankfurt and shown only to you in the app. It is never sent to the AI service.
 - **Your name and where you're from:** the name you type when you join (Pronto greets you by its first word) and the country you choose (so some dish ideas can come from there). Both are stored encrypted.
 - **Joining and onboarding answers:** your participant code, the invite code you used (if any), how much throwing food away and deciding what to cook bother you, and your onboarding answers: how many people you cook for and whether others eat your food, which evenings you eat at home and where you have lunch, how long you can cook on weeknights and how you feel about cooking, your kitchen equipment, the basics you always have, the cuisines you love, foods you don't eat (encrypted), what would make Tavola worth it for you and, only if you tick the box to agree, your diet and allergies (encrypted). From these answers the app gives you a chef type (for example "The Curious Sprinter Chef"), which it may update from what you cook.
 - **Your settings with Pronto:** your time zone, when you want meal ideas, how long you usually spend cooking, and, if you joined before the app had its own sign-up, what you usually have for breakfast and how many mornings a week.
@@ -46,7 +45,6 @@ Anthropic processes receipt, message and sign-up-answer content under EU Standar
 ## How long we keep it
 
 - Receipt photos and PDFs: kept encrypted until you confirm the list, or for at most 48 hours, then deleted. Photos of a pack's date are not kept at all: only the date you save is.
-- Your profile photo: until you remove it or leave.
 - Pronto's messages to you: 7 days. Pronto's last few replies, kept to understand follow-ups: 24 hours.
 - Problem reports and ideas: 30 days.
 - Your email address and sign-in records: deleted when you leave or when your other data is deleted, whichever comes first.
@@ -62,7 +60,7 @@ Tell Pronto in your own words that you want to stop or have your data deleted (f
 
 If you withdraw consent for the allergy or diet questions, we stop that processing and delete your answer and the stored ingredient list from our systems without undue delay. Text Anthropic already received is deleted on its side within 30 days.
 
-Receipts (the extracted text and any stored photo or PDF), your profile photo, your sign-in account and email address, Pronto's messages to you, problem reports and ideas, notification addresses, fridge items, logs, settings, breakfast habits, sign-up answers, feedback, interview notes and records derived from your messages will be deleted from our systems, and we will confirm when it is done, within one month at the latest. That is the deadline for answering your request; the deletion itself happens without undue delay. Copies held by our contracted providers are removed using the deletion mechanisms in our contracts with them. Tally states that sign-up answers we delete are permanently deleted from its backups within 90 days.
+Receipts (the extracted text and any stored photo or PDF), your sign-in account and email address, Pronto's messages to you, problem reports and ideas, notification addresses, fridge items, logs, settings, breakfast habits, sign-up answers, feedback, interview notes and records derived from your messages will be deleted from our systems, and we will confirm when it is done, within one month at the latest. That is the deadline for answering your request; the deletion itself happens without undue delay. Copies held by our contracted providers are removed using the deletion mechanisms in our contracts with them. Tally states that sign-up answers we delete are permanently deleted from its backups within 90 days.
 
 ## Changes
 

@@ -1,14 +1,16 @@
-// Profile: your photo, your streak and five sections (redesign, Martin 17 Dec).
+// Profile: your chef type, your streak and five sections (redesign, Martin 17 Dec).
 // Settings ask Pronto in plain words, so the same consent steps and
 // confirmations apply as anywhere else (allergies need consent; leaving
 // deletes everything); the answer appears in the chat. The "Your week"
 // switch and going away are done directly.
 import { track } from "../lib/track";
-import { useEffect, useState } from "react";
-import { Image, Linking, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { useEffect, useRef, useState } from "react";
+import { Animated, Easing, Image, Linking, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { router } from "expo-router";
 import { call, devMode, supabase } from "../lib/api";
 import { useFeed } from "../lib/feed";
+import { chefArt, chefInfo } from "../lib/chef-art";
+import { startChefQuiz } from "../lib/Onboarding";
 import { ICONS } from "../lib/icons";
 import type { DayState, Week } from "../lib/api";
 import PushPrompt from "../lib/push";
@@ -192,40 +194,68 @@ function Open({ title, value, children }: { title: string; value?: string; child
   );
 }
 
-// The profile photo (Martin, 17 Dec): chosen on the phone, made 256 px square
-// there, saved encrypted, shown only to this person. Never sent to the AI.
-function pickPhoto(): Promise<string | null> {
-  return new Promise((resolve) => {
-    if (typeof document === "undefined") return resolve(null);
-    const input = document.createElement("input");
-    input.type = "file"; input.accept = "image/*";
-    input.onchange = () => {
-      const f = input.files?.[0];
-      if (!f) return resolve(null);
-      const img = new (globalThis as any).Image();
-      img.onload = () => {
-        const c = document.createElement("canvas"); c.width = c.height = 256;
-        const side = Math.min(img.width, img.height);
-        c.getContext("2d")!.drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, 256, 256);
-        URL.revokeObjectURL(img.src);
-        resolve(c.toDataURL("image/jpeg", 0.82));
-      };
-      img.onerror = () => resolve(null);
-      img.src = URL.createObjectURL(f);
-    };
-    input.click();
-  });
+// Your chef type as your picture (Martin, 23 Dec; canvas "Profile: your chef
+// type as your picture"). It replaces the profile photo. The character sits on
+// a solid green circle so it stands out from the light page. Tap: the chef sheet.
+function ChefAvatar({ chefKey, onPress }: { chefKey: string | null; onPress: () => void }) {
+  const info = chefInfo(chefKey);
+  return (
+    <Pressable accessibilityRole="button" accessibilityLabel={info ? `Your chef type: ${info.name}. Open` : "Find your chef type"} onPress={onPress}
+      style={({ focused }: any) => [s.avatar, ringRound(focused)]}>
+      {info
+        // A plain <img>: the web Image component doesn't show an SVG drawing.
+        ? <img src={chefArt(chefKey)} width={64} height={70} alt="" style={{ display: "block" }} />
+        : <Image source={require("../../assets/pronto-face.png")} style={{ width: 52, height: 52 }} importantForAccessibility="no" />}
+    </Pressable>
+  );
 }
 
-function Me({ photo, onPick, initial }: { photo: string | null; onPick: () => void; initial: string }) {
+function ChefSheet({ chefKey, open, onClose }: { chefKey: string | null; open: boolean; onClose: () => void }) {
+  const info = chefInfo(chefKey);
+  const [shared, setShared] = useState("");
+  // Walks in and bobs, like the poster after the questions (reduced motion: still).
+  const x = useRef(new Animated.Value(-160)).current;
+  const bob = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    if (!open) return;
+    const reduce = typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    if (reduce) { x.setValue(0); return; }
+    x.setValue(-160);
+    const loop = Animated.loop(Animated.sequence([
+      Animated.timing(bob, { toValue: -6, duration: 800, easing: Easing.inOut(Easing.ease), useNativeDriver: false }),
+      Animated.timing(bob, { toValue: 0, duration: 800, easing: Easing.inOut(Easing.ease), useNativeDriver: false }),
+    ]));
+    Animated.timing(x, { toValue: 0, duration: 1100, easing: Easing.bezier(0.2, 0.8, 0.2, 1), useNativeDriver: false }).start(() => loop.start());
+    return () => loop.stop();
+  }, [open]);
+  if (!info) return null;
+  async function share() {
+    const text = `I'm ${info!.name} on Tavola. Which one are you?`;
+    const url = "https://usetavola.com";
+    try {
+      if ((navigator as any).share) await (navigator as any).share({ text, url });
+      else { await navigator.clipboard?.writeText(`${text} ${url}`); setShared("Copied. Paste it in a message."); }
+      track("feature_used", { feature: "chef_shared" });
+    } catch { /* closed the share menu */ }
+  }
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={photo ? "Change your profile photo" : "Add a profile photo"} onPress={onPick}
-      style={({ focused }: any) => [{ width: 60, height: 60 }, ringRound(focused)]}>
-      {photo
-        ? <Image source={{ uri: photo }} style={s.photo} accessibilityIgnoresInvertColors />
-        : <View style={[s.photo, { backgroundColor: color.mint, alignItems: "center", justifyContent: "center" }]}><Text style={s.initial}>{initial}</Text></View>}
-      <View style={s.camera}><Text style={{ fontSize: 12 }} importantForAccessibility="no">📷</Text></View>
-    </Pressable>
+    <Modal visible={open} transparent animationType="slide" onRequestClose={onClose}>
+      <Pressable style={s.scrim} onPress={onClose} accessibilityLabel="Close" />
+      <View style={[s.sheet, glow.panel, { alignItems: "center" }]} accessibilityViewIsModal>
+        <Pressable accessibilityRole="button" onPress={onClose} hitSlop={10} style={{ alignSelf: "flex-end" }}><Text style={s.link}>Done</Text></Pressable>
+        <View style={s.chefGlow}><Animated.View style={{ transform: [{ translateX: x }, { translateY: bob }] }}><img src={chefArt(chefKey)} width={190} height={207} alt={info.name} style={{ display: "block" }} /></Animated.View></View>
+        <Text style={[s.kicker, { color: color.mint, marginTop: space(4) }]}>YOUR CHEF TYPE</Text>
+        <Text accessibilityRole="header" style={s.chefName}>{info.name}</Text>
+        <T style={{ textAlign: "center", marginTop: space(2), color: color.muted }}>{info.line}</T>
+        <View style={s.chip}><Text style={s.chipText}>⏱ {info.time}</Text></View>
+        <View style={{ alignSelf: "stretch", marginTop: space(6) }}>
+          <Pressable accessibilityRole="button" onPress={share} style={({ pressed }) => [s.shareBtn, { opacity: pressed ? 0.85 : 1 }]}>
+            <Text style={s.shareText}>Share my chef type</Text>
+          </Pressable>
+          {!!shared && <T kind="small" style={{ textAlign: "center", marginTop: space(2) }}>{shared}</T>}
+        </View>
+      </View>
+    </Modal>
   );
 }
 
@@ -241,21 +271,8 @@ export default function Profile() {
     call<{ meals: typeof meals }>("meals", extra).then((r) => setMeals(r.meals ?? [])).catch(() => {});
   useEffect(() => { loadMeals(); }, []);
   const favourites = [...new Map(meals.filter((m) => m.favourite).map((m) => [m.dish.toLowerCase(), m])).values()];
-  const [photo, setPhoto] = useState<string | null>(null);
-  const [photoNote, setPhotoNote] = useState("");
-  useEffect(() => { call<{ photo: string | null }>("photo_get").then((r) => setPhoto(r.photo)).catch(() => {}); }, []);
-  const changePhoto = async () => {
-    const data = await pickPhoto();
-    if (!data) return;
-    setPhotoNote("");
-    try { await call("photo_set", { data }); setPhoto(data); } catch (e) { setPhotoNote(e instanceof Error ? e.message : "That photo didn't save. Try another."); }
-  };
-  const removePhoto = () => call("photo_remove").then(() => setPhoto(null)).catch(() => {});
-  const [initial, setInitial] = useState("");
-  useEffect(() => {
-    if (devMode) return setInitial("M");
-    supabase.auth.getSession().then(({ data }) => setInitial((data.session?.user?.email ?? "").charAt(0).toUpperCase())).catch(() => {});
-  }, []);
+  const [chefOpen, setChefOpen] = useState(false);
+  const openChef = () => (feed.chef ? setChefOpen(true) : startChefQuiz());
   const [download, setDownload] = useState<"" | "busy" | "done" | string>("");
   const [privacy, setPrivacy] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -449,13 +466,6 @@ export default function Profile() {
 
           {section === "account" && (
             <>
-              <Open title="Profile photo" value={photo ? "Added" : "None"}>
-                <T kind="small">Only you see it. It's never sent to the AI.</T>
-                <View style={{ flexDirection: "row", gap: space(2) }}>
-                  <Action label={photo ? "Change photo" : "Add a photo"} onPress={changePhoto} />
-                  {photo && <Action kind="quiet" label="Remove" onPress={removePhoto} />}
-                </View>
-              </Open>
               <Line title="How Pronto uses your data" hint="Shows a short summary" onPress={() => setPrivacy(true)} />
               <Open title="Download my data">
                 <T kind="small">A file with everything Pronto holds about you, made when you ask and saved only to this device.</T>
@@ -476,19 +486,22 @@ export default function Profile() {
   return (
     <ScrollView style={styles.page} contentContainerStyle={[styles.column, { paddingTop: space(12), paddingBottom: space(10) }]}>
       <View style={s.header}>
-        <Me photo={photo} onPick={changePhoto} initial={initial || "·"} />
-        <View style={{ flex: 1 }}>
-          <T kind="title">My profile</T>
-          {st && <T kind="small">{`Cooking for ${st.servings}`}</T>}
-        </View>
-        {approved && week && feed.weekOn && (
-          <View style={s.count} accessibilityLabel={`${n} day streak`}>
-            <Flame px={28} dim={!week.streak_today} />
-            <Text style={[s.countText, !week.streak_today && { color: color.muted }]}>{n}</Text>
+        <ChefAvatar chefKey={feed.chef} onPress={openChef} />
+        <View style={{ flex: 1, minWidth: 0 }}>
+          <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: space(2) }}>
+            <T kind="title" style={{ flexShrink: 1 }}>{feed.name || "My profile"}</T>
+            {approved && week && feed.weekOn && (
+              <View style={s.count} accessibilityLabel={`${n} day streak`}>
+                <Flame px={24} dim={!week.streak_today} />
+                <Text style={[s.countText, !week.streak_today && { color: color.muted }]}>{n}</Text>
+              </View>
+            )}
           </View>
-        )}
+          <Pressable accessibilityRole="button" onPress={openChef} style={({ focused }: any) => [s.pill, ring(focused)]}>
+            <Text style={s.pillText} numberOfLines={1}>{chefInfo(feed.chef)?.short ?? "Find your chef type"} ›</Text>
+          </Pressable>
+        </View>
       </View>
-      {!!photoNote && <T kind="small" style={{ color: color.danger, marginTop: space(2) }}>{photoNote}</T>}
       {busy ? <Busy label={feed.busy} /> : null}
       {!!feed.error && <T style={{ color: color.danger, marginTop: space(3) }}>{feed.error}</T>}
 
@@ -526,6 +539,7 @@ export default function Profile() {
         </View>
       </Modal>
       <PrivacySheet open={privacy} onClose={() => setPrivacy(false)} />
+      <ChefSheet chefKey={feed.chef} open={chefOpen} onClose={() => setChefOpen(false)} />
     </ScrollView>
   );
 }
@@ -616,11 +630,17 @@ function IdeaBox() {
 }
 
 const s = StyleSheet.create({
-  photo: { width: 60, height: 60, borderRadius: 30 },
-  initial: { fontFamily: font.display, fontSize: 26, color: "#FFFFFF" },
-  camera: { position: "absolute", right: -2, bottom: -2, width: 24, height: 24, borderRadius: 12, backgroundColor: "#FFFFFF", alignItems: "center", justifyContent: "center", ...({ boxShadow: "0 1px 4px rgba(18,32,26,0.2)" } as any) },
-  count: { flexDirection: "row", alignItems: "center", gap: 4 },
-  countText: { fontFamily: font.display, fontSize: 30, color: color.text, letterSpacing: -1 },
+  avatar: { width: 76, height: 76, borderRadius: 38, alignItems: "center", justifyContent: "center", overflow: "hidden", backgroundColor: color.mint, ...({ backgroundImage: "radial-gradient(circle at 50% 38%, #1E8A50, #13703F 62%, #0E5A32)", boxShadow: "0 0 0 3px #FFFFFF, 0 6px 16px rgba(19,112,63,0.35)" } as any) },
+  pill: { alignSelf: "flex-start", marginTop: space(2), paddingHorizontal: 10, paddingVertical: 5, borderRadius: 999, backgroundColor: color.leaf, maxWidth: "100%" },
+  pillText: { fontFamily: font.bodyBold, fontSize: 13, color: color.mint },
+  chefGlow: { width: 230, height: 230, borderRadius: 115, alignItems: "center", justifyContent: "center", ...({ backgroundImage: "radial-gradient(circle at 50% 45%, #C9EBD6, #E4F4EA 72%)" } as any) },
+  chefName: { fontFamily: font.display, fontSize: 28, lineHeight: 32, color: color.text, textAlign: "center", marginTop: space(1) },
+  chip: { marginTop: space(4), paddingHorizontal: 12, paddingVertical: 7, borderRadius: 999, backgroundColor: color.leaf },
+  chipText: { fontFamily: font.bodyBold, fontSize: 13, color: color.mint },
+  shareBtn: { height: 54, borderRadius: 16, backgroundColor: color.mint, alignItems: "center", justifyContent: "center" },
+  shareText: { fontFamily: font.bodyBold, fontSize: 17, color: "#FFFFFF" },
+  count: { flexDirection: "row", alignItems: "center", gap: 3 },
+  countText: { fontFamily: font.display, fontSize: 26, color: color.text, letterSpacing: -1 },
   kicker: { fontFamily: font.bodyBold, fontSize: 13, letterSpacing: 1.2, color: "#E0622F" },
   link: { fontFamily: font.bodyBold, fontSize: 14, color: color.mint },
   line: { marginTop: space(4), flexDirection: "row", justifyContent: "space-between" },

@@ -6,3 +6,26 @@ export const CHEF_ART: Record<string, string> = {
   globetrotting_sprinter: "data:image/svg+xml;utf8," + encodeURIComponent(svg),
 };
 export const chefArt = (key: string | null | undefined) => CHEF_ART[key ?? ""] ?? CHEF_ART.globetrotting_sprinter;
+
+// Name and one line for each of the 9 types, from the key the server saves
+// (e.g. "globetrotting_sprinter"; chefType() in _shared/signup-app.ts).
+const ADJ: Record<string, [string, string]> = {
+  classic: ["Classic", "You stick to the food you know and love"],
+  curious: ["Curious", "You like trying new things now and then"],
+  globetrotting: ["Globetrotting", "You love food from all over"],
+};
+const NOUN: Record<string, [string, string, string]> = {
+  sprinter: ["Sprinter", "and cook in about 15 minutes", "15 min"],
+  allrounder: ["All-rounder", "and give dinner about half an hour", "30 min"],
+  simmerer: ["Simmerer", "and happily give dinner 45 minutes", "45 min"],
+};
+export function chefInfo(key: string | null | undefined): { name: string; short: string; line: string; time: string } | null {
+  const [a, n] = (key ?? "").split("_");
+  if (!ADJ[a] || !NOUN[n]) return null;
+  return {
+    name: `The ${ADJ[a][0]} ${NOUN[n][0]} Chef`,
+    short: `${ADJ[a][0]} ${NOUN[n][0]} Chef`,
+    line: `${ADJ[a][1]} ${NOUN[n][1]}. Pronto shapes its ideas around that.`,
+    time: NOUN[n][2],
+  };
+}

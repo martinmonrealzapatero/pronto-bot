@@ -52,16 +52,29 @@ export function onboardingStage(f: Feed, chefShown: boolean): null | "join" | "a
   return null;
 }
 
+// Profile → "Find your chef type" (people who joined before the questions
+// existed, like Martin): runs the same questions and poster, then back.
+let quizOpen = false;
+const quizListeners = new Set<() => void>();
+const setQuiz = (v: boolean) => { quizOpen = v; quizListeners.forEach((f) => f()); };
+export const startChefQuiz = () => setQuiz(true);
+function useQuiz() {
+  const [v, setV] = useState(quizOpen);
+  useEffect(() => { const f = () => setV(quizOpen); quizListeners.add(f); return () => { quizListeners.delete(f); }; }, []);
+  return v;
+}
+
 export function Onboarding() {
   const feed = useFeed();
+  const quiz = useQuiz();
   const [chef, setChef] = useState<{ key: string; name: string } | null>(null);
   const [kitchen, setKitchen] = useState(false);
-  const stage = kitchen ? "kitchen" : onboardingStage(feed, !!chef);
+  const stage = kitchen ? "kitchen" : quiz ? "assess" : onboardingStage(feed, !!chef);
   if (stage === "join") return <Join />;
   if (stage === "assess") {
     return chef
-      ? <ChefPoster chef={chef} approved={feed.status === "approved"} onDone={() => { setChef(null); if (feed.status === "approved") setKitchen(true); }} />
-      : <Assessment onChef={(c) => setChef(c)} />;
+      ? <ChefPoster chef={chef} approved={feed.status === "approved" && !quiz} onDone={() => { setChef(null); if (quiz) setQuiz(false); else if (feed.status === "approved") setKitchen(true); }} />
+      : <Assessment onChef={(c) => setChef(c)} onClose={quiz ? () => setQuiz(false) : undefined} />;
   }
   if (stage === "waiting") return <Waiting name={feed.name} />;
   if (stage === "kitchen") return <FillKitchen onDone={() => { markFirstWin(); setKitchen(false); }} />;
@@ -69,8 +82,9 @@ export function Onboarding() {
 }
 export const useOnboarding = () => {
   const feed = useFeed();
+  const quiz = useQuiz();
   const st = onboardingStage(feed, false);
-  return st !== null;
+  return quiz || st !== null;
 };
 
 // ---------------------------------------------------------------- shared pieces
@@ -216,7 +230,7 @@ const START: A = {
 };
 const toggle = (list: string[] | number[], v: any, max = 99) => (list as any[]).includes(v) ? (list as any[]).filter((x) => x !== v) : [...(list as any[]), v].slice(-max);
 
-function Assessment({ onChef }: { onChef: (c: { key: string; name: string }) => void }) {
+function Assessment({ onChef, onClose }: { onChef: (c: { key: string; name: string }) => void; onClose?: () => void }) {
   const feed = useFeed();
   const [step, setStep] = useState(1);
   const [a, setA] = useState<A>(START);
@@ -247,7 +261,7 @@ function Assessment({ onChef }: { onChef: (c: { key: string; name: string }) => 
       <View style={s.band} />
       <View style={[s.column, { flex: 1, paddingTop: 52, gap: 14 }]}>
         <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
-          <Pressable accessibilityRole="button" accessibilityLabel="Back" disabled={step === 1} onPress={() => setStep(step - 1)} style={{ padding: 4, opacity: step === 1 ? 0.3 : 1 }}>
+          <Pressable accessibilityRole="button" accessibilityLabel={step === 1 && onClose ? "Close" : "Back"} disabled={step === 1 && !onClose} onPress={() => (step === 1 ? onClose?.() : setStep(step - 1))} style={{ padding: 4, opacity: step === 1 && !onClose ? 0.3 : 1 }}>
             <Text style={{ color: C.mint, fontSize: 22, fontFamily: font.bodyBold }}>‹</Text>
           </Pressable>
           <View style={s.track}><View style={[s.trackFill, { width: `${Math.round((step / LAST) * 100)}%` as any }]} /></View>

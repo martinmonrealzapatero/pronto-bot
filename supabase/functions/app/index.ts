@@ -64,7 +64,6 @@ const UPLOADS_PER_DAY = 10;
 const PUSH_HOSTS = /^https:\/\/(fcm\.googleapis\.com|[a-z0-9.-]+\.push\.apple\.com|updates\.push\.services\.mozilla\.com|[a-z0-9.-]+\.notify\.windows\.com)\//;
 const MAX_UPLOAD = 10 * 1024 * 1024;
 // A profile photo, resized on the phone to 256 px: well under this.
-const MAX_PHOTO = 300 * 1024;
 // The app lives at usetavola.com since 23 Dec 2026 (was martinmonrealzapatero.github.io).
 const ORIGIN = DEV_AUTH ? "*" : "https://usetavola.com";
 
@@ -447,23 +446,6 @@ Deno.serve(async (req) => {
         await sql`update participants set analytics_consent = ${body.on}, analytics_consent_at = now() where id = ${pid}`;
         if (!body.on) await sql`delete from events where participant_id = ${pid} and props ? 'v1'`;
         return json({ measurement: body.on });
-      }
-
-      // Profile photo (17 Dec): encrypted, shown only to its owner, never sent to the AI.
-      case "photo_get": {
-        const [r] = await sql`select payload from profile_photos where participant_id = ${pid}`;
-        return json({ photo: r ? await decrypt(r.payload) : null });
-      }
-      case "photo_set": {
-        const data = String(body.data ?? "");
-        if (!/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(data) || data.length > MAX_PHOTO) return json({ error: "photo too big or not an image" }, 400);
-        await sql`insert into profile_photos (participant_id, payload) values (${pid}, ${await encrypt(data)})
-          on conflict (participant_id) do update set payload = excluded.payload, updated_at = now()`;
-        return json({ ok: true });
-      }
-      case "photo_remove": {
-        await sql`delete from profile_photos where participant_id = ${pid}`;
-        return json({ ok: true });
       }
 
       case "tap": {
