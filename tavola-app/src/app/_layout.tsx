@@ -14,6 +14,7 @@ import SignIn from "../lib/sign-in";
 import { useFeed } from "../lib/feed";
 import { Avatar, T, styles, ringRound } from "../lib/ui";
 import { Tour } from "../lib/Tour";
+import { Onboarding, captureInvite, useOnboarding } from "../lib/Onboarding";
 import { StreakBar, StreakCelebration } from "../lib/Streak";
 import { useCook, timeLeft } from "../lib/dishes";
 import { showReadNote } from "../lib/reading";
@@ -73,6 +74,9 @@ export default function Root() {
   const feed = useFeed();
   const [loaded] = useFonts({ BricolageGrotesque_500Medium, BricolageGrotesque_700Bold, AtkinsonHyperlegible_400Regular, AtkinsonHyperlegible_700Bold });
   const [signedIn, setSignedIn] = useState<boolean | null>(devMode ? true : null);
+  // First run (23 Dec): join, assessment, chef type, fill your kitchen, or waiting for Martin.
+  const onboarding = useOnboarding();
+  useEffect(() => { captureInvite(); }, []);
 
   useEffect(() => {
     if (devMode) return;
@@ -87,6 +91,8 @@ export default function Root() {
       <View style={{ flex: 1, backgroundColor: color.night }}>
         {feed.left ? (
           <Goodbye text={feed.left} />
+        ) : signedIn && onboarding ? (
+          <Onboarding />
         ) : signedIn ? (
           <>
             <View style={{ flex: 1 }}><Slot /></View>

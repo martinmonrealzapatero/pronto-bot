@@ -9,9 +9,11 @@ export type Push = {
   url?: string; // the screen it opens, e.g. "/dishes"
 };
 // receipt and answer react to something the person just did; the rest are scheduled.
-export type PushKind = "ideas" | "expiry" | "streak" | "fixed" | "week" | "receipt" | "answer" | "other";
+// signup: a sign-up waiting for Martin (his phone only); joined: Martin let someone in.
+export type PushKind = "ideas" | "expiry" | "streak" | "fixed" | "week" | "receipt" | "answer" | "signup" | "joined" | "other";
 // The screens where the person already sees it: a read receipt shows in the chat too.
-export const REACTIVE_SCREEN: Partial<Record<PushKind, string[]>> = { receipt: ["receipt", "pronto"], answer: ["pronto"] };
+// These are never limited to one a day per kind: each sign-up and each "you're in" is told.
+export const REACTIVE_SCREEN: Partial<Record<PushKind, string[]>> = { receipt: ["receipt", "pronto"], answer: ["pronto"], signup: ["people"], joined: [] };
 export const MAX_PUSHES_PER_DAY = 3;
 
 export const GENERIC = { title: "Pronto", body: "Something new from Pronto is waiting in the app." };

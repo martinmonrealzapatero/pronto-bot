@@ -10,7 +10,7 @@ import { hasReceipt, pushKey, useFeed } from "./feed";
 import { Action, Card, T } from "./ui";
 import { space } from "./theme";
 
-type State = "hidden" | "offer" | "on" | "blocked" | "iphone" | "unsupported";
+export type State = "hidden" | "offer" | "on" | "blocked" | "iphone" | "unsupported";
 
 function keyBytes(base64url: string) {
   const b64 = base64url.replace(/-/g, "+").replace(/_/g, "/") + "=".repeat((4 - (base64url.length % 4)) % 4);
@@ -34,7 +34,7 @@ function snoozed() {
   try { return Date.now() - Number(localStorage.getItem(LATER) ?? 0) < 7 * 864e5; } catch { return false; }
 }
 
-async function currentState(): Promise<State> {
+export async function currentState(): Promise<State> {
   if (!web || !pushKey) return "hidden";
   const w = window as any;
   if (!("serviceWorker" in navigator) || !("PushManager" in w) || !("Notification" in w)) {
@@ -45,6 +45,18 @@ async function currentState(): Promise<State> {
   const sub = r ? await r.pushManager.getSubscription() : null;
   return sub ? "on" : "offer";
 }
+
+// Turn notifications on from anywhere (the first-run screens, 23 Dec).
+export async function enablePush(): Promise<State> {
+  if (!pushKey) return "hidden";
+  const reg = await navigator.serviceWorker.register(`${process.env.EXPO_BASE_URL ?? ""}/sw.js`);
+  const permission = await Notification.requestPermission();
+  if (permission !== "granted") return "blocked";
+  const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes(pushKey) });
+  await call("push", { subscription: sub.toJSON() });
+  return "on";
+}
+export { IphoneSteps };
 
 // where: "home" (My Pronto, after the first receipt, can be put off a week)
 // or "profile" (always, so people know where to find it).

@@ -4,6 +4,7 @@
 // Message text is never stored or logged: typed answers are read in memory,
 // turned into a category or setting, and dropped.
 import { lockSql, sql } from "../_shared/db.ts";
+import { isAppChat, withPush } from "../_shared/app-channel.ts";
 import { lunchCheckTap } from "../_shared/lunch-check.ts";
 import { finishReport, reportTap } from "../_shared/report.ts";
 import { stockAnswer, stockButtons, stockQuestion, updateList } from "../_shared/stock.ts";
@@ -779,6 +780,12 @@ async function ownerDecision(data: string, chatId: number, messageId: number, or
         and participants.default_servings = 1 and s.household_size ~ '[0-9]'`;
     await logEvent(p.id, "approved");
     await editMessage(chatId, messageId, `${original}\n\n${T.ownerApproved(p.code)}`);
+    // App sign-ups (23 Dec) answer the assessment in the app: until it's done,
+    // a short note instead of the setup questions in the chat.
+    if (isAppChat(p.telegram_chat_id) && !p.assessed_at) {
+      return withPush({ kind: "joined", title: "You're in the Tavola pilot", body: "Martin let you in. Open Tavola to start.", url: "/" },
+        () => sendMessage(p.telegram_chat_id, "You're in! Martin let you into the pilot. Open Tavola to finish setting up."));
+    }
     return nextSetupStep(p.id, p.telegram_chat_id);
   }
   if (action === "d") {

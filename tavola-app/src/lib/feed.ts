@@ -33,6 +33,11 @@ let awayFrom: string | null = null;
 export type Settings = { servings: number; cook_minutes: number; meals: string };
 let settings: Settings | null = null;
 let tour = false;
+// In-app sign-up (23 Dec): first name, assessment done, chef type, Martin's own account.
+let name: string | null = null;
+let assessed = true;
+let chef: string | null = null;
+let owner = false;
 // Notifications, "Show details" (17 Dec).
 let pushDetails: boolean | null = null;
 // Pilot measurement (18 Dec): true, false or null (not asked yet).
@@ -53,7 +58,7 @@ function merge(feed: FeedItem[]) {
   shared = [...byId.values()].sort((a, b) => a.id - b.id);
 }
 
-type Reply = { measurement?: boolean | null; push_details?: boolean; tour?: boolean; feed?: FeedItem[]; status?: string; left?: string; items?: Item[]; week?: Week; week_on?: boolean; email?: EmailPref; setup?: boolean; away_until?: string | null; away_from?: string | null; settings?: Settings };
+type Reply = { name?: string | null; assessed?: boolean; chef?: string | null; owner?: boolean; measurement?: boolean | null; push_details?: boolean; tour?: boolean; feed?: FeedItem[]; status?: string; left?: string; items?: Item[]; week?: Week; week_on?: boolean; email?: EmailPref; setup?: boolean; away_until?: string | null; away_from?: string | null; settings?: Settings };
 
 export function useFeed() {
   const [, setTick] = useState(0);
@@ -82,6 +87,10 @@ export function useFeed() {
       if (out.settings) settings = out.settings;
       if (out.status) remember(out.status, out.settings?.meals ?? settings?.meals);
       if (typeof out.tour === "boolean") tour = out.tour;
+      if (out.name !== undefined) name = out.name;
+      if (typeof out.assessed === "boolean") assessed = out.assessed;
+      if (out.chef !== undefined) chef = out.chef;
+      if (typeof out.owner === "boolean") owner = out.owner;
       if (typeof out.push_details === "boolean") pushDetails = out.push_details;
       if (out.measurement !== undefined) { measurement = out.measurement; setMeasurement(measurement); }
       if (out.status === "left") left = out.left || GOODBYE;
@@ -111,6 +120,10 @@ export function useFeed() {
     awayFrom,
     settings,
     tour,
+    name,
+    assessed,
+    chef,
+    owner,
     pushDetails,
     measurement,
     kitchen: items,
@@ -124,6 +137,8 @@ export function useFeed() {
       hasReceipt = !!out.has_receipt;
       return out;
     }),
+    // After joining or the assessment: the new status and chef type, without a full reload.
+    patch: (r: Reply) => run("", async () => r),
     loadKitchen: () => run("", () => call<Reply>("kitchen")),
     say: (text: string, show = true) => {
       if (show) {

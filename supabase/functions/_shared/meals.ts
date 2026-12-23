@@ -4,6 +4,7 @@
 // 3. Code checks every option again: only listed items (plus salt, pepper,
 //    oil and water), nothing blocked in its title or reason, no raw meat.
 // 4. The option using the most urgent item comes first and is marked.
+import { tastesLine } from "./signup-app.ts";
 import { mentionsRefused, refusedFoods } from "./refusals.ts";
 import { sql } from "./db.ts";
 import { askJson, models } from "./claude.ts";
@@ -290,6 +291,7 @@ export async function sendIdeas(
       return `${n}: ${shortName(i.name)}${i.is_staple ? " (may have)" : days !== null ? ` (${days} days left${amount})` : amount ? ` (${amount.slice(2)})` : ""}`;
     })
     .join("\n");
+  const tastes = await tastesLine(p.id).catch(() => "");
   const user = [
     `Meal: ${slot}${opts.tomorrow ? " (tomorrow)" : ""}. Servings: ${servings}. Cooking time: up to ${minutes} minutes (hard limit). Meals to suggest: ${scoring.candidates}.`,
     todayFoods.length && !feltNeed ? `Expires today: ${todayFoods.map((i) => safe.indexOf(i)).join(", ")}. At least 2 meals use it wherever that fits the request.` : "",
@@ -300,6 +302,7 @@ export async function sendIdeas(
       : urgent && !feltNeed ? `Most urgent food: ${safe.indexOf(urgent)}.` : "",
     recent.length ? `Recent dishes: ${recent.map((r) => r.dish_name).join(", ")}.` : "",
     shown.length ? `Ideas already shown recently: ${[...new Set(shown)].join(", ")}.` : "",
+    tastes,
     favourites.length ? `Their favourite dishes: ${favourites.join(", ")}. When their food allows one that isn't a recent dish, make it one of the ideas (at most one per message).` : "",
     opts.request ? `Request (the brief: every meal meets all of it): ${opts.request}` : "",
     feltNeed ? `What that means for the food (this comes before variety, creativity and using food up): ${BRIEF[feltNeed]}` : "",

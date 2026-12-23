@@ -506,6 +506,7 @@ export default function Profile() {
       )}
 
       <View style={{ marginTop: space(5) }}>
+        {feed.owner && <Line title="Pilot people" sub="Requests and invite links · only you see this" onPress={() => router.navigate("/people")} />}
         {SECTIONS.filter((x) => approved || x.key === "account" || x.key === "help").map((x) => (
           <Line key={x.key} icon={x.icon} title={x.title} sub={summary[x.key]} onPress={() => { track("feature_used", { feature: `${x.key}_opened` }); setSection(x.key); }} />
         ))}
