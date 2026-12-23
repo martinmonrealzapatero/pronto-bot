@@ -58,7 +58,7 @@ export async function runJobs(only: string | null = null) {
     const due = await sql`
       select p.id, p.code, p.telegram_chat_id, coalesce(p.time_zone, 'Europe/Rome') as tz
       from participants p
-      where p.status = 'code_issued'
+      where p.status = 'code_issued' and p.telegram_chat_id < 7000000000000 -- app sign-ups have no Tally link to remind about
         and p.created_at < now() - interval '24 hours'
         and p.code_expires_at > now()
         and not exists (select 1 from events e where e.participant_id = p.id and e.event = 'nudge_sent')

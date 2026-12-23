@@ -39,6 +39,8 @@ import { quickMinutes } from "../_shared/scoring.ts";
 import { T } from "../_shared/texts.ts";
 import { needOf, needsCare } from "../_shared/feeling.ts";
 import { exportData } from "../_shared/owner.ts";
+import { newCode } from "../_shared/participants.ts";
+import { decide, isOwnerPid, joinPilot, nameOf, newInvite, people, saveAssessment } from "../_shared/signup-app.ts";
 import { beliefs, chanceOf, clearAskKeyboard, confirmGone, confirmHave, quickCheck } from "../_shared/belief.ts";
 import { checkRounds, MAX_CHECK_ROUNDS } from "../_shared/check-rounds.ts";
 import { revive } from "../_shared/history.ts";
@@ -125,12 +127,17 @@ async function chatFor(authId: string): Promise<{ chat: number; pid: string | nu
 }
 const starting = new Map<string, Promise<{ chat: number; pid: string | null }>>();
 
+// A new app account (Martin, 23 Dec): a participant row waiting to join, no
+// Tally link any more. The Join screen does the rest. Unjoined accounts are
+// removed after 7 days by the background job, as unused codes always were.
 async function firstSignUp(authId: string): Promise<{ chat: number; pid: string | null }> {
   const [{ n }] = await sql`select nextval('app_chat_seq')::bigint as n`;
   const chat = APP_CHAT_BASE + Number(n);
-  await handleUpdate({ update_id: updateId(), message: { message_id: 0, date: 0, from: { id: chat }, chat: { id: chat, type: "private" }, text: "/start" } });
-  const [made] = await sql`update participants set auth_user_id = ${authId} where telegram_user_id = ${chat} returning id`;
-  return { chat, pid: made?.id ?? null };
+  const code = await newCode();
+  const [made] = await sql`insert into participants (code, telegram_user_id, telegram_chat_id, status, code_expires_at, auth_user_id)
+    values (${code}, ${chat}, ${chat}, 'code_issued', now() + interval '7 days', ${authId}) returning id`;
+  await logEvent(made.id, "start", { where: "app" });
+  return { chat, pid: made.id };
 }
 
 // "mozarela" finds Mozzarella: each word typed must start a word of the food,
@@ -320,7 +327,8 @@ Deno.serve(async (req) => {
       case "me": {
         const [p] = await sql`select status, code, case when away_until >= current_date then to_char(away_until, 'YYYY-MM-DD') end as away_until,
           case when away_until >= current_date and away_from > current_date then to_char(away_from, 'YYYY-MM-DD') end as away_from,
-          default_servings, weekday_cook_minutes, meal_slots, push_details, analytics_consent, tour_done_at is not null as tour_done from participants where id = ${pid}`;
+          default_servings, weekday_cook_minutes, meal_slots, push_details, analytics_consent, tour_done_at is not null as tour_done,
+          assessed_at is not null as assessed, chef_type from participants where id = ${pid}`;
         // Everything at once (17 Dec: Home waited about 8 seconds for these one after another).
         const ok = p?.status === "approved";
         const [setupOk, items, receipt, wk, off, mail] = await Promise.all([
@@ -331,7 +339,14 @@ Deno.serve(async (req) => {
           weekOff(pid).catch(() => false),
           ok ? emailState(authId, pid) : Promise.resolve(null),
         ]);
+        const [who, owner] = await Promise.all([nameOf(pid).catch(() => ({ name: null, country: null })), isOwnerPid(pid)]);
         return json({
+          // In-app sign-up (23 Dec): first name for greetings, whether the
+          // assessment is done, the chef type, and whether this is Martin.
+          name: who.name,
+          assessed: !!p?.assessed,
+          chef: p?.chef_type ?? null,
+          owner,
           // The first-use tour runs once per person (saved on the account).
           tour: ok && !p?.tour_done,
           status: p?.status ?? "left",
@@ -355,6 +370,45 @@ Deno.serve(async (req) => {
           // Settings shown and changed on the You screen.
           settings: { servings: p?.default_servings ?? 1, cook_minutes: p?.weekday_cook_minutes ?? 30, meals: p?.meal_slots ?? "dinner_only" },
         });
+      }
+      case "join": {
+        // Join the pilot (in-app sign-up). Name and country come from the sign-in screen.
+        const out = await joinPilot(pid, body);
+        if ("error" in out) return json({ error: out.error }, 400);
+        return json(out);
+      }
+      case "assess": {
+        // The onboarding assessment; once in, setup finishes (welcome, no chat questions).
+        const out = await saveAssessment(pid, body.answers ?? {});
+        if ("error" in out) return json({ error: out.error }, 400);
+        const [me] = await sql`select status from participants where id = ${pid}`;
+        if (me?.status === "approved" && !(await setupDone(pid))) await inAppRequest(() => nextSetupStep(pid, chat)).catch((e) => logError("setup after assess", e));
+        return json({ chef: out.chef, status: me?.status ?? "left" });
+      }
+      case "people": {
+        // Pilot people: Martin only.
+        if (!(await isOwnerPid(pid))) return json({ error: "not found" }, 404);
+        return json(await people());
+      }
+      case "people_decide": {
+        if (!(await isOwnerPid(pid))) return json({ error: "not found" }, 404);
+        const id = String(body.id ?? "");
+        const ok = /^[0-9a-f-]{36}$/.test(id) && await decide(id, body.let_in === true);
+        if (ok && body.let_in === true) {
+          // One notification: "You're in". With the assessment done, setup ends with the usual welcome.
+          const [them] = await sql`select telegram_chat_id, assessed_at from participants where id = ${id}`;
+          const chatId = Number(them.telegram_chat_id);
+          await withPush({ kind: "joined", title: "You're in the Tavola pilot", body: "Martin let you in. Open Tavola to start.", url: "/" }, async () => {
+            if (them.assessed_at && !(await setupDone(id))) await nextSetupStep(id, chatId);
+            else await sendMessage(chatId, "You're in! Martin let you into the pilot. Open Tavola to finish setting up.");
+          }).catch((e) => logError("after let in", e));
+        }
+        return json(await people());
+      }
+      case "invite_new": {
+        if (!(await isOwnerPid(pid))) return json({ error: "not found" }, 404);
+        const code = await newInvite();
+        return json({ code, ...(await people()) });
       }
       case "feed":
         return json({ feed: await feed(pid, null, Math.max(0, Number(body.after ?? 0))) });

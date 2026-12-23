@@ -173,7 +173,7 @@ export default function Home() {
         )}
 
         <View style={s.bottom}>
-          <Text style={s.hello}>{greeting()}</Text>
+          <Text style={s.hello}>{greeting()}{feed.name ? `, ${feed.name}` : ""}</Text>
           <Text style={s.question} accessibilityRole="header">{(lateNight() && LATE_QUESTION[when]) || QUESTION[when]}</Text>
 
           {ready && !busy && (
