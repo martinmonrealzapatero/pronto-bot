@@ -63,7 +63,8 @@ const PUSH_HOSTS = /^https:\/\/(fcm\.googleapis\.com|[a-z0-9.-]+\.push\.apple\.c
 const MAX_UPLOAD = 10 * 1024 * 1024;
 // A profile photo, resized on the phone to 256 px: well under this.
 const MAX_PHOTO = 300 * 1024;
-const ORIGIN = Deno.env.get("APP_ORIGIN") ?? "*";
+// The app lives at usetavola.com since 23 Dec 2026 (was martinmonrealzapatero.github.io).
+const ORIGIN = DEV_AUTH ? "*" : "https://usetavola.com";
 
 const cors = {
   "access-control-allow-origin": ORIGIN,
