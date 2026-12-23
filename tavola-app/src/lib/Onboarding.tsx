@@ -177,7 +177,7 @@ const TIMES = [
   { m: 30, label: "30 min", sub: "A proper meal", dishes: "Beef fajitas · Thai fish curry · Risotto alla milanese", pics: ["fajitas", "thai_fish_green_beans_curry", "risotto_milanese"] },
   { m: 45, label: "45+ min", sub: "I enjoy taking my time", dishes: "Paella · Jerk chicken · Cottage pie", pics: ["paella", "jerk_chicken", "cottage_pie"] },
 ];
-const TOOLS: [string, string][] = [["hob", "Hob"], ["oven", "Oven"], ["microwave", "Microwave"], ["air_fryer", "Air fryer"], ["blender", "Blender"], ["grill_pan", "Grill pan"], ["small_freezer", "Small freezer"], ["big_freezer", "Big freezer"]];
+const TOOLS: [string, string][] = [["hob", "Stovetop"], ["oven", "Oven"], ["microwave", "Microwave"], ["air_fryer", "Air fryer"], ["blender", "Blender"], ["grill_pan", "Grill pan"], ["small_freezer", "Small freezer"], ["big_freezer", "Big freezer"]];
 // Kitchen basics: the app's own food photos (foods/ and ingredients/ in storage).
 const BASICS: [string, string, { uri: string }][] = [
   ["olive_oil", "Olive oil", ing("olive_oil")], ["salt_pepper", "Salt & pepper", ing("black_peppercorns")], ["garlic", "Garlic", ing("garlic")],
