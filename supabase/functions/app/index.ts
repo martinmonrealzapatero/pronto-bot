@@ -911,7 +911,7 @@ Deno.serve(async (req) => {
           const row = shelfRow(it.shelf_row);
           const there = row ? daysIfKept(row, to) : null;
           const factor = it.shelf_life_source === "pack_date" ? 1
-            : row && there !== null ? there / rowDays(row)
+            : row && there !== null && rowDays(row) ? there / (rowDays(row) as number)
             : it.food_group === "fruit_veg_hardy" ? (to === "fridge" ? 2 : 0.5) : 1;
           await sql`update items set storage = ${to}, storage_by_person = true,
             est_use_by = case when est_use_by is null or ${factor}::float = 1 then est_use_by

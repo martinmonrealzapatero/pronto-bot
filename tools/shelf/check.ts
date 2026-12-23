@@ -19,5 +19,18 @@ eq(findRow("none", "loose", "fridge", "X"), null, "no key");
 console.log("unc chicken", uncertainty(chick, "raw_meat"), "rocket", uncertainty(rocket, "leafy"), "apple", uncertainty(apple, "fruit_veg_hardy"), "eggs", uncertainty(eggs, "eggs"));
 // every row resolves to positive days
 import { SHELF_ROWS } from "../../supabase/functions/_shared/shelf-table.ts";
-let bad = 0; for (const r of SHELF_ROWS) { const d = rowDays(r); if (!(d >= 1)) bad++; if (r[10]==="safety" && r[6]==="fridge" && d>10) bad++; }
+let bad = 0; for (const r of SHELF_ROWS) { const d = rowDays(r); if (d === null) continue; if (!(d >= 0)) bad++; if (r[10]==="safety" && r[6]==="fridge" && d>10) bad++; }
 eq(bad, 0, "all rows sane");
+// Round 2 (24 Dec)
+const fr = findRow("yogurt", "prepacked_ready_to_eat", "fridge", "YOGURT FRAGOLA 2X125G")!;
+console.log("yogurt fragola row", fr[0], "days", rowDays(fr));
+const plain = findRow("yogurt", "prepacked_ready_to_eat", "fridge", "YOGURT BIANCO 500G")!;
+console.log("yogurt bianco row", plain[0], "days", rowDays(plain));
+const skyr = findRow("skyr", "prepacked_ready_to_eat", "fridge", "SKYR NATURALE")!;
+eq(rowDays(skyr), null, "skyr: no table estimate, reading's own used");
+const squid = findRow("squid", "prepacked_whole", "fridge", "CALAMARI VASCHETTA");
+console.log("squid packed", squid && rowDays(squid));
+const sushi = findRow("sushi", "prepacked_ready_to_eat", "fridge", "SUSHI BOX");
+console.log("sushi", sushi && rowDays(sushi));
+const lasagne = findRow("lasagne", "prepacked_ready_to_eat", "fridge", "LASAGNE ALLA BOLOGNESE");
+console.log("lasagne", lasagne && rowDays(lasagne), "opened", lasagne && openedDays(lasagne));

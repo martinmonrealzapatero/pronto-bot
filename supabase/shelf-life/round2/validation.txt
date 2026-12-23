@@ -1,0 +1,6 @@
+PASS: 1000 product rows, 507 source IDs, 247 fallback rules, two complete audit joins and corrected Round 2 files.
+Round 2 routes: {'sealed_pack_date': 86, 'opening_and_original_label': 39, 'freezer_history': 14, 'quality_stock_review': 36, 'seller_or_preparation': 4, 'opening_and_original_date': 65, 'quality_after_opening': 18, 'seller_clock': 21, 'live_shellfish': 6, 'home_frozen_quality': 18, 'cooked_clock': 14, 'thawed_pack': 2, 'commercial_frozen_quality': 14}
+PASS: 13 reference boundary checks, including uncertain opening time, distinct 8/24-hour outcomes and elapsed hours across the Rome clock change.
+PASS: 148 synthetic label-day comparisons. Uncapped late reminders for days 0/1/2/7: 34/17/10/0. Capped late: 0.
+PASS: all eight groups, 241 scenario decisions, 197 weak-evidence entries, 165 source checks, protected historical prefixes and exact incremental imports.
+PASS: calendar months, 13 additional decision cases, 196 new synthetic printed-date comparisons. Uncapped late reminders at 0/1/2/7 days: [29, 17, 7, 0]; capped late: zero.
