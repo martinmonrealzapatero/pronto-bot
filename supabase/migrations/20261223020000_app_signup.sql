@@ -1,8 +1,9 @@
 -- Sign-up inside the app (Martin, 21-23 Dec): replaces the Tally form.
 -- Safe to run twice (the deploy re-applies it on every push).
 
--- First name and country, typed on the sign-in screen (Martin, 23 Dec), so
--- Pronto can greet people and suggest some dishes from home. Encrypted.
+-- Name (as typed; greetings use the first word) and country, from the sign-in
+-- screen (Martin, 23 Dec), so Pronto can greet people and suggest some dishes
+-- from home. Encrypted.
 alter table participants add column if not exists first_name bytea;
 alter table participants add column if not exists home_country bytea;
 -- The invite the person joined with (4 characters), if any.

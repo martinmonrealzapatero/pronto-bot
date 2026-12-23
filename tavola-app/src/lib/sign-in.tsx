@@ -62,9 +62,9 @@ export default function SignIn() {
           <>
             {isNew && (
               <>
-                <T kind="small">Your first name</T>
-                <TextInput style={s.input} value={name} onChangeText={setName} autoComplete="given-name" placeholder="e.g. Giulia"
-                  placeholderTextColor={color.faint} accessibilityLabel="Your first name" maxLength={40} />
+                <T kind="small">Your name</T>
+                <TextInput style={s.input} value={name} onChangeText={setName} autoComplete="name" placeholder="e.g. Giulia Rossi"
+                  placeholderTextColor={color.faint} accessibilityLabel="Your name" maxLength={60} />
                 <T kind="small">Where you're from (so some of your dishes come from home)</T>
                 <TextInput style={s.input} value={country} onChangeText={(v) => { setCountry(v); setPicked(false); }} placeholder="Start typing your country"
                   placeholderTextColor={color.faint} accessibilityLabel="Where you're from" />

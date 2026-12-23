@@ -39,9 +39,9 @@ export async function joinPilot(pid: string, body: Record<string, unknown>): Pro
   if (!p) return { error: "Sign in again." };
   if (p.status !== "code_issued") return { status: p.status === "approved" ? "approved" : "form_received", invited: false };
   if (body.consent !== true) return { error: "Tick the box to join." };
-  const name = clean(body.name, 40);
+  const name = clean(body.name, 60);
   const country = clean(body.country, 60);
-  if (!name) return { error: "Add your first name." };
+  if (!name) return { error: "Add your name." };
 
   // The invite: used only if nobody has used it yet (one row update decides).
   const code = inviteOf(body.invite);
@@ -70,10 +70,11 @@ export async function joinPilot(pid: string, body: Record<string, unknown>): Pro
 async function tellMartin(pid: string, name: string, country: string, code: string | null) {
   const owner = await ownerPid();
   const who = country ? `${name} (${country})` : name;
+  const first = firstWord(name) ?? name;
   const why = code ? `Their invite ${code} was already used.` : "No invite.";
   if (owner) {
     const [m] = await sql`select telegram_chat_id from participants where id = ${owner}`;
-    if (m) await withPush({ kind: "signup", title: `${name} wants to join the pilot`, body: "Tap to let them in. Only you see this.", url: "/people" },
+    if (m) await withPush({ kind: "signup", title: `${first} wants to join the pilot`, body: "Tap to let them in. Only you see this.", url: "/people" },
       () => sendMessage(Number(m.telegram_chat_id), `${who} asked to join the pilot. ${why} Let them in from Profile → Pilot people.`));
   }
   if (OWNER_TG) {
@@ -182,9 +183,11 @@ export async function tastesLine(pid: string): Promise<string> {
 }
 
 // The person's first name and country, for Pronto's greeting and the dishes.
+// People may type their full name (Martin, 23 Dec): the app greets them by the first word.
+export const firstWord = (n: string | null) => (n ?? "").trim().split(/\s+/)[0] || null;
 export async function nameOf(pid: string): Promise<{ name: string | null; country: string | null }> {
   const [p] = await sql`select first_name, home_country from participants where id = ${pid}`;
-  return { name: p ? await decrypt(p.first_name) : null, country: p ? await decrypt(p.home_country) : null };
+  return { name: p ? firstWord(await decrypt(p.first_name)) : null, country: p ? await decrypt(p.home_country) : null };
 }
 
 // ----------------------------------------------------------------------------
