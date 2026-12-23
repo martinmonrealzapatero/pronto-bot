@@ -27,7 +27,7 @@ console.log("yogurt fragola row", fr[0], "days", rowDays(fr));
 const plain = findRow("yogurt", "prepacked_ready_to_eat", "fridge", "YOGURT BIANCO 500G")!;
 console.log("yogurt bianco row", plain[0], "days", rowDays(plain));
 const skyr = findRow("skyr", "prepacked_ready_to_eat", "fridge", "SKYR NATURALE")!;
-eq(rowDays(skyr), null, "skyr: no table estimate, reading's own used");
+eq(rowDays(skyr), 10, "skyr 10 days (Claude correction, safety cap)");
 const squid = findRow("squid", "prepacked_whole", "fridge", "CALAMARI VASCHETTA");
 console.log("squid packed", squid && rowDays(squid));
 const sushi = findRow("sushi", "prepacked_ready_to_eat", "fridge", "SUSHI BOX");

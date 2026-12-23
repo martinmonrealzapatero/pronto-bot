@@ -11,7 +11,7 @@
 //    quality foods (eggs, hard cheese, roots, citrus...) use their own row.
 //  - Opening starts a new, usually shorter limit from that moment; the earlier
 //    of that limit and the current date wins.
-import { SAME_DAY_ROWS, SHELF_ROWS, type ShelfRow } from "./shelf-table.ts";
+import { FIXED_ROWS, SAME_DAY_ROWS, SHELF_ROWS, type ShelfRow } from "./shelf-table.ts";
 
 const ID = 0, KEY = 1, CUES = 3, SOLD = 4, LABEL = 5, STORE = 6, STATE = 7, EST = 8, HIGH = 9, RISK = 10, GRADE = 11;
 
@@ -61,7 +61,7 @@ export function findRow(key: string, soldAs: string, storage: string, rawText: s
 export function rowDays(row: ShelfRow): number | null {
   let d = row[EST];
   const raw = RAW_MEAT_FISH.has(row[KEY]) && row[STORE] === "fridge";
-  if (raw && PACKED.includes(row[SOLD])) d = PACKED_RAW_DAYS;
+  if (raw && PACKED.includes(row[SOLD]) && !FIXED_ROWS.includes(row[ID])) d = PACKED_RAW_DAYS;
   if (d < 0) return null;
   if (row[RISK] === "safety" && row[STORE] === "fridge") d = Math.min(d, SAFETY_CHILLED_MAX);
   return Math.max(SAME_DAY_ROWS.includes(row[ID]) ? 0 : 1, Math.min(730, d));

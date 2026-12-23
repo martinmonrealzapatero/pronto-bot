@@ -10,6 +10,10 @@ NOEV = re.compile(r"no supported purchase-to-date|no matched purchase dates|no m
 RAW = re.compile(r"chicken|beef|burger|pork|sausage|turkey|salmon|fish|prawn|veal|lamb|rabbit|squid|octopus|cuttlefish|tuna_steak|swordfish|sea_bass|sea_bream|anchov")
 SAME = re.compile(r"purchase-day consumption|consume immediately", re.I)
 STORE = {"fridge": "fridge", "freezer": "freezer", "counter": "counter", "cupboard": "pantry"}
+# Claude's corrections after checking every row (24 Dec, Martin: "correct anything
+# too conservative or not conservative enough"): days, optional risk, reason.
+OVR = {int(o["row_id"]): o for o in csv.DictReader(open(root / "tools/shelf/claude_overrides.csv", encoding="utf-8"))}
+fixed = []
 rows = []
 for r in csv.DictReader(open(src, encoding="utf-8")):
     est, high = int(r["days_estimate"]), int(r["days_high"])
@@ -34,9 +38,15 @@ for r in csv.DictReader(open(src, encoding="utf-8")):
             app = -1  # no number at all: the seller's clock, which Pronto can't know
         elif re.search(r"delivery (floor|minimum|minima)", r["note"], re.I) and est > 0:
             app = min(high, 2 * est)
+    risk = r["risk"]
+    o = OVR.get(int(r["row_id"]))
+    if o:
+        app = int(o["days"])
+        risk = o["risk"] or risk
+        fixed.append(int(r["row_id"]))
     rows.append([int(r["row_id"]), r["key"], r["name_en"], [c.strip().upper() for c in r["receipt_cues"].split(";") if c.strip()],
-                 r["sold_as"], r["date_label"], STORE[r["storage"]], r["state"], app, high,
-                 r["risk"], r["confidence"], est])
+                 r["sold_as"], r["date_label"], STORE[r["storage"]], r["state"], app, max(high, app),
+                 risk, r["confidence"], est])
 keys = sorted({r[1] for r in rows})
 same_day = [int(r["row_id"]) for r in csv.DictReader(open(src, encoding="utf-8"))
             if r["state"] == "whole_unopened" and r["days_estimate"] == "0" and SAME.search(r["note"])]
@@ -51,9 +61,11 @@ export type ShelfRow = [number, string, string, string[], string, string, string
 export const SHELF_KEYS: string[] = {json.dumps(keys)};
 // Unopened rows whose pack says to eat it on the day of purchase (0 days allowed).
 export const SAME_DAY_ROWS: number[] = {json.dumps(same_day)};
+// Rows Claude set by hand (tools/shelf/claude_overrides.csv): used as they are.
+export const FIXED_ROWS: number[] = {json.dumps(fixed)};
 export const SOLD_AS = ["loose", "prepacked_whole", "prepacked_ready_to_eat", "deli_counter", "vacuum_packed", "long_life"];
 export const SHELF_ROWS: ShelfRow[] = [
 {body},
 ];
 """, encoding="utf-8")
-print(len(rows), "rows,", len(keys), "keys ->", out.relative_to(root))
+print(len(rows), "rows,", len(fixed), "corrected,", len(keys), "keys ->", out.relative_to(root))
