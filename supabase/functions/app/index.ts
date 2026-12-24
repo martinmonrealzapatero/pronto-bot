@@ -35,6 +35,7 @@ import { MAX_FILES, appIdea, appReport, appReportFile } from "../_shared/report.
 import { weekLines, weekOff, weekSummary, rhythmLine } from "../_shared/week.ts";
 import { EmailMode, emailOn, modeOf, setEmailMode } from "../_shared/weekly-email.ts";
 import { planFor } from "../_shared/plan.ts";
+import { askedLately } from "../_shared/asked-lately.ts";
 import { latestSuggestionToday, minutesAsked, sendIdeas, tastesOf } from "../_shared/meals.ts";
 import { quickMinutes } from "../_shared/scoring.ts";
 import { T } from "../_shared/texts.ts";
@@ -172,7 +173,7 @@ function eggsLeft(r: { units_left: number | null; name: string; raw_text: string
 }
 
 async function kitchen(pid: string) {
-  const belief = await beliefs(pid);
+  const [belief, lately] = await Promise.all([beliefs(pid), askedLately(pid)]);
   // Quick-check limits (Martin, 15 Dec): a food confirmed in the last day is
   // not asked again, and at most 2 rounds of questions a day.
   const answers = await sql`
@@ -203,7 +204,8 @@ async function kitchen(pid: string) {
     // Confirmed by the person in the last day: Pronto takes their word (15 Dec).
     belief: r.checked_recently ? "sure" : belief.get(r.id)?.belief ?? "sure",
     // May the Kitchen quick check ask about it now? (see checkRounds)
-    ask_ok: !r.checked_recently && roundsDone < MAX_CHECK_ROUNDS,
+    // Nor again within some days of an answer, wherever it was given (asked-lately.ts).
+    ask_ok: !r.checked_recently && !lately.has(r.id) && roundsDone < MAX_CHECK_ROUNDS,
     // Eggs are counted one by one; everything else by packs.
     // Single pieces left: eggs always; other foods once someone said pieces ("3 piadine left").
     units: r.food_group === "eggs" ? eggsLeft(r as any) : r.units_left ?? null,
@@ -215,6 +217,7 @@ async function kitchen(pid: string) {
 
 // Foods whose date is still Pronto's estimate, the least sure first (date_asks, receipt_asks).
 async function dateCandidates(pid: string) {
+  const lately = await askedLately(pid);
   const rows = await sql`
     select i.id, i.name, i.food_group, i.icon, i.est_use_by::text as use_by, i.shelf_row,
       (i.checked_at > now() - interval '3 days') as checked_lately,
@@ -242,6 +245,9 @@ async function dateCandidates(pid: string) {
     // without a table row keep the old rule (no loose fruit, veg or salad).
     .filter((x) => x.score > 0 && !(x.r.shelf_row == null && ["fruit_veg_hardy", "leafy"].includes(x.r.food_group)))
     .filter((x) => x.meat || !x.r.skipped_month)
+    // Answered about lately, here or elsewhere (asked-lately.ts). Raw meat and fish: a real date
+    // matters most, so "still have it" never holds back that question.
+    .filter((x) => x.meat || !lately.has(x.r.id))
     .filter((x) => !(x.look && x.r.checked_lately)) // a look answer holds for 3 days
     .sort((a, b) => b.score - a.score || String(a.r.use_by).localeCompare(String(b.r.use_by)));
 }
@@ -913,7 +919,7 @@ Deno.serve(async (req) => {
             and p.status = 'approved' and i.status <> 'gone' and i.storage <> 'freezer'
           returning i.id`;
         if (!it) return json({ error: "food not found" }, 404);
-        await logEvent(pid, "date_set", { where: "app" });
+        await logEvent(pid, "date_set", { where: "app", id });
         return json({ status: "approved", items: await kitchen(pid), week: await week(pid).catch(() => null) });
       }
 

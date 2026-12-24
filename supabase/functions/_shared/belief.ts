@@ -10,6 +10,7 @@
 // probably_gone: never used for ideas; shown under "Check these first".
 import { sql } from "./db.ts";
 import { logEvent } from "./events.ts";
+import { askedLately } from "./asked-lately.ts";
 import { Keyboard } from "./telegram.ts";
 import { shortName } from "./fridge-view.ts";
 import { UPKEEP_EVENTS } from "./week.ts";
@@ -192,14 +193,15 @@ export async function undoClear(pid: string): Promise<number> {
 
 // Foods worth asking about: unsure or probably gone, fresh, soonest first.
 export async function askable(pid: string, limit: number, only?: string[], groups?: string[], onRequest = false): Promise<{ id: string; name: string }[]> {
-  const b = await beliefs(pid);
+  // Answered about lately, here or anywhere else (asked-lately.ts): not on Pronto's own initiative.
+  const [b, lately] = await Promise.all([beliefs(pid), askedLately(pid)]);
   const recent = new Set((await sql`
     select props->>'item' as item from events
     where participant_id = ${pid} and event in ('stock_asked', 'check_asked') and at > now() - interval '2 days'`).map((r) => r.item));
   return [...b.values()]
     // Asked in the last 2 days: not again on Pronto's own initiative, but the
     // person asking for a check gets every food that needs one.
-    .filter((x) => ["unsure", "probably_gone"].includes(x.belief) && (onRequest || !recent.has(x.item.id)))
+    .filter((x) => ["unsure", "probably_gone"].includes(x.belief) && (onRequest || !recent.has(x.item.id) && !lately.has(x.item.id)))
     .filter((x) => !only || only.includes(x.item.id))
     .filter((x) => !groups || groups.includes(x.item.food_group))
     .filter((x) => x.item.storage !== "freezer" && !["pantry", "drink"].includes(x.item.food_group))
