@@ -685,8 +685,7 @@ async function handleCallback(cb: any) {
     if (choice === "again") return recipeAgain(p, suggestionId);
     const title = await confirmCooked(p.id, suggestionId, false);
     if (!title) return;
-    const [log] = await sql`select id from meal_log where participant_id = ${p.id} order by logged_at desc limit 1`;
-    await sendMessage(chatId, `✓ ${title}\n${T.cookedNoted}`, log ? [[{ text: T.saveFavourite, callback_data: `fv:${log.id}` }]] : undefined);
+    await sendMessage(chatId, `✓ ${title}\n${T.cookedNoted}`); // favourites now come from the stars, asked on Home later (24 Dec)
     const [s] = await sql`select options, tapped_option from suggestions where id = ${suggestionId}`;
     return askStock(p, chatId);
   }

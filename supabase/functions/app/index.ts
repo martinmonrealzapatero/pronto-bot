@@ -18,6 +18,7 @@
 //   push    { subscription } where to send "something new is waiting"
 //   read_date { id, media_type, base64 }   the date on a pack, read from a photo (not saved; the person checks it)
 //   dishes  { ask? }         today's ideas as data (Home and dish screens); ask makes new ones first
+import { cleanTags } from "../_shared/taste.ts";
 import "../_shared/edge-runtime.ts";
 import { sql } from "../_shared/db.ts";
 import { logError } from "../_shared/log.ts";
@@ -275,6 +276,18 @@ const TWEAKS: Record<string, string> = {
 // The cookbook's dishes and their photos, read once per server instance for
 // 10 minutes (no personal data). If it can't be read, ideas keep their kind photo.
 let book: { at: number; rows: PhotoRecipe[] } | null = null;
+// The idea a cooked meal came from, for its photo and its facts (kind, cuisine, recipe).
+async function cookedIdea(pid: string, dish: string, at: Date | string): Promise<{ option: any | null; slot: string | null }> {
+  const rows = await sql`select options, tapped_option, slot from suggestions
+    where participant_id = ${pid} and outcome = 'cooked' and sent_at <= ${at} and sent_at > ${at}::timestamptz - interval '4 days'
+    order by sent_at desc limit 20`;
+  for (const r of rows) {
+    const o = r.options?.[r.tapped_option - 1];
+    if (o && String(o.title).toLowerCase() === String(dish).toLowerCase()) return { option: o, slot: r.slot ?? null };
+  }
+  return { option: null, slot: null };
+}
+
 async function photoBook(): Promise<PhotoRecipe[]> {
   if (book && Date.now() - book.at < 10 * 60_000) return book.rows;
   const rows = await sql`select id, title, kind, foods, photo_key from recipes`.catch((e) => { logError("photo book", e); return []; });
@@ -859,7 +872,10 @@ Deno.serve(async (req) => {
         // My profile: meals cooked (newest first, last 90 days) and favourites.
         // fav: save or unsave one meal as a favourite.
         if (typeof body.fav === "string" && /^[0-9a-f-]{36}$/i.test(body.fav)) {
-          await sql`update meal_log set favourite = ${body.on !== false} where id = ${body.fav} and participant_id = ${pid}`;
+          // Saving a dish they once gave 1 or 2 stars is a change of mind: the low rating goes.
+          await sql`update meal_log set favourite = ${body.on !== false},
+            rating = case when ${body.on !== false} and rating <= 2 then null else rating end
+            where id = ${body.fav} and participant_id = ${pid}`;
           await logEvent(pid, body.on !== false ? "favourite_saved" : "favourite_removed", { where: "app" });
         }
         const rows = await sql`
@@ -867,6 +883,51 @@ Deno.serve(async (req) => {
           where participant_id = ${pid} and dish_name is not null and logged_at > now() - interval '90 days'
           order by logged_at desc limit 60`;
         return json({ meals: rows.map((r) => ({ id: r.id, dish: r.dish_name, day: r.day, favourite: r.favourite })) });
+      }
+
+      // Rate the last meal (Martin, 24 Dec): the latest meal they said they cooked, 30 minutes to
+      // 2 days ago. Marked as asked here, so each meal cooked is asked about once at most,
+      // whether they answer, skip or close the app. Older unrated meals are never asked.
+      case "rate_ask": {
+        const [last] = await sql`
+          select id, dish_name, logged_at, rating_asked_at, rating from meal_log
+          where participant_id = ${pid} and dish_name is not null and not assumed
+            and logged_at < now() - interval '30 minutes' and logged_at > now() - interval '2 days'
+          order by logged_at desc limit 1`;
+        if (!last || last.rating_asked_at || last.rating) return json({ meal: null });
+        const [mine] = await sql`update meal_log set rating_asked_at = now()
+          where id = ${last.id} and participant_id = ${pid} and rating_asked_at is null returning id`;
+        if (!mine) return json({ meal: null });
+        const [me] = await sql`select time_zone from participants where id = ${pid}`;
+        const tz = me?.time_zone ?? "Europe/Rome";
+        const { option: o, slot } = await cookedIdea(pid, last.dish_name, last.logged_at);
+        const ids = (o?.item_ids ?? []) as string[];
+        const foods = ids.length ? await sql`select name from items where id = any(${ids}::uuid[]) and participant_id = ${pid}` : [];
+        const [photo] = o ? dishPhotos([{ title: last.dish_name, kind: o.kind, base: o.base, words: foods.map((f) => f.name).join(" ; ") }], await photoBook()) : [null];
+        const dayOf = (d: Date) => new Intl.DateTimeFormat("en-CA", { timeZone: tz }).format(d);
+        const at = new Date(last.logged_at);
+        const days = Math.round((Date.parse(dayOf(new Date())) - Date.parse(dayOf(at))) / 86400000);
+        const day = days <= 0 ? "today" : days === 1 ? "yesterday" : `on ${new Intl.DateTimeFormat("en-GB", { timeZone: tz, weekday: "long" }).format(at)}`;
+        const meal = slot === "lunch" ? "Lunch" : slot === "breakfast" ? "Breakfast" : slot === "dinner" ? "Dinner" : "Cooked";
+        await logEvent(pid, "meal_rating_asked");
+        return json({ meal: { id: last.id, dish: last.dish_name, when: `${meal} ${day}`, photo } });
+      }
+
+      // The stars (1 to 5) and the describers they tapped. 5 stars also saves it as a favourite.
+      case "rate": {
+        const id = String(body.id ?? ""), stars = Number(body.stars);
+        if (!/^[0-9a-f-]{36}$/i.test(id) || !Number.isInteger(stars) || stars < 1 || stars > 5) return json({ error: "Tap 1 to 5 stars." }, 400);
+        const tags = cleanTags(stars, body.tags);
+        const [m] = await sql`select dish_name, logged_at from meal_log where id = ${id} and participant_id = ${pid} and dish_name is not null`;
+        if (!m) return json({ error: "meal not found" }, 404);
+        const { option: o } = await cookedIdea(pid, m.dish_name, m.logged_at);
+        const facts = o ? { kind: o.kind, cuisine: o.cuisine, minutes: o.minutes, base: o.base, protein: o.tags?.protein, rich: o.tags?.rich, fried: o.tags?.fried } : null;
+        await sql`update meal_log set rating = ${stars}, rating_tags = ${tags}::text[], rated_at = now(),
+          rating_asked_at = coalesce(rating_asked_at, now()), dish_facts = ${facts ? sql.json(facts) : null},
+          favourite = case when ${stars} = 5 then true when ${stars} <= 2 then false else favourite end
+          where id = ${id} and participant_id = ${pid}`;
+        await logEvent(pid, "meal_rated", { stars, tags: tags.join(",") });
+        return json({ ok: true });
       }
 
       case "tour": {

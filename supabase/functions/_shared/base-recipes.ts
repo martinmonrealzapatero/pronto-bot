@@ -15,6 +15,7 @@ import { type Need, skeletonFits, standInFits } from "./feeling.ts";
 export type BaseRecipe = {
   id: string; title: string; cuisine: string; kind: string; minutes: number;
   moods: string[]; foods: string[]; extras: string[]; allergens: string[]; steps: string[];
+  difficulty?: string; veg?: number; protein?: string; carb?: string; fried?: boolean; rich?: boolean;
 };
 export type KitchenFood = { name: string; food_group: string; days: number | null; staple: boolean };
 export type BaseAsk = {
@@ -27,6 +28,8 @@ export type BaseAsk = {
   isOut: (text: string) => boolean; // blocklist and refusals, in code
   allergenWord: (tag: string) => string; // a word the blocklist uses for this allergen
   day: string; // YYYY-MM-DD, so ties rotate from day to day
+  skip?: (r: BaseRecipe) => boolean; // dishes they gave 1 star (taste.ts)
+  boost?: (r: BaseRecipe) => number; // how they rated it and dishes like it (taste.ts)
   need?: Need | null; // how they feel, as a style of food (feeling.ts)
 };
 export type StandIn = { key: string; index: number; by: string };
@@ -185,6 +188,7 @@ export function pickBase(recipes: BaseRecipe[], kitchen: KitchenFood[], ask: Bas
     const title = r.title.toLowerCase();
     if (avoid.some((a) => a === title || a.includes(title) || title.includes(a))) continue;
     if (ask.isOut(recipeText(r, ask.allergenWord))) continue;
+    if (ask.skip?.(r)) continue;
     if (asked.length && !asked.includes(r.cuisine)) continue;
 
     if (ask.need && !skeletonFits(ask.need, r)) continue;
@@ -233,6 +237,7 @@ export function pickBase(recipes: BaseRecipe[], kitchen: KitchenFood[], ask: Bas
       if (req.includes(m) && r.moods.includes(m)) score += 1;
     }
     if (req && req.split(/\W+/).filter((w) => w.length > 3).some((w) => title.includes(w))) score += 2;
+    score += ask.boost?.(r) ?? 0;
     scored.push({ recipe: r, have, standIns, missing, score: score + jitter(r.id, ask.day) });
   }
   scored.sort((a, b) => b.score - a.score);

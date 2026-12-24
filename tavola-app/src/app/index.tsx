@@ -14,6 +14,7 @@ import { Ask, HERO, lastAskFor, MOOD, tallPhotoFor, useCook, useDishes } from ".
 import { FoodIcon } from "../lib/FoodIcon";
 import { Avatar, Busy, T, ring, ringRound } from "../lib/ui";
 import { DateAsk, WaitDates } from "../lib/WaitDates";
+import { RateMeal } from "../lib/RateMeal";
 import { color, font, radius, size, space, web } from "../lib/theme";
 
 // The next meals you cook, from your settings (Martin, 25 Nov): with lunch
@@ -242,6 +243,8 @@ export default function Home() {
           </View>
         </View>
       </ScrollView>
+      {/* How was your last meal? Never on top of the tour, loading dishes or a meal being cooked. */}
+      <RateMeal ready={feed.status === "approved" && !feed.tour && !busy && !wait && !cooking} />
       <Modal visible={!!wait} animationType="slide" onRequestClose={closeWait}>
         {wait && <WaitDates foods={wait.foods} ready={wait.ready} error={wait.error}
           onSeeDishes={() => { closeWait(); router.navigate("/dishes"); }} onClose={closeWait} />}

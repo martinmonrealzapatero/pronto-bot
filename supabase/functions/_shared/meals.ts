@@ -25,8 +25,9 @@ import { logError } from "./log.ts";
 import { planFor, planLine } from "./plan.ts";
 import type { Plan } from "./plan-core.ts";
 import { freezeButtons } from "./freezer.ts";
-import { baseLines, pickBase, skeletonLines, type BaseRecipe } from "./base-recipes.ts";
+import { baseLines, cuisinesAsked, pickBase, skeletonLines, type BaseRecipe } from "./base-recipes.ts";
 import { BRIEF, fitsNeed, namesFeeling, needOf, quietReason } from "./feeling.ts";
+import { asksForDish, comesBack, isOut as tasteOut, learn, likes, ratingOf, sameDish, tasteLines, tastePoints, type Rated } from "./taste.ts";
 import { choose, needs as scoringNeeds, scoringFrom, type Candidate, type Context, type PastMeal, type Tags, balanceScore } from "./scoring.ts";
 
 type P = {
@@ -180,9 +181,16 @@ export async function sendIdeas(
     order by i.est_use_by nulls last`;
   const blocked = await blocklist(p.id);
   // Meals they saved as favourites: ideas lean towards them (Martin, 18 Nov).
-  const favourites: string[] = (await sql`
+  const saved: string[] = (await sql`
     select dish_name, max(logged_at) as at from meal_log where participant_id = ${p.id} and favourite and dish_name is not null
     group by dish_name order by at desc limit 10`).map((r) => r.dish_name as string);
+  // How they rated the meals they cooked (taste.ts, Martin 24 Dec): 5 and 4 stars bring a dish
+  // back after a week, 2 stars push it down, 1 star takes it out for good; the reasons steer the rest.
+  const taste = learn(await ratedMeals(p.id));
+  const favourites = [...new Set([
+    ...taste.rated.filter((r) => comesBack(taste, r)).map((r) => r.title),
+    ...saved.filter((t) => { const r = ratingOf(taste, { title: t }); return !r || r.stars >= 3 && r.daysAgo >= 7; }),
+  ])].slice(0, 10);
   // Ingredients of a planned meal not yet confirmed as cooked are kept for it.
   const reserved = await reservedItemIds(p.id);
   const filtered = items.filter((i) => !reserved.has(i.id) && !isBlocked(`${i.name} ${i.raw_text ?? ""}`, blocked));
@@ -256,12 +264,21 @@ export async function sendIdeas(
   const week = await weekMemory(p.id);
   const mood = opts.mood ?? (opts.request ? "custom" : "anything");
   const dayNow = new Intl.DateTimeFormat("en-GB", { timeZone: tz, weekday: "short" }).format(new Date());
+  // Variety is the default; asking for a cuisine, a kind of dish, a food or their favourites
+  // overrides it (Martin, 24 Dec).
+  const specific = !!opts.request && (askedFor.length > 0 || asksForDish(opts.request)
+    || cuisinesAsked(opts.request, [...new Set((await loadCookbook()).map((r) => r.cuisine))]).list.length > 0);
+  const lately = specific ? [] : week.meals;
   const ctx: Context = {
     urgentDays: safe.filter((i) => !i.is_staple && !["pantry", "drink"].includes(i.food_group)).map((i) => daysLeft(i.est_use_by)),
     week: week.meals, mood, typedRequest: mood === "custom",
     weekend: dayNow === "Sat" || dayNow === "Sun",
     lazy: /\b(lazy|tired|exhausted|stanc[oa]|pigro)\b/i.test(opts.request ?? ""),
     favourites: favourites.map((f) => f.toLowerCase()), cooked: week.cooked, limit: minutes,
+    taste: (x) => tastePoints(taste, x, minutes, lately),
+    specific,
+    // Ratings steer; unless they ask for something specific, one idea always comes from outside what they usually like.
+    ...(taste.rated.length ? { familiar: (x: Candidate) => likes(taste, x) > 0.3 || (ratingOf(taste, x)?.stars ?? 0) >= 4 } : {}),
   };
   const need = scoringNeeds(ctx, scoring);
   const todayFoods = safe.filter((i) => !i.is_staple && !["pantry", "drink"].includes(i.food_group) && daysLeft(i.est_use_by) === 0);
@@ -273,7 +290,12 @@ export async function sendIdeas(
     name: i.name, food_group: i.food_group, days: i.is_staple ? null : daysLeft(i.est_use_by), staple: i.is_staple,
   })), {
     slot, minutes, request: opts.request ?? "", mood, allowBuying: !!opts.allowBuying,
-    avoidTitles: [...recent.map((r) => String(r.dish_name)), ...shown, ...(opts.avoid ?? []), ...week.cooked],
+    avoidTitles: [...recent.map((r) => String(r.dish_name)), ...shown, ...(opts.avoid ?? []),
+      // A dish they liked may come back after a week; other cooked dishes stay out as before.
+      ...week.cooked.filter((t) => !comesBack(taste, { title: t }))],
+    skip: (r) => tasteOut(taste, { title: r.title, base: r.id }),
+    boost: (r) => tastePoints(taste, { title: r.title, base: r.id, kind: r.kind, cuisine: r.cuisine, minutes: r.minutes, difficulty: r.difficulty,
+      tags: { veg: r.veg ?? 0, protein: r.protein ?? "none", carb: r.carb ?? "refined", fried: !!r.fried, rich: !!r.rich } }, minutes, lately) / 4,
     isOut: (t) => isBlocked(t, blocked) || (refused.length > 0 && mentionsRefused(t, refused)),
     allergenWord: (tag) => allergenWords(tag)[0] ?? tag,
     day, need: feltNeed,
@@ -303,6 +325,7 @@ export async function sendIdeas(
     recent.length ? `Recent dishes: ${recent.map((r) => r.dish_name).join(", ")}.` : "",
     shown.length ? `Ideas already shown recently: ${[...new Set(shown)].join(", ")}.` : "",
     tastes,
+    tasteLines(taste, !specific),
     favourites.length ? `Their favourite dishes: ${favourites.join(", ")}. When their food allows one that isn't a recent dish, make it one of the ideas (at most one per message).` : "",
     opts.request ? `Request (the brief: every meal meets all of it): ${opts.request}` : "",
     feltNeed ? `What that means for the food (this comes before variety, creativity and using food up): ${BRIEF[feltNeed]}` : "",
@@ -339,7 +362,9 @@ export async function sendIdeas(
   const first = (await ask(""))?.options ?? [];
   // An idea that still names a food they said no to is dropped.
   // So is one that doesn't suit how they feel, and no idea's words say how they feel.
+  // And one they gave 1 star, whatever it is called this time.
   const wanted = (os: Option[]) => os.filter((o) => !refused.length || !mentionsRefused(o.title, refused))
+    .filter((o) => !tasteOut(taste, o))
     .filter((o) => !feltNeed || (!namesFeeling(o.title) && fitsNeed(feltNeed, o as any, safe.filter((i) => o.item_ids.includes(i.id)).map((i) => shortName(i.name)))))
     .map((o) => feltNeed ? { ...o, reason: quietReason(o.reason) } : o);
   let options = wanted(checkOptions(first, safe, blocked, urgent, !!opts.allowBuying));
@@ -375,8 +400,9 @@ export async function sendIdeas(
   });
   // Score and pick (scoring.ts): the time limit is a hard rule; then the best 3 that differ,
   // with at least 2 using a food that expires today wherever any can.
+  const difficulty = new Map(basePicks.map((b) => [b.recipe.id, b.recipe.difficulty]));
   const cands = options.map((o) => ({
-    ...o, kind: o.kind ?? "other", cuisine: o.cuisine ?? "", main: o.item_ids[0] ?? "",
+    ...o, difficulty: o.base ? difficulty.get(o.base) : undefined, kind: o.kind ?? "other", cuisine: o.cuisine ?? "", main: o.item_ids[0] ?? "",
     tags: o.tags ?? { veg: 0, protein: "none", carb: "none", fried: false, rich: false } as Tags,
     foodsDays: o.item_ids.map((id) => { const it = safe.find((i) => i.id === id); return it && !it.is_staple ? daysLeft(it.est_use_by) : null; }),
   })) as (Option & Candidate)[];
@@ -909,7 +935,7 @@ let cookbook: { at: number; rows: BaseRecipe[] } | null = null;
 async function loadCookbook(): Promise<BaseRecipe[]> {
   if (cookbook && Date.now() - cookbook.at < 10 * 60_000) return cookbook.rows;
   try {
-    const rows = await sql`select id, title, cuisine, kind, minutes, moods, foods, extras, allergens, steps from recipes`;
+    const rows = await sql`select id, title, cuisine, kind, minutes, moods, foods, extras, allergens, steps, difficulty, veg, protein, carb, fried, rich from recipes`;
     cookbook = { at: Date.now(), rows: rows as unknown as BaseRecipe[] };
   } catch (e) {
     logError("cookbook", e);
@@ -930,6 +956,22 @@ function guardTags(o: RawOption, used: Item[], text: string): Tags {
   const carb = (["whole", "refined", "potato", "none"].includes(String(o.carb)) ? o.carb : "none") as Tags["carb"];
   const fried = !!o.fried || /\b(fried|crispy|breaded|tempura|schnitzel|cutlet|katsu|fritter|fritti?|frittura)\b/i.test(o.title) && !/stir[- ]?fr/i.test(o.title);
   return { veg, protein, carb, fried, rich: !!o.rich };
+}
+
+// Meals they rated in the last 6 months, for taste.ts. A dish cooked again since counts from its
+// latest cooking. Five stars later taken off the favourites counts as four.
+async function ratedMeals(pid: string): Promise<Rated[]> {
+  const rows = await sql`
+    select dish_name, rating, rating_tags, dish_facts, favourite, logged_at from meal_log
+    where participant_id = ${pid} and dish_name is not null and logged_at > now() - interval '180 days'
+    order by logged_at desc limit 200`.catch((e) => { logError("ratings", e); return [] as any[]; });
+  const ago = (t: string | Date) => Math.floor((Date.now() - new Date(t).getTime()) / 86400000);
+  return rows.filter((r: any) => r.rating).map((r: any) => ({
+    title: String(r.dish_name), stars: r.rating === 5 && !r.favourite ? 4 : Number(r.rating), tags: r.rating_tags ?? [],
+    daysAgo: ago((rows.find((x: any) => sameDish({ title: String(x.dish_name) }, { title: String(r.dish_name) })) ?? r).logged_at),
+    kind: r.dish_facts?.kind, cuisine: r.dish_facts?.cuisine, base: r.dish_facts?.base,
+    protein: r.dish_facts?.protein, rich: r.dish_facts?.rich, fried: r.dish_facts?.fried,
+  }));
 }
 
 // The last 14 days for scoring: ideas shown (seen), ideas picked and dishes cooked (eaten).

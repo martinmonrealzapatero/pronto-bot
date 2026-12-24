@@ -395,7 +395,7 @@ export default function Profile() {
               )}
               <Open title="Favourite meals" value={`${favourites.length}`}>
                 {favourites.length === 0
-                  ? <T kind="small">After you cook something, tap "⭐ Save to favourites". Pronto will suggest your favourites when you have the food for them.</T>
+                  ? <T kind="small">Give a meal 5 stars, or tap ⭐ next to it in "Meals I cooked". Pronto will suggest your favourites when you have the food for them.</T>
                   : favourites.map((m) => (
                     <View key={m.id} style={s.mealRow}>
                       <Text style={[s.mealName, { flex: 1 }]}>{m.dish}</Text>

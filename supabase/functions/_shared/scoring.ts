@@ -73,11 +73,15 @@ export type Context = {
   favourites: string[]; // lower-case titles
   cooked: string[]; // lower-case titles cooked in the past, not refused
   limit: number; // minutes
+  taste?: (x: Candidate) => number; // points from how they rated past meals (taste.ts)
+  specific?: boolean; // they asked for a cuisine, a kind of dish, a food or their favourites: that beats variety
+  familiar?: (x: Candidate) => boolean; // it is pushed up because they liked dishes like it (taste.ts)
 };
 export type Candidate = {
   title: string; minutes: number; kind: string; cuisine: string; main: string; tags: Tags;
   foodsDays: (number | null)[]; // days left of the foods it uses
   hard?: boolean; // a "hard" dish
+  difficulty?: string; // easy, medium or hard, when it is built on a cookbook recipe
   base?: string; // the cookbook recipe it is built on, if any
 };
 
@@ -137,7 +141,7 @@ export function choose<T extends Candidate>(cands: T[], c: Context, show = 3, s:
     if (x.minutes > c.limit) { dropped.push({ title: x.title, why: `over the ${c.limit} min limit` }); return false; }
     return true;
   });
-  const scored = allowed.map((x) => ({ ...x, score: total(n, fits(x, c, s), s) + (x.base ? s.cookbook ?? 0 : 0), usesToday: x.foodsDays.some((d) => d === 0) }))
+  const scored = allowed.map((x) => ({ ...x, score: total(n, fits(x, c, s), s) + (x.base ? s.cookbook ?? 0 : 0) + (c.taste?.(x) ?? 0), usesToday: x.foodsDays.some((d) => d === 0) }))
     .sort((a, b) => b.score - a.score);
   const todayInKitchen = c.urgentDays.some((d) => d === 0);
   const picked: typeof scored = [];
@@ -157,6 +161,22 @@ export function choose<T extends Candidate>(cands: T[], c: Context, show = 3, s:
   for (const x of scored) {
     if (picked.length >= show) break;
     if (!picked.includes(x)) take(x);
+  }
+  // Variety (Martin, 24 Dec): what they like never fills the whole screen. When every idea shown
+  // is there because of their taste, or all share a cuisine, one makes room for the best idea
+  // that is different. Variety is
+  // the default: when they ask for something specific, that wins. Never at the cost of the
+  // 2 ideas that use a food expiring today.
+  if (c.familiar && !c.specific && picked.length >= 3) {
+    const same = picked.every((x) => x.cuisine && x.cuisine === picked[0].cuisine);
+    if (same || picked.every((x) => c.familiar!(x))) {
+      const needToday = todayInKitchen ? 2 : 0;
+      const out = [...picked].sort((a, b) => a.score - b.score)
+        .find((x) => !x.usesToday || picked.filter((y) => y.usesToday).length > needToday);
+      const fresh = (x: (typeof scored)[number]) => !picked.includes(x) && (same ? x.cuisine !== picked[0].cuisine : !c.familiar!(x));
+      const other = out && (scored.find((x) => fresh(x) && !picked.some((y) => y !== out && y.kind === x.kind)) ?? scored.find(fresh));
+      if (out && other) picked[picked.indexOf(out)] = other;
+    }
   }
   picked.sort((a, b) => Number(b.usesToday) - Number(a.usesToday) || b.score - a.score);
   return { picked, dropped };
