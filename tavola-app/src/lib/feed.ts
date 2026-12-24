@@ -2,7 +2,7 @@
 // kept in memory while the app is open.
 import { useCallback, useEffect, useState } from "react";
 import { Button, call, Change, FeedItem, Item, Left, Week } from "./api";
-import { finishReading, Reading, startReading } from "./reading";
+import { answerReading, finishReading, Reading, startReading } from "./reading";
 import { setMeasurement } from "./track";
 
 let shared: FeedItem[] = [];
@@ -153,8 +153,10 @@ export function useFeed() {
       reading = startReading(shared.length ? shared[shared.length - 1].id : 0);
       emit();
       try {
-        await run("Reading your receipt… this takes about a minute.", () => call("upload", { media_type, base64 }));
-        reading = finishReading(reading, true);
+        let answer: FeedItem[] | undefined;
+        await run("Reading your receipt… this takes about a minute.", async () => { const out = await call<Reply>("upload", { media_type, base64 }); answer = out.feed; return out; });
+        reading = answerReading(reading, answer);
+        return reading?.state === "done";
       } catch (e) {
         reading = finishReading(reading, false);
         throw e;

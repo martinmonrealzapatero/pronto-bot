@@ -231,10 +231,17 @@ export function halfButtons(receiptId: string, wholeOnly = false) {
   return wholeOnly ? [whole] : [whole, { text: T.oneOfTwo, callback_data: `h:half:${receiptId}` }];
 }
 
+// Pronto won't try this receipt again: say so honestly, and close it so nothing retries it.
+export async function giveUpReceipt(p: { id: string; telegram_chat_id: number }, receiptId: string, reason: "too_long" | "last_try") {
+  await logEvent(p.id, "error_unreadable", { reason });
+  await sql`delete from receipts where id = ${receiptId}`;
+  return sendMessage(p.telegram_chat_id, reason === "too_long" ? T.receiptTooLong : T.cantRead);
+}
+
 export async function processReceipt(
   p: { id: string; code: string; telegram_chat_id: number },
   receiptId: string,
-  opts: { replaces?: string; correction?: string; secondTry?: boolean; loneHalf?: boolean } = {},
+  opts: { replaces?: string; correction?: string; secondTry?: boolean; loneHalf?: boolean; lastTry?: boolean } = {},
 ) {
   const chatId = p.telegram_chat_id;
   const [r] = await sql`select telegram_file_id from receipts where id = ${receiptId}`;
@@ -251,8 +258,16 @@ export async function processReceipt(
     await logEvent(p.id, "error_unreadable", { reason: "file_gone" });
     return sendMessage(chatId, T.resend);
   }
+  // A correction that couldn't be read: the list they had stays, and nothing tries again.
+  if (opts.correction && (result.kind === "failed" || result.kind === "too_long")) {
+    await logEvent(p.id, "error_service");
+    return sendMessage(chatId, T.rereadFailed);
+  }
+  // The answer was cut off: trying the same again won't help, so say so and close it.
+  if (result.kind === "too_long") return giveUpReceipt(p, receiptId, "too_long");
   if (result.kind === "failed") {
-    // Left as "received": the hourly job tries once more.
+    if (opts.lastTry) return giveUpReceipt(p, receiptId, "last_try");
+    // Left as "received": the background job tries once more.
     await logEvent(p.id, "error_service");
     return sendMessage(chatId, T.serviceProblem);
   }
@@ -279,7 +294,7 @@ export async function processReceipt(
   const singlePhoto = refs.length === 1 && refs[0].kind === "photo";
   if (!x.lines.some((l) => (l.price_eur ?? 0) > 0)) {
     await logEvent(p.id, "error_unreadable", { reason: "nothing_read" });
-    if (singlePhoto && !opts.secondTry && !opts.correction) {
+    if (singlePhoto && !opts.secondTry && !opts.lastTry && !opts.correction) {
       await setState(p.id, "resend", receiptId);
       return sendMessage(chatId, T.uncertain);
     }

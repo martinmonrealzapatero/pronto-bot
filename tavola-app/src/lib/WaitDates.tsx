@@ -32,8 +32,9 @@ const TASTE_PHOTO: Record<string, string> = { repeat: "bibimbap", meat: "paella"
 
 const lower = (n: string) => n.charAt(0).toLowerCase() + n.slice(1);
 
-export function WaitDates({ job = "dishes", foods, ready, error, onSeeDishes, onClose }: {
-  job?: "dishes" | "receipt"; foods: DateAsk[]; ready: boolean; error: string; onSeeDishes: () => void; onClose: () => void;
+// note: Pronto answered, but not with the list it was asked for (its own words, not an error).
+export function WaitDates({ job = "dishes", foods, ready, error, note, onSeeDishes, onClose }: {
+  job?: "dishes" | "receipt"; foods: DateAsk[]; ready: boolean; error: string; note?: string; onSeeDishes: () => void; onClose: () => void;
 }) {
   const [i, setI] = useState(0);
   const [picked, setPicked] = useState<string | null>(null);
@@ -87,9 +88,9 @@ export function WaitDates({ job = "dishes", foods, ready, error, onSeeDishes, on
             <Text style={s.readyText}>{receipt ? "Your receipt is read" : "Your dishes are ready"}</Text>
             <View style={s.readyArrow}><Text style={s.readyArrowText}>→</Text></View>
           </Pressable>
-        ) : error ? (
+        ) : error || note ? (
           <View style={{ gap: space(2) }}>
-            <Text style={[s.loadText, { color: color.danger }]}>{error}</Text>
+            <Text style={[s.loadText, note ? { fontSize: 15, lineHeight: 21 } : { color: color.danger }]}>{note || error}</Text>
             <Pressable accessibilityRole="button" onPress={onClose} style={({ focused }: any) => [{ minHeight: 44, justifyContent: "center" }, ring(focused)]}>
               <Text style={s.link}>Back</Text>
             </Pressable>
@@ -178,7 +179,7 @@ export function WaitDates({ job = "dishes", foods, ready, error, onSeeDishes, on
             <View style={s.doneTick}><Text style={s.doneTickText}>✓</Text></View>
             <Text style={s.doneTitle}>{saved === 0 ? "No problem" : allTaste ? "Got it, thanks" : anyLook ? (saved === 1 ? "1 food checked" : `${saved} foods checked`) : saved === 1 ? "1 date saved" : `${saved} dates saved`}</Text>
             <Text style={s.doneLine}>{saved === 0 ? (allTaste ? "Pronto learns your taste as you cook." : "Pronto keeps its guesses for now.") : allTaste ? "Your next dishes will follow your taste." : anyLook ? "Pronto plans with what you told it from now on. It counts for your streak." : "Pronto plans with the real dates from now on. It counts for your streak."}</Text>
-            {receipt && !ready && !error && (
+            {receipt && !ready && !error && !note && (
               <Pressable accessibilityRole="button" onPress={onClose} style={({ focused }: any) => [{ minHeight: 44, justifyContent: "center" }, ring(focused)]}>
                 <Text style={s.link}>Back to the app while it reads</Text>
               </Pressable>

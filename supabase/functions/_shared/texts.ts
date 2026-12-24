@@ -113,6 +113,8 @@ export const T = {
   totalMismatch: "I might have missed something. Martin will check it and I'll confirm shortly.",
   // New wording, waiting for Martin's approval:
   cantRead: "I still can't read this receipt, so I haven't added anything. A PDF or e-receipt works best, if your supermarket offers one.",
+  receiptTooLong: "I couldn't read this receipt, so I haven't added anything. If the photo was dark or at an angle, try a straight one in good light. A very long receipt is still too much for me, and sending it again won't help.",
+  rereadFailed: "I couldn't read the receipt again just now. Your list stays as it was.",
   serviceProblem: "I'm having trouble right now. I'll try again soon, so no need to resend.",
   uncertain:
     "Some lines were hard to read. Could you send the receipt as a file or PDF instead, or as two photos, one of each half? That keeps more detail.",
