@@ -120,7 +120,7 @@ const s = StyleSheet.create({
     flexDirection: "row", alignItems: "center", justifyContent: "space-around", backgroundColor: "#FFFFFF",
     borderRadius: 34, minHeight: 68, paddingHorizontal: 6, width: "100%", maxWidth: 520, alignSelf: "center",
   },
-  tab: { alignItems: "center", gap: 2, minHeight: 52, minWidth: 58, justifyContent: "center", borderRadius: 26, paddingHorizontal: space(2.5) },
+  tab: { alignItems: "center", gap: 2, minHeight: 52, width: 58, flexShrink: 1, justifyContent: "center", borderRadius: 26, paddingHorizontal: space(1) },
   tabOn: { backgroundColor: color.leaf },
   tabText: { fontFamily: font.body, fontSize: 12 },
   note: {
