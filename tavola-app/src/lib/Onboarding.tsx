@@ -144,6 +144,7 @@ function Join() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   async function join() {
+    if (help === null) return setError("One last thing: pick yes or no above.");
     setBusy(true); setError("");
     try {
       const out = await call<{ status: string }>("join", {
@@ -176,16 +177,15 @@ function Join() {
           <Text style={s.helpText}>Let Tavola note which screens you use and how long things take, so we know what to fix. Never what you type, your photos or anything about health. Turn it off any time in Profile.</Text>
           <View accessibilityRole="radiogroup" accessibilityLabel="Help improve Tavola" style={{ gap: 8, marginTop: 6 }}>
             {([[true, "Yes, I'll help (thank you!!!)"], [false, "No thanks"]] as const).map(([v, l]) => (
-              <Pressable key={l} accessibilityRole="radio" accessibilityState={{ checked: help === v }} onPress={() => setHelp(v)}
+              <Pressable key={l} accessibilityRole="radio" accessibilityState={{ checked: help === v }} onPress={() => { setHelp(v); setError(""); }}
                 style={[s.helpPick, help === v && { backgroundColor: C.mint, borderColor: C.mint }]}>
                 <Text style={[s.helpPickText, help === v && { color: C.forest }]}>{l}</Text>
               </Pressable>
             ))}
           </View>
-          <Text style={[s.helpText, { fontSize: 13 }]}>Pick one to join. Either answer is fine.</Text>
         </View>
         {!!error && <Text style={s.error}>{error}</Text>}
-        <Btn label={busy ? "Joining…" : "Join the pilot"} disabled={!consent || help === null || !name.trim() || busy} onPress={join} />
+        <Btn label={busy ? "Joining…" : "Join the pilot"} disabled={!consent || !name.trim() || busy} onPress={join} />
       </View>
     </Screen>
   );
