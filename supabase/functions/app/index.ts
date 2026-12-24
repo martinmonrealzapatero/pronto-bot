@@ -46,7 +46,8 @@ import { beliefs, chanceOf, clearAskKeyboard, confirmGone, confirmHave, quickChe
 import { checkRounds, MAX_CHECK_ROUNDS } from "../_shared/check-rounds.ts";
 import { revive } from "../_shared/history.ts";
 import { nearDateDiscount } from "../_shared/shelf-life.ts";
-import { daysIfKept, RAW_MEAT_FISH, rowDays, shelfRow, uncertainty } from "../_shared/shelf-match.ts";
+import { daysIfKept, lookUncertainty, RAW_MEAT_FISH, rowDays, shelfRow, uncertainty } from "../_shared/shelf-match.ts";
+import { hasLook, lookFor } from "../_shared/shelf-look.ts";
 import { readPackDate } from "../_shared/pack-date.ts";
 import { dishPhotos, type PhotoRecipe } from "../_shared/dish-photo.ts";
 import { dishRoles } from "../_shared/dish-roles.ts";
@@ -741,6 +742,7 @@ Deno.serve(async (req) => {
         // people buy at most a few, so checking them again is little work).
         const rows = await sql`
           select i.id, i.name, i.food_group, i.icon, i.est_use_by::text as use_by, i.shelf_row,
+            (i.checked_at > now() - interval '3 days') as checked_lately,
             exists (select 1 from events e where e.participant_id = ${pid} and e.event = 'date_ask_skipped'
               and e.props->>'id' = i.id::text and e.at > now() - interval '30 days') as skipped_month,
             exists (select 1 from events e where e.participant_id = ${pid} and e.event in ('date_ask_skipped', 'date_asked')
@@ -751,22 +753,45 @@ Deno.serve(async (req) => {
             and i.food_group not in ('pantry', 'drink')
             and i.est_use_by > current_date - 3 and i.est_use_by < current_date + 60
           order by i.est_use_by limit 60`;
+        // Loose fruit and veg (no printed date) are asked how they look
+        // instead (Martin, 24 Dec), when they rank among the most uncertain.
         const ranked = rows
           .filter((r) => !r.asked_today)
           .map((r) => {
             const row = shelfRow(r.shelf_row);
             const meat = !!row && RAW_MEAT_FISH.has(row[1]) || (!row && r.food_group === "raw_meat");
-            return { r, meat, score: uncertainty(row, r.food_group) };
+            const look = !!row && row[5] === "none" && hasLook(row[1]);
+            return { r, meat, look, key: row ? row[1] : "", score: look ? lookUncertainty(row!) : uncertainty(row, r.food_group) };
           })
-          // Loose fruit and veg have no printed date (score 0); foods without a
-          // table row keep the old rule (no loose fruit, veg or salad).
+          // Other foods with no printed date score 0 (nothing to read); foods
+          // without a table row keep the old rule (no loose fruit, veg or salad).
           .filter((x) => x.score > 0 && !(x.r.shelf_row == null && ["fruit_veg_hardy", "leafy"].includes(x.r.food_group)))
           .filter((x) => x.meat || !x.r.skipped_month)
+          .filter((x) => !(x.look && x.r.checked_lately)) // a look answer holds for 3 days
           .sort((a, b) => b.score - a.score || String(a.r.use_by).localeCompare(String(b.r.use_by)))
-          .slice(0, 3)
-          .map((x) => x.r);
-        for (const r of ranked) await logEvent(pid, "date_asked", { id: r.id });
-        return json({ foods: ranked.map((r) => ({ id: r.id, name: r.name, group: r.food_group, icon: r.icon, use_by: r.use_by })) });
+          .slice(0, 3);
+        for (const x of ranked) await logEvent(pid, "date_asked", { id: x.r.id, look: x.look });
+        return json({ foods: ranked.map(({ r, look, key }) => ({ id: r.id, name: r.name, group: r.food_group, icon: r.icon, use_by: r.use_by,
+          ...(look ? { kind: "look", ...lookFor(key, r.name) } : { kind: "date" }) })) });
+      }
+
+      case "look_answer": {
+        // Answer to a how-it-looks question (loose fruit and veg). ok: Pronto's
+        // estimate stays; soon: due tomorrow at the latest (Use soon). "Thrown
+        // away" goes through the item action (binned). Logged with the food's
+        // shelf row and days since purchase, to measure the row later.
+        const id = String(body.id ?? ""), v = String(body.v ?? "");
+        if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id) || !["ok", "soon"].includes(v)) return json({ error: "food not found" }, 400);
+        const [it] = await sql`
+          update items i set
+            est_use_by = case when ${v} = 'soon' then least(coalesce(i.est_use_by, current_date + 1), current_date + 1) else i.est_use_by end,
+            checked_at = now()
+          from participants p
+          where i.id = ${id} and i.participant_id = ${pid} and p.id = i.participant_id and p.status = 'approved' and i.status <> 'gone'
+          returning i.shelf_row, (current_date - i.created_at::date) as age`;
+        if (!it) return json({ error: "food not found" }, 404);
+        await logEvent(pid, "look_answer", { id, v, row: it.shelf_row, age: it.age });
+        return json({ status: "approved", items: await kitchen(pid), week: await week(pid).catch(() => null) });
       }
 
       case "date_skip": {

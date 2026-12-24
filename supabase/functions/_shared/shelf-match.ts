@@ -129,6 +129,15 @@ export function openedCategoryDays(cat: string | null | undefined, storage: stri
   return Math.max(0, d);
 }
 
+// The same, for loose fruit and veg with no printed date (Martin, 24 Dec): asked
+// how they look, competing with packs on equal terms by grade, risk and range.
+export function lookUncertainty(row: ShelfRow): number {
+  const grade = row[GRADE] === "C" ? 3 : row[GRADE] === "B" ? 2 : 1;
+  const risk = row[RISK] === "safety" ? 2 : 1;
+  const width = row[EST] < 0 ? 2 : Math.min(2, (row[HIGH] - row[EST]) / Math.max(1, row[EST]));
+  return risk * grade + width;
+}
+
 export const rowFacts = (row: ShelfRow) => ({
   id: row[ID], key: row[KEY], sold_as: row[SOLD], label: row[LABEL], storage: row[STORE],
   risk: row[RISK], grade: row[GRADE], est: row[EST], high: row[HIGH],

@@ -13,13 +13,20 @@ import { spot } from "./food";
 import { ring, ringRound } from "./ui";
 import { color, font, space, web } from "./theme";
 
-export type DateAsk = { id: string; name: string; group: string; icon: string | null; use_by: string };
+// kind "look" (Martin, 24 Dec, canvas "Look check"): loose fruit and veg have
+// no printed date, so Pronto asks how they look: a question that names what to
+// look at, and three answers (ok keeps the estimate, soon = Use soon, gone =
+// thrown away).
+export type LookOption = { v: "ok" | "soon" | "gone"; label: string };
+export type DateAsk = { id: string; name: string; group: string; icon: string | null; use_by: string;
+  kind?: "date" | "look"; question?: string; options?: LookOption[] };
 
 export function WaitDates({ foods, ready, error, onSeeDishes, onClose }: {
   foods: DateAsk[]; ready: boolean; error: string; onSeeDishes: () => void; onClose: () => void;
 }) {
   const [i, setI] = useState(0);
   const [picked, setPicked] = useState<string | null>(null);
+  const [look, setLook] = useState<LookOption["v"] | null>(null);
   const [saved, setSaved] = useState(0);
   const [skipped, setSkipped] = useState(false);
   // An honest progress line: about 20 seconds, never shown as done before it is.
@@ -32,10 +39,18 @@ export function WaitDates({ foods, ready, error, onSeeDishes, onClose }: {
   const done = skipped || i >= foods.length;
   const cur = foods[Math.min(i, foods.length - 1)];
   // Pilot measurement: each date question seen, and Skip all.
-  useEffect(() => { if (!done && cur) track("kitchen_prompt_viewed", { channel: "wait_screen", topic: "date", item: cur.id }); }, [cur?.id, done]);
+  useEffect(() => { if (!done && cur) track("kitchen_prompt_viewed", { channel: "wait_screen", topic: cur.kind === "look" ? "look" : "date", item: cur.id }); }, [cur?.id, done]);
   const asItem = { ...(cur as any), storage: "fridge", status: "full", packs: 1, units: null, days_left: null } as Item;
   const pic = cur ? photoFor(asItem, "m") ?? SECTION[spot(asItem)]?.hero ?? null : null;
-  const next = () => { setPicked(null); setI((n) => n + 1); };
+  const isLook = cur?.kind === "look" && !!cur.options?.length;
+  const anyLook = foods.some((f) => f.kind === "look");
+  const next = () => { setPicked(null); setLook(null); setI((n) => n + 1); };
+  const saveLook = () => {
+    if (!look || !cur) return;
+    if (look === "gone") call("item", { id: cur.id, change: "binned" }).catch(() => {});
+    else call("look_answer", { id: cur.id, v: look }).catch(() => {});
+    setSaved((n) => n + 1); next();
+  };
   const save = () => {
     if (!picked || !cur) return;
     call("set_date", { id: cur.id, date: picked }).catch(() => {});
@@ -64,7 +79,7 @@ export function WaitDates({ foods, ready, error, onSeeDishes, onClose }: {
             <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
               <Text style={s.loadText}>{`Pronto is cooking up ideas · ${pct}%`}</Text>
               {!done && (
-                <Pressable accessibilityRole="button" onPress={() => { foods.slice(i).forEach((f) => track("kitchen_prompt_skipped", { channel: "wait_screen", topic: "date", item: f.id, mode: "skip_all" })); setSkipped(true); }} style={({ focused }: any) => [{ minHeight: 44, justifyContent: "center" }, ring(focused)]}>
+                <Pressable accessibilityRole="button" onPress={() => { foods.slice(i).forEach((f) => track("kitchen_prompt_skipped", { channel: "wait_screen", topic: f.kind === "look" ? "look" : "date", item: f.id, mode: "skip_all" })); setSkipped(true); }} style={({ focused }: any) => [{ minHeight: 44, justifyContent: "center" }, ring(focused)]}>
                   <Text style={s.skip}>Skip all</Text>
                 </Pressable>
               )}
@@ -75,13 +90,15 @@ export function WaitDates({ foods, ready, error, onSeeDishes, onClose }: {
 
         <View style={{ gap: space(1.5) }}>
           <Text style={s.h1} accessibilityRole="header">While Pronto cooks,</Text>
-          <Text style={s.lead}>help it plan better: check the dates on {foods.length === 1 ? "1 pack" : `${foods.length} packs`}.</Text>
+          <Text style={s.lead}>{anyLook
+            ? `help it plan better: check ${foods.length === 1 ? "1 food" : `${foods.length} foods`}.`
+            : `help it plan better: check the dates on ${foods.length === 1 ? "1 pack" : `${foods.length} packs`}.`}</Text>
         </View>
 
         {!done && cur ? (
           <>
             <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
-              <View style={s.tag}><Text style={s.tagText}>▦  Expiry dates</Text></View>
+              <View style={s.tag}><Text style={s.tagText}>{isLook ? "◉  How it looks" : "▦  Expiry dates"}</Text></View>
               <View style={{ flexDirection: "row", gap: 5 }} importantForAccessibility="no">
                 {foods.map((f, n) => <View key={f.id} style={[s.dot, n === i && s.dotOn, n < i && s.dotDone]} />)}
               </View>
@@ -92,24 +109,51 @@ export function WaitDates({ foods, ready, error, onSeeDishes, onClose }: {
               <Text style={s.count}>{`${i + 1} of ${foods.length}`}</Text>
               <View style={{ padding: space(4) }}>
                 <Text style={s.food}>{cur.name}</Text>
-                <Text style={s.foodSub}>Tap the use-by date on its pack below</Text>
+                <Text style={s.foodSub}>{isLook ? (/s$/i.test(cur.name.trim()) ? "Bought loose, so there is no date on them" : "Bought loose, so there is no date on it") : "Tap the use-by date on its pack below"}</Text>
               </View>
             </View>
-            <Calendar key={cur.id} marked={cur.use_by} markStyle="dashed" selected={picked} onPick={setPicked} />
-            <Pressable accessibilityRole="button" accessibilityState={{ disabled: !picked }} disabled={!picked} onPress={save}
-              style={({ focused }: any) => [s.save, !picked && s.saveOff, ringRound(focused)]}>
-              <Text style={[s.saveText, !picked && { color: "#9AA69F" }]}>Save</Text>
-            </Pressable>
-            <View style={{ flexDirection: "row", justifyContent: "center", gap: space(2) }}>
-              <Pressable accessibilityRole="button" onPress={noHave} style={({ focused }: any) => [s.small, ring(focused)]}><Text style={s.smallText}>I don't have it</Text></Pressable>
-              <Pressable accessibilityRole="button" onPress={noDate} style={({ focused }: any) => [s.small, ring(focused)]}><Text style={s.smallText}>No date on it</Text></Pressable>
-            </View>
+            {isLook ? (
+              <>
+                <Text nativeID="lookq" style={s.question}>{cur.question}</Text>
+                <View accessibilityRole="radiogroup" aria-labelledby="lookq" style={{ gap: space(2) }}>
+                  {cur.options!.map((o) => {
+                    const on = look === o.v;
+                    return (
+                      <Pressable key={o.v} accessibilityRole="radio" accessibilityState={{ checked: on }} onPress={() => setLook(o.v)}
+                        style={({ focused }: any) => [s.opt, on && s.optOn, ring(focused)]}>
+                        <View style={[s.radio, on && s.radioOn]}>{on && <View style={s.radioDot} />}</View>
+                        <Text style={s.optText}>{o.label}</Text>
+                      </Pressable>
+                    );
+                  })}
+                </View>
+                <Pressable accessibilityRole="button" accessibilityState={{ disabled: !look }} disabled={!look} onPress={saveLook}
+                  style={({ focused }: any) => [s.save, !look && s.saveOff, ringRound(focused)]}>
+                  <Text style={[s.saveText, !look && { color: "#9AA69F" }]}>Save</Text>
+                </Pressable>
+                <View style={{ flexDirection: "row", justifyContent: "center" }}>
+                  <Pressable accessibilityRole="button" onPress={noHave} style={({ focused }: any) => [s.small, ring(focused)]}><Text style={s.smallText}>I don't have it</Text></Pressable>
+                </View>
+              </>
+            ) : (
+              <>
+                <Calendar key={cur.id} marked={cur.use_by} markStyle="dashed" selected={picked} onPick={setPicked} />
+                <Pressable accessibilityRole="button" accessibilityState={{ disabled: !picked }} disabled={!picked} onPress={save}
+                  style={({ focused }: any) => [s.save, !picked && s.saveOff, ringRound(focused)]}>
+                  <Text style={[s.saveText, !picked && { color: "#9AA69F" }]}>Save</Text>
+                </Pressable>
+                <View style={{ flexDirection: "row", justifyContent: "center", gap: space(2) }}>
+                  <Pressable accessibilityRole="button" onPress={noHave} style={({ focused }: any) => [s.small, ring(focused)]}><Text style={s.smallText}>I don't have it</Text></Pressable>
+                  <Pressable accessibilityRole="button" onPress={noDate} style={({ focused }: any) => [s.small, ring(focused)]}><Text style={s.smallText}>No date on it</Text></Pressable>
+                </View>
+              </>
+            )}
           </>
         ) : (
           <View style={s.doneCard} accessibilityLiveRegion="polite">
             <View style={s.doneTick}><Text style={s.doneTickText}>✓</Text></View>
-            <Text style={s.doneTitle}>{saved === 0 ? "No problem" : saved === 1 ? "1 date saved" : `${saved} dates saved`}</Text>
-            <Text style={s.doneLine}>{saved === 0 ? "Pronto keeps its guesses for now." : "Pronto plans with the real dates from now on. It counts for your streak."}</Text>
+            <Text style={s.doneTitle}>{saved === 0 ? "No problem" : anyLook ? (saved === 1 ? "1 food checked" : `${saved} foods checked`) : saved === 1 ? "1 date saved" : `${saved} dates saved`}</Text>
+            <Text style={s.doneLine}>{saved === 0 ? "Pronto keeps its guesses for now." : anyLook ? "Pronto plans with what you told it from now on. It counts for your streak." : "Pronto plans with the real dates from now on. It counts for your streak."}</Text>
           </View>
         )}
       </ScrollView>
@@ -144,6 +188,13 @@ const s = StyleSheet.create({
   save: { height: 56, borderRadius: 28, backgroundColor: "#0F5C36", alignItems: "center", justifyContent: "center" },
   saveOff: { backgroundColor: "#E4EAE6" },
   saveText: { fontFamily: font.bodyBold, fontSize: 16, color: "#FFFFFF" },
+  question: { fontFamily: font.bodyBold, fontSize: 17, lineHeight: 23, color: color.text },
+  opt: { minHeight: 56, borderRadius: 18, paddingVertical: space(2.5), paddingHorizontal: space(3.5), flexDirection: "row", alignItems: "center", gap: space(3), backgroundColor: "#FFFFFF", borderWidth: 1.5, borderColor: "#DCE4DF" },
+  optOn: { backgroundColor: "#E4F4EA", borderWidth: 2, borderColor: "#13703F" },
+  radio: { width: 22, height: 22, borderRadius: 11, borderWidth: 2, borderColor: "#9AA69F", alignItems: "center", justifyContent: "center" },
+  radioOn: { borderColor: "#13703F" },
+  radioDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: "#13703F" },
+  optText: { flex: 1, fontFamily: font.bodyBold, fontSize: 15, color: color.text },
   small: { minHeight: 44, justifyContent: "center", paddingHorizontal: space(3) },
   smallText: { fontFamily: font.bodyBold, fontSize: 13, color: "#3E4B44" },
   doneCard: { borderRadius: 26, backgroundColor: "#E4F4EA", padding: space(5), alignItems: "center", gap: space(2) },

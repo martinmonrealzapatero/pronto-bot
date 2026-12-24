@@ -121,6 +121,10 @@ export function photoFor(i: Item, size: "t" | "m" = "t"): ImageSourcePropType | 
   let own: ImageSourcePropType | null = null, len = 0;
   for (const [re, src] of PHOTOS) { const m = re.exec(i.name); if (m) { own = src; len = m[0].length; break; } }
   const key = online ? ingredientKey(i.name) : null;
+  // Big pictures (food sheet, waiting screen): the 600 px photo from the
+  // ingredient set when it names the food at least as closely, since the
+  // bundled hand-picked ones are small and look pixelated (Martin, 24 Dec).
+  if (size === "m" && key && KEY_LEN.get(i.name)! >= len) return { uri: `${PHOTO_BASE}/${key}/m.jpg` };
   if (own && (!key || KEY_LEN.get(i.name)! <= len + 3)) return own;
   return key ? { uri: `${PHOTO_BASE}/${key}/${size}.jpg` } : common();
 }

@@ -44,3 +44,14 @@ const poultry = categoryRule("raw_poultry", "prepacked_whole", "fridge")!;
 eq(categoryDays(poultry, 5), 2, "unknown prepacked poultry: never above 2");
 eq(categoryRule("none", "loose", "fridge"), null, "no category");
 console.log("opened ready meal", openedCategoryDays("chilled_ready_meals", "fridge"), "opened jarred sauce", openedCategoryDays("jarred_sauces", "fridge"));
+// Look questions for loose fruit and veg (24 Dec)
+import { lookFor, hasLook } from "../../supabase/functions/_shared/shelf-look.ts";
+import { lookUncertainty } from "../../supabase/functions/_shared/shelf-match.ts";
+const lk = lookFor("spinach", "Spinach")!;
+eq(lk.options.length, 3, "spinach look has 3 answers");
+console.log(lk.question, "|", lk.options.map((o) => o.label).join(" / "));
+console.log(lookFor("banana", "Bananas")!.options.map((o) => o.label).join(" / "));
+let missing = 0; for (const r of SHELF_ROWS) if (r[5] === "none" && r[0] <= 290 && r[7] === "whole_unopened" && !hasLook(r[1])) missing++;
+eq(missing, 0, "every loose produce row has a look question");
+const sp = findRow("spinach", "loose", "fridge", "SPINACI AL KG")!;
+console.log("look score spinach", lookUncertainty(sp), "vs prepacked chicken", uncertainty(chick, "raw_meat"));
