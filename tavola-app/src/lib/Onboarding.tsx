@@ -88,6 +88,8 @@ export const useOnboarding = () => {
 };
 
 // ---------------------------------------------------------------- shared pieces
+// The smallest a button may be: anything below 44 is missed often.
+const TAP = 44;
 function Btn({ label, onPress, disabled, kind = "dark", style }: { label: string; onPress: () => void; disabled?: boolean; kind?: "dark" | "green" | "mint" | "quiet"; style?: any }) {
   const bg = disabled ? "#E3EAE6" : kind === "dark" ? C.forest : kind === "green" ? C.green : kind === "mint" ? C.mint : "transparent";
   const fg = disabled ? C.faint : kind === "mint" ? C.forest : kind === "quiet" ? C.green : C.white;
@@ -175,10 +177,16 @@ function Join() {
         )}
         <Scale q="How much does throwing food away bother you?" value={waste} set={setWaste} />
         <Scale q="How much does deciding what to cook bother you?" value={deciding} set={setDeciding} />
-        <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: consent }} onPress={() => setConsent(!consent)} style={s.checkRow}>
-          <Check on={consent} />
-          <Text style={s.checkText}>I've read the <Text style={s.link} onPress={() => Linking.openURL(NOTICE)}>privacy notice</Text> and want to join the pilot</Text>
-        </Pressable>
+        <View>
+          <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: consent }} onPress={() => setConsent(!consent)} style={[s.checkRow, { minHeight: TAP }]}>
+            <Check on={consent} />
+            <Text style={s.checkText}>I've read the privacy notice and want to join the pilot</Text>
+          </Pressable>
+          {/* Its own line, so a tap anywhere on the row above ticks the box. */}
+          <Pressable accessibilityRole="link" onPress={() => Linking.openURL(NOTICE)} style={s.noticeRow}>
+            <Text style={[s.checkText, s.link]}>Read the privacy notice</Text>
+          </Pressable>
+        </View>
         <View style={s.helpCard}>
           <Text style={s.helpTitle}>It would help us out a lot</Text>
           <Text style={s.helpText}>Let Tavola note which screens you use and how long things take, so we know what to fix. Never what you type, your photos or anything about health. Turn it off any time in Profile.</Text>
@@ -207,7 +215,7 @@ const TIMES = [
 const TOOLS: [string, string][] = [["hob", "Stovetop"], ["oven", "Oven"], ["microwave", "Microwave"], ["air_fryer", "Air fryer"], ["blender", "Blender"], ["grill_pan", "Grill pan"], ["small_freezer", "Small freezer"], ["big_freezer", "Big freezer"]];
 // Kitchen basics: the app's own food photos (foods/ and ingredients/ in storage).
 const BASICS: [string, string, { uri: string }][] = [
-  ["olive_oil", "Olive oil", ing("olive_oil")], ["salt_pepper", "Salt & pepper", ing("black_peppercorns")], ["garlic", "Garlic", ing("garlic")],
+  ["olive_oil", "Olive oil", ing("olive_oil")], ["salt_pepper", "Salt, pepper", ing("black_peppercorns")], ["garlic", "Garlic", ing("garlic")],
   ["onions", "Onions", ing("onions")], ["rice", "Rice", ing("rice")], ["pasta", "Pasta", ing("spaghetti")],
   ["lemons", "Lemons", ing("lemons")], ["eggs", "Eggs", ing("eggs")], ["flour", "Flour", ing("wheat_flour")],
   ["passata", "Passata", food("passata")], ["spices", "Spices", ing("cumin_seeds")], ["chilli_flakes", "Chilli flakes", ing("dried_chilli_flakes")],
@@ -273,13 +281,13 @@ function Assessment({ onChef, onClose }: { onChef: (c: { key: string; name: stri
   return (
     <ScrollView style={{ flex: 1, backgroundColor: C.page }} contentContainerStyle={{ flexGrow: 1 }} keyboardShouldPersistTaps="handled">
       <View style={s.band} />
-      <View style={[s.column, { flex: 1, paddingTop: 52, gap: 14 }]}>
+      <View style={[s.column, { flex: 1, paddingTop: 45, gap: 14 }]}>
         <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
-          <Pressable accessibilityRole="button" accessibilityLabel={step === 1 && onClose ? "Close" : "Back"} disabled={step === 1 && !onClose} onPress={() => (step === 1 ? onClose?.() : setStep(step - 1))} style={{ padding: 4, opacity: step === 1 && !onClose ? 0.3 : 1 }}>
+          <Pressable accessibilityRole="button" accessibilityLabel={step === 1 && onClose ? "Close" : "Back"} disabled={step === 1 && !onClose} onPress={() => (step === 1 ? onClose?.() : setStep(step - 1))} style={{ minWidth: TAP, minHeight: TAP, justifyContent: "center", opacity: step === 1 && !onClose ? 0.3 : 1 }}>
             <Text style={{ color: C.mint, fontSize: 22, fontFamily: font.bodyBold }}>‹</Text>
           </Pressable>
           <View style={s.track}><View style={[s.trackFill, { width: `${Math.round((step / LAST) * 100)}%` as any }]} /></View>
-          <Pressable accessibilityRole="button" onPress={next}><Text style={{ color: C.mint, fontFamily: font.bodyBold, fontSize: 14 }}>Skip</Text></Pressable>
+          <Pressable accessibilityRole="button" onPress={next} style={{ minWidth: TAP, minHeight: TAP, alignItems: "flex-end", justifyContent: "center" }}><Text style={{ color: C.mint, fontFamily: font.bodyBold, fontSize: 14 }}>Skip</Text></Pressable>
         </View>
         <View style={{ gap: 6 }}>
           <Text style={s.eyebrow}>{step} of {LAST} · {m[0]}</Text>
@@ -390,9 +398,9 @@ function Assessment({ onChef, onClose }: { onChef: (c: { key: string; name: stri
                 );
               })}
             </View>
-            <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", paddingHorizontal: 4, marginTop: 8 }}>
+            <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", paddingHorizontal: 4 }}>
               <Text style={s.muted}>{a.basics.length} of {BASICS.length} ticked</Text>
-              <Pressable accessibilityRole="button" onPress={() => set({ basics: BASICS.map((b) => b[0]) })}><Text style={s.linkText}>I have all of these</Text></Pressable>
+              <Pressable accessibilityRole="button" onPress={() => set({ basics: BASICS.map((b) => b[0]) })} style={{ minHeight: TAP, justifyContent: "center" }}><Text style={s.linkText}>I have all of these</Text></Pressable>
             </View>
           </View>
         )}
@@ -464,10 +472,10 @@ function Assessment({ onChef, onClose }: { onChef: (c: { key: string; name: stri
               })}
             </View>
             {a.allergic && (
-              <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
+              <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
                 {ALLERGENS.map(([k, l]) => {
                   const on = a.allergies.includes(k);
-                  return <Pressable key={k} accessibilityRole="checkbox" accessibilityState={{ checked: on }} onPress={() => set({ allergies: toggle(a.allergies, k) as string[] })} style={[s.tag, on ? { backgroundColor: C.green } : { backgroundColor: C.white, borderWidth: 1.5, borderColor: C.line }]}><Text style={[s.tagText, on && { color: C.white }]}>{l}</Text></Pressable>;
+                  return <Pressable key={k} accessibilityRole="checkbox" accessibilityState={{ checked: on }} onPress={() => set({ allergies: toggle(a.allergies, k) as string[] })} style={[s.tag, s.tagTap, on ? { backgroundColor: C.green } : { backgroundColor: C.white, borderWidth: 1.5, borderColor: C.line }]}><Text style={[s.tagText, on && { color: C.white }]}>{l}</Text></Pressable>;
                 })}
               </View>
             )}
@@ -667,6 +675,7 @@ const s = StyleSheet.create({
   dot: { width: 22, height: 22, borderRadius: 11, borderWidth: 2 },
   checkRow: { flexDirection: "row", alignItems: "center", gap: 10, minHeight: 34 },
   checkText: { flex: 1, fontFamily: font.body, fontSize: 15, color: C.text, lineHeight: 20 },
+  noticeRow: { minHeight: TAP, flexDirection: "row", alignItems: "center", paddingLeft: 32 },
   link: { color: C.green, textDecorationLine: "underline", fontFamily: font.bodyBold },
   linkText: { fontFamily: font.bodyBold, fontSize: 14, color: C.green },
   error: { fontFamily: font.body, fontSize: 14, color: "#B42318" },
@@ -709,6 +718,7 @@ const s = StyleSheet.create({
   diet: { width: "48.5%", height: 46, borderRadius: 14, borderWidth: 1.5, flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 12 },
   dietText: { fontFamily: font.bodyBold, fontSize: 15, color: C.text },
   tag: { borderRadius: 999, backgroundColor: C.soft, paddingHorizontal: 12, paddingVertical: 7 },
+  tagTap: { minHeight: TAP, paddingHorizontal: 14, justifyContent: "center" },
   tagText: { fontFamily: font.bodyBold, fontSize: 13, color: C.green },
   segment: { flexDirection: "row", borderRadius: 14, borderWidth: 1.5, borderColor: C.line, overflow: "hidden" },
   segItem: { flex: 1, height: 44, alignItems: "center", justifyContent: "center", backgroundColor: C.white },
