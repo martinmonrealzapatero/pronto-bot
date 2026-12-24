@@ -42,28 +42,35 @@ const BASICS = new Set([
 ]);
 // The parts foods play. Two foods in the same group can stand in for each other.
 export const PARTS: Record<string, string[]> = {
-  "quick veg": ["courgette", "bell_pepper", "mushroom", "green_beans", "broccoli", "cauliflower", "peas", "aubergine", "fennel", "leek"],
-  "cooking greens": ["spinach", "cabbage", "rocket"],
-  "salad leaves": ["salad_leaves", "rocket", "spinach"],
-  "root veg": ["potato", "carrot", "pumpkin"],
+  "quick veg": ["courgette", "bell_pepper", "mushroom", "green_beans", "broccoli", "cauliflower", "peas", "aubergine", "fennel", "leek", "asparagus", "artichoke", "sweetcorn"],
+  "cooking greens": ["spinach", "cabbage", "rocket", "chard", "kale", "endive"],
+  "hearty greens": ["cabbage", "kale", "brussels_sprouts"],
+  "salad leaves": ["salad_leaves", "rocket", "spinach", "radicchio", "endive"],
+  "root veg": ["potato", "carrot", "pumpkin", "beetroot"],
   "soup base veg": ["carrot", "celery", "fennel", "leek"],
-  "crisp salad veg": ["cucumber", "fennel", "celery", "bell_pepper", "carrot"],
+  "crisp salad veg": ["cucumber", "fennel", "celery", "bell_pepper", "carrot", "radish"],
   "fresh tomato": ["tomato", "cherry_tomato"],
   "tomato sauce": ["passata", "chopped_tomatoes", "tomato", "cherry_tomato"],
   "fruit": ["apple", "orange", "strawberries", "kiwi", "banana"],
-  "white meat": ["chicken_breast", "chicken_thighs", "turkey", "pork_loin"],
-  "mince": ["minced_beef", "burger", "sausage"],
+  "white meat": ["chicken_breast", "chicken_thighs", "turkey", "pork_loin", "veal"],
+  "white meat on the bone": ["chicken_thighs", "rabbit"],
+  "red meat": ["beef_steak", "lamb"],
+  "sausages": ["sausage", "frankfurter"],
+  "ready plant protein": ["tofu", "tempeh", "seitan"],
+  "mince": ["minced_beef", "burger", "sausage", "meatballs"],
   "beef": ["beef_steak", "minced_beef"],
-  "fish": ["salmon", "white_fish", "prawns"],
+  "fish": ["salmon", "white_fish", "prawns", "swordfish", "tuna_steak"],
+  "shells": ["mussels", "clams"],
+  "tender seafood": ["squid", "cuttlefish", "prawns"],
   "ready fish": ["tuna_tin", "smoked_salmon"],
   "pulses": ["chickpeas", "beans", "lentils"],
   "cold cuts": ["ham", "prosciutto", "speck", "salami", "mortadella", "bresaola"],
   "cooking ham": ["pancetta", "speck", "ham", "sausage"],
-  "something creamy": ["ricotta", "soft_cheese", "mascarpone", "greek_yogurt", "yogurt", "cream"],
+  "something creamy": ["ricotta", "soft_cheese", "mascarpone", "greek_yogurt", "yogurt", "cream", "cottage_cheese"],
   "breakfast dairy": ["milk", "yogurt", "greek_yogurt"],
-  "melting cheese": ["mozzarella", "hard_cheese", "brie", "gorgonzola", "soft_cheese"],
+  "melting cheese": ["mozzarella", "hard_cheese", "brie", "gorgonzola", "soft_cheese", "scamorza"],
   "cheese on top": ["parmesan", "pecorino", "hard_cheese", "feta"],
-  "fresh cheese": ["feta", "mozzarella", "ricotta", "brie"],
+  "fresh cheese": ["feta", "mozzarella", "ricotta", "brie", "primo_sale"],
   "pasta": ["dry_pasta", "fresh_pasta", "gnocchi"],
   "grain": ["rice", "couscous"],
   "bread": ["bread", "sliced_bread", "flatbread"],
@@ -71,6 +78,10 @@ export const PARTS: Record<string, string[]> = {
 // In these kinds most veg is eaten raw, so cooking veg can't stand in.
 const RAW_KINDS = new Set(["salad", "sandwich", "wrap", "toast", "dip"]);
 const COOKED_PARTS = new Set(["quick veg", "cooking greens", "root veg", "soup base veg", "tomato sauce"]);
+// Tofu, tempeh and seitan can take the place of small pieces of meat or prawns, but only in dishes
+// where the sauce carries the flavour (Martin, 24 Dec: more dishes for tofu).
+const PLANT_FOR = new Set(["chicken_breast", "chicken_thighs", "turkey", "pork_loin", "beef_steak", "prawns"]);
+const PLANT_KINDS = new Set(["stir_fry", "curry", "noodles", "rice", "bowl", "skewers", "tacos"]);
 // Sauce can't stand in for a fresh tomato (the other way round is fine).
 const NEVER: Record<string, string[]> = { tomato: ["passata", "chopped_tomatoes"], cherry_tomato: ["passata", "chopped_tomatoes"] };
 export function standsFor(key: string, kind = ""): string[] {
@@ -79,6 +90,7 @@ export function standsFor(key: string, kind = ""): string[] {
     if (!keys.includes(key) || (RAW_KINDS.has(kind) && COOKED_PARTS.has(part))) continue;
     for (const k of keys) if (k !== key && !NEVER[key]?.includes(k)) out.add(k);
   }
+  if (PLANT_FOR.has(key) && PLANT_KINDS.has(kind)) ["tofu", "tempeh", "seitan"].forEach((k) => out.add(k));
   return [...out];
 }
 

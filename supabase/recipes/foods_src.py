@@ -1,4 +1,4 @@
-# Source of the 100 common fridge foods (step 2a). Generates foods.json (used by
+# Source of the common fridge foods (step 2a; 33 more on 24 Dec 2026, code X). Generates foods.json (used by
 # the recipe checker) and common-fridge-foods.md (project doc). Edit here only.
 # Source codes: WW Waste Watcher "Il caso Italia 2026"; IS Ismea / Ismea-NIQ 2025;
 # GR Sharp/The Grocer 4-country fridge survey (UK, FR, DE, ES); YG YouGov UK fridge poll;
@@ -38,6 +38,17 @@ FOODS = {
   ("kiwi","Kiwi",["SIM","REAL"],["kiwifruit"]),
   ("basil","Basil",["SIM"],["basilico"]),
   ("parsley","Parsley",["J"],["prezzemolo"]),
+  # 24 Dec: foods with an expiry row that no recipe could use (Martin).
+  ("asparagus","Asparagus",["X"],["asparagi"]),
+  ("artichoke","Artichokes",["X"],["artichoke","carciofi","carciofo","artichoke hearts"]),
+  ("radicchio","Radicchio",["X"],["treviso","trevigiano"]),
+  ("chard","Chard",["X"],["swiss chard","bietole","bietola","erbette","coste"]),
+  ("brussels_sprouts","Brussels sprouts",["X"],["cavoletti di bruxelles","cavolini di bruxelles","sprouts"]),
+  ("beetroot","Beetroot",["X"],["beetroots","beets","barbabietola","barbabietole","rape rosse"]),
+  ("sweetcorn","Sweetcorn",["X"],["corn","mais","corn on the cob","pannocchie"]),
+  ("endive","Endive (Belgian endive, escarole)",["X"],["belgian endive","chicory","escarole","indivia","scarola","indivia belga"]),
+  ("kale","Kale (cavolo nero)",["X"],["cavolo nero","black kale","tuscan kale","cavolo riccio"]),
+  ("radish","Radishes",["X"],["radish","ravanelli"]),
  ],
  "Dairy and eggs": [
   ("eggs","Eggs",["IS","YG","UKW","SIM","REAL"],["egg","uova","organic eggs"]),
@@ -53,9 +64,12 @@ FOODS = {
   ("cream","Cream",["UKW","SIM"],["cooking cream","panna","panna da cucina"]),
   ("soft_cheese","Soft cheese (stracchino, crescenza)",["IS","J"],["stracchino","crescenza","philadelphia","cream cheese"]),
   ("gorgonzola","Gorgonzola",["J"],["blue cheese"]),
-  ("hard_cheese","Sliced or hard cheese (cheddar, emmental)",["GR","UKW","SIM"],["cheddar","emmental","gouda","sliced cheese","provolone"]),
+  ("hard_cheese","Sliced or hard cheese (cheddar, emmental)",["GR","UKW","SIM"],["cheddar","emmental","gouda","sliced cheese","provolone","fontina","asiago"]),
   ("feta","Feta",["J"],[]),
   ("brie","Brie / camembert",["GR","SIM"],["camembert","taleggio"]),
+  ("scamorza","Scamorza / provola",["X"],["scamorza affumicata","smoked scamorza","provola affumicata","smoked provola"]),
+  ("cottage_cheese","Cottage cheese",["X"],["fiocchi di latte","jocca"]),
+  ("primo_sale","Primo sale",["X"],["primosale","primo sale cheese"]),
  ],
  "Meat and fish": [
   ("chicken_breast","Chicken breast",["IS","UKW","SIM"],["chicken slices","petto di pollo","fettine di pollo"]),
@@ -66,10 +80,26 @@ FOODS = {
   ("pork_loin","Pork loin or chops",["SIM"],["pork chops","lonza","braciole"]),
   ("sausage","Sausages",["SIM"],["salsiccia","pork sausages"]),
   ("turkey","Turkey slices",["IS","J"],["fesa di tacchino","turkey breast"]),
-  ("salmon","Salmon fillet",["IS","SIM"],["salmon","salmone"]),
-  ("white_fish","White fish (cod, hake, sea bream)",["IS","J"],["cod","merluzzo","hake","orata","branzino","sea bass"]),
+  ("salmon","Salmon fillet",["IS","SIM"],["salmon","salmone","salmon steak"]),
+  ("white_fish","White fish (cod, hake, sea bream)",["IS","J"],["cod","merluzzo","hake","orata","branzino","sea bass","sea bream","bream"]),
   ("prawns","Prawns",["SIM","REAL"],["gamberi","shrimp","prawn tails"]),
   ("tuna_tin","Tinned tuna",["SIM"],["tonno","tuna"]),
+  ("mussels","Mussels",["X"],["mussel","cozze"]),
+  ("clams","Clams",["X"],["clam","vongole"]),
+  ("squid","Squid",["X"],["calamari","calamaro","totani","squid rings"]),
+  ("octopus","Octopus",["X"],["polpo","polipo"]),
+  ("cuttlefish","Cuttlefish",["X"],["seppia","seppie","seppioline"]),
+  ("swordfish","Swordfish",["X"],["pesce spada","swordfish steak"]),
+  ("tuna_steak","Fresh tuna steak",["X"],["tuna steak","tonno fresco","trancio di tonno","fresh tuna"]),
+  ("anchovies","Fresh anchovies",["X"],["fresh anchovies","alici fresche","acciughe fresche","alici"]),
+  ("surimi","Surimi (crab sticks)",["X"],["crab sticks","bastoncini di surimi"]),
+  ("whole_chicken","Whole chicken",["X"],["pollo intero","galletto","whole raw chicken"]),
+  ("veal","Veal slices",["X"],["veal","vitello","fettine di vitello","veal escalope","veal cutlet"]),
+  ("lamb","Lamb chops or pieces",["X"],["lamb","agnello","lamb chop","lamb leg","lamb shoulder","lamb steak"]),
+  ("rabbit","Rabbit pieces",["X"],["rabbit","coniglio"]),
+  ("pork_ribs","Pork ribs",["X"],["ribs","spare ribs","costine","puntine","spuntature"]),
+  ("meatballs","Ready-made raw meatballs",["X"],["meatball","meatballs","polpette","polpettine"]),
+  ("meat_skewers","Mixed meat skewers",["X"],["meat skewer","chicken skewer","pork skewer","spiedini","arrosticini"]),
  ],
  "Deli": [
   ("ham","Cooked ham",["GR","UKW","SIM"],["prosciutto cotto","ham"]),
@@ -82,6 +112,10 @@ FOODS = {
   ("hummus","Hummus",["GR"],[]),
   ("olives","Olives",["GR"],["olive"]),
   ("smoked_salmon","Smoked salmon",["J"],["salmone affumicato"]),
+  ("frankfurter","Frankfurters (wurstel)",["X"],["frankfurters","wurstel","würstel","hot dog"]),
+  ("tofu","Tofu",["X"],["firm tofu","plain tofu","natural tofu","smoked tofu","silken tofu"]),
+  ("tempeh","Tempeh",["X"],[]),
+  ("seitan","Seitan",["X"],[]),
  ],
  "Fresh pasta and bread": [
   ("fresh_pasta","Fresh egg pasta (tagliatelle, lasagne sheets)",["SIM"],["tagliatelle","fettuccine","lasagne","pasta fresca"]),

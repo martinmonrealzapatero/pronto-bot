@@ -207,6 +207,7 @@
     "light"
    ],
    "foods": [
+    "tofu",
     "mushroom",
     "spinach",
     "rice",
@@ -214,7 +215,6 @@
     "garlic"
    ],
    "extras": [
-    "firm tofu",
     "ginger"
    ],
    "swaps": [
@@ -349,13 +349,13 @@
     "light"
    ],
    "foods": [
+    "tofu",
     "cabbage",
     "carrot",
     "mushroom",
     "garlic"
    ],
    "extras": [
-    "firm tofu",
     "gochujang",
     "spring onions"
    ],
@@ -785,6 +785,7 @@
     "smoky"
    ],
    "foods": [
+    "tofu",
     "bell_pepper",
     "courgette",
     "cucumber",
@@ -792,7 +793,6 @@
     "soy_sauce"
    ],
    "extras": [
-    "firm tofu",
     "peanut butter"
    ],
    "swaps": [
@@ -1079,11 +1079,10 @@
     "eggs",
     "carrot",
     "spinach",
-    "stock"
-   ],
-   "extras": [
+    "stock",
     "sweetcorn"
    ],
+   "extras": [],
    "swaps": [
     {
      "from": "chicken_breast",
@@ -1121,6 +1120,7 @@
     "quick"
    ],
    "foods": [
+    "tofu",
     "minced_beef",
     "peas",
     "rice",
@@ -1129,7 +1129,6 @@
     "leek"
    ],
    "extras": [
-    "firm tofu",
     "chilli bean paste",
     "ginger"
    ],
@@ -1169,15 +1168,14 @@
     "comfort"
    ],
    "foods": [
+    "tofu",
     "potato",
     "aubergine",
     "bell_pepper",
     "garlic",
     "soy_sauce"
    ],
-   "extras": [
-    "firm tofu"
-   ],
+   "extras": [],
    "swaps": [
     {
      "from": "potato",
@@ -1510,6 +1508,7 @@
     "spicy"
    ],
    "foods": [
+    "tempeh",
     "green_beans",
     "carrot",
     "rice",
@@ -1518,7 +1517,6 @@
     "garlic"
    ],
    "extras": [
-    "tempeh",
     "chilli"
    ],
    "swaps": [

@@ -106,7 +106,7 @@ R("georgian-ajapsandali","Georgian vegetable stew (ajapsandali)","georgian","Geo
   ["Fry the aubergine in oil until browned; lift out.","Soften the onion and pepper 6 minutes.","Add the potato, tomato and aubergine, cover and cook 25 minutes; finish with coriander."]),
 # Korean, Japanese, Indian, Thai
 R("korean-doenjang-stew","Korean soybean paste vegetable stew","korean","Korea","stew",25,"easy","simmer","warm cosy spicy",
-  "courgette potato mushroom onion","doenjang,tofu,chilli","",ALL,"soy gluten",
+  "tofu courgette potato mushroom onion","doenjang,chilli","",ALL,"soy gluten",
   ["Dissolve the doenjang in water and bring to a simmer.","Add the potato and onion for 8 minutes.","Add the courgette, mushrooms, tofu and chilli and simmer 8 minutes more."]),
 R("korean-braised-chicken","Korean soy-braised chicken (jjimdak)","korean","Andong","stew",40,"easy","simmer","warm comfort hearty",
   "chicken_thighs potato carrot soy_sauce sugar","glass noodles,chilli","",MEAT,"soy gluten",

@@ -16,7 +16,7 @@ R("vietnamese-chicken-cabbage-salad","Vietnamese chicken and cabbage salad","vie
   "chicken_breast cabbage carrot cucumber lemon","fish sauce,mint,peanuts","chicken_breast>prawns",HALAL,"fish peanuts tree_nuts",
   ["Poach the chicken in simmering water 15 minutes until cooked through, then shred it.","Shred the cabbage, carrot and cucumber finely.","Dress with fish sauce, lemon juice and a pinch of sugar.","Toss with the chicken, mint and crushed peanuts."]),
 R("vietnamese-lemongrass-tofu","Lemongrass tofu with broccoli and peppers","vietnamese","Southern Vietnam","stir_fry",20,"easy","pan","warm quick spicy light",
-  "broccoli bell_pepper soy_sauce garlic rice","tofu,lemongrass,chilli","broccoli>green_beans",ALL,"soy gluten",
+  "tofu broccoli bell_pepper soy_sauce garlic rice","lemongrass,chilli","broccoli>green_beans",ALL,"soy gluten",
   ["Cook the rice.","Fry cubes of tofu in a little oil until browned, 6 minutes; lift out.","Stir-fry the broccoli and pepper with garlic, lemongrass and chilli 5 minutes.","Return the tofu, add soy sauce and serve on the rice."]),
 R("vietnamese-prawn-summer-rolls","Prawn summer rolls","vietnamese","Southern Vietnam","wrap",25,"medium","boil","fresh cold light",
   "prawns cucumber carrot salad_leaves","rice paper,mint","prawns>chicken_breast",PRAWN,"crustaceans",

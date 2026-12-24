@@ -1,4 +1,4 @@
-# The 100 common fridge foods (Tavola, step 2a)
+# The common fridge foods (Tavola, step 2a)
 
 Built 2 Dec 2026 by Claude (project lead). There is no public ranked list of the foods people keep at home, so this one combines household surveys, purchase data and food-waste studies, weighted towards Italy and Europe and kept chain-agnostic. Foods marked **J** are Claude's judgement rather than survey data.
 
@@ -6,7 +6,7 @@ The recipe base uses these names (the `key`) for its key foods, so most kitchens
 
 Pilot receipts were not used: on 2 Dec only 1 real participant has receipts (the pilot starts after the holidays), so even a count would describe one person. Re-check after the first pilot weeks with aggregate counts only.
 
-## Produce (32)
+## Produce (42)
 
 | Food | Key | Sources |
 |---|---|---|
@@ -42,8 +42,18 @@ Pilot receipts were not used: on 2 Dec only 1 real participant has receipts (the
 | Kiwi | `kiwi` | SIM, REAL |
 | Basil | `basil` | SIM |
 | Parsley | `parsley` | **J** |
+| Asparagus | `asparagus` | X |
+| Artichokes | `artichoke` | X |
+| Radicchio | `radicchio` | X |
+| Chard | `chard` | X |
+| Brussels sprouts | `brussels_sprouts` | X |
+| Beetroot | `beetroot` | X |
+| Sweetcorn | `sweetcorn` | X |
+| Endive (Belgian endive, escarole) | `endive` | X |
+| Kale (cavolo nero) | `kale` | X |
+| Radishes | `radish` | X |
 
-## Dairy and eggs (16)
+## Dairy and eggs (19)
 
 | Food | Key | Sources |
 |---|---|---|
@@ -63,8 +73,11 @@ Pilot receipts were not used: on 2 Dec only 1 real participant has receipts (the
 | Sliced or hard cheese (cheddar, emmental) | `hard_cheese` | GR, UKW, SIM |
 | Feta | `feta` | **J** |
 | Brie / camembert | `brie` | GR, SIM |
+| Scamorza / provola | `scamorza` | X |
+| Cottage cheese | `cottage_cheese` | X |
+| Primo sale | `primo_sale` | X |
 
-## Meat and fish (12)
+## Meat and fish (28)
 
 | Food | Key | Sources |
 |---|---|---|
@@ -80,8 +93,24 @@ Pilot receipts were not used: on 2 Dec only 1 real participant has receipts (the
 | White fish (cod, hake, sea bream) | `white_fish` | IS, **J** |
 | Prawns | `prawns` | SIM, REAL |
 | Tinned tuna | `tuna_tin` | SIM |
+| Mussels | `mussels` | X |
+| Clams | `clams` | X |
+| Squid | `squid` | X |
+| Octopus | `octopus` | X |
+| Cuttlefish | `cuttlefish` | X |
+| Swordfish | `swordfish` | X |
+| Fresh tuna steak | `tuna_steak` | X |
+| Fresh anchovies | `anchovies` | X |
+| Surimi (crab sticks) | `surimi` | X |
+| Whole chicken | `whole_chicken` | X |
+| Veal slices | `veal` | X |
+| Lamb chops or pieces | `lamb` | X |
+| Rabbit pieces | `rabbit` | X |
+| Pork ribs | `pork_ribs` | X |
+| Ready-made raw meatballs | `meatballs` | X |
+| Mixed meat skewers | `meat_skewers` | X |
 
-## Deli (10)
+## Deli (14)
 
 | Food | Key | Sources |
 |---|---|---|
@@ -95,6 +124,10 @@ Pilot receipts were not used: on 2 Dec only 1 real participant has receipts (the
 | Hummus | `hummus` | GR |
 | Olives | `olives` | GR |
 | Smoked salmon | `smoked_salmon` | **J** |
+| Frankfurters (wurstel) | `frankfurter` | X |
+| Tofu | `tofu` | X |
+| Tempeh | `tempeh` | X |
+| Seitan | `seitan` | X |
 
 ## Fresh pasta and bread (8)
 
@@ -145,6 +178,7 @@ Pilot receipts were not used: on 2 Dec only 1 real participant has receipts (the
 - **UKW**: UK household waste poll (2,000 adults): bread, salad leaves, bananas, milk, lettuce, strawberries, cucumber, potatoes, tomatoes, eggs, carrots, mushrooms, ham, apples, cheese, onions, chicken, oranges, cream are the foods most often thrown away, so they are in most fridges.
 - **SIM**: Repo test kitchens (supabase/functions/tests/sim/specs.json): 96 realistic Milan grocery items.
 - **REAL**: Repo real kitchen (supabase/functions/tests/real/snapshot.json): one real pilot-style kitchen, 40 foods.
+- **X**: Added 24 Dec 2026 (Martin): foods people cook that the expiry table knew and no recipe could use.
 - **J**: Claude's judgement (not survey data): a common Italian or European household food the surveys above don't list by name.
 
 Links: Waste Watcher press release https://www.sprecozero.it/wp-content/uploads/2026/02/IL-CASO-ITALIA-2026-Waste-Watcher-3feb.pdf ; Ismea 2025 (via QuiFinanza) https://quifinanza.it/lifestyle/food-economy/consumo-prodotti-freschi-novembre-2025/938803/ ; Sharp survey (The Grocer) https://www.thegrocer.co.uk/comment-and-opinion/chilling-news/348162.article ; YouGov https://yougov.com/en-gb/articles/3835-whats-your-fridge ; UK waste poll https://www.edinburghnews.scotsman.com/read-this/british-homes-are-most-likely-to-bin-bread-salad-leaves-and-bananas-according-to-study-3857021

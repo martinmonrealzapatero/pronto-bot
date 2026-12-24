@@ -519,10 +519,10 @@
     "bell_pepper",
     "tomato",
     "salad_leaves",
-    "flatbread"
+    "flatbread",
+    "sweetcorn"
    ],
    "extras": [
-    "sweetcorn",
     "cumin"
    ],
    "swaps": [
@@ -1850,10 +1850,10 @@
     "potato",
     "carrot",
     "milk",
-    "leek"
+    "leek",
+    "sweetcorn"
    ],
    "extras": [
-    "sweetcorn",
     "smoked paprika"
    ],
    "swaps": [

@@ -1,145 +1,146 @@
 # Recipe base coverage
 
-652 recipes.
+760 recipes.
 
 ## Cuisines
 
-- italian: 191
-- french: 42
-- british: 39
-- mexican: 28
-- chinese: 27
-- american: 27
-- japanese: 21
-- middle_eastern: 21
-- greek: 21
-- spanish: 21
-- scandinavian: 21
-- indian: 18
-- north_african: 17
-- turkish: 16
+- italian: 232
+- french: 50
+- british: 43
+- american: 34
+- chinese: 31
+- mexican: 30
+- spanish: 27
+- japanese: 26
+- greek: 25
+- scandinavian: 23
+- middle_eastern: 22
+- turkish: 21
+- german: 20
+- indian: 19
+- north_african: 19
+- thai: 16
 - korean: 15
-- thai: 14
-- german: 14
-- vietnamese: 13
+- vietnamese: 14
 - irish: 9
 - persian: 8
+- portuguese: 8
+- central_european: 8
+- indonesian: 7
 - filipino: 7
 - georgian: 7
-- portuguese: 7
-- indonesian: 6
 - caribbean: 6
+- brazilian: 6
 - argentinian: 6
-- central_european: 6
+- eastern_european: 6
 - peruvian: 5
-- brazilian: 5
 - ethiopian: 5
 - west_african: 5
-- eastern_european: 4
 
 ## Moods (requests)
 
 - cold: 45
-- comfort: 146
-- cosy: 98
-- creamy: 44
-- crunchy: 40
-- festive: 24
-- filling: 49
-- fresh: 143
-- hearty: 80
-- high_protein: 81
-- light: 138
-- quick: 257
-- smoky: 29
-- spicy: 65
+- comfort: 162
+- cosy: 101
+- creamy: 48
+- crunchy: 48
+- festive: 28
+- filling: 57
+- fresh: 161
+- hearty: 101
+- high_protein: 97
+- light: 170
+- quick: 304
+- smoky: 39
+- spicy: 68
 - sweet: 48
-- warm: 523
-- zesty: 46
+- warm: 613
+- zesty: 51
 
-## Balanced (score 7+): 486 of 652 (74%, target 40%+)
+## Balanced (score 7+): 574 of 760 (75%, target 40%+)
 
-- quick: 184 balanced of 257
-- light: 124 balanced of 138
-- comfort: 87 balanced of 146
-- spicy: 51 balanced of 65
-- warm: 375 balanced of 523
-- fresh: 126 balanced of 143
-- american: 22 balanced of 27
+- quick: 224 balanced of 304
+- light: 152 balanced of 170
+- comfort: 100 balanced of 162
+- spicy: 54 balanced of 68
+- warm: 445 balanced of 613
+- fresh: 144 balanced of 161
+- american: 28 balanced of 34
 - argentinian: 4 balanced of 6
-- brazilian: 4 balanced of 5
-- british: 22 balanced of 39
+- brazilian: 4 balanced of 6
+- british: 26 balanced of 43
 - caribbean: 4 balanced of 6
-- central_european: 6 balanced of 6
-- chinese: 21 balanced of 27
-- eastern_european: 4 balanced of 4
+- central_european: 7 balanced of 8
+- chinese: 25 balanced of 31
+- eastern_european: 6 balanced of 6
 - ethiopian: 4 balanced of 5
 - filipino: 6 balanced of 7
-- french: 27 balanced of 42
+- french: 33 balanced of 50
 - georgian: 5 balanced of 7
-- german: 11 balanced of 14
-- greek: 16 balanced of 21
-- indian: 16 balanced of 18
-- indonesian: 6 balanced of 6
+- german: 17 balanced of 20
+- greek: 20 balanced of 25
+- indian: 17 balanced of 19
+- indonesian: 7 balanced of 7
 - irish: 8 balanced of 9
-- italian: 123 balanced of 191
-- japanese: 17 balanced of 21
+- italian: 155 balanced of 232
+- japanese: 22 balanced of 26
 - korean: 15 balanced of 15
-- mexican: 23 balanced of 28
-- middle_eastern: 17 balanced of 21
-- north_african: 15 balanced of 17
+- mexican: 26 balanced of 30
+- middle_eastern: 18 balanced of 22
+- north_african: 15 balanced of 19
 - persian: 6 balanced of 8
 - peruvian: 4 balanced of 5
-- portuguese: 7 balanced of 7
-- scandinavian: 18 balanced of 21
-- spanish: 17 balanced of 21
-- thai: 12 balanced of 14
-- turkish: 12 balanced of 16
-- vietnamese: 9 balanced of 13
+- portuguese: 8 balanced of 8
+- scandinavian: 20 balanced of 23
+- spanish: 21 balanced of 27
+- thai: 14 balanced of 16
+- turkish: 14 balanced of 21
+- vietnamese: 10 balanced of 14
 - west_african: 5 balanced of 5
 
 ## Kinds
 
-- soup: 54
-- stew: 51
-- salad: 47
-- meat_plate: 41
-- pasta: 41
-- toast: 41
-- fish_plate: 38
-- eggs: 28
+- stew: 66
+- salad: 60
+- soup: 60
+- meat_plate: 50
+- pasta: 50
+- toast: 44
+- fish_plate: 42
+- eggs: 29
+- rice: 27
+- bowl: 27
+- omelette: 25
+- stir_fry: 24
 - porridge: 24
-- omelette: 23
-- rice: 22
-- stir_fry: 21
-- bowl: 20
-- legumes: 18
-- curry: 17
+- legumes: 21
+- curry: 19
+- tray_bake: 19
+- roast: 16
 - pancakes: 15
-- tray_bake: 14
-- roast: 12
+- wrap: 12
+- skewers: 11
 - sandwich: 11
-- wrap: 9
+- gratin: 11
+- risotto: 10
 - flatbread: 9
-- skewers: 8
-- gratin: 8
-- risotto: 8
+- meatballs: 8
+- tacos: 7
 - filled_pasta: 7
 - gnocchi: 7
-- tacos: 6
-- meatballs: 6
+- noodles: 6
 - pie: 6
-- noodles: 5
 - dip: 5
 - pizza: 5
 - tart: 5
 - dessert: 5
+- fritters: 4
 - quesadilla: 4
 - dumplings: 4
-- fritters: 3
 - cutlet: 3
 - burger: 1
+- grill: 1
 
 ## Common foods (recipes using each; target 4+)
 
-100 of 100 foods are in 4 or more recipes. Gaps first: 
+110 of 133 foods are in 4 or more recipes. Gaps first: artichoke (3), radicchio (3), chard (3), brussels_sprouts (3), beetroot (3), endive (3), radish (3), scamorza (3), cottage_cheese (2), primo_sale (2), clams (2), squid (3), octopus (2), cuttlefish (2), swordfish (2), tuna_steak (2), whole_chicken (3), veal (3), rabbit (2), pork_ribs (2), meatballs (2), frankfurter (3), seitan (3)

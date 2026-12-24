@@ -17,11 +17,14 @@ const ALLERGENS: Record<string, string[]> = {
     "cereal", "oat", "avena", "fusilli", "penna", "farfalle", "tortiglioni", "spaghetti", "lasagne", "toast",
     // Usually made with wheat, though the name doesn't say so.
     "soy sauce", "salsa di soia", "teriyaki", "seitan", "bulgur", "malt", "malto", "noodle", "udon", "panko",
-    "stock cube", "bouillon", "dado", "gravy", "roux",
+    "stock cube", "bouillon", "dado", "gravy", "roux", "surimi", "crab stick", "polpett",
   ],
-  eggs: ["egg", "uova", "uovo", "mayonnaise", "maionese", "carbonara", "frittata", "omelette", "ravioli", "tortellini", "margherite"],
-  fish: ["fish", "pesce", "salmon", "salmone", "tuna", "tonno", "cod", "merluzzo", "anchov", "acciug", "sardin", "trout", "trota", "branzino", "orata", "sea bass"],
-  crustaceans: ["shrimp", "prawn", "gamber", "crab", "granchio", "lobster", "astice", "aragosta", "scampi", "shellfish"],
+  eggs: ["egg", "uova", "uovo", "mayonnaise", "maionese", "carbonara", "frittata", "omelette", "ravioli", "tortellini", "margherite", "surimi", "crab stick", "polpett"],
+  fish: ["fish", "pesce", "salmon", "salmone", "tuna", "tonno", "cod", "merluzzo", "anchov", "acciug", "sardin", "trout", "trota", "branzino", "orata", "sea bass",
+    // 24 Dec 2026: names the list missed (found when squid, swordfish and others joined the cookbook).
+    "alici", "bream", "spigola", "sgombro", "mackerel", "nasell", "hake", "sogliol", "platess", "haddock", "halibut", "herring", "aringa",
+    "baccal", "stoccafiss", "bottarga", "caviar", "surimi", "crab stick"],
+  crustaceans: ["shrimp", "prawn", "gamber", "crab", "granchio", "lobster", "astice", "aragosta", "scampi", "shellfish", "mazzancoll", "langoust", "crayfish", "surimi"],
   // Dishes usually made with peanuts count too (found in testing, 11 November:
   // a satay answer reached a simulated peanut-allergic person).
   peanuts: ["peanut", "arachid", "groundnut", "satay", "gado gado", "kung pao", "pad thai"],
@@ -34,13 +37,18 @@ const ALLERGENS: Record<string, string[]> = {
     "milk", "latte", "cheese", "formaggio", "butter", "burro", "cream", "panna", "yoghurt", "yogurt", "skyr",
     "mozzarella", "parmigiano", "parmesan", "grana", "ricotta", "mascarpone", "pecorino", "gorgonzola", "stracchino",
     "besciamella", "bechamel", "pesto", "ravioli", "tortellini", "margherite", "biancapra", "goat",
+    // 24 Dec 2026: cheeses named without the word cheese.
+    "feta", "brie", "camembert", "cheddar", "emment", "gouda", "edam", "fontina", "asiago", "provol", "scamorz", "taleggio", "burrat",
+    "stracciatell", "crescenza", "robiola", "philadelphia", "quark", "kefir", "primo sale", "primosale", "fiocchi di latte", "jocca",
+    "caciott", "caciocavall", "halloumi", "squacqueron", "tiramis", "gelato", "polpett",
   ],
   sesame: ["sesame", "sesamo", "tahini"],
   celery: ["celery", "sedano", "minestrone", "soffritto", "broth", "brodo", "soup", "zuppa"],
   mustard: ["mustard", "senape"],
   sulphites: ["wine", "vino", "vinegar", "aceto", "sulphite", "solfit", "dried apricot", "albicocche secche"],
   lupin: ["lupin"],
-  molluscs: ["mussel", "cozze", "clam", "vongole", "squid", "calamar", "octopus", "polpo", "oyster", "ostric", "scallop", "capesante"],
+  molluscs: ["mussel", "cozze", "clam", "vongole", "squid", "calamar", "octopus", "polpo", "oyster", "ostric", "scallop", "capesante",
+    "cuttlefish", "seppi", "totan", "moscardin", "polipo", "mitili"],
 };
 
 // Form option text (lower case) to allergen key.
@@ -54,8 +62,9 @@ const MEAT = [
   "chicken", "pollo", "beef", "manzo", "scottona", "pork", "maiale", "ham", "prosciutto", "salami", "bacon", "pancetta",
   "guanciale", "sausage", "salsiccia", "mince", "trita", "macinat", "tartare", "veal", "vitello", "lamb", "agnello",
   "turkey", "tacchino", "meat", "carne", "bolognese", "ragù", "ragu", "wings", "speck", "mortadella", "bresaola", "lard", "strutto",
+  "rabbit", "coniglio", "pork rib", "spare rib", "costine", "puntine", "spuntatur", "frankfurt", "wurstel", "würstel", "hot dog", "bratwurst", "chorizo", "nduja", "coppa", "duck", "anatra", "meatball", "polpett", "arrosticin", "bistecc", "hamburger", "galletto", "abbacchio",
 ];
-const PORK = ["pork", "maiale", "ham", "prosciutto", "salami", "bacon", "pancetta", "guanciale", "speck", "mortadella", "coppa", "lard", "strutto", "wurstel"];
+const PORK = ["pork", "maiale", "ham", "prosciutto", "salami", "bacon", "pancetta", "guanciale", "speck", "mortadella", "coppa", "lard", "strutto", "wurstel", "würstel", "frankfurt", "hot dog", "bratwurst", "pork rib", "spare rib", "costine", "puntine", "spuntatur", "sausage", "salsicc", "chorizo", "nduja", "porchetta", "lonza"];
 const ALCOHOL = ["wine", "vino", "beer", "birra", "rum", "liqueur", "liquore"];
 
 // Diet options: kosher is simplified to pork and shellfish (a pilot limit).

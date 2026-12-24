@@ -1,7 +1,7 @@
 // Behaviour tests and stability check for _shared/scoring.ts (Martin, 2 Dec: "test them").
 // Run: node --experimental-strip-types tools/scoring/scoring.test.ts
 // Every number printed here is computed; nothing is typed in by hand.
-import { balanceScore, choose, DEFAULT_SCORING, needs, quickMinutes, timeLimit, type Candidate, type Context, type Scoring, type Tags } from "../../supabase/functions/_shared/scoring.ts";
+import { balanceScore, choose, DEFAULT_SCORING, lovedCuisines, needs, withGoals, quickMinutes, timeLimit, type Candidate, type Context, type Scoring, type Tags } from "../../supabase/functions/_shared/scoring.ts";
 
 let failed = 0;
 const ok = (cond: boolean, what: string) => { console.log(`${cond ? "PASS" : "FAIL"}  ${what}`); if (!cond) failed++; };
@@ -43,7 +43,7 @@ ok(timeLimit({ typed: 12, quick: true, usual: 45 }) === 12 && timeLimit({ quick:
 console.log("\n# Health only ever helps, and the request wins");
 const avgBalance = (xs: Candidate[]) => xs.reduce((a, x) => a + balanceScore(x.tags), 0) / xs.length;
 {
-  const noHealth: Scoring = { ...DEFAULT_SCORING, weights: { ...DEFAULT_SCORING.weights, health: 0 } };
+  const noHealth: Scoring = { ...DEFAULT_SCORING, balancedMin: 0, weights: { ...DEFAULT_SCORING.weights, health: 0 } };
   for (const share of [0.2, 0.55, 0.8, 1.0]) {
     const withH = choose(base, ctx({ week: week(share) })).picked;
     const without = choose(base, ctx({ week: week(share) }), 3, noHealth).picked;
@@ -63,7 +63,7 @@ const avgBalance = (xs: Candidate[]) => xs.reduce((a, x) => a + balanceScore(x.t
   const nReq = needs(ctx({ typedRequest: true, mood: "custom", week: week(0.2) }));
   const nAny = needs(ctx({ week: week(0.2) }));
   ok(nReq.health === nAny.health / 2, `a typed request halves the health need (${nAny.health} → ${nReq.health})`);
-  ok(needs(ctx({ week: week(1.0) })).health === 2, "a fully balanced week: health need stays at its floor of 2 (never negative)");
+  ok(needs(ctx({ week: week(1.0) })).health === DEFAULT_SCORING.healthFloor, `a fully balanced week: health need stays at its floor (${DEFAULT_SCORING.healthFloor}, never negative)`);
 }
 
 console.log("\n# Use-up keeps its large weight");
@@ -75,6 +75,22 @@ console.log("\n# Use-up keeps its large weight");
   ok(r.picked[0].title === "Idea A", "a food expiring today beats an otherwise equal idea that's more varied and new");
 }
 
+console.log("\n# Onboarding answers (24 Dec)");
+{
+  const V = (t: string, kind: string, cu: string, tags: Tags, days: (number | null)[] = [3], difficulty = "easy") => ({ ...C(t, 20, kind, cu, t, tags, days), difficulty });
+  const ok3 = T(2, "poultry", "refined"), poor = T(0, "processed", "refined", true);
+  const thai = V("Thai bowl", "bowl", "thai", ok3), greek = V("Greek plate", "meat_plate", "greek", ok3);
+  const one = (o: Partial<Context>, xs = [greek, thai]) => choose(xs, ctx({ week: [], ...o }), 1).picked[0].title;
+  ok(one({ loved: lovedCuisines(["asian"]) }) === "Thai bowl" && one({ loved: lovedCuisines(["mediterranean"]) }) === "Greek plate", "a cuisine they love wins between equal dishes");
+  ok(needs(ctx({ loved: ["thai"], specific: true })).cuisine === 0, "asking for something specific switches the loved-cuisine points off");
+  ok(needs(ctx({ loved: ["thai"], ratings: 10 })).cuisine === 5, "after 10 ratings the onboarding cuisines count half");
+  const four = [V("Burger", "burger", "american", poor, [1]), V("Pizza", "pizza", "italian", poor, [1]), V("Hot dog", "sandwich", "american", poor, [1]), V("Lentil soup", "soup", "french", T(2, "plant", "whole")), V("Fish and veg", "fish_plate", "greek", T(2, "fish", "none"))];
+  const n = (s: Scoring) => choose(four, ctx({ week: [], urgentDays: [1, 3] }), 3, s).picked.filter((x) => balanceScore(x.tags) >= 7).length;
+  ok(n(DEFAULT_SCORING) >= 1 && n(withGoals(DEFAULT_SCORING, ["healthier"])) >= 2, `balanced dishes shown: ${n(DEFAULT_SCORING)} normally, ${n(withGoals(DEFAULT_SCORING, ["healthier"]))} with the healthier goal`);
+  const today = four.slice(0, 2).map((x) => ({ ...x, foodsDays: [0] })).concat(four.slice(2) as any);
+  const r = choose(today as any, ctx({ week: [], urgentDays: [0, 3] }), 3, withGoals(DEFAULT_SCORING, ["healthier"])).picked;
+  ok(r.filter((x) => x.usesToday).length >= 2, "the healthier goal never takes away the 2 dishes that use food expiring today");
+}
 console.log("\n# Stability: each weight moved ±20%, do the shown ideas change?");
 const scenarios: [string, Candidate[], Context][] = [
   ["1 ordinary Anything", base, ctx({})],

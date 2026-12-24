@@ -38,6 +38,9 @@ const SAY: Record<string, string> = {
   couscous: "couscous", oats: "oat|porridge|granola", olives: "olive", pumpkin: "pumpkin|squash|zucca",
   strawberries: "strawberr", kiwi: "kiwi", banana: "banana", apple: "apple", orange: "orange", avocado: "avocado|guacamole",
   pesto: "pesto", jam: "jam|marmalade|confettura", cabbage: "cabbage|cavolo|slaw|kimchi|sauerkraut",
+  tofu: "tofu", tempeh: "tempeh", seitan: "seitan", kale: "kale|cavolo nero", chard: "chard|bietol", squid: "squid|calamar", meatballs: "meatball|polpett",
+  whole_chicken: "chicken", tuna_steak: "tuna", pork_ribs: "rib", meat_skewers: "skewer|spiedin", frankfurter: "frankfurt|wurstel|hot dog",
+  scamorza: "scamorza|provola", brussels_sprouts: "sprout", sweetcorn: "corn", surimi: "surimi|crab stick", endive: "endive|escarole|chicory",
   cauliflower: "cauliflower|cavolfiore", broccoli: "broccoli", spinach: "spinach|spinaci",
 };
 const norm = (s: string) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");

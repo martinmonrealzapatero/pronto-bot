@@ -75,7 +75,7 @@ R("fish-finger-sandwich","Crispy fish sandwich with peas","british","England","s
   "white_fish breadcrumbs eggs flour sliced_bread mayonnaise salad_leaves","","",PESC,"fish gluten eggs",
   ["Cut the fish into fingers; dip in flour, egg and breadcrumbs.","Fry 3 minutes a side until golden and the fish flakes easily.","Fill buttered bread with leaves, shop-bought (pasteurised) mayonnaise and the fish."],"fish_finger_sandwich"),
 R("jacket-potato-tuna","Jacket potato with tuna and sweetcorn","british","England","roast",60,"easy","oven","warm comfort filling",
-  "potato tuna_tin mayonnaise salad_leaves","sweetcorn","tuna_tin>beans",PESC,"fish eggs",
+  "potato tuna_tin mayonnaise salad_leaves sweetcorn","","tuna_tin>beans",PESC,"fish eggs",
   ["Bake the potatoes at 200°C for 55 minutes until soft inside.","Mix tuna, sweetcorn and shop-bought (pasteurised) mayonnaise.","Split the potatoes and fill; serve with leaves."],"jacket_potato"),
 R("sausage-mash-onion-gravy","Sausages and mash with onion gravy","british","England","meat_plate",40,"easy","pan","warm comfort hearty filling",
   "sausage potato onion butter milk stock","","",NONE,"milk gluten celery",

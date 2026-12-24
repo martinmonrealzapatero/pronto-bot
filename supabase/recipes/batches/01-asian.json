@@ -996,12 +996,12 @@
     "quick"
    ],
    "foods": [
+    "tofu",
     "spinach",
     "mushroom"
    ],
    "extras": [
-    "miso paste",
-    "tofu"
+    "miso paste"
    ],
    "swaps": [
     {
@@ -1391,13 +1391,13 @@
     "cosy"
    ],
    "foods": [
+    "tofu",
     "courgette",
     "onion",
     "mushroom",
     "eggs"
    ],
    "extras": [
-    "tofu",
     "gochugaru"
    ],
    "swaps": [],

@@ -1,0 +1,4798 @@
+{
+ "recipes": [
+  {
+   "id": "tofu-crispy-garlic-broccoli",
+   "title": "Golden tofu with garlic broccoli and rice",
+   "cuisine": "chinese",
+   "region": "China",
+   "kind": "stir_fry",
+   "minutes": 25,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "warm",
+    "light",
+    "high_protein"
+   ],
+   "foods": [
+    "tofu",
+    "broccoli",
+    "rice",
+    "soy_sauce",
+    "garlic"
+   ],
+   "extras": [
+    "sesame seeds"
+   ],
+   "swaps": [
+    {
+     "from": "broccoli",
+     "to": "green_beans"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "vegan",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "gluten",
+    "sesame",
+    "soy"
+   ],
+   "steps": [
+    "Boil the rice.",
+    "Press the tofu dry with kitchen paper, cut it into cubes and brown in a little oil over medium-high heat for 8 minutes, turning; lift out.",
+    "Cook the broccoli florets in the same pan with a splash of water, covered, for 4 minutes.",
+    "Add the garlic for 1 minute, return the tofu with the soy sauce and toss for 1 minute.",
+    "Serve over the rice with the sesame seeds."
+   ],
+   "photo_key": "tofu_crispy_garlic_broccoli"
+  },
+  {
+   "id": "tofu-tomato-basil-pasta",
+   "title": "Pasta with crumbled tofu and tomato ragù",
+   "cuisine": "italian",
+   "region": "Italy",
+   "kind": "pasta",
+   "minutes": 25,
+   "difficulty": "easy",
+   "technique": "simmer",
+   "moods": [
+    "warm",
+    "comfort",
+    "filling"
+   ],
+   "foods": [
+    "tofu",
+    "dry_pasta",
+    "passata",
+    "carrot",
+    "onion",
+    "garlic"
+   ],
+   "extras": [
+    "oregano"
+   ],
+   "swaps": [
+    {
+     "from": "passata",
+     "to": "chopped_tomatoes"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "vegan",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "gluten",
+    "soy"
+   ],
+   "steps": [
+    "Cook the finely chopped onion and carrot in oil for 6 minutes until soft.",
+    "Crumble in the tofu with your fingers, add the garlic and brown for 5 minutes.",
+    "Add the passata and oregano and simmer gently for 10 minutes.",
+    "Boil the pasta following the packet, drain and toss with the sauce."
+   ],
+   "photo_key": "tofu_tomato_basil_pasta"
+  },
+  {
+   "id": "tofu-scramble-peppers-toast",
+   "title": "Tofu scramble with peppers and spinach on toast",
+   "cuisine": "american",
+   "region": "California",
+   "kind": "toast",
+   "minutes": 12,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "warm",
+    "quick",
+    "high_protein"
+   ],
+   "foods": [
+    "tofu",
+    "bell_pepper",
+    "spinach",
+    "bread"
+   ],
+   "extras": [
+    "turmeric"
+   ],
+   "swaps": [
+    {
+     "from": "spinach",
+     "to": "rocket"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "vegan",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "gluten",
+    "soy"
+   ],
+   "steps": [
+    "Cook the diced pepper in oil over medium heat for 4 minutes.",
+    "Crumble in the tofu, add a pinch of turmeric and salt and cook for 4 minutes.",
+    "Stir in the spinach until it wilts.",
+    "Spoon onto toasted wholegrain bread."
+   ],
+   "photo_key": "tofu_scramble_peppers_toast"
+  },
+  {
+   "id": "tofu-chickpea-spinach-curry",
+   "title": "Tofu, chickpea and spinach curry",
+   "cuisine": "indian",
+   "region": "North India",
+   "kind": "curry",
+   "minutes": 30,
+   "difficulty": "easy",
+   "technique": "simmer",
+   "moods": [
+    "warm",
+    "spicy",
+    "filling"
+   ],
+   "foods": [
+    "tofu",
+    "chickpeas",
+    "spinach",
+    "chopped_tomatoes",
+    "onion",
+    "rice"
+   ],
+   "extras": [
+    "curry powder"
+   ],
+   "swaps": [
+    {
+     "from": "chickpeas",
+     "to": "lentils"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "vegan",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "soy"
+   ],
+   "steps": [
+    "Boil the rice.",
+    "Soften the chopped onion in oil for 5 minutes, then stir in the curry powder for 30 seconds.",
+    "Add the tomatoes and drained chickpeas and simmer for 10 minutes.",
+    "Add cubes of tofu and the spinach and simmer for 4 minutes.",
+    "Serve with the rice."
+   ],
+   "photo_key": "tofu_chickpea_spinach_curry"
+  },
+  {
+   "id": "tofu-coconut-pumpkin-curry",
+   "title": "Thai-style tofu and pumpkin curry",
+   "cuisine": "thai",
+   "region": "Thailand",
+   "kind": "curry",
+   "minutes": 30,
+   "difficulty": "easy",
+   "technique": "simmer",
+   "moods": [
+    "warm",
+    "creamy",
+    "spicy"
+   ],
+   "foods": [
+    "tofu",
+    "pumpkin",
+    "green_beans",
+    "rice"
+   ],
+   "extras": [
+    "coconut milk",
+    "red curry paste"
+   ],
+   "swaps": [
+    {
+     "from": "pumpkin",
+     "to": "carrot"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "crustaceans",
+    "fish",
+    "milk",
+    "soy",
+    "tree_nuts"
+   ],
+   "steps": [
+    "Boil the rice.",
+    "Fry the curry paste in a little oil for 1 minute and pour in the coconut milk with a splash of water.",
+    "Add small cubes of pumpkin and simmer for 10 minutes.",
+    "Add the green beans and cubes of tofu and simmer for 6 minutes until everything is tender.",
+    "Serve over the rice."
+   ],
+   "photo_key": "tofu_coconut_pumpkin_curry"
+  },
+  {
+   "id": "tofu-sticky-ginger-carrot-bowl",
+   "title": "Sticky ginger tofu bowl with carrot and cucumber",
+   "cuisine": "japanese",
+   "region": "Japan",
+   "kind": "bowl",
+   "minutes": 25,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "fresh",
+    "light",
+    "high_protein"
+   ],
+   "foods": [
+    "tofu",
+    "rice",
+    "carrot",
+    "cucumber",
+    "soy_sauce",
+    "honey"
+   ],
+   "extras": [
+    "ginger"
+   ],
+   "swaps": [
+    {
+     "from": "cucumber",
+     "to": "radish"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "gluten",
+    "soy"
+   ],
+   "steps": [
+    "Boil the rice.",
+    "Brown thick slices of dried tofu in oil for 4 minutes a side.",
+    "Mix the soy sauce, honey and grated ginger, pour over the tofu and let it bubble for 1 minute until sticky.",
+    "Serve over the rice with grated carrot and sliced cucumber."
+   ],
+   "photo_key": "tofu_sticky_ginger_carrot_bowl"
+  },
+  {
+   "id": "tofu-mushroom-leek-noodles",
+   "title": "Noodles with tofu, mushrooms and leek",
+   "cuisine": "chinese",
+   "region": "China",
+   "kind": "noodles",
+   "minutes": 20,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "warm",
+    "quick",
+    "filling"
+   ],
+   "foods": [
+    "tofu",
+    "mushroom",
+    "leek",
+    "soy_sauce",
+    "garlic"
+   ],
+   "extras": [
+    "wheat noodles"
+   ],
+   "swaps": [
+    {
+     "from": "leek",
+     "to": "cabbage"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "vegan",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "gluten",
+    "soy"
+   ],
+   "steps": [
+    "Cook the noodles following the packet and drain.",
+    "Brown cubes of dried tofu in oil for 6 minutes; lift out.",
+    "Cook the sliced mushrooms and leek over high heat for 5 minutes, then add the garlic.",
+    "Toss in the noodles, tofu and soy sauce and cook for 1 minute."
+   ],
+   "photo_key": "tofu_mushroom_leek_noodles"
+  },
+  {
+   "id": "tofu-peanut-noodle-salad",
+   "title": "Tofu noodle salad with peanut dressing",
+   "cuisine": "vietnamese",
+   "region": "Vietnam",
+   "kind": "salad",
+   "minutes": 20,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "fresh",
+    "quick",
+    "crunchy"
+   ],
+   "foods": [
+    "tofu",
+    "carrot",
+    "cucumber",
+    "cabbage",
+    "soy_sauce"
+   ],
+   "extras": [
+    "rice noodles",
+    "peanut butter"
+   ],
+   "swaps": [
+    {
+     "from": "cabbage",
+     "to": "salad_leaves"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "gluten",
+    "milk",
+    "peanuts",
+    "soy",
+    "tree_nuts"
+   ],
+   "steps": [
+    "Soak or boil the rice noodles following the packet, drain and rinse in cold water.",
+    "Brown strips of dried tofu in oil for 6 minutes.",
+    "Loosen the peanut butter with warm water and soy sauce.",
+    "Toss the noodles with shredded cabbage, carrot and cucumber, top with the tofu and spoon over the dressing."
+   ],
+   "photo_key": "tofu_peanut_noodle_salad"
+  },
+  {
+   "id": "tofu-tray-peppers-courgette",
+   "title": "Baked tofu with peppers, courgette and potatoes",
+   "cuisine": "greek",
+   "region": "Greece",
+   "kind": "tray_bake",
+   "minutes": 45,
+   "difficulty": "easy",
+   "technique": "oven",
+   "moods": [
+    "warm",
+    "light"
+   ],
+   "foods": [
+    "tofu",
+    "bell_pepper",
+    "courgette",
+    "potato",
+    "lemon"
+   ],
+   "extras": [
+    "oregano"
+   ],
+   "swaps": [
+    {
+     "from": "courgette",
+     "to": "aubergine"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "vegan",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "soy"
+   ],
+   "steps": [
+    "Heat the oven to 210°C.",
+    "Toss small potato chunks with oil and oregano and bake for 15 minutes.",
+    "Add the peppers, courgette and cubes of dried tofu with a little more oil.",
+    "Bake for 25 minutes, turning once, until golden, and finish with lemon."
+   ],
+   "photo_key": "tofu_tray_peppers_courgette"
+  },
+  {
+   "id": "tofu-black-bean-tacos",
+   "title": "Smoky tofu tacos with beans and avocado",
+   "cuisine": "mexican",
+   "region": "Mexico",
+   "kind": "tacos",
+   "minutes": 20,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "warm",
+    "quick",
+    "smoky"
+   ],
+   "foods": [
+    "tofu",
+    "beans",
+    "avocado",
+    "tomato",
+    "flatbread"
+   ],
+   "extras": [
+    "smoked paprika"
+   ],
+   "swaps": [
+    {
+     "from": "avocado",
+     "to": "salad_leaves"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "vegan",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "gluten",
+    "soy"
+   ],
+   "steps": [
+    "Crumble the tofu into a hot pan with oil and smoked paprika and brown for 7 minutes.",
+    "Add the drained beans for 3 minutes.",
+    "Fill warm flatbreads with the tofu and beans.",
+    "Top with diced tomato and mashed avocado."
+   ],
+   "photo_key": "tofu_black_bean_tacos"
+  },
+  {
+   "id": "tofu-green-pea-soup",
+   "title": "Pea and spinach soup with golden tofu",
+   "cuisine": "british",
+   "region": "UK",
+   "kind": "soup",
+   "minutes": 20,
+   "difficulty": "easy",
+   "technique": "simmer",
+   "moods": [
+    "warm",
+    "light",
+    "quick"
+   ],
+   "foods": [
+    "tofu",
+    "peas",
+    "spinach",
+    "leek",
+    "stock"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "peas",
+     "to": "broccoli"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "vegan",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "celery",
+    "gluten",
+    "soy"
+   ],
+   "steps": [
+    "Soften the sliced leek in oil for 5 minutes.",
+    "Add the peas and stock to cover and simmer for 6 minutes, with the spinach in for the last minute.",
+    "Meanwhile brown small cubes of dried tofu in oil for 6 minutes.",
+    "Mash or blend the soup and top with the tofu."
+   ],
+   "photo_key": "tofu_green_pea_soup"
+  },
+  {
+   "id": "tofu-kale-lentil-stew",
+   "title": "Lentil and kale stew with tofu",
+   "cuisine": "portuguese",
+   "region": "Portugal",
+   "kind": "stew",
+   "minutes": 35,
+   "difficulty": "easy",
+   "technique": "simmer",
+   "moods": [
+    "warm",
+    "hearty",
+    "smoky"
+   ],
+   "foods": [
+    "tofu",
+    "lentils",
+    "kale",
+    "carrot",
+    "onion",
+    "chopped_tomatoes"
+   ],
+   "extras": [
+    "smoked paprika"
+   ],
+   "swaps": [
+    {
+     "from": "kale",
+     "to": "cabbage"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "vegan",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "soy"
+   ],
+   "steps": [
+    "Soften the diced onion and carrot in oil for 6 minutes with the smoked paprika.",
+    "Add the lentils, tomatoes and plenty of water and simmer for 20 minutes until tender.",
+    "Stir in the shredded kale and cubes of tofu and simmer for 6 minutes."
+   ],
+   "photo_key": "tofu_kale_lentil_stew"
+  },
+  {
+   "id": "tofu-cabbage-corn-fried-rice",
+   "title": "Fried rice with tofu, cabbage and sweetcorn",
+   "cuisine": "chinese",
+   "region": "China",
+   "kind": "rice",
+   "minutes": 20,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "warm",
+    "quick",
+    "crunchy"
+   ],
+   "foods": [
+    "tofu",
+    "rice",
+    "cabbage",
+    "sweetcorn",
+    "soy_sauce",
+    "garlic"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "cabbage",
+     "to": "broccoli"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "vegan",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "gluten",
+    "soy"
+   ],
+   "steps": [
+    "Boil the rice, drain well and spread it out to cool a little.",
+    "Brown small cubes of dried tofu in oil for 6 minutes.",
+    "Add the shredded cabbage, sweetcorn and garlic and cook over high heat for 4 minutes.",
+    "Add the rice and soy sauce and toss for 3 minutes."
+   ],
+   "photo_key": "tofu_cabbage_corn_fried_rice"
+  },
+  {
+   "id": "tofu-caprese-style-salad",
+   "title": "Tofu, tomato and olive salad with basil",
+   "cuisine": "italian",
+   "region": "Campania",
+   "kind": "salad",
+   "minutes": 10,
+   "difficulty": "easy",
+   "technique": "no_cook",
+   "moods": [
+    "fresh",
+    "quick",
+    "light"
+   ],
+   "foods": [
+    "tofu",
+    "tomato",
+    "olives",
+    "basil",
+    "bread"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "tomato",
+     "to": "cherry_tomato"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "vegan",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "gluten",
+    "soy"
+   ],
+   "steps": [
+    "Slice the tofu thinly, pat it dry and season with salt, oil and a little oregano if you have it.",
+    "Layer with sliced tomato on a plate.",
+    "Scatter over the olives and basil and serve with wholemeal bread."
+   ],
+   "photo_key": "tofu_caprese_style_salad"
+  },
+  {
+   "id": "tofu-aubergine-miso-bowl",
+   "title": "Miso aubergine and tofu with rice",
+   "cuisine": "japanese",
+   "region": "Japan",
+   "kind": "bowl",
+   "minutes": 30,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "warm",
+    "cosy"
+   ],
+   "foods": [
+    "tofu",
+    "aubergine",
+    "rice",
+    "honey"
+   ],
+   "extras": [
+    "miso paste",
+    "spring onions"
+   ],
+   "swaps": [
+    {
+     "from": "aubergine",
+     "to": "courgette"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "gluten",
+    "soy"
+   ],
+   "steps": [
+    "Boil the rice.",
+    "Cook the aubergine cubes in oil over medium heat for 10 minutes until soft.",
+    "Add cubes of tofu for 4 minutes.",
+    "Mix 1 tablespoon miso with the honey and a splash of water, stir in and let it bubble for 1 minute.",
+    "Serve over the rice with the spring onions."
+   ],
+   "photo_key": "tofu_aubergine_miso_bowl"
+  },
+  {
+   "id": "tofu-asparagus-lemon-rice",
+   "title": "Lemon tofu with asparagus and rice",
+   "cuisine": "american",
+   "region": "US West Coast",
+   "kind": "rice",
+   "minutes": 25,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "fresh",
+    "light",
+    "zesty"
+   ],
+   "foods": [
+    "tofu",
+    "asparagus",
+    "rice",
+    "lemon",
+    "garlic"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "asparagus",
+     "to": "green_beans"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "vegan",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "soy"
+   ],
+   "steps": [
+    "Boil the rice.",
+    "Brown cubes of dried tofu in oil for 7 minutes; lift out.",
+    "Cook the asparagus in short pieces for 4 minutes, adding the garlic for the last one.",
+    "Return the tofu, squeeze over the lemon and serve on the rice."
+   ],
+   "photo_key": "tofu_asparagus_lemon_rice"
+  },
+  {
+   "id": "tofu-hummus-wrap",
+   "title": "Tofu, hummus and crunchy veg wrap",
+   "cuisine": "middle_eastern",
+   "region": "Lebanon",
+   "kind": "wrap",
+   "minutes": 12,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "fresh",
+    "quick",
+    "crunchy"
+   ],
+   "foods": [
+    "tofu",
+    "hummus",
+    "flatbread",
+    "carrot",
+    "cucumber"
+   ],
+   "extras": [
+    "cumin"
+   ],
+   "swaps": [
+    {
+     "from": "cucumber",
+     "to": "bell_pepper"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "vegan",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "gluten",
+    "sesame",
+    "soy"
+   ],
+   "steps": [
+    "Brown strips of dried tofu in oil with a pinch of cumin for 6 minutes.",
+    "Warm the flatbread and spread with the hummus.",
+    "Fill with the tofu, grated carrot and cucumber and roll up."
+   ],
+   "photo_key": "tofu_hummus_wrap"
+  },
+  {
+   "id": "tempeh-broccoli-peanut-rice",
+   "title": "Tempeh and broccoli with peanut sauce",
+   "cuisine": "indonesian",
+   "region": "Java",
+   "kind": "bowl",
+   "minutes": 25,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "warm",
+    "filling",
+    "high_protein"
+   ],
+   "foods": [
+    "tempeh",
+    "broccoli",
+    "rice",
+    "soy_sauce"
+   ],
+   "extras": [
+    "peanut butter"
+   ],
+   "swaps": [
+    {
+     "from": "broccoli",
+     "to": "cauliflower"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "gluten",
+    "milk",
+    "peanuts",
+    "soy",
+    "tree_nuts"
+   ],
+   "steps": [
+    "Boil the rice.",
+    "Brown thin slices of tempeh in oil for 4 minutes a side.",
+    "Steam the broccoli with a splash of water in a covered pan for 5 minutes.",
+    "Loosen the peanut butter with warm water and soy sauce and spoon over everything."
+   ],
+   "photo_key": "tempeh_broccoli_peanut_rice"
+  },
+  {
+   "id": "tempeh-tomato-pepper-wrap",
+   "title": "Tempeh wrap with peppers and avocado",
+   "cuisine": "american",
+   "region": "US",
+   "kind": "wrap",
+   "minutes": 15,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "warm",
+    "quick",
+    "smoky"
+   ],
+   "foods": [
+    "tempeh",
+    "bell_pepper",
+    "avocado",
+    "flatbread"
+   ],
+   "extras": [
+    "smoked paprika"
+   ],
+   "swaps": [
+    {
+     "from": "avocado",
+     "to": "hummus"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "vegan",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "gluten",
+    "soy"
+   ],
+   "steps": [
+    "Brown thin strips of tempeh and pepper in oil with the smoked paprika for 8 minutes.",
+    "Warm the flatbread and spread with mashed avocado.",
+    "Fill with the tempeh and pepper and roll up."
+   ],
+   "photo_key": "tempeh_tomato_pepper_wrap"
+  },
+  {
+   "id": "tempeh-cabbage-apple-bowl",
+   "title": "Golden tempeh bowl with cabbage, apple and couscous",
+   "cuisine": "german",
+   "region": "Germany",
+   "kind": "bowl",
+   "minutes": 15,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "fresh",
+    "quick",
+    "crunchy"
+   ],
+   "foods": [
+    "tempeh",
+    "cabbage",
+    "apple",
+    "couscous",
+    "yogurt",
+    "mustard"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "cabbage",
+     "to": "fennel"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "gluten",
+    "milk",
+    "mustard",
+    "soy"
+   ],
+   "steps": [
+    "Pour boiling water over the couscous and cover.",
+    "Brown cubes of tempeh in oil for 7 minutes.",
+    "Shred the cabbage and apple and mix with the yogurt and mustard.",
+    "Serve everything over the couscous."
+   ],
+   "photo_key": "tempeh_cabbage_apple_bowl"
+  },
+  {
+   "id": "seitan-peppers-onion-stew",
+   "title": "Seitan with peppers and tomato",
+   "cuisine": "italian",
+   "region": "Italy",
+   "kind": "stew",
+   "minutes": 25,
+   "difficulty": "easy",
+   "technique": "simmer",
+   "moods": [
+    "warm",
+    "comfort"
+   ],
+   "foods": [
+    "seitan",
+    "bell_pepper",
+    "onion",
+    "chopped_tomatoes",
+    "bread"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "bell_pepper",
+     "to": "courgette"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "vegan",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "gluten",
+    "soy"
+   ],
+   "steps": [
+    "Brown strips of seitan in oil for 4 minutes; lift out.",
+    "Cook the sliced onion and pepper for 8 minutes until soft.",
+    "Add the tomatoes and simmer for 8 minutes, then return the seitan for 2 minutes.",
+    "Serve with wholemeal bread."
+   ],
+   "photo_key": "seitan_peppers_onion_stew"
+  },
+  {
+   "id": "seitan-mushroom-potato-pan",
+   "title": "Seitan with mushrooms and potatoes",
+   "cuisine": "german",
+   "region": "Germany",
+   "kind": "tray_bake",
+   "minutes": 35,
+   "difficulty": "easy",
+   "technique": "oven",
+   "moods": [
+    "warm",
+    "hearty"
+   ],
+   "foods": [
+    "seitan",
+    "mushroom",
+    "potato",
+    "onion"
+   ],
+   "extras": [
+    "rosemary"
+   ],
+   "swaps": [
+    {
+     "from": "mushroom",
+     "to": "fennel"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "vegan",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "gluten",
+    "soy"
+   ],
+   "steps": [
+    "Heat the oven to 210°C.",
+    "Bake small potato chunks and onion wedges in oil with rosemary for 20 minutes.",
+    "Add the mushrooms and slices of seitan and bake for 12 minutes until golden."
+   ],
+   "photo_key": "seitan_mushroom_potato_pan"
+  },
+  {
+   "id": "seitan-soy-green-bean-stirfry",
+   "title": "Seitan and green beans in soy and garlic",
+   "cuisine": "chinese",
+   "region": "China",
+   "kind": "stir_fry",
+   "minutes": 20,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "warm",
+    "quick",
+    "high_protein"
+   ],
+   "foods": [
+    "seitan",
+    "green_beans",
+    "carrot",
+    "rice",
+    "soy_sauce",
+    "garlic"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "green_beans",
+     "to": "broccoli"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "vegan",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "gluten",
+    "soy"
+   ],
+   "steps": [
+    "Boil the rice.",
+    "Brown strips of seitan in oil for 4 minutes; lift out.",
+    "Cook the green beans and thin carrot sticks for 6 minutes with a splash of water.",
+    "Add the garlic, seitan and soy sauce for 1 minute and serve over the rice."
+   ],
+   "photo_key": "seitan_soy_green_bean_stirfry"
+  },
+  {
+   "id": "asparagus-egg-parmesan",
+   "title": "Asparagus with eggs and parmesan (alla bismarck)",
+   "cuisine": "italian",
+   "region": "Lombardy",
+   "kind": "eggs",
+   "minutes": 15,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "warm",
+    "quick",
+    "light"
+   ],
+   "foods": [
+    "asparagus",
+    "eggs",
+    "parmesan",
+    "bread"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "parmesan",
+     "to": "pecorino"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "eggs",
+    "gluten",
+    "milk"
+   ],
+   "steps": [
+    "Cook the asparagus in a covered pan with oil and a splash of water for 6 minutes until tender.",
+    "Fry the eggs, covered, for 5 minutes until the white and yolk are fully set.",
+    "Lay the eggs on the asparagus, grate over the parmesan and serve with wholegrain bread."
+   ],
+   "photo_key": "asparagus_egg_parmesan"
+  },
+  {
+   "id": "asparagus-pea-risotto",
+   "title": "Asparagus and pea risotto",
+   "cuisine": "italian",
+   "region": "Veneto",
+   "kind": "risotto",
+   "minutes": 30,
+   "difficulty": "easy",
+   "technique": "simmer",
+   "moods": [
+    "warm",
+    "creamy"
+   ],
+   "foods": [
+    "asparagus",
+    "peas",
+    "rice",
+    "parmesan",
+    "onion",
+    "stock"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "peas",
+     "to": "courgette"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "celery",
+    "gluten",
+    "milk"
+   ],
+   "steps": [
+    "Soften the chopped onion in oil for 4 minutes, then stir in the rice for 1 minute.",
+    "Add hot stock a ladle at a time, stirring often, for 12 minutes.",
+    "Add the asparagus in short pieces and the peas and cook for 6 minutes until the rice is tender.",
+    "Off the heat, stir in the parmesan."
+   ],
+   "photo_key": "asparagus_pea_risotto"
+  },
+  {
+   "id": "asparagus-salmon-tray",
+   "title": "Salmon and asparagus tray bake with new potatoes",
+   "cuisine": "scandinavian",
+   "region": "Sweden",
+   "kind": "tray_bake",
+   "minutes": 35,
+   "difficulty": "easy",
+   "technique": "oven",
+   "moods": [
+    "warm",
+    "light",
+    "high_protein"
+   ],
+   "foods": [
+    "asparagus",
+    "salmon",
+    "potato",
+    "lemon"
+   ],
+   "extras": [
+    "dill"
+   ],
+   "swaps": [
+    {
+     "from": "salmon",
+     "to": "white_fish"
+    }
+   ],
+   "diets": [
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "fish"
+   ],
+   "steps": [
+    "Heat the oven to 200°C and bake small potato chunks in oil for 18 minutes.",
+    "Add the asparagus and the salmon and bake for 13 minutes until the fish flakes easily.",
+    "Finish with lemon and dill."
+   ],
+   "photo_key": "asparagus_salmon_tray"
+  },
+  {
+   "id": "artichoke-potato-pan",
+   "title": "Pan-cooked artichokes with potatoes and parsley",
+   "cuisine": "italian",
+   "region": "Lazio",
+   "kind": "stew",
+   "minutes": 35,
+   "difficulty": "medium",
+   "technique": "simmer",
+   "moods": [
+    "warm",
+    "comfort"
+   ],
+   "foods": [
+    "artichoke",
+    "potato",
+    "garlic",
+    "parsley",
+    "lemon"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "potato",
+     "to": "peas"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "vegan",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [],
+   "steps": [
+    "Pull off the tough outer artichoke leaves, trim, cut into wedges and drop into water with lemon.",
+    "Brown the garlic lightly in oil and add the artichokes and small potato chunks.",
+    "Add a glass of water, cover and simmer for 22 minutes until both are tender.",
+    "Finish with the parsley."
+   ],
+   "photo_key": "artichoke_potato_pan"
+  },
+  {
+   "id": "artichoke-chickpea-salad",
+   "title": "Artichoke, chickpea and tomato salad",
+   "cuisine": "greek",
+   "region": "Greece",
+   "kind": "salad",
+   "minutes": 12,
+   "difficulty": "easy",
+   "technique": "no_cook",
+   "moods": [
+    "fresh",
+    "quick",
+    "light"
+   ],
+   "foods": [
+    "artichoke",
+    "chickpeas",
+    "cherry_tomato",
+    "olives",
+    "lemon"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "chickpeas",
+     "to": "beans"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "vegan",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [],
+   "steps": [
+    "Use cooked or jarred artichoke hearts, drained and quartered.",
+    "Toss with the drained chickpeas, halved tomatoes and olives.",
+    "Dress with lemon and oil."
+   ],
+   "photo_key": "artichoke_chickpea_salad"
+  },
+  {
+   "id": "artichoke-chicken-lemon",
+   "title": "Chicken with artichokes and lemon",
+   "cuisine": "greek",
+   "region": "Greece",
+   "kind": "meat_plate",
+   "minutes": 30,
+   "difficulty": "easy",
+   "technique": "simmer",
+   "moods": [
+    "warm",
+    "zesty"
+   ],
+   "foods": [
+    "chicken_breast",
+    "artichoke",
+    "potato",
+    "lemon",
+    "garlic"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "chicken_breast",
+     "to": "veal"
+    }
+   ],
+   "diets": [
+    "halal",
+    "kosher"
+   ],
+   "allergens": [],
+   "steps": [
+    "Brown the chicken in thick strips in oil for 4 minutes; lift out.",
+    "Add the artichoke wedges, small potato cubes, garlic and a glass of water, cover and simmer for 18 minutes until tender.",
+    "Return the chicken and simmer for 6 minutes until cooked through with no pink.",
+    "Finish with lemon."
+   ],
+   "photo_key": "artichoke_chicken_lemon"
+  },
+  {
+   "id": "radicchio-scamorza-pasta",
+   "title": "Pasta with radicchio and melted scamorza",
+   "cuisine": "italian",
+   "region": "Veneto",
+   "kind": "pasta",
+   "minutes": 20,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "warm",
+    "quick",
+    "smoky"
+   ],
+   "foods": [
+    "radicchio",
+    "dry_pasta",
+    "scamorza",
+    "onion"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "scamorza",
+     "to": "gorgonzola"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "gluten",
+    "milk"
+   ],
+   "steps": [
+    "Boil the pasta following the packet.",
+    "Soften the sliced onion in oil for 4 minutes, add the shredded radicchio and cook for 5 minutes.",
+    "Toss with the pasta and a splash of its water.",
+    "Off the heat, stir in small cubes of scamorza until they melt."
+   ],
+   "photo_key": "radicchio_scamorza_pasta"
+  },
+  {
+   "id": "radicchio-bean-warm-salad",
+   "title": "Warm radicchio and bean salad",
+   "cuisine": "italian",
+   "region": "Tuscany",
+   "kind": "salad",
+   "minutes": 15,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "warm",
+    "quick",
+    "light"
+   ],
+   "foods": [
+    "radicchio",
+    "beans",
+    "onion",
+    "vinegar",
+    "bread"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "beans",
+     "to": "lentils"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "vegan",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "gluten",
+    "sulphites"
+   ],
+   "steps": [
+    "Cook the radicchio in wedges in oil over medium-high heat for 3 minutes a side.",
+    "Warm the drained beans with the thinly sliced onion for 4 minutes.",
+    "Toss together with a little vinegar and oil and serve with wholemeal bread."
+   ],
+   "photo_key": "radicchio_bean_warm_salad"
+  },
+  {
+   "id": "radicchio-sausage-risotto",
+   "title": "Radicchio and sausage risotto",
+   "cuisine": "italian",
+   "region": "Veneto",
+   "kind": "risotto",
+   "minutes": 30,
+   "difficulty": "easy",
+   "technique": "simmer",
+   "moods": [
+    "warm",
+    "hearty"
+   ],
+   "foods": [
+    "radicchio",
+    "sausage",
+    "rice",
+    "onion",
+    "stock",
+    "parmesan"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "sausage",
+     "to": "mushroom"
+    }
+   ],
+   "diets": [],
+   "allergens": [
+    "celery",
+    "gluten",
+    "milk"
+   ],
+   "steps": [
+    "Brown the crumbled sausage with the chopped onion for 6 minutes until no pink is left.",
+    "Stir in the rice, then add hot stock a ladle at a time for 14 minutes.",
+    "Add the shredded radicchio for 4 minutes until the rice is tender.",
+    "Off the heat, stir in the parmesan."
+   ],
+   "photo_key": "radicchio_sausage_risotto"
+  },
+  {
+   "id": "chard-chickpea-stew",
+   "title": "Chard and chickpea stew",
+   "cuisine": "spanish",
+   "region": "Andalusia",
+   "kind": "stew",
+   "minutes": 25,
+   "difficulty": "easy",
+   "technique": "simmer",
+   "moods": [
+    "warm",
+    "light",
+    "smoky"
+   ],
+   "foods": [
+    "chard",
+    "chickpeas",
+    "garlic",
+    "chopped_tomatoes",
+    "bread"
+   ],
+   "extras": [
+    "smoked paprika"
+   ],
+   "swaps": [
+    {
+     "from": "chard",
+     "to": "spinach"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "vegan",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "gluten"
+   ],
+   "steps": [
+    "Cook the sliced chard stems and garlic in oil for 4 minutes with the smoked paprika.",
+    "Add the tomatoes and drained chickpeas and simmer for 10 minutes.",
+    "Stir in the shredded leaves for 4 minutes and serve with wholemeal bread."
+   ],
+   "photo_key": "chard_chickpea_stew"
+  },
+  {
+   "id": "chard-ricotta-frittata",
+   "title": "Chard and ricotta frittata",
+   "cuisine": "italian",
+   "region": "Liguria",
+   "kind": "omelette",
+   "minutes": 20,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "warm",
+    "quick"
+   ],
+   "foods": [
+    "chard",
+    "ricotta",
+    "eggs",
+    "parmesan"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "chard",
+     "to": "spinach"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "eggs",
+    "milk"
+   ],
+   "steps": [
+    "Boil the chopped chard for 4 minutes, drain and squeeze dry.",
+    "Beat the eggs with the ricotta, parmesan and chard.",
+    "Cook in an oiled pan over low heat, covered, for 10 minutes until fully set, then turn for 2 minutes."
+   ],
+   "photo_key": "chard_ricotta_frittata"
+  },
+  {
+   "id": "chard-white-bean-pasta-soup",
+   "title": "Chard, bean and pasta soup",
+   "cuisine": "italian",
+   "region": "Lazio",
+   "kind": "soup",
+   "minutes": 30,
+   "difficulty": "easy",
+   "technique": "simmer",
+   "moods": [
+    "warm",
+    "hearty"
+   ],
+   "foods": [
+    "chard",
+    "beans",
+    "dry_pasta",
+    "carrot",
+    "onion",
+    "stock"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "chard",
+     "to": "kale"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "vegan",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "celery",
+    "gluten"
+   ],
+   "steps": [
+    "Soften the diced onion and carrot in oil for 5 minutes.",
+    "Add the stock and drained beans and simmer for 10 minutes.",
+    "Add small pasta and the shredded chard and cook until the pasta is tender, following the packet."
+   ],
+   "photo_key": "chard_white_bean_pasta_soup"
+  },
+  {
+   "id": "brussels-pancetta-chestnut-style",
+   "title": "Brussels sprouts with pancetta and potatoes",
+   "cuisine": "central_european",
+   "region": "Belgium",
+   "kind": "roast",
+   "minutes": 35,
+   "difficulty": "easy",
+   "technique": "oven",
+   "moods": [
+    "warm",
+    "festive",
+    "hearty"
+   ],
+   "foods": [
+    "brussels_sprouts",
+    "pancetta",
+    "potato",
+    "onion"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "pancetta",
+     "to": "speck"
+    }
+   ],
+   "diets": [],
+   "allergens": [],
+   "steps": [
+    "Heat the oven to 210°C.",
+    "Toss halved sprouts, small potato chunks and onion wedges with oil and bake for 20 minutes.",
+    "Scatter over the diced pancetta and bake for 12 minutes until the pancetta is cooked through."
+   ],
+   "photo_key": "brussels_pancetta_chestnut_style"
+  },
+  {
+   "id": "brussels-lemon-parmesan-pasta",
+   "title": "Pasta with shredded Brussels sprouts and lemon",
+   "cuisine": "american",
+   "region": "US",
+   "kind": "pasta",
+   "minutes": 20,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "warm",
+    "quick",
+    "zesty"
+   ],
+   "foods": [
+    "brussels_sprouts",
+    "dry_pasta",
+    "parmesan",
+    "lemon",
+    "garlic"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "parmesan",
+     "to": "pecorino"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "gluten",
+    "milk"
+   ],
+   "steps": [
+    "Boil the pasta following the packet.",
+    "Shred the sprouts and cook in oil over medium-high heat for 7 minutes, adding the garlic at the end.",
+    "Toss with the pasta, a splash of its water, the parmesan and lemon."
+   ],
+   "photo_key": "brussels_lemon_parmesan_pasta"
+  },
+  {
+   "id": "brussels-chicken-mustard-pan",
+   "title": "Chicken with Brussels sprouts and mustard",
+   "cuisine": "german",
+   "region": "Germany",
+   "kind": "meat_plate",
+   "minutes": 30,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "warm",
+    "hearty",
+    "high_protein"
+   ],
+   "foods": [
+    "brussels_sprouts",
+    "chicken_breast",
+    "potato",
+    "mustard"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "chicken_breast",
+     "to": "turkey"
+    }
+   ],
+   "diets": [
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "mustard"
+   ],
+   "steps": [
+    "Boil small potato chunks for 12 minutes and drain.",
+    "Brown the chicken strips in oil for 6 minutes until cooked through with no pink; lift out.",
+    "Cook the halved sprouts with a splash of water, covered, for 7 minutes.",
+    "Stir in the mustard with a little water, then the chicken and potatoes."
+   ],
+   "photo_key": "brussels_chicken_mustard_pan"
+  },
+  {
+   "id": "beetroot-feta-lentil-salad",
+   "title": "Beetroot, lentil and feta salad",
+   "cuisine": "french",
+   "region": "France",
+   "kind": "salad",
+   "minutes": 15,
+   "difficulty": "easy",
+   "technique": "no_cook",
+   "moods": [
+    "fresh",
+    "quick",
+    "hearty"
+   ],
+   "foods": [
+    "beetroot",
+    "lentils",
+    "feta",
+    "salad_leaves",
+    "vinegar"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "feta",
+     "to": "primo_sale"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "milk",
+    "sulphites"
+   ],
+   "steps": [
+    "Use ready-cooked beetroot and tinned or cooked lentils.",
+    "Dice the beetroot and toss with the lentils, a little vinegar and oil.",
+    "Serve on the leaves with the crumbled feta."
+   ],
+   "photo_key": "beetroot_feta_lentil_salad"
+  },
+  {
+   "id": "beetroot-soup-potato",
+   "title": "Beetroot and potato soup with yogurt (borscht style)",
+   "cuisine": "eastern_european",
+   "region": "Ukraine",
+   "kind": "soup",
+   "minutes": 40,
+   "difficulty": "easy",
+   "technique": "simmer",
+   "moods": [
+    "warm",
+    "cosy"
+   ],
+   "foods": [
+    "beetroot",
+    "potato",
+    "carrot",
+    "onion",
+    "stock",
+    "yogurt"
+   ],
+   "extras": [
+    "dill"
+   ],
+   "swaps": [
+    {
+     "from": "yogurt",
+     "to": "cream"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "celery",
+    "gluten",
+    "milk"
+   ],
+   "steps": [
+    "Soften the diced onion and carrot in oil for 5 minutes.",
+    "Add the peeled, diced beetroot, potato and stock and simmer for 30 minutes until tender.",
+    "Serve with a spoonful of yogurt and the dill."
+   ],
+   "photo_key": "beetroot_soup_potato"
+  },
+  {
+   "id": "beetroot-orange-smoked-fish",
+   "title": "Beetroot, orange and smoked salmon plate",
+   "cuisine": "scandinavian",
+   "region": "Denmark",
+   "kind": "salad",
+   "minutes": 12,
+   "difficulty": "easy",
+   "technique": "no_cook",
+   "moods": [
+    "fresh",
+    "quick",
+    "light"
+   ],
+   "foods": [
+    "beetroot",
+    "orange",
+    "smoked_salmon",
+    "salad_leaves",
+    "bread"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "smoked_salmon",
+     "to": "feta"
+    }
+   ],
+   "diets": [
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "fish",
+    "gluten"
+   ],
+   "steps": [
+    "Slice ready-cooked beetroot and peeled orange.",
+    "Lay on the leaves with the smoked salmon.",
+    "Dress with oil and serve with rye bread."
+   ],
+   "photo_key": "beetroot_orange_smoked_fish"
+  },
+  {
+   "id": "sweetcorn-black-bean-salad",
+   "title": "Sweetcorn, bean and avocado salad",
+   "cuisine": "mexican",
+   "region": "Mexico",
+   "kind": "salad",
+   "minutes": 12,
+   "difficulty": "easy",
+   "technique": "no_cook",
+   "moods": [
+    "fresh",
+    "quick",
+    "zesty"
+   ],
+   "foods": [
+    "sweetcorn",
+    "beans",
+    "avocado",
+    "tomato",
+    "lemon"
+   ],
+   "extras": [
+    "cumin"
+   ],
+   "swaps": [
+    {
+     "from": "avocado",
+     "to": "cucumber"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "vegan",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [],
+   "steps": [
+    "Drain the cooked or tinned sweetcorn and the beans.",
+    "Toss with diced tomato and avocado.",
+    "Dress with lemon, oil and a pinch of cumin."
+   ],
+   "photo_key": "sweetcorn_black_bean_salad"
+  },
+  {
+   "id": "sweetcorn-courgette-fritters",
+   "title": "Sweetcorn and courgette fritters with yogurt",
+   "cuisine": "american",
+   "region": "US",
+   "kind": "fritters",
+   "minutes": 25,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "warm",
+    "crunchy"
+   ],
+   "foods": [
+    "sweetcorn",
+    "courgette",
+    "eggs",
+    "flour",
+    "yogurt"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "yogurt",
+     "to": "feta"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "eggs",
+    "gluten",
+    "milk"
+   ],
+   "steps": [
+    "Grate the courgette and squeeze it dry.",
+    "Mix with the sweetcorn, eggs and flour into a thick batter.",
+    "Cook spoonfuls in oil over medium heat for 4 minutes a side until golden and set all the way through.",
+    "Serve with the yogurt."
+   ],
+   "photo_key": "sweetcorn_courgette_fritters"
+  },
+  {
+   "id": "endive-olive-raisin-pan",
+   "title": "Braised escarole with olives and beans",
+   "cuisine": "italian",
+   "region": "Campania",
+   "kind": "legumes",
+   "minutes": 20,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "warm",
+    "quick",
+    "light"
+   ],
+   "foods": [
+    "endive",
+    "olives",
+    "beans",
+    "garlic",
+    "bread"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "beans",
+     "to": "chickpeas"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "vegan",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "gluten"
+   ],
+   "steps": [
+    "Warm the garlic in oil, add the washed, chopped escarole and cover for 6 minutes.",
+    "Add the olives and drained beans and cook uncovered for 6 minutes.",
+    "Serve with toasted wholemeal bread."
+   ],
+   "photo_key": "endive_olive_raisin_pan"
+  },
+  {
+   "id": "endive-ham-gratin",
+   "title": "Endive and ham gratin",
+   "cuisine": "french",
+   "region": "Northern France",
+   "kind": "gratin",
+   "minutes": 45,
+   "difficulty": "easy",
+   "technique": "oven",
+   "moods": [
+    "warm",
+    "comfort",
+    "creamy"
+   ],
+   "foods": [
+    "endive",
+    "ham",
+    "milk",
+    "flour",
+    "butter",
+    "hard_cheese"
+   ],
+   "extras": [
+    "nutmeg"
+   ],
+   "swaps": [
+    {
+     "from": "ham",
+     "to": "speck"
+    }
+   ],
+   "diets": [],
+   "allergens": [
+    "gluten",
+    "milk",
+    "tree_nuts"
+   ],
+   "steps": [
+    "Simmer the whole endives in a covered pan with a splash of water for 15 minutes; drain well.",
+    "Melt the butter, stir in the flour, then whisk in the milk and simmer until thick.",
+    "Wrap each endive in ham, lay in a dish and cover with the white sauce and cheese.",
+    "Bake at 200°C for 20 minutes until golden."
+   ],
+   "photo_key": "endive_ham_gratin"
+  },
+  {
+   "id": "endive-apple-walnut-salad",
+   "title": "Endive, apple and tuna salad",
+   "cuisine": "french",
+   "region": "France",
+   "kind": "salad",
+   "minutes": 10,
+   "difficulty": "easy",
+   "technique": "no_cook",
+   "moods": [
+    "fresh",
+    "quick",
+    "crunchy"
+   ],
+   "foods": [
+    "endive",
+    "apple",
+    "tuna_tin",
+    "mustard"
+   ],
+   "extras": [
+    "walnuts"
+   ],
+   "swaps": [
+    {
+     "from": "tuna_tin",
+     "to": "hard_cheese"
+    }
+   ],
+   "diets": [
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "fish",
+    "mustard",
+    "sulphites",
+    "tree_nuts"
+   ],
+   "steps": [
+    "Slice the endive and the apple.",
+    "Mix mustard, oil and a little vinegar and toss with the salad.",
+    "Top with the drained tuna and the walnuts."
+   ],
+   "photo_key": "endive_apple_walnut_salad"
+  },
+  {
+   "id": "kale-sausage-bean-soup",
+   "title": "Kale, bean and potato soup",
+   "cuisine": "italian",
+   "region": "Tuscany",
+   "kind": "soup",
+   "minutes": 35,
+   "difficulty": "easy",
+   "technique": "simmer",
+   "moods": [
+    "warm",
+    "hearty"
+   ],
+   "foods": [
+    "kale",
+    "beans",
+    "potato",
+    "carrot",
+    "onion",
+    "chopped_tomatoes"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "kale",
+     "to": "chard"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "vegan",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [],
+   "steps": [
+    "Soften the diced onion and carrot in oil for 6 minutes.",
+    "Add the potato cubes, tomatoes and water to cover and simmer for 12 minutes.",
+    "Add the shredded kale and drained beans and simmer for 12 minutes until tender."
+   ],
+   "photo_key": "kale_sausage_bean_soup"
+  },
+  {
+   "id": "kale-egg-garlic-toast",
+   "title": "Garlic kale and eggs on toast",
+   "cuisine": "british",
+   "region": "UK",
+   "kind": "toast",
+   "minutes": 12,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "warm",
+    "quick",
+    "high_protein"
+   ],
+   "foods": [
+    "kale",
+    "eggs",
+    "bread",
+    "garlic"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "kale",
+     "to": "spinach"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "eggs",
+    "gluten"
+   ],
+   "steps": [
+    "Cook the shredded kale with the garlic, oil and a splash of water, covered, for 5 minutes.",
+    "Scramble the eggs over low heat until fully set.",
+    "Pile both onto toasted wholegrain bread."
+   ],
+   "photo_key": "kale_egg_garlic_toast"
+  },
+  {
+   "id": "kale-pesto-orecchiette",
+   "title": "Pasta with kale, garlic and pecorino",
+   "cuisine": "italian",
+   "region": "Tuscany",
+   "kind": "pasta",
+   "minutes": 20,
+   "difficulty": "easy",
+   "technique": "boil",
+   "moods": [
+    "warm",
+    "quick",
+    "light"
+   ],
+   "foods": [
+    "kale",
+    "dry_pasta",
+    "garlic",
+    "pecorino",
+    "beans"
+   ],
+   "extras": [
+    "chilli"
+   ],
+   "swaps": [
+    {
+     "from": "pecorino",
+     "to": "parmesan"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "gluten",
+    "milk"
+   ],
+   "steps": [
+    "Boil the pasta following the packet, adding the shredded kale for the last 6 minutes.",
+    "Warm the garlic and a little chilli in oil, then add the drained beans for 3 minutes.",
+    "Drain the pasta and kale, toss with the beans and finish with the pecorino."
+   ],
+   "photo_key": "kale_pesto_orecchiette"
+  },
+  {
+   "id": "radish-cucumber-yogurt-salad",
+   "title": "Radish and cucumber salad with egg",
+   "cuisine": "german",
+   "region": "Germany",
+   "kind": "salad",
+   "minutes": 13,
+   "difficulty": "easy",
+   "technique": "boil",
+   "moods": [
+    "fresh",
+    "quick",
+    "crunchy"
+   ],
+   "foods": [
+    "radish",
+    "cucumber",
+    "eggs",
+    "yogurt",
+    "bread"
+   ],
+   "extras": [
+    "dill"
+   ],
+   "swaps": [
+    {
+     "from": "yogurt",
+     "to": "cottage_cheese"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "eggs",
+    "gluten",
+    "milk"
+   ],
+   "steps": [
+    "Boil the eggs for 10 minutes until hard-boiled; cool, peel and quarter.",
+    "Slice the radishes and cucumber thinly and mix with the yogurt and dill.",
+    "Top with the eggs and serve with rye bread."
+   ],
+   "photo_key": "radish_cucumber_yogurt_salad"
+  },
+  {
+   "id": "radish-butter-roast-chicken",
+   "title": "Pan chicken with warm radishes and peas",
+   "cuisine": "french",
+   "region": "France",
+   "kind": "meat_plate",
+   "minutes": 25,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "warm",
+    "light"
+   ],
+   "foods": [
+    "chicken_breast",
+    "radish",
+    "peas",
+    "couscous",
+    "butter"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "chicken_breast",
+     "to": "turkey"
+    }
+   ],
+   "diets": [
+    "halal"
+   ],
+   "allergens": [
+    "gluten",
+    "milk"
+   ],
+   "steps": [
+    "Pour boiling water over the couscous and cover.",
+    "Cook thin slices of chicken in oil for 7 minutes until cooked through with no pink; lift out.",
+    "Cook the halved radishes in a little butter for 5 minutes, add the peas for 3 minutes.",
+    "Serve everything over the couscous."
+   ],
+   "photo_key": "radish_butter_roast_chicken"
+  },
+  {
+   "id": "mussels-tomato-garlic-bread",
+   "title": "Mussels in tomato and garlic with toast",
+   "cuisine": "italian",
+   "region": "Puglia",
+   "kind": "fish_plate",
+   "minutes": 25,
+   "difficulty": "easy",
+   "technique": "simmer",
+   "moods": [
+    "warm",
+    "light"
+   ],
+   "foods": [
+    "mussels",
+    "chopped_tomatoes",
+    "garlic",
+    "parsley",
+    "bread"
+   ],
+   "extras": [
+    "chilli"
+   ],
+   "swaps": [
+    {
+     "from": "mussels",
+     "to": "clams"
+    }
+   ],
+   "diets": [
+    "pescatarian",
+    "halal"
+   ],
+   "allergens": [
+    "gluten",
+    "molluscs"
+   ],
+   "steps": [
+    "Scrub the mussels, pull off the beards and throw away any that stay open when tapped.",
+    "Warm the garlic and a little chilli in oil, add the tomatoes and simmer for 8 minutes.",
+    "Add the mussels, cover and cook over high heat for 5 minutes until all are open and cooked through; throw away any that stay closed.",
+    "Finish with parsley and serve with toasted wholemeal bread."
+   ],
+   "photo_key": "mussels_tomato_garlic_bread"
+  },
+  {
+   "id": "mussels-potato-saffron-style",
+   "title": "Mussel, potato and courgette stew",
+   "cuisine": "italian",
+   "region": "Puglia",
+   "kind": "stew",
+   "minutes": 35,
+   "difficulty": "easy",
+   "technique": "simmer",
+   "moods": [
+    "warm",
+    "hearty"
+   ],
+   "foods": [
+    "mussels",
+    "potato",
+    "courgette",
+    "tomato",
+    "onion"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "courgette",
+     "to": "fennel"
+    }
+   ],
+   "diets": [
+    "pescatarian",
+    "halal"
+   ],
+   "allergens": [
+    "molluscs"
+   ],
+   "steps": [
+    "Clean the mussels and steam them in a covered pan for 5 minutes until open and cooked through; throw away any that stay closed. Keep the juices.",
+    "Soften the onion in oil, add thin potato slices, courgette, chopped tomato and the strained juices.",
+    "Cover and simmer for 18 minutes until the potato is tender, then warm the mussels in it."
+   ],
+   "photo_key": "mussels_potato_saffron_style"
+  },
+  {
+   "id": "clams-spaghetti-parsley",
+   "title": "Spaghetti with clams",
+   "cuisine": "italian",
+   "region": "Campania",
+   "kind": "pasta",
+   "minutes": 25,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "warm",
+    "festive",
+    "light"
+   ],
+   "foods": [
+    "clams",
+    "dry_pasta",
+    "courgette",
+    "garlic",
+    "parsley"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "clams",
+     "to": "mussels"
+    }
+   ],
+   "diets": [
+    "pescatarian",
+    "halal"
+   ],
+   "allergens": [
+    "gluten",
+    "molluscs"
+   ],
+   "steps": [
+    "Soak the clams in salted water, rinse, and throw away any broken ones.",
+    "Boil the pasta following the packet.",
+    "Warm the garlic in oil, cook thin courgette slices for 5 minutes, then add the clams, cover and cook for 5 minutes until open and cooked through; throw away any that stay closed.",
+    "Toss with the pasta and parsley."
+   ],
+   "photo_key": "clams_spaghetti_parsley"
+  },
+  {
+   "id": "clams-white-beans",
+   "title": "Clams with white beans",
+   "cuisine": "spanish",
+   "region": "Asturias",
+   "kind": "legumes",
+   "minutes": 20,
+   "difficulty": "easy",
+   "technique": "simmer",
+   "moods": [
+    "warm",
+    "quick",
+    "light"
+   ],
+   "foods": [
+    "clams",
+    "beans",
+    "garlic",
+    "onion",
+    "parsley"
+   ],
+   "extras": [
+    "smoked paprika"
+   ],
+   "swaps": [
+    {
+     "from": "beans",
+     "to": "chickpeas"
+    }
+   ],
+   "diets": [
+    "pescatarian",
+    "halal"
+   ],
+   "allergens": [
+    "molluscs"
+   ],
+   "steps": [
+    "Soak and rinse the clams, and throw away any broken ones.",
+    "Soften the onion and garlic in oil for 5 minutes with the paprika, add the drained beans and a glass of water for 5 minutes.",
+    "Add the clams, cover and cook for 5 minutes until open and cooked through; throw away any that stay closed. Finish with parsley."
+   ],
+   "photo_key": "clams_white_beans"
+  },
+  {
+   "id": "squid-peas-tomato",
+   "title": "Squid with peas and tomato",
+   "cuisine": "italian",
+   "region": "Lazio",
+   "kind": "stew",
+   "minutes": 40,
+   "difficulty": "easy",
+   "technique": "simmer",
+   "moods": [
+    "warm",
+    "comfort"
+   ],
+   "foods": [
+    "squid",
+    "peas",
+    "chopped_tomatoes",
+    "onion",
+    "bread"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "squid",
+     "to": "cuttlefish"
+    }
+   ],
+   "diets": [
+    "pescatarian",
+    "halal"
+   ],
+   "allergens": [
+    "gluten",
+    "molluscs"
+   ],
+   "steps": [
+    "Soften the chopped onion in oil for 5 minutes, add the squid in rings for 3 minutes.",
+    "Add the tomatoes and a splash of water, cover and simmer gently for 22 minutes.",
+    "Add the peas for 6 minutes until the squid is tender and cooked through.",
+    "Serve with wholemeal bread."
+   ],
+   "photo_key": "squid_peas_tomato"
+  },
+  {
+   "id": "squid-pan-lemon-salad",
+   "title": "Quick pan squid with rocket and lemon",
+   "cuisine": "spanish",
+   "region": "Galicia",
+   "kind": "salad",
+   "minutes": 12,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "fresh",
+    "quick",
+    "light"
+   ],
+   "foods": [
+    "squid",
+    "rocket",
+    "cherry_tomato",
+    "lemon",
+    "garlic"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "squid",
+     "to": "prawns"
+    }
+   ],
+   "diets": [
+    "pescatarian",
+    "halal"
+   ],
+   "allergens": [
+    "molluscs"
+   ],
+   "steps": [
+    "Pat the squid rings very dry.",
+    "Cook in hot oil over high heat for 3 minutes, with the garlic in for the last one, until opaque and cooked through.",
+    "Serve on the rocket and halved tomatoes with lemon."
+   ],
+   "photo_key": "squid_pan_lemon_salad"
+  },
+  {
+   "id": "squid-chilli-rice",
+   "title": "Squid stir-fry with peppers and rice",
+   "cuisine": "thai",
+   "region": "Thailand",
+   "kind": "stir_fry",
+   "minutes": 20,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "warm",
+    "quick",
+    "spicy"
+   ],
+   "foods": [
+    "squid",
+    "bell_pepper",
+    "green_beans",
+    "rice",
+    "soy_sauce",
+    "garlic"
+   ],
+   "extras": [
+    "chilli"
+   ],
+   "swaps": [
+    {
+     "from": "squid",
+     "to": "prawns"
+    }
+   ],
+   "diets": [
+    "pescatarian",
+    "halal"
+   ],
+   "allergens": [
+    "gluten",
+    "molluscs",
+    "soy"
+   ],
+   "steps": [
+    "Boil the rice.",
+    "Cook the pepper and green beans in oil over high heat for 5 minutes.",
+    "Add the squid rings, garlic and a little chilli for 3 minutes until the squid is opaque and cooked through.",
+    "Stir in the soy sauce and serve over the rice."
+   ],
+   "photo_key": "squid_chilli_rice"
+  },
+  {
+   "id": "octopus-potato-salad",
+   "title": "Warm octopus and potato salad",
+   "cuisine": "italian",
+   "region": "Liguria",
+   "kind": "salad",
+   "minutes": 60,
+   "difficulty": "easy",
+   "technique": "simmer",
+   "moods": [
+    "warm",
+    "light"
+   ],
+   "foods": [
+    "octopus",
+    "potato",
+    "olives",
+    "parsley",
+    "lemon"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "potato",
+     "to": "chickpeas"
+    }
+   ],
+   "diets": [
+    "pescatarian",
+    "halal"
+   ],
+   "allergens": [
+    "molluscs"
+   ],
+   "steps": [
+    "Simmer the cleaned octopus gently in water for 45 minutes until a knife goes in easily and it is cooked through; leave to cool in the water for 10 minutes.",
+    "Meanwhile boil the potatoes in chunks for 15 minutes.",
+    "Cut up the octopus and toss with the potatoes, olives, parsley, lemon and oil. Ready-cooked octopus only needs slicing."
+   ],
+   "photo_key": "octopus_potato_salad"
+  },
+  {
+   "id": "octopus-tomato-stew",
+   "title": "Octopus in tomato with olives",
+   "cuisine": "italian",
+   "region": "Campania",
+   "kind": "stew",
+   "minutes": 60,
+   "difficulty": "easy",
+   "technique": "simmer",
+   "moods": [
+    "warm",
+    "hearty"
+   ],
+   "foods": [
+    "octopus",
+    "chopped_tomatoes",
+    "olives",
+    "garlic",
+    "bread"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "olives",
+     "to": "potato"
+    }
+   ],
+   "diets": [
+    "pescatarian",
+    "halal"
+   ],
+   "allergens": [
+    "gluten",
+    "molluscs"
+   ],
+   "steps": [
+    "Warm the garlic in oil and add the cleaned octopus in pieces for 5 minutes.",
+    "Add the tomatoes, cover and simmer very gently for 45 minutes until tender and cooked through.",
+    "Add the olives for 5 minutes and serve with wholemeal bread."
+   ],
+   "photo_key": "octopus_tomato_stew"
+  },
+  {
+   "id": "cuttlefish-peas-polenta-style",
+   "title": "Cuttlefish with peas and potatoes",
+   "cuisine": "italian",
+   "region": "Veneto",
+   "kind": "stew",
+   "minutes": 45,
+   "difficulty": "easy",
+   "technique": "simmer",
+   "moods": [
+    "warm",
+    "comfort"
+   ],
+   "foods": [
+    "cuttlefish",
+    "peas",
+    "potato",
+    "onion",
+    "passata"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "cuttlefish",
+     "to": "squid"
+    }
+   ],
+   "diets": [
+    "pescatarian",
+    "halal"
+   ],
+   "allergens": [
+    "molluscs"
+   ],
+   "steps": [
+    "Soften the onion in oil, add the cuttlefish in strips and cook for 4 minutes.",
+    "Add the passata and a glass of water, cover and simmer for 20 minutes.",
+    "Add small potato cubes for 12 minutes and the peas for 5, until the cuttlefish is tender and cooked through."
+   ],
+   "photo_key": "cuttlefish_peas_polenta_style"
+  },
+  {
+   "id": "cuttlefish-chickpea-spinach",
+   "title": "Cuttlefish with chickpeas and spinach",
+   "cuisine": "spanish",
+   "region": "Catalonia",
+   "kind": "legumes",
+   "minutes": 35,
+   "difficulty": "easy",
+   "technique": "simmer",
+   "moods": [
+    "warm",
+    "light",
+    "high_protein"
+   ],
+   "foods": [
+    "cuttlefish",
+    "chickpeas",
+    "spinach",
+    "garlic",
+    "tomato"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "spinach",
+     "to": "chard"
+    }
+   ],
+   "diets": [
+    "pescatarian",
+    "halal"
+   ],
+   "allergens": [
+    "molluscs"
+   ],
+   "steps": [
+    "Cook the garlic and cuttlefish strips in oil for 4 minutes.",
+    "Add the chopped tomato and a glass of water, cover and simmer for 22 minutes until tender and cooked through.",
+    "Stir in the drained chickpeas for 4 minutes and the spinach for 1."
+   ],
+   "photo_key": "cuttlefish_chickpea_spinach"
+  },
+  {
+   "id": "swordfish-tomato-caper-olive",
+   "title": "Swordfish with tomato and olives",
+   "cuisine": "italian",
+   "region": "Sicily",
+   "kind": "fish_plate",
+   "minutes": 20,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "warm",
+    "quick",
+    "light"
+   ],
+   "foods": [
+    "swordfish",
+    "cherry_tomato",
+    "olives",
+    "garlic",
+    "couscous"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "swordfish",
+     "to": "tuna_steak"
+    }
+   ],
+   "diets": [
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "fish",
+    "gluten"
+   ],
+   "steps": [
+    "Pour boiling water over the couscous and cover.",
+    "Cook the garlic, halved tomatoes and olives in oil for 5 minutes.",
+    "Lay in the swordfish, cover and cook for 4 minutes a side until opaque and cooked through.",
+    "Serve over the couscous."
+   ],
+   "photo_key": "swordfish_tomato_caper_olive"
+  },
+  {
+   "id": "swordfish-aubergine-pasta",
+   "title": "Pasta with swordfish and aubergine",
+   "cuisine": "italian",
+   "region": "Sicily",
+   "kind": "pasta",
+   "minutes": 30,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "warm",
+    "hearty"
+   ],
+   "foods": [
+    "swordfish",
+    "aubergine",
+    "dry_pasta",
+    "cherry_tomato",
+    "garlic"
+   ],
+   "extras": [
+    "mint"
+   ],
+   "swaps": [
+    {
+     "from": "swordfish",
+     "to": "white_fish"
+    }
+   ],
+   "diets": [
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "fish",
+    "gluten"
+   ],
+   "steps": [
+    "Cook the aubergine in small cubes in oil for 10 minutes until soft.",
+    "Boil the pasta following the packet.",
+    "Add the garlic, halved tomatoes and cubes of swordfish and cook for 6 minutes until the fish is opaque and cooked through.",
+    "Toss with the pasta and mint."
+   ],
+   "photo_key": "swordfish_aubergine_pasta"
+  },
+  {
+   "id": "tuna-steak-bean-onion",
+   "title": "Fresh tuna with beans and tomato",
+   "cuisine": "italian",
+   "region": "Tuscany",
+   "kind": "fish_plate",
+   "minutes": 20,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "warm",
+    "quick",
+    "high_protein"
+   ],
+   "foods": [
+    "tuna_steak",
+    "beans",
+    "tomato",
+    "onion"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "tuna_steak",
+     "to": "swordfish"
+    }
+   ],
+   "diets": [
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "fish"
+   ],
+   "steps": [
+    "Warm the drained beans with thinly sliced onion and chopped tomato in oil for 6 minutes.",
+    "Cook the tuna steak in a hot pan for 4 to 5 minutes a side until opaque in the middle and cooked through.",
+    "Slice and serve on the beans."
+   ],
+   "photo_key": "tuna_steak_bean_onion"
+  },
+  {
+   "id": "tuna-steak-sesame-rice-bowl",
+   "title": "Soy tuna steak bowl with cucumber",
+   "cuisine": "japanese",
+   "region": "Japan",
+   "kind": "bowl",
+   "minutes": 20,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "fresh",
+    "quick",
+    "high_protein"
+   ],
+   "foods": [
+    "tuna_steak",
+    "rice",
+    "cucumber",
+    "carrot",
+    "soy_sauce"
+   ],
+   "extras": [
+    "sesame seeds"
+   ],
+   "swaps": [
+    {
+     "from": "tuna_steak",
+     "to": "salmon"
+    }
+   ],
+   "diets": [
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "fish",
+    "gluten",
+    "sesame",
+    "soy"
+   ],
+   "steps": [
+    "Boil the rice.",
+    "Brush the tuna with soy sauce and cook in a hot pan for 4 to 5 minutes a side until cooked through and opaque in the middle.",
+    "Slice over the rice with cucumber and grated carrot and scatter with the sesame seeds."
+   ],
+   "photo_key": "tuna_steak_sesame_rice_bowl"
+  },
+  {
+   "id": "anchovies-baked-breadcrumbs",
+   "title": "Baked fresh anchovies with breadcrumbs and tomato",
+   "cuisine": "italian",
+   "region": "Calabria",
+   "kind": "gratin",
+   "minutes": 25,
+   "difficulty": "easy",
+   "technique": "oven",
+   "moods": [
+    "warm",
+    "crunchy",
+    "light"
+   ],
+   "foods": [
+    "anchovies",
+    "breadcrumbs",
+    "cherry_tomato",
+    "garlic",
+    "parsley"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "cherry_tomato",
+     "to": "tomato"
+    }
+   ],
+   "diets": [
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "fish",
+    "gluten"
+   ],
+   "steps": [
+    "Heat the oven to 200°C.",
+    "Lay the cleaned, filleted anchovies in an oiled dish with the halved tomatoes.",
+    "Mix the breadcrumbs, chopped garlic, parsley and oil and scatter over.",
+    "Bake for 14 minutes until golden and the fish flakes easily."
+   ],
+   "photo_key": "anchovies_baked_breadcrumbs"
+  },
+  {
+   "id": "anchovies-potato-tray",
+   "title": "Fresh anchovy and potato bake",
+   "cuisine": "italian",
+   "region": "Liguria",
+   "kind": "tray_bake",
+   "minutes": 45,
+   "difficulty": "easy",
+   "technique": "oven",
+   "moods": [
+    "warm",
+    "comfort"
+   ],
+   "foods": [
+    "anchovies",
+    "potato",
+    "tomato",
+    "garlic"
+   ],
+   "extras": [
+    "oregano"
+   ],
+   "swaps": [
+    {
+     "from": "tomato",
+     "to": "cherry_tomato"
+    }
+   ],
+   "diets": [
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "fish"
+   ],
+   "steps": [
+    "Heat the oven to 200°C.",
+    "Layer thin potato slices and sliced tomato in an oiled dish with garlic and oregano and bake, covered, for 25 minutes.",
+    "Lay the cleaned anchovy fillets on top and bake for 12 minutes until the fish flakes easily."
+   ],
+   "photo_key": "anchovies_potato_tray"
+  },
+  {
+   "id": "surimi-avocado-rice-bowl",
+   "title": "Crab stick, avocado and cucumber rice bowl",
+   "cuisine": "japanese",
+   "region": "Japan",
+   "kind": "bowl",
+   "minutes": 20,
+   "difficulty": "easy",
+   "technique": "boil",
+   "moods": [
+    "fresh",
+    "quick",
+    "light"
+   ],
+   "foods": [
+    "surimi",
+    "avocado",
+    "cucumber",
+    "rice",
+    "soy_sauce"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "avocado",
+     "to": "carrot"
+    }
+   ],
+   "diets": [
+    "pescatarian",
+    "halal"
+   ],
+   "allergens": [
+    "crustaceans",
+    "eggs",
+    "fish",
+    "gluten",
+    "soy"
+   ],
+   "steps": [
+    "Boil the rice and let it cool a little.",
+    "Shred the crab sticks and slice the cucumber and avocado.",
+    "Arrange over the rice and season with soy sauce."
+   ],
+   "photo_key": "surimi_avocado_rice_bowl"
+  },
+  {
+   "id": "surimi-sweetcorn-salad",
+   "title": "Crab stick and sweetcorn salad",
+   "cuisine": "spanish",
+   "region": "Spain",
+   "kind": "salad",
+   "minutes": 10,
+   "difficulty": "easy",
+   "technique": "no_cook",
+   "moods": [
+    "fresh",
+    "quick"
+   ],
+   "foods": [
+    "surimi",
+    "sweetcorn",
+    "salad_leaves",
+    "tomato",
+    "yogurt"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "yogurt",
+     "to": "greek_yogurt"
+    }
+   ],
+   "diets": [
+    "pescatarian",
+    "halal"
+   ],
+   "allergens": [
+    "crustaceans",
+    "eggs",
+    "fish",
+    "gluten",
+    "milk"
+   ],
+   "steps": [
+    "Slice the crab sticks.",
+    "Toss with the drained sweetcorn, leaves and chopped tomato.",
+    "Dress with the yogurt, a little oil and salt."
+   ],
+   "photo_key": "surimi_sweetcorn_salad"
+  },
+  {
+   "id": "whole-chicken-roast-veg",
+   "title": "Roast chicken with potatoes and carrots",
+   "cuisine": "british",
+   "region": "UK",
+   "kind": "roast",
+   "minutes": 95,
+   "difficulty": "easy",
+   "technique": "oven",
+   "moods": [
+    "warm",
+    "comfort",
+    "festive"
+   ],
+   "foods": [
+    "whole_chicken",
+    "potato",
+    "carrot",
+    "onion",
+    "lemon"
+   ],
+   "extras": [
+    "thyme"
+   ],
+   "swaps": [
+    {
+     "from": "carrot",
+     "to": "pumpkin"
+    }
+   ],
+   "diets": [
+    "halal",
+    "kosher"
+   ],
+   "allergens": [],
+   "steps": [
+    "Heat the oven to 200°C.",
+    "Put the lemon halves inside the chicken, rub with oil, salt and thyme and sit it on the onion wedges.",
+    "Roast for 30 minutes, then add the potato and carrot chunks around it.",
+    "Roast for 50 minutes more until the juices run clear and the thickest part of the leg is cooked through (75°C).",
+    "Rest for 10 minutes before carving."
+   ],
+   "photo_key": "whole_chicken_roast_veg"
+  },
+  {
+   "id": "whole-chicken-broth-noodles",
+   "title": "Whole chicken poached with vegetables",
+   "cuisine": "french",
+   "region": "France",
+   "kind": "soup",
+   "minutes": 90,
+   "difficulty": "easy",
+   "technique": "simmer",
+   "moods": [
+    "warm",
+    "light",
+    "cosy"
+   ],
+   "foods": [
+    "whole_chicken",
+    "carrot",
+    "leek",
+    "celery",
+    "potato"
+   ],
+   "extras": [
+    "bay leaf"
+   ],
+   "swaps": [
+    {
+     "from": "leek",
+     "to": "onion"
+    }
+   ],
+   "diets": [
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "celery"
+   ],
+   "steps": [
+    "Put the chicken in a big pot, cover with cold water, add the bay leaf and bring to a gentle simmer for 45 minutes.",
+    "Add the vegetables in big chunks and simmer for 30 minutes until the thickest part of the leg is cooked through (75°C).",
+    "Lift out, carve and serve with the vegetables and broth."
+   ],
+   "photo_key": "whole_chicken_broth_noodles"
+  },
+  {
+   "id": "veal-lemon-scaloppine",
+   "title": "Veal in lemon sauce with green beans",
+   "cuisine": "italian",
+   "region": "Lombardy",
+   "kind": "meat_plate",
+   "minutes": 20,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "warm",
+    "quick",
+    "zesty"
+   ],
+   "foods": [
+    "veal",
+    "lemon",
+    "flour",
+    "green_beans",
+    "butter"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "veal",
+     "to": "chicken_breast"
+    }
+   ],
+   "diets": [
+    "halal"
+   ],
+   "allergens": [
+    "gluten",
+    "milk"
+   ],
+   "steps": [
+    "Boil the green beans for 7 minutes and drain.",
+    "Dust the thin veal slices with flour and cook in oil for 2 to 3 minutes a side until cooked through with no pink.",
+    "Add the lemon juice, a splash of water and the butter and let it thicken for 1 minute.",
+    "Serve with the beans."
+   ],
+   "photo_key": "veal_lemon_scaloppine"
+  },
+  {
+   "id": "veal-pea-tomato-stew",
+   "title": "Veal with peas and tomato",
+   "cuisine": "italian",
+   "region": "Piedmont",
+   "kind": "stew",
+   "minutes": 45,
+   "difficulty": "easy",
+   "technique": "simmer",
+   "moods": [
+    "warm",
+    "comfort"
+   ],
+   "foods": [
+    "veal",
+    "peas",
+    "passata",
+    "carrot",
+    "onion"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "veal",
+     "to": "turkey"
+    }
+   ],
+   "diets": [
+    "halal",
+    "kosher"
+   ],
+   "allergens": [],
+   "steps": [
+    "Brown small pieces of veal in oil with the chopped onion and carrot for 7 minutes.",
+    "Add the passata and a glass of water, cover and simmer for 28 minutes until the veal is tender and cooked through.",
+    "Add the peas for 6 minutes."
+   ],
+   "photo_key": "veal_pea_tomato_stew"
+  },
+  {
+   "id": "veal-mushroom-rice",
+   "title": "Veal strips with mushrooms and rice",
+   "cuisine": "central_european",
+   "region": "Switzerland",
+   "kind": "meat_plate",
+   "minutes": 25,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "warm",
+    "creamy"
+   ],
+   "foods": [
+    "veal",
+    "mushroom",
+    "rice",
+    "onion",
+    "yogurt"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "yogurt",
+     "to": "cream"
+    }
+   ],
+   "diets": [
+    "halal"
+   ],
+   "allergens": [
+    "milk"
+   ],
+   "steps": [
+    "Boil the rice.",
+    "Cook the veal strips in hot oil for 4 minutes until cooked through; lift out.",
+    "Cook the onion and mushrooms for 8 minutes.",
+    "Off the heat, stir in the veal and yogurt and serve with the rice."
+   ],
+   "photo_key": "veal_mushroom_rice"
+  },
+  {
+   "id": "lamb-chops-mint-peas",
+   "title": "Lamb chops with peas and potatoes",
+   "cuisine": "british",
+   "region": "UK",
+   "kind": "meat_plate",
+   "minutes": 30,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "warm",
+    "hearty"
+   ],
+   "foods": [
+    "lamb",
+    "peas",
+    "potato",
+    "lemon"
+   ],
+   "extras": [
+    "mint"
+   ],
+   "swaps": [
+    {
+     "from": "peas",
+     "to": "green_beans"
+    }
+   ],
+   "diets": [
+    "halal",
+    "kosher"
+   ],
+   "allergens": [],
+   "steps": [
+    "Boil the potatoes in chunks for 15 minutes, with the peas in for the last 3; drain and crush lightly with oil and mint.",
+    "Cook the lamb chops in a hot pan for 5 to 6 minutes a side until cooked through with no pink.",
+    "Rest for 3 minutes and serve with lemon."
+   ],
+   "photo_key": "lamb_chops_mint_peas"
+  },
+  {
+   "id": "lamb-chickpea-apricot-tagine",
+   "title": "Lamb and chickpea tagine with carrots",
+   "cuisine": "north_african",
+   "region": "Morocco",
+   "kind": "stew",
+   "minutes": 75,
+   "difficulty": "easy",
+   "technique": "simmer",
+   "moods": [
+    "warm",
+    "festive",
+    "hearty"
+   ],
+   "foods": [
+    "lamb",
+    "chickpeas",
+    "carrot",
+    "onion",
+    "chopped_tomatoes",
+    "couscous"
+   ],
+   "extras": [
+    "cumin",
+    "cinnamon"
+   ],
+   "swaps": [
+    {
+     "from": "carrot",
+     "to": "pumpkin"
+    }
+   ],
+   "diets": [
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "gluten"
+   ],
+   "steps": [
+    "Brown the lamb pieces in oil with the onion and spices for 8 minutes.",
+    "Add the tomatoes and a glass of water, cover and simmer for 40 minutes.",
+    "Add the carrots and drained chickpeas and simmer for 20 minutes until the lamb is tender and cooked through.",
+    "Serve with couscous."
+   ],
+   "photo_key": "lamb_chickpea_apricot_tagine"
+  },
+  {
+   "id": "lamb-flatbread-yogurt-cucumber",
+   "title": "Spiced lamb flatbreads with cucumber yogurt",
+   "cuisine": "turkish",
+   "region": "Turkey",
+   "kind": "wrap",
+   "minutes": 20,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "warm",
+    "quick"
+   ],
+   "foods": [
+    "lamb",
+    "flatbread",
+    "cucumber",
+    "yogurt",
+    "tomato"
+   ],
+   "extras": [
+    "cumin"
+   ],
+   "swaps": [
+    {
+     "from": "yogurt",
+     "to": "greek_yogurt"
+    }
+   ],
+   "diets": [
+    "halal"
+   ],
+   "allergens": [
+    "gluten",
+    "milk"
+   ],
+   "steps": [
+    "Slice the lamb into thin strips, off the bone, and season with cumin.",
+    "Cook in hot oil for 6 minutes until cooked through with no pink.",
+    "Mix the yogurt with grated cucumber.",
+    "Fill warm flatbreads with the lamb, tomato and yogurt."
+   ],
+   "photo_key": "lamb_flatbread_yogurt_cucumber"
+  },
+  {
+   "id": "rabbit-olive-ligurian",
+   "title": "Rabbit with olives and potatoes",
+   "cuisine": "italian",
+   "region": "Liguria",
+   "kind": "stew",
+   "minutes": 70,
+   "difficulty": "easy",
+   "technique": "simmer",
+   "moods": [
+    "warm",
+    "hearty"
+   ],
+   "foods": [
+    "rabbit",
+    "olives",
+    "potato",
+    "onion",
+    "white_wine"
+   ],
+   "extras": [
+    "rosemary"
+   ],
+   "swaps": [
+    {
+     "from": "rabbit",
+     "to": "chicken_thighs"
+    }
+   ],
+   "diets": [],
+   "allergens": [
+    "sulphites"
+   ],
+   "steps": [
+    "Brown the rabbit pieces in oil with the onion and rosemary for 10 minutes.",
+    "Add the wine and let it bubble for 2 minutes, then a glass of water; cover and simmer for 35 minutes.",
+    "Add the potato chunks and olives and simmer for 20 minutes until the rabbit is tender and cooked through."
+   ],
+   "photo_key": "rabbit_olive_ligurian"
+  },
+  {
+   "id": "rabbit-mustard-carrot",
+   "title": "Rabbit with mustard and carrots",
+   "cuisine": "french",
+   "region": "Burgundy",
+   "kind": "stew",
+   "minutes": 60,
+   "difficulty": "easy",
+   "technique": "simmer",
+   "moods": [
+    "warm",
+    "comfort"
+   ],
+   "foods": [
+    "rabbit",
+    "mustard",
+    "carrot",
+    "onion",
+    "stock",
+    "bread"
+   ],
+   "extras": [
+    "thyme"
+   ],
+   "swaps": [
+    {
+     "from": "rabbit",
+     "to": "chicken_thighs"
+    }
+   ],
+   "diets": [
+    "halal"
+   ],
+   "allergens": [
+    "celery",
+    "gluten",
+    "mustard"
+   ],
+   "steps": [
+    "Spread the rabbit pieces with mustard and brown in oil for 8 minutes.",
+    "Add the onion, carrots, thyme and stock halfway up.",
+    "Cover and simmer for 45 minutes until the rabbit is tender and cooked through; serve with wholemeal bread."
+   ],
+   "photo_key": "rabbit_mustard_carrot"
+  },
+  {
+   "id": "pork-ribs-oven-honey-soy",
+   "title": "Sticky oven ribs with cabbage slaw",
+   "cuisine": "american",
+   "region": "US South",
+   "kind": "roast",
+   "minutes": 90,
+   "difficulty": "easy",
+   "technique": "oven",
+   "moods": [
+    "warm",
+    "smoky",
+    "filling"
+   ],
+   "foods": [
+    "pork_ribs",
+    "honey",
+    "soy_sauce",
+    "cabbage",
+    "carrot",
+    "yogurt"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "cabbage",
+     "to": "fennel"
+    }
+   ],
+   "diets": [],
+   "allergens": [
+    "gluten",
+    "milk",
+    "soy"
+   ],
+   "steps": [
+    "Heat the oven to 170°C, wrap the ribs in foil in a tray and bake for 65 minutes.",
+    "Open the foil, brush with the honey and soy sauce and bake at 210°C for 15 minutes until sticky and cooked through.",
+    "Shred the cabbage and carrot, mix with the yogurt and serve alongside."
+   ],
+   "photo_key": "pork_ribs_oven_honey_soy"
+  },
+  {
+   "id": "pork-ribs-tomato-beans",
+   "title": "Pork ribs stewed with tomato and beans",
+   "cuisine": "italian",
+   "region": "Campania",
+   "kind": "stew",
+   "minutes": 85,
+   "difficulty": "easy",
+   "technique": "simmer",
+   "moods": [
+    "warm",
+    "hearty",
+    "comfort"
+   ],
+   "foods": [
+    "pork_ribs",
+    "chopped_tomatoes",
+    "beans",
+    "onion",
+    "carrot"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "beans",
+     "to": "lentils"
+    }
+   ],
+   "diets": [],
+   "allergens": [],
+   "steps": [
+    "Brown the ribs in oil for 8 minutes; add the chopped onion and carrot for 5.",
+    "Add the tomatoes and a glass of water, cover and simmer gently for 60 minutes until the meat is cooked through and comes off the bone.",
+    "Stir in the drained beans for 8 minutes."
+   ],
+   "photo_key": "pork_ribs_tomato_beans"
+  },
+  {
+   "id": "meatballs-tomato-peas",
+   "title": "Meatballs with peas and tomato",
+   "cuisine": "italian",
+   "region": "Italy",
+   "kind": "meatballs",
+   "minutes": 30,
+   "difficulty": "easy",
+   "technique": "simmer",
+   "moods": [
+    "warm",
+    "comfort"
+   ],
+   "foods": [
+    "meatballs",
+    "peas",
+    "passata",
+    "onion",
+    "bread"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "peas",
+     "to": "green_beans"
+    }
+   ],
+   "diets": [],
+   "allergens": [
+    "eggs",
+    "gluten",
+    "milk"
+   ],
+   "steps": [
+    "Brown the meatballs in oil for 6 minutes.",
+    "Add the chopped onion for 4 minutes, then the passata and a splash of water.",
+    "Cover and simmer for 14 minutes until the meatballs are cooked through with no pink, adding the peas for the last 5.",
+    "Serve with wholemeal bread."
+   ],
+   "photo_key": "meatballs_tomato_peas"
+  },
+  {
+   "id": "meatballs-couscous-courgette",
+   "title": "Meatballs with courgette couscous",
+   "cuisine": "turkish",
+   "region": "Turkey",
+   "kind": "meatballs",
+   "minutes": 25,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "warm",
+    "filling"
+   ],
+   "foods": [
+    "meatballs",
+    "couscous",
+    "courgette",
+    "yogurt",
+    "lemon"
+   ],
+   "extras": [
+    "mint"
+   ],
+   "swaps": [
+    {
+     "from": "courgette",
+     "to": "bell_pepper"
+    }
+   ],
+   "diets": [],
+   "allergens": [
+    "eggs",
+    "gluten",
+    "milk"
+   ],
+   "steps": [
+    "Pour boiling water over the couscous and cover.",
+    "Cook the meatballs in oil over medium heat for 13 minutes, turning, until cooked through with no pink; lift out.",
+    "Cook the diced courgette in the same pan for 5 minutes and stir into the couscous.",
+    "Serve with the yogurt, lemon and mint."
+   ],
+   "photo_key": "meatballs_couscous_courgette"
+  },
+  {
+   "id": "meat-skewers-tray-peppers",
+   "title": "Meat skewers with peppers and potatoes",
+   "cuisine": "greek",
+   "region": "Greece",
+   "kind": "tray_bake",
+   "minutes": 45,
+   "difficulty": "easy",
+   "technique": "oven",
+   "moods": [
+    "warm",
+    "hearty"
+   ],
+   "foods": [
+    "meat_skewers",
+    "bell_pepper",
+    "potato",
+    "onion",
+    "lemon"
+   ],
+   "extras": [
+    "oregano"
+   ],
+   "swaps": [
+    {
+     "from": "bell_pepper",
+     "to": "courgette"
+    }
+   ],
+   "diets": [],
+   "allergens": [],
+   "steps": [
+    "Heat the oven to 210°C.",
+    "Bake small potato chunks, pepper and onion in oil with oregano for 20 minutes.",
+    "Lay the skewers on top and bake for 20 minutes, turning once, until the meat is cooked through with no pink.",
+    "Finish with lemon."
+   ],
+   "photo_key": "meat_skewers_tray_peppers"
+  },
+  {
+   "id": "meat-skewers-flatbread-salad",
+   "title": "Grilled skewers with tomato and cucumber salad",
+   "cuisine": "turkish",
+   "region": "Turkey",
+   "kind": "skewers",
+   "minutes": 20,
+   "difficulty": "easy",
+   "technique": "grill",
+   "moods": [
+    "warm",
+    "quick",
+    "smoky"
+   ],
+   "foods": [
+    "meat_skewers",
+    "cucumber",
+    "tomato",
+    "flatbread",
+    "yogurt"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "yogurt",
+     "to": "hummus"
+    }
+   ],
+   "diets": [],
+   "allergens": [
+    "gluten",
+    "milk"
+   ],
+   "steps": [
+    "Cook the skewers in a hot ridged pan for 14 minutes, turning, until cooked through with no pink.",
+    "Mix the diced cucumber and tomato with oil and salt.",
+    "Serve with warm flatbread, the salad and yogurt."
+   ],
+   "photo_key": "meat_skewers_flatbread_salad"
+  },
+  {
+   "id": "frankfurter-lentil-stew",
+   "title": "Frankfurters with lentils and carrot",
+   "cuisine": "german",
+   "region": "Swabia",
+   "kind": "stew",
+   "minutes": 35,
+   "difficulty": "easy",
+   "technique": "simmer",
+   "moods": [
+    "warm",
+    "hearty"
+   ],
+   "foods": [
+    "frankfurter",
+    "lentils",
+    "carrot",
+    "onion",
+    "mustard"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "frankfurter",
+     "to": "sausage"
+    }
+   ],
+   "diets": [],
+   "allergens": [
+    "mustard"
+   ],
+   "steps": [
+    "Soften the onion and carrot in oil for 6 minutes.",
+    "Add the lentils and water to cover well and simmer for 20 minutes until tender.",
+    "Add the sliced frankfurters and simmer for 5 minutes until piping hot.",
+    "Stir in the mustard."
+   ],
+   "photo_key": "frankfurter_lentil_stew"
+  },
+  {
+   "id": "frankfurter-cabbage-potato",
+   "title": "Frankfurters with cabbage and potatoes",
+   "cuisine": "german",
+   "region": "Germany",
+   "kind": "meat_plate",
+   "minutes": 30,
+   "difficulty": "easy",
+   "technique": "simmer",
+   "moods": [
+    "warm",
+    "comfort"
+   ],
+   "foods": [
+    "frankfurter",
+    "cabbage",
+    "potato",
+    "mustard"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "cabbage",
+     "to": "brussels_sprouts"
+    }
+   ],
+   "diets": [],
+   "allergens": [
+    "mustard"
+   ],
+   "steps": [
+    "Boil the potatoes in chunks for 15 minutes and drain.",
+    "Cook the shredded cabbage in oil with a splash of water, covered, for 12 minutes.",
+    "Add the frankfurters for the last 6 minutes until piping hot.",
+    "Serve with mustard."
+   ],
+   "photo_key": "frankfurter_cabbage_potato"
+  },
+  {
+   "id": "surimi-egg-omelette",
+   "title": "Crab stick and leek omelette",
+   "cuisine": "spanish",
+   "region": "Basque Country",
+   "kind": "omelette",
+   "minutes": 12,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "warm",
+    "quick",
+    "high_protein"
+   ],
+   "foods": [
+    "surimi",
+    "eggs",
+    "leek"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "leek",
+     "to": "asparagus"
+    }
+   ],
+   "diets": [
+    "pescatarian",
+    "halal"
+   ],
+   "allergens": [
+    "crustaceans",
+    "eggs",
+    "fish",
+    "gluten"
+   ],
+   "steps": [
+    "Cook the thinly sliced leek in oil for 6 minutes until soft.",
+    "Add the sliced crab sticks.",
+    "Pour in the beaten eggs and cook covered over low heat for 4 minutes until fully set."
+   ],
+   "photo_key": "surimi_egg_omelette"
+  },
+  {
+   "id": "surimi-pasta-courgette-lemon",
+   "title": "Pasta with crab sticks, courgette and lemon",
+   "cuisine": "italian",
+   "region": "Italy",
+   "kind": "pasta",
+   "minutes": 20,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "warm",
+    "quick",
+    "light"
+   ],
+   "foods": [
+    "surimi",
+    "dry_pasta",
+    "courgette",
+    "lemon"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "courgette",
+     "to": "peas"
+    }
+   ],
+   "diets": [
+    "pescatarian",
+    "halal"
+   ],
+   "allergens": [
+    "crustaceans",
+    "eggs",
+    "fish",
+    "gluten"
+   ],
+   "steps": [
+    "Boil the pasta following the packet.",
+    "Cook the diced courgette in oil for 6 minutes until golden.",
+    "Add the sliced crab sticks for 1 minute and toss with the pasta, lemon and a splash of pasta water."
+   ],
+   "photo_key": "surimi_pasta_courgette_lemon"
+  },
+  {
+   "id": "surimi-pea-fried-rice",
+   "title": "Quick rice with crab sticks and peas",
+   "cuisine": "japanese",
+   "region": "Japan",
+   "kind": "rice",
+   "minutes": 20,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "warm",
+    "quick"
+   ],
+   "foods": [
+    "surimi",
+    "rice",
+    "peas",
+    "carrot",
+    "soy_sauce"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "peas",
+     "to": "green_beans"
+    }
+   ],
+   "diets": [
+    "pescatarian",
+    "halal"
+   ],
+   "allergens": [
+    "crustaceans",
+    "eggs",
+    "fish",
+    "gluten",
+    "soy"
+   ],
+   "steps": [
+    "Boil the rice and drain well.",
+    "Cook the diced carrot and peas in oil for 5 minutes.",
+    "Add the rice, sliced crab sticks and soy sauce and toss for 2 minutes."
+   ],
+   "photo_key": "surimi_pea_fried_rice"
+  },
+  {
+   "id": "meat-skewers-pan-courgette-rice",
+   "title": "Pan skewers with courgette and rice",
+   "cuisine": "turkish",
+   "region": "Turkey",
+   "kind": "skewers",
+   "minutes": 25,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "warm",
+    "filling"
+   ],
+   "foods": [
+    "meat_skewers",
+    "courgette",
+    "rice",
+    "lemon"
+   ],
+   "extras": [
+    "cumin"
+   ],
+   "swaps": [
+    {
+     "from": "courgette",
+     "to": "bell_pepper"
+    }
+   ],
+   "diets": [],
+   "allergens": [],
+   "steps": [
+    "Boil the rice.",
+    "Cook the skewers in an oiled pan over medium heat for 14 minutes, turning, until cooked through with no pink; lift out.",
+    "Cook the sliced courgette with the cumin in the same pan for 6 minutes.",
+    "Serve with the rice and lemon."
+   ],
+   "photo_key": "meat_skewers_pan_courgette_rice"
+  },
+  {
+   "id": "meat-skewers-beans-tomato",
+   "title": "Skewers with warm beans and tomato",
+   "cuisine": "italian",
+   "region": "Tuscany",
+   "kind": "meat_plate",
+   "minutes": 25,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "warm",
+    "hearty",
+    "high_protein"
+   ],
+   "foods": [
+    "meat_skewers",
+    "beans",
+    "tomato",
+    "onion"
+   ],
+   "extras": [
+    "rosemary"
+   ],
+   "swaps": [
+    {
+     "from": "beans",
+     "to": "chickpeas"
+    }
+   ],
+   "diets": [],
+   "allergens": [],
+   "steps": [
+    "Cook the skewers in an oiled pan over medium heat for 14 minutes, turning, until cooked through with no pink; keep warm.",
+    "Soften the sliced onion in the same pan for 4 minutes.",
+    "Add the chopped tomato, drained beans and rosemary for 5 minutes and serve with the skewers."
+   ],
+   "photo_key": "meat_skewers_beans_tomato"
+  },
+  {
+   "id": "meat-skewers-couscous-peppers",
+   "title": "Skewers with pepper couscous",
+   "cuisine": "north_african",
+   "region": "Morocco",
+   "kind": "skewers",
+   "minutes": 25,
+   "difficulty": "easy",
+   "technique": "grill",
+   "moods": [
+    "warm",
+    "smoky"
+   ],
+   "foods": [
+    "meat_skewers",
+    "couscous",
+    "bell_pepper",
+    "chickpeas"
+   ],
+   "extras": [
+    "cumin"
+   ],
+   "swaps": [
+    {
+     "from": "bell_pepper",
+     "to": "carrot"
+    }
+   ],
+   "diets": [],
+   "allergens": [
+    "gluten"
+   ],
+   "steps": [
+    "Cook the skewers and strips of pepper in a hot ridged pan for 14 minutes, turning, until the meat is cooked through with no pink.",
+    "Pour boiling water over the couscous with the cumin and cover for 5 minutes.",
+    "Stir in the drained chickpeas and pepper and serve with the skewers."
+   ],
+   "photo_key": "meat_skewers_couscous_peppers"
+  },
+  {
+   "id": "anchovies-pan-tomato-bread",
+   "title": "Pan-cooked fresh anchovies with tomato",
+   "cuisine": "italian",
+   "region": "Liguria",
+   "kind": "fish_plate",
+   "minutes": 15,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "warm",
+    "quick",
+    "light",
+    "high_protein"
+   ],
+   "foods": [
+    "anchovies",
+    "tomato",
+    "garlic",
+    "parsley",
+    "bread"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "tomato",
+     "to": "cherry_tomato"
+    }
+   ],
+   "diets": [
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "fish",
+    "gluten"
+   ],
+   "steps": [
+    "Warm the garlic in oil, add the chopped tomato and simmer for 5 minutes.",
+    "Lay in the cleaned anchovy fillets, cover and cook for 4 minutes until the fish flakes easily.",
+    "Finish with parsley and serve with wholemeal bread."
+   ],
+   "photo_key": "anchovies_pan_tomato_bread"
+  },
+  {
+   "id": "anchovies-pasta-courgette",
+   "title": "Pasta with fresh anchovies and courgette",
+   "cuisine": "italian",
+   "region": "Sicily",
+   "kind": "pasta",
+   "minutes": 20,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "warm",
+    "quick",
+    "light"
+   ],
+   "foods": [
+    "anchovies",
+    "dry_pasta",
+    "courgette",
+    "garlic",
+    "lemon"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "courgette",
+     "to": "fennel"
+    }
+   ],
+   "diets": [
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "fish",
+    "gluten"
+   ],
+   "steps": [
+    "Boil the pasta following the packet.",
+    "Cook the thinly sliced courgette in oil for 6 minutes, adding the garlic at the end.",
+    "Add the cleaned anchovy fillets for 3 minutes until the fish flakes easily.",
+    "Toss with the pasta and lemon."
+   ],
+   "photo_key": "anchovies_pasta_courgette"
+  },
+  {
+   "id": "mussels-white-wine-leek",
+   "title": "Steamed mussels with leek and carrot",
+   "cuisine": "french",
+   "region": "Normandy",
+   "kind": "soup",
+   "minutes": 20,
+   "difficulty": "easy",
+   "technique": "steam",
+   "moods": [
+    "warm",
+    "quick",
+    "light"
+   ],
+   "foods": [
+    "mussels",
+    "leek",
+    "carrot",
+    "white_wine",
+    "bread"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "leek",
+     "to": "onion"
+    }
+   ],
+   "diets": [
+    "pescatarian"
+   ],
+   "allergens": [
+    "gluten",
+    "molluscs",
+    "sulphites"
+   ],
+   "steps": [
+    "Scrub the mussels, pull off the beards and throw away any that stay open when tapped.",
+    "Soften thin strips of leek and carrot in oil for 6 minutes.",
+    "Add the wine and mussels, cover and cook over high heat for 5 minutes until open and cooked through; throw away any that stay closed.",
+    "Serve in the broth with toasted wholemeal bread."
+   ],
+   "photo_key": "mussels_white_wine_leek"
+  },
+  {
+   "id": "mussels-chickpea-pasta",
+   "title": "Pasta with mussels and chickpeas",
+   "cuisine": "italian",
+   "region": "Puglia",
+   "kind": "pasta",
+   "minutes": 25,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "warm",
+    "hearty",
+    "high_protein"
+   ],
+   "foods": [
+    "mussels",
+    "chickpeas",
+    "dry_pasta",
+    "garlic",
+    "parsley"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "chickpeas",
+     "to": "beans"
+    }
+   ],
+   "diets": [
+    "pescatarian",
+    "halal"
+   ],
+   "allergens": [
+    "gluten",
+    "molluscs"
+   ],
+   "steps": [
+    "Clean the mussels and steam them in a covered pan for 5 minutes until open and cooked through; throw away any that stay closed. Keep the juices.",
+    "Boil the pasta following the packet.",
+    "Warm the garlic and drained chickpeas in oil with the strained juices for 4 minutes.",
+    "Toss with the pasta, shelled mussels and parsley."
+   ],
+   "photo_key": "mussels_chickpea_pasta"
+  },
+  {
+   "id": "lamb-pepper-rice-pan",
+   "title": "Lamb strips with peppers and rice",
+   "cuisine": "turkish",
+   "region": "Turkey",
+   "kind": "rice",
+   "minutes": 25,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "warm",
+    "filling",
+    "smoky"
+   ],
+   "foods": [
+    "lamb",
+    "bell_pepper",
+    "onion",
+    "rice"
+   ],
+   "extras": [
+    "cumin"
+   ],
+   "swaps": [
+    {
+     "from": "bell_pepper",
+     "to": "aubergine"
+    }
+   ],
+   "diets": [
+    "halal",
+    "kosher"
+   ],
+   "allergens": [],
+   "steps": [
+    "Boil the rice.",
+    "Cook thin strips of lamb, off the bone, in hot oil for 6 minutes until cooked through with no pink; lift out.",
+    "Cook the sliced pepper and onion with the cumin for 8 minutes and return the lamb."
+   ],
+   "photo_key": "lamb_pepper_rice_pan"
+  },
+  {
+   "id": "lamb-chops-white-beans",
+   "title": "Lamb chops with beans and tomatoes",
+   "cuisine": "french",
+   "region": "Provence",
+   "kind": "meat_plate",
+   "minutes": 20,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "warm",
+    "quick",
+    "hearty"
+   ],
+   "foods": [
+    "lamb",
+    "beans",
+    "cherry_tomato",
+    "garlic"
+   ],
+   "extras": [
+    "rosemary"
+   ],
+   "swaps": [
+    {
+     "from": "beans",
+     "to": "lentils"
+    }
+   ],
+   "diets": [
+    "halal",
+    "kosher"
+   ],
+   "allergens": [],
+   "steps": [
+    "Cook the lamb chops in a hot pan with the rosemary for 5 to 6 minutes a side until cooked through with no pink; rest them.",
+    "Cook the garlic and halved tomatoes in the same pan for 4 minutes.",
+    "Add the drained beans for 3 minutes and serve together."
+   ],
+   "photo_key": "lamb_chops_white_beans"
+  },
+  {
+   "id": "frankfurter-pepper-onion-pan",
+   "title": "Frankfurters with peppers, tomato and rice",
+   "cuisine": "brazilian",
+   "region": "Brazil",
+   "kind": "rice",
+   "minutes": 25,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "warm",
+    "comfort"
+   ],
+   "foods": [
+    "frankfurter",
+    "bell_pepper",
+    "onion",
+    "passata",
+    "rice"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "bell_pepper",
+     "to": "courgette"
+    }
+   ],
+   "diets": [],
+   "allergens": [],
+   "steps": [
+    "Boil the rice.",
+    "Cook the sliced pepper and onion in oil for 7 minutes.",
+    "Add the sliced frankfurters and passata and simmer for 8 minutes until piping hot.",
+    "Serve over the rice."
+   ],
+   "photo_key": "frankfurter_pepper_onion_pan"
+  },
+  {
+   "id": "whole-chicken-pieces-olives",
+   "title": "Chicken in pieces with potatoes, tomato and olives",
+   "cuisine": "italian",
+   "region": "Lazio",
+   "kind": "stew",
+   "minutes": 45,
+   "difficulty": "medium",
+   "technique": "simmer",
+   "moods": [
+    "warm",
+    "hearty",
+    "comfort"
+   ],
+   "foods": [
+    "whole_chicken",
+    "potato",
+    "chopped_tomatoes",
+    "olives",
+    "onion"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "olives",
+     "to": "peas"
+    }
+   ],
+   "diets": [
+    "halal",
+    "kosher"
+   ],
+   "allergens": [],
+   "steps": [
+    "Cut the chicken into 8 pieces with kitchen scissors and a big knife.",
+    "Brown the pieces in oil over medium-high heat for 8 minutes; lift out.",
+    "Soften the onion for 3 minutes, add the tomatoes, olives and small potato chunks.",
+    "Return the chicken, cover and simmer for 30 minutes until the thickest part of the leg is cooked through (75°C)."
+   ],
+   "photo_key": "whole_chicken_pieces_olives"
+  },
+  {
+   "id": "scamorza-grilled-aubergine",
+   "title": "Grilled scamorza with aubergine and tomato",
+   "cuisine": "italian",
+   "region": "Molise",
+   "kind": "grill",
+   "minutes": 20,
+   "difficulty": "easy",
+   "technique": "grill",
+   "moods": [
+    "warm",
+    "quick",
+    "smoky"
+   ],
+   "foods": [
+    "scamorza",
+    "aubergine",
+    "tomato",
+    "basil",
+    "bread"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "aubergine",
+     "to": "courgette"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "gluten",
+    "milk"
+   ],
+   "steps": [
+    "Grill the aubergine slices in a hot ridged pan with a little oil for 4 minutes a side.",
+    "Grill thick slices of scamorza for 1 minute a side until they start to melt.",
+    "Layer with the sliced tomato and basil and serve with wholemeal bread."
+   ],
+   "photo_key": "scamorza_grilled_aubergine"
+  },
+  {
+   "id": "scamorza-mushroom-potato-bake",
+   "title": "Potato, mushroom and scamorza bake",
+   "cuisine": "italian",
+   "region": "Abruzzo",
+   "kind": "gratin",
+   "minutes": 50,
+   "difficulty": "easy",
+   "technique": "oven",
+   "moods": [
+    "warm",
+    "comfort"
+   ],
+   "foods": [
+    "scamorza",
+    "potato",
+    "mushroom",
+    "onion"
+   ],
+   "extras": [
+    "rosemary"
+   ],
+   "swaps": [
+    {
+     "from": "scamorza",
+     "to": "mozzarella"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "milk"
+   ],
+   "steps": [
+    "Heat the oven to 200°C.",
+    "Cook the sliced mushrooms and onion in oil for 7 minutes.",
+    "Layer thin potato slices with the mushrooms, rosemary and scamorza in an oiled dish.",
+    "Cover and bake for 30 minutes, then uncover for 10 minutes until golden and tender."
+   ],
+   "photo_key": "scamorza_mushroom_potato_bake"
+  },
+  {
+   "id": "cottage-cheese-tomato-egg-toast",
+   "title": "Cottage cheese toast with tomato and cucumber",
+   "cuisine": "american",
+   "region": "US",
+   "kind": "toast",
+   "minutes": 6,
+   "difficulty": "easy",
+   "technique": "no_cook",
+   "moods": [
+    "fresh",
+    "quick",
+    "high_protein"
+   ],
+   "foods": [
+    "cottage_cheese",
+    "tomato",
+    "cucumber",
+    "bread"
+   ],
+   "extras": [],
+   "swaps": [
+    {
+     "from": "cottage_cheese",
+     "to": "ricotta"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "gluten",
+    "milk"
+   ],
+   "steps": [
+    "Toast the wholegrain bread.",
+    "Spread thickly with the cottage cheese.",
+    "Top with sliced tomato and cucumber, a little oil and salt."
+   ],
+   "photo_key": "cottage_cheese_tomato_egg_toast"
+  },
+  {
+   "id": "cottage-cheese-potato-radish",
+   "title": "Baked potatoes with cottage cheese and radish",
+   "cuisine": "eastern_european",
+   "region": "Poland",
+   "kind": "roast",
+   "minutes": 60,
+   "difficulty": "easy",
+   "technique": "oven",
+   "moods": [
+    "warm",
+    "light"
+   ],
+   "foods": [
+    "cottage_cheese",
+    "potato",
+    "radish",
+    "cucumber"
+   ],
+   "extras": [
+    "dill"
+   ],
+   "swaps": [
+    {
+     "from": "radish",
+     "to": "carrot"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "milk"
+   ],
+   "steps": [
+    "Bake the whole potatoes at 200°C for 55 minutes until soft inside.",
+    "Mix the cottage cheese with diced radish, cucumber and dill.",
+    "Split the potatoes and spoon it in."
+   ],
+   "photo_key": "cottage_cheese_potato_radish"
+  },
+  {
+   "id": "primo-sale-bean-tomato-salad",
+   "title": "Primo sale, bean and tomato salad",
+   "cuisine": "italian",
+   "region": "Sicily",
+   "kind": "salad",
+   "minutes": 10,
+   "difficulty": "easy",
+   "technique": "no_cook",
+   "moods": [
+    "fresh",
+    "quick",
+    "light"
+   ],
+   "foods": [
+    "primo_sale",
+    "beans",
+    "tomato",
+    "rocket",
+    "olives"
+   ],
+   "extras": [
+    "oregano"
+   ],
+   "swaps": [
+    {
+     "from": "primo_sale",
+     "to": "feta"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "milk"
+   ],
+   "steps": [
+    "Cut the primo sale into cubes.",
+    "Toss with the drained beans, chopped tomato and olives.",
+    "Serve on the rocket with oregano and oil."
+   ],
+   "photo_key": "primo_sale_bean_tomato_salad"
+  },
+  {
+   "id": "primo-sale-pan-courgette",
+   "title": "Pan-browned primo sale with courgette and couscous",
+   "cuisine": "italian",
+   "region": "Sicily",
+   "kind": "bowl",
+   "minutes": 20,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "warm",
+    "quick",
+    "light"
+   ],
+   "foods": [
+    "primo_sale",
+    "courgette",
+    "couscous",
+    "lemon"
+   ],
+   "extras": [
+    "mint"
+   ],
+   "swaps": [
+    {
+     "from": "primo_sale",
+     "to": "mozzarella"
+    }
+   ],
+   "diets": [
+    "vegetarian",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "gluten",
+    "milk"
+   ],
+   "steps": [
+    "Pour boiling water over the couscous and cover.",
+    "Cook the sliced courgette in oil for 7 minutes; lift out.",
+    "Brown thick slices of primo sale in the same pan for 1 minute a side.",
+    "Serve over the couscous with lemon and mint."
+   ],
+   "photo_key": "primo_sale_pan_courgette"
+  }
+ ]
+}

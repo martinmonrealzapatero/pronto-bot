@@ -59,23 +59,27 @@ ALLERGEN_WORDS, MEAT_WORDS, PORK_WORDS, ALCOHOL_WORDS = ts_lists()
 # What each common food contains, by key (the word lists can't see "tortellini" = eggs from a key).
 KEY_ALLERGENS = {
     "gluten": {"dry_pasta", "fresh_pasta", "filled_pasta", "gnocchi", "bread", "sliced_bread", "flatbread", "pastry",
-               "pizza_dough", "couscous", "flour", "soy_sauce", "breadcrumbs", "oats", "stock"},
-    "eggs": {"eggs", "fresh_pasta", "filled_pasta", "mayonnaise"},
+               "pizza_dough", "couscous", "flour", "soy_sauce", "breadcrumbs", "oats", "stock", "seitan", "surimi", "meatballs"},
+    "eggs": {"eggs", "fresh_pasta", "filled_pasta", "mayonnaise", "surimi", "meatballs"},
     "milk": {"milk", "butter", "yogurt", "greek_yogurt", "mozzarella", "parmesan", "pecorino", "ricotta", "mascarpone",
-             "cream", "soft_cheese", "gorgonzola", "hard_cheese", "feta", "brie", "pesto", "filled_pasta"},
-    "fish": {"salmon", "white_fish", "tuna_tin", "smoked_salmon"},
-    "crustaceans": {"prawns"},
+             "cream", "soft_cheese", "gorgonzola", "hard_cheese", "feta", "brie", "pesto", "filled_pasta", "scamorza", "cottage_cheese", "primo_sale", "meatballs"},
+    "fish": {"salmon", "white_fish", "tuna_tin", "smoked_salmon", "swordfish", "tuna_steak", "anchovies", "surimi"},
+    "crustaceans": {"prawns", "surimi"},
+    "molluscs": {"mussels", "clams", "squid", "octopus", "cuttlefish"},
     "tree_nuts": {"pesto"},
-    "soy": {"soy_sauce"},
+    "soy": {"soy_sauce", "tofu", "tempeh", "seitan"},
     "celery": {"celery", "stock"},
     "mustard": {"mustard"},
     "sulphites": {"white_wine", "vinegar"},
 }
 MEAT_KEYS = {"chicken_breast", "chicken_thighs", "minced_beef", "beef_steak", "burger", "pork_loin", "sausage", "turkey",
-             "ham", "prosciutto", "salami", "pancetta", "speck", "bresaola", "mortadella", "filled_pasta"}
-PORK_KEYS = {"pork_loin", "sausage", "ham", "prosciutto", "salami", "pancetta", "speck", "mortadella"}
+             "ham", "prosciutto", "salami", "pancetta", "speck", "bresaola", "mortadella", "filled_pasta", "whole_chicken", "veal",
+             "lamb", "rabbit", "pork_ribs", "meatballs", "meat_skewers", "frankfurter"}
+PORK_KEYS = {"pork_loin", "sausage", "ham", "prosciutto", "salami", "pancetta", "speck", "mortadella", "pork_ribs", "meatballs",
+             "meat_skewers", "frankfurter"}
 COOK_KEYS = {"chicken_breast", "chicken_thighs", "minced_beef", "beef_steak", "burger", "pork_loin", "sausage",
-             "turkey", "salmon", "white_fish", "prawns", "eggs"}
+             "turkey", "salmon", "white_fish", "prawns", "eggs", "mussels", "clams", "squid", "octopus", "cuttlefish", "swordfish",
+             "tuna_steak", "anchovies", "whole_chicken", "veal", "lamb", "rabbit", "pork_ribs", "meatballs", "meat_skewers", "frankfurter"}
 ALCOHOL_KEYS = {"white_wine"}
 
 RAW_DISH = re.compile(r"tartare|tartar\b|carpaccio|\bcrud[oa]\b|sushi|sashimi|ceviche|poke\b|raw (meat|beef|steak|mince|chicken|pork|fish|salmon|tuna|egg|eggs|yolk)", re.I)
@@ -118,7 +122,7 @@ def computed(r):
     if not has_pork and not has_alcohol:
         diets.add("halal")
     if not has_pork and not allergens & {"crustaceans", "molluscs"}:
-        diets.add("kosher")
+        if "rabbit" not in keys: diets.add("kosher")
     return sorted(allergens), [d for d in DIETS if d in diets]
 
 
@@ -220,7 +224,7 @@ def coverage(recs):
     fc = count(lambda r: r["foods"])
     lines += ["", "## Common foods (recipes using each; target 4+)", ""]
     gaps = [k for k in FOODS if fc.get(k, 0) < 4]
-    lines.append(f"{100 - len(gaps)} of 100 foods are in 4 or more recipes. Gaps first: " + ", ".join(f"{k} ({fc.get(k, 0)})" for k in gaps))
+    lines.append(f"{len(FOODS) - len(gaps)} of {len(FOODS)} foods are in 4 or more recipes. Gaps first: " + ", ".join(f"{k} ({fc.get(k, 0)})" for k in gaps))
     return "\n".join(lines) + "\n"
 
 

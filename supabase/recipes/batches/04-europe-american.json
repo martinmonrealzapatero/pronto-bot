@@ -875,11 +875,10 @@
     "potato",
     "tuna_tin",
     "mayonnaise",
-    "salad_leaves"
-   ],
-   "extras": [
+    "salad_leaves",
     "sweetcorn"
    ],
+   "extras": [],
    "swaps": [
     {
      "from": "tuna_tin",

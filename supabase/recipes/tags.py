@@ -5,12 +5,13 @@ check.py then verifies the override is consistent with its foods."""
 import re
 
 VEG_MINOR = {"garlic", "lemon", "basil", "parsley", "onion"}
-FISH = {"salmon", "white_fish", "prawns", "tuna_tin", "smoked_salmon"}
-POULTRY = {"chicken_breast", "chicken_thighs", "turkey"}
-RED = {"minced_beef", "beef_steak", "burger", "pork_loin"}
-PROCESSED = {"sausage", "ham", "prosciutto", "salami", "pancetta", "speck", "bresaola", "mortadella"}
-PLANT = {"chickpeas", "beans", "lentils", "hummus"}
-DAIRY = {"mozzarella", "ricotta", "feta", "hard_cheese", "soft_cheese", "gorgonzola", "greek_yogurt", "yogurt", "brie", "pecorino", "mascarpone"}
+FISH = {"salmon", "white_fish", "prawns", "tuna_tin", "smoked_salmon", "mussels", "clams", "squid", "octopus", "cuttlefish",
+        "swordfish", "tuna_steak", "anchovies"}
+POULTRY = {"chicken_breast", "chicken_thighs", "turkey", "whole_chicken", "rabbit"}  # white meat
+RED = {"minced_beef", "beef_steak", "burger", "pork_loin", "veal", "lamb", "pork_ribs", "meatballs", "meat_skewers"}
+PROCESSED = {"sausage", "ham", "prosciutto", "salami", "pancetta", "speck", "bresaola", "mortadella", "frankfurter", "surimi"}
+PLANT = {"chickpeas", "beans", "lentils", "hummus", "tofu", "tempeh", "seitan"}
+DAIRY = {"mozzarella", "ricotta", "feta", "hard_cheese", "soft_cheese", "gorgonzola", "greek_yogurt", "yogurt", "brie", "pecorino", "mascarpone", "scamorza", "cottage_cheese", "primo_sale"}
 REFINED = {"dry_pasta", "fresh_pasta", "filled_pasta", "rice", "bread", "sliced_bread", "flatbread", "pastry", "pizza_dough", "couscous", "flour"}
 RICH_FOODS = {"cream", "mascarpone", "gorgonzola", "pastry"}
 FRIED = re.compile(r"shallow-fry|deep-fry|deep fry|in plenty of oil|golden and crisp|fry [^.]*(breadcrumbs|batter)|(breadcrumbs|batter)[^.]*fry", re.I)

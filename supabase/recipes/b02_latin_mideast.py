@@ -32,7 +32,7 @@ R("mexican-fajitas-beef","Beef fajitas","mexican","Tex-Mex","wrap",25,"easy","pa
   "beef_steak bell_pepper onion flatbread","paprika,cumin,lime","beef_steak>chicken_breast",MEAT,"gluten",
   ["Slice beef, peppers and onion; season with paprika and cumin.","Sear the beef on very high heat until cooked through; remove.","Cook peppers and onion 5 minutes.","Fill warm flatbreads and squeeze over lime."],"fajitas"),
 R("mexican-elote-salad","Esquites, warm corn and cheese salad","mexican","Mexico City","salad",15,"easy","pan","warm creamy quick",
-  "yogurt feta lemon onion","sweetcorn,chilli","feta>parmesan",VEG,"milk",
+  "yogurt feta lemon onion sweetcorn","chilli","feta>parmesan",VEG,"milk",
   ["Char the sweetcorn in a hot pan 5 minutes.","Mix with finely chopped onion, yogurt, lemon and chilli.","Top with crumbled feta."],"esquites"),
 R("mexican-chicken-enchiladas","Chicken enchiladas","mexican","Mexico","tray_bake",45,"medium","oven","warm comfort hearty",
   "chicken_breast flatbread passata hard_cheese onion","cumin,chilli","chicken_breast>beans",MEAT,"gluten milk",

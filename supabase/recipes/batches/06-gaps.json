@@ -65,6 +65,7 @@
     "light"
    ],
    "foods": [
+    "tofu",
     "broccoli",
     "bell_pepper",
     "soy_sauce",
@@ -72,7 +73,6 @@
     "rice"
    ],
    "extras": [
-    "tofu",
     "lemongrass",
     "chilli"
    ],

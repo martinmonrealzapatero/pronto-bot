@@ -53,6 +53,11 @@ const PHOTO_BASE = `${process.env.EXPO_PUBLIC_SUPABASE_URL ?? ""}/storage/v1/obj
 // Used when nothing above matched, so no everyday food is left with an icon (Martin, 18 Dec).
 const COMMON_BASE = PHOTO_BASE.replace(/ingredients$/, "foods");
 const COMMON: [RegExp, string][] = [
+  // 24 Dec: foods that joined the cookbook and had no photo (Pixabay).
+  [/tempeh/i, "tempeh"], [/scamorza|provola\b/i, "scamorza"], [/cottage cheese|fiocchi di latte|\bjocca\b/i, "cottage_cheese"],
+  [/primo ?sale/i, "primo_sale"], [/cuttlefish|\bseppi[ae]\b|seppiolin/i, "cuttlefish"], [/octopus|\bpolpo\b|\bpolipo\b/i, "octopus"],
+  [/surimi|crab ?sticks?/i, "surimi"], [/whole (raw )?chicken|pollo intero|galletto/i, "whole_chicken"], [/skewer|spiedin|arrosticin/i, "meat_skewers"],
+  [/frankfurter|wurstel|würstel|hot ?dog/i, "frankfurter"],
   [/(pasta|impasto|base) (per )?pizza|pasta sfoglia|pasta bris/i, "pizza_dough"],
   [/stock( cube)?s?$|broth|brodo|bouillon|\bdado\b/i, "stock"],
   [/tortell|raviol|cappellett|mezzelun|agnolott|margherite|girasol|fagottin|panzerott/i, "filled_pasta"],
@@ -60,7 +65,7 @@ const COMMON: [RegExp, string][] = [
   [/\bpasta\b|trofie|\bziti|zitone|orecchiette|linguine|bucatini|mezze maniche|tortiglioni/i, "dry_pasta"],
   [/rocket|arugula|rucol/i, "rocket"], [/salad (leaves|mix|bag)|mixed (salad|leaves)|insalat(a|ina)( mista)?\s*$|^insalata/i, "salad_leaves"],
   [/parm(esan|igian)|grana/i, "parmesan"], [/ricotta/i, "ricotta"], [/gorgonzola|blue cheese/i, "gorgonzola"], [/\bfeta\b/i, "feta"],
-  [/\bbrie\b|camembert|taleggio/i, "brie"], [/provolone|scamorza|sliced cheese|cheese slices|fette di formaggio|caciotta/i, "hard_cheese"],
+  [/\bbrie\b|camembert|taleggio/i, "brie"], [/provolone|asiago|sliced cheese|cheese slices|fette di formaggio|caciotta/i, "hard_cheese"],
   [/hamburger|burger|svizzere/i, "burger"], [/sausage|salsicc|wurstel|würstel|hot ?dog|frankfurter/i, "sausage"],
   [/mortadella/i, "mortadella"], [/bresaola/i, "bresaola"], [/hummus/i, "hummus"], [/gnocchi/i, "gnocchi"],
   [/turkey|tacchino/i, "turkey"], [/pork (chop|steak|loin|fillet)|braciol|lonza|maiale|\bpork\b/i, "pork_loin"],
@@ -76,6 +81,7 @@ const COMMON: [RegExp, string][] = [
 ];
 // A few everyday names whose best photo is in the ingredient set.
 const COMMON_SET: [RegExp, string][] = [
+  [/\bchard\b/i, "swiss_chard"], [/^(?!.*curly).*\bendives?\b/i, "belgian_endive"], [/\blamb\b|agnello/i, "lamb_chops"], [/\bveal\b|vitello/i, "veal_cutlets"],
   [/piadin|\bwraps?\b|tortilla|flatbread/i, "flour_tortillas"], [/\bcod\b|merluzz|white fish|haddock|plaice|platessa|fish fillet|filett[oi] di pesce/i, "frozen_fish_fillets"],
   [/(chopped|tinned|canned|peeled|diced) tomato|pelati|polpa|pomodori a pezzi/i, "stewed_tomatoes"], [/\bjam\b|marmellat|confettur/i, "strawberry_jam"],
   [/cream cheese|stracchin|crescenza|mascarpone|soft cheese|philadelphia|formaggio (fresco|spalmabile)/i, "cream_cheese"],
