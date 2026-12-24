@@ -246,7 +246,7 @@ export async function sendIdeas(
   }
   if (!safe.length) {
     if (opts.onEmpty) { await opts.onEmpty(); return false; }
-    if (!opts.scheduled) await sendMessage(chatId, items.length ? T.noIdeas : T.fridgeEmpty);
+    if (!opts.scheduled) await sendMessage(chatId, await whyNothing(p.id, tz, blocked));
     return false;
   }
 
@@ -483,6 +483,20 @@ export async function sendIdeas(
   const usedFrozen = frozenAsked.filter((i) => chosen.some((o) => o.item_ids.includes(i.id)));
   if (usedFrozen.length) await sendMessage(p.telegram_chat_id, T.askedFrozen(usedFrozen.map((i) => shortName(i.name).toLowerCase()).join(" and ")));
   return sent;
+}
+
+// Nothing safe to cook with: an empty list, or food that is frozen or past its date. Foods
+// they avoid are left out, so no message ever names one as something to cook.
+async function whyNothing(pid: string, tz: string, blocked: string[]): Promise<string> {
+  const rows = await sql`
+    select i.name, i.raw_text, i.storage,
+      (i.est_use_by < (now() at time zone ${tz})::date and i.food_group not in ('pantry', 'drink')) as past
+    from items i join receipts r on r.id = i.receipt_id
+    where i.participant_id = ${pid} and i.status <> 'gone' and r.status <> 'needs_review'
+    order by i.est_use_by nulls last`;
+  if (!rows.length) return T.fridgeEmpty;
+  const names = (l: any[]) => [...new Set(l.filter((r) => !isBlocked(`${r.name} ; ${r.raw_text ?? ""}`, blocked)).map((r) => shortName(r.name).toLowerCase()))];
+  return T.nothingReady(names(rows.filter((r) => r.storage === "freezer")), names(rows.filter((r) => r.storage !== "freezer" && r.past)));
 }
 
 const recipeTags = (r: BaseRecipe): Tags => ({ veg: (r.veg ?? 0) as Tags["veg"], protein: (r.protein ?? "none") as Tags["protein"],

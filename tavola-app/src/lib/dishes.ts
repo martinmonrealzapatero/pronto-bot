@@ -7,6 +7,7 @@ import { useEffect, useState } from "react";
 import { call, FeedItem } from "./api";
 import { useFeed } from "./feed";
 import { Kind, kindsFor } from "./dish-kind";
+import { whyEmpty } from "./why-empty";
 
 // cards: the same steps laid out for Cook with me (21 Dec); older recipes have none.
 export type StepCard = { title: string; uses: string[]; parts: { place: string; heat: string; text: string }[] };
@@ -42,6 +43,9 @@ let lastAsk: Ask | null = null;
 // A line from Pronto above these dishes (plain food when someone isn't well). Not kept.
 let tip: string | null = null;
 export const lastAskFor = () => lastAsk;
+// Set when the last ask brought no new dishes: the reason, shown on the ideas screen. Not kept.
+let emptyWhy: string | null = null;
+export const nothingNew = () => emptyWhy !== null;
 // Two more dishes next to the notification's one (Martin, 24 Dec): asked once, while that dish
 // is already on screen.
 let completing: Promise<void> | null = null;
@@ -60,10 +64,12 @@ export function useDishes() {
 
   const load = async (ask?: Ask) => {
     if (ask && !ask.more) lastAsk = { ...ask };
+    if (ask) emptyWhy = null;
     setError("");
     setBusy(ask ? "Pronto is choosing dishes from your kitchen… about 20 seconds." : "");
     try {
       const out = await call<{ dishes: Dishes; feed?: FeedItem[]; tip?: string | null }>("dishes", ask ? { ask } : {});
+      if (ask) emptyWhy = whyEmpty(current, out.dishes, out.feed);
       current = out.dishes;
       if (ask) tip = out.tip ?? null;
       loaded = true;
@@ -89,6 +95,7 @@ export function useDishes() {
   return {
     dishes: current,
     tip,
+    emptyWhy,
     loaded,
     busy: busy || "",
     error,

@@ -7,6 +7,7 @@ import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-
 import { router, useFocusEffect } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Dish, lastAskFor, useDishes } from "../lib/dishes";
+import { useFeed } from "../lib/feed";
 import { DishPicture } from "../lib/DishPicture";
 import { track } from "../lib/track";
 import { Action, Busy, T, ring } from "../lib/ui";
@@ -28,6 +29,7 @@ const line = (o: Dish) => [o.english, `${o.minutes} min`].filter(Boolean).join("
 
 export default function Dishes() {
   const d = useDishes();
+  const feed = useFeed();
   const insets = useSafeAreaInsets();
   const [tweak, setTweak] = useState(false);
   const [chips, setChips] = useState<string[]>([]);
@@ -37,7 +39,7 @@ export default function Dishes() {
   const starter = !!d.dishes?.starter || d.completing;
   // The saved copy may be from before the notification: look again, then ask.
   const [fresh, setFresh] = useState(false);
-  useFocusEffect(useCallback(() => { d.load().catch(() => {}).finally(() => setFresh(true)); return () => setFresh(false); }, []));
+  useFocusEffect(useCallback(() => { if (!feed.kitchen) feed.loadKitchen().catch(() => {}); d.load().catch(() => {}).finally(() => setFresh(true)); return () => setFresh(false); }, []));
   useEffect(() => { if (fresh && d.dishes?.starter && !d.completing && !d.completeError) d.complete(); }, [fresh, d.dishes?.starter]);
   const list = d.dishes?.options ?? [];
   const order = (d.dishes?.order ?? list.map((o) => o.n)).map((n) => list.find((o) => o.n === n)).filter(Boolean) as Dish[];
@@ -77,10 +79,25 @@ export default function Dishes() {
           {!!d.tip && !d.busy && <View style={s.note}><T kind="small">{d.tip}</T></View>}
           {d.loaded && !list.length && !d.busy && (
             <View style={[s.note, { gap: space(4), alignItems: "center" }]}>
-              <T style={{ textAlign: "center" }}>No ideas yet today. Tell Pronto what you feel like on Home.</T>
-              <Action kind="strong" label="Back to Home" onPress={() => router.navigate("/")} />
+              {d.emptyWhy || !feed.kitchen?.length ? (
+                <>
+                  <T style={{ textAlign: "center" }}>{d.emptyWhy ?? "No ideas yet today."}</T>
+                  <View style={{ alignSelf: "stretch", gap: space(3) }}>
+                    <Action kind="strong" label="Add a receipt" onPress={() => router.navigate("/receipt")} />
+                    <Action label="Tell Pronto what I have" onPress={() => router.navigate("/pronto")} />
+                    {!!feed.kitchen?.length && <Action label="Check my kitchen" onPress={() => router.navigate("/fridge")} />}
+                  </View>
+                </>
+              ) : (
+                <>
+                  <T style={{ textAlign: "center" }}>No ideas yet today. Tell Pronto what you feel like on Home.</T>
+                  <Action kind="strong" label="Back to Home" onPress={() => router.navigate("/")} />
+                </>
+              )}
             </View>
           )}
+          {/* Asked for new ones and none came: the ones from before stay, with the reason. */}
+          {!!list.length && !!d.emptyWhy && !d.busy && <View style={s.note}><T kind="small">{d.emptyWhy}</T></View>}
 
           {!!hero && !d.busy && (
             <View style={{ gap: space(3) }}>

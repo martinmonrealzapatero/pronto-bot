@@ -10,7 +10,7 @@ import { router, useFocusEffect } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { call, SignedOut, supabase } from "../lib/api";
 import { quickStart, useFeed } from "../lib/feed";
-import { Ask, HERO, lastAskFor, MOOD, tallPhotoFor, useCook, useDishes } from "../lib/dishes";
+import { Ask, HERO, lastAskFor, MOOD, nothingNew, tallPhotoFor, useCook, useDishes } from "../lib/dishes";
 import { FoodIcon } from "../lib/FoodIcon";
 import { Avatar, Busy, T, ring, ringRound } from "../lib/ui";
 import { DateAsk, WaitDates } from "../lib/WaitDates";
@@ -98,14 +98,17 @@ export default function Home() {
     if (busy) return;
     // Pilot measurement: the request, how long until results, and leaving early.
     const job = newId(); const t0 = Date.now();
+    let answered = false; // an empty list answers at once: no waiting screen after that
     track("dishes_requested", { job, attempt: "first" });
     call<{ foods: DateAsk[] }>("date_asks").then((r) => {
-      if (r.foods?.length && !waitOpen.current) { waitOpen.current = true; setWait({ foods: r.foods, ready: false, error: "" }); }
+      if (r.foods?.length && !waitOpen.current && !answered) { waitOpen.current = true; setWait({ foods: r.foods, ready: false, error: "" }); }
     }).catch(() => {});
     try {
-      await d.ask({ when, mood, ...(custom && text.trim() ? { text: text.trim() } : {}) });
+      await d.ask({ when, mood, ...(custom && text.trim() ? { text: text.trim() } : {}) }).finally(() => { answered = true; });
       track("dishes_results_viewed", { job, elapsed_ms: Date.now() - t0, outcome: "ready" });
-      if (waitOpen.current) setWait((w) => (w ? { ...w, ready: true } : w));
+      // No new dishes: straight to the ideas screen, which says why. Never "Your dishes are ready".
+      if (nothingNew()) { closeWait(); router.navigate("/dishes"); }
+      else if (waitOpen.current) setWait((w) => (w ? { ...w, ready: true } : w));
       else router.navigate("/dishes");
     } catch (e: any) {
       track("dishes_results_viewed", { job, elapsed_ms: Date.now() - t0, outcome: "error" });
@@ -238,7 +241,7 @@ export default function Home() {
             )}
             {!!d.error && <T kind="small" style={{ color: color.danger }}>{d.error}</T>}
             {items.length === 0 && feed.kitchen !== null && (
-              <T kind="small" style={{ textAlign: "center" }}>Your kitchen is empty: add a receipt in Kitchen first.</T>
+              <T kind="small" style={{ textAlign: "center" }}>Your kitchen is empty. Add a receipt in Kitchen, or tell Pronto what you have.</T>
             )}
           </View>
         </View>
