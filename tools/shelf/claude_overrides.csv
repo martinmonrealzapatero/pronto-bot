@@ -1,0 +1,299 @@
+row_id,days,risk,reason
+25,14,,Mature potatoes keep 2 to 3 weeks in a cool dark cupboard
+26,10,,Potatoes on the counter keep about 1 to 2 weeks before sprouting
+28,5,,New potatoes keep about a week in a cupboard
+29,4,,New potatoes on the counter keep several days
+32,14,,Mature potatoes in a sack keep 2 to 3 weeks in a cupboard
+35,5,,New potatoes keep about a week in a cupboard
+36,1,,Cut raw potato keeps a day in the fridge
+38,10,,Potatoes on the counter keep about 1 to 2 weeks
+40,1,,Cut raw potato keeps a day in the fridge
+42,4,,New potatoes on the counter keep several days
+43,14,,Topped carrots keep 2 to 3 weeks in the fridge
+44,3,,Carrots on the counter go limp in a few days
+45,5,,Bunched carrots keep about a week once tops are on
+46,14,,Bagged carrots keep 2 to 3 weeks in the fridge
+47,3,,Grated carrot bags usually have 3 to 5 days left at purchase
+56,2,,Ripe tomatoes keep about 2 days chilled
+60,4,,Cherry tomato punnets keep 4 to 5 days on the counter
+61,5,,Cherry tomatoes keep about a week in the fridge
+62,3,,Loose ripe cherry tomatoes keep a few days on the counter
+63,4,,Loose cherry tomatoes keep about 5 days chilled
+64,4,,Courgettes keep 4 to 5 days in the fridge
+65,2,,Courgettes keep a couple of days on the counter
+69,7,,Peppers keep 1 to 2 weeks in the fridge
+70,3,,Peppers keep a few days on the counter
+73,4,,Aubergines keep about 4 to 5 days in the fridge
+74,3,,Aubergines keep a few days on the counter
+77,3,,Loose mushrooms keep 3 to 5 days in a paper bag
+78,4,,Mushroom trays keep about 5 days
+79,2,,Sliced mushroom packs usually have 2 to 3 days left
+82,5,,Whole heads of lettuce keep about a week
+83,5,,Whole romaine keeps about a week
+85,2,,Washed salad bags usually have 2 to 4 days left at purchase
+91,3,,Bunched spinach keeps 3 to 5 days
+98,5,,Broccoli heads keep 3 to 5 days in the fridge
+99,2,,Broccoli on the counter yellows within a couple of days
+100,3,,Floret packs usually have 3 to 4 days left
+104,7,,Whole cauliflower keeps about a week
+105,3,,Floret packs usually have 3 to 4 days left
+109,5,,Cucumbers keep about a week in the fridge
+110,3,,Cucumbers keep a few days on the counter
+111,7,,Film-wrapped cucumbers keep about a week or more
+112,3,,Wrapped cucumbers keep a few days on the counter
+115,10,,Celery keeps 1 to 2 weeks in the fridge
+118,10,,Leeks keep 1 to 2 weeks in the fridge
+121,4,,Green beans keep 4 to 5 days in the fridge
+126,3,,Peas in the pod keep a few days
+127,2,,Shelled pea packs usually have 2 to 3 days left
+133,5,,Fennel keeps about 5 days in the fridge
+135,30,,Whole cured pumpkin keeps 1 to 3 months in a cool cupboard
+136,21,,Whole pumpkin keeps weeks on the counter
+137,14,,Whole pumpkin keeps weeks in the fridge
+139,3,,A wrapped shop-cut pumpkin wedge keeps 3 to 5 days chilled
+140,3,,Diced pumpkin trays usually have 3 to 4 days left
+144,14,,Firm cabbage keeps 2 weeks or more in the fridge
+146,7,,Savoy cabbage keeps about a week
+148,7,,Lemons keep about a week on the counter
+149,21,,Lemons keep about 3 weeks in the fridge
+151,7,,Apples keep 1 to 2 weeks on the counter (Martin keeps them there)
+152,28,,Apples keep about a month in the fridge
+155,5,,Green-tipped bananas ripen and keep about 5 days on the counter
+157,2,,Ripe bananas keep about 2 days
+160,10,,Oranges keep about 10 days on the counter
+161,21,,Oranges keep about 3 weeks in the fridge
+162,3,,Strawberries keep about 3 days chilled
+167,5,,A firm avocado ripens in about 3 to 5 days on the counter
+176,7,,Firm kiwis take about a week to ripen on the counter
+177,14,,Firm kiwis keep weeks in the fridge
+180,14,,Kiwis chilled straight away keep weeks
+186,5,,Parsley keeps about 5 days in the fridge
+187,2,,Parsley on the counter wilts in about 2 days
+189,7,,Clementines keep about a week on the counter
+190,14,,Clementines keep about 2 weeks in the fridge
+192,7,,Firm pears keep about a week chilled
+195,2,,Grapes keep a couple of days on the counter
+196,5,,Grapes keep about 5 days in the fridge
+197,3,,Firm peaches ripen over a few days on the counter
+202,3,,Firm nectarines ripen over a few days on the counter
+215,3,,A whole ripe melon keeps a few days on the counter
+216,5,,A whole melon keeps about 5 days in the fridge
+231,3,,Washed sliced radicchio bags usually have 3 to 4 days left
+233,7,,A whole radicchio head keeps about a week
+234,4,,Artichokes keep about 4 days in the fridge
+239,21,,Ginger keeps about 3 weeks in the fridge
+240,7,,Ginger keeps about a week on the counter
+242,14,,Sweet potatoes keep about 2 weeks in a cool cupboard
+243,10,,Sweet potatoes keep over a week on the counter
+244,2,,Raspberries keep about 2 days chilled
+247,5,,Blueberries keep about 5 days chilled
+253,5,,Cherries keep about 5 days chilled
+258,3,,Chard keeps about 3 days
+260,5,,Brussels sprouts keep about 5 days
+263,3,,Raw beetroot keeps a few days on the counter
+268,3,,Sweetcorn in the husk keeps a few days chilled
+270,5,,Kale keeps about 5 days
+271,7,,Rosemary keeps about a week chilled
+276,3,,A whole pineapple keeps a few days on the counter
+277,4,,A whole pineapple keeps about 4 days chilled
+280,2,,Cut fruit cups usually have 2 to 3 days left
+282,2,,Melon cube packs usually have 2 to 3 days left
+284,3,,Minestrone mixes usually have 3 to 5 days left
+290,3,,Soffritto trays usually have 3 to 5 days left
+293,14,quality,Eggs carry a best-before (laying plus 28 days); about 2 to 3 weeks are left at purchase
+297,3,,Italian fresh milk has about 3 to 5 days left at purchase
+301,60,,UHT milk has about 2 to 3 months left at purchase
+307,3,quality,Butter keeps a few days at room temperature
+315,5,,Bagged mozzarella usually has about a week left
+316,1,,Opened mozzarella: eat within a day
+324,5,,Opened grated cheese keeps about 5 days
+327,14,,Opened aged pecorino keeps weeks wrapped
+328,14,quality,Freshly cut aged pecorino keeps weeks wrapped
+329,14,quality,Freshly cut aged pecorino keeps weeks wrapped
+333,1,,Opened ricotta: labels give 24 to 48 hours
+336,1,,Opened mascarpone: about a day
+337,5,,Fresh cream usually has about a week left
+343,4,,Stracchino or crescenza usually has about a week left
+347,3,,Counter-cut gorgonzola keeps about 3 days wrapped
+353,4,,Opened feta in its brine keeps several days
+355,4,,Opened brie keeps several days
+356,3,,Counter-cut brie keeps about 3 days wrapped
+456,2,,Opened tinned tuna moved to a container keeps 2 days
+457,3,,Deli-sliced cooked ham keeps about 3 days
+459,2,,Opened sliced ham trays: labels give 2 to 3 days
+464,3,,Deli-sliced prosciutto keeps about 3 days
+466,2,,Opened prosciutto trays: 2 days
+468,7,,An opened prosciutto piece keeps about a week wrapped
+470,4,,Deli-sliced salami keeps several days
+472,3,,Opened salami trays keep a few days
+474,14,,An opened dry salami piece keeps weeks
+476,4,,Deli-sliced pancetta keeps several days
+478,3,,Opened pancetta trays keep a few days
+480,7,,An opened pancetta piece keeps about a week
+485,4,,Deli-sliced speck keeps several days
+487,3,,Opened speck trays keep a few days
+491,2,,Deli-sliced bresaola keeps about 2 days
+493,1,,Opened bresaola trays: about a day
+498,7,,Mortadella trays usually have about a week left
+499,1,,Opened mortadella trays: about a day
+505,3,,Opened hummus: labels give about 3 days
+508,14,quality,Opened brined olives keep weeks in the fridge
+509,5,,Deli olives keep several days in the fridge
+511,1,,Opened smoked salmon: about a day
+515,2,,Counter fresh pasta keeps about 2 days
+522,2,,Counter filled pasta keeps about 2 days
+529,2,,Counter gnocchi keep about 2 days
+535,3,,Opened shelf-stable gnocchi keep about 3 days chilled
+541,3,,A large sourdough loaf keeps about 3 days
+543,3,,Martin: opened bread keeps about as long as closed
+544,3,,Martin: opened bread keeps about as long as closed
+548,4,,Sliced sandwich loaves keep about 4 days
+549,4,,Sliced sandwich loaves keep about 4 days
+553,14,,Long-life sliced bread keeps about 2 to 3 weeks (Martin's protein bread lasted 3 weeks)
+554,14,,Long-life sliced bread keeps about 2 to 3 weeks
+555,7,,Martin: opened bread keeps about as long as closed
+556,7,,Martin: opened bread keeps about as long as closed
+565,20,,Martin's chilled piadina had about a month left at purchase
+566,5,quality,Opened piadina keeps several days (Martin: bread is about the same opened)
+567,30,,Ambient piadina keeps a month or more
+568,5,quality,Opened piadina keeps several days
+576,1,,Unused raw pastry: use the next day
+580,1,,Unused pizza dough: use the next day
+587,3,,Opened tinned tomatoes moved to a container keep about 3 days
+597,1,,Cooked rice: 1 day in the fridge
+601,10,,Fresh chilled pesto usually has 2 weeks or more left (safety cap 10)
+607,3,,Opened tinned chickpeas keep about 3 days
+613,3,,Opened tinned beans keep about 3 days
+619,3,,Opened tinned lentils keep about 3 days
+639,30,,Opened jam keeps about a month in the fridge
+643,3,,Opened stock cartons: labels give 3 to 4 days
+657,5,,Opened white wine for cooking keeps about 5 days corked in the fridge
+665,2,,Opened chilled soup: about 2 days
+667,5,,Chilled pulse soups usually have about a week left
+670,5,,Chilled minestrone usually has about a week left
+671,2,,Opened chilled soup: about 2 days
+675,5,,Martin (24 Dec): cooked chilled dishes and vegetable trays about 5 days; the 10 was a shop's best-case delivery minimum
+677,5,,Chilled cooked stews usually have about a week left
+689,3,,Pasta salad trays usually have about 3 days left
+695,5,,Martin (24 Dec): cooked chilled dishes and vegetable trays about 5 days; the 10 was a shop's best-case delivery minimum
+700,1,,Opened cooked vegetable trays: about a day
+701,5,,Martin (24 Dec): cooked chilled dishes and vegetable trays about 5 days; the 10 was a shop's best-case delivery minimum
+702,1,,Opened grilled vegetable trays: about a day
+703,5,,Martin (24 Dec): cooked chilled dishes and vegetable trays about 5 days; the 10 was a shop's best-case delivery minimum
+704,1,,Opened grilled vegetable trays: about a day
+705,5,,Martin (24 Dec): cooked chilled dishes and vegetable trays about 5 days; the 10 was a shop's best-case delivery minimum
+706,1,,Opened grilled vegetable trays: about a day
+707,5,,Mixed grilled vegetable trays usually have about a week left
+708,1,,Opened grilled vegetable trays: about a day
+709,5,,Martin (24 Dec): cooked chilled dishes and vegetable trays about 5 days; the 10 was a shop's best-case delivery minimum
+711,7,,"Vacuum-packed steamed vegetables: about a week, below the 10-day cap (Martin, 24 Dec)"
+713,5,,Steamed broccoli portions usually have about a week left
+714,1,,Opened steamed vegetables: about a day
+715,7,,"Vacuum-packed steamed vegetables: about a week, below the 10-day cap (Martin, 24 Dec)"
+717,5,,Steamed carrot portions usually have about a week left
+718,1,,Opened steamed vegetables: about a day
+719,7,,"Vacuum-packed steamed vegetables: about a week, below the 10-day cap (Martin, 24 Dec)"
+723,1,,Onigiri have a day or two left
+725,2,,Rotisserie chicken keeps about 2 to 3 days chilled
+727,4,,Cooked chicken wing packs usually have about 4 to 5 days left
+730,5,,Chilled nuggets usually have about a week left
+742,2,,Martin: prepacked raw meat 2 days
+748,5,,Martin (24 Dec): cooked chilled dishes and vegetable trays about 5 days; the 10 was a shop's best-case delivery minimum
+751,5,,Chilled fresh tomato sauce usually has about a week left
+754,5,,Chilled carbonara sauce usually has about a week left
+756,4,,Chilled chicken strips usually have about 4 to 5 days left
+758,4,,Cooked chicken strips usually have about 4 to 5 days left
+760,10,,Flavoured yogurt keeps like plain yogurt (2 to 3 weeks left)
+761,1,,Opened yogurt pot: about a day
+762,10,,Skyr usually has 2 to 3 weeks left (safety cap 10)
+763,2,,Opened skyr: about 2 days
+764,7,,Kefir usually has about 1 to 2 weeks left
+766,7,,Yogurt drinks usually have 1 to 2 weeks left
+767,1,,Opened yogurt drink: about a day
+768,10,,Plant yogurts usually have 2 weeks or more left (safety cap 10)
+771,1,,Opened panna cotta: about a day
+772,7,,Chilled panna cotta mix usually has a week or more left
+774,60,,Ambient panna cotta mix keeps months
+776,3,,Packaged tiramisu usually has a few days left
+778,10,,Chilled puddings usually have 2 weeks or more left (safety cap 10)
+779,1,,Opened pudding pot: about a day
+781,1,,Opened pudding pot: about a day
+786,7,,Whole scamorza usually has a week or more left
+787,5,,Opened scamorza keeps several days wrapped
+789,4,,Opened scamorza slices keep a few days
+790,7,,Fresh provola usually has about a week left
+792,10,,Smoked provola keeps a week or more
+793,5,,Opened smoked provola keeps several days wrapped
+794,14,,Provolone slices carry a best-before of weeks
+797,5,,Opened taleggio keeps several days wrapped
+799,5,,Opened fontina keeps several days wrapped
+801,7,,Opened asiago keeps about a week wrapped
+802,10,,Light cream cheese usually has 2 weeks or more left (safety cap 10)
+804,7,,Cottage cheese usually has a week or more left
+806,4,,Primo sale usually has several days left
+807,2,,Opened primo sale: about 2 days
+808,14,quality,Aged provolone keeps weeks
+810,1,,Counter burrata: eat by tomorrow
+811,5,,Counter-cut taleggio keeps several days wrapped
+812,7,,Counter-cut fontina keeps about a week wrapped
+813,7,,Counter-cut asiago keeps about a week wrapped
+860,1,,"Thawed fish: 1 day, never the 2-day fresh-pack rule"
+862,7,,Marinated anchovy packs usually have 1 to 2 weeks left
+864,5,,Cooked prawns in brine usually have about a week left
+866,10,,Surimi usually has 2 weeks or more left (safety cap 10)
+867,2,,Opened surimi: about 2 days
+898,10,,Frankfurters usually have 3 weeks or more left (safety cap 10)
+899,1,,Opened frankfurters: about a day
+900,7,,Sliced roast turkey trays usually have about a week left
+902,2,,Counter roast meat keeps about 2 days
+903,10,,Tofu usually has weeks left (safety cap 10)
+905,10,,Tempeh usually has weeks left (safety cap 10)
+907,10,,Seitan usually has weeks left (safety cap 10)
+909,7,,Plant burgers usually have about a week left
+912,10,,Chilled oat drink keeps weeks unopened (safety cap 10)
+913,4,,Opened plant drink: about 4 days
+914,90,,Long-life oat drink keeps months
+916,10,,Chilled soy drink keeps weeks unopened (safety cap 10)
+917,4,,Opened plant drink: about 4 days
+918,90,,Long-life soy drink keeps months
+920,10,,Chilled almond drink keeps weeks unopened (safety cap 10)
+921,4,,Opened plant drink: about 4 days
+922,90,,Long-life almond drink keeps months
+928,90,,Long-life juice cartons keep months
+930,7,,Chilled cocoa milk usually has about a week left
+932,60,,Long-life cocoa milk keeps months
+934,30,,Wrapped cornetti keep about a month or more
+935,1,,An opened wrapped cornetto: eat it
+936,30,,Wrapped snack cakes keep about a month or more
+937,1,,An opened snack cake: eat it
+938,30,,Packaged sponge cake keeps about a month or more
+942,60,,Panettone keeps months sealed
+947,21,,Opened biscuits keep weeks if closed
+949,14,,Opened crackers keep about 2 weeks if closed
+951,14,,Opened taralli keep about 2 weeks if closed
+953,14,,Opened grissini keep about 2 weeks if closed
+954,60,,Crisps keep about 2 months sealed
+957,30,,Opened nuts keep about a month closed
+959,60,,Opened chocolate keeps months wrapped
+966,60,,An opened frozen pizza box kept frozen keeps months
+967,120,,Frozen ready meals keep months
+968,60,,Opened frozen packs kept frozen keep months
+969,120,,Frozen fish fingers keep months
+970,60,,Opened frozen packs kept frozen keep months
+971,120,,Frozen risotto keeps months
+972,60,,Opened frozen packs kept frozen keep months
+973,120,,Frozen breaded fish keeps months
+974,60,,Opened frozen packs kept frozen keep months
+975,120,,Frozen vegetables keep months
+976,60,,Opened frozen packs kept frozen keep months
+978,30,,Opened ice cream kept frozen keeps about a month
+981,180,,Jarred pasta sauces keep months sealed
+983,180,,Vegetables in oil keep months sealed
+984,7,,Opened vegetables in oil: labels give about a week chilled
+985,180,,Capers keep months sealed
+986,30,quality,Opened capers in vinegar keep weeks chilled
+987,180,,Salt-packed capers keep months sealed
+991,180,,Gherkins keep months sealed
+992,30,quality,Opened gherkins in vinegar keep weeks chilled
+995,180,,Tahini keeps months sealed
+996,30,quality,Opened tahini keeps weeks chilled

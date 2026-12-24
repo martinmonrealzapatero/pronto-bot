@@ -1,0 +1,34 @@
+row_id,name,checkpoint_06_grade,final_grade,checkpoint_06_high,final_high,decision,basis,source_ids
+2,Cured cooking onion,B,B,20,20,retain B with conditions,Milan household guidance describes the same cured-bulb format under cool dry ventilation. Warm-season days remain discretionary.,S3;S2;S4;S1;S208
+10,Cured onions in net,B,B,20,20,retain B with conditions,Milan household guidance describes the same cured-bulb format under cool dry ventilation. Warm-season days remain discretionary.,S3;S2;S4;S1;S208
+193,Ripe European pear,C,B,3,2,promote C to B,Nebraska lists the actual fruit and its already-ripe state at 50–70°F. Day one is inside the direct one-to-two-day guidance.,S3;S2;S4
+199,Ripe peach,C,B,2,2,promote C to B,Nebraska lists the actual fruit and its already-ripe state at 50–70°F. Day one is inside the direct one-to-two-day guidance.,S3;S42;S4;S208
+204,Ripe nectarine,C,B,2,2,promote C to B,Nebraska lists the actual fruit and its already-ripe state at 50–70°F. Day one is inside the direct one-to-two-day guidance.,S3;S42;S4;S208
+208,Ripe plum,C,B,2,2,promote C to B,Nebraska lists the actual fruit and its already-ripe state at 50–70°F. Day one is inside the direct one-to-two-day guidance.,S3;S42;S4;S208
+212,Ripe apricot,C,C,2,2,retain C and correct citation scope,"The Nebraska table names peaches, nectarines, plums and pears. It omits apricot.",S3;S42;S4;S208
+241,Whole ginger root,C,C,90,90,retain C and document condition,Texas A&M timing is for unpeeled ginger. Appliance guidance allows pieces but its numeric 9 months is not specific to chopped portions.,S7;S8;S254;S255
+277,Whole pineapple,C,B,7,3,promote C to B,"Canadian guide gives three days whole and uncovered. Ohio State gives three to five days under different wrapping. Use the shared conservative point, not the longer endpoint.",S3;S10;S2;S252
+299,Chilled extended-life milk,C,C,14,14,clarify non-Italian evidence,S57 excludes Italy from its retail samples; it cannot establish the remaining life of Italian ESL stock.,S56;S57;S8
+311,Plain live-culture yogurt,B,B,21,21,clarify non-Italian evidence,Direct Italian delivery and UK measurement are correctly distinct. No current Milan checkout distribution.,S64;S57;S24
+323,Refrigerated grated Parmigiano,B,C,20,20,restore C,"Three matching SKU floors support SKU-specific comparisons, but pre-checkout age and generic upper endpoint are unmeasured.",S69;S24;S3;S215;S214;S216
+325,Refrigerated grated Parmigiano,B,B,90,90,retain B with conditions,Home freezer evidence expressly includes opened or grated Parmesan and the matched quality endpoint.,S3;S53;S8;S188;S207
+326,Aged pecorino vacuum-packed wedge,B,C,40,40,restore C,One exact-format SKU is too narrow to validate the generic window. Reminder is an app cap.,S3;S17;S217
+465,Dry-cured prosciutto in sliced tray,C,C,30,30,clarify comparator format and origin,"S57 includes dry-cured sliced ham, but the retail sample excluded Italy. Bologna nursery procurement is a separate purchasing channel.",S85;S57;S65;S203
+507,Commercial brined olive jar,B,C,300,300,restore C,"The two verified recipes and packages support specific delivery guarantees, without a household purchase distribution.",S3;S90;S91;S225;S226
+510,Cold-smoked salmon slices,B,B,15,15,clarify non-Italian evidence,"S57 provides a comparison mean, not the upper retail tail or a Milan observation.",S92;S93;S57
+512,Cold-smoked salmon slices,B,B,60,60,retain B with conditions,Independent smoked-fish household reference and producer smoked-salmon guidance agree on about two months. The pack must expressly allow the handling.,S53;S18;S95;S227;S207;S251
+520,Fresh filled ravioli,B,B,31,31,clarify non-Italian evidence,S57 provides a non-Italian comparison for vegetable-filled pasta. Its mean cannot validate the application upper endpoint.,S100;S101;S57
+536,Fresh crusty rolls,B,B,2,2,retain B with conditions,Fresh bread at room temperature has a direct household texture benchmark. Day one is an adjustment for small rolls.,S3;S24;S229;S207
+537,Fresh crusty rolls,B,B,2,2,retain B with conditions,Fresh bread at room temperature has a direct household texture benchmark. Day one is an adjustment for small rolls.,S3;S24;S229;S207
+538,Fresh crusty rolls,B,C,2,2,restore C,No matching numerical benchmark for sliced or exposed michetta/rosetta. An opening event cannot reset earlier aging.,S3;S24;S229;S207
+539,Fresh crusty rolls,B,C,2,2,restore C,No matching numerical benchmark for sliced or exposed michetta/rosetta. An opening event cannot reset earlier aging.,S3;S24;S229;S207
+586,Tinned chopped tomatoes,B,C,360,360,restore C,Only one verified same-format listing among cited anchors. Delivery floor cannot set a generic purchase horizon.,S113;S3;S234
+605,Dried chickpeas,B,C,365,365,restore C,The pulse guide gives a pantry benchmark but does not establish a fresh interval after opening an aged pack.,S3;S238
+611,Dried beans,B,B,365,365,retain B with conditions,Maine guidance directly covers unused dry beans resealed at home and gives up to one year.,S3;S238;S239
+617,Dried lentils,B,C,365,365,restore C,The pulse guide gives a pantry benchmark but does not establish a fresh interval after opening an aged pack.,S3;S238
+634,Commercial pasteurised mayonnaise,B,B,90,90,retain B with conditions,UGA names unopened commercial mayonnaise and the correct cupboard duration. Shelf-stable packs only.,S3;S207
+638,Commercial full-sugar jam,B,B,365,365,retain B with conditions,UGA describes unopened jam or jelly quality in the cupboard. The actual pack date takes precedence.,S3;S115;S207
+639,Commercial full-sugar jam,C,C,3,3,retain C and document variation,Italian producer instructions are formulation-specific. A seven-day label does not override shorter wording on other jars.,S3;S115;S178;S253
+648,Shelf-stable liquid stock carton,B,B,90,90,retain B with conditions,UGA specifically cites meat broth and the same frozen interval. Transfer to comparable liquid broths is explicitly conditional.,S18;S8;S207
+649,Concentrated tomato paste in tube,B,C,280,280,restore C,"The tube is a direct format match, but the 280-day statement is one seller’s delivery floor.",S129;S3;S241
+662,Dry packaged breadcrumbs,B,B,180,180,retain B with conditions,Pacific Northwest and Georgia household guides give a direct dry cupboard breadcrumb benchmark. The pack date remains the stronger item-level anchor.,S3;S45;S207

@@ -1,0 +1,248 @@
+category,sold_as,storage,state,days_estimate,days_low,days_high,risk,note
+leafy_greens,loose,fridge,whole_unopened,2,2,5,quality,B S5;S2;S10. Tender unwashed leaves in crisper.
+leafy_greens,prepacked_whole,fridge,whole_unopened,2,2,5,quality,B S5;S2;S10. Tender unwashed leaves in crisper.
+lettuce_heads,loose,fridge,whole_unopened,3,3,7,quality,B S3;S2;S10. Whole intact head.
+lettuce_heads,prepacked_whole,fridge,whole_unopened,3,3,7,quality,B S3;S2;S10. Whole intact head.
+root_vegetables,loose,fridge,whole_unopened,5,5,14,quality,B S5;S2;S10. Topped firm roots.
+root_vegetables,prepacked_whole,fridge,whole_unopened,5,5,14,quality,B S5;S2;S10. Topped firm roots.
+storage_bulbs,loose,cupboard,whole_unopened,14,14,28,quality,C S2. Sound cured bulbs in a dry ventilated cupboard.
+storage_bulbs,prepacked_whole,cupboard,whole_unopened,14,14,28,quality,C S2. Sound cured bulbs in a dry ventilated cupboard.
+storage_tubers,loose,cupboard,whole_unopened,7,7,21,safety,B S2;S11;S13;S14. Mature sound tubers stored dark. Discard green or strongly sprouted potatoes.
+storage_tubers,prepacked_whole,cupboard,whole_unopened,7,7,21,safety,B S2;S11;S13;S14. Mature sound tubers stored dark. Discard green or strongly sprouted potatoes.
+new_potatoes,loose,fridge,whole_unopened,5,5,10,safety,C S11;S16;S13;S14. Allow time since harvest of young thin-skinned tubers. Discard green or strongly sprouted potatoes.
+new_potatoes,prepacked_whole,fridge,whole_unopened,5,5,10,safety,C S11;S16;S13;S14. Allow time since harvest of young thin-skinned tubers. Discard green or strongly sprouted potatoes.
+fruity_vegetables,loose,fridge,whole_unopened,2,2,5,quality,C S5;S2;S10. Courgette and aubergine anchors.
+fruity_vegetables,prepacked_whole,fridge,whole_unopened,2,2,5,quality,C S5;S2;S10. Courgette and aubergine anchors.
+fruity_vegetables,loose,counter,whole_unopened,1,1,3,quality,C S3;S25. Brief shaded storage for intact fruiting vegetables.
+fruity_vegetables,prepacked_whole,counter,whole_unopened,1,1,3,quality,C S3;S25. Brief shaded storage for intact fruiting vegetables.
+brassicas,loose,fridge,whole_unopened,3,3,5,quality,A S3;S5;S10. Intact florets or heads.
+brassicas,prepacked_whole,fridge,whole_unopened,3,3,5,quality,A S3;S5;S10. Intact florets or heads.
+fresh_pods,loose,fridge,whole_unopened,2,2,4,quality,B S5;S2;S10. Fresh green pods.
+fresh_pods,prepacked_whole,fridge,whole_unopened,2,2,4,quality,B S5;S2;S10. Fresh green pods.
+mushrooms,loose,fridge,whole_unopened,2,2,5,quality,B S2;S6. Whole cultivated mushrooms.
+mushrooms,prepacked_whole,fridge,whole_unopened,2,2,5,quality,B S2;S6. Whole cultivated mushrooms.
+soft_herbs,loose,fridge,whole_unopened,2,2,5,quality,B S5;S2. Tender herbs other than basil.
+soft_herbs,prepacked_whole,fridge,whole_unopened,2,2,5,quality,B S5;S2. Tender herbs other than basil.
+basil_bunch,loose,counter,whole_unopened,3,3,6,quality,C S40;S25. Cut stems in water.
+basil_bunch,prepacked_whole,counter,whole_unopened,3,3,6,quality,C S40;S25. Cut stems in water.
+berries,loose,fridge,whole_unopened,1,1,3,quality,B S5;S6. Delicate berries in a vented container.
+berries,prepacked_whole,fridge,whole_unopened,1,1,3,quality,B S5;S6. Delicate berries in a vented container.
+citrus,loose,counter,whole_unopened,5,5,10,quality,C S3;S2. Intact sound fruit.
+citrus,prepacked_whole,counter,whole_unopened,5,5,10,quality,C S3;S2. Intact sound fruit.
+citrus,loose,fridge,whole_unopened,10,10,17,quality,B S3;S10. Italian chilled guidance extends beyond ten-day policy.
+citrus,prepacked_whole,fridge,whole_unopened,10,10,17,quality,B S3;S10. Italian chilled guidance extends beyond ten-day policy.
+pome_fruit,loose,fridge,whole_unopened,5,5,14,quality,C S3;S10. Apple and pear proxy. Ask firmness for pears.
+pome_fruit,prepacked_whole,fridge,whole_unopened,5,5,14,quality,C S3;S10. Apple and pear proxy. Ask firmness for pears.
+stone_fruit,loose,counter,whole_unopened,3,3,6,quality,C S3;S42. Firm at purchase. Includes two counter ripening days.
+stone_fruit,prepacked_whole,counter,whole_unopened,3,3,6,quality,C S3;S42. Firm at purchase. Includes two counter ripening days.
+stone_fruit,loose,fridge,whole_unopened,4,4,8,quality,C S3;S42;S10. Firm at purchase. Includes two counter days then chilling.
+stone_fruit,prepacked_whole,fridge,whole_unopened,4,4,8,quality,C S3;S42;S10. Firm at purchase. Includes two counter days then chilling.
+ripe_stone_fruit,loose,fridge,whole_unopened,2,2,4,quality,B S3;S10. Already ripe at purchase.
+ripe_stone_fruit,prepacked_whole,fridge,whole_unopened,2,2,4,quality,B S3;S10. Already ripe at purchase.
+cut_produce,loose,fridge,opened_or_cut,1,1,3,safety,C S5;S9;S23. Covered raw cut fruit or vegetables. Shorter for mixed or very soft fruit.
+cut_produce,prepacked_whole,fridge,opened_or_cut,1,1,3,safety,C S5;S9;S23. Covered raw cut fruit or vegetables. Shorter for mixed or very soft fruit.
+cut_produce,deli_counter,fridge,opened_or_cut,1,1,3,safety,"C S5;S9;S23. Covered raw cut fruit or vegetables. Shorter for mixed or very soft fruit. Use the original cut time or applicable seller instruction. If decisive history is unknown, check now without assigning a remaining interval."
+cut_produce,prepacked_ready_to_eat,fridge,opened_or_cut,1,1,3,safety,C S5;S9;S23. Covered raw cut fruit or vegetables. Shorter for mixed or very soft fruit.
+cut_produce,deli_counter,fridge,whole_unopened,0,0,2,safety,"C S5;S9. Already cut at sale. Preparation time unknown. Use the original cut time or applicable seller instruction. If decisive history is unknown, check now without assigning a remaining interval."
+bagged_salad,prepacked_ready_to_eat,fridge,whole_unopened,1,1,5,safety,B S21;S20;S24. Italian retail floor one day and Italian retail mode five.
+bagged_salad,prepacked_ready_to_eat,fridge,opened_or_cut,1,1,2,safety,A S22;S23. Italian limit two days. Producer says next day.
+ready_to_cook_vegetables,prepacked_whole,fridge,whole_unopened,1,1,4,safety,C S22;S5;S9. Raw prepared pack. Cook fully. Retail age unknown.
+ready_to_cook_vegetables,prepacked_whole,fridge,opened_or_cut,1,1,2,safety,C S22;S23;S5. Follow cooking instructions. Intact steam-pack instructions may differ.
+whole_fruit,loose,counter,whole_unopened,2,2,5,quality,C S2;S25. Unidentified intact fruit suitable for counter storage.
+whole_fruit,prepacked_whole,counter,whole_unopened,2,2,5,quality,C S2;S25. Unidentified intact fruit suitable for counter storage.
+whole_fruit,loose,fridge,whole_unopened,3,3,7,quality,C S3;S2;S10. Whole fruit known to tolerate cold.
+whole_fruit,prepacked_whole,fridge,whole_unopened,3,3,7,quality,C S3;S2;S10. Whole fruit known to tolerate cold.
+whole_vegetables,loose,fridge,whole_unopened,2,2,5,quality,C S3;S5;S10. Unknown type within intact vegetables.
+whole_vegetables,prepacked_whole,fridge,whole_unopened,2,2,5,quality,C S3;S5;S10. Unknown type within intact vegetables.
+raw_poultry,deli_counter,fridge,whole_unopened,1,1,2,safety,A S8;S53. Italian 48-hour limit. US one to two days.
+raw_poultry,prepacked_whole,fridge,whole_unopened,1,1,2,safety,A S8;S53. Italian 48-hour limit. US one to two days.
+raw_poultry,vacuum_packed,fridge,whole_unopened,1,1,2,safety,A S8;S53. Italian 48-hour limit. US one to two days.
+raw_minced_meat,deli_counter,fridge,whole_unopened,0,0,1,safety,B S8;S53. Italian 24 hours versus US one to two days. Use today.
+raw_minced_meat,prepacked_whole,fridge,whole_unopened,0,0,1,safety,B S8;S53. Italian 24 hours versus US one to two days. Use today.
+raw_minced_meat,vacuum_packed,fridge,whole_unopened,0,0,1,safety,B S8;S53. Italian 24 hours versus US one to two days. Use today.
+raw_whole_cut,deli_counter,fridge,whole_unopened,2,2,3,safety,A S8;S53. Italian two to three days versus US three to five.
+raw_whole_cut,prepacked_whole,fridge,whole_unopened,2,2,3,safety,A S8;S53. Italian two to three days versus US three to five.
+raw_whole_cut,vacuum_packed,fridge,whole_unopened,2,2,3,safety,A S8;S53. Italian two to three days versus US three to five.
+raw_fish,deli_counter,fridge,whole_unopened,0,0,1,safety,"B S8;S53. Italian 24 hours is shorter. Plan same day. Confirm fresh or previously thawed when it matters. For previously thawed stock, use the seller’s applicable deadline or verified full-thaw history and instructions. If unresolved, withhold from the meal."
+raw_fish,prepacked_whole,fridge,whole_unopened,0,0,1,safety,B S8;S53. Italian 24 hours is shorter. Plan same day.
+raw_fish,vacuum_packed,fridge,whole_unopened,0,0,1,safety,B S8;S53. Italian 24 hours is shorter. Plan same day.
+raw_fish,deli_counter,fridge,opened_or_cut,0,0,1,safety,"B S8;S53. Use same day. Refrigerated handling time still counts. Confirm fresh or previously thawed when it matters. For previously thawed stock, use the seller’s applicable deadline or verified full-thaw history and instructions. If unresolved, withhold from the meal."
+raw_fish,prepacked_whole,fridge,opened_or_cut,0,0,1,safety,B S8;S53. Use same day. Refrigerated handling time still counts.
+raw_fish,vacuum_packed,fridge,opened_or_cut,0,0,1,safety,B S8;S53. Use same day. Refrigerated handling time still counts.
+raw_meat,deli_counter,fridge,opened_or_cut,0,0,1,safety,B S8;S24. Many opened packs specify immediately or one day.
+raw_meat,prepacked_whole,fridge,opened_or_cut,0,0,1,safety,B S8;S24. Many opened packs specify immediately or one day.
+raw_meat,vacuum_packed,fridge,opened_or_cut,0,0,1,safety,B S8;S24. Many opened packs specify immediately or one day.
+fresh_cheese,deli_counter,fridge,whole_unopened,2,2,5,safety,C S17;S66;S65. Fresh cheese analogue. Counter pieces may already be open. Use the applicable seller deadline or the verified original opening and its instruction. Check now when decisive history is unknown.
+fresh_cheese,prepacked_ready_to_eat,fridge,whole_unopened,2,2,5,safety,C S17;S66;S65. Fresh cheese analogue. Counter pieces may already be open.
+fresh_cheese,deli_counter,fridge,opened_or_cut,0,0,2,safety,C S17;S65;S68. Unknown moist cheese. Italian mozzarella can specify 24 hours. Check today. Use the applicable seller deadline or the verified original opening and its instruction. Check now when decisive history is unknown.
+fresh_cheese,prepacked_ready_to_eat,fridge,opened_or_cut,0,0,2,safety,C S17;S65;S68. Unknown moist cheese. Italian mozzarella can specify 24 hours. Check today.
+fresh_cheese,vacuum_packed,fridge,opened_or_cut,0,0,2,safety,C S17;S65;S68. Unknown moist cheese. Italian mozzarella can specify 24 hours. Check today.
+fresh_milk,prepacked_whole,fridge,whole_unopened,2,2,5,safety,B S55;S54;S52. Italian pasteurised milk best proxy for unknown chilled milk.
+opened_milk,prepacked_whole,fridge,opened_or_cut,2,2,3,safety,A S52;S8. Both fresh and UHT once open.
+opened_milk,long_life,fridge,opened_or_cut,2,2,3,safety,A S52;S8. Both fresh and UHT once open.
+hard_cheese,deli_counter,fridge,whole_unopened,10,10,30,quality,B S17;S69. Aged dry block. Policy reminder ten.
+hard_cheese,vacuum_packed,fridge,whole_unopened,10,10,30,quality,B S17;S69. Aged dry block. Policy reminder ten.
+hard_cheese,deli_counter,fridge,opened_or_cut,10,10,30,quality,B S17;S69. Well wrapped after cutting.
+hard_cheese,vacuum_packed,fridge,opened_or_cut,10,10,30,quality,B S17;S69. Well wrapped after cutting.
+sliced_deli,deli_counter,fridge,whole_unopened,2,2,3,safety,A S8;S53. Italian loose-slice interval shorter than US advice. Count from slicing to order or verify the prior slice time or applicable seller deadline. Unknown decisive history requires a check now.
+sliced_deli,prepacked_ready_to_eat,fridge,whole_unopened,5,5,14,safety,C S24;S84;S65. Sealed comparable cooked-ham tray.
+sliced_deli,prepacked_ready_to_eat,fridge,opened_or_cut,1,1,2,safety,B S24;S65. UK sliced-ham open life two days.
+smoked_fish,vacuum_packed,fridge,opened_or_cut,0,0,1,safety,B S93;S94. One Italian pack specifies 24 hours versus three days.
+fresh_pasta,deli_counter,fridge,whole_unopened,1,1,2,safety,"C S98;S99. Counter stock may have been prepared earlier. Count the planning review from verified preparation or follow the seller’s applicable deadline. If neither is known, check now without assigning a remaining interval."
+fresh_pasta,prepacked_whole,fridge,whole_unopened,5,5,10,safety,C S96;S100;S98. Retail minima vary. Shorten for unknown filling and shop.
+fresh_pasta,prepacked_whole,fridge,opened_or_cut,1,1,3,safety,B S97;S101;S8. Unknown pack. Use early within open-life guidance.
+chilled_ready_meals,prepacked_ready_to_eat,fridge,whole_unopened,1,1,4,safety,C S24;S132;S65. Unidentified ready meal. Unknown stock age. Verify label before serving.
+chilled_ready_meals,prepacked_ready_to_eat,fridge,opened_or_cut,0,0,1,safety,B S24;S65. Some opened meal labels specify immediate use. Choose shorter.
+plain_bakery,loose,counter,whole_unopened,1,1,3,quality,C S3;S24. Fresh plain loaf or roll.
+plain_bakery,prepacked_whole,counter,whole_unopened,1,1,3,quality,C S3;S24. Fresh plain loaf or roll.
+plain_bakery,loose,counter,opened_or_cut,1,1,3,quality,C S3;S24. Dry bakery has little opening penalty.
+plain_bakery,prepacked_whole,counter,opened_or_cut,1,1,3,quality,C S3;S24. Dry bakery has little opening penalty.
+shelf_stable_staples,long_life,cupboard,whole_unopened,90,90,365,quality,C S3;S116;S117. Confirm dry shelf-stable goods. Quality review.
+shelf_stable_staples,long_life,cupboard,opened_or_cut,60,60,180,quality,C S3. Dry resealed contents only.
+canned_food,long_life,cupboard,whole_unopened,180,180,540,quality,C S3;S113;S122. Sound commercially sealed container.
+canned_food,long_life,fridge,opened_or_cut,0,0,1,safety,C S3;S123;S82. Unknown contents. Shorter Italian canned-fish limit is 24 hours.
+cooked_rice,long_life,fridge,cooked_leftover,0,0,1,safety,B S15;S17. Cool ideally within one hour and use within 24 hours.
+cooked_rice,prepacked_whole,fridge,cooked_leftover,0,0,1,safety,B S15;S17. Cool ideally within one hour and use within 24 hours.
+cooked_rice,loose,fridge,cooked_leftover,0,0,1,safety,B S15;S17. Cool ideally within one hour and use within 24 hours.
+cooked_rice,deli_counter,fridge,cooked_leftover,0,0,1,safety,B S15;S17. Cool ideally within one hour and use within 24 hours.
+cooked_rice,prepacked_ready_to_eat,fridge,cooked_leftover,0,0,1,safety,B S15;S17. Cool ideally within one hour and use within 24 hours.
+cooked_leftovers,loose,fridge,cooked_leftover,1,1,2,safety,A S17;S18. Cool promptly. Italian 24–48 hours and UK two days.
+cooked_leftovers,prepacked_whole,fridge,cooked_leftover,1,1,2,safety,A S17;S18. Cool promptly. Italian 24–48 hours and UK two days.
+cooked_leftovers,deli_counter,fridge,cooked_leftover,1,1,2,safety,A S17;S18. Cool promptly. Italian 24–48 hours and UK two days.
+cooked_leftovers,prepacked_ready_to_eat,fridge,cooked_leftover,1,1,2,safety,A S17;S18. Cool promptly. Italian 24–48 hours and UK two days.
+cooked_leftovers,vacuum_packed,fridge,cooked_leftover,1,1,2,safety,A S17;S18. Cool promptly. Italian 24–48 hours and UK two days.
+cooked_leftovers,long_life,fridge,cooked_leftover,1,1,2,safety,A S17;S18. Cool promptly. Italian 24–48 hours and UK two days.
+frozen_produce,loose,freezer,opened_or_cut,90,90,240,quality,B S7;S8. Prepare correctly and freeze promptly. Earlier Italian home reminder.
+frozen_produce,prepacked_whole,freezer,opened_or_cut,90,90,240,quality,B S7;S8. Prepare correctly and freeze promptly. Earlier Italian home reminder.
+frozen_produce,prepacked_ready_to_eat,freezer,opened_or_cut,90,90,240,quality,B S7;S8. Prepare correctly and freeze promptly. Earlier Italian home reminder.
+frozen_raw_food,deli_counter,freezer,whole_unopened,30,30,90,quality,C S53;S8. Unknown cut or species. Short quality review.
+frozen_raw_food,prepacked_whole,freezer,whole_unopened,30,30,90,quality,C S53;S8. Unknown cut or species. Short quality review.
+frozen_raw_food,vacuum_packed,freezer,whole_unopened,30,30,90,quality,C S53;S8. Unknown cut or species. Short quality review.
+frozen_leftovers,loose,freezer,cooked_leftover,60,60,90,quality,B S3;S18;S8. Airtight portions at minus eighteen Celsius.
+frozen_leftovers,prepacked_whole,freezer,cooked_leftover,60,60,90,quality,B S3;S18;S8. Airtight portions at minus eighteen Celsius.
+frozen_leftovers,deli_counter,freezer,cooked_leftover,60,60,90,quality,B S3;S18;S8. Airtight portions at minus eighteen Celsius.
+frozen_leftovers,prepacked_ready_to_eat,freezer,cooked_leftover,60,60,90,quality,B S3;S18;S8. Airtight portions at minus eighteen Celsius.
+frozen_leftovers,vacuum_packed,freezer,cooked_leftover,60,60,90,quality,B S3;S18;S8. Airtight portions at minus eighteen Celsius.
+frozen_leftovers,long_life,freezer,cooked_leftover,60,60,90,quality,B S3;S18;S8. Airtight portions at minus eighteen Celsius.
+unidentified_food,loose,fridge,whole_unopened,0,0,1,safety,C S132;S18. Day zero requests identification now. Suppress meal suggestions until category and storage requirements are known.
+unidentified_food,prepacked_whole,fridge,whole_unopened,0,0,1,safety,C S132;S18. Day zero requests identification now. Suppress meal suggestions until category and storage requirements are known.
+unidentified_food,deli_counter,fridge,whole_unopened,0,0,1,safety,C S132;S18. Day zero requests identification now. Suppress meal suggestions until category and storage requirements are known.
+unidentified_food,prepacked_ready_to_eat,fridge,whole_unopened,0,0,1,safety,C S132;S18. Day zero requests identification now. Suppress meal suggestions until category and storage requirements are known.
+unidentified_food,vacuum_packed,fridge,whole_unopened,0,0,1,safety,C S132;S18. Day zero requests identification now. Suppress meal suggestions until category and storage requirements are known.
+unidentified_food,long_life,fridge,whole_unopened,0,0,1,safety,C S132;S18. Day zero requests identification now. Suppress meal suggestions until category and storage requirements are known.
+unidentified_food,loose,fridge,opened_or_cut,0,0,1,safety,C S132;S18. Day zero requests identification now. Suppress meal suggestions until category and storage requirements are known.
+unidentified_food,prepacked_whole,fridge,opened_or_cut,0,0,1,safety,C S132;S18. Day zero requests identification now. Suppress meal suggestions until category and storage requirements are known.
+unidentified_food,deli_counter,fridge,opened_or_cut,0,0,1,safety,C S132;S18. Day zero requests identification now. Suppress meal suggestions until category and storage requirements are known.
+unidentified_food,prepacked_ready_to_eat,fridge,opened_or_cut,0,0,1,safety,C S132;S18. Day zero requests identification now. Suppress meal suggestions until category and storage requirements are known.
+unidentified_food,vacuum_packed,fridge,opened_or_cut,0,0,1,safety,C S132;S18. Day zero requests identification now. Suppress meal suggestions until category and storage requirements are known.
+unidentified_food,long_life,fridge,opened_or_cut,0,0,1,safety,C S132;S18. Day zero requests identification now. Suppress meal suggestions until category and storage requirements are known.
+unidentified_food,loose,fridge,cooked_leftover,0,0,1,safety,C S132;S18. Day zero requests identification now. Suppress meal suggestions until category and storage requirements are known.
+unidentified_food,prepacked_whole,fridge,cooked_leftover,0,0,1,safety,C S132;S18. Day zero requests identification now. Suppress meal suggestions until category and storage requirements are known.
+unidentified_food,deli_counter,fridge,cooked_leftover,0,0,1,safety,C S132;S18. Day zero requests identification now. Suppress meal suggestions until category and storage requirements are known.
+unidentified_food,prepacked_ready_to_eat,fridge,cooked_leftover,0,0,1,safety,C S132;S18. Day zero requests identification now. Suppress meal suggestions until category and storage requirements are known.
+unidentified_food,vacuum_packed,fridge,cooked_leftover,0,0,1,safety,C S132;S18. Day zero requests identification now. Suppress meal suggestions until category and storage requirements are known.
+unidentified_food,long_life,fridge,cooked_leftover,0,0,1,safety,C S132;S18. Day zero requests identification now. Suppress meal suggestions until category and storage requirements are known.
+unidentified_food,loose,counter,whole_unopened,0,0,1,safety,C S132;S18. Day zero requests identification now. Suppress meal suggestions until category and storage requirements are known.
+unidentified_food,prepacked_whole,counter,whole_unopened,0,0,1,safety,C S132;S18. Day zero requests identification now. Suppress meal suggestions until category and storage requirements are known.
+unidentified_food,deli_counter,counter,whole_unopened,0,0,1,safety,C S132;S18. Day zero requests identification now. Suppress meal suggestions until category and storage requirements are known.
+unidentified_food,prepacked_ready_to_eat,counter,whole_unopened,0,0,1,safety,C S132;S18. Day zero requests identification now. Suppress meal suggestions until category and storage requirements are known.
+unidentified_food,vacuum_packed,counter,whole_unopened,0,0,1,safety,C S132;S18. Day zero requests identification now. Suppress meal suggestions until category and storage requirements are known.
+unidentified_food,long_life,counter,whole_unopened,0,0,1,safety,C S132;S18. Day zero requests identification now. Suppress meal suggestions until category and storage requirements are known.
+unidentified_food,loose,counter,opened_or_cut,0,0,1,safety,C S132;S18. Day zero requests identification now. Suppress meal suggestions until category and storage requirements are known.
+unidentified_food,prepacked_whole,counter,opened_or_cut,0,0,1,safety,C S132;S18. Day zero requests identification now. Suppress meal suggestions until category and storage requirements are known.
+unidentified_food,deli_counter,counter,opened_or_cut,0,0,1,safety,C S132;S18. Day zero requests identification now. Suppress meal suggestions until category and storage requirements are known.
+unidentified_food,prepacked_ready_to_eat,counter,opened_or_cut,0,0,1,safety,C S132;S18. Day zero requests identification now. Suppress meal suggestions until category and storage requirements are known.
+unidentified_food,vacuum_packed,counter,opened_or_cut,0,0,1,safety,C S132;S18. Day zero requests identification now. Suppress meal suggestions until category and storage requirements are known.
+unidentified_food,long_life,counter,opened_or_cut,0,0,1,safety,C S132;S18. Day zero requests identification now. Suppress meal suggestions until category and storage requirements are known.
+unidentified_food,loose,counter,cooked_leftover,0,0,1,safety,C S132;S18. Day zero requests identification now. Suppress meal suggestions until category and storage requirements are known.
+unidentified_food,prepacked_whole,counter,cooked_leftover,0,0,1,safety,C S132;S18. Day zero requests identification now. Suppress meal suggestions until category and storage requirements are known.
+unidentified_food,deli_counter,counter,cooked_leftover,0,0,1,safety,C S132;S18. Day zero requests identification now. Suppress meal suggestions until category and storage requirements are known.
+unidentified_food,prepacked_ready_to_eat,counter,cooked_leftover,0,0,1,safety,C S132;S18. Day zero requests identification now. Suppress meal suggestions until category and storage requirements are known.
+unidentified_food,vacuum_packed,counter,cooked_leftover,0,0,1,safety,C S132;S18. Day zero requests identification now. Suppress meal suggestions until category and storage requirements are known.
+unidentified_food,long_life,counter,cooked_leftover,0,0,1,safety,C S132;S18. Day zero requests identification now. Suppress meal suggestions until category and storage requirements are known.
+unidentified_food,loose,cupboard,whole_unopened,0,0,1,safety,C S132;S18. Day zero requests identification now. Suppress meal suggestions until category and storage requirements are known.
+unidentified_food,prepacked_whole,cupboard,whole_unopened,0,0,1,safety,C S132;S18. Day zero requests identification now. Suppress meal suggestions until category and storage requirements are known.
+unidentified_food,deli_counter,cupboard,whole_unopened,0,0,1,safety,C S132;S18. Day zero requests identification now. Suppress meal suggestions until category and storage requirements are known.
+unidentified_food,prepacked_ready_to_eat,cupboard,whole_unopened,0,0,1,safety,C S132;S18. Day zero requests identification now. Suppress meal suggestions until category and storage requirements are known.
+unidentified_food,vacuum_packed,cupboard,whole_unopened,0,0,1,safety,C S132;S18. Day zero requests identification now. Suppress meal suggestions until category and storage requirements are known.
+unidentified_food,long_life,cupboard,whole_unopened,0,0,1,safety,C S132;S18. Day zero requests identification now. Suppress meal suggestions until category and storage requirements are known.
+unidentified_food,loose,cupboard,opened_or_cut,0,0,1,safety,C S132;S18. Day zero requests identification now. Suppress meal suggestions until category and storage requirements are known.
+unidentified_food,prepacked_whole,cupboard,opened_or_cut,0,0,1,safety,C S132;S18. Day zero requests identification now. Suppress meal suggestions until category and storage requirements are known.
+unidentified_food,deli_counter,cupboard,opened_or_cut,0,0,1,safety,C S132;S18. Day zero requests identification now. Suppress meal suggestions until category and storage requirements are known.
+unidentified_food,prepacked_ready_to_eat,cupboard,opened_or_cut,0,0,1,safety,C S132;S18. Day zero requests identification now. Suppress meal suggestions until category and storage requirements are known.
+unidentified_food,vacuum_packed,cupboard,opened_or_cut,0,0,1,safety,C S132;S18. Day zero requests identification now. Suppress meal suggestions until category and storage requirements are known.
+unidentified_food,long_life,cupboard,opened_or_cut,0,0,1,safety,C S132;S18. Day zero requests identification now. Suppress meal suggestions until category and storage requirements are known.
+unidentified_food,loose,cupboard,cooked_leftover,0,0,1,safety,C S132;S18. Day zero requests identification now. Suppress meal suggestions until category and storage requirements are known.
+unidentified_food,prepacked_whole,cupboard,cooked_leftover,0,0,1,safety,C S132;S18. Day zero requests identification now. Suppress meal suggestions until category and storage requirements are known.
+unidentified_food,deli_counter,cupboard,cooked_leftover,0,0,1,safety,C S132;S18. Day zero requests identification now. Suppress meal suggestions until category and storage requirements are known.
+unidentified_food,prepacked_ready_to_eat,cupboard,cooked_leftover,0,0,1,safety,C S132;S18. Day zero requests identification now. Suppress meal suggestions until category and storage requirements are known.
+unidentified_food,vacuum_packed,cupboard,cooked_leftover,0,0,1,safety,C S132;S18. Day zero requests identification now. Suppress meal suggestions until category and storage requirements are known.
+unidentified_food,long_life,cupboard,cooked_leftover,0,0,1,safety,C S132;S18. Day zero requests identification now. Suppress meal suggestions until category and storage requirements are known.
+unidentified_food,loose,freezer,whole_unopened,0,0,1,safety,C S132;S18. Day zero requests identification now. Suppress meal suggestions until category and storage requirements are known.
+unidentified_food,prepacked_whole,freezer,whole_unopened,0,0,1,safety,C S132;S18. Day zero requests identification now. Suppress meal suggestions until category and storage requirements are known.
+unidentified_food,deli_counter,freezer,whole_unopened,0,0,1,safety,C S132;S18. Day zero requests identification now. Suppress meal suggestions until category and storage requirements are known.
+unidentified_food,prepacked_ready_to_eat,freezer,whole_unopened,0,0,1,safety,C S132;S18. Day zero requests identification now. Suppress meal suggestions until category and storage requirements are known.
+unidentified_food,vacuum_packed,freezer,whole_unopened,0,0,1,safety,C S132;S18. Day zero requests identification now. Suppress meal suggestions until category and storage requirements are known.
+unidentified_food,long_life,freezer,whole_unopened,0,0,1,safety,C S132;S18. Day zero requests identification now. Suppress meal suggestions until category and storage requirements are known.
+unidentified_food,loose,freezer,opened_or_cut,0,0,1,safety,C S132;S18. Day zero requests identification now. Suppress meal suggestions until category and storage requirements are known.
+unidentified_food,prepacked_whole,freezer,opened_or_cut,0,0,1,safety,C S132;S18. Day zero requests identification now. Suppress meal suggestions until category and storage requirements are known.
+unidentified_food,deli_counter,freezer,opened_or_cut,0,0,1,safety,C S132;S18. Day zero requests identification now. Suppress meal suggestions until category and storage requirements are known.
+unidentified_food,prepacked_ready_to_eat,freezer,opened_or_cut,0,0,1,safety,C S132;S18. Day zero requests identification now. Suppress meal suggestions until category and storage requirements are known.
+unidentified_food,vacuum_packed,freezer,opened_or_cut,0,0,1,safety,C S132;S18. Day zero requests identification now. Suppress meal suggestions until category and storage requirements are known.
+unidentified_food,long_life,freezer,opened_or_cut,0,0,1,safety,C S132;S18. Day zero requests identification now. Suppress meal suggestions until category and storage requirements are known.
+unidentified_food,loose,freezer,cooked_leftover,0,0,1,safety,C S132;S18. Day zero requests identification now. Suppress meal suggestions until category and storage requirements are known.
+unidentified_food,prepacked_whole,freezer,cooked_leftover,0,0,1,safety,C S132;S18. Day zero requests identification now. Suppress meal suggestions until category and storage requirements are known.
+unidentified_food,deli_counter,freezer,cooked_leftover,0,0,1,safety,C S132;S18. Day zero requests identification now. Suppress meal suggestions until category and storage requirements are known.
+unidentified_food,prepacked_ready_to_eat,freezer,cooked_leftover,0,0,1,safety,C S132;S18. Day zero requests identification now. Suppress meal suggestions until category and storage requirements are known.
+unidentified_food,vacuum_packed,freezer,cooked_leftover,0,0,1,safety,C S132;S18. Day zero requests identification now. Suppress meal suggestions until category and storage requirements are known.
+unidentified_food,long_life,freezer,cooked_leftover,0,0,1,safety,C S132;S18. Day zero requests identification now. Suppress meal suggestions until category and storage requirements are known.
+soups,prepacked_ready_to_eat,fridge,whole_unopened,1,1,2,safety,C S270;S273;S193. From purchase. Cooked chilled tub only.
+soups,prepacked_ready_to_eat,fridge,opened_or_cut,1,1,1,safety,C S270;S273. From opening. Cooked chilled tub only.
+cooked_vegetables,prepacked_ready_to_eat,fridge,whole_unopened,1,1,2,safety,C S293;S297;S193. From purchase of intact chilled tray. After opening switch to the exact pack instruction.
+cooked_vegetables,prepacked_ready_to_eat,fridge,opened_or_cut,0,0,0,safety,C S293;S297. From opening. Some portions require immediate consumption; mixed grills can specify eight hours.
+cooked_vegetables,vacuum_packed,fridge,whole_unopened,1,1,2,safety,C S299;S304;S328;S193. From purchase. Steamed chilled pack only. Opening limit depends on the individual pack.
+cooked_vegetables,vacuum_packed,fridge,opened_or_cut,0,0,1,safety,C S299;S304;S328. From opening. Steamed chilled pack only. Opening limit depends on the individual pack.
+chilled_grain_salads,prepacked_ready_to_eat,fridge,whole_unopened,1,1,2,safety,C S281;S283;S193. From purchase. Sealed chilled grain salad only; refrigerate as labelled.
+chilled_grain_salads,prepacked_ready_to_eat,fridge,opened_or_cut,1,1,1,safety,C S281;S283. From opening of chilled tray. Verify pack-specific interval and storage. No fallback authorizes serving.
+fresh_sauces,prepacked_ready_to_eat,fridge,whole_unopened,1,1,2,safety,C S319;S320;S321;S193. From purchase. Chilled sauce tub; earlier original or opening deadline governs.
+fresh_sauces,prepacked_ready_to_eat,fridge,opened_or_cut,1,1,2,safety,C S319;S320;S321. From opening. Chilled sauce tub; earlier original or opening deadline governs.
+raw_minced_preparations,prepacked_whole,fridge,whole_unopened,1,1,1,safety,C S8;S317;S193. From purchase. Cook minced meat within 24 hours of purchase; some packs require immediate cooking once opened.
+raw_minced_preparations,prepacked_whole,fridge,opened_or_cut,0,0,0,safety,C S8;S317. From opening. Cook minced meat within 24 hours of purchase; some packs require immediate cooking once opened.
+sushi_raw_fish,prepacked_ready_to_eat,fridge,whole_unopened,0,0,0,safety,C S305;S8;S193. From purchase. Retail raw-fish sushi; serve promptly on purchase day.
+sushi_raw_fish,prepacked_ready_to_eat,fridge,opened_or_cut,0,0,0,safety,C S305;S8. From opening. Retail raw-fish sushi; serve promptly on purchase day.
+soups,long_life,cupboard,whole_unopened,45,45,90,quality,C S128;S275. Ambient carton only. Broth delivery minimum used as proxy.
+soups,long_life,fridge,opened_or_cut,1,1,2,safety,C S274;S275. From opening. Refrigerate; two-day limit applies to matched minestrone cartons.
+filled_rice_snacks,prepacked_ready_to_eat,fridge,whole_unopened,0,0,1,safety,C S15;S306. From purchase. Filled chilled rice snacks; pack date governs.
+filled_rice_snacks,prepacked_ready_to_eat,fridge,opened_or_cut,0,0,1,safety,C S15;S306. From opening. Review today and follow any shorter instruction.
+cultured_dairy,prepacked_ready_to_eat,fridge,whole_unopened,0,0,0,safety,C S344;S349;S251. Check current pack and date before dated use.
+cultured_dairy,prepacked_ready_to_eat,fridge,opened_or_cut,0,0,0,safety,C S344;S349;S251. Immediate opening-instruction review; preserve original deadline.
+chilled_desserts,prepacked_ready_to_eat,fridge,whole_unopened,0,0,0,safety,C S449;S361;S251. Check current pack and date before dated use.
+chilled_desserts,prepacked_ready_to_eat,fridge,opened_or_cut,0,0,0,safety,C S449;S361;S251. Immediate opening-instruction review; preserve original deadline.
+live_bivalves,prepacked_whole,fridge,whole_unopened,0,0,0,safety,C S50;S401;S404;S251. Read tag and seller instructions; check vitality.
+live_bivalves,prepacked_whole,fridge,opened_or_cut,0,0,0,safety,C S50;S401;S404;S251. Read tag and seller instructions; check vitality.
+chilled_cooked_seafood,prepacked_ready_to_eat,fridge,whole_unopened,0,0,0,safety,C S419;S420;S251. Check current pack and date before dated use.
+chilled_cooked_seafood,prepacked_ready_to_eat,fridge,opened_or_cut,0,0,0,safety,C S419;S420;S251. Immediate opening-instruction review; preserve original deadline.
+frankfurters,prepacked_whole,fridge,whole_unopened,0,0,0,safety,C S428;S429;S251. Check current pack and date before dated use.
+frankfurters,prepacked_whole,fridge,opened_or_cut,0,0,0,safety,C S428;S429;S251. Immediate opening-instruction review; preserve original deadline.
+plant_proteins,prepacked_whole,fridge,whole_unopened,0,0,0,safety,C S433;S432;S251. Check current pack and date before dated use.
+plant_proteins,prepacked_whole,fridge,opened_or_cut,0,0,0,safety,C S433;S432;S251. Immediate opening-instruction review; preserve original deadline.
+chilled_plant_drinks,prepacked_ready_to_eat,fridge,whole_unopened,0,0,0,safety,C S440;S353;S251. Check current pack and date before dated use.
+chilled_plant_drinks,prepacked_ready_to_eat,fridge,opened_or_cut,0,0,0,safety,C S440;S353;S251. Immediate opening-instruction review; preserve original deadline.
+ambient_plant_drinks,long_life,cupboard,whole_unopened,7,7,7,quality,C S353;S439. Weekly quality reminder for unidentified sealed stock.
+ambient_plant_drinks,long_life,fridge,opened_or_cut,0,0,0,safety,C S353;S439;S251. Immediate opening-instruction review; preserve original deadline.
+chilled_juice,prepacked_ready_to_eat,fridge,whole_unopened,0,0,0,safety,C S444;S447;S251. Check current pack and date before dated use.
+chilled_juice,prepacked_ready_to_eat,fridge,opened_or_cut,0,0,0,safety,C S444;S447;S251. Immediate opening-instruction review; preserve original deadline.
+carton_juice,long_life,cupboard,whole_unopened,7,7,7,quality,C S448. Weekly quality reminder for unidentified sealed stock.
+carton_juice,long_life,fridge,opened_or_cut,0,0,0,safety,C S448;S251. Immediate opening-instruction review; preserve original deadline.
+packaged_sweet_bakery,long_life,cupboard,whole_unopened,7,7,7,quality,C S457;S453. Weekly quality reminder for unidentified sealed stock.
+packaged_sweet_bakery,long_life,cupboard,opened_or_cut,7,7,7,quality,C S457;S453. Weekly quality review; check inner wrapper and label.
+dry_snacks,long_life,cupboard,whole_unopened,7,7,7,quality,C S468;S207. Weekly quality reminder for unidentified sealed stock.
+dry_snacks,long_life,cupboard,opened_or_cut,7,7,7,quality,C S468;S207. Weekly quality review; check inner wrapper and label.
+frozen_ready_meals,prepacked_whole,freezer,whole_unopened,14,14,14,quality,C S476;S475. Original frozen clock continues; check cold chain.
+frozen_ready_meals,prepacked_whole,freezer,opened_or_cut,14,14,14,quality,C S476;S475. Original frozen clock continues; check cold chain.
+frozen_desserts,prepacked_whole,freezer,whole_unopened,14,14,14,quality,C S483;S484. Original frozen clock continues; check cold chain.
+frozen_desserts,prepacked_whole,freezer,opened_or_cut,14,14,14,quality,C S483;S484. Original frozen clock continues; check cold chain.
+jarred_sauces,long_life,cupboard,whole_unopened,7,7,7,quality,C S486;S487. Weekly quality reminder for unidentified sealed stock.
+jarred_sauces,long_life,fridge,opened_or_cut,0,0,0,safety,C S486;S487;S251. Immediate opening-instruction review; preserve original deadline.
+commercial_pickled_vegetables,long_life,cupboard,whole_unopened,7,7,7,quality,C S498;S492. Weekly quality reminder for unidentified sealed stock.
+commercial_pickled_vegetables,long_life,fridge,opened_or_cut,0,0,0,safety,C S498;S492;S251. Immediate opening-instruction review; preserve original deadline.
