@@ -30,7 +30,7 @@ export const DEFAULT_SCORING: Scoring = {
   candidates: 6, // option B with 6 ideas: Martin approved, 2 Dec (about +$0.003 a request)
   healthFloor: 6, // was 2: health almost never changed the dishes in a normal week (tested 24 Dec)
   balancedMin: 1,
-  cookbook: 5, // breaks near-ties in favour of a tested recipe with its own photo (was 15)
+  cookbook: 10, // a tested recipe with its own photo wins over a similar own idea (Martin, 24 Dec; was 15)
 };
 
 export function scoringFrom(stored: unknown): Scoring {
