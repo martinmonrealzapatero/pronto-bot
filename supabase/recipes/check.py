@@ -16,7 +16,7 @@ Fails a recipe that:
 - is a near-duplicate of another recipe (same kind and mostly the same key foods);
 - has a field missing or outside the fixed lists below.
 """
-import json, os, re, sys
+import json, os, re, sys, unicodedata
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 FN = os.path.join(os.path.dirname(HERE), "functions")
@@ -52,10 +52,13 @@ def ts_lists():
     meat = re.findall(r'"([^"]+)"', re.search(r"const MEAT = \[(.*?)\];", src, re.S).group(1))
     pork = re.findall(r'"([^"]+)"', re.search(r"const PORK = \[(.*?)\];", src, re.S).group(1))
     alcohol = re.findall(r'"([^"]+)"', re.search(r"const ALCOHOL = \[(.*?)\];", src, re.S).group(1))
-    return out, meat, pork, alcohol
+    # Phrases that hold a word but aren't that food ("butternut" is not butter).
+    block = re.search(r"const NOT_THAT: Record<string, string\[\]> = \{(.*?)\n\};", src, re.S).group(1)
+    not_that = {a or b: re.findall(r'"([^"]+)"', ws) for a, b, ws in re.findall(r'(?:"([^"]+)"|(\w+)): \[(.*?)\]', block, re.S)}
+    return out, meat, pork, alcohol, not_that
 
 
-ALLERGEN_WORDS, MEAT_WORDS, PORK_WORDS, ALCOHOL_WORDS = ts_lists()
+ALLERGEN_WORDS, MEAT_WORDS, PORK_WORDS, ALCOHOL_WORDS, NOT_THAT = ts_lists()
 # What each common food contains, by key (the word lists can't see "tortellini" = eggs from a key).
 KEY_ALLERGENS = {
     "gluten": {"dry_pasta", "fresh_pasta", "filled_pasta", "gnocchi", "bread", "sliced_bread", "flatbread", "pastry",
@@ -92,14 +95,32 @@ COOKED_CUE = re.compile(r"cooked through|no (longer )?pink|until (fully )?(cooke
 NON_METRIC = re.compile(r"\bcups?\b|\boz\b|ounces?|\blbs?\b|pounds?|°F|fahrenheit|\binch(es)?\b|\bquarts?\b|\bpints?\b|sticks? of butter", re.I)
 
 
+def plain(text):
+    """Lower case, accents off, "stir-fry" as two words: the same reading as plain() in safety.ts."""
+    t = text.lower().replace("ß", "ss").replace("ø", "o").replace("æ", "ae").replace("œ", "oe")
+    t = "".join(c for c in unicodedata.normalize("NFD", t) if not unicodedata.combining(c))
+    t = re.sub(r"[’‘`´]", "'", t)
+    return re.sub(r"[^\S\n]+", " ", re.sub(r"(?<=\S)[-_‐‑–](?=\S)", " ", t))
+
+
 def words_hit(text, words):
-    t = text.lower()
-    return any(w in t for w in words)
+    """isBlocked from safety.ts: short words match whole, longer ones anywhere, NOT_THAT phrases are passed over."""
+    as_written, read = f" {unicodedata.normalize('NFC', text.lower())} ", f" {plain(text)} "
+    for w in words:
+        word = w.split(":", 1)[1] if ":" in w and w in NOT_THAT else w
+        t = as_written if re.search(r"[à-ÿ]", word) else read
+        if word not in t:
+            continue
+        for phrase in NOT_THAT.get(w, []):
+            t = re.sub(r"(?<![^\W\d_])" + re.escape(phrase), "|", t)
+        if re.search(r"(?<![^\W\d_])" + re.escape(word) + r"s?(?![^\W\d_])", t) if len(word) <= 4 else word in t:
+            return True
+    return False
 
 
 def computed(r):
     keys = set(r["foods"])
-    extras_text = " ".join(r["extras"])
+    extras_text = " ; ".join(r["extras"])
     allergens = set()
     for a, ks in KEY_ALLERGENS.items():
         if keys & ks:

@@ -28,6 +28,7 @@ import { findItems, nameMatches } from "./find-items.ts";
 import { historyLines, nice, recentlyGone, revive } from "./history.ts";
 import { recentItems, rememberItems } from "./recent.ts";
 import { needOf } from "./feeling.ts";
+import { blocklist, isBlocked } from "./safety.ts";
 import { defrostTap, freezerQuestion, freezerUpdate, pendingHeadsUp, unfreeze } from "./freezer.ts";
 
 const OWNER_ID = Deno.env.get("OWNER_TELEGRAM_ID") ?? "";
@@ -808,6 +809,8 @@ async function cookingQuestion(p: Participant, chatId: number, text: string) {
   await logEvent(p.id, "cooking_question", { answered: !!answer?.answer });
   const reply = answer?.answer?.trim();
   if (!reply || NOT_FULLY_COOKED.test(reply)) return sendMessage(chatId, T.cookingQuestionFailed);
+  // The same allergy and diet filter as every other answer.
+  if (isBlocked(reply, await blocklist(p.id))) return sendMessage(chatId, T.openAvoided);
   return sendMessage(chatId, reply.slice(0, 700));
 }
 

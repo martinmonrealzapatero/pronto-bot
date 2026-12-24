@@ -94,6 +94,6 @@ export async function check(pid: string, reply: string, suggested: string[]): Pr
   // Undercooked or raw meat, fish or eggs: never left to the prompt alone.
   if (NOT_FULLY_COOKED.test(reply) || SERVED_RAW.test(reply) || RAW_DISH.test(reply)) return "unsafe";
   if (RAW_EGG.test(reply) && !EGG_SAFE.test(reply)) return "unsafe";
-  if (isBlocked(`${reply} ${suggested.join(" ")}`, await blocklist(pid))) return "avoid";
+  if (isBlocked([reply, ...suggested].join(" ; "), await blocklist(pid))) return "avoid";
   return "ok";
 }

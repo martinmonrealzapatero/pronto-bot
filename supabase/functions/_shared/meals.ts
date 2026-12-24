@@ -478,7 +478,8 @@ export function plainTitle(title: string, blocked: string[]): string {
     const word = w.toLowerCase();
     // "Gluten-free" for a coeliac: their list holds "wheat", "pasta"…, not "gluten".
     const group = allergenWords({ dairy: "milk", lactose: "milk", nut: "tree_nuts" }[word] ?? word);
-    const avoided = blocked.some((b) => b.includes(word)) || group.some((g) => blocked.includes(g));
+    // Only the first word: the lists share others ("pancake" is under gluten, eggs and milk).
+    const avoided = blocked.some((b) => b.includes(word)) || (group.length > 0 && blocked.includes(group[0]));
     return word === "egg" || avoided ? m : "";
   }).trim();
   return out ? out[0].toUpperCase() + out.slice(1) : title;
@@ -500,7 +501,8 @@ function checkOptions(
     // against the allergen and diet list like everything else.
     const toBuy = (o.to_buy ?? []).filter((b) => b.item?.trim());
     if (toBuy.length && (!allowBuying || toBuy.length > 3)) continue;
-    if (isBlocked(`${o.title} ${o.reason} ${toBuy.map((b) => `${b.item} ${b.why}`).join(" ")}`, blocked)) continue;
+    // Kept apart with " ; ", so two foods never read as one ("coconut", "milk").
+    if (isBlocked([o.title, o.english ?? "", o.reason, ...toBuy.flatMap((b) => [b.item, b.why])].join(" ; "), blocked)) continue;
     if (used.some((u) => u.food_group === "raw_meat") && RAW_WORDS.test(`${o.title} ${o.reason}`)) continue;
     if (RAW_EGG.test(`${o.title} ${o.reason}`) && !EGG_SAFE.test(`${o.title} ${o.reason}`)) continue;
     if (NOT_FULLY_COOKED.test(`${o.title} ${o.reason}`)) continue;
@@ -844,10 +846,12 @@ export async function sendRecipe(
     });
   // The same checks as the ideas: nothing blocked, no meat served raw
   // ("until no longer raw inside" is fine).
-  const passes = (r: { ingredients: { name: string }[]; steps: string[]; doneness: string } | null) => {
+  const passes = (r: { ingredients: { name: string; amount?: string }[]; steps: string[]; doneness: string; cards?: Card[] } | null) => {
     if (!r?.steps?.length) return false;
     const text = [...r.ingredients.map((i) => i.name), ...r.steps, r.doneness].join(" ");
-    if (isBlocked(text, blocked)) return false;
+    // Everything the person reads: amounts and step titles too.
+    const shown = [...r.ingredients.flatMap((i) => [i.name, i.amount ?? ""]), ...(r.cards ?? []).map((c) => c.title), ...r.steps, r.doneness];
+    if (isBlocked(shown.join(" ; "), blocked)) return false;
     if (NOT_FULLY_COOKED.test(text)) return false;
     return !(items.some((i) => i.food_group === "raw_meat") && SERVED_RAW.test(text));
   };
