@@ -1184,6 +1184,21 @@
    "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/foods/chicken_thighs/s.jpg"
   }
  },
+ "food_cottage_cheese": {
+  "author": "Enotovyj",
+  "hash": "9ada6d2dc4719326",
+  "kind": "food",
+  "licence": "Pixabay Content License",
+  "page": "https://pixabay.com/photos/a-bowl-food-wood-table-3366480/",
+  "pixabay_id": 3366480,
+  "reason": "clear",
+  "source": "pixabay",
+  "urls": {
+   "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/foods/cottage_cheese/l.jpg",
+   "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/foods/cottage_cheese/m.jpg",
+   "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/foods/cottage_cheese/s.jpg"
+  }
+ },
  "food_courgette": {
   "author": "Bru-nO",
   "hash": "add2c22f3bd00e2b",
@@ -1227,6 +1242,21 @@
    "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/foods/cucumber/l.jpg",
    "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/foods/cucumber/m.jpg",
    "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/foods/cucumber/s.jpg"
+  }
+ },
+ "food_cuttlefish": {
+  "author": "2427999",
+  "hash": "ed689ab1e41cd127",
+  "kind": "food",
+  "licence": "Pixabay Content License",
+  "page": "https://pixabay.com/photos/italy-naples-food-vendor-seafood-1350819/",
+  "pixabay_id": 1350819,
+  "reason": "clear",
+  "source": "pixabay",
+  "urls": {
+   "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/foods/cuttlefish/l.jpg",
+   "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/foods/cuttlefish/m.jpg",
+   "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/foods/cuttlefish/s.jpg"
   }
  },
  "food_dry_pasta": {
@@ -1302,6 +1332,21 @@
    "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/foods/flatbread/l.jpg",
    "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/foods/flatbread/m.jpg",
    "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/foods/flatbread/s.jpg"
+  }
+ },
+ "food_frankfurter": {
+  "author": "Dgraph88",
+  "hash": "bbcae521d062cb35",
+  "kind": "food",
+  "licence": "Pixabay Content License",
+  "page": "https://pixabay.com/photos/sausage-hot-dog-power-2314632/",
+  "pixabay_id": 2314632,
+  "reason": "clear",
+  "source": "pixabay",
+  "urls": {
+   "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/foods/frankfurter/l.jpg",
+   "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/foods/frankfurter/m.jpg",
+   "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/foods/frankfurter/s.jpg"
   }
  },
  "food_fresh_pasta": {
@@ -1469,6 +1514,21 @@
    "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/foods/mayonnaise/s.jpg"
   }
  },
+ "food_meat_skewers": {
+  "author": "RitaE",
+  "hash": "8f85066f304cfa5b",
+  "kind": "food",
+  "licence": "Pixabay Content License",
+  "page": "https://pixabay.com/photos/shashlik-meat-skewer-grilling-meal-7299677/",
+  "pixabay_id": 7299677,
+  "reason": "clear",
+  "source": "pixabay",
+  "urls": {
+   "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/foods/meat_skewers/l.jpg",
+   "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/foods/meat_skewers/m.jpg",
+   "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/foods/meat_skewers/s.jpg"
+  }
+ },
  "food_milk": {
   "author": "anaterate",
   "hash": "eaa5b5c292ca939a",
@@ -1557,6 +1617,21 @@
    "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/foods/mustard/l.jpg",
    "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/foods/mustard/m.jpg",
    "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/foods/mustard/s.jpg"
+  }
+ },
+ "food_octopus": {
+  "author": "PublicDomainPictures",
+  "hash": "d16b44264f71465f",
+  "kind": "food",
+  "licence": "Pixabay Content License",
+  "page": "https://pixabay.com/photos/octopus-frozen-food-seafood-raw-315285/",
+  "pixabay_id": 315285,
+  "reason": "clear",
+  "source": "pixabay",
+  "urls": {
+   "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/foods/octopus/l.jpg",
+   "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/foods/octopus/m.jpg",
+   "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/foods/octopus/s.jpg"
   }
  },
  "food_olives": {
@@ -1754,6 +1829,21 @@
    "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/foods/prawns/s.jpg"
   }
  },
+ "food_primo_sale": {
+  "author": "Azlin",
+  "hash": "c09b34e029eefca3",
+  "kind": "food",
+  "licence": "Pixabay Content License",
+  "page": "https://pixabay.com/photos/paneer-indian-cheese-homemade-cheese-5368890/",
+  "pixabay_id": 5368890,
+  "reason": "close",
+  "source": "pixabay",
+  "urls": {
+   "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/foods/primo_sale/l.jpg",
+   "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/foods/primo_sale/m.jpg",
+   "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/foods/primo_sale/s.jpg"
+  }
+ },
  "food_prosciutto": {
   "author": "1029388",
   "hash": "f5508aae2ec0d95e",
@@ -1874,6 +1964,21 @@
    "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/foods/sausage/s.jpg"
   }
  },
+ "food_scamorza": {
+  "author": "PublicDomainPictures",
+  "hash": "a28fc7d11ff208e4",
+  "kind": "food",
+  "licence": "Pixabay Content License",
+  "page": "https://pixabay.com/photos/cheese-cuisine-dairy-delicious-20859/",
+  "pixabay_id": 20859,
+  "reason": "clear",
+  "source": "pixabay",
+  "urls": {
+   "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/foods/scamorza/l.jpg",
+   "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/foods/scamorza/m.jpg",
+   "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/foods/scamorza/s.jpg"
+  }
+ },
  "food_sliced_bread": {
   "author": "StockSnap",
   "hash": "bdc6d0498f669a32",
@@ -1979,6 +2084,36 @@
    "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/foods/strawberries/s.jpg"
   }
  },
+ "food_surimi": {
+  "author": "misskursovie2013",
+  "hash": "8bc634d8ef783306",
+  "kind": "food",
+  "licence": "Pixabay Content License",
+  "page": "https://pixabay.com/photos/crabsticks-food-imitation-meat-5418969/",
+  "pixabay_id": 5418969,
+  "reason": "clear",
+  "source": "pixabay",
+  "urls": {
+   "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/foods/surimi/l.jpg",
+   "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/foods/surimi/m.jpg",
+   "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/foods/surimi/s.jpg"
+  }
+ },
+ "food_tempeh": {
+  "author": "mochawalk",
+  "hash": "85833e957a3dc03d",
+  "kind": "food",
+  "licence": "Pixabay Content License",
+  "page": "https://pixabay.com/photos/tempeh-food-soybean-healthy-cook-4930032/",
+  "pixabay_id": 4930032,
+  "reason": "clear",
+  "source": "pixabay",
+  "urls": {
+   "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/foods/tempeh/l.jpg",
+   "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/foods/tempeh/m.jpg",
+   "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/foods/tempeh/s.jpg"
+  }
+ },
  "food_tomato": {
   "author": "Shutterbug26",
   "hash": "f8878156916a9d2f",
@@ -2067,6 +2202,21 @@
    "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/foods/white_fish/l.jpg",
    "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/foods/white_fish/m.jpg",
    "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/foods/white_fish/s.jpg"
+  }
+ },
+ "food_whole_chicken": {
+  "author": "panchenko_karyna",
+  "hash": "cf802ce1334c7b76",
+  "kind": "food",
+  "licence": "Pixabay Content License",
+  "page": "https://pixabay.com/photos/dressed-chicken-raw-food-chicken-6935865/",
+  "pixabay_id": 6935865,
+  "reason": "clear",
+  "source": "pixabay",
+  "urls": {
+   "l": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/foods/whole_chicken/l.jpg",
+   "m": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/foods/whole_chicken/m.jpg",
+   "s": "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/foods/whole_chicken/s.jpg"
   }
  },
  "food_yogurt": {
