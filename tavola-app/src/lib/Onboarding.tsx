@@ -166,10 +166,16 @@ function Join() {
         )}
         <Scale q="How much does throwing food away bother you?" value={waste} set={setWaste} />
         <Scale q="How much does deciding what to cook bother you?" value={deciding} set={setDeciding} />
-        <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: consent }} onPress={() => setConsent(!consent)} style={s.checkRow}>
-          <Check on={consent} />
-          <Text style={s.checkText}>I've read the <Text style={s.link} onPress={() => Linking.openURL(NOTICE)}>privacy notice</Text> and want to join the pilot</Text>
-        </Pressable>
+        <View>
+          <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: consent }} onPress={() => setConsent(!consent)} style={s.checkRow}>
+            <Check on={consent} />
+            <Text style={s.checkText}>I've read the privacy notice and want to join the pilot</Text>
+          </Pressable>
+          {/* Its own line, so a tap anywhere on the row above ticks the box. */}
+          <Pressable accessibilityRole="link" onPress={() => Linking.openURL(NOTICE)} style={s.noticeRow}>
+            <Text style={[s.checkText, s.link]}>Read the privacy notice</Text>
+          </Pressable>
+        </View>
         <View style={s.helpCard}>
           <Text style={s.helpTitle}>It would help us out a lot</Text>
           <Text style={s.helpText}>Let Tavola note which screens you use and how long things take, so we know what to fix. Never what you type, your photos or anything about health. Turn it off any time in Profile.</Text>
@@ -646,6 +652,7 @@ const s = StyleSheet.create({
   dot: { width: 22, height: 22, borderRadius: 11, borderWidth: 2 },
   checkRow: { flexDirection: "row", alignItems: "center", gap: 10, minHeight: 34 },
   checkText: { flex: 1, fontFamily: font.body, fontSize: 15, color: C.text, lineHeight: 20 },
+  noticeRow: { minHeight: 44, flexDirection: "row", alignItems: "center", paddingLeft: 32 },
   link: { color: C.green, textDecorationLine: "underline", fontFamily: font.bodyBold },
   linkText: { fontFamily: font.bodyBold, fontSize: 14, color: C.green },
   error: { fontFamily: font.body, fontSize: 14, color: "#B42318" },
