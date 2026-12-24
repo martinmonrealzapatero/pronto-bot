@@ -6,6 +6,7 @@ export type Push = {
   kind: PushKind;
   title?: string;
   body?: string;
+  style?: string; // which wording it used (meal-push.ts), to see which ones people open
   url?: string; // the screen it opens, e.g. "/dishes"
 };
 // receipt and answer react to something the person just did; the rest are scheduled.
@@ -98,11 +99,11 @@ export function fromMessage(kind: PushKind, text: string): { title: string; body
 }
 
 // The final text for one notification. details=false (Show details off): the generic line only.
-export function pushPayload(p: Push, text: string, details: boolean): { title: string; body: string; url: string; tag: string } {
+export function pushPayload(p: Push, text: string, details: boolean): { title: string; body: string; url: string; tag: string; style?: string } {
   const url = p.url ?? (p.kind === "receipt" ? "/receipt" : p.kind === "answer" ? "/pronto" : "/");
   const tag = `tavola-${p.kind}`;
   if (!details) return { ...GENERIC, url, tag };
   const built = p.title && p.body ? { title: p.title, body: p.body } : fromMessage(p.kind, text);
   if (SENSITIVE.test(`${built.title} ${built.body}`)) return { ...GENERIC, url, tag };
-  return { ...built, url, tag };
+  return { ...built, url, tag, ...(p.style ? { style: p.style } : {}) };
 }

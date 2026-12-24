@@ -1,0 +1,104 @@
+// Foods a person said they'd rather not eat, as words to block (Martin, 24 Dec 2026:
+// dishes must steer very far away from them). Six types of food to tick, plus any food
+// typed. Pure: no database, tested in tools/scoring/dislikes.test.ts.
+// Saved as text in signups.dislikes (encrypted): "type:fish, type:spicy_little, coriander".
+// Allergies never come through here: they have their own, stricter lists in safety.ts.
+import { FOOD_KEYS } from "./food-keys.ts";
+
+// Hot food, by any name it goes by in a dish, a product or a recipe.
+export const HOT = ["spicy", "chilli", "chili", "chiles", "peperoncin", "pepperoncin", "jalape", "sriracha", "harissa", "gochu", "nduja", "habanero", "piccant",
+  "cayenne", "hot sauce", "hot pepper", "red pepper flakes", "tabasco", "arrabbiata", "diavola", "vindaloo", "madras", "jalfrezi", "chipotle", "kimchi", "wasabi", "sichuan",
+  "szechuan", "green curry", "red curry", "curry paste", "jerk", "berbere", "sambal", "buffalo sauce", "kung pao", "mapo", "tom yum"];
+// "A little is fine": only what is really hot stays out; the rest loses points (HOT_POINTS).
+const VERY_HOT = ["very spicy", "extra spicy", "very hot", "extra hot", "habanero", "scotch bonnet", "vindaloo", "nduja", "molto piccante"];
+const FISH = ["fish", "pesce", "salmon", "tuna", "tonno", "cod", "merluzzo", "anchov", "acciug", "alici", "sardin", "sarde", "trout", "trota", "sea bass", "seabass", "branzino", "spigola",
+  "orata", "bream", "sgombr", "mackerel", "hake", "nasell", "sogliol", "platess", "haddock", "halibut", "herring", "aringa", "baccal", "stoccafiss", "bottarga", "caviar", "swordfish",
+  "surimi", "monkfish", "plaice", "pollock"];
+const SEAFOOD = ["seafood", "shellfish", "frutti di mare", "shrimp", "prawn", "gamber", "crab", "granchi", "lobster", "astice", "aragosta", "scampi", "mazzancoll", "langoust", "crayfish", "surimi",
+  "mussel", "cozze", "clam", "vongole", "squid", "calamar", "octopus", "polpo", "polipo", "oyster", "ostric", "scallop", "capesante", "cuttlefish", "seppi", "totan", "moscardin"];
+const STRONG_CHEESE = ["blue cheese", "gorgonzola", "roquefort", "stilton", "taleggio", "goat", "caprino", "chevre", "chèvre", "feta", "pecorino", "camembert", "munster", "limburger", "gruyere", "gruyère"];
+const MUSHROOMS = ["mushroom", "funghi", "champignon", "porcini", "shiitake", "chiodini", "finferli", "chanterelle", "truffle", "tartuf"];
+const PULSES = ["bean", "fagioli", "borlotti", "cannellini", "chickpea", "ceci", "hummus", "falafel", "lentil", "lenticchi", "dal", "dhal", "legume", "legumi", "edamame", "lupin"];
+
+export const TYPES: Record<string, string[]> = {
+  fish: FISH, seafood: SEAFOOD, spicy: HOT, spicy_little: VERY_HOT, strong_cheese: STRONG_CHEESE, mushrooms: MUSHROOMS, pulses: PULSES,
+};
+export const TICKS = ["spicy", "fish", "seafood", "strong_cheese", "mushrooms", "pulses"];
+
+// A type typed in words instead of ticked, in English, Italian or Spanish.
+const TYPED: [RegExp, string[]][] = [
+  [/^(spicy|hot|piccante|picante)( food| things| dishes)?$/, HOT],
+  [/^(fish|pesce|pescado)$/, FISH],
+  [/^(seafood|marisco|mariscos|frutti di mare)$/, [...SEAFOOD, ...FISH]],
+  [/^shellfish$/, SEAFOOD],
+  [/^(strong|smelly|stinky|blue|mouldy|moldy) cheeses?$/, STRONG_CHEESE],
+  [/^goat('s)? cheese$/, ["goat", "caprino", "chevre", "chèvre"]],
+  [/^(pulses|legumes?|legumi|legumbres|beans( and lentils)?)$/, PULSES],
+  [/^(cheese|formaggio|queso)s?$/, ["cheese", "formaggi", "mozzarella", "parmigiano", "parmesan", "grana", "ricotta", "mascarpone", "burrat", "stracchino", "scamorz", "provol", "fontina", "asiago", "cheddar",
+    "emment", "gouda", "brie", "crescenza", "robiola", "halloumi", ...STRONG_CHEESE]],
+  [/^(offal|organs?|organ meats?|frattaglie|liver|fegato)$/, ["liver", "fegat", "kidney pie", "rognon", "tripe", "trippa", "offal", "frattagli", "animell", "sweetbread", "pâté", "paté"]],
+  // Bell peppers, never black pepper.
+  [/^((bell|red|green|yellow|sweet) )?peppers?$|^peperon[ei]$/, ["bell pepper", "peppers", "peperon", "peperonat", "red pepper", "yellow pepper", "roasted pepper", "stuffed pepper"]],
+];
+// Names the shop or the cookbook uses that food-keys.ts doesn't list.
+const ALSO: string[][] = [
+  ["coriander", "cilantro", "coriandolo"], ["chicken", "pollo"], ["beef", "manzo"], ["pork", "maiale"], ["turkey", "tacchino"],
+  ["prawn", "shrimp", "gamber"], ["aubergine", "eggplant", "melanzan"], ["courgette", "zucchin"], ["rocket", "arugula", "rucola"], ["beetroot", "barbabietol", "beets"],
+  ["caper", "capperi"], ["raisin", "sultana", "uvetta", "uva passa"], ["coconut", "cocco"], ["ginger", "zenzero"], ["tomato", "pomodor", "passata", "ketchup", "polpa di pomodoro"],
+  ["onion", "cipoll", "shallot", "scalogno"], ["olives", "olive nere", "olive verdi", "olive tapenade", "black olive", "green olive", "taggiasc", "kalamata", "tapenade"], ["celery", "sedano"], ["mint", "menta"],
+  ["mayonnaise", "maionese", "mayo"], ["avocado", "guacamole"], ["pumpkin", "zucca", "squash"], ["corn", "sweetcorn", "mais"],
+];
+
+// Foods whose name holds another food's word: "olive oil" isn't olives, "green beans" aren't
+// pulses. Taken out before looking, unless the person named that very thing.
+const NOT_THAT: [string, RegExp][] = [
+  ["olive oil", /olive[- ]oil|olio (?:extra ?vergine )?(?:d['’]|di )oliva/g], ["green bean", /(?:green|runner|string|french) beans?/g], ["coffee bean", /(?:coffee|vanilla|cocoa) beans?/g],
+  ["bean sprout", /bean ?sprouts?/g], ["butternut", /butternut/g], ["peanut butter", /(?:peanut|almond|nut) butter/g], ["butter bean", /butter ?beans?/g], ["eggplant", /eggplants?/g],
+  ["oyster mushroom", /oyster mushrooms?/g], ["nutmeg", /nutmeg/g], ["coconut milk", /coconut (?:milk|cream)/g], ["ice cream", /ice[- ]cream/g], ["pineapple", /pineapples?/g], ["pepper", /(?:black|white|ground) pepper\b/g],
+];
+
+const singular = (w: string) => w.length > 4 && /ies$/.test(w) ? w.replace(/ies$/, "y") : /oes$/.test(w) ? w.slice(0, -2)
+  : /(sh|ch|x|ss)es$/.test(w) ? w.slice(0, -2) : /[^su]s$/.test(w) && w.length > 3 ? w.slice(0, -1) : w;
+const tidy = (w: string) => w.trim().replace(/^(?:i\s+)?(?:really\s+)?(?:hate|dislike|don['’]?t (?:like|eat)|can['’]?t stand|no|not|any|all|odio|niente)\s+/i, "").replace(/[.!]+$/, "").trim();
+
+// Every word one typed food should block: its singular, and its other names.
+export function wordsFor(typed: string): string[] {
+  const t = tidy(typed.toLowerCase());
+  if (t.length < 3) return t.length === 2 ? [] : t ? [t] : [];
+  const type = TYPED.find(([re]) => re.test(t));
+  if (type) return [...type[1]];
+  const one = singular(t);
+  if (one === "olive") return ALSO.find((g) => g[0] === "olives")!;
+  const out = new Set([one]);
+  for (const f of FOOD_KEYS) {
+    const names = f.terms.filter((x) => x !== "chopped" && x !== "peppers");
+    if ([...names, f.label.toLowerCase()].some((n) => singular(n) === one)) names.forEach((n) => out.add(singular(n)));
+  }
+  for (const g of ALSO) if (g.some((n) => n === one || singular(n) === one || (one.length > 5 && one.startsWith(n)))) g.forEach((n) => out.add(n));
+  return [...out];
+}
+
+// The saved text as words for the blocklist, each marked "~" (see blockedByDislike).
+export function dislikeWords(saved: string): string[] {
+  const parts = saved.toLowerCase().split(/,|;|\n|\band\b|\be\b/).map((w) => w.trim()).filter(Boolean);
+  const out = new Set<string>();
+  for (const p of parts) {
+    const m = p.match(/^type:([a-z_]+)$/);
+    for (const w of m ? TYPES[m[1]] ?? [] : wordsFor(p)) out.add(`~${w}`);
+  }
+  return [...out];
+}
+
+// Is this text about a food they dislike? Short words match whole, longer ones anywhere.
+export function blockedByDislike(text: string, word: string): boolean {
+  const w = word.replace(/^~/, "");
+  let t = ` ${text.toLowerCase()} `;
+  for (const [name, re] of NOT_THAT) if (!w.includes(name)) t = t.replace(re, " ");
+  if (w.length <= 4) return new RegExp(`[^a-zà-ù]${w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}s?[^a-zà-ù]`).test(t);
+  return t.includes(w);
+}
+
+// "A little is fine": spicy dishes stay possible but come up less.
+export const HOT_POINTS = -8;
+export const likesLittleHeat = (saved: string) => /type:spicy_little/.test(saved);
+export const isHot = (text: string, moods: string[] = []) => moods.includes("spicy") || HOT.some((w) => blockedByDislike(text, w));

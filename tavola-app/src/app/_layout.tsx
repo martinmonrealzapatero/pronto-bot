@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { screenView, track } from "../lib/track";
 import { setReportFrom } from "./report";
 import { CookBar } from "../lib/CookBar";
-import { Image, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Image, Modal, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { Slot, router, usePathname } from "expo-router";
 import { SafeAreaProvider, useSafeAreaInsets } from "react-native-safe-area-context";
 import { useFonts } from "expo-font";
@@ -18,6 +18,7 @@ import { Onboarding, captureInvite, useOnboarding } from "../lib/Onboarding";
 import { StreakBar, StreakCelebration } from "../lib/Streak";
 import { useCook, timeLeft } from "../lib/dishes";
 import { showReadNote } from "../lib/reading";
+import { DateAsk, WaitDates } from "../lib/WaitDates";
 
 // Redesign (Martin, 21 Nov): Home asks what you feel like eating and shows
 // dishes; Kitchen holds the food (and Add a receipt); Pronto is the chat;
@@ -97,6 +98,7 @@ export default function Root() {
           <>
             <View style={{ flex: 1 }}><Slot /></View>
             <ReadNote />
+            <ReceiptAsks />
             <CookBar />
             <StreakBarGate />
             <TabBar />
@@ -149,6 +151,30 @@ function ReadNote() {
   );
 }
 
+// While a receipt is read (Martin, 24 Dec): a few quick questions about the food already in
+// the kitchen, or about taste when there is nothing to ask, on the same screen as the one
+// shown while dishes load. Never holds up the receipt; nothing to ask, nothing shown.
+function ReceiptAsks() {
+  const feed = useFeed();
+  const path = usePathname();
+  const state = feed.reading?.state;
+  const [foods, setFoods] = useState<DateAsk[] | null>(null);
+  useEffect(() => {
+    if (state !== "reading" || feed.tour) return;
+    let here = true;
+    call<{ foods: DateAsk[] }>("receipt_asks").then((r) => { if (here && r.foods?.length) setFoods(r.foods); }).catch(() => {});
+    return () => { here = false; };
+  }, [state === "reading"]);
+  if (!foods) return null;
+  const close = () => { setFoods(null); feed.loadKitchen().catch(() => {}); };
+  return (
+    <Modal visible animationType="slide" onRequestClose={close}>
+      <WaitDates job="receipt" foods={foods} ready={state === "done"} error={state === "failed" ? "That receipt didn't go through. Go back to try again." : ""}
+        onSeeDishes={() => { close(); if (path !== "/receipt" && path !== "/pronto") router.navigate("/receipt"); }} onClose={close} />
+    </Modal>
+  );
+}
+
 // The red streak bar above the tabs (Martin, 21 Dec), never stacked on the
 // receipt note, a running cooking timer or the tour.
 function StreakBarGate() {
@@ -185,7 +211,7 @@ function Presence() {
     // Opened from a notification (sw.js adds ?n=<kind>): counted once, then removed from the address.
     try {
       const u = new URL(location.href); const k = u.searchParams.get("n");
-      if (k && /^[a-z]{1,10}$/.test(k)) { track("message_opened", { kind: k }); u.searchParams.delete("n"); history.replaceState(history.state, "", u.toString()); }
+      if (k && /^[a-z]{1,10}$/.test(k)) { const w = u.searchParams.get("s"); track("message_opened", { kind: k, ...(w && /^[a-z0-9]{1,20}$/.test(w) ? { style: w } : {}) }); u.searchParams.delete("n"); u.searchParams.delete("s"); history.replaceState(history.state, "", u.toString()); }
     } catch { /* */ }
     const onShow = () => { if (document.visibilityState === "visible") { clearNotifications(); call("screen", { name: screenName(path) }).catch(() => {}); } };
     const onHide = () => { if (document.visibilityState === "hidden") call("screen", { name: "away" }).catch(() => {}); };

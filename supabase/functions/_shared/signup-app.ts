@@ -11,6 +11,7 @@ import { logEvent } from "./events.ts";
 import { logError } from "./log.ts";
 import { sendMessage } from "./telegram.ts";
 import { withPush } from "./app-channel.ts";
+import { TICKS } from "./dislikes.ts";
 import { newCode } from "./participants.ts";
 
 const OWNER_TG = Deno.env.get("OWNER_TELEGRAM_ID") ?? "";
@@ -109,6 +110,9 @@ const DISLIKE_WORDS: Record<string, string> = {
   squid_octopus: "squid, octopus, calamari, calamaro, polpo, seppia",
   olives: "olive, olives, olive nere, olive verdi",
 };
+// The six types of food to tick (Martin, 24 Dec), saved as "type:fish" and read by dislikes.ts.
+// The single foods above stay for phones that still have the previous version open.
+const typeOf = (k: string, spicy: unknown) => k === "spicy" && spicy === "little" ? "type:spicy_little" : `type:${k}`;
 const pick = (v: unknown, list: string[]) => (Array.isArray(v) ? [...new Set(v.map(String).filter((x) => list.includes(x)))] : []);
 const num = (v: unknown, lo: number, hi: number, d: number) => {
   const n = Math.round(Number(v));
@@ -136,8 +140,8 @@ export async function saveAssessment(pid: string, b: Record<string, any>): Promi
   const cuisines = pick(b.cuisines, CUISINES);
   const diet = DIETS.includes(b.diet) ? b.diet : "everything";
   const allergies = pick(b.allergies, Object.keys(ALLERGENS));
-  const ticked = pick(b.dislikes, Object.keys(DISLIKE_WORDS));
-  const typed = Array.isArray(b.typed) ? b.typed.map((x: unknown) => clean(x, 40)).filter(Boolean).slice(0, 20) : [];
+  const ticked = pick(b.dislikes, [...TICKS, ...Object.keys(DISLIKE_WORDS)]);
+  const typed = Array.isArray(b.typed) ? b.typed.map((x: unknown) => clean(x, 40)?.replace(/:/g, " ").trim()).filter(Boolean).slice(0, 20) : [];
   // Diet and allergies are kept only with the explicit tick on that screen (GDPR, special category).
   const consent = b.health_consent === true;
   if ((diet !== "everything" || allergies.length) && !consent) return { error: "Tick the box so Pronto can keep your diet and allergies." };
@@ -152,7 +156,7 @@ export async function saveAssessment(pid: string, b: Record<string, any>): Promi
     assessment = ${JSON.stringify(assessment)}::jsonb, assessed_at = now(), chef_type = ${chef.key} where id = ${pid}`;
   // Breakfast isn't asked any more: an empty habit, so setup doesn't ask it in the chat.
   await sql`insert into habits (participant_id, breakfast_items) values (${pid}, ${[]}) on conflict do nothing`;
-  const dislikes = [...ticked.map((k) => DISLIKE_WORDS[k]), ...typed].join(", ");
+  const dislikes = [...ticked.map((k) => TICKS.includes(k) ? typeOf(k, b.spicy) : DISLIKE_WORDS[k]), ...typed].join(", ");
   await sql`update signups set
     consent_diet = ${consent && diet !== "everything"}, diet_pattern = ${consent && diet !== "everything" ? await encrypt(JSON.stringify([diet])) : null},
     consent_allergy = ${consent && allergies.length > 0}, allergies = ${consent && allergies.length ? await encrypt(JSON.stringify(allergies.map((a) => ALLERGENS[a]))) : null},

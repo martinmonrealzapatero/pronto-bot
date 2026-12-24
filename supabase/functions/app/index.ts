@@ -35,11 +35,13 @@ import { MAX_FILES, appIdea, appReport, appReportFile } from "../_shared/report.
 import { weekLines, weekOff, weekSummary, rhythmLine } from "../_shared/week.ts";
 import { EmailMode, emailOn, modeOf, setEmailMode } from "../_shared/weekly-email.ts";
 import { planFor } from "../_shared/plan.ts";
-import { latestSuggestionToday, minutesAsked, sendIdeas } from "../_shared/meals.ts";
+import { latestSuggestionToday, minutesAsked, sendIdeas, tastesOf } from "../_shared/meals.ts";
 import { quickMinutes } from "../_shared/scoring.ts";
 import { T } from "../_shared/texts.ts";
 import { needOf, needsCare } from "../_shared/feeling.ts";
 import { exportData } from "../_shared/owner.ts";
+import { QUESTIONS, validTaste } from "../_shared/quick-taste.ts";
+import { receiptAsks } from "../_shared/receipt-asks.ts";
 import { newCode } from "../_shared/participants.ts";
 import { decide, isOwnerPid, joinPilot, nameOf, newInvite, people, saveAssessment } from "../_shared/signup-app.ts";
 import { beliefs, chanceOf, clearAskKeyboard, confirmGone, confirmHave, quickCheck } from "../_shared/belief.ts";
@@ -210,6 +212,42 @@ async function kitchen(pid: string) {
     near_date: !r.from_label && nearDateDiscount(r.food_group, Number(r.price_eur ?? 0), Number(r.discount_eur ?? 0)),
   }));
 }
+
+// Foods whose date is still Pronto's estimate, the least sure first (date_asks, receipt_asks).
+async function dateCandidates(pid: string) {
+  const rows = await sql`
+    select i.id, i.name, i.food_group, i.icon, i.est_use_by::text as use_by, i.shelf_row,
+      (i.checked_at > now() - interval '3 days') as checked_lately,
+      exists (select 1 from events e where e.participant_id = ${pid} and e.event = 'date_ask_skipped'
+        and e.props->>'id' = i.id::text and e.at > now() - interval '30 days') as skipped_month,
+      exists (select 1 from events e where e.participant_id = ${pid} and e.event in ('date_ask_skipped', 'date_asked')
+        and e.props->>'id' = i.id::text and e.at > now() - interval '1 day') as asked_today
+    from items i
+    where i.participant_id = ${pid} and i.status <> 'gone' and i.storage <> 'freezer'
+      and i.est_use_by is not null and coalesce(i.shelf_life_source, '') not in ('pack_date', 'person')
+      and i.food_group not in ('pantry', 'drink')
+      and i.est_use_by > current_date - 3 and i.est_use_by < current_date + 60
+    order by i.est_use_by limit 60`;
+  // Loose fruit and veg (no printed date) are asked how they look
+  // instead (Martin, 24 Dec), when they rank among the most uncertain.
+  return rows
+    .filter((r) => !r.asked_today)
+    .map((r) => {
+      const row = shelfRow(r.shelf_row);
+      const meat = !!row && RAW_MEAT_FISH.has(row[1]) || (!row && r.food_group === "raw_meat");
+      const look = !!row && row[5] === "none" && hasLook(row[1]);
+      return { r, meat, look, key: row ? row[1] : "", score: look ? lookUncertainty(row!) : uncertainty(row, r.food_group) };
+    })
+    // Other foods with no printed date score 0 (nothing to read); foods
+    // without a table row keep the old rule (no loose fruit, veg or salad).
+    .filter((x) => x.score > 0 && !(x.r.shelf_row == null && ["fruit_veg_hardy", "leafy"].includes(x.r.food_group)))
+    .filter((x) => x.meat || !x.r.skipped_month)
+    .filter((x) => !(x.look && x.r.checked_lately)) // a look answer holds for 3 days
+    .sort((a, b) => b.score - a.score || String(a.r.use_by).localeCompare(String(b.r.use_by)));
+}
+type DateCandidate = Awaited<ReturnType<typeof dateCandidates>>[number];
+const dateAsk = ({ r, look, key }: DateCandidate) => ({ id: r.id, name: r.name, group: r.food_group, icon: r.icon, use_by: r.use_by,
+  ...(look ? { kind: "look", ...lookFor(key, r.name) } : { kind: "date" }) });
 
 // Setup ends with the welcome message (handler.ts: menu_set; help_pinned for people from before).
 async function setupDone(pid: string) {
@@ -524,7 +562,28 @@ Deno.serve(async (req) => {
         const tz = p.time_zone ?? "Europe/Rome";
         const ask = body.ask && typeof body.ask === "object" ? body.ask as Record<string, unknown> : null;
         let newIds: number[] = [];
-        if (ask) {
+        // The dish of a notification (24 Dec): opening the ideas adds two more to it. Asking
+        // Home for anything for the same meal does too, so the dish they came for is there.
+        const latest = ask ? await latestSuggestionToday(pid, tz) : null;
+        const meal = ask && ["lunch_today", "tonight"].includes(String(ask.when)) ? (ask.when === "lunch_today" ? "lunch" : "dinner") : null;
+        const wantsMore = !!ask && !!latest && (ask.complete === true || (ask.more !== true && String(ask.mood) === "any" && !!meal));
+        const [starter] = wantsMore ? await sql`update suggestions set options = jsonb_set(options, '{0,starter}', 'false')
+          where id = ${latest} and options->0->>'starter' = 'true' and jsonb_array_length(options) = 1 and tapped_at is null
+            and (${ask!.complete === true} or slot = ${meal ?? "dinner"}) returning id, slot, servings, options` : [];
+        if (starter) {
+          const undo = () => sql`update suggestions set options = jsonb_set(options, '{0,starter}', 'true') where id = ${starter.id} and jsonb_array_length(options) = 1`;
+          await logEvent(pid, "app_dishes_asked", { when: starter.slot === "lunch" ? "lunch_today" : "tonight", mood: "any", complete: true });
+          const before = (await feed(pid, (await sql`select id from app_messages where participant_id = ${pid} order by id desc limit 20`).map((r) => Number(r.id))))
+            .filter((m) => m.buttons.flat().some((b) => b.data === `s:${starter.id}:1`)).map((m) => m.id);
+          try {
+            const out = await inAppRequest(() => sendIdeas(p as any, starter.slot, { servings: starter.servings, mood: "anything",
+              avoid: [String(starter.options[0].title)], complete: { id: starter.id, first: starter.options[0] } }));
+            newIds = out.newIds;
+            if (!out.result) { await undo(); return json({ error: "Pronto couldn't find two more right now. Try again in a moment." }, 503); }
+            // One message for this meal in the chat, not two.
+            await quiet(pid, before);
+          } catch (e) { await undo(); throw e; }
+        } else if (ask && ask.complete !== true) {
           const [{ n }] = await sql`select count(*)::int as n from events where participant_id = ${pid} and event = 'app_dishes_asked' and at > now() - interval '1 day'`;
           // Cost limit (Martin, 21 Dec): 10 requests a day, new rounds included.
           if (n >= 10) return json({ error: "That's a lot of ideas for one day. Try again tomorrow, or ask Pronto in the chat." }, 429);
@@ -597,6 +656,8 @@ Deno.serve(async (req) => {
           // Shown once above the dishes, never stored (feeling.ts).
           tip: ask && needOf(String(ask.mood) === "custom" ? String(ask.text ?? "") : "") ? T.gentleLead : null,
           dishes: {
+            // Only the notification's dish so far: the ideas screen asks for two more when it opens.
+            starter: opts.length === 1 && opts[0].starter === true && !s.tapped_option,
             id: s.id, slot: s.slot, servings: s.servings, outcome: s.outcome, chosen: s.tapped_option,
             ideas_msg: withData(`s:${s.id}:1`), recipe_msg: withData(`k:${s.id}:cooked`), order: order.map((i) => i + 1),
             options: opts.map((o, i) => ({
@@ -740,39 +801,49 @@ Deno.serve(async (req) => {
         // Never one dated from the pack or asked in the last day. A "no date on it"
         // keeps a food out for a month, raw meat and fish for a day only (Martin:
         // people buy at most a few, so checking them again is little work).
-        const rows = await sql`
-          select i.id, i.name, i.food_group, i.icon, i.est_use_by::text as use_by, i.shelf_row,
-            (i.checked_at > now() - interval '3 days') as checked_lately,
-            exists (select 1 from events e where e.participant_id = ${pid} and e.event = 'date_ask_skipped'
-              and e.props->>'id' = i.id::text and e.at > now() - interval '30 days') as skipped_month,
-            exists (select 1 from events e where e.participant_id = ${pid} and e.event in ('date_ask_skipped', 'date_asked')
-              and e.props->>'id' = i.id::text and e.at > now() - interval '1 day') as asked_today
-          from items i
-          where i.participant_id = ${pid} and i.status <> 'gone' and i.storage <> 'freezer'
-            and i.est_use_by is not null and coalesce(i.shelf_life_source, '') not in ('pack_date', 'person')
-            and i.food_group not in ('pantry', 'drink')
-            and i.est_use_by > current_date - 3 and i.est_use_by < current_date + 60
-          order by i.est_use_by limit 60`;
-        // Loose fruit and veg (no printed date) are asked how they look
-        // instead (Martin, 24 Dec), when they rank among the most uncertain.
-        const ranked = rows
-          .filter((r) => !r.asked_today)
-          .map((r) => {
-            const row = shelfRow(r.shelf_row);
-            const meat = !!row && RAW_MEAT_FISH.has(row[1]) || (!row && r.food_group === "raw_meat");
-            const look = !!row && row[5] === "none" && hasLook(row[1]);
-            return { r, meat, look, key: row ? row[1] : "", score: look ? lookUncertainty(row!) : uncertainty(row, r.food_group) };
-          })
-          // Other foods with no printed date score 0 (nothing to read); foods
-          // without a table row keep the old rule (no loose fruit, veg or salad).
-          .filter((x) => x.score > 0 && !(x.r.shelf_row == null && ["fruit_veg_hardy", "leafy"].includes(x.r.food_group)))
-          .filter((x) => x.meat || !x.r.skipped_month)
-          .filter((x) => !(x.look && x.r.checked_lately)) // a look answer holds for 3 days
-          .sort((a, b) => b.score - a.score || String(a.r.use_by).localeCompare(String(b.r.use_by)))
-          .slice(0, 3);
+        const ranked = (await dateCandidates(pid)).slice(0, 3);
         for (const x of ranked) await logEvent(pid, "date_asked", { id: x.r.id, look: x.look });
-        return json({ foods: ranked.map(({ r, look, key }) => ({ id: r.id, name: r.name, group: r.food_group, icon: r.icon, use_by: r.use_by,
-          ...(look ? { kind: "look", ...lookFor(key, r.name) } : { kind: "date" }) })) });
+        return json({ foods: ranked.map(dateAsk) });
+      }
+
+      case "receipt_asks": {
+        // While a receipt is read (Martin, 24 Dec): about the foods already in the kitchen,
+        // never the new ones. Only dates: 3 at most. Only "still there?": 5 at most. Both: 2
+        // and 2. Nothing to ask about the kitchen: up to 3 quick taste questions, once.
+        const [me] = await sql`select status from participants where id = ${pid}`;
+        if (me?.status !== "approved") return json({ foods: [] });
+        const [dates, items, asked] = await Promise.all([dateCandidates(pid), kitchen(pid),
+          sql`select distinct props->>'id' as id from events where participant_id = ${pid} and event in ('have_asked', 'date_asked') and at > now() - interval '1 day'`]);
+        const today = new Set(asked.map((r) => String(r.id)));
+        const { have, date } = receiptAsks(items as any, dates.map((x) => ({ id: String(x.r.id), x })).filter((x) => !today.has(x.id)), today);
+        for (const i of have) await logEvent(pid, "have_asked", { id: i.id });
+        for (const d of date) await logEvent(pid, "date_asked", { id: d.x.r.id, look: d.x.look });
+        const foods: Record<string, unknown>[] = [
+          ...have.map((i) => ({ id: i.id, name: i.name, group: i.group, icon: i.icon, use_by: i.use_by, kind: "have" })), ...date.map((d) => dateAsk(d.x))];
+        if (!foods.length) {
+          const t = await tastesOf(pid);
+          const lately = new Set((await sql`select props->>'key' as key from events where participant_id = ${pid} and event = 'taste_asked' and at > now() - interval '30 days'`).map((r) => String(r.key)));
+          // Someone who doesn't eat meat isn't asked how often they do.
+          const [d] = await sql`select diet_pattern from signups where participant_id = ${pid}`;
+          const plant = /vegetarian|vegan|pescatarian/i.test((await decrypt(d?.diet_pattern).catch(() => null)) ?? "");
+          for (const q of QUESTIONS) {
+            if (t[q.key] || lately.has(q.key) || (q.key === "meat" && plant)) continue;
+            await logEvent(pid, "taste_asked", { key: q.key });
+            foods.push({ id: q.key, name: q.title, group: "taste", icon: null, use_by: null, kind: "taste", question: q.question, options: q.options });
+          }
+        }
+        return json({ foods });
+      }
+
+      case "taste_answer": {
+        // One quick taste question. Kept encrypted; which question is logged, never the answer.
+        const key = String(body.key ?? ""), v = String(body.v ?? "");
+        if (!validTaste(key, v)) return json({ error: "bad choice" }, 400);
+        const [me] = await sql`select status from participants where id = ${pid}`;
+        if (me?.status !== "approved") return json({ error: "not available" }, 403);
+        await sql`update participants set tastes = ${await encrypt(JSON.stringify({ ...(await tastesOf(pid)), [key]: v }))} where id = ${pid}`;
+        await logEvent(pid, "taste_answer", { key });
+        return json({ ok: true });
       }
 
       case "look_answer": {

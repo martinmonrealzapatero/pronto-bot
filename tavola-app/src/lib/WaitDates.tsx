@@ -9,6 +9,7 @@ import { Image, Pressable, ScrollView, StyleSheet, Text, View } from "react-nati
 import { call, Item } from "./api";
 import { Calendar } from "./Calendar";
 import { photoFor, SECTION } from "./kitchen";
+import { MOOD, ownPhoto } from "./dishes";
 import { spot } from "./food";
 import { ring, ringRound } from "./ui";
 import { color, font, space, web } from "./theme";
@@ -17,37 +18,56 @@ import { color, font, space, web } from "./theme";
 // no printed date, so Pronto asks how they look: a question that names what to
 // look at, and three answers (ok keeps the estimate, soon = Use soon, gone =
 // thrown away).
-export type LookOption = { v: "ok" | "soon" | "gone"; label: string };
-export type DateAsk = { id: string; name: string; group: string; icon: string | null; use_by: string;
-  kind?: "date" | "look"; question?: string; options?: LookOption[] };
+// kind "have" and "taste" (Martin, 24 Dec), while a receipt is read: is it still in the
+// kitchen, and three questions about what they like. Same layout as the others.
+export type LookOption = { v: string; label: string };
+export type DateAsk = { id: string; name: string; group: string; icon: string | null; use_by: string | null;
+  kind?: "date" | "look" | "have" | "taste"; question?: string; options?: LookOption[] };
+const TAG = { date: "▦  Expiry dates", look: "◉  How it looks", have: "◉  Still there?", taste: "♥  Your taste" };
+const HAVE: LookOption[] = [{ v: "have", label: "Yes, I still have it" }, { v: "finished", label: "No, it's finished" }, { v: "binned", label: "No, I threw it away" }];
+const HAVE_MANY: LookOption[] = [{ v: "have", label: "Yes, I still have them" }, { v: "finished", label: "No, they're finished" }, { v: "binned", label: "No, I threw them away" }];
+const many = (name: string) => /[^s]s$/i.test(name.trim());
+// A photo for each taste question: dishes from the cookbook.
+const TASTE_PHOTO: Record<string, string> = { repeat: "bibimbap", meat: "paella" };
 
-export function WaitDates({ foods, ready, error, onSeeDishes, onClose }: {
-  foods: DateAsk[]; ready: boolean; error: string; onSeeDishes: () => void; onClose: () => void;
+const lower = (n: string) => n.charAt(0).toLowerCase() + n.slice(1);
+
+export function WaitDates({ job = "dishes", foods, ready, error, onSeeDishes, onClose }: {
+  job?: "dishes" | "receipt"; foods: DateAsk[]; ready: boolean; error: string; onSeeDishes: () => void; onClose: () => void;
 }) {
   const [i, setI] = useState(0);
   const [picked, setPicked] = useState<string | null>(null);
-  const [look, setLook] = useState<LookOption["v"] | null>(null);
+  const [look, setLook] = useState<string | null>(null);
   const [saved, setSaved] = useState(0);
   const [skipped, setSkipped] = useState(false);
-  // An honest progress line: about 20 seconds, never shown as done before it is.
+  const receipt = job === "receipt";
+  const channel = receipt ? "receipt_wait" : "wait_screen";
+  const expected = receipt ? 60_000 : 20_000;
+  // An honest progress line: about 20 seconds (a minute for a receipt), never shown as done before it is.
   const t0 = useRef(Date.now());
   const [pct, setPct] = useState(3);
   useEffect(() => {
-    const id = setInterval(() => setPct(Math.min(95, Math.round(((Date.now() - t0.current) / 20_000) * 100))), 500);
+    const id = setInterval(() => setPct(Math.min(95, Math.round(((Date.now() - t0.current) / expected) * 100))), 500);
     return () => clearInterval(id);
   }, []);
   const done = skipped || i >= foods.length;
   const cur = foods[Math.min(i, foods.length - 1)];
   // Pilot measurement: each date question seen, and Skip all.
-  useEffect(() => { if (!done && cur) track("kitchen_prompt_viewed", { channel: "wait_screen", topic: cur.kind === "look" ? "look" : "date", item: cur.id }); }, [cur?.id, done]);
+  useEffect(() => { if (!done && cur) track("kitchen_prompt_viewed", { channel, topic: cur.kind ?? "date", item: cur.id }); }, [cur?.id, done]);
   const asItem = { ...(cur as any), storage: "fridge", status: "full", packs: 1, units: null, days_left: null } as Item;
-  const pic = cur ? photoFor(asItem, "m") ?? SECTION[spot(asItem)]?.hero ?? null : null;
-  const isLook = cur?.kind === "look" && !!cur.options?.length;
-  const anyLook = foods.some((f) => f.kind === "look");
+  const taste = cur?.kind === "taste", have = cur?.kind === "have";
+  const pic = !cur ? null : taste ? ownPhoto(TASTE_PHOTO[cur.id], "m") ?? MOOD.light : photoFor(asItem, "m") ?? SECTION[spot(asItem)]?.hero ?? null;
+  const options = have ? (many(cur.name) ? HAVE_MANY : HAVE) : cur?.options ?? [];
+  const question = have ? `Do you still have the ${lower(cur.name)}?` : cur?.question;
+  const isLook = cur?.kind !== undefined && cur.kind !== "date" && options.length > 0; // answers to pick from, no calendar
+  const anyLook = foods.some((f) => (f.kind ?? "date") !== "date");
+  const allTaste = foods.every((f) => f.kind === "taste");
   const next = () => { setPicked(null); setLook(null); setI((n) => n + 1); };
   const saveLook = () => {
     if (!look || !cur) return;
-    if (look === "gone") call("item", { id: cur.id, change: "binned" }).catch(() => {});
+    if (taste) call("taste_answer", { key: cur.id, v: look }).catch(() => {});
+    else if (have) (look === "binned" ? call("item", { id: cur.id, change: "binned" }) : call("swipe", { id: cur.id, have: look === "have", where: "wait" })).catch(() => {});
+    else if (look === "gone") call("item", { id: cur.id, change: "binned" }).catch(() => {});
     else call("look_answer", { id: cur.id, v: look }).catch(() => {});
     setSaved((n) => n + 1); next();
   };
@@ -64,7 +84,7 @@ export function WaitDates({ foods, ready, error, onSeeDishes, onClose }: {
       <ScrollView contentContainerStyle={s.body} showsVerticalScrollIndicator={false}>
         {ready ? (
           <Pressable accessibilityRole="button" onPress={onSeeDishes} style={({ focused }: any) => [s.ready, web({ boxShadow: "0 8px 20px rgba(15,92,54,0.25)" }), ringRound(focused)]}>
-            <Text style={s.readyText}>Your dishes are ready</Text>
+            <Text style={s.readyText}>{receipt ? "Your receipt is read" : "Your dishes are ready"}</Text>
             <View style={s.readyArrow}><Text style={s.readyArrowText}>→</Text></View>
           </Pressable>
         ) : error ? (
@@ -77,9 +97,9 @@ export function WaitDates({ foods, ready, error, onSeeDishes, onClose }: {
         ) : (
           <View style={{ gap: space(2.5) }} accessibilityLiveRegion="polite">
             <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
-              <Text style={s.loadText}>{`Pronto is cooking up ideas · ${pct}%`}</Text>
+              <Text style={s.loadText}>{`${receipt ? "Pronto is reading your receipt" : "Pronto is cooking up ideas"} · ${pct}%`}</Text>
               {!done && (
-                <Pressable accessibilityRole="button" onPress={() => { foods.slice(i).forEach((f) => track("kitchen_prompt_skipped", { channel: "wait_screen", topic: f.kind === "look" ? "look" : "date", item: f.id, mode: "skip_all" })); setSkipped(true); }} style={({ focused }: any) => [{ minHeight: 44, justifyContent: "center" }, ring(focused)]}>
+                <Pressable accessibilityRole="button" onPress={() => { foods.slice(i).forEach((f) => track("kitchen_prompt_skipped", { channel, topic: f.kind ?? "date", item: f.id, mode: "skip_all" })); if (receipt) onClose(); else setSkipped(true); }} style={({ focused }: any) => [{ minHeight: 44, justifyContent: "center" }, ring(focused)]}>
                   <Text style={s.skip}>Skip all</Text>
                 </Pressable>
               )}
@@ -89,8 +109,10 @@ export function WaitDates({ foods, ready, error, onSeeDishes, onClose }: {
         )}
 
         <View style={{ gap: space(1.5) }}>
-          <Text style={s.h1} accessibilityRole="header">While Pronto cooks,</Text>
-          <Text style={s.lead}>{anyLook
+          <Text style={s.h1} accessibilityRole="header">{receipt ? "While Pronto reads," : "While Pronto cooks,"}</Text>
+          <Text style={s.lead}>{allTaste
+            ? `tell it what you like: ${foods.length === 1 ? "1 quick question" : `${foods.length} quick questions`}.`
+            : anyLook
             ? `help it plan better: check ${foods.length === 1 ? "1 food" : `${foods.length} foods`}.`
             : `help it plan better: check the dates on ${foods.length === 1 ? "1 pack" : `${foods.length} packs`}.`}</Text>
         </View>
@@ -98,7 +120,7 @@ export function WaitDates({ foods, ready, error, onSeeDishes, onClose }: {
         {!done && cur ? (
           <>
             <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
-              <View style={s.tag}><Text style={s.tagText}>{isLook ? "◉  How it looks" : "▦  Expiry dates"}</Text></View>
+              <View style={s.tag}><Text style={s.tagText}>{TAG[cur.kind ?? "date"]}</Text></View>
               <View style={{ flexDirection: "row", gap: 5 }} importantForAccessibility="no">
                 {foods.map((f, n) => <View key={f.id} style={[s.dot, n === i && s.dotOn, n < i && s.dotDone]} />)}
               </View>
@@ -109,14 +131,14 @@ export function WaitDates({ foods, ready, error, onSeeDishes, onClose }: {
               <Text style={s.count}>{`${i + 1} of ${foods.length}`}</Text>
               <View style={{ padding: space(4) }}>
                 <Text style={s.food}>{cur.name}</Text>
-                <Text style={s.foodSub}>{isLook ? (/s$/i.test(cur.name.trim()) ? "Bought loose, so there is no date on them" : "Bought loose, so there is no date on it") : "Tap the use-by date on its pack below"}</Text>
+                <Text style={s.foodSub}>{taste ? "So your dishes suit you better" : have ? "Already in your kitchen" : isLook ? (/s$/i.test(cur.name.trim()) ? "Bought loose, so there is no date on them" : "Bought loose, so there is no date on it") : "Tap the use-by date on its pack below"}</Text>
               </View>
             </View>
             {isLook ? (
               <>
-                <Text nativeID="lookq" style={s.question}>{cur.question}</Text>
+                <Text nativeID="lookq" style={s.question}>{question}</Text>
                 <View accessibilityRole="radiogroup" aria-labelledby="lookq" style={{ gap: space(2) }}>
-                  {cur.options!.map((o) => {
+                  {options.map((o) => {
                     const on = look === o.v;
                     return (
                       <Pressable key={o.v} accessibilityRole="radio" accessibilityState={{ checked: on }} onPress={() => setLook(o.v)}
@@ -132,12 +154,14 @@ export function WaitDates({ foods, ready, error, onSeeDishes, onClose }: {
                   <Text style={[s.saveText, !look && { color: "#9AA69F" }]}>Save</Text>
                 </Pressable>
                 <View style={{ flexDirection: "row", justifyContent: "center" }}>
-                  <Pressable accessibilityRole="button" onPress={noHave} style={({ focused }: any) => [s.small, ring(focused)]}><Text style={s.smallText}>I don't have it</Text></Pressable>
+                  {taste || have
+                    ? <Pressable accessibilityRole="button" onPress={next} style={({ focused }: any) => [s.small, ring(focused)]}><Text style={s.smallText}>{have ? "Not sure, skip" : "Skip"}</Text></Pressable>
+                    : <Pressable accessibilityRole="button" onPress={noHave} style={({ focused }: any) => [s.small, ring(focused)]}><Text style={s.smallText}>I don't have it</Text></Pressable>}
                 </View>
               </>
             ) : (
               <>
-                <Calendar key={cur.id} marked={cur.use_by} markStyle="dashed" selected={picked} onPick={setPicked} />
+                <Calendar key={cur.id} marked={cur.use_by ?? undefined} markStyle="dashed" selected={picked} onPick={setPicked} />
                 <Pressable accessibilityRole="button" accessibilityState={{ disabled: !picked }} disabled={!picked} onPress={save}
                   style={({ focused }: any) => [s.save, !picked && s.saveOff, ringRound(focused)]}>
                   <Text style={[s.saveText, !picked && { color: "#9AA69F" }]}>Save</Text>
@@ -152,8 +176,13 @@ export function WaitDates({ foods, ready, error, onSeeDishes, onClose }: {
         ) : (
           <View style={s.doneCard} accessibilityLiveRegion="polite">
             <View style={s.doneTick}><Text style={s.doneTickText}>✓</Text></View>
-            <Text style={s.doneTitle}>{saved === 0 ? "No problem" : anyLook ? (saved === 1 ? "1 food checked" : `${saved} foods checked`) : saved === 1 ? "1 date saved" : `${saved} dates saved`}</Text>
-            <Text style={s.doneLine}>{saved === 0 ? "Pronto keeps its guesses for now." : anyLook ? "Pronto plans with what you told it from now on. It counts for your streak." : "Pronto plans with the real dates from now on. It counts for your streak."}</Text>
+            <Text style={s.doneTitle}>{saved === 0 ? "No problem" : allTaste ? "Got it, thanks" : anyLook ? (saved === 1 ? "1 food checked" : `${saved} foods checked`) : saved === 1 ? "1 date saved" : `${saved} dates saved`}</Text>
+            <Text style={s.doneLine}>{saved === 0 ? (allTaste ? "Pronto learns your taste as you cook." : "Pronto keeps its guesses for now.") : allTaste ? "Your next dishes will follow your taste." : anyLook ? "Pronto plans with what you told it from now on. It counts for your streak." : "Pronto plans with the real dates from now on. It counts for your streak."}</Text>
+            {receipt && !ready && !error && (
+              <Pressable accessibilityRole="button" onPress={onClose} style={({ focused }: any) => [{ minHeight: 44, justifyContent: "center" }, ring(focused)]}>
+                <Text style={s.link}>Back to the app while it reads</Text>
+              </Pressable>
+            )}
           </View>
         )}
       </ScrollView>

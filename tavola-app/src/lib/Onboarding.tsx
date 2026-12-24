@@ -205,7 +205,8 @@ const CUISINES: [string, string, string, string][] = [
   ["latin_american", "Latin American", "Mexican, Peruvian, Brazilian…", "chicken_tinga_tacos"], ["middle_east_africa", "Middle East and Africa", "Lebanese, Persian, Moroccan…", "hummus_with_meat"],
 ];
 const DIETS: [string, string][] = [["everything", "Everything"], ["vegetarian", "Vegetarian"], ["vegan", "Vegan"], ["pescatarian", "Pescatarian"]];
-const DISLIKES: [string, string][] = [["anchovies", "Anchovies"], ["spicy", "Spicy food"], ["sardines", "Sardines"], ["tofu", "Tofu"], ["squid_octopus", "Squid, octopus"], ["olives", "Olives"]];
+// Types of food, not single ones (Martin, 24 Dec): each one tells Pronto more about a taste.
+const DISLIKES: [string, string][] = [["spicy", "Spicy food"], ["fish", "Fish"], ["seafood", "Seafood"], ["strong_cheese", "Strong cheeses"], ["mushrooms", "Mushrooms"], ["pulses", "Beans, lentils"]];
 const ALLERGENS: [string, string][] = [["gluten", "Gluten"], ["milk", "Milk or lactose"], ["eggs", "Eggs"], ["peanuts", "Peanuts"], ["tree_nuts", "Tree nuts"], ["soy", "Soy"], ["fish", "Fish"], ["crustaceans", "Shellfish"], ["molluscs", "Molluscs"], ["sesame", "Sesame"], ["celery", "Celery"], ["mustard", "Mustard"], ["sulphites", "Sulphites"], ["lupin", "Lupin"]];
 const GOALS: [string, string, string][] = [["less_thinking", "Less thinking", "Know what to cook without deciding"], ["healthier", "Eating healthier", "More veg, more balanced meals"], ["saving", "Saving money", "Use what you buy, buy less"], ["less_waste", "Wasting less food", "Nothing goes off in the fridge"]];
 const META = [
@@ -222,11 +223,11 @@ const LAST = META.length;
 
 type A = {
   people: number; share: number; evenings: number[]; lunch: string; minutes: number; feel: number; tools: string[]; basics: string[]; cuisines: string[];
-  diet: string; typed: string[]; dislikes: string[]; allergic: boolean; allergies: string[]; health_consent: boolean; goals: string[];
+  diet: string; typed: string[]; dislikes: string[]; spicy: "never" | "little"; allergic: boolean; allergies: string[]; health_consent: boolean; goals: string[];
 };
 const START: A = {
   people: 1, share: 0, evenings: [0, 1, 2, 3, 4], lunch: "out", minutes: 30, feel: 1, tools: ["hob"], basics: ["olive_oil", "salt_pepper"], cuisines: [],
-  diet: "everything", typed: [], dislikes: [], allergic: false, allergies: [], health_consent: false, goals: [],
+  diet: "everything", typed: [], dislikes: [], spicy: "never", allergic: false, allergies: [], health_consent: false, goals: [],
 };
 const toggle = (list: string[] | number[], v: any, max = 99) => (list as any[]).includes(v) ? (list as any[]).filter((x) => x !== v) : [...(list as any[]), v].slice(-max);
 
@@ -426,14 +427,21 @@ function Assessment({ onChef, onClose }: { onChef: (c: { key: string; name: stri
                 ))}
               </View>
             )}
-            <Text style={[s.muted, { fontSize: 13 }]}>Or tick the ones people dislike most:</Text>
+            <Text style={[s.muted, { fontSize: 13 }]}>Or tick a whole type of food:</Text>
             <View style={s.grid2}>
               {DISLIKES.map(([k, l]) => (
-                <Pressable key={k} accessibilityRole="checkbox" accessibilityState={{ checked: a.dislikes.includes(k) }} onPress={() => set({ dislikes: toggle(a.dislikes, k) as string[] })} style={s.checkRow}>
+                <Pressable key={k} accessibilityRole="checkbox" accessibilityState={{ checked: a.dislikes.includes(k) }} onPress={() => set({ dislikes: toggle(a.dislikes, k) as string[] })} style={[s.checkRow, { flexGrow: 1, flexBasis: "45%" }]}>
                   <Check on={a.dislikes.includes(k)} /><Text style={s.checkText}>{l}</Text>
                 </Pressable>
               ))}
             </View>
+            {a.dislikes.includes("spicy") && (
+              <View style={s.segment} accessibilityRole="radiogroup" accessibilityLabel="Spicy food">
+                {([["never", "Never spicy"], ["little", "A little is fine"]] as const).map(([k, l]) => (
+                  <Pressable key={k} accessibilityRole="radio" accessibilityState={{ checked: a.spicy === k }} onPress={() => set({ spicy: k })} style={[s.segItem, a.spicy === k && { backgroundColor: C.forest }]}><Text style={[s.segText, a.spicy === k && { color: C.white }]}>{l}</Text></Pressable>
+                ))}
+              </View>
+            )}
             <View style={s.divider} />
             <Text style={s.label}>Any allergies or intolerances?</Text>
             <View style={s.segment}>

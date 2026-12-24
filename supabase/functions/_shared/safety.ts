@@ -6,6 +6,7 @@
 import { sql } from "./db.ts";
 import { decrypt } from "./crypto.ts";
 import { exclusionsList } from "./exclusions.ts";
+import { blockedByDislike, dislikeWords, likesLittleHeat } from "./dislikes.ts";
 
 // The 14 EU allergens. Filled pasta is listed under gluten, eggs and milk,
 // because it usually contains all three.
@@ -115,17 +116,26 @@ export async function blocklist(participantId: string): Promise<Blocklist> {
   words.push(...(await exclusionsList(participantId)));
   // Dislikes stay in code too: split into phrases, never sent to the AI.
   const dislikes = (await decrypt(s.dislikes)) ?? "";
-  words.push(...dislikes.toLowerCase().split(/,|;|\n|\band\b|\be\b/).map((w) => w.trim()).filter((w) => w.length > 2));
+  // Types of food (type:fish) and typed foods with their other names (dislikes.ts, 24 Dec).
+  words.push(...dislikeWords(dislikes));
 
   return [...new Set(words.map((w) => w.toLowerCase().trim()).filter(Boolean))];
 }
 
-// True if the text names something on the blocklist. Short words (4
+// "A little spice is fine": spicy dishes stay possible but come up less (dislikes.ts).
+export async function littleHeat(participantId: string): Promise<boolean> {
+  const [s] = await sql`select dislikes from signups where participant_id = ${participantId}`;
+  return likesLittleHeat((await decrypt(s?.dislikes)) ?? "");
+}
+
+// True if the text names something on the blocklist. Words marked "~" are dislikes, matched
+// by dislikes.ts (olives, not olive oil).  Short words (4
 // letters or fewer) must match as whole words, so "ham" blocks "ham" and
 // "hams" but not "champagne"; longer words match anywhere.
 export function isBlocked(text: string, words: Blocklist): boolean {
   const t = ` ${text.toLowerCase()} `;
   return words.some((w) => {
+    if (w.startsWith("~")) return blockedByDislike(t, w);
     if (w.length <= 4) return new RegExp(`[^a-zà-ù]${w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}s?[^a-zà-ù]`).test(t);
     return t.includes(w);
   });

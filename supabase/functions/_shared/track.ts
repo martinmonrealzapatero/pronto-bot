@@ -27,7 +27,7 @@ export const TRACKED: Record<string, string[]> = {
   timer_stopped: ["run", "step", "mode"],
   timer_finished: ["run", "step"],
   cook_completed: ["run", "outcome"],
-  message_opened: ["kind"],
+  message_opened: ["kind", "style"],
 };
 
 // Allowed values: short lowercase words, ids, numbers and true/false.

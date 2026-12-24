@@ -2,6 +2,13 @@
 
 Martin is out of usage. When he says to continue, start here. Add new requests below as he sends them.
 
+
+## 24 Dec, afternoon: dislikes, receipt questions, cookbook notification
+- Dislikes: six types of food to tick (spicy with "never" or "a little is fine"); the filter knows plurals and other names, and uses the cookbook's spicy tag (`_shared/dislikes.ts`).
+- While a receipt is read: 3 dates, or 5 "still have it?", or 2 + 2, about foods already in the kitchen; with nothing to ask, 3 taste questions once (`receipt-asks.ts`, `quick-taste.ts`).
+- Lunch and dinner notification: one cookbook dish picked in code, no AI; two more made only when it is opened (`sendStarter` in meals.ts, `meal-push.ts`: 35 wordings).
+- After two pilot weeks: open rate per wording (`message_opened` with `style`), drop the weak ones.
+
 ## Pending list (kept up to date by Claude; newest decisions first)
 - **LIVE 21 Dec ~09:05 Rome (server 6893ac9, web f65558e; backups backup/2026-12-21-0855-before-dish-ideas-5-8 in both repos):**
   - Ideas screen = design 5.8 "Forest band" (canvas 7G5HGuywGbSWgUiwArf32A): dark green band, the "Use up your <food>" dish as the big photo (food going off within 2 days), "Fastest" and "Something new" beside it (dish-roles.ts, code only), buttons "3 new ideas" and "Tweak" (chips Quicker, Lighter, More filling, Something warm, Surprise me + own words; the ideas on screen are never repeated).
