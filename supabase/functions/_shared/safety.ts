@@ -119,6 +119,8 @@ const ALLERGENS: Record<string, string[]> = {
     "hushpupp", "johnnycake", "chicken fried", "country fried", "hoagie", "po boy", "po' boy", "menchi", "kakiage", "tsukemen", "maftoul",
     "moghrabieh", "knish", "rugelach", "hamantasch", "kolach", "crescia", "poutine", "melonpan", "puffs", "casserole", "bostock", "lemon bar",
     "fricasse", "tetrazzin", "asian noodle", "abura", "in blanket", "club",
+    // From the second independent check.
+    "scaloppin", "scallopin", "ossobuc", "osso buc", "far 00",
   ],
   eggs: [
     "egg", "eggy", "eggnog", "uova", "uovo", "albume", "albumi", "tuorl", "yolk", "huevo", "mayonnais", "maiones", "mayo", "carbonar",
@@ -219,6 +221,8 @@ const ALLERGENS: Record<string, string[]> = {
     "insalata di mare", "xo sauce", "laksa",
     "ton", "anciov", "laks", "san pietro", "alla marinara", "pescato del", "pescado", "pescad", "poisson", "bento", "omakase", "sild", "torsk",
     "carlofortin", "arbroath", "finnan", "patum",
+    // From the second independent check.
+    "bastoncin", "bastonc",
   ],
   crustaceans: [
     "shrimp", "prawn", "gamber", "crab", "crabmeat", "crabcake", "crabstick", "granchi", "lobster", "astice", "astici", "aragost", "scampi",
@@ -374,6 +378,8 @@ const ALLERGENS: Record<string, string[]> = {
     "tetrazzin", "florentine", "fiorentina", "rockefeller", "thermidor", "newburg", "a la king", "vichyssoise", "duchess", "saltimbocc",
     "kasesp", "spatzle", "spaetzle", "lemon bar", "bostock", "rugelach", "hollandaise", "beurre blanc", "creamer", "whipped",
     "vol au vent",
+    // From the second independent check.
+    "butterscotch", "greek salad", "insalata greca", "horiatiki", "ranch dress", "ranch sauce", "ranch dip", "salsa ranch",
   ],
   sesame: [
     "sesam", "tahin", "hummus", "humus", "houmous", "houmus", "hommus", "humous", "halva", "helva", "zaatar", "za'atar", "za atar", "zahtar",
@@ -415,6 +421,8 @@ const ALLERGENS: Record<string, string[]> = {
     "cuban sandwich", "cubano", "reuben", "ranch dress", "wasabi", "cumberland sauce", "diane", "dijonnaise", "senf", "mostaza",
     "italian dressing",
     "curri", "tikka", "tadka", "tarka", "bratwurst", "scotch egg",
+    // From the second independent check.
+    "poupon", "colman",
   ],
   sulphites: [
     "wine", "vino", "vini", "vinegar", "aceto", "aceti", "sulphite", "sulfite", "solfit", "metabisul", "dried apricot", "albicocche secche",
@@ -445,6 +453,8 @@ const ALLERGENS: Record<string, string[]> = {
     "spongata", "pangiallo", "gubana", "florentines", "coronation", "in agrodolce", "wasabi", "choucroute", "kirsch",
     "dried blackcurrant",
     "bordelaise", "beurre blanc", "chasseur",
+    // From the second independent check.
+    "solforos", "metabisulf", "metabisolf",
   ],
   lupin: ["lupin", "tirmus", "termis", "altramuc", "altramuz", "tremoco", "altramus", "mopur"],
   molluscs: [
@@ -475,6 +485,7 @@ const ALLERGY_OPTIONS: Record<string, string> = {
 };
 
 const MEAT = [
+  "arrosto", "arrosti", "petto pol", "sal milano",
   "chicken", "pollo", "polli", "beef", "roastbeef", "manzo", "scottona", "pork", "maial", "ham", "prosciutt", "prosc", "salami", "bacon", "pancett",
   "guancial", "sausage", "salsicc", "mince", "trita", "macinat", "tartare", "veal", "vitell", "lamb", "agnell",
   "turkey", "tacchin", "meat", "carne", "carni", "bolognes", "bolognais", "meat:ragu", "wings", "speck", "mortadell", "bresaol", "lard", "lardo",
@@ -536,7 +547,7 @@ const MEAT = [
   "spek", "mignon", "ossibuch", "fricasse", "cassoeula", "cassoela", "cassouela", "chasseur", "rollatin", "valdostan", "sugo alla genovese",
   "finanziera", "milza", "tetrazzin", "a la king", "scalopp", "muffuletta", "monte cristo", "big mac", "buffalo wing", "buffalo chicken",
 ];
-const PORK = [
+const PORK = ["sal milano", 
   "pork", "maial", "suino", "suina", "suini", "ham", "prosciutt", "prosc", "salami", "salame", "salamell", "salamin", "salum", "bacon", "pancett",
   "guancial", "speck", "mortadell", "coppa", "capocoll", "lard", "lardo", "strutto", "sugna", "wurst", "wuerstel", "frankfurt", "hot dog",
   "hotdog", "corn dog", "pork rib", "spare rib", "sparerib", "ribs", "costin", "puntine", "spuntatur", "rosticcian", "rostincian", "sausage",
@@ -599,7 +610,7 @@ const DIETS: Record<string, string[]> = {
   vegetarian: [...MEAT, ...ALLERGENS.fish, ...ALLERGENS.crustaceans, ...ALLERGENS.molluscs],
   vegan: [
     ...MEAT, ...ALLERGENS.fish, ...ALLERGENS.crustaceans, ...ALLERGENS.molluscs, ...ALLERGENS.milk, ...ALLERGENS.eggs,
-    "honey", "miele", "propoli", "mead", "idromele", "beeswax", "royal jelly", "pappa reale",
+    "isinglass", "honey", "miele", "propoli", "mead", "idromele", "beeswax", "royal jelly", "pappa reale",
   ],
   pescatarian: MEAT,
   halal: [...PORK, ...ALCOHOL],
@@ -620,6 +631,8 @@ const DIETS: Record<string, string[]> = {
 //   size or weight may follow). "Pesche noci" are nectarines; "Yogurt pesca
 //   noci" may well be walnuts.
 export const NOT_THAT: Record<string, string[]> = {
+  arrosto: ["patate arrosto", "verdure arrosto", "verdura arrosto", "zucca arrosto", "zucchine arrosto", "peperoni arrosto", "cavolfiore arrosto", "cavolfiori arrosto", "carote arrosto", "melanzane arrosto", "funghi arrosto", "finocchi arrosto", "pomodori arrosto", "pomodorini arrosto", "cipolle arrosto", "ceci arrosto", "castagne arrosto", "radicchio arrosto", "broccoli arrosto", "carciofi arrosto", "mais arrosto", "barbabietole arrosto", "asparagi arrosto", "porri arrosto", "pesce arrosto", "branzino arrosto", "orata arrosto", "salmone arrosto", "merluzzo arrosto", "tonno arrosto", "trota arrosto", "gamberi arrosto", "polpo arrosto", "patate novelle arrosto", "patate dolci arrosto"],
+  arrosti: ["pomodori arrosti", "pomodorini arrosti", "peperoni arrosti", "ceci arrosti", "funghi arrosti", "finocchi arrosti", "carciofi arrosti", "cavolfiori arrosti", "broccoli arrosti", "porri arrosti", "gamberi arrosti"],
   butter: ["butternut", "^butter beans", "butterbean", "butterhead", "buttercup squash", "butterfly", "butterflied", "peanut butter", "cocoa butter"],
   burro: ["burro di arachid", "burro d'arachid", "burro di cacao"],
   milk: ["coconut milk", "oat milk", "soy milk", "soya milk", "almond milk", "rice milk"],

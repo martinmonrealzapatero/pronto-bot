@@ -95,8 +95,8 @@ Deno.test("safety words: plain fruit and veg are never blocked", () => {
 
 // "Gluten-free pasta" isn't told apart from pasta: it stays blocked, on the safe side.
 Deno.test("safety words: a free-from label doesn't unblock a food", () => {
-  assertEquals(wrong("gluten", "Gluten-free pasta; Pasta senza glutine", true), []);
-  assertEquals(wrong("milk", "Lactose-free milk; Latte senza lattosio", true), []);
+  assertEquals(wrong("gluten", "Gluten-free pasta; Pasta senza glutine", true), [], "not blocked");
+  assertEquals(wrong("milk", "Lactose-free milk; Latte senza lattosio", true), [], "not blocked");
 });
 
 Deno.test("isBlocked: accents, hyphens and line breaks", () => {
@@ -144,4 +144,15 @@ Deno.test("NOT_THAT: every word is on a list, in lower case", () => {
 Deno.test("plainTitle: \"Gluten-free\" stays only for someone who avoids gluten", () => {
   assertEquals(plainTitle("Gluten-free Rice Bowl", allergenWords("milk")), "Rice Bowl");
   assertEquals(plainTitle("Gluten-free Rice Bowl", allergenWords("gluten")), "Gluten-free Rice Bowl");
+});
+
+Deno.test("isBlocked: found in the second independent check", () => {
+  const must: Record<string, string> = {
+    milk: "Greek salad; Insalata greca; Peanut butterscotch bars; Ranch dressing", gluten: "Scaloppine ai funghi; Ossobuco alla milanese", fish: "Bastoncini Findus; BASTONC FINDUS",
+    mustard: "Grey Poupon; Colman's", sulphites: "Anidride solforosa", vegetarian: "Arrosto; Arrosto con patate; Arrosto di vitello; PETTO POL; Patate e arrosto", vegan: "Greek salad; Isinglass", halal: "SAL MILANO",
+  };
+  for (const [key, foods] of Object.entries(must)) assertEquals(wrong(key, foods, true), [], key);
+  assertEquals(wrong("vegetarian", "Patate arrosto; Verdure arrosto; Zucca arrosto con riso", false), [], "not blocked");
+  assertEquals(wrong("pescatarian", "Branzino arrosto; Patate arrosto", false), [], "not blocked");
+  assertEquals(wrong("milk", "Peanut butter; Banana with peanut butter; Tree branch", false), [], "not blocked");
 });
