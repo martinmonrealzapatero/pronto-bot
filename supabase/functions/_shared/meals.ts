@@ -33,6 +33,7 @@ import { baseLines, cuisinesAsked, pickBase, skeletonLines, type BaseAsk, type B
 import { BRIEF, fitsNeed, namesFeeling, needOf, quietReason } from "./feeling.ts";
 import { asksForDish, comesBack, isOut as tasteOut, learn, likes, ratingOf, sameDish, tasteLines, tastePoints, type Rated } from "./taste.ts";
 import { choose, lovedCuisines, needs as scoringNeeds, scoringFrom, withGoals, type Answers, type Candidate, type Context, type PastMeal, type Tags, balanceScore } from "./scoring.ts";
+import { isMainDish, wantsSweetOrBreakfast } from "./main-dish.ts";
 
 type P = {
   id: string; telegram_chat_id: number; time_zone: string | null;
@@ -70,6 +71,7 @@ Rules:
 - Write everything in English, even if the request is in Italian or another language.
 - Use only foods from the list, by number, plus salt, pepper, oil and water. Never anything else, unless buying is allowed below; then put each extra food in to_buy. Otherwise to_buy is empty.
 - Using food up: if a plan is given, build meals around its main foods for tonight (Pronto plans the whole week so nothing goes off) and use the sides it lists, wherever that fits the request. Without a plan, use the most urgent food (fewest days left) in at least one meal where it fits the request. Using food up never overrides the request, and not every meal needs the same urgent food: spread the main foods across the meals. If a food expires today, at least 2 meals use it wherever it fits the request.
+- For lunch and dinner, every meal is a savoury main dish. Never a dessert, sweet, drink, snack, dip, breakfast cereal or porridge, unless the request asks for it. If the foods can't make one, return fewer meals.
 - Portions are rough estimates of what is left: the main foods of a meal must have about enough portions for the servings (or be combined so together they do).
 - Meat and eggs are always fully cooked: never soft-boiled, jammy, runny or "to your liking". Never suggest raw meat or beef tartare served raw. For dishes usually made with raw egg (tiramisu, mousse, mayonnaise), only an egg-free version or one with cooked eggs, and say so in the title.
 - Avoid the recent dishes listed, and the ideas already shown recently, including close variants (the same main food cooked the same way under a new name).
@@ -400,7 +402,11 @@ export async function sendIdeas(
   // An idea that still names a food they said no to is dropped.
   // So is one that doesn't suit how they feel, and no idea's words say how they feel.
   // And one they gave 1 star, whatever it is called this time.
-  const wanted = (os: Option[]) => os.filter((o) => !refused.length || !mentionsRefused(o.title, refused))
+  // And for lunch and dinner, one that is no main dish (main-dish.ts), unless they asked for
+  // something sweet or a breakfast food, or need plain food today.
+  const anyDish = slot === "breakfast" || !!feltNeed || wantsSweetOrBreakfast(opts.request ?? "", askedFor);
+  const wanted = (os: Option[]) => os.filter((o) => anyDish || isMainDish(o.kind ?? "", safe.filter((i) => o.item_ids.includes(i.id))))
+    .filter((o) => !refused.length || !mentionsRefused(o.title, refused))
     .filter((o) => !tasteOut(taste, o))
     .filter((o) => !feltNeed || (!namesFeeling(o.title) && fitsNeed(feltNeed, o as any, safe.filter((i) => o.item_ids.includes(i.id)).map((i) => shortName(i.name)))))
     .map((o) => feltNeed ? { ...o, reason: quietReason(o.reason) } : o);
