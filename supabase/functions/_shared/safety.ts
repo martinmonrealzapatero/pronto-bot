@@ -563,7 +563,7 @@ const DIETS: Record<string, string[]> = {
 // phrase counts only where it starts a word, and as a stem ("mash a" would also
 // pass over "mash and gravy"), so end it with a space to mean the whole word.
 // Add one only when you are sure.
-const NOT_THAT: Record<string, string[]> = {
+export const NOT_THAT: Record<string, string[]> = {
   butter: [
     "butternut", "butter nut squash", "butter bean", "butterbean", "butterhead", "butter lettuce", "buttercup", "butterkin", "butterfl",
     "peanut butter", "almond butter", "cashew butter", "hazelnut butter", "pistachio butter", "nut butter", "seed butter", "cocoa butter",
