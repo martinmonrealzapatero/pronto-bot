@@ -265,7 +265,13 @@ export const T = {
   stillHaveIt: (name: string) => `🔄 I still have the ${name}`,
   revivedTap: (name: string) => `OK, the ${name} is back on your list.`,
   fridgeAlreadyGone: (names: string) => `${names.charAt(0).toUpperCase() + names.slice(1)}: already marked as finished.`,
-  fridgeEmpty: "Your fridge list is empty on my side. Send me a receipt to start.",
+  fridgeEmpty: "Your list is empty on my side. Add a receipt, or tell me 3 or 4 foods you have and I'll suggest dinner.",
+  // Dinner from foods they typed while the list is empty (typed-dinner.ts).
+  typedNothing: "I have no dinner idea for that right now. Tell me 3 or 4 foods you have, and I'll try again.",
+  typedAllAvoided: "I leave out everything on your avoid list, and then nothing was left. Tell me 3 or 4 other foods you have, and I'll suggest dinner.",
+  typedLeftOut: "I left out what's on your avoid list.",
+  typedNotSaved: "Foods you type here don't go on your list yet. A receipt puts them there.",
+  cookThrough: "Cook meat, fish and eggs all the way through.",
   // Settings changes (scripts section 5b).
   justOnce: "Just this once",
   fromNowOn: "From now on",
@@ -566,3 +572,6 @@ export const APP_T: Partial<Record<keyof typeof T, string>> = {
   labelPhoto:
     "Quick favour: could you add photos of the labels on the meat and other fresh foods (one photo or several, with the + next to the message box)? I'll read the use-by dates so I don't have to guess.",
 };
+
+// Cuts a long text without splitting an emoji in two.
+export const cutText = (s: string, max: number): string => Array.from(s).slice(0, max).join("");

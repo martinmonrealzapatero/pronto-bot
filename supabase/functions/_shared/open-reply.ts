@@ -16,12 +16,12 @@ import { askJson, models } from "./claude.ts";
 import { PRINCIPLES } from "./principles.ts";
 import { sendMessage } from "./telegram.ts";
 import { logEvent } from "./events.ts";
-import { blocklist, isBlocked } from "./safety.ts";
+import { type Blocklist, blocklist, isBlocked } from "./safety.ts";
 import { lastReplies } from "./report.ts";
 import { shortName } from "./fridge-view.ts";
 import { EGG_SAFE, NOT_FULLY_COOKED, RAW_DISH, RAW_EGG, SERVED_RAW } from "./meals.ts";
 import { reportButton } from "./report.ts";
-import { T } from "./texts.ts";
+import { cutText, T } from "./texts.ts";
 
 export type OpenKind = "question" | "not_available" | "complaint" | "unclear" | "chat";
 
@@ -51,7 +51,7 @@ export async function openReply(
   // Pronto's own last messages, so a short follow-up ("yes please", "the
   // first one") is understood (Martin, 17 Nov: "I can't see my last message").
   const recent = (await lastReplies(p.id, kind === "complaint" ? "24 hours" : "2 hours").catch(() => [] as string[]))
-    .slice(-3).map((r: string) => r.replace(/<[^>]+>/g, "").slice(0, 900));
+    .slice(-3).map((r: string) => cutText(r.replace(/<[^>]+>/g, ""), 900));
   const { main } = await models();
   const answer = await askJson<{ reply: string; foods_suggested: string[]; offer_report: boolean }>({
     purpose: "free_text", model: main, system: SYSTEM,
@@ -78,7 +78,7 @@ export async function openReply(
   await logEvent(p.id, "open_reply", { kind, outcome: verdict });
   const report = kind === "complaint" || answer?.offer_report
     ? [[reportButton()]] : extra;
-  if (verdict === "ok") return sendMessage(chatId, reply.slice(0, 900), report);
+  if (verdict === "ok") return sendMessage(chatId, cutText(reply, 900), report);
   if (verdict === "avoid") return sendMessage(chatId, T.openAvoided, report);
   // No answer, or one that failed a safety check: the old, safe behaviour.
   if (kind === "complaint") return sendMessage(chatId, T.reportOffer, report);
@@ -89,11 +89,14 @@ export async function openReply(
 // Code-side checks, the same as for meal ideas (safety.ts): every ticked
 // allergy and diet, the "Other" ingredients and dislikes.
 // "avoid": the reply or a food it suggests names something on that list.
-export async function check(pid: string, reply: string, suggested: string[]): Promise<"ok" | "avoid" | "unsafe" | "empty"> {
+type Verdict = "ok" | "avoid" | "unsafe" | "empty";
+export const check = async (pid: string, reply: string, suggested: string[]): Promise<Verdict> => verdictOf(reply, suggested, await blocklist(pid));
+
+export function verdictOf(reply: string, suggested: string[], avoid: Blocklist): Verdict {
   if (!reply) return "empty";
   // Undercooked or raw meat, fish or eggs: never left to the prompt alone.
   if (NOT_FULLY_COOKED.test(reply) || SERVED_RAW.test(reply) || RAW_DISH.test(reply)) return "unsafe";
   if (RAW_EGG.test(reply) && !EGG_SAFE.test(reply)) return "unsafe";
-  if (isBlocked([reply, ...suggested].join(" ; "), await blocklist(pid))) return "avoid";
+  if (isBlocked([reply, ...suggested].join(" ; "), avoid)) return "avoid";
   return "ok";
 }

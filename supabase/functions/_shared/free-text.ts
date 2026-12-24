@@ -15,7 +15,9 @@ import { ideasTap, latestSuggestionToday, NOT_FULLY_COOKED, recipeNotSent, sendI
 import { FOOD_GROUPS, SHELF_DAYS, storageFor } from "./receipts.ts";
 import { logEvent } from "./events.ts";
 import { clearAskKeyboard, missingKeyboard, quickCheck, repairKeyboard } from "./belief.ts";
-import { T } from "./texts.ts";
+import { cutText, T } from "./texts.ts";
+import { dinnerFromTyped, listIsEmpty } from "./typed-dinner.ts";
+import { countFoods, namesFoods } from "./typed-foods.ts";
 import { openOneTap, applyOneTap, processReceipt } from "./receipt-flow.ts";
 import { moveOpenedToFridge } from "./opened.ts";
 import { binnedFoods, isOpened, openedFoods } from "./verbs.ts";
@@ -132,7 +134,7 @@ async function routerContext(p: Participant) {
   // What Pronto itself said last (its own words, kept 24 hours), so an answer
   // to its question ("now or later?") is understood as one.
   const said = (await lastReplies(p.id, "2 hours")).slice(-2);
-  for (const t of said) lines.push(`Pronto said earlier: "${t.replace(/<[^>]+>/g, "").slice(0, 600)}"`);
+  for (const t of said) lines.push(`Pronto said earlier: "${cutText(t.replace(/<[^>]+>/g, ""), 600)}"`);
   const { rows, action } = await recentItems(p.id);
   const defrosting = await sql`
     select name from items where participant_id = ${p.id} and status <> 'gone' and storage = 'fridge' and thawed_at is not null`;
@@ -255,6 +257,8 @@ export async function handleFreeText(p: Participant, chatId: number, text: strin
   } else if (category === "fridge_update" && foods.some((f) => !fridgeKinds.includes(f.change))) {
     await freezerUpdate(p, chatId, foods.filter((f) => !fridgeKinds.includes(f.change)));
   }
+  // Foods they typed with an empty list already got a dinner (fridgeUpdate).
+  if (category === "fridge_update" && foods.some((f) => f.change === "add") && await listIsEmpty(p.id)) return;
   if (routed?.wants_ideas && !["meal_request", "more_ideas", "recipe_request", "health_concern", "leave_or_stop", "filter_override"].includes(category)) {
     await sendIdeas(p as any, slotFor(p, routed?.meal), {});
   }
@@ -273,6 +277,11 @@ export const NOT_HAVE = /\b((don'?t|do not|no longer) have (that|it|this|those|t
 // About message volume, not the list: offered pause (or leave), never a list fix.
 export const TOO_MANY = /\b(too many (messages|notifications)|stop (messaging|spamming|texting)|(less|fewer) messages)\b/i;
 const ABOUT_LIST = /\b(have|fridge|list|food|ate|eaten|finished|gone|suggest\w*|ideas?|cook)\b/i;
+
+// Asked for ideas with nothing on the list to cook with: cook from the foods in their own words.
+// Without any (the "What can I cook tonight?" button), the usual line says what to do.
+const fromTyped = (p: Participant, chatId: number, text: string, meal?: string) =>
+  namesFoods(text) ? { onEmpty: () => dinnerFromTyped(p, chatId, text, slotFor(p, meal)) } : {};
 
 async function routeOne(p: Participant, chatId: number, text: string, category: string, routed: any) {
   // "Too many messages": say what's sent now, and offer a pause; nothing is paused unasked.
@@ -377,16 +386,23 @@ async function routeOne(p: Participant, chatId: number, text: string, category: 
     const people = parseInt(routed?.value ?? "", 10);
     return sendIdeas(p as any, slotFor(p, routed?.meal), {
       request: text, tomorrow: !!routed?.tomorrow, ...(people >= 1 && people <= MAX_SERVINGS ? { servings: people } : {}),
+      ...fromTyped(p, chatId, text, routed?.meal),
     });
   }
   if (category === "more_ideas") {
     // "Want me to think wider?" about today's latest ideas, or fresh ideas if none.
     const latest = await latestSuggestionToday(p.id, p.time_zone ?? "Europe/Rome");
-    if (!latest) return sendIdeas(p as any, slotFor(p, routed?.meal), { request: text });
+    if (!latest) return sendIdeas(p as any, slotFor(p, routed?.meal), { request: text, ...fromTyped(p, chatId, text, routed?.meal) });
     await logEvent(p.id, "more_ideas_tapped");
     return sendMessage(chatId, T.thinkWider, thinkWiderButtons(latest));
   }
   if (category === "settings_change") return settingsChange(p, chatId, routed?.setting ?? "none", routed?.value ?? "", text, routed?.meal);
+  const finished = /\b(finished|gone|used up|ran out|run out|out of|all eaten|finit[oaie]|esaurit[oaie])\b/i.test(text);
+  // "eggs rice potatoes" with an empty list is an answer to "tell me 3 or 4 foods you have",
+  // even when the AI took it for small talk.
+  if (["chat", "unclear"].includes(category) && !finished && countFoods(text) >= 2 && await listIsEmpty(p.id)) {
+    return dinnerFromTyped(p, chatId, text, slotFor(p, routed?.meal));
+  }
   // Thanks, plans and small talk get a short reply; something not understood
   // gets one line with what Pronto can do, not the whole help list.
   // A question in small talk ("you there? what can I cook with no oven?") gets a real answer.
@@ -401,7 +417,6 @@ async function routeOne(p: Participant, chatId: number, text: string, category: 
   }
   // A safety net in code when the AI missed it: "the yoghurt is finished",
   // "ran out of rocket" with a food on their list is that food finished.
-  const finished = /\b(finished|gone|used up|ran out|run out|out of|all eaten|finit[oaie]|esaurit[oaie])\b/i.test(text);
   if (finished && !/\?$/.test(text.trim())) {
     // The food word itself ("yoghurt"), so several yoghurts get "Which yoghurt?".
     const words = [...new Set((await sql`select distinct name from items where participant_id = ${p.id} and status <> 'gone'`)
@@ -655,7 +670,12 @@ async function fridgeUpdate(p: Participant, chatId: number, foods: { name: strin
   lines.push(...await markOpened(p, foods.filter((f) => f.change === "opened").map((f) => f.name)));
   lines.push(...await setCounts(p, chatId, foods.filter((f) => f.change === "count" && (f.count ?? 0) > 0)));
   lines.push(...await setPieces(p, chatId, foods.filter((f) => f.change === "count" && (f.count ?? -1) >= 0 && f.unit !== "packs")));
-  lines.push(...await addFoods(p, foods.filter((f) => f.change === "add")));
+  // "I also have eggs and rice" with an empty list and no receipt to add them to: a dinner from
+  // them, not "I add food from receipts".
+  const adds = foods.filter((f) => f.change === "add");
+  const cooked = adds.length > 0 && !(await receiptForAdding(p.id)) && await listIsEmpty(p.id);
+  if (cooked) await dinnerFromTyped(p, chatId, adds.map((f) => f.name).join(", "), slotFor(p, undefined));
+  else lines.push(...await addFoods(p, adds));
   lines.push(...await setDates(p, foods.filter((f) => f.change === "set_date")));
   if (back.length) lines.push(T.fridgeBack(back.join(", ")));
   lines.push(...unfrozen);
@@ -667,7 +687,7 @@ async function fridgeUpdate(p: Participant, chatId: number, foods: { name: strin
   await logEvent(p.id, "fridge_updated", { gone: gone.length, low: low.length, missing: missing.length, asked: questions.length });
   if (lines.length) await sendMessage(chatId, lines.join("\n"));
   for (const [q, k] of questions.slice(0, 2)) await sendMessage(chatId, q, k);
-  if (!lines.length && !questions.length) await sendMessage(chatId, T.unrelated);
+  if (!lines.length && !questions.length && !cooked) await sendMessage(chatId, T.unrelated);
 }
 
 // Something Pronto can't do: say so, and offer to pass the idea to Martin.
@@ -756,11 +776,16 @@ const ADD_SCHEMA = {
   additionalProperties: false,
 };
 
+async function receiptForAdding(pid: string) {
+  const [r] = await sql`
+    select id from receipts where participant_id = ${pid} and status in ('read', 'tentative', 'confirmed')
+      and received_at > now() - interval '7 days' order by received_at desc limit 1`;
+  return r;
+}
+
 async function addFoods(p: Participant, foods: { name: string; count?: number }[]): Promise<string[]> {
   if (!foods.length) return [];
-  const [r] = await sql`
-    select id from receipts where participant_id = ${p.id} and status in ('read', 'tentative', 'confirmed')
-      and received_at > now() - interval '7 days' order by received_at desc limit 1`;
+  const r = await receiptForAdding(p.id);
   if (!r) return [T.addNeedsReceipt];
   const { small } = await models();
   const sorted = await askJson<{ foods: { name: string; food_group: string; storage: string }[] }>({

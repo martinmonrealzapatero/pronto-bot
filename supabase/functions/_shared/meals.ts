@@ -167,6 +167,8 @@ export async function sendIdeas(
     mood?: "anything" | "quick" | "light" | "custom";
     // The dish of the notification they opened: it stays first and two more join it (24 Dec).
     complete?: { id: string; first: Option };
+    // Nothing on the list to cook with: do this instead of saying so (foods they typed, typed-dinner.ts).
+    onEmpty?: () => Promise<unknown>;
   } = {},
 ): Promise<boolean> {
   const chatId = p.telegram_chat_id;
@@ -243,6 +245,7 @@ export async function sendIdeas(
     await sendMessage(chatId, T.cookedThroughOnly);
   }
   if (!safe.length) {
+    if (opts.onEmpty) { await opts.onEmpty(); return false; }
     if (!opts.scheduled) await sendMessage(chatId, items.length ? T.noIdeas : T.fridgeEmpty);
     return false;
   }

@@ -1,0 +1,51 @@
+// Foods someone types while their list has nothing to cook with ("milk, eggs, rice").
+// Sign-up promises "See what Pronto cooks from them", so Pronto cooks from those words.
+// Everything here is code, no AI: what the person avoids (allergies, diet, dislikes) is taken
+// out of their words BEFORE they go to the AI, and typed-dinner.ts checks what comes back.
+// Pure: tested in tests/typed-foods.test.ts. Nothing typed is stored.
+import { FOOD_KEYS } from "./food-keys.ts";
+import { type Blocklist, isBlocked } from "./safety.ts";
+
+const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+// Longest first, so "cherry tomatoes" is never read as "tomatoes".
+const FOOD = new RegExp(
+  `(?<!\\p{L})(?:${[...new Set(FOOD_KEYS.flatMap((f) => f.terms))].sort((a, b) => b.length - a.length).map(esc).join("|")})(?:e?s)?(?!\\p{L})`, "giu");
+const SPLIT = /[,;:\n.!?&+/]+|\s(?:and|or|plus|with|also|e|con|anche)\s/i;
+// Words before a food that aren't part of its name ("I have eggs", "some rice").
+const FILLER = new Set(("a an the my our some any few of i i've ive we we've have has got there is are only just still left with without no " +
+  "from in fridge home make cook need use using using bit bag pack packs tin can cans jar half ho abbiamo un una dei delle del").split(" "));
+
+const foodsIn = (text: string) => [...text.matchAll(FOOD)].map((m) => ({ at: m.index!, end: m.index! + m[0].length }));
+
+// How many foods Pronto knows are named in the text.
+export const countFoods = (text: string): number => foodsIn(text).length;
+
+// "I have", or a list: worth reading as foods even when Pronto knows none of them ("okra, plantain").
+export const namesFoods = (text: string): boolean =>
+  countFoods(text) > 0 || text.split(",").length >= 3 || /\b(i(?:'ve| have) got|i have|we have|i've|ho (?:solo|del|della|dei|delle))\b/i.test(text);
+
+// Their words without anything they avoid. A part of the sentence that names an avoided food goes
+// whole; only other foods in it that stand on their own are kept ("milk eggs rice" → "eggs, rice",
+// but "peanut butter" never becomes "butter"). leftOut: something was taken out.
+export function withoutAvoided(text: string, avoid: Blocklist): { text: string; leftOut: boolean } {
+  const kept: string[] = [];
+  let leftOut = false;
+  for (const part of text.split(SPLIT).map((x) => x.trim()).filter(Boolean)) {
+    if (!isBlocked(part, avoid)) { kept.push(part); continue; }
+    leftOut = true;
+    let from = 0;
+    for (const f of foodsIn(part)) {
+      // Words just before it belong to its name, unless they are filler or another food.
+      const before = part.slice(from, f.at).split(/\s+/).filter((w) => w && !FILLER.has(w.toLowerCase().replace(/[^\p{L}']/gu, "")));
+      const name = [...before, part.slice(f.at, f.end)].join(" ");
+      if (!isBlocked(name, avoid)) kept.push(name);
+      from = f.end;
+    }
+  }
+  // Once more on the whole, in case two parts read as an avoided food together.
+  const out = kept.join(", ");
+  return isBlocked(out, avoid) ? { text: "", leftOut: true } : { text: out, leftOut };
+}
+
+const NEEDS_COOKING = /\b(eggs?|uova|chicken|pollo|turkey|tacchino|beef|manzo|mince\w*|macinat\w*|pork|maiale|lamb|agnello|veal|vitello|rabbit|sausages?|salsicc\w*|burgers?|steaks?|meat|carne|fish|pesce|salmon\w*|tuna|tonno|cod|merluzzo|prawns?|shrimps?|gamber\w*|squid|calamar\w*|mussels?|cozze|clams?|vongole)\b/i;
+export const needsCooking = (text: string): boolean => NEEDS_COOKING.test(text);
