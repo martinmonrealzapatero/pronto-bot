@@ -195,7 +195,7 @@ export async function sendIdeas(
   ])].slice(0, 10);
   // Ingredients of a planned meal not yet confirmed as cooked are kept for it.
   const reserved = await reservedItemIds(p.id);
-  const filtered = items.filter((i) => !reserved.has(i.id) && !isBlocked(`${i.name} ${i.raw_text ?? ""}`, blocked));
+  const filtered = items.filter((i) => !reserved.has(i.id) && !isBlocked(`${i.name} ; ${i.raw_text ?? ""}`, blocked));
   // How sure Pronto is that each food is still there (belief.ts). Runs after
   // the allergy, diet and date filters, and can only remove or hedge a food.
   // Probably-gone foods are never used. Unsure ones only when there's little
@@ -221,7 +221,7 @@ export async function sendIdeas(
       select id, name, raw_text, food_group, storage, est_use_by, is_staple, pack_size, pack_count, est_left
       from items where participant_id = ${p.id} and status <> 'gone' and storage = 'freezer'`;
     for (const i of frozen) {
-      if (isBlocked(`${i.name} ${i.raw_text ?? ""}`, blocked) || !notRefused(i)) continue;
+      if (isBlocked(`${i.name} ; ${i.raw_text ?? ""}`, blocked) || !notRefused(i)) continue;
       if (asksFor(asked, i.name)) frozenAsked.push(i);
     }
     askedFor.push(...frozenAsked);

@@ -103,8 +103,16 @@ def plain(text):
     return re.sub(r"[^\S\n]+", " ", re.sub(r"(?<=\S)[-_‐‑–](?=\S)", " ", t))
 
 
+def pass_over(phrase, text):
+    """Takes a NOT_THAT phrase out of the text; ^ and $ tie it to the start and end of a food name, as in safety.ts."""
+    start = r"(^\s*|[;,.:|(\n]\s*)" if phrase.startswith("^") else r"((?<![^\W\d_]))"
+    end = r"(?=\s*(?:$|[;,.:|)\n\d]|(?:al )?kg\b))" if phrase.endswith("$") else ""
+    return re.sub(start + re.escape(phrase.removeprefix("^").removesuffix("$")) + end, r"\1|", text)
+
+
 def words_hit(text, words):
-    """isBlocked from safety.ts: short words match whole, longer ones anywhere, NOT_THAT phrases are passed over."""
+    """isBlocked from safety.ts, without its rule for shortened receipt words (extras are written in full):
+    short words match whole, longer ones anywhere, NOT_THAT phrases are passed over."""
     as_written, read = f" {unicodedata.normalize('NFC', text.lower())} ", f" {plain(text)} "
     for w in words:
         word = w.split(":", 1)[1] if ":" in w and w in NOT_THAT else w
@@ -112,7 +120,7 @@ def words_hit(text, words):
         if word not in t:
             continue
         for phrase in NOT_THAT.get(w, []):
-            t = re.sub(r"(?<![^\W\d_])" + re.escape(phrase), "|", t)
+            t = pass_over(phrase, t)
         if re.search(r"(?<![^\W\d_])" + re.escape(word) + r"s?(?![^\W\d_])", t) if len(word) <= 4 else word in t:
             return True
     return False

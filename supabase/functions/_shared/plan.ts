@@ -40,7 +40,7 @@ export async function planFor(
       where i.participant_id = ${p.id} and i.status <> 'gone' and i.storage <> 'freezer'
         and r.status <> 'needs_review' and i.est_use_by >= (now() at time zone ${tz})::date`;
     const blocked = await blocklist(p.id);
-    list = rows.filter((i) => !isBlocked(`${i.name} ${i.raw_text ?? ""}`, blocked));
+    list = rows.filter((i) => !isBlocked(`${i.name} ; ${i.raw_text ?? ""}`, blocked));
   }
   const withPortions = list.map((i) => ({ ...i, portions: (i as any).portions ?? portionsLeft(i as any) }));
   const [slots] = await sql`select meal_slots from participants where id = ${p.id}`;

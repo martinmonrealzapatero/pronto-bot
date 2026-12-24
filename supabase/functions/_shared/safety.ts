@@ -44,7 +44,7 @@ const ALLERGENS: Record<string, string[]> = {
     "crumbed", "pastina",
     // Breads and flatbreads.
     "panin", "pagnott", "michett", "rosett", "filoncin", "pancarre", "pan carre", "bauletto", "pan di", "pan brioche", "panbrioche", "panfocacc",
-    "carasau", "guttiau", "schiaccia", "schiacciata", "schiacciatin", "pinsa", "pinse", "puccia", "panuozz", "crescentin", "tigell", "torta",
+    "carasau", "guttiau", "schiaccia", "pinsa", "pinse", "puccia", "panuozz", "crescentin", "tigell", "torta",
     "torte",
     "tortano", "tortilla", "taco", "burrito", "enchilad", "fajita", "quesadill", "chimichang", "empanad", "wrap", "pita", "pitta", "pitte",
     "pide", "naan", "nan", "chapati", "chapatti", "roti", "paratha", "puri", "poori", "kulcha", "bhatura", "lavash", "lahmacun",
@@ -64,7 +64,7 @@ const ALLERGENS: Record<string, string[]> = {
     "hotcake", "teacake", "brownie", "blondie", "muffin", "sponge", "lingue di gatto", "lingua di gatto", "madeleine", "financier", "palmier",
     "tart", "tartlet", "tartelett",
     "tarte tatin", "tarte au", "tarte flamb", "flammkuchen", "kuchen", "tortin", "crostat", "pie", "quiche", "crumble", "cobbler", "trifle",
-    "pudding", "gingerbread", "ginger nut", "gingernut", "lebkuchen", "stollen", "speculoos", "spekulatius", "biscoff", "digestive",
+    "flour:pudding", "gingerbread", "ginger nut", "gingernut", "lebkuchen", "stollen", "speculoos", "spekulatius", "biscoff", "digestive",
     "hobnob", "oreo", "cookie", "shortbread", "wafer", "cialda", "cialde", "crepe", "crespell", "galette", "waffle", "gaufre", "blini",
     "pain au", "pain de", "pain perdu", "pain aux", "croissant", "cornett", "panetton", "pandoro", "pandori", "colomba", "savoiard",
     "ladyfinger", "pavesin", "amaretti", "cantucc", "baci di dama", "canestrell", "krumir", "sbrisolon", "ciambell", "maritozz",
@@ -114,6 +114,11 @@ const ALLERGENS: Record<string, string[]> = {
     "panpepat", "diplomatic", "arctic roll", "lemon drizzle", "victoria sandwich", "bakewell", "linzer", "croquembouche", "cannoncin",
     "delizia al limone", "delizie al limone", "saint honore", "st honore", "sacher", "foresta nera", "black forest", "girelle", "graffe",
     "battenberg", "yule log",
+    "custard slice", "vanilla slice", "cream puff", "cream horn", "cream slice", "rav", "brodo a dadi", "impanat", "hamburger",
+    "sbriciolat", "croquet", "korokke", "kugel", "blintz", "monte cristo", "schmarr", "crumb cake", "muffuletta", "manitoba", "fried green",
+    "hushpupp", "johnnycake", "chicken fried", "country fried", "hoagie", "po boy", "po' boy", "menchi", "kakiage", "tsukemen", "maftoul",
+    "moghrabieh", "knish", "rugelach", "hamantasch", "kolach", "crescia", "poutine", "melonpan", "puffs", "casserole", "bostock", "lemon bar",
+    "fricasse", "tetrazzin", "asian noodle", "abura", "in blanket", "club",
   ],
   eggs: [
     "egg", "eggy", "eggnog", "uova", "uovo", "albume", "albumi", "tuorl", "yolk", "huevo", "mayonnais", "maiones", "mayo", "carbonar",
@@ -164,6 +169,12 @@ const ALLERGENS: Record<string, string[]> = {
     "in carrozza", "chicken parm", "fiori di zucca fritt", "arctic roll", "lemon drizzle", "victoria sandwich", "bakewell", "linzer",
     "croquembouche", "cannoncin", "delizia al limone", "delizie al limone", "saint honore", "st honore", "sacher", "foresta nera",
     "black forest", "girelle", "graffe", "battenberg", "yule log",
+    "pie", "cream pie", "custard slice", "vanilla slice", "cream puff", "cream horn", "cream slice", "cream bun", "rice cakes", "rav", "cannoli",
+    "pasta al forno",
+    "sbriciolat", "croquet", "korokke", "kugel", "blintz", "monte cristo", "schmarr", "crumb cake", "muffuletta", "uov", "strapazzat",
+    "scrambled", "lemon bar", "bostock", "occhio di bue", "alla bismarck", "matzo ball", "knish", "rugelach", "hushpupp", "loco moco",
+    "florentine", "tetrazzin", "tortino",
+    "vov", "club",
   ],
   fish: [
     "fish", "pesce", "pesci", "salmon", "tuna", "tonn", "tonno", "tonni", "cod", "merluzz", "anchov", "acciug", "sardin", "trout", "trota",
@@ -206,6 +217,8 @@ const ALLERGENS: Record<string, string[]> = {
     "tekka", "kamaboko", "naruto", "chikuwa", "tataki", "nizzard", "sfincion", "burrida", "buridda", "ciuppin", "ciambott", "guazzett",
     "acqua pazza", "livornese", "mugnaia", "meuniere", "marisc", "fideua", "gado gado", "nasi goreng", "green papaya", "bun bo",
     "insalata di mare", "xo sauce", "laksa",
+    "ton", "anciov", "laks", "san pietro", "alla marinara", "pescato del", "pescado", "pescad", "poisson", "bento", "omakase", "sild", "torsk",
+    "carlofortin", "arbroath", "finnan", "patum",
   ],
   crustaceans: [
     "shrimp", "prawn", "gamber", "crab", "crabmeat", "crabcake", "crabstick", "granchi", "lobster", "astice", "astici", "aragost", "scampi",
@@ -222,6 +235,7 @@ const ALLERGENS: Record<string, string[]> = {
     // More regional, foreign and brand names.
     "langosta", "bogavante", "magnosa", "cigala", "crevette", "homard", "ecreviss", "garnelen", "krabben", "kani", "amaebi", "marisc", "fideua",
     "busara", "guazzett", "surf and turf", "surf & turf", "surf n turf", "ciuppin", "buridda", "insalata di mare", "chirashi", "seafood boil",
+    "alla marinara", "har gau", "singapore noodle", "ceviche", "ebi fry",
   ],
   // Dishes usually made with peanuts count too (found in testing, 11 November:
   // a satay answer reached a simulated peanut-allergic person).
@@ -251,6 +265,7 @@ const ALLERGENS: Record<string, string[]> = {
     "bianco mangiare", "trapanes", "fesenjan", "fesenjoon", "halwa", "barfi", "burfi", "badam", "shahi", "navratan", "malai kofta", "turron",
     "almendra", "avellana", "haselnuss", "walnuss", "pignon", "noix", "coronation", "zelten", "cuccidat", "buccellat", "opera cake", "chikki",
     "cerkez", "circassian",
+    "noc", "amandin", "almondin", "skordalia", "snack mix", "rugelach",
   ],
   soy: [
     "soy", "soya", "soia", "soja", "tofu", "edamame", "miso", "tempeh", "soymilk", "soysauce", "soybean", "soyabean", "valsoia",
@@ -274,6 +289,7 @@ const ALLERGENS: Record<string, string[]> = {
     "oden", "teppanyaki", "lumpia", "pancit", "char kway", "hor fun", "mongolian", "szechuan", "sichuan", "egg foo young", "foo yung", "moo shu",
     "hot and sour", "orange chicken", "pollo alle mandorle", "ravioli cinesi", "ravioli al vapore", "involtini vietnamit", "pho", "chirashi",
     "tempura", "katsu",
+    "tof", "tofurk", "asian", "yudofu", "mabo", "impossible burger", "tare sauce",
   ],
   milk: [
     "milk", "milky", "milkshake", "latte", "cheese", "formagg", "butter", "burro", "cream", "cremos", "panna", "yoghurt", "yogurt", "yogourt",
@@ -348,6 +364,16 @@ const ALLERGENS: Record<string, string[]> = {
     "in carrozza", "benedict", "spinach dip", "artichoke dip", "ranch dip", "milkybar", "cadbury", "bounty bar", "m&m", "caramel slice",
     "caramel bar", "arctic roll", "lemon drizzle", "victoria sandwich", "bakewell", "linzer", "croquembouche", "cannoncin", "delizia al limone",
     "delizie al limone", "saint honore", "st honore", "sacher", "foresta nera", "black forest", "girelle", "graffe", "battenberg", "yule log",
+    "pasta bake", "potato bake", "gnocchi bake", "macaroni bake", "broccoli bake", "cauliflower bake", "courgette bake", "zucchini bake",
+    "aubergine bake", "eggplant bake", "vegetable bake", "veggie bake", "veg bake", "chicken bake", "tuna bake", "spinach bake", "leek bake",
+    "ham bake", "sausage bake", "baked pasta", "baked ziti", "baked rigatoni", "baked penne", "baked gnocchi", "baked macaroni",
+    "baked tortellini", "baked spaghetti", "gnocchi al forno", "ziti al forno", "maccheroni al forno", "rigatoni al forno", "penne al forno",
+    "tortellini al forno", "anelletti al forno", "butter chicken", "butter cup", "cashew butter", "garlic butter", "milk bar", "milk bread",
+    "milk roll", "cream pie", "cream cake", "latte macchiato", "rav", "moz",
+    "sbriciolat", "croquet", "korokke", "kugel", "blintz", "monte cristo", "schmarr", "crumb cake", "muffuletta", "casserole", "loaded",
+    "tetrazzin", "florentine", "fiorentina", "rockefeller", "thermidor", "newburg", "a la king", "vichyssoise", "duchess", "saltimbocc",
+    "kasesp", "spatzle", "spaetzle", "lemon bar", "bostock", "rugelach", "hollandaise", "beurre blanc", "creamer", "whipped",
+    "vol au vent",
   ],
   sesame: [
     "sesam", "tahin", "hummus", "humus", "houmous", "houmus", "hommus", "humous", "halva", "helva", "zaatar", "za'atar", "za atar", "zahtar",
@@ -359,6 +385,7 @@ const ALLERGENS: Record<string, string[]> = {
     // More regional, foreign and brand names.
     "benne", "tantanmen", "prawn toast", "shrimp toast", "bang bang", "maki", "hosomaki", "chirashi", "korean", "brioche bun", "mezze platter",
     "meze",
+    "asian", "everything seasoning", "everything spice", "shichimi", "togarashi",
   ],
   celery: [
     "celery", "sedano", "sedani", "celeriac", "celeri", "minestr", "soffritt", "broth", "brodo", "brodi", "brodett", "soup", "zuppa", "zuppe",
@@ -374,6 +401,7 @@ const ALLERGENS: Record<string, string[]> = {
     "hot pot", "borscht", "harira", "pilaf", "pilau", "paella", "pot pie", "vegetable sticks", "veggie sticks", "insalata di mare",
     "insalata di polpo", "in umido", "cannellon", "pasta al forno", "arancin", "suppli", "trippa", "vaccinara", "in salmi", "ragout", "sofrito",
     "etouffee", "creole", "spag bol", "vincisgrass", "acqua pazza", "lobster roll", "aromat", "jota", "fumet",
+    "fond brun", "fond de", "tuna salad", "chicken salad", "egg salad", "seafood salad", "cocido", "puchero", "sancocho", "buffalo", "tetrazzin",
   ],
   mustard: [
     "mustard", "senape", "senapi", "dijon", "digione", "mostard", "moutarde", "piccalill", "vinaigrett", "french dressing", "salad dressing",
@@ -386,6 +414,7 @@ const ALLERGENS: Record<string, string[]> = {
     "salad cream", "gribiche", "coronation", "madras", "jalfrezi", "balti", "bhuna", "dopiaza", "kasundi", "rouladen", "pastrami", "corned beef",
     "cuban sandwich", "cubano", "reuben", "ranch dress", "wasabi", "cumberland sauce", "diane", "dijonnaise", "senf", "mostaza",
     "italian dressing",
+    "curri", "tikka", "tadka", "tarka", "bratwurst", "scotch egg",
   ],
   sulphites: [
     "wine", "vino", "vini", "vinegar", "aceto", "aceti", "sulphite", "sulfite", "solfit", "metabisul", "dried apricot", "albicocche secche",
@@ -414,6 +443,8 @@ const ALLERGENS: Record<string, string[]> = {
     "negroamaro", "cannonau", "teroldego", "lagrein", "ribolla", "recioto", "ripasso", "asti spumante", "sauternes", "cremant", "champagn",
     "bellini", "grape juice", "succo d'uva", "succo di uva", "mosto", "cordial", "langoust", "aragost", "lobster", "pandolce", "zelten",
     "spongata", "pangiallo", "gubana", "florentines", "coronation", "in agrodolce", "wasabi", "choucroute", "kirsch",
+    "dried blackcurrant",
+    "bordelaise", "beurre blanc", "chasseur",
   ],
   lupin: ["lupin", "tirmus", "termis", "altramuc", "altramuz", "tremoco", "altramus", "mopur"],
   molluscs: [
@@ -431,6 +462,8 @@ const ALLERGENS: Record<string, string[]> = {
     "arsell", "impepat", "marisc", "guazzett", "fideua", "ciuppin", "buridda", "livornese", "alla luciana", "quahog", "littleneck",
     "cherrystone", "steamers", "garusol", "bombolett", "moules", "palourde", "huitre", "encornet", "poulpe", "almeja", "mejillon", "muscheln",
     "insalata di mare", "laksa",
+    "san giacomo", "conchiglie gratin",
+    "alla marinara", "al nero", "rabas", "navajas", "chirlas", "soute di", "ceviche",
   ],
 };
 
@@ -444,7 +477,7 @@ const ALLERGY_OPTIONS: Record<string, string> = {
 const MEAT = [
   "chicken", "pollo", "polli", "beef", "roastbeef", "manzo", "scottona", "pork", "maial", "ham", "prosciutt", "prosc", "salami", "bacon", "pancett",
   "guancial", "sausage", "salsicc", "mince", "trita", "macinat", "tartare", "veal", "vitell", "lamb", "agnell",
-  "turkey", "tacchin", "meat", "carne", "carni", "bolognes", "bolognais", "ragu", "wings", "speck", "mortadell", "bresaol", "lard", "lardo",
+  "turkey", "tacchin", "meat", "carne", "carni", "bolognes", "bolognais", "meat:ragu", "wings", "speck", "mortadell", "bresaol", "lard", "lardo",
   "strutto", "sugna",
   "rabbit", "conigl", "pork rib", "spare rib", "sparerib", "short rib", "ribs", "costin", "puntine", "spuntatur", "rosticcian", "rostincian",
   "frankfurt",
@@ -498,6 +531,10 @@ const MEAT = [
   "consomme", "demi glace", "jus", "gravy", "jello", "jell o", "jelly bab", "jelly bean", "wine gum", "gommos", "gummi", "full english",
   "english breakfast", "sartu",
   "benedict",
+  "hamburger",
+  "club", "cotica", "cotiche", "cotenn", "zampett",
+  "spek", "mignon", "ossibuch", "fricasse", "cassoeula", "cassoela", "cassouela", "chasseur", "rollatin", "valdostan", "sugo alla genovese",
+  "finanziera", "milza", "tetrazzin", "a la king", "scalopp", "muffuletta", "monte cristo", "big mac", "buffalo wing", "buffalo chicken",
 ];
 const PORK = [
   "pork", "maial", "suino", "suina", "suini", "ham", "prosciutt", "prosc", "salami", "salame", "salamell", "salamin", "salum", "bacon", "pancett",
@@ -509,7 +546,7 @@ const PORK = [
   "ciauscol", "kielbas", "chipolat", "bangers", "andouill", "boudin", "black pudding", "white pudding", "sanguinacc", "ciccioli", "crackling",
   "cold cut", "charcuterie", "affettati mist", "affettato mist",
   // Dishes and sweets usually made with pork or its gelatine.
-  "carbonar", "amatrician", "gricia", "norcina", "boscaiol", "ragu", "bolognes", "bolognais", "meat:lasagn", "tortellin", "cappellett", "polpett",
+  "carbonar", "amatrician", "gricia", "norcina", "boscaiol", "meat:ragu", "bolognes", "bolognais", "meat:lasagn", "tortellin", "cappellett", "polpett",
   "meatball", "arancin", "suppli", "ascolan", "casatiell", "cassoulet", "feijoad", "carnitas", "al pastor", "tonkatsu", "char siu", "gyoza",
   "wonton", "won ton", "potsticker", "pot sticker", "siu mai", "shumai", "xiao long", "dan dan", "ramen", "toad in the hole", "scotch egg",
   "cordon bleu", "saltimbocc", "lorraine", "croque", "blt", "capricciosa", "pizza diavola", "pizza alla diavola", "hawaiian", "gelatin",
@@ -523,6 +560,8 @@ const PORK = [
   "cobb", "full english", "english breakfast", "choucroute", "haggis", "jello", "jell o", "jelly bab", "jelly bean", "wine gum", "gommos",
   "gummi",
   "benedict",
+  "cotica", "cotiche", "cotenn", "zampett",
+  "spek", "valdostan", "cassoeula", "cassoela", "cassouela", "muffuletta", "monte cristo",
 ];
 const ALCOHOL = [
   "wine", "vino", "vini", "beer", "birra", "birre", "rum", "liqueur", "liquor", "alcol", "alcohol", "prosecco", "champagne", "spumante", "cava",
@@ -540,9 +579,22 @@ const ALCOHOL = [
   "black forest", "chablis", "sancerre", "bordeaux", "burgundy", "grenache", "tempranillo", "zinfandel", "gewurz", "montalcino", "soave",
   "gavi", "arneis", "aglianico", "negroamaro", "cannonau", "teroldego", "lagrein", "ribolla", "recioto", "sauternes", "cremant", "champagn",
   "trebbiano", "verdicchio", "falanghina", "nero d'avola", "barbaresco", "shiraz", "beaujolais", "alcopop",
+  "vov",
+  "flambe", "bordelaise", "beurre blanc", "chasseur", "irish coffee", "pina colada",
 ];
 
-// Diet options: kosher is simplified to pork and shellfish (a pilot limit).
+// Kosher beyond pork and shellfish: the other animals and fish that aren't, and
+// dishes whose name means meat with dairy.
+const NOT_KOSHER = [
+  "rabbit", "conigl", "hare", "lepre", "horse", "puledr", "frog leg", "eel", "anguill", "unagi", "capiton", "catfish", "pesce gatto", "monkfish",
+  "rospo", "pescatric", "shark", "squalo", "verdesca", "palomb", "smeriglio", "skate wing",
+  "cheeseburger", "cheese burger", "cheesesteak", "philly", "patty melt", "reuben", "butter chicken", "chicken parm", "veal parm", "parmigiana di poll", "parmigiana di vitell",
+  "pollo alla parmigian", "chicken alfredo", "chicken kiev", "tikka masala", "chicken korma", "stroganoff", "moussaka", "pastitsio",
+  "cottage pie", "shepherd", "chilli cheese dog", "carne e formagg", "ham and cheese",
+];
+
+// Diet options: kosher is simplified to pork, shellfish and the names above (a
+// pilot limit): meat and dairy listed as separate foods are not told apart.
 const DIETS: Record<string, string[]> = {
   vegetarian: [...MEAT, ...ALLERGENS.fish, ...ALLERGENS.crustaceans, ...ALLERGENS.molluscs],
   vegan: [
@@ -551,131 +603,101 @@ const DIETS: Record<string, string[]> = {
   ],
   pescatarian: MEAT,
   halal: [...PORK, ...ALCOHOL],
-  kosher: [...PORK, ...ALLERGENS.crustaceans, ...ALLERGENS.molluscs],
+  kosher: [...PORK, ...ALLERGENS.crustaceans, ...ALLERGENS.molluscs, ...NOT_KOSHER],
 };
 
 // Foods that hold a blocked word but are something else: butternut squash is
 // not butter, coconut milk is not milk. For the word on the left, the phrases
 // on the right don't count; the rest of the text still does ("coconut milk and
-// butter"). Every phrase must be free of the food for every list that uses the
-// word; if it is only true for one list, that list writes the word with a label
-// ("meat:burger": a veggie burger is no meat, but gluten still blocks it). A
-// phrase counts only where it starts a word, and as a stem ("mash a" would also
-// pass over "mash and gravy"), so end it with a space to mean the whole word.
-// Add one only when you are sure.
+// butter"). A phrase may only be here if no reading of it holds the food: when
+// in doubt, leave it out and let the food be blocked. How to write one:
+// - It must be true for every list that uses the word. If it is only true for
+//   one, that list writes the word with a label ("meat:burger": a veggie burger
+//   is no meat, but gluten still blocks it).
+// - It counts only where it starts a word, and is a stem ("mash a" would also
+//   pass over "mash and gravy"): end it with a space to mean the whole word.
+// - ^ in front: only at the start of a food name. $ behind: only at its end (a
+//   size or weight may follow). "Pesche noci" are nectarines; "Yogurt pesca
+//   noci" may well be walnuts.
 export const NOT_THAT: Record<string, string[]> = {
-  butter: [
-    "butternut", "butter nut squash", "butter bean", "butterbean", "butterhead", "butter lettuce", "buttercup", "butterkin", "butterfl",
-    "peanut butter", "almond butter", "cashew butter", "hazelnut butter", "pistachio butter", "nut butter", "seed butter", "cocoa butter",
-  ],
-  burro: [
-    "burro di arachid", "burro d'arachid", "burro arachid", "burro di mandorl", "burro di nocciol", "burro di anacard", "burro di cacao",
-  ],
-  milk: [
-    "coconut milk", "oat milk", "soy milk", "soya milk", "almond milk", "rice milk", "cashew milk", "hazelnut milk", "hemp milk", "pea milk",
-    "plant milk",
-  ],
+  butter: ["butternut", "^butter beans", "butterbean", "butterhead", "buttercup squash", "butterfly", "butterflied", "peanut butter", "cocoa butter"],
+  burro: ["burro di arachid", "burro d'arachid", "burro di cacao"],
+  milk: ["coconut milk", "oat milk", "soy milk", "soya milk", "almond milk", "rice milk"],
   latte: [
-    "latte di cocco", "latte di mandorl", "latte di soia", "latte soia", "latte di riso", "latte di avena",
-    "latte d'avena", "latte di nocciol", "platter", "flatten",
+    "latte di cocco", "latte di mandorla", "^latte mandorla$", "latte di soia", "^latte soia$", "latte di riso", "latte di avena", "latte d'avena",
+    "^latte avena$", "platter", "flatten",
   ],
-  cream: ["coconut cream", "cream of coconut", "creamed coconut", "oat cream", "soy cream", "soya cream", "cream of tartar"],
+  cream: ["coconut cream", "cream of coconut", "creamed coconut", "cream of tartar"],
   curd: ["bean curd", "soy curd"],
   lassi: ["classi", "glassi"],
   gelato: ["surgelat", "congelat", "decongelat", "scongelat"],
   gelati: ["surgelat", "congelat", "decongelat", "scongelat", "gelatin"],
-  semola: ["semolat"],
+  semola: ["zucchero semolat"],
   tamari: ["tamarin", "tamarill"],
-  risott: ["risotto rice"],
-  polli: ["cipollin"],
-  luccio: ["castelluccio"],
-  lucci: ["castellucci"],
   grana: ["melagran", "melogran", "pomegranat", "granat"],
-  "milk:pizza": [
-    "pizza dough", "pizza base", "base pizza", "base per pizza", "pasta pizza", "pasta per pizza", "impasto pizza", "impasto per pizza",
-  ],
-  bocconcin: [
-    "bocconcini di poll", "bocconcini poll", "bocconcini di tacchin", "bocconcini di vitell", "bocconcini di manzo", "bocconcini di soia",
-  ],
-  egg: ["egg plant"],
-  pasta: ["a pasta gialla", "a pasta bianca"],
+  "milk:pizza": ["^pizza dough$", "^pizza base$", "^base pizza$", "^pasta pizza$", "^impasto pizza$", "^pasta per pizza$", "^impasto per pizza$"],
+  bocconcin: ["bocconcini di poll", "bocconcini di tacchin", "bocconcini di vitell", "bocconcini di manzo"],
+  pasta: ["patate a pasta gialla", "patate a pasta bianca"],
   bread: ["breadfruit"],
-  spaghet: ["spaghetti squash"],
   pastina: ["pastinac"],
-  schiaccia: ["schiacciat"],
+  schiaccia: ["patate schiacciat", "patata schiacciat", "patate novelle schiacciat"],
   suppli: ["supplie", "supplic"],
   grano: ["melogran", "melagran", "granoturco", "grano turco"],
-  pudding: ["rice pudding", "chia pudding"],
-  cake: ["rice cake"],
-  dadi: ["a dadi"],
-  mash: ["mash the ", "mash it ", "mash them ", "mash some ", "mash half ", "mash a ", "mash lightly", "mash roughly", "mash until"],
-  "stir fry": ["stir fry the "],
-  wrap: ["wrap the ", "wrap each ", "wrap them ", "wrap it ", "wrap tightly", "wrap loosely", "wrap in foil", "wrap in parchment", "lettuce wrap"],
-  crumble: ["crumbled", "crumble the ", "crumble in the ", "crumble over the ", "crumble it ", "crumble some "],
-  cornett: ["cornetti verdi"],
-  milanese: ["risotto alla milanese", "risotto milanese"],
+  "flour:pudding": ["^rice pudding"],
+  dadi: ["zucca a dadi"],
+  cornett: ["^cornetti verdi$"],
+  milanese: ["risotto alla milanese"],
   filo: ["filo d'olio", "filo di olio"],
   baba: ["baba gan", "baba ghan"],
   manti: ["romanti", "semanti", "diamanti", "amanti", "mantis"],
   batter: ["battery", "batteria"],
-  conch: ["conchigl"],
+  conch: ["conchigliett", "conchiglion", "conchiglie rigate"],
   scallop: ["scalloped", "scallopin"],
   oyster: ["oyster mushroom"],
-  chestnut: ["water chestnut", "chestnut mushroom"],
-  noce: [
-    "pesca noce", "pesche noce", "noce moscata", "noce di cocco", "noce cocco", "noce di vitell", "noce di manzo", "noce di prosciutt",
-    "noce di burro",
-  ],
-  noci: ["pesche noci", "pesca noci", "noci moscate", "noci di cocco"],
-  nut: ["butter nut squash"],
+  chestnut: ["water chestnut", "chestnut mushrooms"],
+  noce: ["^pesca noce$", "^pesche noce$", "noce moscata", "noce di cocco", "noce di vitell", "noce di manzo", "noce di prosciutt", "noce di burro"],
+  noci: ["^pesche noci$", "noci moscate", "noci di cocco"],
   nocciol: ["denocciolat", "snocciolat"],
   pignon: ["champignon"],
-  orata: ["dorata", "colorata", "decorata", "elaborata", "evaporata", "perforata", "incorporata", "saporata"],
-  orate: [
-    "dorate", "colorate", "decorate", "elaborate", "evaporate", "perforate", "incorporate", "corporate", "invigorate", "saporate",
-    "commemorate",
-  ],
+  orata: ["dorata", "colorata", "decorata", "elaborata", "evaporata", "perforata", "incorporata"],
+  orate: ["dorate", "colorate", "decorate", "elaborate", "evaporate", "perforate", "incorporate", "corporate", "commemorate"],
   sarde: ["sardegna"],
   alici: ["calici", "salici"],
-  carpa: ["carpacc", "scarpa", "escarpa"],
-  carpe: ["carpenter", "scarpe"],
+  carpa: ["carpacc"],
+  carpe: ["carpenter"],
   brill: ["brillian", "brillant"],
-  char: ["char the ", "char them ", "char it ", "char until", "char siu", "char grill"],
-  poke: ["poke hole", "poke the ", "poke a ", "poke it "],
   "di mare": ["asparagi di mare", "asparago di mare", "finocchio di mare", "finocchi di mare", "sale di mare"],
   raisin: ["raising", "braising"],
-  inari: ["culinari", "ordinari", "originari", "straordinari", "marinari"],
+  inari: ["culinari", "ordinari", "originari", "straordinari"],
   astici: ["elastici", "fantastici"],
-  averna: ["taverna", "caverna"],
-  balti: ["baltim"],
+  averna: ["taverna"],
   currant: ["blackcurrant", "redcurrant", "whitecurrant", "black currant", "red currant", "white currant"],
   lamb: ["lamb's lettuce", "lambs lettuce", "lambs' lettuce"],
-  beef: ["beef tomatoes", "beefsteak tomato"],
   steak: [
-    "beefsteak tomato", "tuna steak", "salmon steak", "swordfish steak", "cod steak", "hake steak", "halibut steak", "fish steak", "tofu steak",
-    "cauliflower steak", "cabbage steak", "celeriac steak", "aubergine steak",
+    "beefsteak tomato", "tuna steak", "salmon steak", "swordfish steak", "cod steak", "hake steak", "halibut steak", "fish steak", "tofu steaks",
+    "cauliflower steaks",
   ],
-  loin: ["cod loin", "tuna loin", "salmon loin", "haddock loin", "hake loin", "swordfish loin", "monkfish loin", "fish loin"],
+  loin: ["cod loin", "tuna loin", "salmon loin", "haddock loin", "hake loin", "swordfish loin"],
   carpaccio: [
     "carpaccio di tonno", "carpaccio di salmon", "carpaccio di polpo", "carpaccio di pesce", "carpaccio di spada", "carpaccio di zucchin",
     "carpaccio di barbabietol", "carpaccio di fungh", "carpaccio di finocch",
   ],
   "meat:burger": [
-    "burger bun", "burger roll", "veggie burger", "vegan burger", "vegetarian burger", "plant burger", "bean burger", "lentil burger",
-    "chickpea burger", "tofu burger", "halloumi burger", "fish burger", "salmon burger", "burger vegetal",
-    "burger vegan", "burger soia", "burger di soia", "burger di verdur", "burger di cec", "burger di lenticch", "burger di legum",
-    "burger di salmon", "burger di pesce", "burger di tonno",
+    "^burger bun$", "^burger buns$", "veggie burger", "vegan burger", "vegetarian burger", "plant burger", "lentil burger", "chickpea burger", "tofu burger",
+    "fish burger", "salmon burger", "burger vegetal", "burger vegan", "burger soia", "burger di soia", "burger di verdur", "burger di cec",
+    "burger di lenticch", "burger di legum", "burger di salmon", "burger di pesce", "burger di tonno",
   ],
+  "meat:ragu": ["ragu di lenticchi", "ragu di verdur", "ragu di soia", "ragu vegetal", "lentil ragu"],
   spiedin: ["spiedini di verdur", "spiedini di gamber", "spiedini di pesce", "spiedini di tofu", "spiedini di frutt", "spiedini di calamar"],
   "meat:lasagn": [
-    "lasagne sheet", "lasagna sheet", "vegetable lasagn", "veggie lasagn", "vegetarian lasagn", "vegan lasagn", "spinach lasagn",
-    "lasagne vegetarian", "lasagne alle verdur", "lasagne al pesto",
+    "lasagne sheet", "lasagna sheet", "vegetable lasagn", "veggie lasagn", "vegetarian lasagn", "vegan lasagn", "lasagne vegetarian",
+    "lasagne alle verdur",
   ],
   capon: ["caponat"],
   tripe: ["stripe"],
   cantal: ["cantaloup", "cantalup"],
-  serrano: ["serrano chil", "serrano pepper"],
-  pigeon: ["pigeon pea"],
+  serrano: ["serrano chil"],
+  pigeon: ["pigeon peas"],
   katsu: ["katsuobushi"],
   moscato: ["uva moscat"],
   sake: ["sake of "],
@@ -684,6 +706,9 @@ export const NOT_THAT: Record<string, string[]> = {
   sole: ["al sole", "del sole"],
   nuts: ["pine nuts", "brazil nuts", "cashew nuts", "pecan nuts", "macadamia nuts", "tree nuts"],
   pollo: ["cipollott", "pollock"],
+  polli: ["cipollin"],
+  luccio: ["castelluccio"],
+  lucci: ["castellucci"],
   gallina: ["gallinacc"],
   galline: ["gallinell"],
   coscia: ["pere coscia", "pera coscia"],
@@ -692,22 +717,23 @@ export const NOT_THAT: Record<string, string[]> = {
   quail: ["quail egg", "quail's egg", "quails' egg", "quails egg"],
   arista: ["barista", "baristi"],
   alette: ["galette", "palette"],
-  trita: ["aglio tritat", "cipolla tritat", "cipolle tritat", "prezzemolo tritat", "basilico tritat", "verdure tritat"],
+  trita: ["aglio tritat", "cipolla tritat", "cipolle tritat", "prezzemolo tritat", "basilico tritat"],
   speck: ["speckled"],
   kidney: ["kidney bean"],
   liver: ["sliver", "deliver"],
-  pate: [
-    "pate di oliv", "pate d'oliv", "pate oliv", "pate di fungh", "pate di pomodor", "pate di carciof", "pate vegetal", "olive pate",
-    "mushroom pate",
-  ],
-  ribs: ["celery ribs"],
+  pate: ["pate di oliv", "pate d'oliv", "pate oliv", "pate di fungh", "pate di pomodor", "pate di carciof", "pate vegetal", "olive pate"],
   liquor: ["liquorice"],
   sformat: ["trasformat", "transformat"],
   frosting: ["defrosting"],
   anellin: ["canellin"],
   "fish pie": ["fish piec"],
-  "pumpkin pie": ["pumpkin piec"],
   gallette: ["gallette di riso", "gallette riso", "gallette di mais", "gallette mais"],
+  // Cooking verbs, only where they open a step.
+  crumble: ["crumbled", "^crumble the ", "^crumble in the ", "^crumble over the "],
+  mash: ["^mash the ", "and mash the "],
+  wrap: ["^wrap the ", "^wrap each "],
+  char: ["^char the "],
+  "stir fry": ["^stir fry the "],
   amaro: ["cacao amaro", "cioccolato amaro", "calamar"],
   honey: ["honeydew"],
 };
@@ -767,11 +793,45 @@ const plain = (text: string): string =>
   text.toLowerCase().replace(/ß/g, "ss").replace(/ø/g, "o").replace(/æ/g, "ae").replace(/œ/g, "oe").normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "").replace(/[’‘`´]/g, "'").replace(/(?<=\S)[-_‐‑–](?=\S)/g, " ").replace(/[^\S\n]+/g, " ");
 
+// Receipts shorten words: "SPAGH.N5", "FETTE BISCOT.", "FILETTI MERLU". A cut word
+// is one of 4 letters or more, in capitals or before a full stop (in a short text:
+// recipe steps end in full stops too), or 3 letters with both ("DAD.VEG"). It is
+// blocked if a word on the list begins with it, except for the finished words here,
+// which only look cut ("PORRI", leeks, begins porridge). Checked on every receipt
+// line and food name in the repository.
+const FINISHED = new Set(`
+  acq acqua agli alba alle altra aran aranc aver baby ban barba bell bia bian bianca bianche bianco bio blue bologna bosc bott brown buca caffe
+  campane capo casa cassa cav cec cet cetrioli chard cherry chest chia cil con cook core corn corta costa cotta crema cub dolce done dop erba ess
+  fag fatto fili fill fin fino finoc finocch finocchi finocchio fior fiore fra fre free fres fritte from fruit gala gate ginger gran gre ground
+  king lady lam lamp latte lava lavare lim limo limon live long longan made martin mel melon menta mille mir monte most nat need ner noci occhi
+  orecchie page palm panetto paprika parma part pasqua paste pat pep pepe peper pepper per pesca pez pezzo picc pick pine plate plum pom porr
+  porri pre primi primo prot protein punti qua rad radi rame rare riccio ris riso roast rock ros rose rosti sacco sale salt sand semi short snap
+  some sott sottile sour spezzati spi spin spina steam stelle sugar sweet tagli taglia taglio tell test tra vaccina ver verd verde verdi vine well
+  white whole yellow zuc zucc
+`.trim().split(/\s+/));
+type Token = { word: string; cut: boolean };
+// Recipes are long and in ordinary sentences: a quick look first keeps them fast.
+const mayBeCut = (text: string) => /\p{Lu}{4}|\p{Lu}{3}\.|\p{L}{4}\.\S/u.test(text) || (text.length < 120 && /\p{L}{4}\./u.test(text));
+function tokens(text: string): Token[] {
+  const short = text.length < 120 && text.trim().split(/\s+/).length <= 12;
+  return [...text.normalize("NFC").matchAll(/\p{L}+(\.(?=(\S?)))?/gu)].map((m) => {
+    const letters = m[1] ? m[0].slice(0, -1) : m[0];
+    const word = plain(letters);
+    const stopped = !!m[1] && (short || /[\p{L}\p{N}]/u.test(m[2] ?? ""));
+    const capitals = letters === letters.toUpperCase();
+    return { word, cut: (word.length >= 4 ? stopped || capitals : word.length === 3 && !!m[1] && capitals) && !FINISHED.has(word) };
+  });
+}
+
 // Each word made ready once per list, and dropped with the list (it can hold typed
 // words). Short words (4 letters or fewer) match whole, with an optional s.
-type Matcher = { accented: boolean; word: string; whole: RegExp | null; not: RegExp | null };
+type Matcher = { accented: boolean; word: string; parts: string[]; whole: RegExp | null; not: RegExp | null };
 const ready = new WeakMap<Blocklist, Matcher[]>();
 const escape = (w: string) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const NAME_START = "(?<=^\\s*|[;,.:|(\\n]\\s*)";
+const NAME_END = "(?=\\s*(?:$|[;,.:|)\\n\\d]|(?:al )?kg\\b))";
+const phrase = (p: string) =>
+  (p.startsWith("^") ? NAME_START : "(?<!\\p{L})") + escape(p.replace(/^\^|\$$/g, "")) + (p.endsWith("$") ? NAME_END : "");
 function matcher(w: string): Matcher {
   const except = Object.hasOwn(NOT_THAT, w) ? NOT_THAT[w] : null;
   const written = (except && w.includes(":") ? w.slice(w.indexOf(":") + 1) : w).toLowerCase().normalize("NFC");
@@ -779,22 +839,37 @@ function matcher(w: string): Matcher {
   const accented = /[à-ÿ]/.test(written);
   const word = accented ? written : plain(written);
   return {
-    accented, word,
+    accented, word, parts: accented ? [] : word.trim().split(" "),
     whole: word.length <= 4 ? new RegExp(`(?<!\\p{L})${escape(word)}s?(?!\\p{L})`, "u") : null,
-    not: except ? new RegExp(`(?<!\\p{L})(?:${except.map(escape).join("|")})`, "gu") : null,
+    not: except ? new RegExp(except.map(phrase).join("|"), "gu") : null,
   };
 }
+// "ALBICOC. SECCHE" for "albicocche secche": each part in turn, at least one of them cut.
+const startsCut = (list: Token[], m: Matcher): boolean =>
+  m.parts.length > 0 && list.some((_, i) => {
+    let cut = false;
+    return m.parts.every((part, n) => {
+      const t = list[i + n];
+      if (!t) return false;
+      if (t.word === part || (n === m.parts.length - 1 && part.length > 4 && t.word.startsWith(part))) return true;
+      return t.cut && part.startsWith(t.word) && (cut = true);
+    }) && cut;
+  });
 
 // True if the text names something on the blocklist. Short words (4
 // letters or fewer) must match as whole words, so "ham" blocks "ham" and
 // "hams" but not "champagne"; longer words match anywhere. Accents don't
-// matter, and the phrases in NOT_THAT are passed over.
+// matter, shortened receipt words count, and the phrases in NOT_THAT are
+// passed over. Join separate foods with " ; ", so they never read as one.
 export function isBlocked(text: string, words: Blocklist): boolean {
   const asWritten = ` ${text.toLowerCase().normalize("NFC")} `;
   const read = ` ${plain(text)} `;
   let list = ready.get(words);
   if (list?.length !== words.length) ready.set(words, list = words.map(matcher));
+  const cut = mayBeCut(text) ? tokens(text) : [];
+  const hasCut = cut.some((t) => t.cut);
   return list!.some((m) => {
+    if (hasCut && startsCut(cut, m)) return true;
     const t = m.accented ? asWritten : read;
     if (!t.includes(m.word)) return false;
     const left = m.not ? t.replace(m.not, "|") : t;
