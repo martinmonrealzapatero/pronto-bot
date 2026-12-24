@@ -34,3 +34,13 @@ const sushi = findRow("sushi", "prepacked_ready_to_eat", "fridge", "SUSHI BOX");
 console.log("sushi", sushi && rowDays(sushi));
 const lasagne = findRow("lasagne", "prepacked_ready_to_eat", "fridge", "LASAGNE ALLA BOLOGNESE");
 console.log("lasagne", lasagne && rowDays(lasagne), "opened", lasagne && openedDays(lasagne));
+// Category rules for foods with no row (24 Dec)
+import { categoryRule, categoryDays, openedCategoryDays } from "../../supabase/functions/_shared/shelf-match.ts";
+const meal = categoryRule("chilled_ready_meals", "prepacked_ready_to_eat", "fridge")!;
+eq(categoryDays(meal, null), 4, "unknown ready meal: category 4 days");
+eq(categoryDays(meal, 2), 2, "reading says 2 for this exact meal: 2");
+console.log("ready meal, reading says 30 ->", categoryDays(meal, 30), "(capped by the category's upper bound)");
+const poultry = categoryRule("raw_poultry", "prepacked_whole", "fridge")!;
+eq(categoryDays(poultry, 5), 2, "unknown prepacked poultry: never above 2");
+eq(categoryRule("none", "loose", "fridge"), null, "no category");
+console.log("opened ready meal", openedCategoryDays("chilled_ready_meals", "fridge"), "opened jarred sauce", openedCategoryDays("jarred_sauces", "fridge"));

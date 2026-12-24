@@ -11,7 +11,7 @@
 //    quality foods (eggs, hard cheese, roots, citrus...) use their own row.
 //  - Opening starts a new, usually shorter limit from that moment; the earlier
 //    of that limit and the current date wins.
-import { FIXED_ROWS, SAME_DAY_ROWS, SHELF_ROWS, type ShelfRow } from "./shelf-table.ts";
+import { CATEGORY_RULES, FIXED_ROWS, SAME_DAY_ROWS, SHELF_ROWS, type ShelfCat, type ShelfRow } from "./shelf-table.ts";
 
 const ID = 0, KEY = 1, CUES = 3, SOLD = 4, LABEL = 5, STORE = 6, STATE = 7, EST = 8, HIGH = 9, RISK = 10, GRADE = 11;
 
@@ -100,6 +100,33 @@ export function uncertainty(row: ShelfRow | null, group: string): number {
   const width = row[EST] < 0 ? 2 : Math.min(2, (row[HIGH] - row[EST]) / Math.max(1, row[EST]));
   const dated = row[LABEL] === "none" ? 0 : 1; // only a pack with a printed date can answer
   return dated * (risk * grade + width);
+}
+
+// Foods with no row of their own (24 Dec): the category rule for this kind of
+// food, kept and sold this way. The reading's estimate for the exact product
+// is used, but never above the category's upper bound; without one, the
+// category's own number. The same safety cap applies.
+export function categoryRule(cat: string | null | undefined, soldAs: string, storage: string, state = "whole_unopened"): ShelfCat | null {
+  if (!cat || cat === "none") return null;
+  const same = CATEGORY_RULES.filter((c) => c[0] === cat && c[2] === storage && c[3] === state);
+  if (!same.length) return null;
+  const sold = same.filter((c) => c[1] === soldAs);
+  return (sold.length ? sold : same).reduce((a, b) => (b[4] < a[4] ? b : a));
+}
+
+export function categoryDays(rule: ShelfCat, readingDays?: number | null): number {
+  let d = readingDays && readingDays > 0 ? Math.min(rule[5], readingDays) : rule[4];
+  if (rule[6] === "safety" && rule[2] === "fridge") d = Math.min(d, SAFETY_CHILLED_MAX);
+  return Math.max(rule[4] === 0 ? 0 : 1, Math.min(730, d));
+}
+
+// Days from opening for a food with no row, from its category; null if none.
+export function openedCategoryDays(cat: string | null | undefined, storage: string): number | null {
+  const rule = categoryRule(cat, "", storage, "opened_or_cut");
+  if (!rule) return null;
+  let d = rule[4];
+  if (rule[6] === "safety" && storage === "fridge") d = Math.min(d, SAFETY_CHILLED_MAX);
+  return Math.max(0, d);
 }
 
 export const rowFacts = (row: ShelfRow) => ({

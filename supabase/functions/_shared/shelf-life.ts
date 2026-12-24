@@ -11,7 +11,7 @@
 //     (Martin, 18 November: the shared version was removed).
 // The person's own pack date always wins.
 import { sql } from "./db.ts";
-import { openedDays, shelfRow } from "./shelf-match.ts";
+import { openedCategoryDays, openedDays, shelfRow } from "./shelf-match.ts";
 
 // The most days an estimate may give a food without a pack date, by group.
 export const MAX_DAYS: Record<string, number> = {
@@ -56,11 +56,11 @@ const OPENED_DAYS: Record<string, number> = {
 // rule above only for foods the table doesn't cover.
 export async function shortenOnOpen(ids: string[]) {
   if (!ids.length) return;
-  const rows = await sql`select id, shelf_row, storage from items where id = any(${ids}::uuid[]) and storage <> 'freezer'`;
+  const rows = await sql`select id, shelf_row, shelf_cat, storage from items where id = any(${ids}::uuid[]) and storage <> 'freezer'`;
   const fromTable: string[] = [];
   for (const it of rows) {
     const row = shelfRow(it.shelf_row);
-    const days = row ? openedDays(row, it.storage) : null;
+    const days = (row ? openedDays(row, it.storage) : null) ?? openedCategoryDays(it.shelf_cat, it.storage);
     if (days === null) continue;
     fromTable.push(it.id);
     await sql`update items set est_use_by = least(coalesce(est_use_by, current_date + ${days}::int), current_date + ${days}::int)

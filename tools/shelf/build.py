@@ -48,6 +48,19 @@ for r in csv.DictReader(open(src, encoding="utf-8")):
                  r["sold_as"], r["date_label"], STORE[r["storage"]], r["state"], app, max(high, app),
                  risk, r["confidence"], est])
 keys = sorted({r[1] for r in rows})
+# Category rules for foods with no row of their own (fallback_rules.csv), with
+# Claude's corrections (tools/shelf/category_overrides.csv, 24 Dec).
+COVR = {int(o["rule"]): o for o in csv.DictReader(open(root / "tools/shelf/category_overrides.csv", encoding="utf-8"))}
+cats = []
+for i, r in enumerate(csv.DictReader(open(root / "supabase/shelf-life/fallback_rules.csv", encoding="utf-8")), 1):
+    if r["category"] == "unidentified_food":
+        continue  # the reading's own estimate beats a rule for "unknown food"
+    d, hi, risk = int(r["days_estimate"]), int(r["days_high"]), r["risk"]
+    o = COVR.get(i)
+    if o:
+        d, risk = int(o["days"]), o["risk"] or risk
+    cats.append([r["category"], r["sold_as"], STORE[r["storage"]], r["state"], d, max(hi, d), risk])
+cat_names = sorted({c[0] for c in cats})
 same_day = [int(r["row_id"]) for r in csv.DictReader(open(src, encoding="utf-8"))
             if r["state"] == "whole_unopened" and r["days_estimate"] == "0" and SAME.search(r["note"])]
 body = ",\n".join(json.dumps(r, ensure_ascii=False) for r in rows)
@@ -63,9 +76,13 @@ export const SHELF_KEYS: string[] = {json.dumps(keys)};
 export const SAME_DAY_ROWS: number[] = {json.dumps(same_day)};
 // Rows Claude set by hand (tools/shelf/claude_overrides.csv): used as they are.
 export const FIXED_ROWS: number[] = {json.dumps(fixed)};
+// [category, sold_as, storage, state, days, days_high, risk] for foods with no row.
+export type ShelfCat = [string, string, string, string, number, number, string];
+export const SHELF_CATEGORIES: string[] = {json.dumps(cat_names)};
+export const CATEGORY_RULES: ShelfCat[] = {json.dumps(cats)};
 export const SOLD_AS = ["loose", "prepacked_whole", "prepacked_ready_to_eat", "deli_counter", "vacuum_packed", "long_life"];
 export const SHELF_ROWS: ShelfRow[] = [
 {body},
 ];
 """, encoding="utf-8")
-print(len(rows), "rows,", len(fixed), "corrected,", len(keys), "keys ->", out.relative_to(root))
+print(len(rows), "rows,", len(fixed), "corrected,", len(keys), "keys,", len(cats), "category rules ->", out.relative_to(root))

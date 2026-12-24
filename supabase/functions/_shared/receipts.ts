@@ -11,8 +11,8 @@ import { logError } from "./log.ts";
 import { T } from "./texts.ts";
 import { onDate } from "./fridge-view.ts";
 import { discountedDays, estimateDays, FALLBACK_DAYS, myDatesFor, nearDateDiscount, personalDays } from "./shelf-life.ts";
-import { SHELF_KEYS, SOLD_AS } from "./shelf-table.ts";
-import { findRow, rowDays } from "./shelf-match.ts";
+import { SHELF_CATEGORIES, SHELF_KEYS, SOLD_AS } from "./shelf-table.ts";
+import { categoryDays, categoryRule, findRow, rowDays } from "./shelf-match.ts";
 
 export const FOOD_GROUPS = [
   "raw_meat", "cured_meat", "fresh_pasta", "chilled_ready", "steam_veg", "leafy",
@@ -66,6 +66,7 @@ export type Line = {
   keeps_days?: number; // how long this product usually keeps unopened, from purchase
   shelf_key?: string; // the food in the shelf-life table (shelf-table.ts), or "none"
   sold_as?: string; // how it is sold (loose, deli_counter, vacuum_packed...)
+  shelf_category?: string; // when shelf_key is "none": the kind of food (shelf-table.ts categories)
   icon?: string; // one of ICON_KEYS
   confidence: number;
   staple_kind: string;
@@ -90,8 +91,10 @@ Rules:
 - Attach each discount line to the item above it, as discount_eur (a positive number). Merge repeated items into one line with pack_count, and price_eur as the sum of their prices.
 - raw_text is the line as printed. name is a short, plain English name without the brand or store name, at most 4 words (for example "Pumpkin ravioli", "Minced beef", "Coconut skyr"). Never invent sizes or weights.
 - Assign one food_group and a storage place, where most people in Italy keep it. Anything sold in the chilled aisle goes in the fridge (for example piadina, wraps, fresh pasta, skyr, yoghurt, cheese, ham, chilled fish and meat), and so do berries, grapes, cherries, salad and most fresh vegetables. Fruit that keeps fine at room temperature (apples, pears, citrus, kiwis, bananas, avocados, stone fruit), potatoes, onions, garlic and bakery loaves go on the counter. Use pantry for dry, tinned, jarred or bottled goods that keep closed at room temperature. Use freezer only when the line says the product is frozen (SURGELATO, SURG., CONGELATO, FROZEN) or it is sold only frozen (ice cream, frozen vegetables); fresh fish, meat and fruit are never freezer otherwise.
-- Always fill icon, keeps_days, shelf_key and sold_as for every food line.
+- Always fill icon, keeps_days, shelf_key, sold_as and shelf_category for every food line.
 - shelf_key: the entry in the schema's list that is this food (for example "ZUCCHINE AL KG" is courgette, "PETTO POLLO" is chicken_breast, "MACINATO" is minced_beef, "GRANA PADANO" is parmesan, "MISTICANZA" is salad_leaves). The list also has ready meals, soups, cooked vegetables, desserts, cheeses, seafood, plant foods, drinks, sweets, frozen foods and jars. Use "none" only when no entry is this food; a dish that only contains an entry (for example a chicken sandwich) is "none".
+- shelf_category: when shelf_key is "none", the kind of food it is (for example a chicken sandwich or a poke bowl is chilled_ready_meals, a mango smoothie is chilled_juice, a quince jelly is jarred_sauces, ricotta and spinach ravioli from the counter is fresh_pasta); "none" only when no category fits. When shelf_key is an entry, also give its category or "none".
+- keeps_days: your best estimate, for this exact product as sold in an Italian supermarket, of the days it keeps from purchase unopened where it will be kept; be precise rather than cautious, the app applies the safety limits.
 - sold_as: loose (weighed or sold by the piece: AL KG, SFUSO, a weight with a price per kg), deli_counter (sliced or cut for you at the counter: BANCO, TAGLIO, AFFETTATO AL MOMENTO), vacuum_packed (SOTTOVUOTO), long_life (tins, jars, dry goods, UHT and other sealed food that keeps at room temperature), prepacked_ready_to_eat (washed bagged salad, cut fruit or veg, grated cheese, ready to eat), prepacked_whole (any other pack).
 - icon: the one picture from the list in the schema that best shows what this food is (taralli or crackers 🥨, crisps and snacks 🍿, nuts 🥜, biscuits 🍪, rice cakes 🍘). If none fits, 🛍️. Never a picture of a different food.
 - keeps_days: how many days this exact product usually keeps unopened after purchase, kept where you said, judged from how it is sold (vacuum-packed or whole cured meat keeps weeks; sliced at the counter a few days; packaged sliced or protein bread keeps about 3 weeks and packaged piadina about a month (Martin's real packs, bought 17 Nov: protein bread to 8 Dec, piadina to 19 Dec); fresh filled pasta keeps weeks; bakery loaves a few days; raw meat and fish a few days). Use the short end of the usual range.
@@ -128,6 +131,7 @@ const SCHEMA = {
           keeps_days: { type: "integer" },
           shelf_key: { type: "string", enum: [...SHELF_KEYS, "none"] },
           sold_as: { type: "string", enum: SOLD_AS },
+          shelf_category: { type: "string", enum: [...SHELF_CATEGORIES, "none"] },
           icon: { type: "string", enum: ICON_KEYS },
           confidence: { type: "number" },
           staple_kind: { type: "string", enum: STAPLE_KINDS },
@@ -465,7 +469,8 @@ export async function saveReading(participantId: string, receiptId: string, x: E
     // reading's own estimate only when the table has no row for this food here.
     const place = placeFor(l, Math.max(0, Math.min(1, l.confidence ?? 0.5)));
     const row = l.food_group === "non_food" ? null : findRow(l.shelf_key ?? "none", l.sold_as ?? "", place, l.raw_text ?? "");
-    let days = (row ? rowDays(row) : null) ?? estimateDays(l.food_group, l.keeps_days);
+    const cat = row ? null : categoryRule(l.shelf_category, l.sold_as ?? "", place);
+    let days = (row ? rowDays(row) : null) ?? (cat ? categoryDays(cat, l.keeps_days) : null) ?? estimateDays(l.food_group, l.keeps_days);
     const tableDays = days;
     days = personalDays(l.food_group, days, mine.get((l.raw_text ?? "").toUpperCase()) ?? []);
     if (nearDateDiscount(l.food_group, l.price_eur, l.discount_eur || 0)) {
@@ -480,14 +485,14 @@ export async function saveReading(participantId: string, receiptId: string, x: E
       insert into items (
         receipt_id, participant_id, raw_text, name, food_group, pack_count, pack_size, size_source,
         storage, est_use_by, shelf_life_source, price_eur, discount_eur, status, stock_basis,
-        is_staple, staple_kind, confidence, icon, shelf_row, est_days
+        is_staple, staple_kind, confidence, icon, shelf_row, est_days, shelf_cat
       ) values (
         ${receiptId}, ${participantId}, ${raw}, ${mask(l.name)}, ${l.food_group}, ${Math.max(1, l.pack_count || 1)},
         ${size}, ${size ? "printed" : "unknown"},
         ${place}, ${useBy}, 'category_default',
         ${l.price_eur}, ${l.discount_eur || 0}, 'full', 'known',
         ${!!staple}, ${l.staple_kind || null}, ${confidence}, ${l.icon && ICON_KEYS.includes(l.icon) ? l.icon : null},
-        ${row ? row[0] : null}, ${tableDays}
+        ${row ? row[0] : null}, ${tableDays}, ${l.shelf_category && l.shelf_category !== "none" ? l.shelf_category : null}
       ) returning id`;
     // Staples are never "use first"; their stock is only ever "may have".
     if (!staple && FRESH_GROUPS.includes(l.food_group) && days <= USE_FIRST_DAYS) useFirst.push(mask(l.name));
