@@ -13,26 +13,12 @@ import { quickStart, useFeed } from "../lib/feed";
 import { canTellCooked, thanksFor } from "../lib/cooked";
 import { Ask, HERO, lastAskFor, MOOD, nothingNew, tallPhotoFor, useCook, useDishes } from "../lib/dishes";
 import { FoodIcon } from "../lib/FoodIcon";
+import { lateNight, nextMeals } from "../lib/next-meals";
 import { Avatar, Busy, T, ring, ringRound } from "../lib/ui";
 import { DateAsk, WaitDates } from "../lib/WaitDates";
 import { RateMeal } from "../lib/RateMeal";
 import { color, font, radius, size, space, web } from "../lib/theme";
 
-// The next meals you cook, from your settings (Martin, 25 Nov): with lunch
-// and dinner, before 16:30 that's lunch today, tonight and lunch tomorrow;
-// from 16:30, tonight, lunch tomorrow and dinner tomorrow. Dinner only: tonight
-// and tomorrow night (from 21:00, tomorrow night first).
-function nextMeals(meals: string | undefined, now = new Date()): [Ask["when"], string][] {
-  const m = now.getHours() * 60 + now.getMinutes();
-  // After midnight (until 5:00) today's meals are, to the person, tomorrow's
-  // (Martin, 17 Dec: "lunch today" at 00:18 felt wrong). Same meals, honest names.
-  if (lateNight(now)) {
-    return meals === "dinner_only" ? [["tonight", "Tomorrow\nnight"]] : [["lunch_today", "Lunch\ntomorrow"], ["tonight", "Dinner\ntomorrow"]];
-  }
-  if (meals === "dinner_only") return m >= 21 * 60 ? [["tomorrow", "Tomorrow\nnight"]] : [["tonight", "Tonight"], ["tomorrow", "Tomorrow\nnight"]];
-  if (m < 16 * 60 + 30) return [["lunch_today", "Lunch\ntoday"], ["tonight", "Tonight"], ["lunch", "Lunch\ntomorrow"]];
-  return [["tonight", "Tonight"], ["lunch", "Lunch\ntomorrow"], ["tomorrow", "Dinner\ntomorrow"]];
-}
 const QUESTION: Record<Ask["when"], string> = {
   lunch_today: "What do you feel like for lunch today?",
   tonight: "What do you feel like eating tonight?",
@@ -41,7 +27,6 @@ const QUESTION: Record<Ask["when"], string> = {
 };
 const IDEAS = ["Something warm", "No oven", "High protein", "Under 20 min"];
 
-const lateNight = (now = new Date()) => now.getHours() < 5;
 // After midnight it's still the evening for the person.
 const LATE_QUESTION: Partial<Record<Ask["when"], string>> = {
   lunch_today: "What do you fancy for lunch tomorrow?",
