@@ -53,9 +53,9 @@ function person(): Person {
 const N = Number(process.env.N ?? 240);
 export const PEOPLE = Array.from({ length: N }, person);
 
-export type Out = { appeal: number; hit: number; waste: number; soon: number; balanced: number; redOk: number; repeat: number; cuisines: number; loved: number; satisfied: number };
+export type Out = { appeal: number; hit: number; waste: number; soon: number; balanced: number; redOk: number; repeat: number; cuisines: number; loved: number; satisfied: number; book: number };
 export function run(s0: sc.Scoring, people = PEOPLE, useGoals = true): Out {
-  let shown = 0, hit = 0, meals = 0, best = 0, dueN = 0, dueUsed = 0, bal = 0, red = 0, rep = 0, cui = 0, lov = 0, sat = 0, soon = 0, soonN = 0;
+  let shown = 0, hit = 0, meals = 0, best = 0, dueN = 0, dueUsed = 0, bal = 0, red = 0, rep = 0, cui = 0, lov = 0, sat = 0, soon = 0, soonN = 0, book = 0, bookN = 0;
   for (const p of people) {
     const s = useGoals ? sc.withGoals(s0, p.goals) : s0, loved = sc.lovedCuisines(p.groups);
     const week: any[] = [], cooked: string[] = [], favs: string[] = []; const seen = new Set<string>(); let redN = 0;
@@ -74,6 +74,7 @@ export function run(s0: sc.Scoring, people = PEOPLE, useGoals = true): Out {
           - p.lazy * (x.minutes / 45 + (x.difficulty === "medium" ? 0.4 : 0)) + p.health * (sc.balanceScore(x.tags) - 6) / 5 + p.waste * (x.usesToday ? 0.6 : 0);
       };
       const us = got.map(u), k = us.indexOf(Math.max(...us)), eat = got[k];
+      bookN += got.length; book += got.filter((x) => x.base).length;
       meals++; best += us[k]; if (us[k] > 0.3) hit++;
       shown += got.length; lov += got.filter((x) => loved.includes(x.cuisine)).length;
       if (p.dueToday[day]) { dueN++; if (us[k] > -0.6 && eat.usesToday) dueUsed++; }
@@ -89,7 +90,7 @@ export function run(s0: sc.Scoring, people = PEOPLE, useGoals = true): Out {
     red += redN / 2; cui += seen.size;
   }
   const n = people.length;
-  return { appeal: best / meals, hit: hit / meals, waste: dueUsed / Math.max(1, dueN), soon: soon / Math.max(1, soonN), balanced: bal / meals, redOk: red / n, repeat: rep / meals, cuisines: cui / n, loved: lov / shown, satisfied: sat };
+  return { appeal: best / meals, hit: hit / meals, waste: dueUsed / Math.max(1, dueN), soon: soon / Math.max(1, soonN), balanced: bal / meals, redOk: red / n, repeat: rep / meals, cuisines: cui / n, loved: lov / shown, satisfied: sat, book: book / bookN };
 }
 const pc = (x: number) => (100 * x).toFixed(0) + "%";
 export const line = (o: Out) => `likes a dish ${pc(o.hit)} | appeal ${o.appeal.toFixed(2)} | due today eaten ${pc(o.waste)} | urgent food used ${pc(o.soon)} | balanced ${pc(o.balanced)} | red/processed per week ${o.redOk.toFixed(1)} | same kind within 5 days ${pc(o.repeat)} | cuisines ${o.cuisines.toFixed(1)} | loved ${pc(o.loved)}`;

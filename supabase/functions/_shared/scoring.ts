@@ -23,14 +23,14 @@ export type Scoring = {
 // Weights: first set 2 Dec, reviewed 24 Dec when the onboarding answers joined (cuisines they love is
 // new). Tested in tools/scoring/robust.ts. settings.scoring can override any field.
 export const DEFAULT_SCORING: Scoring = {
-  weights: { use: 28, health: 30, variety: 12, cuisine: 11, discovery: 5, favourite: 8, effort: 6 },
+  weights: { use: 31, health: 25, variety: 12, cuisine: 12, discovery: 5, favourite: 8, effort: 7 },
   urgency: [10, 8, 6, 4, 2, 2],
   healthTarget: 0.7, // Martin, 2 Dec: 70% of the week's meals balanced
   balancedAt: 7,
   candidates: 6, // option B with 6 ideas: Martin approved, 2 Dec (about +$0.003 a request)
   healthFloor: 6, // was 2: health almost never changed the dishes in a normal week (tested 24 Dec)
   balancedMin: 1,
-  cookbook: 10, // enough to win over a similar own idea, without outweighing what they like (was 15)
+  cookbook: 5, // breaks near-ties in favour of a tested recipe with its own photo (was 15)
 };
 
 export function scoringFrom(stored: unknown): Scoring {
