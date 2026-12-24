@@ -1,3 +1,14 @@
-food_soy_sauce
-food_mayonnaise
-food_breadcrumbs
+food_tempeh
+food_seitan
+food_scamorza
+food_asiago
+food_cottage_cheese
+food_primo_sale
+food_cuttlefish
+food_swordfish
+food_octopus
+food_surimi
+food_rabbit
+food_whole_chicken
+food_meat_skewers
+food_frankfurter

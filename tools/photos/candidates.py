@@ -41,6 +41,8 @@ def recipes():
     for f in json.load(open(os.path.join(ROOT, "supabase", "recipes", "foods.json")))["foods"]:
         out.setdefault("food_" + f["key"], {"photo_key": "food_" + f["key"], "title": f["label"], "foods": [f["key"]],
                                             "kind": "ingredient", "cuisine": "", "aliases": f.get("aliases", [])})
+    for k in MORE:
+        out.setdefault(k, {"photo_key": k, "title": k[5:].replace("_", " "), "foods": [k[5:]], "kind": "ingredient", "cuisine": "", "aliases": []})
     return out
 
 
@@ -50,6 +52,21 @@ def words(text):
 
 # Foods whose plain name finds dishes instead: better searches, and tags the photo must have.
 MORE = {
+    # 24 Dec 2026: ingredients without a photo (Martin).
+    "food_tempeh": (["any:tempeh", "any:tempe", "any:fermented soybeans"], "tempeh tempe"),
+    "food_seitan": (["any:seitan", "any:vegan meat", "any:wheat gluten", "any:vegetarian steak"], "seitan vegan vegetarian"),
+    "food_scamorza": (["any:scamorza", "any:provola", "any:provolone", "any:caciocavallo", "any:smoked cheese"], "scamorza provola provolone caciocavallo smoked cheese"),
+    "food_asiago": (["any:asiago cheese", "any:alpine cheese", "any:mountain cheese"], "asiago cheese"),
+    "food_cottage_cheese": (["any:cottage cheese", "any:curd cheese", "any:granular cheese"], "cottage curd quark cheese"),
+    "food_primo_sale": (["any:primo sale", "any:fresh cheese", "any:queso fresco", "any:white cheese"], "cheese queso"),
+    "food_cuttlefish": (["any:cuttlefish market", "any:cuttlefish raw", "any:sepia seafood", "any:cuttlefish food"], "cuttlefish sepia calamari squid"),
+    "food_swordfish": (["any:swordfish steak", "any:swordfish", "any:fish steak raw", "any:pesce spada"], "swordfish steak fillet"),
+    "food_octopus": (["any:octopus raw market", "any:octopus seafood", "any:octopus food"], "octopus"),
+    "food_surimi": (["any:surimi", "any:crab sticks", "any:crab stick", "any:kamaboko"], "surimi crab kamaboko"),
+    "food_rabbit": (["any:rabbit meat", "any:raw rabbit", "any:conejo carne", "any:rabbit dish"], "meat"),
+    "food_whole_chicken": (["any:raw chicken whole", "any:whole chicken", "any:raw poultry", "any:chicken carcass"], "chicken poultry"),
+    "food_meat_skewers": (["any:raw meat skewers", "any:shashlik raw", "any:meat skewers", "any:kebab skewers"], "skewers skewer shashlik kebab"),
+    "food_frankfurter": (["any:frankfurter", "any:wiener sausage", "any:hot dog sausages", "any:vienna sausages"], "frankfurter wiener sausage sausages wieners frankfurters"),
     "food_mascarpone": (["cream cheese bowl", "mascarpone cheese", "clotted cream", "quark bowl"], "mascarpone quark curd cheese"),
     "food_cream": (["whipped cream bowl", "cream jug", "sour cream", "pouring cream"], "cream"),
     "food_soft_cheese": (["cream cheese", "fresh cheese", "cheese spread", "soft cheese", "cottage cheese"], "cheese quark"),
