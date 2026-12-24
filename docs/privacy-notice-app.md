@@ -31,7 +31,7 @@ You use the Tavola app, a website you can add to your phone's home screen, to se
 - **Problem reports and ideas:** if you use the Report tab or the "Improvements for Pronto" box, we keep what you type there (and, for a report, which screen you were on and Pronto's last reply) for 30 days, so we can fix the problem or consider the idea, and then delete it. A copy, with any screenshots or screen recordings you add, is sent to Martin on Telegram and stays in his Telegram chat until he deletes it; screenshots and recordings are not kept anywhere else. Please don't include private details (for example health information or other people's names) in a report, an idea, a screenshot or a recording.
 - **Pronto's last replies:** Pronto keeps its own last few replies to you for 24 hours, to understand short follow-ups (for example "yes, number 2") and to add context to a problem report. It does not keep what you write.
 
-- **How you use the app, only if you agree:** if you tick "I agree" under "It would help us out a lot" when you join, the app records which screens you open, how long things take and which features you use, so we know what to fix. Never what you type, your photos or anything about health. You can turn it off at any time in Profile → Account and privacy.
+- **How you use the app, only if you agree:** if you choose "Yes, I'll help" when you join (either answer lets you join), the app records which screens you open, how long things take and which features you use, so we know what to fix. Never what you type, your photos or anything about health. You can turn it off at any time in Profile → Account and privacy.
 
 ## Who can see it
 

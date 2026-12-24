@@ -139,17 +139,18 @@ function Join() {
   const [waste, setWaste] = useState("");
   const [deciding, setDeciding] = useState("");
   const [consent, setConsent] = useState(false);
-  const [help, setHelp] = useState(false);
+  // Measurement: yes or no must be picked, either one lets them in (Martin, 24 Dec).
+  const [help, setHelp] = useState<boolean | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   async function join() {
     setBusy(true); setError("");
     try {
       const out = await call<{ status: string }>("join", {
-        name: name.trim(), country: who.country, invite, consent, measurement: help, pain_waste: waste || null, pain_deciding: deciding || null,
+        name: name.trim(), country: who.country, invite, consent, measurement: help === true, pain_waste: waste || null, pain_deciding: deciding || null,
       });
       try { localStorage.removeItem(JOINING); localStorage.removeItem(INVITE); } catch { /* */ }
-      await feed.patch({ status: out.status, assessed: false, name: name.trim(), measurement: help });
+      await feed.patch({ status: out.status, assessed: false, name: name.trim(), measurement: help === true });
     } catch (e: any) { setError(e?.message ?? "That didn't work. Try again."); }
     setBusy(false);
   }
@@ -173,13 +174,18 @@ function Join() {
         <View style={s.helpCard}>
           <Text style={s.helpTitle}>It would help us out a lot</Text>
           <Text style={s.helpText}>Let Tavola note which screens you use and how long things take, so we know what to fix. Never what you type, your photos or anything about health. Turn it off any time in Profile.</Text>
-          <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: help }} onPress={() => setHelp(!help)} style={[s.checkRow, { marginTop: 4 }]}>
-            <View style={[s.box, { borderColor: C.mint }, help && { backgroundColor: C.mint }]}>{help && <Text style={[s.tick, { color: C.forest }]}>✓</Text>}</View>
-            <Text style={[s.checkText, { color: C.white, fontFamily: font.bodyBold }]}>I agree</Text>
-          </Pressable>
+          <View accessibilityRole="radiogroup" accessibilityLabel="Help improve Tavola" style={{ gap: 8, marginTop: 6 }}>
+            {([[true, "Yes, I'll help (thank you!!!)"], [false, "No thanks"]] as const).map(([v, l]) => (
+              <Pressable key={l} accessibilityRole="radio" accessibilityState={{ checked: help === v }} onPress={() => setHelp(v)}
+                style={[s.helpPick, help === v && { backgroundColor: C.mint, borderColor: C.mint }]}>
+                <Text style={[s.helpPickText, help === v && { color: C.forest }]}>{l}</Text>
+              </Pressable>
+            ))}
+          </View>
+          <Text style={[s.helpText, { fontSize: 13 }]}>Pick one to join. Either answer is fine.</Text>
         </View>
         {!!error && <Text style={s.error}>{error}</Text>}
-        <Btn label={busy ? "Joining…" : "Join the pilot"} disabled={!consent || !name.trim() || busy} onPress={join} />
+        <Btn label={busy ? "Joining…" : "Join the pilot"} disabled={!consent || help === null || !name.trim() || busy} onPress={join} />
       </View>
     </Screen>
   );
@@ -665,6 +671,8 @@ const s = StyleSheet.create({
   scaleDot: { width: 32, height: 32, borderRadius: 16, borderWidth: 2, borderColor: "#B9C9BF", backgroundColor: C.white },
   scaleText: { fontFamily: font.body, fontSize: 14, color: C.muted },
   helpCard: { backgroundColor: C.forest, borderRadius: 20, padding: 18, gap: 8 },
+  helpPick: { minHeight: 50, borderRadius: 25, borderWidth: 2, borderColor: C.mint, alignItems: "center", justifyContent: "center", paddingHorizontal: 14 },
+  helpPickText: { fontFamily: font.bodyBold, fontSize: 15.5, color: C.white },
   helpTitle: { fontFamily: font.display, fontSize: 19, color: C.white },
   helpText: { fontFamily: font.body, fontSize: 14, lineHeight: 20, color: C.sub },
   round: { width: 52, height: 52, borderRadius: 26, alignItems: "center", justifyContent: "center" },
