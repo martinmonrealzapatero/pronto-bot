@@ -1,0 +1,204 @@
+{
+ "dishes": {
+  "food_tempeh": {
+   "title": "tempeh",
+   "candidates": [
+    {
+     "id": 4930032,
+     "page": "https://pixabay.com/photos/tempeh-food-soybean-healthy-cook-4930032/",
+     "user": "mochawalk",
+     "tags": "tempeh, food, soybean, healthy, cook, cooking, traditional, indonesian, asian, nutrition, protein, tempeh, tempeh, tempeh, tempeh, tempeh",
+     "large": "https://pixabay.com/get/g5c5140dcfa87cf3b7f1e4e0bd98954367bbd079025b1286d68feceaeb07bc50c2ce8afa795a53e7b558108a2755c676db61e88a4f40a5b8907c7222a103e8386_1280.jpg",
+     "w": 5800,
+     "h": 3792,
+     "hash": "85833e957a3dc03d",
+     "query": "any:tempeh",
+     "source": "pixabay",
+     "licence": "Pixabay Content License",
+     "provider": "",
+     "cell": "1:tempeh"
+    }
+   ]
+  },
+  "food_scamorza": {
+   "title": "scamorza",
+   "candidates": [
+    {
+     "id": 20859,
+     "page": "https://pixabay.com/photos/cheese-cuisine-dairy-delicious-20859/",
+     "user": "PublicDomainPictures",
+     "tags": "cheese, smoked, scamorza, dairy, food, italian, cuisine, hanging, rope, round, orange, golden, gourmet, traditional, artisan, fresh, snack, ingredient, rustic, closeup",
+     "large": "https://pixabay.com/get/gaf1ba51be78c53a0975063a86fd9e68c2a03865da5ad890017dcff3d1c20e3f7d11b0f6b1c9e7a2423f352d6ccb82ad4_1280.jpg",
+     "w": 4604,
+     "h": 3069,
+     "hash": "a28fc7d11ff208e4",
+     "query": "any:scamorza",
+     "source": "pixabay",
+     "licence": "Pixabay Content License",
+     "provider": "",
+     "cell": "1:scamorza"
+    }
+   ]
+  },
+  "food_cottage_cheese": {
+   "title": "cottage cheese",
+   "candidates": [
+    {
+     "id": 3366480,
+     "page": "https://pixabay.com/photos/a-bowl-food-wood-table-3366480/",
+     "user": "Enotovyj",
+     "tags": "cottage-cheese, curd, dairy, bowl, ceramic, wooden-table, white, fresh, protein, breakfast, ingredient, homemade, rustic, close-up, healthy, nutrition, milk, soft, plain, food",
+     "large": "https://pixabay.com/get/g146b0a8884b56e02804b75e28eba507c92d8cc9e2c356e3e841231c4ea47b60016c38cbaff5a50dd8d76269b160d5f2b9dccf0ee7fe4ce2321308e55d38819e7_1280.jpg",
+     "w": 4201,
+     "h": 2806,
+     "hash": "9ada6d2dc4719326",
+     "query": "any:cottage cheese",
+     "source": "pixabay",
+     "licence": "Pixabay Content License",
+     "provider": "",
+     "cell": "1:cottage_cheese"
+    }
+   ]
+  },
+  "food_cuttlefish": {
+   "title": "cuttlefish",
+   "candidates": [
+    {
+     "id": 1350819,
+     "page": "https://pixabay.com/photos/italy-naples-food-vendor-seafood-1350819/",
+     "user": "2427999",
+     "tags": "cuttlefish, squid, seafood, fishmonger, market, fresh, ice, cephalopod, mollusk, raw, whole, tentacle, mantle, marine, catch, wet, closeup, naples, italy, food, Naples, Italy, Campania",
+     "large": "https://pixabay.com/get/gb75c2f98d28b707dc356dcb452f9bf9ffe880f9f737c5dec8fbb43c6ebf0dc87bcb38d7197baa362a6f2b49d223f1af30cf0b116a1ef5a9dcf598136986dc637_1280.jpg",
+     "w": 5172,
+     "h": 3448,
+     "hash": "ed689ab1e41cd127",
+     "query": "any:cuttlefish market",
+     "source": "pixabay",
+     "licence": "Pixabay Content License",
+     "provider": "",
+     "cell": "1:cuttlefish"
+    }
+   ]
+  },
+  "food_octopus": {
+   "title": "octopus",
+   "candidates": [
+    {
+     "id": 315285,
+     "page": "https://pixabay.com/photos/octopus-frozen-food-seafood-raw-315285/",
+     "user": "PublicDomainPictures",
+     "tags": "octopus, seafood, raw, fresh, ice, tentacle, sucker, cephalopod, market, fishmonger, ingredient, cuisine, gastronomy, marine, saltwater, pink, closeup, whole, chilled, food",
+     "large": "https://pixabay.com/get/g143804fa3b2603070f6edd536cdf034bbc89f67c2e5ab5629bd9f2301f4cc6afedbf4683b339002a6fc3f65f80e332e4747bc6e429229e8442c091081cbda7e7_1280.jpg",
+     "w": 1920,
+     "h": 1440,
+     "hash": "d16b44264f71465f",
+     "query": "any:octopus raw market",
+     "source": "pixabay",
+     "licence": "Pixabay Content License",
+     "provider": "",
+     "cell": "1:octopus"
+    }
+   ]
+  },
+  "food_whole_chicken": {
+   "title": "whole chicken",
+   "candidates": [
+    {
+     "id": 6935865,
+     "page": "https://pixabay.com/photos/dressed-chicken-raw-food-chicken-6935865/",
+     "user": "panchenko_karyna",
+     "tags": "dressed chicken, raw, food, chicken, bird, fresh, vegetables, nature, leafy greens, spices, ingredients, tomatoes, pepper, lemon, rosemary, seasoning, herbs",
+     "large": "https://pixabay.com/get/g804478326fd93892f0a73b86ab723c52180c5e88d110eda567b80eb2d2c608eb0710341efaf7b37ae4b775d129b1750ec47ed5f3d61dcdcc9ee30ec9d6cd4758_1280.jpg",
+     "w": 4608,
+     "h": 3456,
+     "hash": "c88f25f576482367",
+     "query": "any:raw chicken whole",
+     "source": "pixabay",
+     "licence": "Pixabay Content License",
+     "provider": "",
+     "cell": "1:whole_chicken"
+    }
+   ]
+  },
+  "food_meat_skewers": {
+   "title": "meat skewers",
+   "candidates": [
+    {
+     "id": 7299677,
+     "page": "https://pixabay.com/photos/shashlik-meat-skewer-grilling-meal-7299677/",
+     "user": "RitaE",
+     "tags": "shashlik, meat skewer, grilling, meal, food, meat, dish, kitchen, spices, ingredients, raw, cuisine, shashlik, meat, meat, meat, meat, meat",
+     "large": "https://pixabay.com/get/gc893da095b9c483899766b01f88ce175190aa25f7f7dc180db1e54928d38ba23c6ebe1e44868323229f5574804dfabcabfc7a3c6a7078cadc47bf37daaa55563_1280.jpg",
+     "w": 6000,
+     "h": 3693,
+     "hash": "8f85066f304cfa5b",
+     "query": "any:shashlik raw",
+     "source": "pixabay",
+     "licence": "Pixabay Content License",
+     "provider": "",
+     "cell": "1:meat_skewers"
+    }
+   ]
+  },
+  "food_frankfurter": {
+   "title": "frankfurter",
+   "candidates": [
+    {
+     "id": 2314632,
+     "page": "https://pixabay.com/photos/sausage-hot-dog-power-2314632/",
+     "user": "Dgraph88",
+     "tags": "sausage, wiener, frankfurter, bun, bread, lettuce, spinach, tomato, parsley, fresh, food, meal, snack, ingredient, savory, protein, beige, green, red, closeup",
+     "large": "https://pixabay.com/get/g65f1c43c50943dd65bbcea1a3da269376b0a835b600015b2e677343d7766a43f359c7b734cec0ff86623fd1635254df0c1eb30ce86869ef8a2e77ca4fcc10b03_1280.jpg",
+     "w": 5472,
+     "h": 3648,
+     "hash": "be52c16cd368ca35",
+     "query": "any:frankfurter",
+     "source": "pixabay",
+     "licence": "Pixabay Content License",
+     "provider": "",
+     "cell": "1:frankfurter"
+    }
+   ]
+  },
+  "food_surimi": {
+   "title": "surimi",
+   "candidates": [
+    {
+     "id": 5418969,
+     "page": "https://pixabay.com/photos/crabsticks-food-imitation-meat-5418969/",
+     "user": "misskursovie2013",
+     "tags": "crabsticks, food, imitation meat, crabsticks, crabsticks, crabsticks, crabsticks, crabsticks, imitation meat, imitation meat, imitation meat",
+     "large": "https://pixabay.com/get/gffd29c21bc016e3f082c3fdf06b0dd0beb62f174c733f3b62519250460bf9e91844d5b34bb40c153878fcb5fdbf43ec9c083e50f6ba48a763b97e40c188b39a8_1280.jpg",
+     "w": 2938,
+     "h": 4803,
+     "hash": "a387f438d8e32db0",
+     "query": "any:surimi sticks",
+     "source": "pixabay",
+     "licence": "Pixabay Content License",
+     "provider": "",
+     "cell": "1:surimi"
+    }
+   ]
+  },
+  "food_primo_sale": {
+   "title": "primo sale",
+   "candidates": [
+    {
+     "id": 5368890,
+     "page": "https://pixabay.com/photos/paneer-indian-cheese-homemade-cheese-5368890/",
+     "user": "Azlin",
+     "tags": "paneer, cheese, Indian-cheese, homemade, fresh, dairy, curd, milk, vegetarian, protein, sliced, cutting-board, cheesecloth, kitchen, cooking, food-preparation, knife, herb, cilantro, Indian-cuisine",
+     "large": "https://pixabay.com/get/g5f003b9357c81d21e9ed63fcb7f53d2e72a9faf1535051e73b57ac03e61dcd1cb001ffb7080da3cd9dbb4dfc15a950c965b1970d5acf4db19c42c4a0b5f229cc_1280.jpg",
+     "w": 4000,
+     "h": 6000,
+     "hash": "8f9b654d1a384477",
+     "query": "any:paneer",
+     "source": "pixabay",
+     "licence": "Pixabay Content License",
+     "provider": "",
+     "cell": "1:primo_sale"
+    }
+   ]
+  }
+ }
+}

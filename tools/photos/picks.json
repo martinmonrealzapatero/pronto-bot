@@ -1,67 +1,81 @@
 {
- "candidates": "tools/photos/runs/20261218-1650/candidates.json",
+ "candidates": "tools/photos/runs/20261224-0150/candidates.json",
  "picks": {
-  "food_tuna_tin": {
-   "cell": "1:tuna_tin",
+  "food_tempeh": {
+   "cell": "1:tempeh",
    "reason": "clear"
   },
-  "food_pizza_dough": {
-   "cell": "1:pizza_dough",
+  "food_scamorza": {
+   "cell": "1:scamorza",
    "reason": "clear"
   },
-  "food_dry_pasta": {
-   "cell": "1:dry_pasta",
+  "food_cottage_cheese": {
+   "cell": "1:cottage_cheese",
    "reason": "clear"
   },
-  "food_pesto": {
-   "cell": "1:pesto",
+  "food_cuttlefish": {
+   "cell": "1:cuttlefish",
    "reason": "clear"
   },
-  "food_mustard": {
-   "cell": "1:mustard",
+  "food_octopus": {
+   "cell": "1:octopus",
    "reason": "clear"
   },
-  "food_cream": {
-   "cell": "2:cream",
-   "reason": "clear"
-  },
-  "food_bresaola": {
-   "cell": "2:bresaola",
-   "reason": "clear"
-  },
-  "food_passata": {
-   "cell": "2:passata",
-   "reason": "clear"
-  },
-  "food_stock": {
-   "cell": "2:stock",
-   "reason": "clear"
-  },
-  "food_tomato_paste": {
-   "cell": "2:tomato_paste",
-   "reason": "clear"
-  },
-  "food_vinegar": {
-   "cell": "2:vinegar",
-   "reason": "clear"
-  },
-  "food_soy_sauce": {
-   "cell": "3:soy_sauce",
-   "reason": "clear"
-  },
-  "food_mayonnaise": {
-   "cell": "3:mayonnaise",
+  "food_whole_chicken": {
+   "cell": "1:whole_chicken",
    "reason": "clear",
    "crop": [
-    0.46,
-    0.36,
+    0.18,
+    0,
     0.9,
-    0.95
+    1
    ]
   },
-  "food_breadcrumbs": {
-   "cell": "3:breadcrumbs",
+  "food_meat_skewers": {
+   "cell": "1:meat_skewers",
    "reason": "clear"
+  },
+  "food_frankfurter": {
+   "cell": "1:frankfurter",
+   "reason": "clear",
+   "crop": [
+    0.22,
+    0,
+    1,
+    0.97
+   ]
+  },
+  "food_surimi": {
+   "cell": "1:surimi",
+   "reason": "clear",
+   "crop": [
+    0,
+    0.08,
+    1,
+    0.7
+   ]
+  },
+  "food_primo_sale": {
+   "cell": "1:primo_sale",
+   "reason": "close",
+   "crop": [
+    0.12,
+    0.22,
+    1,
+    0.82
+   ]
+  },
+  "food_seitan": {
+   "cell": null,
+   "reason": "none fit"
+  },
+  "food_swordfish": {
+   "cell": null,
+   "reason": "none fit"
+  },
+  "food_rabbit": {
+   "cell": null,
+   "reason": "none fit"
   }
  }
 }
