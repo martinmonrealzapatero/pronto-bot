@@ -143,8 +143,15 @@ function Join() {
   const [help, setHelp] = useState<boolean | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  // Join can always be tapped; what's missing is said under it (Martin, 24 Dec). Every question
+  // needs an answer, and the line goes by itself once nothing is missing.
+  const [tried, setTried] = useState(false);
+  const open = !name.trim() || !waste || !deciding || help === null;
+  const missing = open && !consent ? "Make sure to answer each question and tick the privacy notice box."
+    : open ? "Make sure to answer each question." : !consent ? "Make sure to tick the privacy notice box." : "";
   async function join() {
-    if (help === null) return setError("One last thing: pick yes or no above.");
+    setTried(true);
+    if (missing) return;
     setBusy(true); setError("");
     try {
       const out = await call<{ status: string }>("join", {
@@ -177,15 +184,15 @@ function Join() {
           <Text style={s.helpText}>Let Tavola note which screens you use and how long things take, so we know what to fix. Never what you type, your photos or anything about health. Turn it off any time in Profile.</Text>
           <View accessibilityRole="radiogroup" accessibilityLabel="Help improve Tavola" style={{ gap: 8, marginTop: 6 }}>
             {([[true, "Yes, I'll help (thank you!!!)"], [false, "No thanks"]] as const).map(([v, l]) => (
-              <Pressable key={l} accessibilityRole="radio" accessibilityState={{ checked: help === v }} onPress={() => { setHelp(v); setError(""); }}
+              <Pressable key={l} accessibilityRole="radio" accessibilityState={{ checked: help === v }} onPress={() => setHelp(v)}
                 style={[s.helpPick, help === v && { backgroundColor: C.mint, borderColor: C.mint }]}>
                 <Text style={[s.helpPickText, help === v && { color: C.forest }]}>{l}</Text>
               </Pressable>
             ))}
           </View>
         </View>
-        {!!error && <Text style={s.error}>{error}</Text>}
-        <Btn label={busy ? "Joining…" : "Join the pilot"} disabled={!consent || !name.trim() || busy} onPress={join} />
+        <Btn label={busy ? "Joining…" : "Join the pilot"} disabled={busy} onPress={join} />
+        <View accessibilityLiveRegion="polite">{!!((tried && missing) || error) && <Text style={[s.error, { textAlign: "center" }]}>{(tried && missing) || error}</Text>}</View>
       </View>
     </Screen>
   );
