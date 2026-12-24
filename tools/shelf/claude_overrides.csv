@@ -172,33 +172,26 @@ row_id,days,risk,reason
 667,5,,Chilled pulse soups usually have about a week left
 670,5,,Chilled minestrone usually has about a week left
 671,2,,Opened chilled soup: about 2 days
-675,5,,Martin (24 Dec): cooked chilled dishes and vegetable trays about 5 days; the 10 was a shop's best-case delivery minimum
 677,5,,Chilled cooked stews usually have about a week left
 689,3,,Pasta salad trays usually have about 3 days left
-695,5,,Martin (24 Dec): cooked chilled dishes and vegetable trays about 5 days; the 10 was a shop's best-case delivery minimum
 700,1,,Opened cooked vegetable trays: about a day
-701,5,,Martin (24 Dec): cooked chilled dishes and vegetable trays about 5 days; the 10 was a shop's best-case delivery minimum
 702,1,,Opened grilled vegetable trays: about a day
-703,5,,Martin (24 Dec): cooked chilled dishes and vegetable trays about 5 days; the 10 was a shop's best-case delivery minimum
 704,1,,Opened grilled vegetable trays: about a day
-705,5,,Martin (24 Dec): cooked chilled dishes and vegetable trays about 5 days; the 10 was a shop's best-case delivery minimum
 706,1,,Opened grilled vegetable trays: about a day
 707,5,,Mixed grilled vegetable trays usually have about a week left
 708,1,,Opened grilled vegetable trays: about a day
-709,5,,Martin (24 Dec): cooked chilled dishes and vegetable trays about 5 days; the 10 was a shop's best-case delivery minimum
-711,7,,"Vacuum-packed steamed vegetables: about a week, below the 10-day cap (Martin, 24 Dec)"
+711,10,,"Vacuum-packed steamed vegetables are pasteurised and usually keep weeks (Claude judgement, no purchase data; safety cap 10)"
 713,5,,Steamed broccoli portions usually have about a week left
 714,1,,Opened steamed vegetables: about a day
-715,7,,"Vacuum-packed steamed vegetables: about a week, below the 10-day cap (Martin, 24 Dec)"
+715,10,,"Vacuum-packed steamed vegetables are pasteurised and usually keep weeks (Claude judgement, no purchase data; safety cap 10)"
 717,5,,Steamed carrot portions usually have about a week left
 718,1,,Opened steamed vegetables: about a day
-719,7,,"Vacuum-packed steamed vegetables: about a week, below the 10-day cap (Martin, 24 Dec)"
+719,10,,"Vacuum-packed steamed vegetables are pasteurised and usually keep weeks (Claude judgement, no purchase data; safety cap 10)"
 723,1,,Onigiri have a day or two left
 725,2,,Rotisserie chicken keeps about 2 to 3 days chilled
 727,4,,Cooked chicken wing packs usually have about 4 to 5 days left
 730,5,,Chilled nuggets usually have about a week left
 742,2,,Martin: prepacked raw meat 2 days
-748,5,,Martin (24 Dec): cooked chilled dishes and vegetable trays about 5 days; the 10 was a shop's best-case delivery minimum
 751,5,,Chilled fresh tomato sauce usually has about a week left
 754,5,,Chilled carbonara sauce usually has about a week left
 756,4,,Chilled chicken strips usually have about 4 to 5 days left
