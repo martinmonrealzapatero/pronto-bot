@@ -10,23 +10,23 @@ self.addEventListener("push", (event) => {
     icon: self.registration.scope + "icons/icon-192.png",
     tag: data.tag,
     renotify: true,
-    data: { url: data.url, kind: String(data.tag || "").replace(/^tavola-/, "") },
+    data: { url: data.url, style: data.style, kind: String(data.tag || "").replace(/^tavola-/, "") },
   }));
 });
 
 // The screen to open: only a path inside the app.
-const target = (url, kind) => {
+const target = (url, kind, style) => {
   const path = typeof url === "string" && /^\/[a-z]*$/.test(url) ? url.slice(1) : "";
   // Which kind of notification brought the person back (pilot measurement; the app
   // records it only for people who said yes, then removes it from the address).
-  const k = typeof kind === "string" && /^[a-z]{1,10}$/.test(kind) ? `?n=${kind}` : "";
+  const k = typeof kind === "string" && /^[a-z]{1,10}$/.test(kind) ? `?n=${kind}${typeof style === "string" && /^[a-z0-9]{1,20}$/.test(style) ? `&s=${style}` : ""}` : "";
   return self.registration.scope + path + k;
 };
 
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
   const d = event.notification.data || {};
-  const url = target(d.url, d.kind);
+  const url = target(d.url, d.kind, d.style);
   event.waitUntil(
     clients.matchAll({ type: "window", includeUncontrolled: true }).then((list) => {
       for (const c of list) {

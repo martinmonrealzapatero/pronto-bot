@@ -2,9 +2,9 @@
 // band, the "use it up" dish as the big photo, the fastest and something new beside
 // it, then "3 new ideas" and "Tweak". Each idea's job comes from the server
 // (dish-roles.ts). Not a tab: reached from Home.
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
-import { router } from "expo-router";
+import { router, useFocusEffect } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Dish, lastAskFor, useDishes } from "../lib/dishes";
 import { DishPicture } from "../lib/DishPicture";
@@ -32,7 +32,13 @@ export default function Dishes() {
   const [tweak, setTweak] = useState(false);
   const [chips, setChips] = useState<string[]>([]);
   const [words, setWords] = useState("");
-  useEffect(() => { if (!d.loaded) d.load().catch(() => {}); }, []);
+  // From the notification: its dish shows at once, and Pronto makes two more now, not before
+  // (Martin, 24 Dec: no AI cost for a notification nobody opens).
+  const starter = !!d.dishes?.starter || d.completing;
+  // The saved copy may be from before the notification: look again, then ask.
+  const [fresh, setFresh] = useState(false);
+  useFocusEffect(useCallback(() => { d.load().catch(() => {}).finally(() => setFresh(true)); return () => setFresh(false); }, []));
+  useEffect(() => { if (fresh && d.dishes?.starter && !d.completing && !d.completeError) d.complete(); }, [fresh, d.dishes?.starter]);
   const list = d.dishes?.options ?? [];
   const order = (d.dishes?.order ?? list.map((o) => o.n)).map((n) => list.find((o) => o.n === n)).filter(Boolean) as Dish[];
   const [hero, ...rest] = order.length ? order : list;
@@ -105,7 +111,22 @@ export default function Dishes() {
                 ))}
               </View>
 
-              <View style={s.buttons}>
+              {starter && (
+                <View style={s.pair} accessibilityLiveRegion="polite">
+                  {d.completeError ? (
+                    <View style={[s.wait, { gap: space(2) }]}>
+                      <Text style={s.waitText}>{d.completeError}</Text>
+                      <Pressable accessibilityRole="button" onPress={d.complete} style={({ focused }: any) => [{ minHeight: 44, justifyContent: "center" }, ring(focused)]}>
+                        <Text style={[s.waitText, { color: color.mint, fontFamily: font.bodyBold }]}>Try again</Text>
+                      </Pressable>
+                    </View>
+                  ) : (
+                    <><View style={s.wait}><Busy label="Two more on the way…" on="cream" /></View><View style={s.wait} importantForAccessibility="no" /></>
+                  )}
+                </View>
+              )}
+
+              {!starter && <View style={s.buttons}>
                 <Pressable accessibilityRole="button" accessibilityLabel="3 new ideas" onPress={() => more("new")}
                   style={({ pressed, focused }: any) => [s.btn, s.btnDark, pressed && { opacity: 0.85 }, ring(focused)]}>
                   <Text style={[s.btnText, { color: "#F3F7F1" }]}>3 new ideas</Text>
@@ -114,7 +135,7 @@ export default function Dishes() {
                   style={({ pressed, focused }: any) => [s.btn, s.btnLine, pressed && { opacity: 0.85 }, ring(focused)]}>
                   <Text style={[s.btnText, { color: BAND }]}>⚙︎  Tweak</Text>
                 </Pressable>
-              </View>
+              </View>}
             </View>
           )}
         </View>
@@ -180,6 +201,8 @@ const s = StyleSheet.create({
   big: { height: 330, borderRadius: 26, overflow: "hidden" },
   pair: { flexDirection: "row", gap: space(3) },
   small: { flex: 1, height: 236, borderRadius: 22, overflow: "hidden" },
+  wait: { flex: 1, height: 236, borderRadius: 22, backgroundColor: "#E4F4EA", alignItems: "center", justifyContent: "center", padding: space(3) },
+  waitText: { fontFamily: font.body, fontSize: size.s, color: BAND, textAlign: "center" },
   words: { position: "absolute", left: space(4), right: space(4), bottom: space(4), gap: 2 },
   bigTitle: { fontFamily: font.display, fontSize: 28, lineHeight: 32, color: "#FFFFFF" },
   sub: { fontFamily: font.body, fontSize: size.s, color: "#E4F4EA" },

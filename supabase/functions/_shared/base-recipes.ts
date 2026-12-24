@@ -30,6 +30,7 @@ export type BaseAsk = {
   day: string; // YYYY-MM-DD, so ties rotate from day to day
   skip?: (r: BaseRecipe) => boolean; // dishes they gave 1 star (taste.ts)
   boost?: (r: BaseRecipe) => number; // how they rated it and dishes like it (taste.ts)
+  exact?: boolean; // only dishes they have the real foods for: no stand-ins, nothing missing
   need?: Need | null; // how they feel, as a style of food (feeling.ts)
 };
 export type StandIn = { key: string; index: number; by: string };
@@ -140,7 +141,9 @@ export const foodLabel = (key: string) => LABEL.get(key) ?? key.replace(/_/g, " 
 // one word per allergen it lists (so a gluten allergy blocks a recipe tagged gluten).
 export function recipeText(r: BaseRecipe, allergenWord: (tag: string) => string): string {
   return [r.title, ...r.foods.map(foodLabel), ...r.foods.map((f) => f.replace(/_/g, " ")), ...r.extras, ...r.steps,
-    ...r.allergens.map(allergenWord)].join(" ; ");
+    ...r.allergens.map(allergenWord),
+    // Tagged spicy in the cookbook: out for people who don't eat spicy food, whatever its name (24 Dec).
+    ...(r.moods?.includes("spicy") ? ["spicy"] : [])].join(" ; ");
 }
 
 // "something Thai", "Middle Eastern", "Asian": cuisines named in the request.
@@ -229,6 +232,7 @@ export function pickBase(recipes: BaseRecipe[], kitchen: KitchenFood[], ask: Bas
       if (at.length) { standIns.push({ key: f, ...at[0] }); used.add(at[0].index); } else missing.push(f);
     }
     if (missing.length > (ask.allowBuying ? 2 : 1)) continue;
+    if (ask.exact && (missing.length || standIns.length)) continue;
 
     let score = 0;
     for (const h of real) {

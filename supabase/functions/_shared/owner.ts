@@ -92,7 +92,8 @@ async function personalTables(): Promise<string[]> {
 export async function exportData(pid: string): Promise<string> {
   const out: Record<string, unknown> = {};
   const [p] = await sql`select * from participants where id = ${pid}`;
-  out.participant = p;
+  // The quick taste answers are kept encrypted: readable in the person's own copy.
+  out.participant = p ? { ...p, tastes: JSON.parse((await decrypt(p.tastes).catch(() => null)) ?? "null") } : p;
   for (const table of await personalTables()) {
     const rows = await sql`select * from ${sql(table)} where participant_id = ${pid}`;
     out[table] = await Promise.all(rows.map(async (r) => {

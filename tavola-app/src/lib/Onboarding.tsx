@@ -139,17 +139,26 @@ function Join() {
   const [waste, setWaste] = useState("");
   const [deciding, setDeciding] = useState("");
   const [consent, setConsent] = useState(false);
-  const [help, setHelp] = useState(false);
+  // Measurement: yes or no must be picked, either one lets them in (Martin, 24 Dec).
+  const [help, setHelp] = useState<boolean | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  // Join can always be tapped; what's missing is said under it (Martin, 24 Dec). Every question
+  // needs an answer, and the line goes by itself once nothing is missing.
+  const [tried, setTried] = useState(false);
+  const open = !name.trim() || !waste || !deciding || help === null;
+  const missing = open && !consent ? "Make sure to answer each question and tick the privacy notice box."
+    : open ? "Make sure to answer each question." : !consent ? "Make sure to tick the privacy notice box." : "";
   async function join() {
+    setTried(true);
+    if (missing) return;
     setBusy(true); setError("");
     try {
       const out = await call<{ status: string }>("join", {
-        name: name.trim(), country: who.country, invite, consent, measurement: help, pain_waste: waste || null, pain_deciding: deciding || null,
+        name: name.trim(), country: who.country, invite, consent, measurement: help === true, pain_waste: waste || null, pain_deciding: deciding || null,
       });
       try { localStorage.removeItem(JOINING); localStorage.removeItem(INVITE); } catch { /* */ }
-      await feed.patch({ status: out.status, assessed: false, name: name.trim(), measurement: help });
+      await feed.patch({ status: out.status, assessed: false, name: name.trim(), measurement: help === true });
     } catch (e: any) { setError(e?.message ?? "That didn't work. Try again."); }
     setBusy(false);
   }
@@ -173,13 +182,17 @@ function Join() {
         <View style={s.helpCard}>
           <Text style={s.helpTitle}>It would help us out a lot</Text>
           <Text style={s.helpText}>Let Tavola note which screens you use and how long things take, so we know what to fix. Never what you type, your photos or anything about health. Turn it off any time in Profile.</Text>
-          <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: help }} onPress={() => setHelp(!help)} style={[s.checkRow, { marginTop: 4 }]}>
-            <View style={[s.box, { borderColor: C.mint }, help && { backgroundColor: C.mint }]}>{help && <Text style={[s.tick, { color: C.forest }]}>✓</Text>}</View>
-            <Text style={[s.checkText, { color: C.white, fontFamily: font.bodyBold }]}>I agree</Text>
-          </Pressable>
+          <View accessibilityRole="radiogroup" accessibilityLabel="Help improve Tavola" style={{ gap: 8, marginTop: 6 }}>
+            {([[true, "Yes, I'll help (thank you!!!)"], [false, "No thanks"]] as const).map(([v, l]) => (
+              <Pressable key={l} accessibilityRole="radio" accessibilityState={{ checked: help === v }} onPress={() => setHelp(v)}
+                style={[s.helpPick, help === v && { backgroundColor: C.mint, borderColor: C.mint }]}>
+                <Text style={[s.helpPickText, help === v && { color: C.forest }]}>{l}</Text>
+              </Pressable>
+            ))}
+          </View>
         </View>
-        {!!error && <Text style={s.error}>{error}</Text>}
-        <Btn label={busy ? "Joining…" : "Join the pilot"} disabled={!consent || !name.trim() || busy} onPress={join} />
+        <Btn label={busy ? "Joining…" : "Join the pilot"} disabled={busy} onPress={join} />
+        <View accessibilityLiveRegion="polite">{!!((tried && missing) || error) && <Text style={[s.error, { textAlign: "center" }]}>{(tried && missing) || error}</Text>}</View>
       </View>
     </Screen>
   );
@@ -205,7 +218,8 @@ const CUISINES: [string, string, string, string][] = [
   ["latin_american", "Latin American", "Mexican, Peruvian, Brazilian…", "chicken_tinga_tacos"], ["middle_east_africa", "Middle East and Africa", "Lebanese, Persian, Moroccan…", "hummus_with_meat"],
 ];
 const DIETS: [string, string][] = [["everything", "Everything"], ["vegetarian", "Vegetarian"], ["vegan", "Vegan"], ["pescatarian", "Pescatarian"]];
-const DISLIKES: [string, string][] = [["anchovies", "Anchovies"], ["spicy", "Spicy food"], ["sardines", "Sardines"], ["tofu", "Tofu"], ["squid_octopus", "Squid, octopus"], ["olives", "Olives"]];
+// Types of food, not single ones (Martin, 24 Dec): each one tells Pronto more about a taste.
+const DISLIKES: [string, string][] = [["spicy", "Spicy food"], ["fish", "Fish"], ["seafood", "Seafood"], ["strong_cheese", "Strong cheeses"], ["mushrooms", "Mushrooms"], ["pulses", "Beans, lentils"]];
 const ALLERGENS: [string, string][] = [["gluten", "Gluten"], ["milk", "Milk or lactose"], ["eggs", "Eggs"], ["peanuts", "Peanuts"], ["tree_nuts", "Tree nuts"], ["soy", "Soy"], ["fish", "Fish"], ["crustaceans", "Shellfish"], ["molluscs", "Molluscs"], ["sesame", "Sesame"], ["celery", "Celery"], ["mustard", "Mustard"], ["sulphites", "Sulphites"], ["lupin", "Lupin"]];
 const GOALS: [string, string, string][] = [["less_thinking", "Less thinking", "Know what to cook without deciding"], ["healthier", "Eating healthier", "More veg, more balanced meals"], ["saving", "Saving money", "Use what you buy, buy less"], ["less_waste", "Wasting less food", "Nothing goes off in the fridge"]];
 const META = [
@@ -222,11 +236,11 @@ const LAST = META.length;
 
 type A = {
   people: number; share: number; evenings: number[]; lunch: string; minutes: number; feel: number; tools: string[]; basics: string[]; cuisines: string[];
-  diet: string; typed: string[]; dislikes: string[]; allergic: boolean; allergies: string[]; health_consent: boolean; goals: string[];
+  diet: string; typed: string[]; dislikes: string[]; spicy: "never" | "little"; allergic: boolean; allergies: string[]; health_consent: boolean; goals: string[];
 };
 const START: A = {
   people: 1, share: 0, evenings: [0, 1, 2, 3, 4], lunch: "out", minutes: 30, feel: 1, tools: ["hob"], basics: ["olive_oil", "salt_pepper"], cuisines: [],
-  diet: "everything", typed: [], dislikes: [], allergic: false, allergies: [], health_consent: false, goals: [],
+  diet: "everything", typed: [], dislikes: [], spicy: "never", allergic: false, allergies: [], health_consent: false, goals: [],
 };
 const toggle = (list: string[] | number[], v: any, max = 99) => (list as any[]).includes(v) ? (list as any[]).filter((x) => x !== v) : [...(list as any[]), v].slice(-max);
 
@@ -426,14 +440,21 @@ function Assessment({ onChef, onClose }: { onChef: (c: { key: string; name: stri
                 ))}
               </View>
             )}
-            <Text style={[s.muted, { fontSize: 13 }]}>Or tick the ones people dislike most:</Text>
+            <Text style={[s.muted, { fontSize: 13 }]}>Or tick a whole type of food:</Text>
             <View style={s.grid2}>
               {DISLIKES.map(([k, l]) => (
-                <Pressable key={k} accessibilityRole="checkbox" accessibilityState={{ checked: a.dislikes.includes(k) }} onPress={() => set({ dislikes: toggle(a.dislikes, k) as string[] })} style={s.checkRow}>
+                <Pressable key={k} accessibilityRole="checkbox" accessibilityState={{ checked: a.dislikes.includes(k) }} onPress={() => set({ dislikes: toggle(a.dislikes, k) as string[] })} style={[s.checkRow, { flexGrow: 1, flexBasis: "45%" }]}>
                   <Check on={a.dislikes.includes(k)} /><Text style={s.checkText}>{l}</Text>
                 </Pressable>
               ))}
             </View>
+            {a.dislikes.includes("spicy") && (
+              <View style={s.segment} accessibilityRole="radiogroup" accessibilityLabel="Spicy food">
+                {([["never", "Never spicy"], ["little", "A little is fine"]] as const).map(([k, l]) => (
+                  <Pressable key={k} accessibilityRole="radio" accessibilityState={{ checked: a.spicy === k }} onPress={() => set({ spicy: k })} style={[s.segItem, a.spicy === k && { backgroundColor: C.forest }]}><Text style={[s.segText, a.spicy === k && { color: C.white }]}>{l}</Text></Pressable>
+                ))}
+              </View>
+            )}
             <View style={s.divider} />
             <Text style={s.label}>Any allergies or intolerances?</Text>
             <View style={s.segment}>
@@ -657,6 +678,8 @@ const s = StyleSheet.create({
   scaleDot: { width: 32, height: 32, borderRadius: 16, borderWidth: 2, borderColor: "#B9C9BF", backgroundColor: C.white },
   scaleText: { fontFamily: font.body, fontSize: 14, color: C.muted },
   helpCard: { backgroundColor: C.forest, borderRadius: 20, padding: 18, gap: 8 },
+  helpPick: { minHeight: 50, borderRadius: 25, borderWidth: 2, borderColor: C.mint, alignItems: "center", justifyContent: "center", paddingHorizontal: 14 },
+  helpPickText: { fontFamily: font.bodyBold, fontSize: 15.5, color: C.white },
   helpTitle: { fontFamily: font.display, fontSize: 19, color: C.white },
   helpText: { fontFamily: font.body, fontSize: 14, lineHeight: 20, color: C.sub },
   round: { width: 52, height: 52, borderRadius: 26, alignItems: "center", justifyContent: "center" },

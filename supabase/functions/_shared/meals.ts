@@ -14,18 +14,22 @@ import { logEvent } from "./events.ts";
 import { moveOpenedToFridge } from "./opened.ts";
 import { defrostCandidate } from "./freezer.ts";
 import { T } from "./texts.ts";
-import { allergenWords, blocklist, isBlocked } from "./safety.ts";
+import { allergenWords, blocklist, isBlocked, littleHeat } from "./safety.ts";
+import { HOT_POINTS, isHot } from "./dislikes.ts";
+import { mealPush, type PushDish } from "./meal-push.ts";
+import { quickTastePoints, withTastes, type Tastes } from "./quick-taste.ts";
+import { decrypt } from "./crypto.ts";
 import { portionsLeft, recipeUses, stockQuestion, useUp } from "./stock.ts";
 import { beliefs, ideasCheck, missingButton, questionBudget } from "./belief.ts";
 import { dueSoon, expiryLine } from "./expiry.ts";
-import { withPush } from "./app-channel.ts";
-import { ideasPush } from "./push-text.ts";
+import { isAppChat, withPush } from "./app-channel.ts";
+import { ideasPush, type Push } from "./push-text.ts";
 import { byWhen, shortName } from "./fridge-view.ts";
 import { logError } from "./log.ts";
 import { planFor, planLine, today } from "./plan.ts";
 import { daysUntil, type Plan } from "./plan-core.ts";
 import { freezeButtons } from "./freezer.ts";
-import { baseLines, cuisinesAsked, pickBase, skeletonLines, type BaseRecipe } from "./base-recipes.ts";
+import { baseLines, cuisinesAsked, pickBase, skeletonLines, type BaseAsk, type BasePick, type BaseRecipe } from "./base-recipes.ts";
 import { BRIEF, fitsNeed, namesFeeling, needOf, quietReason } from "./feeling.ts";
 import { asksForDish, comesBack, isOut as tasteOut, learn, likes, ratingOf, sameDish, tasteLines, tastePoints, type Rated } from "./taste.ts";
 import { choose, lovedCuisines, needs as scoringNeeds, scoringFrom, withGoals, type Answers, type Candidate, type Context, type PastMeal, type Tags, balanceScore } from "./scoring.ts";
@@ -45,6 +49,7 @@ type Option = {
   // Scoring facts (meal-scoring design, Martin 2 Dec), kept with the suggestion for the week's memory.
   kind?: string; cuisine?: string; tags?: Tags; balance?: number; use_today?: boolean; score?: number;
   base?: string; // id of the cookbook recipe it was built on, if any
+  starter?: boolean; // the one dish of a notification, picked in code; two more are made when it is opened
   english?: string; // a few plain English words for a dish named in another language
 };
 type RawOption = {
@@ -160,6 +165,8 @@ export async function sendIdeas(
     request?: string; scheduled?: boolean; servings?: number; minutes?: number; longer?: boolean;
     avoid?: string[]; allowBuying?: boolean; tomorrow?: boolean; lead?: string;
     mood?: "anything" | "quick" | "light" | "custom";
+    // The dish of the notification they opened: it stays first and two more join it (24 Dec).
+    complete?: { id: string; first: Option };
   } = {},
 ): Promise<boolean> {
   const chatId = p.telegram_chat_id;
@@ -265,7 +272,16 @@ export async function sendIdeas(
   // The onboarding answers (24 Dec): cuisines they love, how they feel about cooking, and their goals.
   const answers: Answers = (await sql`select assessment from participants where id = ${p.id}`.catch(() => [] as any[]))[0]?.assessment ?? {};
   const loved = lovedCuisines(answers.cuisines);
-  const scoring = withGoals(scoringFrom((await sql`select scoring from settings limit 1`.catch(() => [] as any[]))[0]?.scoring), answers.goals);
+  // The quick taste answers and "a little spice is fine" (24 Dec): used here in code, never sent to the AI.
+  const tastesNow: Tastes = await tastesOf(p.id);
+  const mild = await littleHeat(p.id).catch(() => false);
+  const extraPoints = (x: { title: string; kind?: string; tags?: Tags }, moods?: string[]) =>
+    (mild && isHot(x.title, moods) ? HOT_POINTS : 0) + (specific ? 0 : quickTastePoints(tastesNow, x));
+  const base0 = withTastes(withGoals(scoringFrom((await sql`select scoring from settings limit 1`.catch(() => [] as any[]))[0]?.scoring), answers.goals), tastesNow);
+  // Only two more are needed next to a dish already chosen, so fewer are asked for.
+  const first0 = opts.complete?.first;
+  const keep = first0 && first0.item_ids.every((id) => safe.some((i) => i.id === id)) ? first0 : null;
+  const scoring = keep ? { ...base0, candidates: Math.min(4, base0.candidates) } : base0;
   const week = await weekMemory(p.id);
   const mood = opts.mood ?? (opts.request ? "custom" : "anything");
   const dayNow = new Intl.DateTimeFormat("en-GB", { timeZone: tz, weekday: "short" }).format(new Date());
@@ -274,13 +290,14 @@ export async function sendIdeas(
   const specific = !!opts.request && (askedFor.length > 0 || asksForDish(opts.request)
     || cuisinesAsked(opts.request, [...new Set((await loadCookbook()).map((r) => r.cuisine))]).list.length > 0);
   const lately = specific ? [] : week.meals;
+  const moodsOf = new Map((await loadCookbook()).map((r) => [r.id, r.moods]));
   const ctx: Context = {
     urgentDays: safe.filter((i) => !i.is_staple && !["pantry", "drink"].includes(i.food_group)).map((i) => daysLeft(i.est_use_by, tz)),
     week: week.meals, mood, typedRequest: mood === "custom",
     weekend: dayNow === "Sat" || dayNow === "Sun",
     lazy: /\b(lazy|tired|exhausted|stanc[oa]|pigro)\b/i.test(opts.request ?? ""),
     favourites: favourites.map((f) => f.toLowerCase()), cooked: week.cooked, limit: minutes,
-    taste: (x) => tastePoints(taste, x, minutes, lately),
+    taste: (x) => tastePoints(taste, x, minutes, lately) + extraPoints(x, moodsOf.get(x.base ?? "")),
     loved, feel: answers.feel, ratings: taste.rated.length,
     specific,
     // Ratings steer; unless they ask for something specific, one idea always comes from outside what they usually like.
@@ -292,20 +309,30 @@ export async function sendIdeas(
   // Base recipes from the cookbook as inspiration (meal-scoring design, section 5): picked in
   // code from the safe foods only, with the blocklist and refusals applied to each recipe.
   const day = new Intl.DateTimeFormat("en-CA", { timeZone: tz }).format(new Date());
-  let basePicks = pickBase(await loadCookbook(), safe.map((i) => ({
+  const kitchenNow = safe.map((i) => ({
     name: i.name, food_group: i.food_group, days: i.is_staple ? null : daysLeft(i.est_use_by, tz), staple: i.is_staple,
-  })), {
+  }));
+  const baseAsk: BaseAsk = {
     slot, minutes, request: opts.request ?? "", mood, allowBuying: !!opts.allowBuying,
     avoidTitles: [...recent.map((r) => String(r.dish_name)), ...shown, ...(opts.avoid ?? []),
       // A dish they liked may come back after a week; other cooked dishes stay out as before.
       ...week.cooked.filter((t) => !comesBack(taste, { title: t }))],
     skip: (r) => tasteOut(taste, { title: r.title, base: r.id }),
     boost: (r) => (!specific && loved.includes(r.cuisine) ? 2 : 0) + tastePoints(taste, { title: r.title, base: r.id, kind: r.kind, cuisine: r.cuisine, minutes: r.minutes, difficulty: r.difficulty,
-      tags: { veg: r.veg ?? 0, protein: r.protein ?? "none", carb: r.carb ?? "refined", fried: !!r.fried, rich: !!r.rich } }, minutes, lately) / 4,
+      tags: recipeTags(r) }, minutes, lately) / 4 + extraPoints({ title: r.title, kind: r.kind, tags: recipeTags(r) }, r.moods) / 4,
     isOut: (t) => isBlocked(t, blocked) || (refused.length > 0 && mentionsRefused(t, refused)),
     allergenWord: (tag) => allergenWords(tag)[0] ?? tag,
     day, need: feltNeed,
-  });
+  };
+  // The scheduled idea (Martin, 24 Dec): one dish picked from the cookbook in code, with no AI
+  // call. The other two are only made when the person opens it.
+  if (opts.scheduled && isAppChat(chatId)) {
+    return await sendStarter(p, slot, servings, tz, {
+      picks: pickBase(await loadCookbook(), kitchenNow, { ...baseAsk, exact: true }, 40), safe, unsureIds, planIds, plan, urgent, ctx, scoring, taste,
+      today: todayFoods, basics: ((answers as { basics?: string[] }).basics ?? []),
+    });
+  }
+  let basePicks = pickBase(await loadCookbook(), kitchenNow, baseAsk);
   // When they asked about a food, only recipes that use it.
   if (askedFor.length) basePicks = basePicks.filter((b) => b.have.some((h) => askedIds.has(safe[h.index]?.id)));
   const baseIds = new Set(basePicks.map((b) => b.recipe.id));
@@ -338,6 +365,7 @@ export async function sendIdeas(
     refused.length ? `They don't want: ${refused.join(", ")}. No idea may contain it, not even as a small side; this beats the plan.` : "",
     askedFor.length ? `They asked about ${askedFor.map((i) => shortName(i.name).toLowerCase()).join(", ")}: every idea uses at least one of these (list it in item_ids), not all of them.` : "",
     opts.longer ? "They have more time today: dishes that take longer (oven, slow-cooked, homemade) are welcome." : "",
+    keep ? `Already chosen: ${keep.title} (${(keep.kind ?? "dish").replace(/_/g, " ")}). Suggest different kinds of dish to go next to it.` : "",
     opts.avoid?.length ? `Do not suggest these dishes again: ${opts.avoid.join(", ")}.` : "",
     opts.allowBuying
       ? "Buying is allowed: each meal may add up to 3 foods to buy (to_buy), each with one short line on why it makes the meal better. The main ingredients still come from the list."
@@ -387,7 +415,8 @@ export async function sendIdeas(
   if (planIds.size) {
     const onPlan = options.filter((o) => o.item_ids.some((id) => planIds.has(id)));
     if (onPlan.length < options.length) await logEvent(p.id, "ideas_off_plan", { kept: onPlan.length, of: options.length });
-    if (onPlan.length) options = onPlan;
+    // Next to a dish already chosen (it follows the plan), two others matter more than the plan.
+    if (keep ? onPlan.length >= 2 : onPlan.length) options = onPlan;
   }
   // Ideas with the food they asked about come first, and if some do, only those
   // (Martin's panel: "ideas with rocket" gave lasagne without rocket).
@@ -415,10 +444,12 @@ export async function sendIdeas(
   // If scoring ever fails, the ideas still go out in the model's order (within the time limit).
   let res: ReturnType<typeof choose<(Option & Candidate)>>;
   try {
-    res = choose(cands, ctx, 3, scoring);
+    const others = keep ? cands.filter((x) => !sameDish(x, keep)) : cands;
+    const unlike = keep ? others.filter((x) => x.kind !== keep.kind) : others;
+    res = choose(unlike.length >= 2 ? unlike : others, ctx, keep ? 2 : 3, scoring);
   } catch (e) {
     logError("scoring", e);
-    res = { picked: cands.filter((x) => x.minutes <= minutes).slice(0, 3).map((x) => ({ ...x, score: 0, usesToday: false })), dropped: [] };
+    res = { picked: cands.filter((x) => x.minutes <= minutes).slice(0, keep ? 2 : 3).map((x) => ({ ...x, score: 0, usesToday: false })), dropped: [] };
   }
   const { picked, dropped } = res;
   await logEvent(p.id, "ideas_scored", {
@@ -444,10 +475,87 @@ export async function sendIdeas(
     const unsure = safe.filter((i) => o.item_ids.includes(i.id) && unsureIds.has(i.id)).map((i) => shortName(i.name).toLowerCase());
     if (unsure.length) o.hedge = T.ifStillHave(unsure.join(" and the "));
   }
-  const sent = await sendOptions(p, slot, servings, tz, chosen, urgent, !!opts.request, !!opts.scheduled, !!opts.tomorrow, opts.lead, plan);
+  const sent = await sendOptions(p, slot, servings, tz, chosen, urgent, !!opts.request, !!opts.scheduled, !!opts.tomorrow, opts.lead, plan,
+    keep && opts.complete ? { into: opts.complete.id, first: keep } : {});
   const usedFrozen = frozenAsked.filter((i) => chosen.some((o) => o.item_ids.includes(i.id)));
   if (usedFrozen.length) await sendMessage(p.telegram_chat_id, T.askedFrozen(usedFrozen.map((i) => shortName(i.name).toLowerCase()).join(" and ")));
   return sent;
+}
+
+const recipeTags = (r: BaseRecipe): Tags => ({ veg: (r.veg ?? 0) as Tags["veg"], protein: (r.protein ?? "none") as Tags["protein"],
+  carb: (r.carb ?? "refined") as Tags["carb"], fried: !!r.fried, rich: !!r.rich });
+
+// Their quick taste answers (quick-taste.ts), kept encrypted.
+export async function tastesOf(pid: string): Promise<Tastes> {
+  try {
+    const [r] = await sql`select tastes from participants where id = ${pid}`;
+    return JSON.parse((await decrypt(r?.tastes)) ?? "{}");
+  } catch (e) { logError("tastes", e); return {}; }
+}
+
+// The dish of the lunch or dinner notification (Martin, 24 Dec): the best cookbook dish for
+// what they have, by the same rules and scoring as every idea, and no AI call. When none fits,
+// a short question instead of a dish. Allergies, diet and dislikes were applied in pickBase.
+const STARTER_EMOJI: Record<string, string> = { soup: "🍲", stew: "🍲", curry: "🍛", salad: "🥗", pasta: "🍝", filled_pasta: "🍝", gnocchi: "🍝", noodles: "🍜", rice: "🍚", risotto: "🍚",
+  eggs: "🍳", omelette: "🍳", toast: "🍞", sandwich: "🥪", wrap: "🌯", tacos: "🌮", pizza: "🍕", fish_plate: "🐟", burger: "🍔", bowl: "🥣", stir_fry: "🥘" };
+// What counts as at home without being on a list.
+const ALWAYS = /^(salt|pepper|black pepper|olive oil|oil|water|salt and pepper)$/i;
+const DRY_SPICES = /^(cumin|oregano|paprika|smoked paprika|sweet paprika|cinnamon|turmeric|curry powder|thyme|garam masala)$/i;
+async function sendStarter(p: P, slot: Slot, servings: number, tz: string, o: {
+  picks: BasePick[]; safe: Item[]; unsureIds: Set<string>; planIds: Set<string>; plan: Plan | null; urgent: Item | null;
+  ctx: Context; scoring: ReturnType<typeof scoringFrom>; taste: ReturnType<typeof learn>; today: Item[]; basics: string[];
+}): Promise<boolean> {
+  const name = (i: Item) => shortName(i.name).toLowerCase();
+  const recent = (await sql`select props->>'style' as style from events where participant_id = ${p.id} and event in ('daily_sent', 'ideas_nudge')
+    and props ? 'style' order by at desc limit 6`).map((r) => String(r.style));
+  const seed = `${p.id}:${slot}:${today(tz)}`;
+  const ask = { slot: slot === "lunch" ? "lunch" as const : "dinner" as const, today: o.today.map(name), recent, seed };
+
+  let cands = o.picks.map((b) => {
+    const used = [...new Set(b.have.map((h) => h.index))].map((n) => o.safe[n]);
+    const fresh = used.filter((i) => !i.is_staple && !["pantry", "drink"].includes(i.food_group));
+    return { pick: b, used, title: b.recipe.title, minutes: b.recipe.minutes, kind: b.recipe.kind, cuisine: b.recipe.cuisine, base: b.recipe.id,
+      difficulty: b.recipe.difficulty, tags: recipeTags(b.recipe), main: (fresh[0] ?? used[0]).id,
+      foodsDays: used.map((i) => i.is_staple ? null : daysLeft(i.est_use_by, tz)) };
+  });
+  // Tonight's food from the week's plan first, as for every idea.
+  if (o.planIds.size && cands.some((c) => c.used.some((i) => o.planIds.has(i.id)))) cands = cands.filter((c) => c.used.some((i) => o.planIds.has(i.id)));
+  // Not a dish a notification already offered in the last 10 days, while there are others.
+  const offered = new Set((await sql`select options->0->>'base' as base from suggestions where participant_id = ${p.id}
+    and options->0 ? 'starter' and sent_at > now() - interval '10 days'`).map((r) => String(r.base)));
+  if (cands.some((c) => !offered.has(c.base))) cands = cands.filter((c) => !offered.has(c.base));
+  // One dish: the best one, without the "one of three is balanced" promise, which the next two keep.
+  const best = cands.length ? choose(cands, o.ctx, 1, { ...o.scoring, balancedMin: 0 }).picked[0] : undefined;
+  if (!best) {
+    const n = mealPush({ ...ask, dish: null });
+    await logEvent(p.id, "ideas_nudge", { slot, style: n.style });
+    await withPush({ kind: "ideas", title: n.title, body: n.body, style: n.style, url: "/" }, () => sendMessage(p.telegram_chat_id, `<b>${escapeHtml(n.title)}</b>\n${escapeHtml(n.body)}`, undefined, true));
+    return true;
+  }
+  const byDate = [...best.used].filter((i) => !i.is_staple).sort((a, b) =>
+    Number(["pantry", "drink"].includes(a.food_group)) - Number(["pantry", "drink"].includes(b.food_group)) || (daysLeft(a.est_use_by, tz) ?? 999) - (daysLeft(b.est_use_by, tz) ?? 999));
+  const foods = byDate.length ? byDate : best.used;
+  const unsure = best.used.find((i) => o.unsureIds.has(i.id) || i.is_staple);
+  const recipe = best.pick.recipe;
+  const has = new Set(best.pick.have.map((h) => h.key));
+  const everything = !unsure && recipe.foods.every((f) => has.has(f) || o.basics.includes(f) || o.basics.includes(`${f}s`))
+    && recipe.extras.every((x) => ALWAYS.test(x.trim()) || (o.basics.includes("spices") && DRY_SPICES.test(x.trim())) || (o.basics.includes("chilli_flakes") && /^chilli flakes$/i.test(x.trim())));
+  const rated = ratingOf(o.taste, { title: best.title, base: best.base });
+  const dish: PushDish = { title: best.title, minutes: best.minutes, moods: recipe.moods, kind: recipe.kind, foods: foods.map(name), everything,
+    ...(rated ? { stars: rated.stars } : {}), ...(unsure ? { unsure: name(unsure) } : {}) };
+  const n = mealPush({ ...ask, dish });
+  const names = foods.slice(0, 3).map(name);
+  const option: Option = {
+    title: best.title, emoji: STARTER_EMOJI[recipe.kind] ?? "🍽️", minutes: best.minutes,
+    reason: `Uses your ${names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}` : names[0]}.`,
+    item_ids: best.used.map((i) => i.id), uses_urgent: !!o.urgent && best.used.some((i) => i.id === o.urgent!.id),
+    may_have: best.used.filter((i) => i.is_staple).map(name), to_buy: [], kind: recipe.kind, cuisine: recipe.cuisine, tags: best.tags,
+    balance: balanceScore(best.tags), use_today: best.usesToday, score: best.score, base: recipe.id, starter: true,
+  };
+  const doubt = best.used.filter((i) => o.unsureIds.has(i.id)).map(name);
+  if (doubt.length) option.hedge = T.ifStillHave(doubt.join(" and the "));
+  return await sendOptions(p, slot, servings, tz, [option], o.urgent, false, true, false, undefined, o.plan,
+    { starter: { kind: "ideas", title: n.title, body: n.body, style: n.style, url: "/dishes" } });
 }
 
 // Cooking time named in a typed request: "ready in 10 minutes" → 10, "quick"
@@ -529,6 +637,8 @@ function checkOptions(
 async function sendOptions(
   p: P, slot: Slot, servings: number, tz: string, chosen: Option[], urgent: Item | null, onRequest: boolean,
   scheduled = false, tomorrow = false, lead?: string, plan: Plan | null = null,
+  // starter: its notification, already written. into: add these to the dish of that suggestion.
+  more: { starter?: Push; into?: string; first?: Option } = {},
 ): Promise<boolean> {
   const chatId = p.telegram_chat_id;
   chosen.forEach((o, n) => {
@@ -541,13 +651,20 @@ async function sendOptions(
     o.note = o.may_have.length ? `${main} ${T.mayHaveNote(o.may_have.join(", "))}` : main;
     if (o.hedge) o.note = `${o.note} ${o.hedge}`;
   });
-  const [s] = await sql`
+  // The same suggestion grows from one dish to three, so a dish already picked or a recipe
+  // already written stays.
+  const [s] = more.into
+    ? await sql`update suggestions set options = jsonb_build_array(options->0) || ${sql.json(chosen)}
+        where id = ${more.into} and participant_id = ${p.id} returning id, options`
+    : await sql`
     insert into suggestions (participant_id, slot, servings, options)
     values (${p.id}, ${slot}, ${servings}, ${sql.json(chosen)})
     returning id`;
+  if (!s) return false;
+  if (more.into) chosen = s.options as Option[];
   // Anything going off today or tomorrow, said plainly at the top.
   const due = await expiryLine(p.id, tz);
-  let text = `${lead ? `${escapeHtml(lead)}\n\n` : ""}${due ? `${due}\n\n` : ""}${ideasText(slot, servings, chosen, tomorrow)}`;
+  let text = `${lead ? `${escapeHtml(lead)}\n\n` : ""}${due ? `${due}\n\n` : ""}${ideasText(slot, servings, chosen, tomorrow, !!more.starter)}`;
   const buttons = ideasButtons(s.id, chosen.length);
   // The plan in a line, and what to freeze today because it won't fit before
   // its date (Martin: suggest freezing when there's more than can be eaten).
@@ -583,12 +700,12 @@ async function sendOptions(
     buttons.push(...(q.keyboard as typeof buttons));
   }
   // The notification names the top dish (push-text.ts); only for the scheduled ideas.
-  const push = scheduled ? ideasPush({
+  const push = more.starter ?? (scheduled ? ideasPush({
     slot, tomorrow, useToday: (await dueSoon(p.id, tz)).today.map((d) => shortName(d.name).toLowerCase()),
     dishes: chosen.map((o) => ({ title: o.title, minutes: o.minutes, uses: o.item_ids.length })),
-  }) : null;
+  }) : null);
   await (push ? withPush(push, () => sendMessage(chatId, text, buttons, true)) : sendMessage(chatId, text, buttons, true));
-  await logEvent(p.id, "daily_sent", { slot, on_request: onRequest, options: chosen.length });
+  await logEvent(p.id, "daily_sent", { slot, on_request: onRequest, options: chosen.length, ...(more.starter?.style ? { style: more.starter.style } : {}) });
   return true;
 }
 
@@ -598,14 +715,14 @@ export function sentence(text: string): string {
   return /[.!?)]$/.test(t) ? t : `${t}.`;
 }
 
-function ideasText(slot: Slot, servings: number, options: Option[], tomorrow = false): string {
+function ideasText(slot: Slot, servings: number, options: Option[], tomorrow = false, starter = false): string {
   const lines = options.map((o, n) => {
     const buy = o.to_buy?.length
       ? `\n🛒 ${T.buyLine(o.to_buy.map((b) => `${escapeHtml(b.item)} (${escapeHtml(b.why)})`).join(", "))}`
       : "";
     return `${n + 1}. ${o.emoji} <b>${escapeHtml(o.title)}</b>, about ${o.minutes} min.\n<i>${escapeHtml(o.note ?? sentence(o.reason))}</i>${buy}`;
   });
-  return `<b>${T.ideasHeader(slot, servings, tomorrow)}</b>\n\n${lines.join("\n\n")}\n\n${T.ideasPick}\n${T.ideasDisclaimer}`;
+  return `<b>${T.ideasHeader(slot, servings, tomorrow)}</b>\n\n${lines.join("\n\n")}\n\n${starter ? T.starterPick : T.ideasPick}\n${T.ideasDisclaimer}`;
 }
 
 function ideasButtons(suggestionId: string, count: number) {

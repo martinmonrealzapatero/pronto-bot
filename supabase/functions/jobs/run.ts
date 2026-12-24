@@ -191,7 +191,9 @@ export async function runJobs(only: string | null = null) {
           select
             exists(select 1 from suggestions
                    where participant_id = ${p.id} and slot = ${slot}
-                     and (sent_at at time zone ${p.time_zone})::date = (now() at time zone ${p.time_zone})::date) as sent,
+                     and (sent_at at time zone ${p.time_zone})::date = (now() at time zone ${p.time_zone})::date)
+              or exists(select 1 from events where participant_id = ${p.id} and event = 'ideas_nudge' and props->>'slot' = ${slot}
+                and (at at time zone ${p.time_zone})::date = (now() at time zone ${p.time_zone})::date) as sent,
             (select count(*)::int from events
              where participant_id = ${p.id} and event = 'daily_attempt' and props->>'slot' = ${slot}
                and (at at time zone ${p.time_zone})::date = (now() at time zone ${p.time_zone})::date) as attempts`;

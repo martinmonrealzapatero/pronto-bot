@@ -24,6 +24,7 @@ export type Dish = {
 export type Dishes = {
   id: string; slot: "lunch" | "dinner"; servings: number; outcome: string | null; chosen: number | null;
   ideas_msg: number | null; recipe_msg: number | null; options: Dish[];
+  starter?: boolean; // only the notification's dish so far: two more are made when the ideas open
   order?: number[]; // dish numbers in screen order, the big photo first
 } | null;
 export type Ask = { when: "lunch_today" | "tonight" | "lunch" | "tomorrow"; mood: "any" | "quick" | "light" | "custom"; text?: string;
@@ -41,6 +42,10 @@ let lastAsk: Ask | null = null;
 // A line from Pronto above these dishes (plain food when someone isn't well). Not kept.
 let tip: string | null = null;
 export const lastAskFor = () => lastAsk;
+// Two more dishes next to the notification's one (Martin, 24 Dec): asked once, while that dish
+// is already on screen.
+let completing: Promise<void> | null = null;
+let completeError = "";
 
 export function useDishes() {
   const feed = useFeed();
@@ -89,6 +94,17 @@ export function useDishes() {
     error,
     load,
     ask: (a: Ask) => load(a),
+    completing: !!completing,
+    completeError,
+    complete: () => {
+      if (completing || !current?.starter) return;
+      completeError = "";
+      completing = call<{ dishes: Dishes }>("dishes", { ask: { complete: true } })
+        .then((out) => { if (out.dishes) current = out.dishes; feed.refresh().catch(() => {}); })
+        .catch((e: any) => { completeError = e?.message ?? "Something went wrong. Try again."; })
+        .finally(() => { completing = null; emit(); });
+      emit();
+    },
     // Choosing a dish: Pronto plans it and writes its recipe (kept with the idea).
     choose: (d: Dish) => current && (current.chosen === d.n && d.recipe ? Promise.resolve() : (setBusy("Writing the recipe…"), tap(current.ideas_msg, `s:${current.id}:${d.n}`).finally(() => setBusy("")))),
     cooked: () => current && tap(current.recipe_msg, `k:${current.id}:cooked`),

@@ -338,6 +338,7 @@ export const T = {
   mayHaveNote: (names: string) => `Needs ${names}, which I think you may have.`,
   // What the number buttons are for (UI round 3: people had to guess).
   ideasPick: "Cooking one of these? Tap its number for the recipe. Ate something else? Tell me with the buttons below.",
+  starterPick: "Fancy it? Tap 1 for the recipe. Open your dishes on Home and Pronto adds two more.",
   ideasDisclaimer: "Ideas can be wrong: always check use-by dates and allergens on the pack.",
   mealNoted: "Good choice! Here's the recipe:",
   cookedButton: "✅ Cooked",

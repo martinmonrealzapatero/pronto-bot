@@ -6,6 +6,7 @@
 import { sql } from "./db.ts";
 import { decrypt } from "./crypto.ts";
 import { exclusionsList } from "./exclusions.ts";
+import { blockedByDislike, dislikeWords, likesLittleHeat } from "./dislikes.ts";
 
 // The 14 EU allergens. Filled pasta is listed under gluten, eggs and milk,
 // because it usually contains all three.
@@ -791,12 +792,18 @@ export async function blocklist(participantId: string): Promise<Blocklist> {
   const typed = await exclusionsList(participantId);
   // Dislikes stay in code too: split into phrases, never sent to the AI.
   const dislikes = (await decrypt(s.dislikes)) ?? "";
-  typed.push(...dislikes.toLowerCase().split(/,|;|\n|\band\b|\be\b/).map((w) => w.trim()).filter((w) => w.length > 2));
-
   // Typed words count with and without their accents ("jalapeño", "jalapeno").
   words.push(...typed, ...typed.map(plain));
+  // Types of food (type:fish) and typed foods with their other names (dislikes.ts, 24 Dec).
+  words.push(...dislikeWords(dislikes));
 
   return [...new Set(words.map((w) => w.toLowerCase().trim()).filter(Boolean))];
+}
+
+// "A little spice is fine": spicy dishes stay possible but come up less (dislikes.ts).
+export async function littleHeat(participantId: string): Promise<boolean> {
+  const [s] = await sql`select dislikes from signups where participant_id = ${participantId}`;
+  return likesLittleHeat((await decrypt(s?.dislikes)) ?? "");
 }
 
 // Text as the filter reads it: lower case, accents off ("Gruyère" is "gruyere"),
@@ -839,7 +846,7 @@ function tokens(text: string): Token[] {
 // Each word made ready once per list, and dropped with the list (it can hold typed
 // words). Short words (4 letters or fewer) match whole, with an optional s.
 type Matcher = { accented: boolean; word: string; parts: string[]; whole: RegExp | null; not: RegExp | null };
-const ready = new WeakMap<Blocklist, Matcher[]>();
+const ready = new WeakMap<Blocklist, { n: number; strict: Matcher[]; dislikes: string[] }>();
 const escape = (w: string) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const NAME_START = "(?<=^\\s*|[;,.:|(\\n]\\s*)";
 const NAME_END = "(?=\\s*(?:$|[;,.:|)\\n\\d]|(?:al )?kg\\b))";
@@ -873,15 +880,17 @@ const startsCut = (list: Token[], m: Matcher): boolean =>
 // letters or fewer) must match as whole words, so "ham" blocks "ham" and
 // "hams" but not "champagne"; longer words match anywhere. Accents don't
 // matter, shortened receipt words count, and the phrases in NOT_THAT are
-// passed over. Join separate foods with " ; ", so they never read as one.
+// passed over. Words marked "~" are dislikes, matched by dislikes.ts (olives, not
+// olive oil). Join separate foods with " ; ", so they never read as one.
 export function isBlocked(text: string, words: Blocklist): boolean {
   const asWritten = ` ${text.toLowerCase().normalize("NFC")} `;
   const read = ` ${plain(text)} `;
   let list = ready.get(words);
-  if (list?.length !== words.length) ready.set(words, list = words.map(matcher));
+  if (list?.n !== words.length) ready.set(words, list = { n: words.length, strict: words.filter((w) => !w.startsWith("~")).map(matcher), dislikes: words.filter((w) => w.startsWith("~")) });
+  if (list!.dislikes.some((w) => blockedByDislike(asWritten, w))) return true;
   const cut = mayBeCut(text) ? tokens(text) : [];
   const hasCut = cut.some((t) => t.cut);
-  return list!.some((m) => {
+  return list!.strict.some((m) => {
     if (hasCut && startsCut(cut, m)) return true;
     const t = m.accented ? asWritten : read;
     if (!t.includes(m.word)) return false;
