@@ -114,8 +114,18 @@ export function useDishes() {
     },
     // Choosing a dish: Pronto plans it and writes its recipe (kept with the idea).
     choose: (d: Dish) => current && (current.chosen === d.n && d.recipe ? Promise.resolve() : (setBusy("Writing the recipe…"), tap(current.ideas_msg, `s:${current.id}:${d.n}`).finally(() => setBusy("")))),
-    cooked: () => current && tap(current.recipe_msg, `k:${current.id}:cooked`),
-    notToday: () => current && tap(current.recipe_msg, `k:${current.id}:back`),
+    // "I cooked it" or "Not today", the same from every screen: Pronto is told, the cooking session
+    // (and its "Back to cooking" line) ends, and the kitchen is looked up again.
+    finish: async (outcome: "cooked" | "later") => {
+      if (!current) return;
+      setBusy("Telling Pronto…");
+      try {
+        await tap(current.recipe_msg, `k:${current.id}:${outcome === "cooked" ? "cooked" : "back"}`);
+        track("cook_completed", { outcome });
+        cookSession.end();
+        feed.loadKitchen().catch(() => {});
+      } finally { setBusy(""); }
+    },
   };
 }
 

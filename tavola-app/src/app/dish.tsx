@@ -7,6 +7,7 @@ import { useEffect, useState } from "react";
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { canTellCooked, thanksFor } from "../lib/cooked";
 import { useDishes } from "../lib/dishes";
 import { DishPicture } from "../lib/DishPicture";
 import { ICONS } from "../lib/icons";
@@ -38,6 +39,11 @@ export default function DishPage() {
   const chosen = !!dish && d.dishes?.chosen === dish.n;
   const recipe = chosen ? dish?.recipe : null;
   const busy = !!d.busy;
+  // Cooked without the step-by-step mode: they can say so here too (as at the end of cook.tsx).
+  const [told, setTold] = useState("");
+  useEffect(() => setTold(""), [n]);
+  const canTell = !told && canTellCooked(d.dishes, Number(n));
+  const tell = (outcome: "cooked" | "later") => d.finish(outcome).then(() => setTold(thanksFor(outcome, dish!.uses.map((u) => u.name)))).catch(() => {});
 
   if (!dish) {
     return (
@@ -56,7 +62,7 @@ export default function DishPage() {
 
   return (
     <View style={s.page}>
-      <ScrollView contentContainerStyle={{ paddingBottom: space(36) }}>
+      <ScrollView contentContainerStyle={{ paddingBottom: space(canTell || told ? 52 : 36) }}>
         <View>
           <DishPicture dish={dish} height={360} others={d.dishes?.options.map((x) => x.title)} />
           <View style={[StyleSheet.absoluteFill, web({ backgroundImage: "linear-gradient(180deg, rgba(5,28,17,0.4) 0%, rgba(5,28,17,0) 28%, rgba(5,28,17,0) 50%, rgba(5,28,17,0.75) 100%)" })]} />
@@ -124,11 +130,23 @@ export default function DishPage() {
       </View>
 
       <View style={[s.bar, { paddingBottom: space(3) }, web({ boxShadow: "0 -4px 18px rgba(11,74,48,0.08)" })]}>
-        <View>
+        {!!told && (
+          <View style={{ width: "100%", gap: space(3) }} accessibilityLiveRegion="polite">
+            <Text style={s.told}>{told}</Text>
+            <Action kind="strong" label="Back to Home" onPress={() => router.navigate("/")} />
+          </View>
+        )}
+        {canTell && !busy && (
+          <View style={s.tell}>
+            <Action style={{ flex: 1 }} label="I cooked it" hint="Pronto marks these foods as used" onPress={() => tell("cooked")} />
+            <Action style={{ flex: 1 }} label="Not today" hint="Keeps the foods in your kitchen" onPress={() => tell("later")} />
+          </View>
+        )}
+        {!told && <View>
           <Text style={s.barLabel}>READY IN</Text>
           <Text style={s.barValue}>{dish.minutes} min</Text>
-        </View>
-        {busy ? <Busy label={d.busy} on="cream" /> : recipe ? (
+        </View>}
+        {told ? null : busy ? <Busy label={d.busy} on="cream" /> : recipe ? (
           <Pressable accessibilityRole="button" onPress={() => router.navigate({ pathname: "/cook", params: { n: String(dish.n) } })}
             style={({ pressed, focused }: any) => [s.cta, pressed && { opacity: 0.85 }, ring(focused)]}>
             <Text style={s.ctaText}>▶  Start cooking</Text>
@@ -173,7 +191,9 @@ const s = StyleSheet.create({
   back: { position: "absolute", left: space(4) },
   round: { width: 44, height: 44, borderRadius: 12, backgroundColor: "rgba(18,32,26,0.55)", alignItems: "center", justifyContent: "center" },
   roundText: { color: "#FFFFFF", fontSize: 22 },
-  bar: { position: "absolute", left: 0, right: 0, bottom: 0, backgroundColor: "#FFFFFF", borderTopWidth: 1, borderTopColor: color.edge, paddingTop: space(3), paddingHorizontal: space(5), flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  bar: { position: "absolute", left: 0, right: 0, bottom: 0, backgroundColor: "#FFFFFF", borderTopWidth: 1, borderTopColor: color.edge, paddingTop: space(3), paddingHorizontal: space(5), flexDirection: "row", flexWrap: "wrap", rowGap: space(3), alignItems: "center", justifyContent: "space-between" },
+  tell: { width: "100%", flexDirection: "row", gap: space(3) },
+  told: { fontFamily: font.body, fontSize: size.s, lineHeight: 22, color: "#0B4A30", backgroundColor: color.leaf, borderRadius: radius.m, padding: space(3) },
   barLabel: { fontFamily: font.bodyBold, fontSize: 12, letterSpacing: 0.8, color: color.muted },
   barValue: { fontFamily: font.display, fontSize: size.l, color: color.text },
   cta: { minHeight: 54, borderRadius: radius.pill, backgroundColor: color.mint, paddingHorizontal: space(6), justifyContent: "center" },

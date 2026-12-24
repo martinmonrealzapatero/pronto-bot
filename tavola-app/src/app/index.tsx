@@ -10,6 +10,7 @@ import { router, useFocusEffect } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { call, SignedOut, supabase } from "../lib/api";
 import { quickStart, useFeed } from "../lib/feed";
+import { canTellCooked, thanksFor } from "../lib/cooked";
 import { Ask, HERO, lastAskFor, MOOD, nothingNew, tallPhotoFor, useCook, useDishes } from "../lib/dishes";
 import { FoodIcon } from "../lib/FoodIcon";
 import { Avatar, Busy, T, ring, ringRound } from "../lib/ui";
@@ -64,6 +65,13 @@ export default function Home() {
   const [mood, setMood] = useState<Ask["mood"]>(last?.mood ?? "any");
   const [text, setText] = useState(last?.text ?? "");
 
+  // "I cooked it" under today's dish, for whoever cooked without the step-by-step mode.
+  const [thanks, setThanks] = useState("");
+  const cookedIt = () => {
+    const foods = d.dishes?.options.find((o) => o.n === d.dishes?.chosen)?.uses.map((u) => u.name) ?? [];
+    d.finish("cooked").then(() => setThanks(thanksFor("cooked", foods))).catch(() => {});
+  };
+
   // Loading failed (no connection): the old welcome screen, not a spinner forever.
   const [failed, setFailed] = useState(false);
   useEffect(() => {
@@ -72,6 +80,7 @@ export default function Home() {
   useFocusEffect(useCallback(() => {
     feed.loadKitchen().catch(() => {});
     d.load().catch(() => {});
+    return () => setThanks("");
   }, []));
 
   // Until the server answers, last visit's "approved" lets Home show at once.
@@ -190,6 +199,13 @@ export default function Home() {
               <Text style={s.readyArrow}>›</Text>
             </Pressable>
           )}
+          {ready && !busy && canTellCooked(d.dishes) && (
+            <Pressable accessibilityRole="button" accessibilityHint="Pronto marks these foods as used" onPress={cookedIt}
+              style={({ pressed, focused }: any) => [s.cookedIt, pressed && { opacity: 0.75 }, ringRound(focused)]}>
+              <Text style={s.cookedItText}>✓  I cooked it</Text>
+            </Pressable>
+          )}
+          {!!thanks && !busy && <View style={s.readyCard} accessibilityLiveRegion="polite"><Text style={[s.readySub, { flex: 1, fontSize: size.s, lineHeight: 21 }]}>{thanks}</Text></View>}
 
           <View style={s.panel}>
             <View style={s.seg} accessibilityRole="radiogroup" accessibilityLabel="When">
@@ -278,6 +294,8 @@ const s = StyleSheet.create({
   hello: { fontFamily: font.bodyBold, fontSize: size.s, color: "rgba(255,255,255,0.9)", paddingHorizontal: space(1) },
   question: { fontFamily: font.display, fontSize: 32, lineHeight: 37, color: "#FFFFFF", letterSpacing: -0.8, paddingHorizontal: space(1), textShadowColor: "rgba(0,0,0,0.35)", textShadowRadius: 12 },
   readyCard: { flexDirection: "row", alignItems: "center", gap: space(3), backgroundColor: color.leaf, borderRadius: radius.l, paddingVertical: space(3), paddingHorizontal: space(4) },
+  cookedIt: { alignSelf: "flex-start", minHeight: 44, justifyContent: "center", paddingHorizontal: space(4), borderRadius: radius.pill, borderWidth: 1.5, borderColor: "rgba(255,255,255,0.7)" },
+  cookedItText: { fontFamily: font.bodyBold, fontSize: size.s, color: "#FFFFFF" },
   readyTitle: { fontFamily: font.bodyBold, fontSize: size.s, color: "#0B4A30" },
   readySub: { fontFamily: font.body, fontSize: size.xs, color: "#0B4A30", marginTop: 2 },
   readyArrow: { fontFamily: font.bodyBold, fontSize: 26, color: "#0B4A30" },

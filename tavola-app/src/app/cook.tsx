@@ -2,11 +2,11 @@
 // big text for a kitchen, a timer when a step gives minutes, and at the end
 // the finished dish with "I cooked it" (Pronto marks the foods as used, the
 // same button as under the recipe in the chat) or "Not today".
-import { track } from "../lib/track";
 import { useEffect, useState } from "react";
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { thanksFor } from "../lib/cooked";
 import { cookSession, StepCard, stepMinutes, timeLeft, useCook, useDishes } from "../lib/dishes";
 import { photoFor as foodPhoto } from "../lib/kitchen";
 import { stopSound, unlockSound } from "../lib/CookBar";
@@ -131,8 +131,8 @@ export default function Cook() {
               {d.busy ? <Busy label={d.busy} on="cream" /> : (
                 <>
                   <Action kind="strong" label="I cooked it" hint="Pronto marks these foods as used"
-                    onPress={() => d.cooked()?.then(() => { track("cook_completed", { outcome: "cooked" }); cookSession.end(); setDone("cooked"); }).catch(() => {})} />
-                  <Action label="Not today" hint="Keeps the foods in your kitchen" onPress={() => d.notToday()?.then(() => { track("cook_completed", { outcome: "later" }); cookSession.end(); setDone("later"); }).catch(() => {})} />
+                    onPress={() => d.finish("cooked").then(() => setDone("cooked")).catch(() => {})} />
+                  <Action label="Not today" hint="Keeps the foods in your kitchen" onPress={() => d.finish("later").then(() => setDone("later")).catch(() => {})} />
                 </>
               )}
               {!!d.error && <T style={{ color: color.danger }}>{d.error}</T>}
@@ -140,9 +140,7 @@ export default function Cook() {
           )}
           {done !== "asking" && (
             <View style={{ gap: space(3) }}>
-              <View style={s.ok}><Text style={s.okText}>{done === "cooked"
-                ? `Nice work! The ${dish.uses.slice(0, 4).map((u) => u.name.toLowerCase()).join(", ")} ${dish.uses.length === 1 ? "is" : "are"} marked as used in your kitchen. Pronto's note is in the chat.`
-                : "No problem: the foods stay in your kitchen and the ideas are back on Home."}</Text></View>
+              <View style={s.ok}><Text style={s.okText}>{thanksFor(done, dish.uses.map((u) => u.name))}</Text></View>
               <Action kind="strong" label="Back to Home" onPress={() => { setDone(""); router.navigate("/"); }} />
             </View>
           )}
