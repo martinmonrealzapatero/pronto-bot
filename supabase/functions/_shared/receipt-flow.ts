@@ -96,7 +96,7 @@ export async function labelOddTap(pid: string, chatId: number, messageId: number
   if (choice !== "y" || !/^\d{8}$/.test(ymd ?? "")) return sendMessage(chatId, T.labelOddKept(name), undefined, true);
   const day = `${ymd.slice(0, 4)}-${ymd.slice(4, 6)}-${ymd.slice(6)}`;
   await sql`update items set est_use_by = ${day}, shelf_life_source = 'pack_date' where id = ${it.id}`;
-  await logEvent(pid, "label_date_confirmed", { id: it.id });
+  await logEvent(pid, "label_date_confirmed");
   return sendMessage(chatId, T.labelDate(name, byWhen(day, tz)), undefined, true);
 }
 
