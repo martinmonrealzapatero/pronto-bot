@@ -371,6 +371,8 @@ export const T = {
   recipeRetry: "I couldn't get the recipe just now. Tap to try again.",
   tryAgain: "🔁 Try again",
   recipeSwap: "Sorry, I couldn't make that one fit your list safely. Here are the ideas again, pick another:",
+  ideasAvoided: "One of those ideas has a food you leave out now, so I've put them away. Tap for new ones.",
+  ideaAvoided: "That idea has a food you leave out now. Ask me for new ideas and I'll make them without it.",
   // Recipe headings (scripts section 6).
   youHave: "You have:",
   youNeedToBuy: "You need to buy:",

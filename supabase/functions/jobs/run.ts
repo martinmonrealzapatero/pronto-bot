@@ -319,9 +319,9 @@ export async function runJobs(only: string | null = null) {
             and not exists (select 1 from events e where e.participant_id = p.id and e.event = 'kitchen_snapshot_taken' and e.at > now() - interval '20 hours')
           group by p.id`;
         for (const r of snaps) {
-          await sql`insert into events (participant_id, event, props) values (${r.id}, 'kitchen_snapshot_taken', ${JSON.stringify({
+          await sql`insert into events (participant_id, event, props) values (${r.id}, 'kitchen_snapshot_taken', ${sql.json({
             v1: true, active: Number(r.active), confirmed: Number(r.confirmed), estimated: Number(r.estimated),
-            stale_unchecked: Number(r.stale_unchecked), days_since_check: r.days_since_check ?? null })}::jsonb)`;
+            stale_unchecked: Number(r.stale_unchecked), days_since_check: r.days_since_check ?? null })})`;
         }
         done.kitchenSnapshots = snaps.length;
       }

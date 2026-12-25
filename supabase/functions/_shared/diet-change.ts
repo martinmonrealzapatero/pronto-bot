@@ -5,6 +5,7 @@
 // saves nothing until the person taps a button. Someone who didn't give
 // allergy or diet consent at sign-up gives it with that tap, recorded with
 // its time. The pending change waits encrypted, for 2 hours at most.
+import { hideAvoidedIdeas } from "./avoided-messages.ts";
 import { Buffer } from "node:buffer";
 import { sql } from "./db.ts";
 import { askJson, models } from "./claude.ts";
@@ -273,6 +274,8 @@ export async function dietConfirm(pid: string, data: string): Promise<string> {
   if (removedKinds.has("allergy")) await sql`update signups set allergies_other = null where participant_id = ${pid}`;
   if (removedKinds.has("diet")) await sql`update signups set diet_other = null where participant_id = ${pid}`;
   await saveEntries(pid, entries.filter((e) => consent[e.kind]));
+  // Ideas and recipes already in the chat follow the new list (avoided-messages.ts).
+  if (pending.add.length) await hideAvoidedIdeas(pid).catch((e) => logError("hide avoided", e));
   await logEvent(pid, "diet_change_saved", {
     added: pending.add.length,
     removed: pending.remove.allergens.length + pending.remove.diets.length + pending.remove.entries.length,

@@ -19,6 +19,7 @@ import { sendMail } from "./mail.ts";
 import { logEvent } from "./events.ts";
 import { localMinutes } from "./time.ts";
 import { shortName } from "./fridge-view.ts";
+import { blocklist, isBlocked } from "./safety.ts";
 import { weekStart } from "./week.ts";
 import { EMAIL_SUBJECT, emailText, UseUp } from "./weekly-email-text.ts";
 
@@ -31,13 +32,15 @@ export async function emailOn(): Promise<boolean> {
 // cupboard or drinks), in the person's own time zone.
 export async function useUpThisWeek(pid: string, tz: string): Promise<UseUp[]> {
   const rows: any[] = await sql`
-    select i.name, (i.est_use_by - (now() at time zone ${tz})::date)::int as days_left
+    select i.name, i.raw_text, (i.est_use_by - (now() at time zone ${tz})::date)::int as days_left
     from items i
     where i.participant_id = ${pid} and i.status <> 'gone'
       and i.storage <> 'freezer' and i.food_group not in ('pantry', 'drink')
       and i.est_use_by is not null
       and i.est_use_by between (now() at time zone ${tz})::date and (now() at time zone ${tz})::date + 6`;
-  return rows.map((r) => ({ name: shortName(r.name), days_left: r.days_left }));
+  // Foods to use up are foods to eat: never one they avoid.
+  const avoid = await blocklist(pid);
+  return rows.filter((r) => !isBlocked(`${r.name} ; ${r.raw_text ?? ""}`, avoid)).map((r) => ({ name: shortName(r.name), days_left: r.days_left }));
 }
 
 export type EmailMode = "auto" | "on" | "off";

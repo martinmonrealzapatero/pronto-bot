@@ -35,7 +35,8 @@ import { MAX_FILES, appIdea, appReport, appReportFile } from "../_shared/report.
 import { weekLines, weekOff, weekSummary, rhythmLine } from "../_shared/week.ts";
 import { EmailMode, emailOn, modeOf, setEmailMode } from "../_shared/weekly-email.ts";
 import { planFor } from "../_shared/plan.ts";
-import { latestSuggestionToday, minutesAsked, sendIdeas, tastesOf } from "../_shared/meals.ts";
+import { blocklist, isBlocked } from "../_shared/safety.ts";
+import { avoidedDishes, avoidedNow, latestSuggestionToday, minutesAsked, sendIdeas, tastesOf } from "../_shared/meals.ts";
 import { quickMinutes } from "../_shared/scoring.ts";
 import { T } from "../_shared/texts.ts";
 import { needOf, needsCare } from "../_shared/feeling.ts";
@@ -173,6 +174,7 @@ function eggsLeft(r: { units_left: number | null; name: string; raw_text: string
 
 async function kitchen(pid: string) {
   const belief = await beliefs(pid);
+  const avoid = await blocklist(pid);
   // Quick-check limits (Martin, 15 Dec): a food confirmed in the last day is
   // not asked again, and at most 2 rounds of questions a day.
   const answers = await sql`
@@ -208,6 +210,8 @@ async function kitchen(pid: string) {
     // Single pieces left: eggs always; other foods once someone said pieces ("3 piadine left").
     units: r.food_group === "eggs" ? eggsLeft(r as any) : r.units_left ?? null,
     icon: r.icon ?? null,
+    // A food they avoid (someone else at home may eat it): on the list, never under "Use first".
+    avoid: isBlocked(`${r.name} ; ${r.raw_text ?? ""}`, avoid),
     // Bought at a big discount and no pack date yet: shown as "Near date" (Martin, 30 Nov).
     near_date: !r.from_label && nearDateDiscount(r.food_group, Number(r.price_eur ?? 0), Number(r.discount_eur ?? 0)),
   }));
@@ -488,7 +492,7 @@ Deno.serve(async (req) => {
         if (me?.analytics_consent !== true) return json({ ok: true, stored: 0 });
         const rows = list.map((e: unknown) => cleanEvent(e)).filter(Boolean) as Tracked[];
         for (const r of rows) {
-          await sql`insert into events (participant_id, event, at, props) values (${pid}, ${r.event}, ${r.at}, ${JSON.stringify(r.props)}::jsonb)`;
+          await sql`insert into events (participant_id, event, at, props) values (${pid}, ${r.event}, ${r.at}, ${sql.json(r.props as any)})`;
         }
         return json({ ok: true, stored: rows.length });
       }
@@ -514,7 +518,8 @@ Deno.serve(async (req) => {
           } },
         });
         const [q] = await sql`select quiet from app_messages where id = ${id} and participant_id = ${pid}`;
-        if (q?.quiet) await quiet(pid, newIds);
+        // Replies to a Fridge question stay in the Fridge; a recipe or "Cooked" always shows in the chat.
+        if (q?.quiet && !/^[sk]:/.test(data)) await quiet(pid, newIds);
         return reply([...new Set([id, ...newIds])]);
       }
 
@@ -633,10 +638,15 @@ Deno.serve(async (req) => {
         // A real photo per idea where a cookbook dish matches (dish-photo.ts); the
         // food names are used here only and not kept.
         const full = new Map(rows.map((r: any) => [r.id, String(r.name)]));
+        // Never a photo of a dish with a food they avoid.
+        const avoided = await blocklist(pid);
+        const noPhoto = await avoidedDishes(avoided);
+        // An idea they can't have now is not shown; the others keep their numbers.
+        const hidden = await avoidedNow(pid, opts, avoided);
         const photos = dishPhotos(opts.map((o) => ({
           title: String(o.title ?? ""), kind: o.kind, base: o.base,
           words: [...(o.item_ids ?? []).map((id: string) => full.get(id) ?? ""), ...(o.to_buy ?? []).map((b: any) => String(b.item ?? ""))].join(" ; "),
-        })), await photoBook());
+        })), (await photoBook()).filter((r) => !noPhoto.has(r.id)));
         // Each idea's job on the screen (dish-roles.ts): use it up, fastest, something new.
         const cooked = new Set((await sql`select lower(dish_name) as d from meal_log where participant_id = ${pid} and dish_name is not null`
           .catch(() => [] as any[])).map((r: any) => String(r.d)));
@@ -659,12 +669,12 @@ Deno.serve(async (req) => {
             // Only the notification's dish so far: the ideas screen asks for two more when it opens.
             starter: opts.length === 1 && opts[0].starter === true && !s.tapped_option,
             id: s.id, slot: s.slot, servings: s.servings, outcome: s.outcome, chosen: s.tapped_option,
-            ideas_msg: withData(`s:${s.id}:1`), recipe_msg: withData(`k:${s.id}:cooked`), order: order.map((i) => i + 1),
+            ideas_msg: withData(`s:${s.id}:1`), recipe_msg: withData(`k:${s.id}:cooked`), order: order.filter((i) => !hidden[i]).map((i) => i + 1),
             options: opts.map((o, i) => ({
               n: i + 1, title: o.title, emoji: o.emoji, minutes: o.minutes, note: o.note ?? o.reason ?? "", english: o.english ?? null, cuisine: o.cuisine ?? null, photo: photos[i], role: roles[i].role, role_food: roles[i].food ?? null, role_days: roles[i].days ?? null,
               uses: (o.item_ids ?? []).map((id: string) => names.get(id)).filter(Boolean),
               to_buy: o.to_buy ?? [], recipe: o.recipe ?? null, use_today: !!o.use_today,
-            })),
+            })).filter((o) => !hidden[o.n - 1]),
           },
         });
       }
@@ -689,8 +699,9 @@ Deno.serve(async (req) => {
         let tonight: { dish: string | null; foods: { id: string; name: string }[] } | null = null;
         if (sid) {
           const [sg] = await sql`select options, tapped_option, slot from suggestions where id = ${sid}`;
-          const opts = ((sg?.options ?? []) as any[]);
-          const pick = sg?.tapped_option ? opts[sg.tapped_option - 1] : null;
+          const every = ((sg?.options ?? []) as any[]), hidden = await avoidedNow(pid, every);
+          const opts = every.filter((_, i) => !hidden[i]);
+          const pick = sg?.tapped_option ? every[sg.tapped_option - 1] : null;
           const used = new Set<string>((pick ? [pick] : opts).flatMap((o) => o.item_ids ?? []));
           const day0 = plan.meals.find((m) => m.day === 0);
           const planned = [...(day0?.main ?? []), ...(day0?.sides ?? []), ...plan.tonight, ...plan.tonightSides].filter((i) => used.has(i.id));

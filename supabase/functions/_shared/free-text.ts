@@ -345,7 +345,7 @@ async function routeOne(p: Participant, chatId: number, text: string, category: 
   if (category === "freezer_question") {
     const about = routed?.ask_foods?.length ? routed.ask_foods
       : (await recentItems(p.id)).rows.map((r) => shortName(r.name));
-    await freezerQuestion(p, chatId, text, about);
+    await freezerQuestion(p, chatId, text, about, routed?.ask_foods ?? []);
     // Only when the food may be off, not for "can I freeze this?".
     if (SPOILED.test(text)) return offerGone(p, chatId, routed?.ask_foods ?? []);
     return;
@@ -1029,7 +1029,7 @@ async function recipeRequest(p: Participant, chatId: number, idea: number, text:
   const again = s.tapped_option === idea && s.outcome === "planned";
   const result = again ? { ok: true, title: s.options[idea - 1]?.title, option: s.options[idea - 1], servings: s.servings }
     : await ideasTap(p.id, sid, String(idea));
-  if (!result.ok || !result.option) return sendMessage(chatId, T.ideaAlreadyChosen);
+  if (!result.ok || !result.option) return sendMessage(chatId, "avoided" in result && result.avoided ? T.ideaAvoided : T.ideaAlreadyChosen);
   if (!again) await sendMessage(chatId, `✓ ${result.title}\n${T.mealNoted}`);
   const sent = await sendRecipe(p, result.option, result.servings ?? 1, sid, tweak);
   if (sent !== "sent") return recipeNotSent(p.id, chatId, sid, sent);

@@ -287,13 +287,13 @@ export async function defrostCandidate(pid: string, tz: string) {
          and at > now() - interval '2 days') as recent`;
   if (state.fresh >= 2 || state.defrosting > 0 || state.recent) return null;
   const frozen = await sql`
-    select i.id, i.name from items i
+    select i.id, i.name, i.raw_text from items i
     where i.participant_id = ${pid} and i.storage = 'freezer' and i.food_group = 'raw_meat' and i.status <> 'gone'
       and not exists (select 1 from events e where e.participant_id = ${pid} and e.event = 'defrost_declined'
                       and e.props->>'item' = i.id::text and e.at > now() - interval '3 days')
     order by i.frozen_at nulls first`;
   const blocked = await blocklist(pid);
-  const pick = frozen.find((f) => !isBlocked(f.name, blocked));
+  const pick = frozen.find((f) => !isBlocked(`${f.name} ; ${f.raw_text ?? ""}`, blocked));
   if (!pick) return null;
   const label = shortName(pick.name).toLowerCase();
   return { id: pick.id as string, label, plural: isPlural(label) };
@@ -366,7 +366,7 @@ If something looks, smells or tastes off, or was left out of the fridge for hour
 No medical advice: if they mention feeling unwell, symptoms, pregnancy, babies, allergies or illness, say only that you can't advise on health and they should ask a doctor or pharmacist.
 ${NOTES}`;
 
-export async function freezerQuestion(p: { id: string; time_zone?: string | null }, chatId: number, text: string, about: string[] = []) {
+export async function freezerQuestion(p: { id: string; time_zone?: string | null }, chatId: number, text: string, about: string[] = [], named: string[] = []) {
   const tz = p.time_zone ?? "Europe/Rome";
   const rows = await sql`
     select name, storage, frozen_at, thawed_at, est_use_by, shelf_life_source from items
@@ -380,11 +380,11 @@ export async function freezerQuestion(p: { id: string; time_zone?: string | null
     return `- ${name}: ${r.storage}${r.est_use_by ? `, use by ${onDate(r.est_use_by, "UTC")} (${source})` : ""}`;
   }).join("\n");
   const { main } = await models();
-  const answer = await askJson<{ answer: string }>({
+  const ask = (extra: string) => askJson<{ answer: string }>({
     purpose: "free_text",
     model: main,
     system: SYSTEM,
-    user: `Today is ${onDate(new Date(), tz)}.\nTheir foods:\n${list || "(none)"}\n\nQuestion: ${text}${about.length ? `\n(They mean: ${about.join(", ")}.)` : ""}\n\n(Answer in English.)`,
+    user: `Today is ${onDate(new Date(), tz)}.\nTheir foods:\n${list || "(none)"}\n\nQuestion: ${text}${about.length ? `\n(They mean: ${about.join(", ")}.)` : ""}\n\n(Answer in English.)${extra}`,
     schema: {
       type: "object",
       properties: { answer: { type: "string" } },
@@ -398,8 +398,17 @@ export async function freezerQuestion(p: { id: string; time_zone?: string | null
     logError("freezer question", e);
     return null;
   });
+  let answer = await ask("");
+  // Never a food they avoid that they didn't bring up themselves ("this fish." is their own
+  // word, not a shortened receipt word). If the answer strays, it is asked once more.
+  const own = `${text} ; ${named.join(" ; ")}`.toLowerCase().replace(/\./g, " ");
+  const avoid = (await blocklist(p.id)).filter((w) => !isBlocked(own, [w]));
+  const strays = () => !!answer?.answer && isBlocked(answer.answer, avoid);
+  if (strays()) answer = await ask("\nWrite only about the food they ask about, called what they call it. Name no other food, dish or kind of food, not even as an example.") ?? answer;
   await logEvent(p.id, "freezer_question", { answered: !!answer?.answer });
-  return sendMessage(chatId, answer?.answer?.trim().slice(0, 700) || T.freezerQuestionFailed);
+  if (strays()) return sendMessage(chatId, T.openAvoided);
+  const reply = answer?.answer?.trim().slice(0, 700);
+  return sendMessage(chatId, reply || T.freezerQuestionFailed);
 }
 
 // A dish cooked at home and frozen: added to the freezer, tied to the latest

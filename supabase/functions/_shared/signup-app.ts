@@ -5,6 +5,7 @@
 // Invites: the first person to use one joins straight away; anyone later with
 // the same link signs up normally and waits for Martin (Martin, 23 Dec: so a
 // forwarded link still works, but he approves the friends).
+import { stored } from "./stored.ts";
 import { sql } from "./db.ts";
 import { decrypt, encrypt } from "./crypto.ts";
 import { logEvent } from "./events.ts";
@@ -153,7 +154,7 @@ export async function saveAssessment(pid: string, b: Record<string, any>): Promi
   const tz = typeof b.tz === "string" && zoneOk(b.tz) ? b.tz : (p.time_zone ?? "Europe/Rome");
   await sql`update participants set default_servings = ${Math.min(5, people)}, weekday_cook_minutes = ${minutes},
     meal_slots = ${lunch === "out" ? "dinner_only" : "lunch_and_dinner"}, time_zone = ${tz},
-    assessment = ${JSON.stringify(assessment)}::jsonb, assessed_at = now(), chef_type = ${chef.key} where id = ${pid}`;
+    assessment = ${sql.json(assessment as any)}, assessed_at = now(), chef_type = ${chef.key} where id = ${pid}`;
   // Breakfast isn't asked any more: an empty habit, so setup doesn't ask it in the chat.
   await sql`insert into habits (participant_id, breakfast_items) values (${pid}, ${[]}) on conflict do nothing`;
   const dislikes = [...ticked.map((k) => TICKS.includes(k) ? typeOf(k, b.spicy) : DISLIKE_WORDS[k]), ...typed].join(", ");
@@ -178,7 +179,8 @@ const CUISINE_WORDS: Record<string, string> = {
 export async function tastesLine(pid: string): Promise<string> {
   const [p] = await sql`select assessment, home_country from participants where id = ${pid}`;
   if (!p) return "";
-  const loved: string[] = Array.isArray(p.assessment?.cuisines) ? p.assessment.cuisines.filter((c: string) => CUISINE_WORDS[c]) : [];
+  const saved = stored(p.assessment);
+  const loved: string[] = Array.isArray(saved?.cuisines) ? saved.cuisines.filter((c: string) => CUISINE_WORDS[c]) : [];
   const country = clean(await decrypt(p.home_country), 60);
   const parts = [];
   if (loved.length) parts.push(`Cuisines they love: ${loved.map((c) => CUISINE_WORDS[c]).join("; ")}. Without a cuisine in the request, take most ideas from these (the variety rule still applies inside them), with a surprise from elsewhere now and then.`);

@@ -627,6 +627,7 @@ async function handleCallback(cb: any) {
       return sendMessage(chatId, T.thinkWider, thinkWiderButtons(suggestionId));
     }
     const result = await ideasTap(p.id, suggestionId, choice);
+    if (result.avoided) return sendMessage(chatId, T.ideaAvoided);
     if (!result.ok) return;
     const label = result.title ?? (choice === "out" ? T.ateOut : choice === "skip" ? T.skipped : T.cookedOther);
     await editKeyboard(chatId, messageId, []);
