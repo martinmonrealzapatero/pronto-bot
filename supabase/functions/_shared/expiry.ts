@@ -8,6 +8,7 @@ import { sql } from "./db.ts";
 import { escapeHtml, Keyboard, sendMessage } from "./telegram.ts";
 import { logEvent } from "./events.ts";
 import { shortName } from "./fridge-view.ts";
+import { blocklist, isBlocked } from "./safety.ts";
 import { T } from "./texts.ts";
 import { inQuietHours, localMinutes } from "./time.ts";
 import { freezeButtons } from "./freezer.ts";
@@ -17,14 +18,18 @@ import { expiryPush } from "./push-text.ts";
 type Due = { today: { id: string; name: string; food_group: string }[]; tomorrow: { id: string; name: string }[] };
 
 export async function dueSoon(pid: string, tz: string): Promise<Due> {
-  const rows = await sql`
-    select id, name, food_group, est_use_by,
+  const all = await sql`
+    select id, name, raw_text, food_group, est_use_by,
       est_use_by = (now() at time zone ${tz})::date as is_today
     from items
     where participant_id = ${pid} and status <> 'gone' and storage = 'fridge' and not is_staple
       and food_group not in ('pantry', 'drink')
       and est_use_by between (now() at time zone ${tz})::date and (now() at time zone ${tz})::date + 1
     order by est_use_by, name`;
+  // "Use today: prawns" is advice to eat them: never for a food they avoid (someone else at
+  // home may have bought it). It stays on their list.
+  const avoid = await blocklist(pid);
+  const rows = all.filter((r) => !isBlocked(`${r.name} ; ${r.raw_text ?? ""}`, avoid));
   const uniq = <T extends { name: string }>(xs: T[]) =>
     xs.filter((x, i) => xs.findIndex((y) => shortName(y.name) === shortName(x.name)) === i);
   return {

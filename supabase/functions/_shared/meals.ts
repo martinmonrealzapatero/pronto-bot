@@ -793,14 +793,28 @@ export async function moreIdeas(p: P, suggestionId: string, choice: string): Pro
   });
 }
 
-// The most recent ideas sent today, for a typed "other options".
+// Does one of these ideas hold a food the person now avoids? The ideas were checked when they
+// were made; an allergy, diet or dislike added since then counts from that moment too.
+export const ideaText = (o: Partial<Option> & { english?: string | null; recipe?: { ingredients?: { name: string }[] } }, foods: string[]): string =>
+  [o.title ?? "", o.english ?? "", o.reason ?? "", ...foods, ...(o.to_buy ?? []).map((b) => b.item), ...(o.recipe?.ingredients ?? []).map((i) => i.name)].join(" ; ");
+export async function holdsAvoided(pid: string, options: Option[]): Promise<boolean> {
+  const avoid = await blocklist(pid);
+  if (!avoid.length || !options.length) return false;
+  const ids = [...new Set(options.flatMap((o) => o.item_ids ?? []))];
+  const rows = ids.length ? await sql`select id, name, raw_text from items where id = any(${ids}::uuid[]) and participant_id = ${pid}` : [];
+  const food = new Map(rows.map((r) => [r.id as string, `${r.name} ; ${r.raw_text ?? ""}`]));
+  return options.some((o) => isBlocked(ideaText(o, (o.item_ids ?? []).map((id) => food.get(id) ?? "")), avoid));
+}
+
+// The most recent ideas sent today, for a typed "other options". None if one of them holds a
+// food they avoid by now: then new ideas are made.
 export async function latestSuggestionToday(pid: string, tz: string): Promise<string | null> {
   const [s] = await sql`
-    select id from suggestions
+    select id, options from suggestions
     where participant_id = ${pid}
       and (sent_at at time zone ${tz})::date = (now() at time zone ${tz})::date
     order by sent_at desc limit 1`;
-  return s?.id ?? null;
+  return s && !await holdsAvoided(pid, s.options ?? []) ? s.id : null;
 }
 
 // Item ids reserved by planned meals that aren't confirmed yet.
@@ -822,6 +836,7 @@ export async function showIdeasAgain(pid: string, chatId: number, suggestionId: 
     returning slot, servings, options`;
   if (!s) return false;
   await logEvent(pid, "recipe_back");
+  if (await holdsAvoided(pid, s.options)) { await sendMessage(chatId, T.ideaAvoided); return true; }
   await sendMessage(chatId, ideasText(s.slot, s.servings, s.options), ideasButtons(suggestionId, s.options.length), true);
   return true;
 }
@@ -851,7 +866,7 @@ export async function confirmCooked(pid: string, suggestionId: string, assumed: 
 // its ingredients are reserved until [Cooked] (or 12 hours) or [Back].
 export async function ideasTap(
   pid: string, suggestionId: string, choice: string,
-): Promise<{ ok: boolean; title?: string; option?: Option; servings?: number }> {
+): Promise<{ ok: boolean; avoided?: boolean; title?: string; option?: Option; servings?: number }> {
   const [s] = await sql`select * from suggestions where id = ${suggestionId} and participant_id = ${pid}`;
   // A different idea tapped while one is planned (not cooked yet): switch to
   // it. Only one recipe is planned at a time, so the first one's foods are freed.
@@ -861,6 +876,7 @@ export async function ideasTap(
   if (["1", "2", "3"].includes(choice)) {
     const o: Option | undefined = s.options[Number(choice) - 1];
     if (!o) return { ok: false };
+    if (await holdsAvoided(pid, [o])) return { ok: false, avoided: true };
     await sql`update suggestions set tapped_option = ${Number(choice)}, tapped_at = now(), outcome = 'planned' where id = ${s.id}`;
     await logEvent(pid, "option_tapped", { option: Number(choice) });
     return { ok: true, title: o.title, option: o, servings: s.servings };
@@ -958,7 +974,7 @@ export async function sendRecipe(
   const items: Item[] = await sql`
     select id, name, raw_text, food_group, storage, est_use_by, is_staple from items
     where id = any(${o.item_ids}::uuid[])`;
-  if (!items.length) return "blocked";
+  if (!items.length || await holdsAvoided(p.id, [o])) return "blocked";
   const { main } = await models();
   const blocked = await blocklist(p.id);
   const kitchenNames = tweak ? (await sql`select name from items where participant_id = ${p.id} and status <> 'gone' and storage <> 'freezer'`).map((r) => shortName(r.name).toLowerCase()) : [];
@@ -1056,7 +1072,8 @@ export async function recipeNotSent(
   if (result === "unavailable") {
     return sendMessage(chatId, T.recipeRetry, [[{ text: T.tryAgain, callback_data: `k:${suggestionId}:again` }]]);
   }
-  await sendMessage(chatId, T.recipeSwap);
+  const [now] = await sql`select options from suggestions where id = ${suggestionId} and participant_id = ${pid}`;
+  if (!now || !await holdsAvoided(pid, now.options ?? [])) await sendMessage(chatId, T.recipeSwap);
   return showIdeasAgain(pid, chatId, suggestionId);
 }
 

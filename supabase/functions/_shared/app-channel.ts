@@ -157,7 +157,8 @@ async function notify(pid: string, text: string, p: Push) {
   const today: any[] = await sql`select props->>'kind' as kind from events where participant_id = ${pid} and event = 'push_sent'
     and (at at time zone ${me.tz})::date = (now() at time zone ${me.tz})::date`;
   if (today.length >= MAX_PUSHES_PER_DAY) return;
-  if (!screen && today.some((t) => t.kind === p.kind)) return;
+  // Lunch and dinner ideas are both "ideas": each is sent once a day by the job itself.
+  if (!screen && p.kind !== "ideas" && today.some((t) => t.kind === p.kind)) return;
   if (Deno.env.get("LLM_SIM_DIR")) {
     await sql`insert into events (participant_id, event, props) values (${pid}, 'push_simulated', '{}')`;
     return;
@@ -167,7 +168,7 @@ async function notify(pid: string, text: string, p: Push) {
   const webpush = (await import("npm:web-push@3.6.7")).default;
   webpush.setVapidDetails(subject, pub, priv);
   const body = JSON.stringify(pushPayload(p, text, me.push_details !== false));
-  await sql`insert into events (participant_id, event, props) values (${pid}, 'push_sent', ${JSON.stringify({ kind: p.kind })}::jsonb)`;
+  await sql`insert into events (participant_id, event, props) values (${pid}, 'push_sent', ${sql.json({ kind: p.kind })})`;
   for (const s of subs) {
     try {
       await webpush.sendNotification({ endpoint: s.endpoint, keys: s.keys }, body, { TTL: 6 * 3600 });
@@ -176,7 +177,7 @@ async function notify(pid: string, text: string, p: Push) {
       if (e?.statusCode === 404 || e?.statusCode === 410) await sql`delete from push_subscriptions where id = ${s.id}`;
       // Any other failure is logged (status code only, never the text), so we can
       // tell whether a phone missed a notification (report of 2 Dec).
-      else await sql`insert into events (participant_id, event, props) values (${pid}, 'push_failed', ${JSON.stringify({ status: e?.statusCode ?? null })}::jsonb)`.catch(() => {});
+      else await sql`insert into events (participant_id, event, props) values (${pid}, 'push_failed', ${sql.json({ status: e?.statusCode ?? null })})`.catch(() => {});
     }
   }
 }

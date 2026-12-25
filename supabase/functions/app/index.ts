@@ -35,6 +35,7 @@ import { MAX_FILES, appIdea, appReport, appReportFile } from "../_shared/report.
 import { weekLines, weekOff, weekSummary, rhythmLine } from "../_shared/week.ts";
 import { EmailMode, emailOn, modeOf, setEmailMode } from "../_shared/weekly-email.ts";
 import { planFor } from "../_shared/plan.ts";
+import { blocklist, isBlocked } from "../_shared/safety.ts";
 import { latestSuggestionToday, minutesAsked, sendIdeas, tastesOf } from "../_shared/meals.ts";
 import { quickMinutes } from "../_shared/scoring.ts";
 import { T } from "../_shared/texts.ts";
@@ -488,7 +489,7 @@ Deno.serve(async (req) => {
         if (me?.analytics_consent !== true) return json({ ok: true, stored: 0 });
         const rows = list.map((e: unknown) => cleanEvent(e)).filter(Boolean) as Tracked[];
         for (const r of rows) {
-          await sql`insert into events (participant_id, event, at, props) values (${pid}, ${r.event}, ${r.at}, ${JSON.stringify(r.props)}::jsonb)`;
+          await sql`insert into events (participant_id, event, at, props) values (${pid}, ${r.event}, ${r.at}, ${sql.json(r.props as any)})`;
         }
         return json({ ok: true, stored: rows.length });
       }
@@ -633,10 +634,12 @@ Deno.serve(async (req) => {
         // A real photo per idea where a cookbook dish matches (dish-photo.ts); the
         // food names are used here only and not kept.
         const full = new Map(rows.map((r: any) => [r.id, String(r.name)]));
+        // Never a photo of a dish with a food they avoid.
+        const avoided = await blocklist(pid);
         const photos = dishPhotos(opts.map((o) => ({
           title: String(o.title ?? ""), kind: o.kind, base: o.base,
           words: [...(o.item_ids ?? []).map((id: string) => full.get(id) ?? ""), ...(o.to_buy ?? []).map((b: any) => String(b.item ?? ""))].join(" ; "),
-        })), await photoBook());
+        })), (await photoBook()).filter((r) => !isBlocked([r.title, ...(r.foods ?? [])].join(" ; ").replace(/_/g, " "), avoided)));
         // Each idea's job on the screen (dish-roles.ts): use it up, fastest, something new.
         const cooked = new Set((await sql`select lower(dish_name) as d from meal_log where participant_id = ${pid} and dish_name is not null`
           .catch(() => [] as any[])).map((r: any) => String(r.d)));

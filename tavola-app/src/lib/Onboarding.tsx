@@ -123,7 +123,7 @@ function Scale({ q, value, set, missing }: { q: string; value: string; set: (v: 
       <View style={s.scale}>
         <View style={s.scaleLine} />
         {PAIN.map(([k, l]) => (
-          <Pressable key={k} accessibilityRole="radio" accessibilityState={{ checked: value === k }} accessibilityLabel={l} onPress={() => set(k)} style={s.scaleItem}>
+          <Pressable key={k} accessibilityRole="radio" accessibilityState={{ checked: value === k }} aria-checked={value === k} accessibilityLabel={l} onPress={() => set(k)} style={s.scaleItem}>
             <View style={[s.scaleDot, value === k && { backgroundColor: C.green, borderColor: C.green }]} />
             <Text style={[s.scaleText, value === k && { color: C.text, fontFamily: font.bodyBold }]}>{l}</Text>
           </Pressable>
@@ -178,7 +178,7 @@ function Join() {
         <Scale q="How much does throwing food away bother you?" value={waste} set={setWaste} missing={tried && !waste} />
         <Scale q="How much does deciding what to cook bother you?" value={deciding} set={setDeciding} missing={tried && !deciding} />
         <View>
-          <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: consent }} onPress={() => setConsent(!consent)} style={[s.checkRow, { minHeight: TAP }]}>
+          <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: consent }} aria-checked={consent} onPress={() => setConsent(!consent)} style={[s.checkRow, { minHeight: TAP }]}>
             <Check on={consent} />
             <Text style={[s.checkText, tried && !consent && { color: s.error.color }]}>I've read the privacy notice and want to join the pilot</Text>
           </Pressable>
@@ -192,7 +192,7 @@ function Join() {
           <Text style={s.helpText}>Let Tavola note which screens you use and how long things take, so we know what to fix. Never what you type, your photos or anything about health. Turn it off any time in Profile.</Text>
           <View accessibilityRole="radiogroup" accessibilityLabel="Help improve Tavola" style={{ gap: 8, marginTop: 6 }}>
             {([[true, "Yes, I'll help (thank you!!!)"], [false, "No thanks"]] as const).map(([v, l]) => (
-              <Pressable key={l} accessibilityRole="radio" accessibilityState={{ checked: help === v }} onPress={() => setHelp(v)}
+              <Pressable key={l} accessibilityRole="radio" accessibilityState={{ checked: help === v }} aria-checked={help === v} onPress={() => setHelp(v)}
                 style={[s.helpPick, help === v && { backgroundColor: C.mint, borderColor: C.mint }]}>
                 <Text style={[s.helpPickText, help === v && { color: C.forest }]}>{l}</Text>
               </Pressable>
@@ -320,7 +320,7 @@ function Assessment({ onChef, onClose }: { onChef: (c: { key: string; name: stri
               {["M", "T", "W", "T", "F", "S", "S"].map((d, i) => {
                 const on = a.evenings.includes(i);
                 return (
-                  <Pressable key={i} accessibilityRole="checkbox" accessibilityState={{ checked: on }} accessibilityLabel={["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"][i]}
+                  <Pressable key={i} accessibilityRole="checkbox" accessibilityState={{ checked: on }} aria-checked={on} accessibilityLabel={["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"][i]}
                     onPress={() => set({ evenings: toggle(a.evenings, i) as number[] })} style={[s.day, on ? { backgroundColor: C.forest, borderColor: C.forest } : null]}>
                     <Text style={[s.dayText, on && { color: C.white }]}>{d}</Text>
                   </Pressable>
@@ -341,7 +341,7 @@ function Assessment({ onChef, onClose }: { onChef: (c: { key: string; name: stri
             {TIMES.map((t) => {
               const on = a.minutes === t.m;
               return (
-                <Pressable key={t.m} accessibilityRole="radio" accessibilityState={{ checked: on }} onPress={() => set({ minutes: t.m })} style={[s.card, { gap: 8, padding: 14, borderWidth: 2, borderColor: on ? C.green : C.white }]}>
+                <Pressable key={t.m} accessibilityRole="radio" accessibilityState={{ checked: on }} aria-checked={on} onPress={() => set({ minutes: t.m })} style={[s.card, { gap: 8, padding: 14, borderWidth: 2, borderColor: on ? C.green : C.white }]}>
                   <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
                     <View style={{ flex: 1 }}>
                       <Text style={s.timeBig}>{t.label}</Text>
@@ -359,7 +359,7 @@ function Assessment({ onChef, onClose }: { onChef: (c: { key: string; name: stri
             <Text style={[s.q, { marginTop: 6 }]}>And how do you feel about cooking?</Text>
             <View style={{ flexDirection: "row", gap: 8 }}>
               {["Keep it simple", "I'm comfortable", "I love it"].map((l, i) => (
-                <Pressable key={l} accessibilityRole="radio" accessibilityState={{ checked: a.feel === i }} onPress={() => set({ feel: i })}
+                <Pressable key={l} accessibilityRole="radio" accessibilityState={{ checked: a.feel === i }} aria-checked={a.feel === i} onPress={() => set({ feel: i })}
                   style={[s.chip, { flex: 1 }, a.feel === i && { backgroundColor: C.forest, borderColor: C.forest }]}>
                   <Text style={[s.chipText, a.feel === i && { color: C.white }]}>{l}</Text>
                 </Pressable>
@@ -374,7 +374,7 @@ function Assessment({ onChef, onClose }: { onChef: (c: { key: string; name: stri
             {TOOLS.map(([k, l]) => {
               const on = a.tools.includes(k);
               return (
-                <Pressable key={k} accessibilityRole="checkbox" accessibilityState={{ checked: on }} onPress={() => set({ tools: toggle(a.tools, k) as string[] })}
+                <Pressable key={k} accessibilityRole="checkbox" accessibilityState={{ checked: on }} aria-checked={on} onPress={() => set({ tools: toggle(a.tools, k) as string[] })}
                   style={[s.tool, { borderColor: on ? C.green : C.white }]}>
                   <Text style={s.toolText}>{l}</Text>
                   {on && <View style={s.badgeTick}><Text style={s.tick}>✓</Text></View>}
@@ -390,7 +390,7 @@ function Assessment({ onChef, onClose }: { onChef: (c: { key: string; name: stri
               {BASICS.map(([k, l, src]) => {
                 const on = a.basics.includes(k);
                 return (
-                  <Pressable key={k} accessibilityRole="checkbox" accessibilityState={{ checked: on }} accessibilityLabel={l} onPress={() => set({ basics: toggle(a.basics, k) as string[] })}
+                  <Pressable key={k} accessibilityRole="checkbox" accessibilityState={{ checked: on }} aria-checked={on} accessibilityLabel={l} onPress={() => set({ basics: toggle(a.basics, k) as string[] })}
                     style={[s.basic, { borderColor: on ? C.green : "#E3EAE6" }]}>
                     <Image source={src} style={{ width: "100%", height: 56 }} resizeMode="cover" />
                     <Text numberOfLines={1} style={[s.basicText, { backgroundColor: on ? C.soft : C.white }]}>{l}</Text>
@@ -411,7 +411,7 @@ function Assessment({ onChef, onClose }: { onChef: (c: { key: string; name: stri
             {CUISINES.map(([k, l, list, pic]) => {
               const on = a.cuisines.includes(k);
               return (
-                <Pressable key={k} accessibilityRole="checkbox" accessibilityState={{ checked: on }} accessibilityLabel={l} onPress={() => set({ cuisines: toggle(a.cuisines, k) as string[] })}
+                <Pressable key={k} accessibilityRole="checkbox" accessibilityState={{ checked: on }} aria-checked={on} accessibilityLabel={l} onPress={() => set({ cuisines: toggle(a.cuisines, k) as string[] })}
                   style={[s.cuisine, { borderColor: on ? C.mint : "transparent" }]}>
                   <Image source={dish(pic)} style={StyleSheet.absoluteFill} resizeMode="cover" />
                   <View style={s.shade} />
@@ -431,7 +431,7 @@ function Assessment({ onChef, onClose }: { onChef: (c: { key: string; name: stri
             <Text style={s.label}>Your diet</Text>
             <View style={s.grid2}>
               {DIETS.map(([k, l]) => (
-                <Pressable key={k} accessibilityRole="radio" accessibilityState={{ checked: a.diet === k }} onPress={() => set({ diet: k })}
+                <Pressable key={k} accessibilityRole="radio" accessibilityState={{ checked: a.diet === k }} aria-checked={a.diet === k} onPress={() => set({ diet: k })}
                   style={[s.diet, { borderColor: a.diet === k ? C.green : C.line, backgroundColor: a.diet === k ? C.soft : C.white }]}>
                   <Text style={s.dietText}>{l}</Text><Dot on={a.diet === k} />
                 </Pressable>
@@ -452,7 +452,7 @@ function Assessment({ onChef, onClose }: { onChef: (c: { key: string; name: stri
             <Text style={[s.muted, { fontSize: 13 }]}>Or tick a whole type of food:</Text>
             <View style={s.grid2}>
               {DISLIKES.map(([k, l]) => (
-                <Pressable key={k} accessibilityRole="checkbox" accessibilityState={{ checked: a.dislikes.includes(k) }} onPress={() => set({ dislikes: toggle(a.dislikes, k) as string[] })} style={[s.checkRow, { flexGrow: 1, flexBasis: "45%" }]}>
+                <Pressable key={k} accessibilityRole="checkbox" accessibilityState={{ checked: a.dislikes.includes(k) }} aria-checked={a.dislikes.includes(k)} onPress={() => set({ dislikes: toggle(a.dislikes, k) as string[] })} style={[s.checkRow, { flexGrow: 1, flexBasis: "45%" }]}>
                   <Check on={a.dislikes.includes(k)} /><Text style={s.checkText}>{l}</Text>
                 </Pressable>
               ))}
@@ -460,7 +460,7 @@ function Assessment({ onChef, onClose }: { onChef: (c: { key: string; name: stri
             {a.dislikes.includes("spicy") && (
               <View style={s.segment} accessibilityRole="radiogroup" accessibilityLabel="Spicy food">
                 {([["never", "Never spicy"], ["little", "A little is fine"]] as const).map(([k, l]) => (
-                  <Pressable key={k} accessibilityRole="radio" accessibilityState={{ checked: a.spicy === k }} onPress={() => set({ spicy: k })} style={[s.segItem, a.spicy === k && { backgroundColor: C.forest }]}><Text style={[s.segText, a.spicy === k && { color: C.white }]}>{l}</Text></Pressable>
+                  <Pressable key={k} accessibilityRole="radio" accessibilityState={{ checked: a.spicy === k }} aria-checked={a.spicy === k} onPress={() => set({ spicy: k })} style={[s.segItem, a.spicy === k && { backgroundColor: C.forest }]}><Text style={[s.segText, a.spicy === k && { color: C.white }]}>{l}</Text></Pressable>
                 ))}
               </View>
             )}
@@ -469,19 +469,19 @@ function Assessment({ onChef, onClose }: { onChef: (c: { key: string; name: stri
             <View style={s.segment}>
               {["No", "Yes"].map((l, i) => {
                 const on = (i === 1) === a.allergic;
-                return <Pressable key={l} accessibilityRole="radio" accessibilityState={{ checked: on }} onPress={() => set({ allergic: i === 1 })} style={[s.segItem, on && { backgroundColor: C.forest }]}><Text style={[s.segText, on && { color: C.white }]}>{l}</Text></Pressable>;
+                return <Pressable key={l} accessibilityRole="radio" accessibilityState={{ checked: on }} aria-checked={on} onPress={() => set({ allergic: i === 1 })} style={[s.segItem, on && { backgroundColor: C.forest }]}><Text style={[s.segText, on && { color: C.white }]}>{l}</Text></Pressable>;
               })}
             </View>
             {a.allergic && (
               <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
                 {ALLERGENS.map(([k, l]) => {
                   const on = a.allergies.includes(k);
-                  return <Pressable key={k} accessibilityRole="checkbox" accessibilityState={{ checked: on }} onPress={() => set({ allergies: toggle(a.allergies, k) as string[] })} style={[s.tag, s.tagTap, on ? { backgroundColor: C.green } : { backgroundColor: C.white, borderWidth: 1.5, borderColor: C.line }]}><Text style={[s.tagText, on && { color: C.white }]}>{l}</Text></Pressable>;
+                  return <Pressable key={k} accessibilityRole="checkbox" accessibilityState={{ checked: on }} aria-checked={on} onPress={() => set({ allergies: toggle(a.allergies, k) as string[] })} style={[s.tag, s.tagTap, on ? { backgroundColor: C.green } : { backgroundColor: C.white, borderWidth: 1.5, borderColor: C.line }]}><Text style={[s.tagText, on && { color: C.white }]}>{l}</Text></Pressable>;
                 })}
               </View>
             )}
             {healthSet && (
-              <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: a.health_consent }} onPress={() => set({ health_consent: !a.health_consent })} style={[s.checkRow, { backgroundColor: C.soft, borderRadius: 14, padding: 10 }]}>
+              <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: a.health_consent }} aria-checked={a.health_consent} onPress={() => set({ health_consent: !a.health_consent })} style={[s.checkRow, { backgroundColor: C.soft, borderRadius: 14, padding: 10 }]}>
                 <Check on={a.health_consent} />
                 <Text style={[s.checkText, { fontSize: 13.5 }]}>I agree that Tavola keeps my diet and allergies, encrypted, only to leave those foods out of my dishes.</Text>
               </Pressable>
@@ -494,7 +494,7 @@ function Assessment({ onChef, onClose }: { onChef: (c: { key: string; name: stri
             {GOALS.map(([k, l, sub]) => {
               const on = a.goals.includes(k);
               return (
-                <Pressable key={k} accessibilityRole="checkbox" accessibilityState={{ checked: on }} onPress={() => set({ goals: toggle(a.goals, k, 2) as string[] })}
+                <Pressable key={k} accessibilityRole="checkbox" accessibilityState={{ checked: on }} aria-checked={on} onPress={() => set({ goals: toggle(a.goals, k, 2) as string[] })}
                   style={[s.card, { flexDirection: "row", alignItems: "center", gap: 12, padding: 14, borderWidth: 2, borderColor: on ? C.green : C.white }]}>
                   <View style={{ flex: 1 }}><Text style={s.goal}>{l}</Text><Text style={s.muted}>{sub}</Text></View>
                   <Check on={on} />
@@ -514,7 +514,7 @@ function Assessment({ onChef, onClose }: { onChef: (c: { key: string; name: stri
 
 function Option({ label, on, onPress }: { label: string; on: boolean; onPress: () => void }) {
   return (
-    <Pressable accessibilityRole="radio" accessibilityState={{ checked: on }} onPress={onPress}
+    <Pressable accessibilityRole="radio" accessibilityState={{ checked: on }} aria-checked={on} onPress={onPress}
       style={[s.option, { borderColor: on ? C.green : C.line, backgroundColor: on ? C.soft : C.white }]}>
       <Text style={s.optionText}>{label}</Text><Dot on={on} />
     </Pressable>

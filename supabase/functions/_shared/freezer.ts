@@ -399,7 +399,13 @@ export async function freezerQuestion(p: { id: string; time_zone?: string | null
     return null;
   });
   await logEvent(p.id, "freezer_question", { answered: !!answer?.answer });
-  return sendMessage(chatId, answer?.answer?.trim().slice(0, 700) || T.freezerQuestionFailed);
+  const reply = answer?.answer?.trim().slice(0, 700);
+  // Never a food they avoid that they didn't bring up themselves.
+  if (reply) {
+    const avoid = (await blocklist(p.id)).filter((w) => !isBlocked(`${text} ; ${about.join(" ; ")}`, [w]));
+    if (isBlocked(reply, avoid)) return sendMessage(chatId, T.openAvoided);
+  }
+  return sendMessage(chatId, reply || T.freezerQuestionFailed);
 }
 
 // A dish cooked at home and frozen: added to the freezer, tied to the latest

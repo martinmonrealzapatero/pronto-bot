@@ -117,7 +117,7 @@ export function RateMeal({ ready }: { ready: boolean }) {
                   {(stars >= 4 ? GOOD : BAD).map(([k, label]) => {
                     const on = tags.includes(k);
                     return (
-                      <Pressable key={k} accessibilityRole="checkbox" accessibilityState={{ checked: on }} onPress={() => setTags(on ? tags.filter((t) => t !== k) : [...tags, k])}
+                      <Pressable key={k} accessibilityRole="checkbox" accessibilityState={{ checked: on }} aria-checked={on} onPress={() => setTags(on ? tags.filter((t) => t !== k) : [...tags, k])}
                         style={({ focused }: any) => [s.chip, on && s.chipOn, ringRound(focused)]}>
                         <Text style={[s.chipText, on && { color: "#FFFFFF" }]}>{label}</Text>
                       </Pressable>

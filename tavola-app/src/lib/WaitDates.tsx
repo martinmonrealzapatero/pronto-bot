@@ -142,7 +142,7 @@ export function WaitDates({ job = "dishes", foods, ready, error, note, onSeeDish
                   {options.map((o) => {
                     const on = look === o.v;
                     return (
-                      <Pressable key={o.v} accessibilityRole="radio" accessibilityState={{ checked: on }} onPress={() => setLook(o.v)}
+                      <Pressable key={o.v} accessibilityRole="radio" accessibilityState={{ checked: on }} aria-checked={on} onPress={() => setLook(o.v)}
                         style={({ focused }: any) => [s.opt, on && s.optOn, ring(focused)]}>
                         <View style={[s.radio, on && s.radioOn]}>{on && <View style={s.radioDot} />}</View>
                         <Text style={s.optText}>{o.label}</Text>

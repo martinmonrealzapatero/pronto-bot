@@ -1054,7 +1054,7 @@ async function recipeRequest(p: Participant, chatId: number, idea: number, text:
   const again = s.tapped_option === idea && s.outcome === "planned";
   const result = again ? { ok: true, title: s.options[idea - 1]?.title, option: s.options[idea - 1], servings: s.servings }
     : await ideasTap(p.id, sid, String(idea));
-  if (!result.ok || !result.option) return sendMessage(chatId, T.ideaAlreadyChosen);
+  if (!result.ok || !result.option) return sendMessage(chatId, "avoided" in result && result.avoided ? T.ideaAvoided : T.ideaAlreadyChosen);
   if (!again) await sendMessage(chatId, `✓ ${result.title}\n${T.mealNoted}`);
   const sent = await sendRecipe(p, result.option, result.servings ?? 1, sid, tweak);
   if (sent !== "sent") return recipeNotSent(p.id, chatId, sid, sent);
