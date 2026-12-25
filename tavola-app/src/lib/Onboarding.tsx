@@ -116,10 +116,10 @@ function Screen({ children, dark }: { children: ReactNode; dark?: boolean }) {
 
 // ---------------------------------------------------------------- Join the pilot (4C)
 const PAIN = [["not_much", "Not much"], ["somewhat", "Somewhat"], ["a_lot", "A lot"]] as const;
-function Scale({ q, value, set }: { q: string; value: string; set: (v: string) => void }) {
+function Scale({ q, value, set, missing }: { q: string; value: string; set: (v: string) => void; missing?: boolean }) {
   return (
     <View style={{ gap: 10 }}>
-      <Text style={s.q}>{q}</Text>
+      <Text style={[s.q, missing && { color: s.error.color }]}>{q}</Text>
       <View style={s.scale}>
         <View style={s.scaleLine} />
         {PAIN.map(([k, l]) => (
@@ -145,7 +145,7 @@ function Join() {
   const [help, setHelp] = useState<boolean | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  // Join can always be tapped; what's missing is said under it (Martin, 24 Dec). Every question
+  // Join can always be tapped; what's missing is said just above it, and marked (Martin, 24 Dec). Every question
   // needs an answer, and the line goes by itself once nothing is missing.
   const [tried, setTried] = useState(false);
   const open = !name.trim() || !waste || !deciding || help === null;
@@ -175,12 +175,12 @@ function Join() {
         {!!invite && (
           <View style={s.inviteRow}><Text style={s.muted}>Invite code</Text><Text style={s.inviteCode}>{invite} ✓</Text></View>
         )}
-        <Scale q="How much does throwing food away bother you?" value={waste} set={setWaste} />
-        <Scale q="How much does deciding what to cook bother you?" value={deciding} set={setDeciding} />
+        <Scale q="How much does throwing food away bother you?" value={waste} set={setWaste} missing={tried && !waste} />
+        <Scale q="How much does deciding what to cook bother you?" value={deciding} set={setDeciding} missing={tried && !deciding} />
         <View>
           <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: consent }} onPress={() => setConsent(!consent)} style={[s.checkRow, { minHeight: TAP }]}>
             <Check on={consent} />
-            <Text style={s.checkText}>I've read the privacy notice and want to join the pilot</Text>
+            <Text style={[s.checkText, tried && !consent && { color: s.error.color }]}>I've read the privacy notice and want to join the pilot</Text>
           </Pressable>
           {/* Its own line, so a tap anywhere on the row above ticks the box. */}
           <Pressable accessibilityRole="link" onPress={() => Linking.openURL(NOTICE)} style={s.noticeRow}>
@@ -199,8 +199,9 @@ function Join() {
             ))}
           </View>
         </View>
-        <Btn label={busy ? "Joining…" : "Join the pilot"} disabled={busy} onPress={join} />
+        {/* Above the button: under it, the line fell off the bottom of a phone screen and Join seemed dead. */}
         <View accessibilityLiveRegion="polite">{!!((tried && missing) || error) && <Text style={[s.error, { textAlign: "center" }]}>{(tried && missing) || error}</Text>}</View>
+        <Btn label={busy ? "Joining…" : "Join the pilot"} disabled={busy} onPress={join} />
       </View>
     </Screen>
   );
