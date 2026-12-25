@@ -5,6 +5,7 @@
 // Invites: the first person to use one joins straight away; anyone later with
 // the same link signs up normally and waits for Martin (Martin, 23 Dec: so a
 // forwarded link still works, but he approves the friends).
+import { stored } from "./stored.ts";
 import { sql } from "./db.ts";
 import { decrypt, encrypt } from "./crypto.ts";
 import { logEvent } from "./events.ts";
@@ -178,8 +179,7 @@ const CUISINE_WORDS: Record<string, string> = {
 export async function tastesLine(pid: string): Promise<string> {
   const [p] = await sql`select assessment, home_country from participants where id = ${pid}`;
   if (!p) return "";
-  // Saved as text inside the JSON until 25 December, so both shapes are read.
-  const saved = typeof p.assessment === "string" ? JSON.parse(p.assessment) : p.assessment;
+  const saved = stored(p.assessment);
   const loved: string[] = Array.isArray(saved?.cuisines) ? saved.cuisines.filter((c: string) => CUISINE_WORDS[c]) : [];
   const country = clean(await decrypt(p.home_country), 60);
   const parts = [];

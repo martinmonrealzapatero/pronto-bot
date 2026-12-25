@@ -24,8 +24,8 @@ const WAITING: Record<string, string> = {
 
 // Ways to start, from what's in the kitchen (Martin, 29 Nov).
 const ADD = "Add a receipt";
-function startersFor(kitchen: { name: string; days_left: number | null; storage: string }[] | null): string[] {
-  const soon = (kitchen ?? []).filter((i) => i.storage !== "freezer" && i.days_left !== null && i.days_left >= 0 && i.days_left <= 2)
+function startersFor(kitchen: { name: string; days_left: number | null; storage: string; avoid?: boolean }[] | null): string[] {
+  const soon = (kitchen ?? []).filter((i) => !i.avoid && i.storage !== "freezer" && i.days_left !== null && i.days_left >= 0 && i.days_left <= 2)
     .sort((a, b) => (a.days_left ?? 9) - (b.days_left ?? 9))[0];
   return ["What can I cook tonight?", ...(soon ? [`Use my ${soon.name.toLowerCase()}`] : []), ADD, "What's in my fridge?"];
 }

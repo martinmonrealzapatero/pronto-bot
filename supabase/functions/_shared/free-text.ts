@@ -354,7 +354,7 @@ async function routeOne(p: Participant, chatId: number, text: string, category: 
   if (category === "freezer_question") {
     const about = routed?.ask_foods?.length ? routed.ask_foods
       : (await recentItems(p.id)).rows.map((r) => shortName(r.name));
-    await freezerQuestion(p, chatId, text, about);
+    await freezerQuestion(p, chatId, text, about, routed?.ask_foods ?? []);
     // Only when the food may be off, not for "can I freeze this?".
     if (SPOILED.test(text)) return offerGone(p, chatId, routed?.ask_foods ?? []);
     return;

@@ -4,6 +4,7 @@
 // 3. Code checks every option again: only listed items (plus salt, pepper,
 //    oil and water), nothing blocked in its title or reason, no raw meat.
 // 4. The option using the most urgent item comes first and is marked.
+import { stored } from "./stored.ts";
 import { tastesLine } from "./signup-app.ts";
 import { mentionsRefused, refusedFoods } from "./refusals.ts";
 import { sql } from "./db.ts";
@@ -29,7 +30,7 @@ import { logError } from "./log.ts";
 import { planFor, planLine, today } from "./plan.ts";
 import { daysUntil, type Plan } from "./plan-core.ts";
 import { freezeButtons } from "./freezer.ts";
-import { baseLines, cuisinesAsked, pickBase, skeletonLines, type BaseAsk, type BasePick, type BaseRecipe } from "./base-recipes.ts";
+import { baseLines, cuisinesAsked, pickBase, recipeText, skeletonLines, type BaseAsk, type BasePick, type BaseRecipe } from "./base-recipes.ts";
 import { BRIEF, fitsNeed, namesFeeling, needOf, quietReason } from "./feeling.ts";
 import { asksForDish, comesBack, isOut as tasteOut, learn, likes, ratingOf, sameDish, tasteLines, tastePoints, type Rated } from "./taste.ts";
 import { choose, lovedCuisines, needs as scoringNeeds, scoringFrom, withGoals, type Answers, type Candidate, type Context, type PastMeal, type Tags, balanceScore } from "./scoring.ts";
@@ -275,7 +276,7 @@ export async function sendIdeas(
 
   // Weighted scoring with a memory of the week (meal-scoring design, Martin 2 Dec).
   // The onboarding answers (24 Dec): cuisines they love, how they feel about cooking, and their goals.
-  const answers: Answers = (await sql`select assessment from participants where id = ${p.id}`.catch(() => [] as any[]))[0]?.assessment ?? {};
+  const answers: Answers = stored((await sql`select assessment from participants where id = ${p.id}`.catch(() => [] as any[]))[0]?.assessment) ?? {};
   const loved = lovedCuisines(answers.cuisines);
   // The quick taste answers and "a little spice is fine" (24 Dec): used here in code, never sent to the AI.
   const tastesNow: Tastes = await tastesOf(p.id);
@@ -793,28 +794,42 @@ export async function moreIdeas(p: P, suggestionId: string, choice: string): Pro
   });
 }
 
-// Does one of these ideas hold a food the person now avoids? The ideas were checked when they
-// were made; an allergy, diet or dislike added since then counts from that moment too.
-export const ideaText = (o: Partial<Option> & { english?: string | null; recipe?: { ingredients?: { name: string }[] } }, foods: string[]): string =>
-  [o.title ?? "", o.english ?? "", o.reason ?? "", ...foods, ...(o.to_buy ?? []).map((b) => b.item), ...(o.recipe?.ingredients ?? []).map((i) => i.name)].join(" ; ");
-export async function holdsAvoided(pid: string, options: Option[]): Promise<boolean> {
-  const avoid = await blocklist(pid);
-  if (!avoid.length || !options.length) return false;
+// Does an idea hold a food the person now avoids? The ideas were checked when they were made;
+// an allergy, diet or dislike added since then counts from that moment too. Read: everything
+// the person sees (the kept recipe with its steps too), its foods, and the cookbook dish it follows.
+type Shown = Partial<Option> & { english?: string | null; recipe?: { ingredients?: { name: string; amount?: string }[]; steps?: string[]; doneness?: string; cards?: { title?: string }[] } };
+export const ideaText = (o: Shown, foods: string[], base?: BaseRecipe): string =>
+  [o.title ?? "", o.english ?? "", o.reason ?? "", ...foods, ...(o.to_buy ?? []).map((b) => b.item),
+    ...(o.recipe?.ingredients ?? []).flatMap((i) => [i.name, i.amount ?? ""]), ...(o.recipe?.cards ?? []).map((c) => c.title ?? ""),
+    ...(o.recipe?.steps ?? []), o.recipe?.doneness ?? "", ...(base ? [baseText(base)] : [])].join(" ; ");
+const baseText = (r: BaseRecipe) => recipeText(r, (tag) => allergenWords(tag)[0] ?? tag);
+// The cookbook dishes this person can't have, by id: never an idea's base, never its photo.
+export async function avoidedDishes(avoid: string[]): Promise<Set<string>> {
+  return new Set(avoid.length ? (await loadCookbook()).filter((r) => isBlocked(baseText(r), avoid)).map((r) => r.id) : []);
+}
+// One answer per idea, in the same order.
+export async function avoidedNow(pid: string, options: Option[], list?: string[]): Promise<boolean[]> {
+  const avoid = list ?? await blocklist(pid);
+  if (!avoid.length || !options.length) return options.map(() => false);
   const ids = [...new Set(options.flatMap((o) => o.item_ids ?? []))];
   const rows = ids.length ? await sql`select id, name, raw_text from items where id = any(${ids}::uuid[]) and participant_id = ${pid}` : [];
   const food = new Map(rows.map((r) => [r.id as string, `${r.name} ; ${r.raw_text ?? ""}`]));
-  return options.some((o) => isBlocked(ideaText(o, (o.item_ids ?? []).map((id) => food.get(id) ?? "")), avoid));
+  const bases = options.some((o) => o.base) ? new Map((await loadCookbook()).map((r) => [r.id, r])) : new Map<string, BaseRecipe>();
+  return options.map((o) => isBlocked(ideaText(o, (o.item_ids ?? []).map((id) => food.get(id) ?? ""), o.base ? bases.get(o.base) : undefined), avoid));
 }
+export const holdsAvoided = async (pid: string, options: Option[]) => (await avoidedNow(pid, options)).includes(true);
 
-// The most recent ideas sent today, for a typed "other options". None if one of them holds a
-// food they avoid by now: then new ideas are made.
+// The most recent ideas sent today, for a typed "other options". None if they can't have any
+// of them now; a dish already chosen counts alone, so it never disappears for another's sake.
 export async function latestSuggestionToday(pid: string, tz: string): Promise<string | null> {
   const [s] = await sql`
-    select id, options from suggestions
+    select id, options, tapped_option from suggestions
     where participant_id = ${pid}
       and (sent_at at time zone ${tz})::date = (now() at time zone ${tz})::date
     order by sent_at desc limit 1`;
-  return s && !await holdsAvoided(pid, s.options ?? []) ? s.id : null;
+  if (!s) return null;
+  const out = await avoidedNow(pid, s.options ?? []);
+  return (s.tapped_option ? out[s.tapped_option - 1] : out.length > 0 && out.every(Boolean)) ? null : s.id;
 }
 
 // Item ids reserved by planned meals that aren't confirmed yet.
@@ -836,7 +851,7 @@ export async function showIdeasAgain(pid: string, chatId: number, suggestionId: 
     returning slot, servings, options`;
   if (!s) return false;
   await logEvent(pid, "recipe_back");
-  if (await holdsAvoided(pid, s.options)) { await sendMessage(chatId, T.ideaAvoided); return true; }
+  if (await holdsAvoided(pid, s.options)) { await sendMessage(chatId, T.ideasAvoided, [[{ text: T.moreIdeas, callback_data: `s:${suggestionId}:more` }]]); return true; }
   await sendMessage(chatId, ideasText(s.slot, s.servings, s.options), ideasButtons(suggestionId, s.options.length), true);
   return true;
 }

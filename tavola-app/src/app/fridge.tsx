@@ -145,7 +145,7 @@ export default function Fridge() {
   const pastIds = new Set(past.map((i) => i.id));
   // "Use first": what goes off in the next 3 days, wherever it is, soonest
   // first (UI round 3: the top complaint was having to hunt for it).
-  const soon = all.filter((i) => i.storage !== "freezer" && !pastIds.has(i.id) && i.days_left !== null && i.days_left >= 0 && i.days_left <= 3 && i.belief !== "probably_gone");
+  const soon = all.filter((i) => !i.avoid && i.storage !== "freezer" && !pastIds.has(i.id) && i.days_left !== null && i.days_left >= 0 && i.days_left <= 3 && i.belief !== "probably_gone");
   const soonIds = new Set(soon.map((i) => i.id));
   // Every food is in its group (panel, 18 Nov: people looked for the beef under
   // Meat and didn't find it); Use first only picks out the urgent ones on top.

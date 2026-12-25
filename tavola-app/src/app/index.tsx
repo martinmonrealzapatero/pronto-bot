@@ -72,13 +72,13 @@ export default function Home() {
   const approved = feed.status === "approved" || (!feed.status && !!quickStart);
   const items = feed.kitchen ?? [];
   // "Use first": what goes off soonest, as small pictures under the question.
-  const soon = items.filter((i) => i.storage !== "freezer" && i.days_left !== null && i.days_left >= 0 && i.days_left <= 3)
+  const soon = items.filter((i) => !i.avoid && i.storage !== "freezer" && i.days_left !== null && i.days_left >= 0 && i.days_left <= 3)
     .sort((a, b) => a.days_left! - b.days_left!).slice(0, 3);
   const session = useCook();
   const ready = !!d.dishes?.options?.length && d.dishes.outcome !== "cooked";
   // The photo is tonight's top idea when there is one, with its name and time
   // on a label (Martin, 24 Nov, like the Marriott app); otherwise a new photo each visit.
-  const top = ready ? d.dishes!.options[(d.dishes!.chosen ?? 1) - 1] ?? d.dishes!.options[0] : null;
+  const top = ready ? d.dishes!.options.find((o) => o.n === d.dishes!.chosen) ?? d.dishes!.options[0] : null;
   const hero = top ? tallPhotoFor(top.title, d.dishes!.options.map((x) => x.title)) : HERO;
   const cooking = !!session && session.sid === d.dishes?.id && d.dishes?.outcome !== "cooked";
   const busy = !!d.busy;
@@ -179,7 +179,7 @@ export default function Home() {
               style={({ focused }: any) => [s.readyCard, ring(focused)]}>
               <View style={{ flex: 1 }}>
                 <Text style={s.readyTitle}>{cooking ? `Back to cooking · step ${session!.step + 1} of ${session!.steps}` : d.dishes!.chosen ? "Your dish for today" : `${d.dishes!.options.length} ideas ready from your kitchen`}</Text>
-                <Text style={s.readySub} numberOfLines={1}>{d.dishes!.chosen ? d.dishes!.options[d.dishes!.chosen - 1]?.title : d.dishes!.options.map((o) => o.title).join(" · ")}</Text>
+                <Text style={s.readySub} numberOfLines={1}>{d.dishes!.chosen ? d.dishes!.options.find((o) => o.n === d.dishes!.chosen)?.title : d.dishes!.options.map((o) => o.title).join(" · ")}</Text>
               </View>
               <Text style={s.readyArrow}>›</Text>
             </Pressable>
