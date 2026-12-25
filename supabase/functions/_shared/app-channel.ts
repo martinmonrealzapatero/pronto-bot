@@ -105,6 +105,12 @@ export async function appTelegram(method: string, body: Record<string, any>) {
 const appButtons = (rows: any[][] | undefined) =>
   (rows ?? []).map((row) => row.map((b) => (typeof b?.text === "string" ? { ...b, text: forApp(b.text) } : b)));
 
+// Messages changed while the person is on the app: sent back with the reply, so the phone has them as they are now.
+export function sendBack(ids: number[]) {
+  const ctx = request.getStore();
+  if (ctx) ctx.newIds.push(...ids.filter((id) => !ctx.newIds.includes(id)));
+}
+
 // Messages that belong to the Fridge only: never listed in the chat.
 export async function quiet(pid: string, ids: number[]) {
   if (ids.length) await sql`update app_messages set quiet = true where participant_id = ${pid} and id = any(${ids})`;

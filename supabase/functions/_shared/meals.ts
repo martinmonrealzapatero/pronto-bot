@@ -799,7 +799,7 @@ export async function moreIdeas(p: P, suggestionId: string, choice: string): Pro
 // the person sees (the kept recipe with its steps too), its foods, and the cookbook dish it follows.
 type Shown = Partial<Option> & { english?: string | null; recipe?: { ingredients?: { name: string; amount?: string }[]; steps?: string[]; doneness?: string; cards?: { title?: string }[] } };
 export const ideaText = (o: Shown, foods: string[], base?: BaseRecipe): string =>
-  [o.title ?? "", o.english ?? "", o.reason ?? "", ...foods, ...(o.to_buy ?? []).map((b) => b.item),
+  [o.title ?? "", o.english ?? "", o.reason ?? "", ...foods, ...(o.to_buy ?? []).flatMap((b) => [b.item, b.why ?? ""]),
     ...(o.recipe?.ingredients ?? []).flatMap((i) => [i.name, i.amount ?? ""]), ...(o.recipe?.cards ?? []).map((c) => c.title ?? ""),
     ...(o.recipe?.steps ?? []), o.recipe?.doneness ?? "", ...(base ? [baseText(base)] : [])].join(" ; ");
 const baseText = (r: BaseRecipe) => recipeText(r, (tag) => allergenWords(tag)[0] ?? tag);

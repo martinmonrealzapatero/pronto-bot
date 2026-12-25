@@ -518,7 +518,8 @@ Deno.serve(async (req) => {
           } },
         });
         const [q] = await sql`select quiet from app_messages where id = ${id} and participant_id = ${pid}`;
-        if (q?.quiet) await quiet(pid, newIds);
+        // Replies to a Fridge question stay in the Fridge; a recipe or "Cooked" always shows in the chat.
+        if (q?.quiet && !/^[sk]:/.test(data)) await quiet(pid, newIds);
         return reply([...new Set([id, ...newIds])]);
       }
 
