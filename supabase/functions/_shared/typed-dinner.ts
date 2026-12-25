@@ -21,6 +21,7 @@ Someone's food list is empty, and they typed foods they have at home. Suggest on
 - Use only the foods they typed, plus salt, pepper, oil and water. Never name or suggest any other food, not even as an option.
 - Meat, fish and eggs are always fully cooked: never raw, runny, soft-boiled or pink.
 - title: a short plain dish name. foods: every food the dish uses. how: how to make it in 2 or 3 short, plain sentences, with rough times.
+- Foods they avoid were already taken out of their words, so a sentence about an allergy can look cut off. Make the dinner from the foods that are left. If they name a food they can't or don't want to eat, never use it.
 - If you see no foods in their words, or nothing can be made of them, return no meals.`;
 
 const SCHEMA = {
