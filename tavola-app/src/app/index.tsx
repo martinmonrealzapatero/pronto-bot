@@ -13,7 +13,8 @@ import { quickStart, useFeed } from "../lib/feed";
 import { Ask, HERO, lastAskFor, MOOD, tallPhotoFor, useCook, useDishes } from "../lib/dishes";
 import { FoodPic } from "../lib/kitchen";
 import { Avatar, Busy, T, ring, ringRound } from "../lib/ui";
-import { DateAsk, WaitDates } from "../lib/WaitDates";
+import { dishImages } from "../lib/DishPicture";
+import { DateAsk, waitAsks, WaitDates } from "../lib/WaitDates";
 import { RateMeal } from "../lib/RateMeal";
 import { color, font, radius, size, space, web } from "../lib/theme";
 
@@ -85,7 +86,11 @@ export default function Home() {
   // The photo is tonight's top idea when there is one, with its name and time
   // on a label (Martin, 24 Nov, like the Marriott app); otherwise a new photo each visit.
   const top = ready ? d.dishes!.options[(d.dishes!.chosen ?? 1) - 1] ?? d.dishes!.options[0] : null;
-  const hero = top ? tallPhotoFor(top.title, d.dishes!.options.map((x) => x.title)) : HERO;
+  // The same photo as on the ideas screen (Martin, 26 Dec), in the clear top part of the screen: those
+  // photos are square, so filling the whole screen would blow them up.
+  const [ownFailed, setOwnFailed] = useState<string | null>(null);
+  const own = top && ownFailed !== top.title ? dishImages(top, d.dishes!.options.map((x) => x.title))[0] ?? null : null;
+  const hero = own ?? (top ? tallPhotoFor(top.title, d.dishes!.options.map((x) => x.title)) : HERO);
   const cooking = !!session && session.sid === d.dishes?.id && d.dishes?.outcome !== "cooked";
   const busy = !!d.busy;
   const custom = mood === "custom";
@@ -99,15 +104,18 @@ export default function Home() {
     // Pilot measurement: the request, how long until results, and leaving early.
     const job = newId(); const t0 = Date.now();
     track("dishes_requested", { job, attempt: "first" });
-    call<{ foods: DateAsk[] }>("date_asks").then((r) => {
-      if (r.foods?.length && !waitOpen.current) { waitOpen.current = true; setWait({ foods: r.foods, ready: false, error: "" }); }
+    let over = false; // questions that arrive after the dishes stay away
+    waitAsks().then((foods) => {
+      if (!over && foods.length && !waitOpen.current) { waitOpen.current = true; setWait({ foods, ready: false, error: "" }); }
     }).catch(() => {});
     try {
       await d.ask({ when, mood, ...(custom && text.trim() ? { text: text.trim() } : {}) });
+      over = true;
       track("dishes_results_viewed", { job, elapsed_ms: Date.now() - t0, outcome: "ready" });
       if (waitOpen.current) setWait((w) => (w ? { ...w, ready: true } : w));
       else router.navigate("/dishes");
     } catch (e: any) {
+      over = true;
       track("dishes_results_viewed", { job, elapsed_ms: Date.now() - t0, outcome: "error" });
       // The error shows below, and on the wait screen if it's open.
       setWait((w) => (w ? { ...w, error: e?.message ?? "Something went wrong. Try again." } : w));
@@ -148,7 +156,7 @@ export default function Home() {
     // only on a phone too small to fit it (Martin, 24 Nov: no scrolling into a
     // blown-up photo).
     <View style={{ flex: 1, backgroundColor: color.night, overflow: "hidden" }}>
-      <Image source={hero} style={s.photo} resizeMode="cover" accessibilityLabel={top ? `A photo of ${top.title.toLowerCase()}` : "A photo of fresh food"} />
+      <Image source={hero} onError={own ? () => setOwnFailed(top!.title) : undefined} style={[s.photo, own ? { height: "58%" } : null]} resizeMode="cover" accessibilityLabel={top ? `A photo of ${top.title.toLowerCase()}` : "A photo of fresh food"} />
       <View style={[s.shade, web({ backgroundImage: "linear-gradient(180deg, rgba(5,28,17,0.50) 0%, rgba(5,28,17,0.05) 18%, rgba(5,28,17,0.10) 38%, rgba(5,28,17,0.80) 55%, rgba(5,28,17,0.92) 100%)" })]} />
       <ScrollView style={{ flex: 1 }} contentContainerStyle={{ flexGrow: 1 }} keyboardShouldPersistTaps="handled" bounces={false}>
         <View style={[s.top, { paddingTop: insets.top + space(4) }]}>

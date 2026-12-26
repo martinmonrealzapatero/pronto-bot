@@ -608,7 +608,7 @@ Deno.serve(async (req) => {
               try {
                 const out = await inAppRequest(() => sendIdeas(p as any, nudge.slot, { mood: "anything", foods: nudge.foods.map((f) => f.id) }));
                 newIds = out.newIds;
-                if (!out.result) { await undo(); return json({ error: "Pronto couldn't find dishes with those right now. Try again in a moment." }, 503); }
+                if (!out.result) { await undo(); return json({ error: "Pronto's ideas didn't come through this time. It's not your food: please try again." }, 503); }
               } catch (e) { await undo(); throw e; }
             }
           }
@@ -656,10 +656,10 @@ Deno.serve(async (req) => {
         const [s] = await sql`select id, slot, servings, options, tapped_option, outcome, sent_at from suggestions where id = ${sid}`;
         const opts = (s.options ?? []) as any[];
         const ids = [...new Set(opts.flatMap((o) => o.item_ids ?? []))];
-        const rows = ids.length ? await sql`select id, name, icon, is_staple,
+        const rows = ids.length ? await sql`select id, name, icon, food_group, is_staple,
             (est_use_by - (now() at time zone ${tz})::date)::int as days from items where id = any(${ids}::uuid[])` : [];
-        const names = new Map<string, { name: string; icon: string | null }>(
-          rows.map((r: any) => [r.id, { name: shortName(r.name), icon: r.icon ?? null }]),
+        const names = new Map<string, { name: string; icon: string | null; group: string }>(
+          rows.map((r: any) => [r.id, { name: shortName(r.name), icon: r.icon ?? null, group: r.food_group }]),
         );
         // A real photo per idea where a cookbook dish matches (dish-photo.ts); the
         // food names are used here only and not kept.
@@ -853,7 +853,16 @@ Deno.serve(async (req) => {
         const [dates, items, asked] = await Promise.all([dateCandidates(pid), kitchen(pid),
           sql`select distinct props->>'id' as id from events where participant_id = ${pid} and event in ('have_asked', 'date_asked') and at > now() - interval '1 day'`]);
         const today = new Set(asked.map((r) => String(r.id)));
-        const { have, date } = receiptAsks(items as any, dates.map((x) => ({ id: String(x.r.id), x })).filter((x) => !today.has(x.id)), today);
+        // While dishes load from a notification (Martin, 26 Dec): 3 at most, as on Home, and never
+        // about the foods it named, which Pronto is cooking with right now.
+        const forDishes = body.wait === "dishes";
+        if (forDishes) {
+          const [e] = await sql`select props->>'items' as items from events where participant_id = ${pid} and event = 'ideas_nudge' order by at desc limit 1`;
+          for (const id of String(e?.items ?? "").split(",")) if (id) today.add(id);
+        }
+        const picked = receiptAsks(items as any, dates.map((x) => ({ id: String(x.r.id), x })).filter((x) => !today.has(x.id)), today);
+        const have = forDishes ? picked.have.slice(0, 3) : picked.have;
+        const date = forDishes ? picked.date.slice(0, 3 - have.length) : picked.date;
         for (const i of have) await logEvent(pid, "have_asked", { id: i.id });
         for (const d of date) await logEvent(pid, "date_asked", { id: d.x.r.id, look: d.x.look });
         const foods: Record<string, unknown>[] = [

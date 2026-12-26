@@ -3,11 +3,12 @@
 // it, then "3 new ideas" and "Tweak". Each idea's job comes from the server
 // (dish-roles.ts). Not a tab: reached from Home.
 import { useCallback, useEffect, useState } from "react";
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { router, useFocusEffect } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Dish, lastAskFor, useDishes } from "../lib/dishes";
 import { takeArrival } from "../lib/arrival";
+import { DateAsk, waitAsks, WaitDates } from "../lib/WaitDates";
 import { DishPicture } from "../lib/DishPicture";
 import { track } from "../lib/track";
 import { Action, Busy, T, ring } from "../lib/ui";
@@ -40,11 +41,21 @@ export default function Dishes() {
   const [fresh, setFresh] = useState(false);
   // Opened from a notification that named their foods (Martin, 26 Dec): straight to dishes with those.
   const [retry, setRetry] = useState(false);
-  const fromFoods = () => { setRetry(false); return d.openNudge().then(() => {}, () => setRetry(true)); };
+  // The same waiting screen as asking on Home: questions to pass the time, never holding up the dishes.
+  const [wait, setWait] = useState<{ about: string[]; foods: DateAsk[]; ready: boolean; error: string } | null>(null);
+  const closeWait = () => setWait(null);
+  const fromFoods = (first = false) => {
+    setRetry(false);
+    let over = false;
+    const about = d.nudgeFoods() ?? [];
+    if (first) waitAsks().then((foods) => { if (!over && foods.length) setWait({ about, foods, ready: false, error: "" }); }).catch(() => {});
+    return d.openNudge().then(() => { over = true; setWait((w) => (w ? { ...w, ready: true } : w)); },
+      (e: any) => { over = true; setRetry(true); setWait((w) => (w ? { ...w, error: e?.message ?? "Something went wrong. Try again." } : w)); });
+  };
   useFocusEffect(useCallback(() => {
     // The app builds this screen twice while it starts: only the one on show may ask.
     let here = true;
-    d.load().then(() => { if (here && takeArrival() === "ideas" && d.hasNudge()) return fromFoods(); })
+    d.load().then(() => { if (here && takeArrival() === "ideas" && d.nudgeFoods()?.length) return fromFoods(true); })
       .catch(() => {}).finally(() => { if (here) setFresh(true); });
     return () => { here = false; setFresh(false); };
   }, []));
@@ -69,6 +80,9 @@ export default function Dishes() {
 
   return (
     <View style={{ flex: 1, backgroundColor: color.night }}>
+      <Modal visible={!!wait} animationType="slide" onRequestClose={closeWait}>
+        {wait && <WaitDates about={wait.about} foods={wait.foods} ready={wait.ready} error={wait.error} onSeeDishes={closeWait} onClose={closeWait} />}
+      </Modal>
       <ScrollView contentContainerStyle={{ paddingBottom: space(10) }}>
         <View style={[s.band, { height: insets.top + 300 }]} />
         <View style={[s.column, { paddingTop: insets.top + space(3) }]}>
@@ -83,7 +97,7 @@ export default function Dishes() {
           </View>
 
           {!!d.busy && <View style={s.note}><Busy label={d.busy} on="cream" /></View>}
-          {!!d.error && <View style={[s.note, { gap: space(4) }]}><T style={{ color: color.danger }}>{d.error}</T>{retry && !d.busy && <Action kind="strong" label="Try again" onPress={fromFoods} />}</View>}
+          {!!d.error && <View style={[s.note, { gap: space(4) }]}><T style={{ color: color.danger }}>{d.error}</T>{retry && !d.busy && <Action kind="strong" label="Try again" onPress={() => fromFoods()} />}</View>}
           {!!d.tip && !d.busy && <View style={s.note}><T kind="small">{d.tip}</T></View>}
           {d.loaded && fresh && !list.length && !d.busy && !retry && (
             <View style={[s.note, { gap: space(4), alignItems: "center" }]}>

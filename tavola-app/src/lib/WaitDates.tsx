@@ -23,6 +23,13 @@ import { color, font, space, web } from "./theme";
 export type LookOption = { v: string; label: string };
 export type DateAsk = { id: string; name: string; group: string; icon: string | null; use_by: string | null;
   kind?: "date" | "look" | "have" | "taste"; question?: string; options?: LookOption[] };
+// What to ask while dishes load, the same from Home and from a notification (Martin, 26 Dec):
+// pack dates first; with none to ask (a kitchen of cupboard foods), "still there?" or taste.
+export async function waitAsks(): Promise<DateAsk[]> {
+  const dates = await call<{ foods: DateAsk[] }>("date_asks").catch(() => ({ foods: [] as DateAsk[] }));
+  if (dates.foods?.length) return dates.foods;
+  return (await call<{ foods: DateAsk[] }>("receipt_asks", { wait: "dishes" })).foods ?? [];
+}
 const TAG = { date: "▦  Expiry dates", look: "◉  How it looks", have: "◉  Still there?", taste: "♥  Your taste" };
 const HAVE: LookOption[] = [{ v: "have", label: "Yes, I still have it" }, { v: "finished", label: "No, it's finished" }, { v: "binned", label: "No, I threw it away" }];
 const HAVE_MANY: LookOption[] = [{ v: "have", label: "Yes, I still have them" }, { v: "finished", label: "No, they're finished" }, { v: "binned", label: "No, I threw them away" }];
@@ -32,7 +39,8 @@ const TASTE_PHOTO: Record<string, string> = { repeat: "bibimbap", meat: "paella"
 
 const lower = (n: string) => n.charAt(0).toLowerCase() + n.slice(1);
 
-export function WaitDates({ job = "dishes", foods, ready, error, onSeeDishes, onClose }: {
+export function WaitDates({ job = "dishes", about, foods, ready, error, onSeeDishes, onClose }: {
+  about?: string[] | null; // the foods a notification named: the loading line says so
   job?: "dishes" | "receipt"; foods: DateAsk[]; ready: boolean; error: string; onSeeDishes: () => void; onClose: () => void;
 }) {
   const [i, setI] = useState(0);
@@ -97,7 +105,7 @@ export function WaitDates({ job = "dishes", foods, ready, error, onSeeDishes, on
         ) : (
           <View style={{ gap: space(2.5) }} accessibilityLiveRegion="polite">
             <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
-              <Text style={s.loadText}>{`${receipt ? "Pronto is reading your receipt" : "Pronto is cooking up ideas"} · ${pct}%`}</Text>
+              <Text style={[s.loadText, { flexShrink: 1 }]}>{`${receipt ? "Pronto is reading your receipt" : about?.length ? `Pronto is finding dishes with your ${about.join(" and ")}` : "Pronto is cooking up ideas"} · ${pct}%`}</Text>
               {!done && (
                 <Pressable accessibilityRole="button" onPress={() => { foods.slice(i).forEach((f) => track("kitchen_prompt_skipped", { channel, topic: f.kind ?? "date", item: f.id, mode: "skip_all" })); if (receipt) onClose(); else setSkipped(true); }} style={({ focused }: any) => [{ minHeight: 44, justifyContent: "center" }, ring(focused)]}>
                   <Text style={s.skip}>Skip all</Text>
@@ -109,8 +117,12 @@ export function WaitDates({ job = "dishes", foods, ready, error, onSeeDishes, on
         )}
 
         <View style={{ gap: space(1.5) }}>
-          <Text style={s.h1} accessibilityRole="header">{receipt ? "While Pronto reads," : "While Pronto cooks,"}</Text>
-          <Text style={s.lead}>{allTaste
+          <Text style={s.h1} accessibilityRole="header">{receipt ? "While Pronto reads," : done ? (ready ? "All set," : "Nearly there,") : ready ? "Finish these if you like," : "While you wait,"}</Text>
+          {/* Something to pass the time, never a step before the dishes (Martin, 26 Dec). */}
+          <Text style={s.lead}>{!receipt
+            ? done ? (ready ? "your dishes are ready." : "your dishes are on their way.") : ready ? "or go straight to your dishes."
+              : `might as well ${allTaste ? `answer ${foods.length === 1 ? "1 quick question" : `${foods.length} quick questions`}` : anyLook ? `check ${foods.length === 1 ? "1 food" : `${foods.length} foods`}` : `check the dates on ${foods.length === 1 ? "1 pack" : `${foods.length} packs`}`}, right? Your dishes are coming either way.`
+            : allTaste
             ? `tell it what you like: ${foods.length === 1 ? "1 quick question" : `${foods.length} quick questions`}.`
             : anyLook
             ? `help it plan better: check ${foods.length === 1 ? "1 food" : `${foods.length} foods`}.`

@@ -17,7 +17,7 @@ export type Dish = {
   photo?: string | null; // a cookbook dish's own photo (dish-photo.ts on the server), when one matches
   // Its job on the ideas screen (dish-roles.ts on the server): use it up, fastest, something new.
   role?: "use" | "fast" | "new" | null; role_food?: string | null; role_days?: number | null;
-  uses: { name: string; icon: string | null }[];
+  uses: { name: string; icon: string | null; group?: string }[];
   to_buy: { item: string; why: string }[];
   recipe: Recipe | null;
 };
@@ -99,7 +99,7 @@ export function useDishes() {
     load,
     ask: (a: Ask) => load(a),
     // From its notification: dishes with the foods it named, or whatever is already there.
-    hasNudge: () => !!nudge?.length,
+    nudgeFoods: () => nudge,
     openNudge: () => load({ when: "tonight", mood: "any", nudge: true }),
     completing: !!completing,
     completeError,
