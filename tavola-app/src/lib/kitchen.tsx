@@ -13,6 +13,7 @@ import { Item } from "./api";
 import { FoodIcon } from "./FoodIcon";
 import { INGREDIENT_PHOTOS } from "./ingredient-photos";
 import { flavour, Spot, spot } from "./food";
+import { sectionPhoto } from "./tile-photos";
 import { ring, ringRound } from "./ui";
 import { color, font, radius, size, space, web } from "./theme";
 
@@ -146,6 +147,23 @@ export function FoodPic({ item, px, r = 13 }: { item: Item; px: number; r?: numb
       <FoodIcon item={item} px={Math.round(px * 0.6)} />
     </View>
   );
+}
+
+// A section's picture: a food they have (tile-photos.ts), else the section's general photo, else icons.
+function SectionPic({ sec, items, onKind }: { sec: Section; items: Item[]; onKind?: (photo: boolean) => void /* the opened card: its title sits on the picture */ }) {
+  const p = sectionPhoto(items);
+  const [failed, setFailed] = useState("");
+  const own = p && failed !== p.uri ? p : null;
+  const photo = !!(own || sec.hero);
+  useEffect(() => { onKind?.(photo); }, [photo]);
+  if (own) return (
+    <View style={[s.fill, { backgroundColor: sec.tint }]}>
+      <Image key={own.uri} source={{ uri: own.uri }} onError={() => setFailed(own.uri)} resizeMode="cover" accessibilityIgnoresInvertColors
+        style={[s.fill, own.soft && (web({ mixBlendMode: "multiply" }) as any)]} />
+    </View>
+  );
+  if (sec.hero) return <Image source={sec.hero} style={s.fill} resizeMode="cover" />;
+  return onKind ? <View style={[s.fill, { backgroundColor: sec.tint }]} /> : <IconCollage items={items} tint={sec.tint} />;
 }
 
 export const HEADER = require("../../assets/kitchen/header.jpg");
@@ -369,16 +387,17 @@ export function Switch({ view, soonN, onPick }: { view: View3; soonN: number; on
 export function Sections({ groups, open, onToggle, onFood }: { groups: { sec: Section; items: Item[] }[]; open: Spot | null; onToggle: (k: Spot | null) => void; onFood: (i: Item) => void }) {
   const cur = groups.find((g) => g.sec.key === open) ?? null;
   const rest = groups.filter((g) => g !== cur);
+  const [photoOn, setPhotoOn] = useState(true); // white title over a photo, dark over icons
   return (
     <View style={{ gap: space(3) }}>
       {cur && (
         <View style={[s.card, { backgroundColor: cur.sec.tint }]}>
           <View style={s.cardHero}>
-            {cur.sec.hero ? <Image source={cur.sec.hero} style={s.fill} resizeMode="cover" /> : <IconCollage items={cur.items} tint={cur.sec.tint} />}
-            {cur.sec.hero && <View style={[StyleSheet.absoluteFill, s.heroShade, web({ backgroundImage: "linear-gradient(rgba(0,0,0,0) 20%, rgba(0,0,0,0.62))" })]} />}
+            <SectionPic sec={cur.sec} items={cur.items} onKind={setPhotoOn} />
+            {photoOn && <View style={[StyleSheet.absoluteFill, s.heroShade, web({ backgroundImage: "linear-gradient(rgba(0,0,0,0) 10%, rgba(0,0,0,0.5) 60%, rgba(0,0,0,0.68))" })]} />}
             <View style={s.cardHeroText}>
-              <Text style={[s.cardTitle, !cur.sec.hero && { color: color.text }]}>{cur.sec.name}</Text>
-              <Text style={[s.cardSub, !cur.sec.hero && { color: color.muted }]}>{secLine(cur.items)}</Text>
+              <Text style={[s.cardTitle, photoOn ? web({ textShadow: "0 1px 6px rgba(0,0,0,0.45)" }) as any : { color: color.text }]}>{cur.sec.name}</Text>
+              <Text style={[s.cardSub, !photoOn && { color: color.muted }]}>{secLine(cur.items)}</Text>
             </View>
             <Pressable accessibilityRole="button" accessibilityLabel={`Close ${cur.sec.name}`} onPress={() => onToggle(null)}
               style={({ focused }: any) => [s.close, ringRound(focused)]}>
@@ -398,8 +417,8 @@ export function Sections({ groups, open, onToggle, onFood }: { groups: { sec: Se
             <Pressable key={sec.key} accessibilityRole="button" accessibilityLabel={`${sec.name}, ${foods(items.length)}${nx ? `, next expiry ${nx.text}` : ""}`}
               onPress={() => onToggle(sec.key)} style={({ pressed, focused }: any) => [s.tile, pressed && { opacity: 0.85 }, ringRound(focused)]}>
               <View style={s.tileTop}>
-                {sec.hero ? <Image source={sec.hero} style={s.fill} resizeMode="cover" /> : <IconCollage items={items} tint={sec.tint} />}
-                <View style={s.count}><Text style={s.countText}>{items.length}</Text></View>
+                <SectionPic sec={sec} items={items} />
+                <View style={[s.count, web({ boxShadow: "0 1px 4px rgba(18,32,26,0.22)" })]}><Text style={s.countText}>{items.length}</Text></View>
               </View>
               <View style={{ paddingHorizontal: space(3), paddingTop: space(2), paddingBottom: space(2.5), gap: 1 }}>
                 <Text style={s.tileName} numberOfLines={1}>{sec.short}</Text>
