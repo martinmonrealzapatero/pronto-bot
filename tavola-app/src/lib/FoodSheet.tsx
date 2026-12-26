@@ -15,6 +15,7 @@ import { color, font, space, web } from "./theme";
 
 const fmt = (iso: string) =>
   new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" }).format(new Date(`${iso}T12:00:00Z`));
+const CHAT = require("../../assets/tabs/pronto.png");
 const PLACE: Record<string, string> = { freezer: "In the freezer", counter: "On the counter", pantry: "In the cupboard" };
 const WORD: Record<string, string> = { full: "Not opened", partly: "Opened", low: "Running low", may_have: "Not sure" };
 
@@ -193,11 +194,12 @@ export function FoodSheet({ item, busy, onClose, onDate, onChange, onCount, onCo
       {view === "main" && (
         <View style={s.foot}>
           <Pressable accessibilityRole="button" accessibilityLabel={`Ask Pronto about the ${item.name.toLowerCase()}`} onPress={onAsk}
-            style={({ pressed, focused }: any) => [s.footBtn, s.footAsk, pressed && { backgroundColor: "#F3F8F5" }, ring(focused)]}>
+            style={({ pressed, focused }: any) => [s.footBtn, s.footAsk, web({ boxShadow: pressed ? "0 1px 2px rgba(11,74,48,0.18)" : "0 1px 2px rgba(11,74,48,0.16), 0 5px 14px rgba(11,74,48,0.16)" }), pressed && { backgroundColor: "#CBE6D5" }, ring(focused)]}>
+            <Image source={CHAT} style={s.footIcon} tintColor="#0F5C36" accessibilityIgnoresInvertColors />
             <Text style={s.footAskText}>Ask Pronto</Text>
           </Pressable>
           <Pressable accessibilityRole="button" accessibilityLabel={`${finish}: ${item.name}`} accessibilityHint="Takes it off your list. You can undo it." accessibilityState={{ disabled: busy }} disabled={busy}
-            onPress={() => onChange("finished")} style={({ pressed, focused }: any) => [s.footBtn, s.footDone, (pressed || busy) && { opacity: 0.85 }, ring(focused)]}>
+            onPress={() => onChange("finished")} style={({ pressed, focused }: any) => [s.footBtn, s.footDone, web({ boxShadow: pressed ? "0 1px 2px rgba(6,32,19,0.3)" : "0 1px 2px rgba(6,32,19,0.24), 0 5px 14px rgba(15,92,54,0.28)" }), (pressed || busy) && { opacity: 0.85 }, ring(focused)]}>
             <Text style={s.footDoneText}>{finish}</Text>
           </Pressable>
         </View>
@@ -229,8 +231,9 @@ const s = StyleSheet.create({
   mealTitle: { fontFamily: font.bodyBold, fontSize: 18, color: "#FFFFFF" },
   mealSub: { fontFamily: font.body, fontSize: 12, color: "#CDEBD8", marginTop: 2 },
   foot: { flexDirection: "row", gap: space(2.5), paddingTop: space(3), paddingBottom: space(5), backgroundColor: "#FFFFFF" },
-  footBtn: { flex: 1, height: 54, borderRadius: 14, alignItems: "center", justifyContent: "center" },
-  footAsk: { borderWidth: 1.5, borderColor: "#D5DED9", backgroundColor: "#FFFFFF" },
+  footBtn: { flex: 1, flexDirection: "row", gap: space(2), height: 54, borderRadius: 14, alignItems: "center", justifyContent: "center" },
+  footAsk: { backgroundColor: "#DCEFE3" },
+  footIcon: { width: 20, height: 20 },
   footAskText: { fontFamily: font.bodyBold, fontSize: 16, color: "#0F5C36" },
   footDone: { backgroundColor: "#0F5C36" },
   footDoneText: { fontFamily: font.bodyBold, fontSize: 16, color: "#FFFFFF" },
