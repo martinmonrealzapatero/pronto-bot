@@ -25,7 +25,7 @@ _src = os.path.join(os.path.dirname(os.path.abspath(__file__)), "source.txt")
 SOURCE = (open(_src).read().strip() if os.path.exists(_src) else "pixabay") or "pixabay"
 MIN_W = 1200 if SOURCE == "pixabay" else 1000
 OUT = sys.argv[1]
-PER_ROW, ROWS = 6, 4
+PER_ROW, ROWS = 9, 4
 CELL_W, CELL_H, HEAD = 320, 240, 34
 STOP = {"with", "and", "the", "style", "a", "of", "in", "on", "al", "alla", "di", "e", "con", "de", "la", "le", "s"}
 FOOD_WORDS = {"food", "dish", "meal", "cuisine", "lunch", "dinner", "breakfast", "plate", "bowl", "cooking", "dessert"}
@@ -80,8 +80,6 @@ MORE = {
     "food_fresh_anchovies": (['any:fresh anchovies', 'any:sardines fresh', 'any:sardines raw'], 'anchovies anchovy sardines sardine'),
     "food_oat_milk": (['any:oat milk', 'any:oat drink', 'any:plant milk'], 'oat oats'),
     "food_chocolate_milk": (['any:chocolate milk glass', 'any:cocoa drink'], 'cocoa chocolate'),
-    "food_fruit_juice": (['any:fruit juice glasses', 'any:juice bottle', 'any:juice'], 'juice'),
-    "food_biscuits": (['any:biscuits', 'any:butter cookies', 'any:cookies plate'], 'biscuits cookies biscuit'),
     "food_crisps": (['any:potato chips', 'any:potato crisps bowl'], 'chips crisps'),
     "food_mixed_nuts": (['any:mixed nuts', 'any:nuts assortment'], 'nuts'),
     "food_cake": (['any:cake slice', 'any:cream cake'], 'cake'),
@@ -90,7 +88,6 @@ MORE = {
     "food_fish_fingers": (['any:fish fingers', 'any:fish sticks'], 'fish'),
     "food_risotto": (['any:mushroom risotto', 'any:risotto'], 'risotto'),
     "food_mixed_vegetables": (['any:frozen vegetables', 'any:mixed vegetables diced', 'any:vegetable mix'], 'vegetables vegetable'),
-    "food_capers": (['any:capers'], 'capers caper'),
     "food_tahini": (['any:tahini', 'any:sesame paste'], 'tahini sesame'),
     "food_ketchup": (['any:ketchup bowl', 'any:ketchup'], 'ketchup'),
     "food_red_wine": (['any:red wine glass'], 'wine'),
@@ -124,6 +121,20 @@ MORE = {
     "food_plant_burger": (['any:veggie burger patty', 'any:vegan patties'], 'veggie vegan patty patties'),
     "food_tea": (['any:cup of tea', 'any:tea bag cup'], 'tea'),
     "food_cooked_veg": (['any:steamed vegetables', 'any:cooked vegetables plate'], 'vegetables'),
+    "food_fruit_juice": (['any:apricot juice', 'any:peach juice', 'any:multivitamin juice', 'any:juice glass fruit'], 'juice nectar'),
+    "food_capers": (['any:pickled capers', 'any:caper berries', 'any:capers jar', 'any:kapern'], 'caper capers kapern caperberries'),
+    "food_plant_milk": (['any:oat milk glass', 'any:vegan milk', 'any:milk bottle oats', 'any:nut milk'], 'milk'),
+    "food_bechamel": (['any:white sauce', 'any:bechamel sauce', 'any:cream sauce bowl', 'any:alfredo sauce', 'any:garlic sauce dip'], 'sauce bechamel dip'),
+    "food_biscuits": (['any:shortbread biscuits', 'any:cookies', 'any:tea biscuits', 'any:digestive biscuits', 'any:oat cookies'], 'cookies biscuits cookie biscuit'),
+    "food_arancini": (['any:arancini', 'any:croquettes', 'any:rice balls fried'], 'arancini croquettes croquette'),
+    "food_spirits": (['any:whisky glass', 'any:liqueur glass', 'any:rum glass', 'any:gin bottle'], 'whisky whiskey liqueur rum gin alcohol'),
+    "food_vanilla_yogurt": (['any:vanilla yogurt', 'any:yogurt spoon jar', 'any:greek yogurt bowl'], 'yogurt yoghurt'),
+    "food_swordfish": (['any:fish steak raw', 'any:fish steaks market', 'any:swordfish steak'], 'swordfish steak steaks'),
+    "food_poultry_pieces": (['any:raw rabbit meat', 'any:raw chicken legs', 'any:raw poultry pieces'], 'rabbit chicken poultry'),
+    "food_iced_tea": (['any:iced tea', 'any:ice tea lemon'], 'tea'),
+    "food_hot_chocolate_powder": (['any:cocoa powder bowl'], 'cocoa'),
+    "food_baby_food": (['any:baby food puree jar', 'any:apple puree jar', 'any:fruit puree'], 'puree baby applesauce'),
+    "food_pet_food": (['any:pet food bowl', 'any:dog food kibble', 'any:cat food'], 'dog cat pet kibble'),
     # 26 Dec 2026: general photos for the Kitchen sections Bread and Ready meals (Martin: no icons).
     "food_section_bread": (["any:assorted bread loaves", "any:bread bakery variety", "any:bread rolls loaf", "bread"], "bread breads loaf loaves bakery"),
     "food_section_bread_wraps": (["any:sliced bread board", "any:rustic bread", "any:flatbread bread", "any:baguette bread"], "bread breads loaf baguette flatbread tortilla"),
