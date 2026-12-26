@@ -40,6 +40,7 @@ export type Item = {
   near_date?: boolean;
   // false: the quick check must not ask about it now (confirmed in the last day, or 2 rounds today).
   ask_ok?: boolean;
+  faded?: boolean; // well past its date: folded under "Probably gone"
   // A food you leave out: on the list, but never "use this first".
   avoid?: boolean;
 };

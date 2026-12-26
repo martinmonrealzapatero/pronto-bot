@@ -316,6 +316,42 @@ export function CheckDoneBar({ summary, onBack, onClose }: { summary: string; on
   );
 }
 
+// "Probably gone" (Martin, 26 Dec): food well past its date, folded away by itself. One tap on
+// "Still have it" brings a food back; "All gone" clears the rest (they stay a day in Recently gone).
+export function ProbablyGone({ foods, busy, onHave, onAll }: { foods: Item[]; busy: boolean; onHave: (i: Item) => void; onAll: () => void }) {
+  const [open, setOpen] = useState(false);
+  if (!foods.length) return null;
+  const ago = (i: Item) => { const n = -(i.days_left ?? 0); return `Its date passed ${n} days ago`; };
+  return (
+    <View style={s.goneWrap}>
+      <Pressable accessibilityRole="button" accessibilityState={{ expanded: open }} onPress={() => setOpen(!open)}
+        style={({ focused }: any) => [s.goneHead, ring(focused)]}>
+        <Text style={s.goneTitle}>{`Probably gone · ${foods.length}`}</Text>
+        <Text style={[s.goneChev, open && { transform: [{ rotate: "90deg" }] }]} importantForAccessibility="no">›</Text>
+      </Pressable>
+      {open && soonest(foods).map((i) => (
+        <View key={i.id} style={s.goneRow}>
+          <View style={{ opacity: 0.75 }}><FoodPic item={i} px={36} r={10} /></View>
+          <View style={{ flex: 1 }}>
+            <Text style={s.goneName} numberOfLines={1}>{i.name}</Text>
+            <Text style={s.goneWhen}>{ago(i)}</Text>
+          </View>
+          <Pressable accessibilityRole="button" accessibilityLabel={`Still have the ${i.name.toLowerCase()}`} disabled={busy} onPress={() => onHave(i)}
+            style={({ focused }: any) => [{ minHeight: 44, justifyContent: "center", paddingLeft: space(2) }, ring(focused)]}>
+            <Text style={s.goneBack}>Still have it</Text>
+          </Pressable>
+        </View>
+      ))}
+      {open && (
+        <Pressable accessibilityRole="button" accessibilityLabel={foods.length === 1 ? "It's gone" : `All ${foods.length} are gone`} disabled={busy} onPress={onAll}
+          style={({ pressed, focused }: any) => [s.allGone, pressed && { opacity: 0.8 }, ring(focused)]}>
+          <Text style={s.allGoneText}>{foods.length === 1 ? "It's gone" : `All ${foods.length} are gone`}</Text>
+        </Pressable>
+      )}
+    </View>
+  );
+}
+
 // "Recently gone" (Martin, 15 Dec): one folded line at the very bottom of Kitchen.
 export type GoneFood = { id: string; name: string; group: string; icon: string | null; gone_at: string };
 export function RecentlyGone({ foods, onBack }: { foods: GoneFood[]; onBack: (f: GoneFood) => void }) {
@@ -562,6 +598,8 @@ const s = StyleSheet.create({
   ansHaveWas: { borderWidth: 2.5, borderColor: "#0B4A30" },
   doneBar: { flexDirection: "row", alignItems: "center", height: 48, borderRadius: 22, backgroundColor: "#E4F4EA", paddingHorizontal: 2 },
   doneBarText: { flex: 1, fontFamily: font.body, fontSize: 14, color: "#0B4A30" },
+  allGone: { minHeight: 48, borderRadius: 14, marginTop: space(2), marginBottom: space(3), backgroundColor: "#DCEFE3", alignItems: "center", justifyContent: "center" },
+  allGoneText: { fontFamily: font.bodyBold, fontSize: 15, color: "#0B4A30" },
   goneWrap: { marginTop: space(6), borderTopWidth: 1, borderTopColor: color.edge },
   goneHead: { minHeight: 52, flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: space(1) },
   goneTitle: { fontFamily: font.bodyBold, fontSize: 14, color: "#3E4B44" },

@@ -189,6 +189,7 @@ export function useFeed() {
     // The Fridge card: a quick check, or marking old fresh food as gone. The
     // question arrives in the chat, where it is answered.
     quickCheck: () => run("One moment…", () => call("check")),
+    clearFaded: () => run("One moment…", () => call("clear_faded")),
     clearOld: () => run("One moment…", () => call("clear_old")),
     // The quick swipe: one food still here or gone, straight to the list, no chat message.
     // The person's own use-by date for one food (YYYY-MM-DD).

@@ -11,7 +11,7 @@ import { call, Change, Item } from "../lib/api";
 import { useFeed } from "../lib/feed";
 import { amount, Spot, spot, SPOTS } from "../lib/food";
 import { FoodIcon } from "../lib/FoodIcon";
-import { AllGrid, CheckCard, CheckDoneBar, due, FoodPic, GoneFood, Header, ORDER, RecentlyGone, SECTION, Sections, Switch, Timeline, View3 } from "../lib/kitchen";
+import { AllGrid, CheckCard, CheckDoneBar, due, FoodPic, GoneFood, Header, ORDER, ProbablyGone, RecentlyGone, SECTION, Sections, Switch, Timeline, View3 } from "../lib/kitchen";
 import { streakWaits } from "../lib/Streak";
 import { SwipeCheck, swipeCandidates } from "../lib/SwipeCheck";
 import { FoodSheet } from "../lib/FoodSheet";
@@ -132,7 +132,7 @@ export default function Fridge() {
   // The open food follows the list: a saved date or count shows at once; gone closes it.
   useEffect(() => { if (!open || !items) return; const now = items.find((i) => i.id === open.id); if (!now) setOpen(null); else if (now !== open) setOpen(now); }, [items]);
   useEffect(() => { call<{ gone: GoneFood[] }>("recent_gone").then((r) => setGone(r.gone ?? [])).catch(() => {}); }, [items]);
-  useEffect(() => { if (items && checkList === null) setCheckList(swipeCandidates(items).slice(0, 5)); }, [items]);
+  useEffect(() => { if (items && checkList === null) setCheckList(swipeCandidates(items.filter((i) => !i.faded)).slice(0, 5)); }, [items]);
 
   useFocusEffect(useCallback(() => { feed.loadKitchen().catch(() => {}); }, []));
   const load = useCallback(() => feed.loadKitchen().catch(() => {}), []);
@@ -145,7 +145,9 @@ export default function Fridge() {
   }
 
   const answer = since === null ? undefined : feed.items.filter((m) => m.id > since).slice(-1)[0];
-  const all = items ?? [];
+  // Food well past its date is folded under "Probably gone" (26 Dec); the search still finds it.
+  const faded = (items ?? []).filter((i) => i.faded);
+  const all = (items ?? []).filter((i) => !i.faded);
   // Past its date, or Pronto thinks it's probably gone: checked first.
   // (A food you just said you still have stays in its place, marked "past date".)
   const past = all.filter((i) => i.storage !== "freezer" && i.belief !== "sure" && ((i.days_left !== null && i.days_left < 0) || i.belief === "probably_gone"));
@@ -164,8 +166,8 @@ export default function Fridge() {
   const q = query.trim().toLowerCase();
   const results = q.length < 2 ? null : (() => {
     const words = q.split(/\s+/);
-    const local = all.filter((i) => { const n = i.name.toLowerCase(); return words.every((w) => n.includes(w)); });
-    const extra = (found ?? []).map((id) => all.find((i) => i.id === id)).filter((i): i is Item => !!i);
+    const local = (items ?? []).filter((i) => { const n = i.name.toLowerCase(); return words.every((w) => n.includes(w)); });
+    const extra = (found ?? []).map((id) => (items ?? []).find((i) => i.id === id)).filter((i): i is Item => !!i);
     const seen = new Set<string>();
     return [...local, ...extra].filter((i) => !seen.has(i.id) && !!seen.add(i.id))
       .sort((a, b) => (a.days_left ?? 999) - (b.days_left ?? 999)).slice(0, 8);
@@ -348,6 +350,7 @@ export default function Fridge() {
               {view === "all" && <AllGrid groups={secGroups} onFood={open_} />}
             </View>
           )}
+          <ProbablyGone foods={faded} busy={!!feed.busy} onHave={(i) => feed.swipe(i, true).catch(() => {})} onAll={() => { streakWaits(); feed.clearFaded().catch(() => {}); }} />
           <RecentlyGone foods={gone} onBack={(f) => feed.bringBack(f.id).then(load).catch(() => {})} />
         </View>
       </ScrollView>

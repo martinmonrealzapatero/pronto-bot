@@ -18,6 +18,7 @@
 //   push    { subscription } where to send "something new is waiting"
 //   read_date { id, media_type, base64 }   the date on a pack, read from a photo (not saved; the person checks it)
 //   dishes  { ask? }         today's ideas as data (Home and dish screens); ask makes new ones first
+import { isFaded } from "../_shared/faded.ts";
 import { cleanTags } from "../_shared/taste.ts";
 import "../_shared/edge-runtime.ts";
 import { sql } from "../_shared/db.ts";
@@ -185,7 +186,7 @@ async function kitchen(pid: string) {
   const roundsDone = checkRounds(answers.map((a) => new Date(a.at)));
   const rows = await sql`
     select i.id, i.name, i.food_group, i.storage, i.status, i.est_use_by::text as use_by, i.pack_count,
-      coalesce(i.checked_at > now() - interval '24 hours', false) as checked_recently,
+      coalesce(i.checked_at > now() - interval '24 hours', false) as checked_recently, i.checked_at,
       i.frozen_at::date::text as frozen, i.shelf_life_source = 'pack_date' as from_label, i.is_staple, i.receipt_id is null as typed,
       i.units_left, i.raw_text, i.icon, i.price_eur, i.discount_eur,
       (i.est_use_by - (now() at time zone coalesce(p.time_zone, 'Europe/Rome'))::date)::int as days_left
@@ -201,6 +202,7 @@ async function kitchen(pid: string) {
     // Every fresh food shows a date, staples included (Martin, 17 November: piadina and bread had none).
     days_left: ["pantry", "drink"].includes(r.food_group) || r.storage === "freezer" ? null : r.days_left,
     from_label: !!r.from_label,
+    faded: isFaded(r as any), // well past its date: folded under "Probably gone"
     // How sure Pronto is that it's still there (belief.ts): "unsure" gets a
     // small mark, "probably_gone" moves to "Check these first".
     // Confirmed by the person in the last day: Pronto takes their word (15 Dec).
@@ -829,7 +831,7 @@ Deno.serve(async (req) => {
         const [dates, items, asked] = await Promise.all([dateCandidates(pid), kitchen(pid),
           sql`select distinct props->>'id' as id from events where participant_id = ${pid} and event in ('have_asked', 'date_asked') and at > now() - interval '1 day'`]);
         const today = new Set(asked.map((r) => String(r.id)));
-        const { have, date } = receiptAsks(items as any, dates.map((x) => ({ id: String(x.r.id), x })).filter((x) => !today.has(x.id)), today);
+        const { have, date } = receiptAsks(items.filter((i) => !i.faded) as any, dates.map((x) => ({ id: String(x.r.id), x })).filter((x) => !today.has(x.id)), today);
         for (const i of have) await logEvent(pid, "have_asked", { id: i.id });
         for (const d of date) await logEvent(pid, "date_asked", { id: d.x.r.id, look: d.x.look });
         const foods: Record<string, unknown>[] = [
@@ -902,6 +904,17 @@ Deno.serve(async (req) => {
         const [own] = await sql`select 1 from items where id = ${id} and participant_id = ${pid}`;
         if (own) await logEvent(pid, "date_ask_skipped", { id });
         return json({ ok: true });
+      }
+
+      case "clear_faded": {
+        // "All gone" under "Probably gone": what is folded there now. Each can come back for a day
+        // ("Recently gone"). Not counted as thrown away: nobody said it was.
+        const ids = (await kitchen(pid)).filter((i) => i.faded).map((i) => i.id);
+        if (ids.length) {
+          await sql`update items set status = 'gone', est_left = 0, used_at = null, checked_at = now() where participant_id = ${pid} and id = any(${ids}::uuid[])`;
+          await sql`insert into events (participant_id, event, props) values (${pid}, 'item_cleared', ${sql.json({ count: ids.length, ids, faded: true })})`;
+        }
+        return json({ status: "approved", items: await kitchen(pid), week: await week(pid).catch(() => null) });
       }
 
       case "clear_old": {
