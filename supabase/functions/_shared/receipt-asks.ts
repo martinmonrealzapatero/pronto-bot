@@ -16,8 +16,17 @@ export function doubtful<T extends AskItem>(items: T[], askedToday: Set<string>)
     .filter((i) => { const k = i.name.toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; });
 }
 
-export function receiptAsks<T extends AskItem, D extends { id: string }>(items: T[], dates: D[], askedToday: Set<string>): { have: T[]; date: D[] } {
-  const doubt = doubtful(items, askedToday);
+// Once a week, one food picked by chance, also one Pronto feels sure about (Martin, 26 Dec).
+// Only this can show how right the list is: the other questions go to foods Pronto doubts, so a
+// food it is wrongly sure about would never come up. Fresh food only; it takes a question's place.
+export const RANDOM_EVERY_DAYS = 7;
+export function randomFood<T extends AskItem>(items: T[], askedToday: Set<string>, r = Math.random()): T | null {
+  const all = items.filter((i) => i.storage !== "freezer" && !["pantry", "drink"].includes(i.group) && i.ask_ok !== false && !askedToday.has(i.id));
+  return all[Math.floor(r * all.length)] ?? null;
+}
+
+export function receiptAsks<T extends AskItem, D extends { id: string }>(items: T[], dates: D[], askedToday: Set<string>, random: T | null = null): { have: T[]; date: D[] } {
+  const doubt = [...(random ? [random] : []), ...doubtful(items, askedToday).filter((i) => i.name.toLowerCase() !== random?.name.toLowerCase())];
   // Never two questions about one food: first whether it's still there.
   const two = doubt.slice(0, EACH_WHEN_BOTH);
   const others = dates.filter((d) => !two.some((i) => i.id === d.id));

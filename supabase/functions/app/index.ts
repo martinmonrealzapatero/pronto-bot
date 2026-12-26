@@ -43,7 +43,7 @@ import { T } from "../_shared/texts.ts";
 import { needOf, needsCare } from "../_shared/feeling.ts";
 import { exportData } from "../_shared/owner.ts";
 import { QUESTIONS, validTaste } from "../_shared/quick-taste.ts";
-import { receiptAsks } from "../_shared/receipt-asks.ts";
+import { RANDOM_EVERY_DAYS, randomFood, receiptAsks } from "../_shared/receipt-asks.ts";
 import { newCode } from "../_shared/participants.ts";
 import { decide, isOwnerPid, joinPilot, nameOf, newInvite, people, saveAssessment } from "../_shared/signup-app.ts";
 import { beliefs, chanceOf, clearAskKeyboard, confirmGone, confirmHave, quickCheck } from "../_shared/belief.ts";
@@ -831,8 +831,13 @@ Deno.serve(async (req) => {
         const [dates, items, asked] = await Promise.all([dateCandidates(pid), kitchen(pid),
           sql`select distinct props->>'id' as id from events where participant_id = ${pid} and event in ('have_asked', 'date_asked') and at > now() - interval '1 day'`]);
         const today = new Set(asked.map((r) => String(r.id)));
-        const { have, date } = receiptAsks(items.filter((i) => !i.faded) as any, dates.map((x) => ({ id: String(x.r.id), x })).filter((x) => !today.has(x.id)), today);
-        for (const i of have) await logEvent(pid, "have_asked", { id: i.id });
+        const listed = items.filter((i) => !i.faded) as any[];
+        // Once a week one of them is a food picked by chance (receipt-asks.ts). Logged with the
+        // chance Pronto gave it, so its answers show how right the list is. No food names.
+        const [lately] = await sql`select 1 from events where participant_id = ${pid} and event = 'have_asked' and (props->>'random')::boolean and at > now() - make_interval(days => ${RANDOM_EVERY_DAYS}) limit 1`;
+        const random = lately ? null : randomFood(listed, today);
+        const { have, date } = receiptAsks(listed, dates.map((x) => ({ id: String(x.r.id), x })).filter((x) => !today.has(x.id)), today, random);
+        for (const i of have) await logEvent(pid, "have_asked", { id: i.id, ...(i.id === random?.id ? { random: true, of: listed.length, ...await chanceOf(pid, i.id).catch(() => ({})) } : {}) });
         for (const d of date) await logEvent(pid, "date_asked", { id: d.x.r.id, look: d.x.look });
         const foods: Record<string, unknown>[] = [
           ...have.map((i) => ({ id: i.id, name: i.name, group: i.group, icon: i.icon, use_by: i.use_by, kind: "have" })), ...date.map((d) => dateAsk(d.x))];
