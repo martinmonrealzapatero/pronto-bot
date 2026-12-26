@@ -6,12 +6,12 @@ URL = os.environ["SUPABASE_URL"].rstrip("/"); TOKEN = os.environ["PHOTOS_UPLOAD_
 M = json.load(open("dishes/manifest.json"))
 done = fail = 0
 for m in M:
-    k = m["key"]
+    k = m["key"]; d = m.get("folder", "dishes")
     for s in "lms":
-        data = open(f"dishes/{k}/{s}.jpg", "rb").read()
+        data = open(f"{d}/{k}/{s}.jpg", "rb").read()
         for wait in (0, 5, 20):
             time.sleep(wait)
-            req = urllib.request.Request(f"{URL}/functions/v1/photos-admin?path=dishes/{k}/{s}.jpg", data=data, method="POST",
+            req = urllib.request.Request(f"{URL}/functions/v1/photos-admin?path={d}/{k}/{s}.jpg", data=data, method="POST",
                                          headers={"x-upload-token": TOKEN, "content-type": "image/jpeg"})
             try:
                 urllib.request.urlopen(req, timeout=60).read(); done += 1; break
