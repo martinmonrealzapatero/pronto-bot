@@ -21,6 +21,12 @@ tags = ('<link rel="manifest" href="/manifest.json"/>'
         # If a script file fails to load (an old copy of the page after an update), reload once.
         '<script>addEventListener("error",function(e){var t=e.target;if(t&&t.tagName==="SCRIPT"){try{if(sessionStorage.getItem("tavola-reloaded"))return;sessionStorage.setItem("tavola-reloaded","1")}catch(x){}location.reload()}},true);'
         'addEventListener("load",function(){setTimeout(function(){try{sessionStorage.removeItem("tavola-reloaded")}catch(x){}},5000)})</script>')
+# The tab icon has its own address (not /favicon.ico) so browsers don't keep showing an old one. New logo: new file names.
+icon = '<link rel="icon" href="/favicon.ico"/>'
+assert icon in s or 'tab-32.png' in s, "favicon tag not found"
+s = s.replace(icon, '<link rel="icon" type="image/png" sizes="32x32" href="/icons/tab-32.png"/>'
+        '<link rel="icon" type="image/png" sizes="48x48" href="/icons/tab-48.png"/>'
+        '<link rel="icon" type="image/png" sizes="192x192" href="/icons/tab-192.png"/>', 1)
 if 'rel="manifest"' not in s:
     s = s.replace("</head>", tags + "</head>", 1)
 open(p, "w").write(s)
