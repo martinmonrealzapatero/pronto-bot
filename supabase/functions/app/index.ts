@@ -858,9 +858,10 @@ Deno.serve(async (req) => {
         if (!/^[0-9a-f-]{36}$/i.test(sid) || !Number.isInteger(n) || n < 1 || n > 3) return json({ error: "dish not found" }, 400);
         const [p] = await sql`select * from participants where id = ${pid}`;
         if (p?.status !== "approved") return json({ error: "not available" }, 403);
+        const before = await chanceOf(pid, String(body.item ?? "")).catch(() => ({})); // how sure Pronto was: tells us how right the list is
         const { result: how, newIds } = await inAppRequest(() => stillHave(p as any, sid, n, body.have === true, String(body.item ?? "")));
         if (!how) return json({ error: "That dish has changed. Go back and look again." }, 404);
-        await logEvent(pid, "dish_food_answer", { have: body.have === true, how });
+        await logEvent(pid, "dish_food_answer", { have: body.have === true, how, ...before });
         return json({ how, feed: await feed(pid, newIds) });
       }
 

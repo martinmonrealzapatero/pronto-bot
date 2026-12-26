@@ -137,8 +137,9 @@ export function StreakRisk({ week, onUpdate }: { week: Week; onUpdate: () => voi
   );
 }
 
-// The red bar above the tabs (Martin, 21 Dec, canvas ProfileFinalRed4): on every
-// tab, only on a day not done yet with a streak to keep, only from 18:00 (in the
+// The red bar above the tabs (Martin, 21 Dec, canvas ProfileFinalRed4). Since 26 Dec on Home
+// only, and about the fridge first, the streak second: it opens the quick check, so the list
+// gets better too. Shown only on a day not done yet with a streak to keep, only from 18:00 (in the
 // morning "ends tonight" is pressure, not help). Not in Cook with me or the
 // receipt review (their own buttons sit there), not over the receipt note or the
 // cooking timer. × hides it for the rest of the day; a tap opens the Kitchen.
@@ -146,7 +147,7 @@ export function streakBarShows(week: Week, weekOn: boolean, path: string, hour: 
   if (!week || !weekOn || hidden) return false;
   if ((week.streak ?? 0) < 1 || week.streak_today) return false;
   if (hour < 18) return false;
-  return !path.startsWith("/cook") && !path.startsWith("/receipt");
+  return path === "/";
 }
 const barKey = () => `pronto-streakbar-${new Date().toLocaleDateString("en-CA")}`;
 export function StreakBar({ week, weekOn, path, blocked }: { week: Week; weekOn: boolean; path: string; blocked: boolean }) {
@@ -154,15 +155,16 @@ export function StreakBar({ week, weekOn, path, blocked }: { week: Week; weekOn:
   const [hidden, setHidden] = useState(() => { try { return !!globalThis.localStorage?.getItem(barKey()); } catch { return false; } });
   useEffect(() => { const t = setInterval(() => setNow(new Date()), 60_000); return () => clearInterval(t); }, []);
   if (blocked || !streakBarShows(week, weekOn, path, now.getHours(), hidden)) return null;
-  const h = Math.max(1, 24 - now.getHours() - (now.getMinutes() > 0 ? 1 : 0));
-  const title = week!.risk === "reset" ? "Your streak ends tonight" : "Not done today yet";
+  const n = week!.streak ?? 0;
+  const title = "Update your fridge for today", why = `${week!.risk === "reset" ? "Saves" : "Keeps"} your ${n}-day streak`;
   const hide = () => { try { globalThis.localStorage?.setItem(barKey(), "1"); } catch { /* fine */ } setHidden(true); };
   return (
     <View style={s.barWrap}>
       <View style={s.redBar}>
-        <Pressable accessibilityRole="button" accessibilityLabel={`${title}, ${h} hours left. Opens your kitchen`} onPress={() => router.navigate("/fridge")}
+        <Pressable accessibilityRole="button" accessibilityLabel={`${title}. ${why}. Opens your kitchen`} onPress={() => router.navigate({ pathname: "/fridge", params: { check: String(Date.now()) } })}
           style={({ focused }: any) => [{ flex: 1, minHeight: 48, justifyContent: "center" }, ring(focused)]}>
-          <Text style={s.barText} numberOfLines={1}>{title} <Text style={{ fontFamily: font.body }}>{`· ${h} h left`}</Text></Text>
+          <Text style={s.barText}>{title}</Text>
+          <Text style={[s.barText, { fontFamily: font.body, fontSize: 13 }]}>{why}</Text>
         </Pressable>
         <Pressable accessibilityRole="button" accessibilityLabel="Hide for today" onPress={hide} hitSlop={6}
           style={({ focused }: any) => [s.barX, ring(focused)]}>
@@ -173,18 +175,20 @@ export function StreakBar({ week, weekOn, path, blocked }: { week: Week; weekOn:
   );
 }
 
-// Once a day, when the streak has just grown: a short celebration.
+// Once a day, when the streak has just grown: a short celebration, on Home only (Martin, 26 Dec:
+// elsewhere it covered what they were doing). The rating sheet goes first.
 // It waits while Pronto's "Got it … Undo" is new (Martin, 26 Dec: it covered the Undo).
 let undoUntil = 0;
 export const streakWaits = () => { undoUntil = Date.now() + 8000; };
-export function StreakCelebration({ week }: { week: Week }) {
+export function StreakCelebration({ week, home, busy }: { week: Week; home: boolean; busy: () => boolean }) {
   const [show, setShow] = useState(false);
   const [waited, setWaited] = useState(0);
   const pop = useRef(new Animated.Value(0.6)).current;
   const n = week?.streak ?? 0;
   useEffect(() => {
-    if (!week?.streak_today || n < 1) return;
-    const ms = undoUntil - Date.now();
+    if (!week?.streak_today || n < 1 || !home || show) return;
+    // A moment on Home first, so the rating sheet can come up before it.
+    const ms = Math.max(undoUntil - Date.now(), busy() ? 1500 : waited ? 0 : 1500);
     if (ms > 0) { const t = setTimeout(() => setWaited((k) => k + 1), ms); return () => clearTimeout(t); }
     const key = `pronto-streak-${new Date().toISOString().slice(0, 10)}`;
     try {
@@ -193,17 +197,17 @@ export function StreakCelebration({ week }: { week: Week }) {
     } catch { return; }
     setShow(true);
     Animated.spring(pop, { toValue: 1, friction: 4, useNativeDriver: true }).start();
-  }, [week?.streak_today, n, waited]);
+  }, [week?.streak_today, n, waited, home]);
   if (!show || !week) return null;
   return (
     <Modal transparent animationType="fade" visible onRequestClose={() => setShow(false)}>
       <View style={s.scrim}>
         <View style={s.party}>
           <Animated.View style={{ transform: [{ scale: pop }] }}><Flame size={110} /></Animated.View>
-          <Text style={[s.number, { fontSize: 64 }]}>{n}</Text>
-          <Text style={s.label}>day streak</Text>
+          <Text style={[s.riskTitle, { fontSize: 24, lineHeight: 29, textAlign: "center" }]} accessibilityRole="header">Fridge updated for today</Text>
+          <Text style={s.label}>{`${n}-day streak`}</Text>
           {(week.week_days?.length ?? 0) === 7 && <WeekRow days={week.week_days!} />}
-          <T style={{ textAlign: "center", marginTop: space(3) }}>{n === 1 ? "Your streak has started. See you tomorrow!" : `${n} days in a row keeping your fridge up to date.`}</T>
+          <T style={{ textAlign: "center", marginTop: space(3) }}>The better Pronto knows your fridge, the better your dinners.</T>
           <View style={{ alignSelf: "stretch", marginTop: space(5) }}>
             <Action kind="strong" label="Keep going" onPress={() => setShow(false)} />
           </View>

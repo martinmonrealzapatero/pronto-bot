@@ -30,6 +30,9 @@ const ON = star(color.mint, color.mint), OFF = star("#FFFFFF", "#8FA399");
 // A meal handed out by the server waits here if Home closes before it is shown.
 let waiting: Meal | null = null;
 let checkedAt = 0;
+// Is the sheet up, or about to be? The streak celebration waits for it.
+let sheetUp = false;
+export const rateIsOpen = () => sheetUp || !!waiting;
 
 // ready: Home is showing and nothing else is (no loading, no tour, no other sheet).
 export function RateMeal({ ready }: { ready: boolean }) {
@@ -92,6 +95,8 @@ export function RateMeal({ ready }: { ready: boolean }) {
     track("feature_used", { feature: "taste_question", result: v ? "answered" : "skipped" });
     setThanks({ text: v ? "Got it. Your next dishes will follow your taste." : taste.thanks, meal: taste.meal }); setTaste(null);
   };
+
+  useEffect(() => { sheetUp = !!meal || !!taste || !!thanks; return () => { sheetUp = false; }; }, [meal, taste, thanks]);
 
   const px = height < 640 ? 100 : 144;
   return (

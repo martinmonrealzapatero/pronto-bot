@@ -6,7 +6,7 @@
 import { track } from "../lib/track";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Modal, Pressable, RefreshControl, ScrollView, ScrollViewInstance, StyleSheet, Text, TextInput, View, ViewInstance } from "react-native";
-import { router, useFocusEffect } from "expo-router";
+import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { call, Change, Item } from "../lib/api";
 import { useFeed } from "../lib/feed";
 import { amount, Spot, spot, SPOTS } from "../lib/food";
@@ -119,6 +119,11 @@ export default function Fridge() {
   const [checkStep, setCheckStep] = useState(0);
   // Closed until they open it (Martin, 26 Dec: it stood in the way of the list): a line says how many.
   const [checkHidden, setCheckHidden] = useState(true);
+  // From "Update your fridge for today" on Home: the quick check is what they came for.
+  // Or from the streak notification (sw.js adds n=streak).
+  const { check: asked, n: from } = useLocalSearchParams<{ check?: string; n?: string }>();
+  const check = asked ?? (from === "streak" ? from : undefined);
+  useEffect(() => { if (check) { setCheckHidden(false); setView("sections"); } }, [check]);
   // The answer given to each food in this round, so ‹ can go back and change it.
   const [checkAnswers, setCheckAnswers] = useState<Record<string, boolean>>({});
   const [barClosed, setBarClosed] = useState(false);

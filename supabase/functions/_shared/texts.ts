@@ -510,8 +510,8 @@ export const T = {
   weekTitle: "<b>Your week with Pronto</b>",
   weekNothing: "Nothing logged this week, and that's fine.",
   // The evening streak warning (streak-warning.ts, Martin, 23 Nov).
-  streakReset: (n: number) => `🔥 Your ${n}-day streak ends tonight: you have no streak freezes left. One change to your kitchen keeps it going (mark a food, add a receipt, or tell me what you cooked).`,
-  streakFreeze: (n: number, left: number) => `🔥 No kitchen update yesterday, so a streak freeze kept your ${n}-day streak. ${left === 1 ? "You have 1 freeze left" : `You have ${left} freezes left`}: update your kitchen today and you won't need it.`,
+  streakReset: (n: number) => `Update your fridge for today: mark a food, add a receipt, or tell me what you cooked. 🔥 It saves your ${n}-day streak, which ends tonight otherwise (no streak freezes left).`,
+  streakFreeze: (n: number, left: number) => `Update your fridge for today, so your dinners fit what you have. 🔥 It also keeps your ${n}-day streak: a freeze covered yesterday, and ${left === 1 ? "you have 1 left" : `you have ${left} left`}.`,
   weekSource: "From what you've told me. It's a rough count, not an exact one.",
   binAsk: "Did anything go in the bin this week?",
   // The same four answers as the sign-up form's "how much did you throw away last week?", so the two compare.

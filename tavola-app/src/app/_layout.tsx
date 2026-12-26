@@ -16,6 +16,7 @@ import { Avatar, T, styles, ringRound } from "../lib/ui";
 import { Tour } from "../lib/Tour";
 import { Onboarding, captureInvite, useOnboarding } from "../lib/Onboarding";
 import { StreakBar, StreakCelebration } from "../lib/Streak";
+import { rateIsOpen } from "../lib/RateMeal";
 import { useCook, timeLeft } from "../lib/dishes";
 import { showReadNote } from "../lib/reading";
 import { DateAsk, WaitDates } from "../lib/WaitDates";
@@ -191,7 +192,8 @@ function StreakBarGate() {
 // The streak celebration, anywhere in the app, but never on top of the tour.
 function StreakCelebrationGate() {
   const feed = useFeed();
-  return feed.tour ? null : <StreakCelebration week={feed.week} />;
+  const path = usePathname();
+  return feed.tour ? null : <StreakCelebration week={feed.week} home={path === "/"} busy={rateIsOpen} />;
 }
 
 // Notifications (Martin, 17 Dec): opening the app clears Tavola's notifications
