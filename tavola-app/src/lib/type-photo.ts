@@ -77,7 +77,7 @@ const MADE: [RegExp, string][] = [
   [/frittat|omelett?e?\b/i, f("frittata")], [/arancin|croquett|crocchett|suppl[iì](?![a-z])/i, f("arancini")], [/fish (finger|stick)|bastoncini/i, f("fish_fingers")],
   [/breaded.*fish|fish.*breaded|(pesce|merluzzo) impanat/i, i("breaded_fish_fillets")], [/breaded|cotolett|impanat|schnitzel|cordon bleu/i, i("breaded_raw_schnitzel")],
   [/meatball|polpett/i, i("pork_meatballs")], [/falafel/i, f("falafel")],
-  [/(veggie|vegan|vegetable|vegetarian|plant|soy|lentil|bean)[- ](based )?(burger|patt)|burger (vegetal|vegan|di soia)|seitan/i, f("plant_burger")],
+  [/(veggie|vegan|vegetable|vegetarian|plant|soy|lentil|bean)[- ](based )?(burger|patt)|burger (vegetal|vegan|di soia)/i, f("plant_burger")], [/seitan/i, f("seitan")],
   [/burrito|fajita|(chicken|filled|kebab|tuna|salad) wrap/i, f("wrap")], [/sandwich(?!es? (bread|loaf))(?! (bread|loaf))|tramezzin/i, f("sandwich")],
   [/rotisserie|roast(ed)? (whole )?chicken(?! (wing|leg|thigh|breast))|pollo (arrosto|allo spiedo)/i, i("roasted_whole_chicken")],
   [/roast(ed)? (sliced )?(meat|beef)|roastbeef|sliced roast meat|arrosto/i, i("roast_beef")],
@@ -90,7 +90,8 @@ const MADE: [RegExp, string][] = [
   // Raw foods whose name points at the wrong photo.
   [/\b(netted |cantaloupe )?melons?\b(?!.*pan)|\bmelone\b/i, i("charentais_melon")], [/butter beans|white beans/i, i("cannellini_beans")], [/(baby|mixed|salad) (salad )?(leaves|leaf)|insalatina|misticanza/i, f("baby_leaves")], [/lamb.s lettuce|songino|valerianella/i, i("lamb_s_lettuce")], [/iceberg/i, i("iceberg_lettuce")], [/broad beans|\bfave\b/i, i("fava_beans")],
   [/(white|green)( seedless)? grapes|uva bianca/i, i("ripe_green_table_grapes")],
-  [/date tomato/i, i("cherry_tomatoes")], [/swordfish|pesce spada/i, f("white_fish")], [/rabbit|coniglio/i, f("poultry_pieces")],
+  [/date tomato/i, i("cherry_tomatoes")], [/swordfish|pesce spada/i, f("swordfish")], [/rabbit|coniglio/i, f("rabbit")],
+  [/(yellow|gold(en)?|sun ?gold) kiwi|kiwi\w* (gold|giall)/i, f("yellow_kiwi")],
   [/chicken (legs?|thighs?|drumsticks?|pieces)|cosce di pollo|sovracosc/i, f("poultry_pieces")],
   [/anchovy paste|pasta d'acciug/i, i("anchovy_fillets")], [/fresh (raw )?anchov|alici fresche/i, f("fresh_anchovies")],
   [/cooked ham|prosciutto cotto/i, i("cooked_ham")], [/prosciutto(?!.*(pasta|pizza))|parma ham/i, i("prosciutto_crudo")], [/cold cuts|cured meats|affettat|\bsalumi\b/i, f("cold_cuts")],
@@ -111,7 +112,7 @@ const BY_TYPE: Record<string, string> = {
   "🥑": i("hass_avocados"), "🥭": i("mango"), "🥝": i("kiwi"), "🍍": i("pineapple"), "🥥": i("coconut"), "🍉": i("watermelon"), "🍈": i("charentais_melon"), "🍒": i("cherries"),
   "🍑": i("peaches"), "🍎": i("apples"), "🍌": i("bananas"), "🍊": i("oranges"), "🍋": i("lemons"), "🫐": i("blueberries"), "🍓": i("strawberries"), "🍇": i("grapes"),
   "🍐": i("pears"), "🍷": f("red_wine"), "🍺": i("wheat_beer"), "💧": f("water"), "☕": i("coffee"), "🍵": f("tea"), "🧂": f("salt"), "🥜": f("mixed_nuts"),
-  "🥨": i("water_crackers"), "🍿": f("crisps"), "🍘": i("rice_cakes"), "🍽️": f("lasagne"),
+  "🥨": i("water_crackers"), "🍿": f("crisps"), "🍘": i("rice_cakes"), "🍽️": f("ready_meal"),
 };
 const LEFT: [RegExp, string][] = [
   [/basil sauce/i, f("pesto")], [/(fish|worcester\w*|teriyaki|oyster|hoisin|ponzu|dark) sauce|tamari/i, f("soy_sauce")],

@@ -15,7 +15,7 @@ const com = (names: string) => names.split(" ").map((k) => ["foods/" + k.replace
 const DISHES = "vegetable_soup cream_soup curry stew risotto pizza lasagne noodles dumplings sushi onigiri* pasta_salad grain_salad grilled_vegetables fruit_salad meat_ragu quiche frittata arancini falafel fish_fingers sandwich wrap mixed_vegetables blueberry_yogurt raspberry_yogurt mango_yogurt strawberry_yogurt popcorn crisps chocolates muesli bread_rolls plant_milk tea";
 const GOOD = new Map<string, { path: string; soft: boolean }>([
   ...ing("onions garlic carrots tomatoes cherry_tomatoes courgettes aubergines mushrooms spinach broccoli cauliflower cucumber* celery leeks green_beans peas fennel pumpkin white_cabbage lemons apples oranges strawberries kiwi basil parsley asparagus artichokes radicchio swiss_chard brussels_sprouts* beetroot sweetcorn belgian_endive kale* radishes eggs milk pecorino cream_cheese beef_steak prawns mussels clams squid tuna_steak veal_cutlets lamb_chops cooked_ham prosciutto_crudo speck_alto_adige green_olives smoked_salmon tofu bread flour_tortillas rice chickpeas brown_lentils couscous wheat_flour white_sugar honey white_wine oats mandarins pears* peaches nectarines plums apricots watermelon iceberg_lettuce lettuce* spring_onions ginger sweet_potatoes raspberries blueberries blackberries cherries figs rosemary persimmon mango pineapple cooked_chicken fontina sea_bream almonds panettone taralli breadsticks peanut_butter gala_apples fusilli penne coffee olive_oil spaghetti baguette croissants frozen_peas emmental gouda macaroni rigatoni farfalle turkey_breast natural_yogurt orange_juice apple_juice* wholemeal_bread sourdough_bread rye_bread sliced_white_bread walnuts dark_chocolate hazelnuts hass_avocados loose_black_tea wheat_beer ripe_green_table_grapes carrot_juice almond_milk soy_milk pita_bread focaccia_bread romaine_lettuce lamb_s_lettuce peanuts yellow_bell_pepper tomato_juice*"),
-  ...com("rocket parmesan ricotta gorgonzola feta brie scamorza cottage_cheese primo_sale chicken_breast octopus surimi whole_chicken meat_skewers bresaola hummus frankfurter tempeh gnocchi pizza_dough passata pesto soy_sauce mayonnaise mustard stock tomato_paste breadcrumbs beef_steak* hard_cheese salad_leaves* cream sliced_bread mozzarella banana* potato* minced_beef* pork_loin salami* butter* salmon*"), ...com(DISHES),
+  ...com("rocket parmesan ricotta gorgonzola feta brie scamorza cottage_cheese primo_sale chicken_breast octopus surimi whole_chicken meat_skewers bresaola hummus frankfurter tempeh gnocchi pizza_dough passata pesto soy_sauce mayonnaise mustard stock tomato_paste breadcrumbs beef_steak* hard_cheese salad_leaves* cream sliced_bread mozzarella banana* potato* minced_beef* pork_loin salami* butter* salmon* swordfish rabbit seitan yellow_kiwi"), ...com(DISHES),
 ].map(([path, k]) => [path, { path, soft: k.endsWith("*") }]));
 // A better photo at this shape than the one used for the small pictures.
 const INSTEAD: Record<string, string> = {
@@ -40,7 +40,7 @@ const FITS: Record<string, RegExp> = {
   "ingredients/green_beans": /green/i, "ingredients/green_olives": /green|verd/i, "ingredients/white_wine": /white|bianc/i, "ingredients/white_cabbage": /white/i,
   "ingredients/ripe_green_table_grapes": /white|green|bianc/i, "ingredients/apples": /red|ross/i, "ingredients/sliced_white_bread": /white/i,
   "ingredients/white_sugar": /white/i, "ingredients/loose_black_tea": /black|breakfast/i, "ingredients/yellow_bell_pepper": /yellow|mixed/i,
-  "ingredients/rice": /white|black (box|label)/i,
+  "foods/yellow_kiwi": /yellow|gold|giall/i, "ingredients/rice": /white|black (box|label)/i,
 };
 
 // Names that say two foods, or something made from the food: its photo would only be half right.
@@ -50,7 +50,7 @@ export type TilePhoto = { uri: string; soft: boolean };
 // Ready meals and fresh pasta: only what is really sold like that. A parmigiana is not a raw
 // aubergine, and ricotta ravioli are not ricotta; those get the section's general photo.
 const PREPARED = new Set(["foods/pesto", "foods/hummus", "foods/gnocchi", "foods/passata", "foods/pizza_dough", "foods/mayonnaise", "foods/mustard",
-  "foods/stock", "foods/surimi", "foods/tempeh", "ingredients/tofu", "ingredients/cooked_chicken"]);
+  "foods/stock", "foods/surimi", "foods/tempeh", "foods/seitan", "ingredients/tofu", "ingredients/cooked_chicken"]);
 
 const DISH = new Set(com(DISHES).map(([path]) => path));
 const MADE_WITH = /\b(pasta|trofie|gnocch\w* al\w*|lasagn\w*|sandwich\w*|wraps?|salads?|insalat\w*|risott\w*|soups?|zupp\w*)\b/i;
