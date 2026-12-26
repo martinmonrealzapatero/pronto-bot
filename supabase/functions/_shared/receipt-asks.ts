@@ -1,10 +1,11 @@
 // Which questions to ask while a receipt is read (Martin, 24 Dec 2026), about foods already in
-// the kitchen. Two questions at most, one of each kind when there are both (Martin, 26 Dec:
-// people complained about being asked; before, up to 5).
+// the kitchen. Three questions at most in all: two about the fridge and one date when there are
+// both (before 26 Dec up to 5). Two or three was tested on 26 Dec with simulated people: with
+// three, fewer dishes needed a food that was gone (32% against 45%).
 // Pure: tested in tools/scoring/receipt-asks.test.ts.
 export type AskItem = { id: string; name: string; storage: string; days_left: number | null; belief?: string; ask_ok?: boolean;
   group: string; icon: string | null; use_by: string | null };
-export const MAX_DATES = 2, MAX_HAVE = 2, EACH_WHEN_BOTH = 1;
+export const MAX_DATES = 3, MAX_HAVE = 3, EACH_WHEN_BOTH = 2;
 
 // The foods Pronto doubts most, as the Kitchen quick check orders them (SwipeCheck.tsx).
 const ORDER: Record<string, number> = { probably_gone: 1, unsure: 2, probably: 3 };
@@ -30,6 +31,6 @@ export function receiptAsks<T extends AskItem, D extends { id: string }>(items: 
   // Never two questions about one food: first whether it's still there.
   const two = doubt.slice(0, EACH_WHEN_BOTH);
   const others = dates.filter((d) => !two.some((i) => i.id === d.id));
-  if (two.length && others.length) return { have: two, date: others.slice(0, EACH_WHEN_BOTH) };
+  if (two.length && others.length) return { have: two, date: others.slice(0, 3 - two.length) };
   return two.length ? { have: doubt.slice(0, MAX_HAVE), date: [] } : { have: [], date: dates.slice(0, MAX_DATES) };
 }

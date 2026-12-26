@@ -809,7 +809,7 @@ Deno.serve(async (req) => {
       }
 
       case "date_asks": {
-        // While the dish ideas load (Martin, 15 Dec; two at most since 26 Dec): foods whose date
+        // While the dish ideas load (Martin, 15 Dec; three at most since 26 Dec): foods whose date
         // is still Pronto's estimate, to ask for the pack date. It never waits
         // for the answers: dishes come anyway, answers improve later meals and
         // measure how accurate each estimate is (Martin, 21 Dec). Order: how
@@ -818,7 +818,7 @@ Deno.serve(async (req) => {
         // Never one dated from the pack or asked in the last day. A "no date on it"
         // keeps a food out for a month, raw meat and fish for a day only (Martin:
         // people buy at most a few, so checking them again is little work).
-        const ranked = (await dateCandidates(pid)).slice(0, 2);
+        const ranked = (await dateCandidates(pid)).slice(0, 3);
         for (const x of ranked) await logEvent(pid, "date_asked", { id: x.r.id, look: x.look });
         return json({ foods: ranked.map(dateAsk) });
       }
