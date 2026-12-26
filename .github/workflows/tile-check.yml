@@ -1,0 +1,21 @@
+name: Common food photos to a branch
+# Copies the public 600 px photos of the common foods to a branch, so Claude can check them by eye.
+on:
+  push:
+    branches: [photos/tile-check]
+permissions:
+  contents: write
+jobs:
+  get:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mkdir out
+          for k in $(cat keys.txt); do
+            curl -sf -o out/$k.jpg "https://icriegnfvpktzfllagnt.supabase.co/storage/v1/object/public/photos/foods/$k/m.jpg" || echo "missing $k" >> out/missing.txt
+          done
+          git config user.name "photos bot"; git config user.email "actions@users.noreply.github.com"
+          git checkout -q --orphan photos/tile-check-out; git rm -rfq --cached .; git add out
+          git commit -qm "Common food photos"; git push -qf origin photos/tile-check-out
