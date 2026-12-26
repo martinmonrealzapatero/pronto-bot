@@ -118,7 +118,7 @@ export default function Fridge() {
   const [checkList, setCheckList] = useState<Item[] | null>(null);
   const [checkStep, setCheckStep] = useState(0);
   // Closed until they open it (Martin, 26 Dec: it stood in the way of the list): a line says how many.
-  const [checkHidden, setCheckHidden] = useState(true);
+  const [checkHidden, setCheckHidden] = useState(false); // open from the start: closed, hardly any food got checked (simulation, 26 Dec)
   // From "Update your fridge for today" on Home: the quick check is what they came for.
   // Or from the streak notification (sw.js adds n=streak).
   const { check: asked, n: from } = useLocalSearchParams<{ check?: string; n?: string }>();
