@@ -45,6 +45,13 @@ const FITS: Record<string, RegExp> = {
 const HALF_RIGHT = /\b(and|with|con|e)\b|chocolate milk|\bcups?\b|minced? (pork|turkey|chicken|lamb|veal)|(pork|turkey|chicken|lamb|veal) mince/i;
 
 export type TilePhoto = { uri: string; soft: boolean };
+// Ready meals and fresh pasta: only what is really sold like that. A parmigiana is not a raw
+// aubergine, and ricotta ravioli are not ricotta; those get the section's general photo.
+const PREPARED = new Set(["foods/pesto", "foods/hummus", "foods/gnocchi", "foods/passata", "foods/pizza_dough", "foods/mayonnaise", "foods/mustard",
+  "foods/stock", "foods/surimi", "foods/tempeh", "ingredients/tofu", "ingredients/cooked_chicken"]);
+
+const MADE_WITH = /\b(pasta|trofie|gnocch\w* al\w*|lasagn\w*|sandwich\w*|wraps?|salads?|insalat\w*|risott\w*|soups?|zupp\w*)\b/i;
+
 export function tilePhoto(i: Item): TilePhoto | null {
   if (HALF_RIGHT.test(i.name)) return null;
   const p = photoFor(i, "m") as any;
@@ -54,6 +61,7 @@ export function tilePhoto(i: Item): TilePhoto | null {
   else { base = `${process.env.EXPO_PUBLIC_SUPABASE_URL ?? ""}/storage/v1/object/public/photos`; key = BUNDLED.find(([re]) => re.test(i.name))?.[1]; }
   if (/\b(white|green)( seedless)? grapes|uva bianca/i.test(i.name)) key = "ingredients/ripe_green_table_grapes";
   key = key && (INSTEAD[key] ?? key);
+  if ((i.group === "chilled_ready" || i.group === "fresh_pasta") && (!key || !PREPARED.has(key) || MADE_WITH.test(i.name))) return null;
   const good = key ? GOOD.get(key) : undefined;
   if (!key || !good || !base.startsWith("http")) return null;
   if (COLOUR.test(i.name) && !FITS[key]?.test(i.name)) return null;
