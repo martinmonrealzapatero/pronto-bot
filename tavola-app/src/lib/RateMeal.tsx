@@ -13,6 +13,7 @@ import { track } from "./track";
 import { ring, ringRound } from "./ui";
 import { color, font, size, space, web } from "./theme";
 
+type Taste = { key: string; question: string; options: { v: string; label: string }[]; meal: Meal; thanks: string };
 type Meal = { id: string; dish: string; when: string; photo: string | null };
 
 const WORDS = ["", "Not for me", "Not great", "It was okay", "Really good", "Loved it"];
@@ -38,6 +39,8 @@ export function RateMeal({ ready }: { ready: boolean }) {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [thanks, setThanks] = useState<{ text: string; meal: Meal } | null>(null);
+  // One taste question after the stars (Martin, 26 Dec), instead of while a receipt is read.
+  const [taste, setTaste] = useState<Taste | null>(null);
   const [, setTick] = useState(0);
   const insets = useSafeAreaInsets();
   const { height } = useWindowDimensions();
@@ -76,9 +79,18 @@ export function RateMeal({ ready }: { ready: boolean }) {
     try {
       await call("rate", { id: meal.id, stars, tags });
       track("feature_used", { feature: "meal_rating", result: "rated" });
-      setThanks({ text: AFTER[stars], meal }); setMeal(null);
+      const q = await call<{ question: Omit<Taste, "meal" | "thanks"> | null }>("taste_ask").then((r) => r.question).catch(() => null);
+      if (q) setTaste({ ...q, meal, thanks: AFTER[stars] }); else setThanks({ text: AFTER[stars], meal });
+      setMeal(null);
     } catch (e: any) { setError(e?.message || "That didn't save. Try again."); }
     setSaving(false);
+  };
+
+  const answer = (v: string | null) => {
+    if (!taste) return;
+    if (v) call("taste_answer", { key: taste.key, v }).catch(() => {});
+    track("feature_used", { feature: "taste_question", result: v ? "answered" : "skipped" });
+    setThanks({ text: v ? "Got it. Your next dishes will follow your taste." : taste.thanks, meal: taste.meal }); setTaste(null);
   };
 
   const px = height < 640 ? 100 : 144;
@@ -90,8 +102,20 @@ export function RateMeal({ ready }: { ready: boolean }) {
           <Text style={s.thanksText}>{thanks.text}</Text>
         </View>
       )}
-      <Modal visible={!!meal} transparent animationType="slide" onRequestClose={skip}>
-        <Pressable accessibilityRole="button" accessibilityLabel="Skip" onPress={skip} style={[StyleSheet.absoluteFill, { backgroundColor: "rgba(8,24,16,0.55)" }]} />
+      <Modal visible={!!meal || !!taste} transparent animationType="slide" onRequestClose={() => (taste ? answer(null) : skip())}>
+        <Pressable accessibilityRole="button" accessibilityLabel="Skip" onPress={() => (taste ? answer(null) : skip())} style={[StyleSheet.absoluteFill, { backgroundColor: "rgba(8,24,16,0.55)" }]} />
+        {taste && !meal && (
+          <View accessibilityViewIsModal style={[s.sheet, { paddingTop: space(7), paddingBottom: insets.bottom + space(6) }, web({ boxShadow: "0 -10px 30px rgba(0,0,0,0.18)" })]}>
+            <Pressable accessibilityRole="button" onPress={() => answer(null)} style={({ focused }: any) => [s.skip, ringRound(focused)]}><Text style={s.skipText}>Skip</Text></Pressable>
+            <Text style={s.when}>One quick question</Text>
+            <Text style={[s.title, { fontSize: 24, lineHeight: 28, marginBottom: space(4) }, web({ textWrap: "balance" })]} accessibilityRole="header">{taste.question}</Text>
+            {taste.options.map((o) => (
+              <Pressable key={o.v} accessibilityRole="button" onPress={() => answer(o.v)} style={({ pressed, focused }: any) => [s.tasteOpt, pressed && { backgroundColor: color.leaf }, ring(focused)]}>
+                <Text style={s.tasteText}>{o.label}</Text>
+              </Pressable>
+            ))}
+          </View>
+        )}
         {meal && (
           <View accessibilityViewIsModal style={[s.sheet, { paddingTop: px / 2 + space(3), paddingBottom: insets.bottom + space(6) }, web({ boxShadow: "0 -10px 30px rgba(0,0,0,0.18)" })]}>
             <View style={[s.photo, { top: -px / 2, width: px, height: px, borderRadius: px / 2 }, web({ boxShadow: "0 10px 26px rgba(11,74,48,0.22)" })]}>
@@ -165,6 +189,8 @@ const s = StyleSheet.create({
   error: { fontFamily: font.body, fontSize: size.s, color: color.danger, marginTop: space(3), textAlign: "center" },
   done: { alignSelf: "stretch", minHeight: 54, borderRadius: 999, backgroundColor: color.mint, alignItems: "center", justifyContent: "center", marginTop: space(5) },
   doneText: { fontFamily: font.bodyBold, fontSize: size.m, color: color.onMint },
+  tasteOpt: { alignSelf: "stretch", minHeight: 54, borderRadius: 16, borderWidth: 1.5, borderColor: color.edgeStrong, alignItems: "center", justifyContent: "center", marginTop: space(2.5), paddingHorizontal: space(3) },
+  tasteText: { fontFamily: font.bodyBold, fontSize: size.s, color: "#0F2A1D" },
   thanks: { position: "absolute", left: space(4), right: space(4), maxWidth: 588, marginHorizontal: "auto", flexDirection: "row", alignItems: "center", gap: space(3), backgroundColor: "#FFFFFF", borderRadius: 18, padding: space(3) },
   thanksText: { flex: 1, fontFamily: font.bodyBold, fontSize: size.s, lineHeight: 20, color: color.text },
 });

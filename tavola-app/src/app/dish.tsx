@@ -10,6 +10,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { canTellCooked, thanksFor } from "../lib/cooked";
 import { useDishes } from "../lib/dishes";
 import { DishPicture } from "../lib/DishPicture";
+import { StillHave } from "../lib/StillHave";
 import { ICONS } from "../lib/icons";
 import { Action, Busy, T, ring } from "../lib/ui";
 import { color, font, radius, size, space, web } from "../lib/theme";
@@ -86,6 +87,8 @@ export default function DishPage() {
               <Text style={s.whyText}><Text style={{ fontFamily: font.bodyBold }}>Why this: </Text>{dish.note}</Text>
             </View>
           )}
+
+          {!chosen && !!dish.ask && <StillHave dish={dish} after={(have) => { if (!have) router.navigate("/dishes"); }} />}
 
           <Text style={s.h2}>Ingredients</Text>
           <View style={s.seg} accessibilityRole="tablist">

@@ -411,18 +411,14 @@ export async function freezerQuestion(p: { id: string; time_zone?: string | null
   return sendMessage(chatId, reply || T.freezerQuestionFailed);
 }
 
-// A dish cooked at home and frozen: added to the freezer, tied to the latest
-// receipt (every item belongs to one). Nothing is added for someone who has
-// never sent a receipt.
+// A dish cooked at home and frozen: added to the freezer, with no receipt (26 Dec).
 async function addHomeMade(pid: string, word: string): Promise<boolean> {
   const name = word.trim().slice(0, 60);
   if (!name) return false;
-  const [r] = await sql`select id from receipts where participant_id = ${pid} order by received_at desc limit 1`;
-  if (!r) return false;
   await sql`
     insert into items (receipt_id, participant_id, name, food_group, storage, est_use_by, shelf_life_source, status,
       pack_count, stock_basis, frozen_at)
-    values (${r.id}, ${pid}, ${name.charAt(0).toUpperCase() + name.slice(1)}, 'chilled_ready', 'freezer',
+    values (null, ${pid}, ${name.charAt(0).toUpperCase() + name.slice(1)}, 'chilled_ready', 'freezer',
       current_date + 90, 'category_default', 'full', 1, 'known', now())`;
   return true;
 }

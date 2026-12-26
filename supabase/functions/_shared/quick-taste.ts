@@ -1,5 +1,5 @@
-// Three quick taste questions, asked only while a receipt is read and there is nothing to
-// ask about the kitchen (Martin, 24 Dec 2026). Each one changes which dishes come up, in
+// Three quick taste questions, one at a time, right after someone rates a meal they cooked
+// (Martin, 26 Dec 2026; before, while a receipt was read). Each one changes which dishes come up, in
 // code only: the answers are kept encrypted (participants.tastes) and never sent to the AI.
 // Pure: tested in tools/scoring/dislikes.test.ts.
 import type { Scoring, Tags } from "./scoring.ts";

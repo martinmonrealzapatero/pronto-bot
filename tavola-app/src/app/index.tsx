@@ -150,8 +150,14 @@ export default function Home() {
       <ScrollView style={{ flex: 1 }} contentContainerStyle={{ flexGrow: 1 }} keyboardShouldPersistTaps="handled" bounces={false}>
         <View style={[s.top, { paddingTop: insets.top + space(4) }]}>
           <Text style={s.brand}>Tavola</Text>
-          <Pressable accessibilityRole="button" accessibilityLabel="Ask Pronto" onPress={() => router.navigate("/pronto")}
-            style={({ focused }: any) => [ringRound(focused)]}><Avatar size={44} /></Pressable>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: space(2.5) }}>
+            <Pressable accessibilityRole="button" accessibilityLabel="Add a receipt" onPress={() => router.navigate("/receipt")}
+              style={({ pressed, focused }: any) => [s.receipt, pressed && { opacity: 0.85 }, ringRound(focused)]}>
+              <Text style={s.receiptPlus} importantForAccessibility="no">+</Text><Text style={s.receiptText}>Receipt</Text>
+            </Pressable>
+            <Pressable accessibilityRole="button" accessibilityLabel="Ask Pronto" onPress={() => router.navigate("/pronto")}
+              style={({ focused }: any) => [ringRound(focused)]}><Avatar size={44} /></Pressable>
+          </View>
         </View>
         {soon.length > 0 && (
           <Pressable accessibilityRole="button" accessibilityLabel={`Use first: ${soon.map((i) => i.name).join(", ")}. Opens your kitchen.`}
@@ -220,7 +226,7 @@ export default function Home() {
               <View style={{ gap: space(2) }}>
                 <Text style={s.label} nativeID="feel">Tell Pronto what you feel like</Text>
                 <TextInput value={text} onChangeText={setText} multiline maxLength={300} accessibilityLabelledBy="feel" accessibilityLabel="Tell Pronto what you feel like"
-                  placeholder="e.g. tired, something warm, no oven, ready in 20 min" placeholderTextColor={color.faint} style={s.input} />
+                  placeholder="e.g. tired, something warm, no oven, for 3 people" placeholderTextColor={color.faint} style={s.input} />
                 <View style={s.ideas}>
                   {IDEAS.map((t) => (
                     <Pressable key={t} accessibilityRole="button" accessibilityLabel={`Add: ${t}`}
@@ -242,7 +248,10 @@ export default function Home() {
             )}
             {!!d.error && <T kind="small" style={{ color: color.danger }}>{d.error}</T>}
             {items.length === 0 && feed.kitchen !== null && (
-              <T kind="small" style={{ textAlign: "center" }}>Your kitchen is empty. Add a receipt in Kitchen, or tell Pronto what you have.</T>
+              <Pressable accessibilityRole="button" accessibilityLabel="Your kitchen is empty. Add your first receipt" onPress={() => router.navigate("/receipt")}
+                style={({ pressed, focused }: any) => [s.emptyLine, pressed && { opacity: 0.8 }, ring(focused)]}>
+                <Text style={s.emptyText}>Your kitchen is empty. <Text style={{ fontFamily: font.bodyBold, color: color.mint }}>Add a receipt  ›</Text></Text>
+              </Pressable>
             )}
           </View>
         </View>
@@ -258,6 +267,11 @@ export default function Home() {
 }
 
 const s = StyleSheet.create({
+  receipt: { minHeight: 44, borderRadius: 22, paddingLeft: 12, paddingRight: 16, flexDirection: "row", alignItems: "center", gap: 6, backgroundColor: "#FFFFFF" },
+  receiptPlus: { fontFamily: font.bodyBold, fontSize: 20, lineHeight: 24, color: "#0F2A1D" },
+  receiptText: { fontFamily: font.bodyBold, fontSize: 15, color: "#0F2A1D" },
+  emptyLine: { minHeight: 44, alignItems: "center", justifyContent: "center" },
+  emptyText: { fontFamily: font.body, fontSize: size.s, color: color.muted, textAlign: "center" },
   // On a phone build (no CSS gradient), a plain shade keeps the white text readable.
   // Explicit size: on the web the photo otherwise takes its own pixel size
   // (1080 × 2340) and shows only a blown-up corner (the bug Martin saw, 24 Nov).

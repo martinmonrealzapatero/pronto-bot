@@ -20,6 +20,7 @@ export type Dish = {
   role?: "use" | "fast" | "new" | null; role_food?: string | null; role_days?: number | null;
   uses: { name: string; icon: string | null }[];
   to_buy: { item: string; why: string }[];
+  ask?: { id: string; name: string } | null; // a food for it Pronto isn't sure you still have (26 Dec)
   recipe: Recipe | null;
 };
 export type Dishes = {
@@ -111,6 +112,21 @@ export function useDishes() {
         .catch((e: any) => { completeError = e?.message ?? "Something went wrong. Try again."; })
         .finally(() => { completing = null; emit(); });
       emit();
+    },
+    // "Still have the bulgur?" on an idea. No: Pronto takes it off the list and puts another dish
+    // in the place of each one that needed it.
+    stillHave: async (dish: Dish, have: boolean) => {
+      if (!current || !dish.ask) return;
+      const name = dish.ask.name;
+      if (!have) setBusy("Finding you another dish…");
+      setError("");
+      try {
+        const out = await call<{ how: string }>("dish_have", { id: current.id, n: dish.n, have });
+        await load();
+        tip = have ? null : out.how === "none" ? `Okay, no ${name}. I found nothing to replace that dish.` : `Okay, no ${name}. Here's something else.`;
+        emit();
+        if (!have) { feed.loadKitchen().catch(() => {}); feed.refresh().catch(() => {}); }
+      } catch (e: any) { setError(e?.message ?? "Something went wrong. Try again."); throw e; } finally { setBusy(""); }
     },
     // Choosing a dish: Pronto plans it and writes its recipe (kept with the idea).
     choose: (d: Dish) => current && (current.chosen === d.n && d.recipe ? Promise.resolve() : (setBusy("Writing the recipe…"), tap(current.ideas_msg, `s:${current.id}:${d.n}`).finally(() => setBusy("")))),

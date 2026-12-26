@@ -117,7 +117,8 @@ export default function Fridge() {
   // for this visit so the list doesn't jump while answering.
   const [checkList, setCheckList] = useState<Item[] | null>(null);
   const [checkStep, setCheckStep] = useState(0);
-  const [checkHidden, setCheckHidden] = useState(false);
+  // Closed until they open it (Martin, 26 Dec: it stood in the way of the list): a line says how many.
+  const [checkHidden, setCheckHidden] = useState(true);
   // The answer given to each food in this round, so ‹ can go back and change it.
   const [checkAnswers, setCheckAnswers] = useState<Record<string, boolean>>({});
   const [barClosed, setBarClosed] = useState(false);
@@ -314,6 +315,13 @@ export default function Fridge() {
 
           {all.length > 0 && (
             <View style={{ marginTop: checking || checkedAll ? 0 : space(5), gap: space(4) }}>
+              {!checking && !checkedAll && !!checkList && checkStep < checkList.length && (
+                <Pressable accessibilityRole="button" accessibilityHint="Opens a quick check, one food at a time" onPress={() => { setCheckHidden(false); scroller.current?.scrollTo({ y: 0, animated: true }); }}
+                  style={({ pressed, focused }: any) => [s.checkLine, pressed && { opacity: 0.8 }, ring(focused)]}>
+                  <Text style={s.checkLineText}>{`Pronto isn't sure about ${checkList.length - checkStep === 1 ? "1 food" : `${checkList.length - checkStep} foods`}`}</Text>
+                  <Text style={[s.checkLineText, { fontFamily: font.bodyBold, color: color.mint }]}>Quick check  ›</Text>
+                </Pressable>
+              )}
               <Switch view={view} soonN={soonN} onPick={(v) => { clear(); setView(v); }} />
               {view === "sections" && (
                 <View ref={sections}>
@@ -373,6 +381,8 @@ export default function Fridge() {
 
 const SQUARE = 72; // 4 per row on a phone (review, 18 Nov)
 const s = StyleSheet.create({
+  checkLine: { minHeight: 48, borderRadius: 14, backgroundColor: "#F1F6F3", paddingHorizontal: space(4), flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: space(2) },
+  checkLineText: { fontFamily: font.body, fontSize: 14, color: color.text },
   tiles: { flexDirection: "row", flexWrap: "wrap", gap: space(3) },
   tile: { width: "47%", flexGrow: 1, backgroundColor: "#FFFFFF", borderRadius: radius.l, borderWidth: 1, borderColor: color.edge, overflow: "hidden" },
   tileTop: { height: 88, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 4 },

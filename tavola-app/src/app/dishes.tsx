@@ -9,6 +9,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Dish, lastAskFor, useDishes } from "../lib/dishes";
 import { useFeed } from "../lib/feed";
 import { DishPicture } from "../lib/DishPicture";
+import { StillHave } from "../lib/StillHave";
 import { track } from "../lib/track";
 import { Action, Busy, T, ring } from "../lib/ui";
 import { color, font, size, space, web } from "../lib/theme";
@@ -127,6 +128,9 @@ export default function Dishes() {
                   </Pressable>
                 ))}
               </View>
+
+              {/* One question at a time, about the first dish that has one. */}
+              {!d.dishes?.chosen && (() => { const q = [hero, ...rest].find((o) => o.ask); return q ? <StillHave key={q.ask!.id} dish={q} named /> : null; })()}
 
               {starter && (
                 <View style={s.pair} accessibilityLiveRegion="polite">

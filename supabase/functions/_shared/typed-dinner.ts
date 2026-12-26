@@ -50,7 +50,6 @@ export function typedReply(meals: TypedDinner[], leftOut: boolean): string {
     ...meals.map((m) => `${m.title.trim()}: ${m.how.trim()}`),
     meals.some((m) => needsCooking([m.title, m.how, ...m.foods].join(" "))) ? T.cookThrough : "",
     leftOut ? T.typedLeftOut : "",
-    T.typedNotSaved,
   ].filter(Boolean).join("\n\n");
 }
 

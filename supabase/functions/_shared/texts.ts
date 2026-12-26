@@ -197,7 +197,9 @@ export const T = {
   stopAsking: "Stop asking",
   lunchStopped: "OK, I won't ask about lunch again. You can still tell me any time what you ate.",
   foodAdded: (name: string, by: string) => `➕ Added ${name} to your list (use by ${by}, estimated: check the pack).`,
-  addNeedsReceipt: "I add food from receipts. Send me the receipt (or a photo of it), and I'll add everything on it.",
+  alreadyListed: (names: string) => `Already on your list: ${names}.`,
+  foodsAdded: (names: string) => `➕ On your list now: ${names}. Their dates are my estimates: check the packs.`,
+  fromFreezer: "From your freezer: cook it as the pack says.",
   cookingQuestionFailed: "I'm not sure about that one. Follow the pack instructions, and cook meat and eggs until there's no pink left.",
   chatAck: "👍 Got it.",
   clearKept: "Okay, nothing changed. Your list is as it was.",
@@ -278,7 +280,6 @@ export const T = {
   typedNothing: "I have no dinner idea for that right now. Tell me 3 or 4 foods you have, and I'll try again.",
   typedAllAvoided: "I leave out everything on your avoid list, and then nothing was left. Tell me 3 or 4 other foods you have, and I'll suggest dinner.",
   typedLeftOut: "I left out what's on your avoid list.",
-  typedNotSaved: "Foods you type here don't go on your list yet. A receipt puts them there.",
   cookThrough: "Cook meat, fish and eggs all the way through.",
   // Settings changes (scripts section 5b).
   justOnce: "Just this once",

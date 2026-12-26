@@ -4,9 +4,9 @@ let failed = 0; const ok = (c: boolean, w: string) => { console.log(`${c ? "PASS
 const it = (n: number, belief = "unsure", o = {}) => ({ id: `i${n}`, name: `food ${n}`, storage: "fridge", days_left: 3, belief, ask_ok: true, group: "x", icon: null, use_by: null, ...o });
 const D = (...n: number[]) => n.map((x) => ({ id: `i${x}` })); const none = new Set<string>();
 const n = (r: any) => `${r.have.length}+${r.date.length}`;
-ok(n(receiptAsks([], D(1, 2, 3, 4, 5), none)) === "0+3", "only dates: 3 at most");
-ok(n(receiptAsks([1, 2, 3, 4, 5, 6, 7].map((x) => it(x)), [], none)) === "5+0", "only fridge: 5 at most");
-ok(n(receiptAsks([1, 2, 3, 4, 5].map((x) => it(x)), D(6, 7, 8, 9), none)) === "2+2", "both: 2 and 2");
+ok(n(receiptAsks([], D(1, 2, 3, 4, 5), none)) === "0+2", "only dates: 2 at most");
+ok(n(receiptAsks([1, 2, 3, 4, 5, 6, 7].map((x) => it(x)), [], none)) === "2+0", "only fridge: 2 at most");
+ok(n(receiptAsks([1, 2, 3, 4, 5].map((x) => it(x)), D(6, 7, 8, 9), none)) === "1+1", "both: one of each");
 ok(n(receiptAsks([it(1)], D(1), none)) === "1+0", "one food, one question");
 ok(n(receiptAsks([], [], none)) === "0+0", "empty kitchen: nothing");
 ok(n(receiptAsks([it(1, "sure"), it(2, "unsure", { ask_ok: false }), it(3, "unsure", { storage: "freezer" })], [], none)) === "0+0", "sure, frozen or checked foods aren't asked about");

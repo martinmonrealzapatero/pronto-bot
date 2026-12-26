@@ -75,8 +75,8 @@ async function listItems(participantId: string): Promise<Row[]> {
     select i.name, i.storage, i.est_use_by, i.is_staple, i.status, i.pack_count, i.pack_size, i.frozen_at, i.thawed_at,
       i.food_group, i.shelf_life_source
     from items i
-    join receipts r on r.id = i.receipt_id
-    where i.participant_id = ${participantId} and i.status <> 'gone' and r.status <> 'needs_review'
+    left join receipts r on r.id = i.receipt_id
+    where i.participant_id = ${participantId} and i.status <> 'gone' and r.status is distinct from 'needs_review'
     order by i.est_use_by nulls last, i.name`;
 }
 

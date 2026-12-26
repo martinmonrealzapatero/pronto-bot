@@ -101,7 +101,7 @@ export function WaitDates({ job = "dishes", foods, ready, error, note, onSeeDish
               <Text style={s.loadText}>{`${receipt ? "Pronto is reading your receipt" : "Pronto is cooking up ideas"} · ${pct}%`}</Text>
               {!done && (
                 <Pressable accessibilityRole="button" onPress={() => { foods.slice(i).forEach((f) => track("kitchen_prompt_skipped", { channel, topic: f.kind ?? "date", item: f.id, mode: "skip_all" })); if (receipt) onClose(); else setSkipped(true); }} style={({ focused }: any) => [{ minHeight: 44, justifyContent: "center" }, ring(focused)]}>
-                  <Text style={s.skip}>Skip all</Text>
+                  <Text style={s.skip}>Just wait</Text>
                 </Pressable>
               )}
             </View>
@@ -111,11 +111,8 @@ export function WaitDates({ job = "dishes", foods, ready, error, note, onSeeDish
 
         <View style={{ gap: space(1.5) }}>
           <Text style={s.h1} accessibilityRole="header">{receipt ? "While Pronto reads," : "While Pronto cooks,"}</Text>
-          <Text style={s.lead}>{allTaste
-            ? `tell it what you like: ${foods.length === 1 ? "1 quick question" : `${foods.length} quick questions`}.`
-            : anyLook
-            ? `help it plan better: check ${foods.length === 1 ? "1 food" : `${foods.length} foods`}.`
-            : `help it plan better: check the dates on ${foods.length === 1 ? "1 pack" : `${foods.length} packs`}.`}</Text>
+          {/* Martin, 26 Dec: say it is time they'd wait anyway, and that waiting is fine too. */}
+          <Text style={s.lead}>{`${foods.length === 1 ? "one quick answer" : `${foods.length === 2 ? "two" : foods.length} quick answers`} now ${foods.length === 1 ? "means" : "mean"} better dinners. It takes ${receipt ? "about a minute" : "about 20 seconds"} either way, so you can also just wait.`}</Text>
         </View>
 
         {!done && cur ? (

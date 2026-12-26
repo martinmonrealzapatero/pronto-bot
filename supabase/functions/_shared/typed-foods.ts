@@ -47,5 +47,25 @@ export function withoutAvoided(text: string, avoid: Blocklist): { text: string; 
   return isBlocked(out, avoid) ? { text: "", leftOut: true } : { text: out, leftOut };
 }
 
+// The foods in their words, one by one, for their list ("I have eggs and some rice" → eggs, rice).
+// They must say they have them, or give a plain list: a wish ("something with eggs") adds nothing.
+const SAYS_HAVE = /\b(i(?:'ve| have) got|i(?: only| just| still| also)? have|we(?: only| just| still| also)? have|i've|there(?:'s| is| are)|ho (?:solo|ancora|anche|del|della|dei|delle|un|una)|abbiamo)\b/i;
+const ASKS = /\b(would|could|can|want|feel like|something|ideas?|cook|make|recipe|without|no|not|don't|allerg\w*)\b/i;
+export const saysTheyHave = (text: string): boolean =>
+  !/\b(?:don't|do not|no longer|never|non) (?:have|ho)\b/i.test(text) && (SAYS_HAVE.test(text) || (countFoods(text) >= 2 && !ASKS.test(text)));
+export function typedNames(text: string): string[] {
+  const out: string[] = [];
+  for (const part of text.split(SPLIT).map((x) => x.trim()).filter(Boolean)) {
+    let from = 0;
+    for (const f of foodsIn(part)) {
+      const before = part.slice(from, f.at).split(/\s+/).filter((w) => w && !FILLER.has(w.toLowerCase().replace(/[^\p{L}']/gu, "")) && !/^\d+$/.test(w));
+      out.push([...before.slice(-2), part.slice(f.at, f.end)].join(" ").trim());
+      from = f.end;
+    }
+  }
+  const seen = new Set<string>();
+  return out.filter((n) => n && !seen.has(n.toLowerCase()) && seen.add(n.toLowerCase())).slice(0, 15);
+}
+
 const NEEDS_COOKING = /\b(eggs?|uova|chicken|pollo|turkey|tacchino|beef|manzo|mince\w*|macinat\w*|pork|maiale|lamb|agnello|veal|vitello|rabbit|sausages?|salsicc\w*|burgers?|steaks?|meat|carne|fish|pesce|salmon\w*|tuna|tonno|cod|merluzzo|prawns?|shrimps?|gamber\w*|squid|calamar\w*|mussels?|cozze|clams?|vongole)\b/i;
 export const needsCooking = (text: string): boolean => NEEDS_COOKING.test(text);

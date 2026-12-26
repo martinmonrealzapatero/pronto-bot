@@ -28,6 +28,7 @@ export type Item = {
   // date has passed. null: no countdown (pantry, freezer, "may have").
   days_left: number | null;
   from_label: boolean;
+  typed?: boolean; // no receipt: the person told Pronto they have it
   // Eggs: how many are left, one by one. null for other foods (counted in packs).
   units?: number | null;
   // The picture picked while reading the receipt (one of the bundled icons), or null.

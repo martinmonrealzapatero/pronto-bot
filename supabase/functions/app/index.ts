@@ -36,7 +36,7 @@ import { weekLines, weekOff, weekSummary, rhythmLine } from "../_shared/week.ts"
 import { EmailMode, emailOn, modeOf, setEmailMode } from "../_shared/weekly-email.ts";
 import { planFor } from "../_shared/plan.ts";
 import { blocklist, isBlocked } from "../_shared/safety.ts";
-import { avoidedDishes, avoidedNow, latestSuggestionToday, minutesAsked, sendIdeas, tastesOf } from "../_shared/meals.ts";
+import { avoidedDishes, avoidedNow, latestSuggestionToday, minutesAsked, sendIdeas, servingsAsked, stillHave, tastesOf } from "../_shared/meals.ts";
 import { quickMinutes } from "../_shared/scoring.ts";
 import { T } from "../_shared/texts.ts";
 import { needOf, needsCare } from "../_shared/feeling.ts";
@@ -186,14 +186,15 @@ async function kitchen(pid: string) {
   const rows = await sql`
     select i.id, i.name, i.food_group, i.storage, i.status, i.est_use_by::text as use_by, i.pack_count,
       coalesce(i.checked_at > now() - interval '24 hours', false) as checked_recently,
-      i.frozen_at::date::text as frozen, i.shelf_life_source = 'pack_date' as from_label, i.is_staple,
+      i.frozen_at::date::text as frozen, i.shelf_life_source = 'pack_date' as from_label, i.is_staple, i.receipt_id is null as typed,
       i.units_left, i.raw_text, i.icon, i.price_eur, i.discount_eur,
       (i.est_use_by - (now() at time zone coalesce(p.time_zone, 'Europe/Rome'))::date)::int as days_left
     from items i join participants p on p.id = i.participant_id
     where i.participant_id = ${pid} and i.status <> 'gone'
     order by i.storage, i.est_use_by nulls last, i.name`;
   return rows.map((r) => ({
-    id: r.id, name: shortName(r.name), group: r.food_group, storage: r.storage, status: r.status,
+    id: r.id, name: shortName(r.name), group: r.food_group, storage: r.storage, typed: r.typed, // no receipt: they told Pronto
+    status: r.status,
     use_by: r.use_by, packs: r.pack_count, frozen: r.frozen,
     // Days until its date in the person's own time zone (negative: the date has passed).
     // Pantry food and drinks keep, and breakfast staples are only "may have": no countdown for those.
@@ -621,6 +622,8 @@ Deno.serve(async (req) => {
             ...(mood === "quick" || chips.includes("quicker") ? { minutes: quickMinutes(p?.weekday_cook_minutes ?? 30) } : typed && minutesAsked(typed) ? { minutes: minutesAsked(typed) } : {}),
             mood: mood === "any" ? "anything" : mood as "quick" | "light" | "custom",
             ...(avoid.length ? { avoid } : {}),
+            // "We're 4 tonight" in their own words (Martin, 26 Dec): for these dishes only.
+            ...(typed && servingsAsked(ownWords, p?.default_servings ?? 1) ? { servings: servingsAsked(ownWords, p?.default_servings ?? 1) } : {}),
             ...(when === "lunch" || when === "tomorrow" ? { tomorrow: true } : {}),
           }));
           newIds = out.newIds;
@@ -642,7 +645,7 @@ Deno.serve(async (req) => {
         const avoided = await blocklist(pid);
         const noPhoto = await avoidedDishes(avoided);
         // An idea they can't have now is not shown; the others keep their numbers.
-        const hidden = await avoidedNow(pid, opts, avoided);
+        const hidden = (await avoidedNow(pid, opts, avoided)).map((h, i) => h || !!opts[i].out);
         const photos = dishPhotos(opts.map((o) => ({
           title: String(o.title ?? ""), kind: o.kind, base: o.base,
           words: [...(o.item_ids ?? []).map((id: string) => full.get(id) ?? ""), ...(o.to_buy ?? []).map((b: any) => String(b.item ?? ""))].join(" ; "),
@@ -671,7 +674,7 @@ Deno.serve(async (req) => {
             id: s.id, slot: s.slot, servings: s.servings, outcome: s.outcome, chosen: s.tapped_option,
             ideas_msg: withData(`s:${s.id}:1`), recipe_msg: withData(`k:${s.id}:cooked`), order: order.filter((i) => !hidden[i]).map((i) => i + 1),
             options: opts.map((o, i) => ({
-              n: i + 1, title: o.title, emoji: o.emoji, minutes: o.minutes, note: o.note ?? o.reason ?? "", english: o.english ?? null, cuisine: o.cuisine ?? null, photo: photos[i], role: roles[i].role, role_food: roles[i].food ?? null, role_days: roles[i].days ?? null,
+              n: i + 1, title: o.title, emoji: o.emoji, minutes: o.minutes, note: (o.ask && o.hedge ? String(o.note ?? "").replace(o.hedge, "").trim() : o.note) ?? o.reason ?? "", ask: s.tapped_option ? null : o.ask ?? null, english: o.english ?? null, cuisine: o.cuisine ?? null, photo: photos[i], role: roles[i].role, role_food: roles[i].food ?? null, role_days: roles[i].days ?? null,
               uses: (o.item_ids ?? []).map((id: string) => names.get(id)).filter(Boolean),
               to_buy: o.to_buy ?? [], recipe: o.recipe ?? null, use_today: !!o.use_today,
             })).filter((o) => !hidden[o.n - 1]),
@@ -803,7 +806,7 @@ Deno.serve(async (req) => {
       }
 
       case "date_asks": {
-        // While the dish ideas load (Martin, 15 Dec): up to 3 foods whose date
+        // While the dish ideas load (Martin, 15 Dec; two at most since 26 Dec): foods whose date
         // is still Pronto's estimate, to ask for the pack date. It never waits
         // for the answers: dishes come anyway, answers improve later meals and
         // measure how accurate each estimate is (Martin, 21 Dec). Order: how
@@ -812,15 +815,14 @@ Deno.serve(async (req) => {
         // Never one dated from the pack or asked in the last day. A "no date on it"
         // keeps a food out for a month, raw meat and fish for a day only (Martin:
         // people buy at most a few, so checking them again is little work).
-        const ranked = (await dateCandidates(pid)).slice(0, 3);
+        const ranked = (await dateCandidates(pid)).slice(0, 2);
         for (const x of ranked) await logEvent(pid, "date_asked", { id: x.r.id, look: x.look });
         return json({ foods: ranked.map(dateAsk) });
       }
 
       case "receipt_asks": {
         // While a receipt is read (Martin, 24 Dec): about the foods already in the kitchen,
-        // never the new ones. Only dates: 3 at most. Only "still there?": 5 at most. Both: 2
-        // and 2. Nothing to ask about the kitchen: up to 3 quick taste questions, once.
+        // never the new ones. Two at most (receipt-asks.ts).
         const [me] = await sql`select status from participants where id = ${pid}`;
         if (me?.status !== "approved") return json({ foods: [] });
         const [dates, items, asked] = await Promise.all([dateCandidates(pid), kitchen(pid),
@@ -831,19 +833,34 @@ Deno.serve(async (req) => {
         for (const d of date) await logEvent(pid, "date_asked", { id: d.x.r.id, look: d.x.look });
         const foods: Record<string, unknown>[] = [
           ...have.map((i) => ({ id: i.id, name: i.name, group: i.group, icon: i.icon, use_by: i.use_by, kind: "have" })), ...date.map((d) => dateAsk(d.x))];
-        if (!foods.length) {
-          const t = await tastesOf(pid);
-          const lately = new Set((await sql`select props->>'key' as key from events where participant_id = ${pid} and event = 'taste_asked' and at > now() - interval '30 days'`).map((r) => String(r.key)));
-          // Someone who doesn't eat meat isn't asked how often they do.
-          const [d] = await sql`select diet_pattern from signups where participant_id = ${pid}`;
-          const plant = /vegetarian|vegan|pescatarian/i.test((await decrypt(d?.diet_pattern).catch(() => null)) ?? "");
-          for (const q of QUESTIONS) {
-            if (t[q.key] || lately.has(q.key) || (q.key === "meat" && plant)) continue;
-            await logEvent(pid, "taste_asked", { key: q.key });
-            foods.push({ id: q.key, name: q.title, group: "taste", icon: null, use_by: null, kind: "taste", question: q.question, options: q.options });
-          }
-        }
         return json({ foods });
+      }
+
+      case "taste_ask": {
+        // One taste question after a rated meal (Martin, 26 Dec). Each at most once in 30 days.
+        const [me] = await sql`select status from participants where id = ${pid}`;
+        if (me?.status !== "approved") return json({ question: null });
+        const t = await tastesOf(pid);
+        const lately = new Set((await sql`select props->>'key' as key from events where participant_id = ${pid} and event = 'taste_asked' and at > now() - interval '30 days'`).map((r) => String(r.key)));
+        // Someone who doesn't eat meat isn't asked how often they do.
+        const [d] = await sql`select diet_pattern from signups where participant_id = ${pid}`;
+        const plant = /vegetarian|vegan|pescatarian/i.test((await decrypt(d?.diet_pattern).catch(() => null)) ?? "");
+        const q = QUESTIONS.find((q) => !t[q.key] && !lately.has(q.key) && !(q.key === "meat" && plant));
+        if (q) await logEvent(pid, "taste_asked", { key: q.key });
+        return json({ question: q ? { key: q.key, question: q.question, options: q.options } : null });
+      }
+
+      case "dish_have": {
+        // "Still have the bulgur?" on an idea (Martin, 26 Dec). Yes: Pronto stops asking.
+        // No: it leaves the list, and every dish that needs it is replaced (meals.ts stillHave).
+        const sid = String(body.id ?? ""), n = Number(body.n);
+        if (!/^[0-9a-f-]{36}$/i.test(sid) || !Number.isInteger(n) || n < 1 || n > 3) return json({ error: "dish not found" }, 400);
+        const [p] = await sql`select * from participants where id = ${pid}`;
+        if (p?.status !== "approved") return json({ error: "not available" }, 403);
+        const { result: how, newIds } = await inAppRequest(() => stillHave(p as any, sid, n, body.have === true));
+        if (!how) return json({ error: "That dish has changed. Go back and look again." }, 404);
+        await logEvent(pid, "dish_food_answer", { have: body.have === true, how });
+        return json({ how, feed: await feed(pid, newIds) });
       }
 
       case "taste_answer": {

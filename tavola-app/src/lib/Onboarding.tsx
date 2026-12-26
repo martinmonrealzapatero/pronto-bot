@@ -8,6 +8,7 @@ import { router } from "expo-router";
 import { call } from "./api";
 import { useFeed } from "./feed";
 import { chefArt } from "./chef-art";
+import { clearDraft, readDraft, saveDraft } from "./signup-draft";
 import { currentState, enablePush, IphoneSteps, State } from "./push";
 import { font } from "./theme";
 
@@ -260,6 +261,18 @@ function Assessment({ onChef, onClose }: { onChef: (c: { key: string; name: stri
   const [draft, setDraft] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  // Back after leaving halfway (signup-draft.ts): the same step, except that the no-go list
+  // (step 7) is never skipped, because its answers aren't kept on the phone.
+  const [back, setBack] = useState(false);
+  const restored = useRef(false);
+  useEffect(() => {
+    let here = true;
+    readDraft().then((d) => {
+      if (here && d && d.step > 1) { setA((x) => ({ ...x, ...d.a })); setStep(Math.min(d.step, 7)); setBack(true); }
+    }).finally(() => { restored.current = true; });
+    return () => { here = false; };
+  }, []);
+  useEffect(() => { if (restored.current) saveDraft(step, a); }, [step, a]);
   const set = (p: Partial<A>) => setA({ ...a, ...p });
   const m = META[step - 1];
   const healthSet = a.diet !== "everything" || (a.allergic && a.allergies.length > 0);
@@ -272,11 +285,12 @@ function Assessment({ onChef, onClose }: { onChef: (c: { key: string; name: stri
       const answers = { ...a, allergies: a.allergic ? a.allergies : [], tz };
       const out = await call<{ chef: { key: string; name: string }; status: string }>("assess", { answers });
       await feed.patch({ assessed: true, chef: out.chef.key, status: out.status });
+      clearDraft();
       onChef(out.chef);
     } catch (e: any) { setError(e?.message ?? "That didn't save. Try again."); }
     setBusy(false);
   }
-  const next = () => (step < LAST ? setStep(step + 1) : finish());
+  const next = () => { setBack(false); if (step < LAST) setStep(step + 1); else finish(); };
   const addTyped = () => { const v = draft.trim(); if (v && !a.typed.includes(v)) set({ typed: [...a.typed, v] }); setDraft(""); };
 
   return (
@@ -294,6 +308,7 @@ function Assessment({ onChef, onClose }: { onChef: (c: { key: string; name: stri
           <Text style={s.eyebrow}>{step} of {LAST} · {m[0]}</Text>
           <Text style={s.h1}>{m[1]}</Text>
           <Text style={s.sub}>{m[2]}</Text>
+          {back && <Text accessibilityLiveRegion="polite" style={[s.sub, { color: C.mint, fontFamily: font.bodyBold }]}>{step === 7 ? "Welcome back. Diet and allergies are never kept on your phone, so please answer this one again." : "Welcome back. Your answers are still here."}</Text>}
         </View>
 
         {step === 1 && (

@@ -113,7 +113,7 @@ export function FoodSheet({ item, busy, onClose, onDate, onChange, onCount, onCo
               {frozen
                 ? row("Frozen", item.frozen ? `since ${fmt(item.frozen)}` : "yes", null, false, () => setView("status"), "❄")
                 : item.use_by
-                  ? row("Use by", fmt(item.use_by), past ? (estimate ? "Past · estimate" : "Past its date") : estimate ? "estimate" : "from the pack", past, () => setView("date"), "▦")
+                  ? row("Use by", fmt(item.use_by), past ? (estimate ? "Past · estimate" : "Past its date") : estimate ? (item.typed ? "estimate · you added it" : "estimate") : "from the pack", past, () => setView("date"), "▦")
                   : row("Use by", "Keeps long", null, false, () => setView("date"), "▦")}
               {row("Status", `${statusWord} · ${count} ${unit}`, null, false, () => setView("status"), "✓")}
             </View>

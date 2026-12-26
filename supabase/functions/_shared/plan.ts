@@ -36,9 +36,9 @@ export async function planFor(
   if (!list) {
     const rows: any[] = await sql`
       select i.id, i.name, i.raw_text, i.food_group, i.est_use_by, i.is_staple, i.pack_size, i.pack_count, i.est_left
-      from items i join receipts r on r.id = i.receipt_id
+      from items i left join receipts r on r.id = i.receipt_id
       where i.participant_id = ${p.id} and i.status <> 'gone' and i.storage <> 'freezer'
-        and r.status <> 'needs_review' and i.est_use_by >= (now() at time zone ${tz})::date`;
+        and r.status is distinct from 'needs_review' and i.est_use_by >= (now() at time zone ${tz})::date`;
     const blocked = await blocklist(p.id);
     list = rows.filter((i) => !isBlocked(`${i.name} ; ${i.raw_text ?? ""}`, blocked));
   }

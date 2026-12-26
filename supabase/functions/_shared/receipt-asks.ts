@@ -1,9 +1,10 @@
 // Which questions to ask while a receipt is read (Martin, 24 Dec 2026), about foods already in
-// the kitchen. Only dates: 3 at most. Only "still in your fridge?": 5 at most. Both: 2 and 2.
+// the kitchen. Two questions at most, one of each kind when there are both (Martin, 26 Dec:
+// people complained about being asked; before, up to 5).
 // Pure: tested in tools/scoring/receipt-asks.test.ts.
 export type AskItem = { id: string; name: string; storage: string; days_left: number | null; belief?: string; ask_ok?: boolean;
   group: string; icon: string | null; use_by: string | null };
-export const MAX_DATES = 3, MAX_HAVE = 5, EACH_WHEN_BOTH = 2;
+export const MAX_DATES = 2, MAX_HAVE = 2, EACH_WHEN_BOTH = 1;
 
 // The foods Pronto doubts most, as the Kitchen quick check orders them (SwipeCheck.tsx).
 const ORDER: Record<string, number> = { probably_gone: 1, unsure: 2, probably: 3 };
