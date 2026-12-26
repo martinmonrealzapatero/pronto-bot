@@ -174,12 +174,18 @@ export function StreakBar({ week, weekOn, path, blocked }: { week: Week; weekOn:
 }
 
 // Once a day, when the streak has just grown: a short celebration.
+// It waits while Pronto's "Got it … Undo" is new (Martin, 26 Dec: it covered the Undo).
+let undoUntil = 0;
+export const streakWaits = () => { undoUntil = Date.now() + 8000; };
 export function StreakCelebration({ week }: { week: Week }) {
   const [show, setShow] = useState(false);
+  const [waited, setWaited] = useState(0);
   const pop = useRef(new Animated.Value(0.6)).current;
   const n = week?.streak ?? 0;
   useEffect(() => {
     if (!week?.streak_today || n < 1) return;
+    const ms = undoUntil - Date.now();
+    if (ms > 0) { const t = setTimeout(() => setWaited((k) => k + 1), ms); return () => clearTimeout(t); }
     const key = `pronto-streak-${new Date().toISOString().slice(0, 10)}`;
     try {
       if (globalThis.localStorage?.getItem(key)) return;
@@ -187,7 +193,7 @@ export function StreakCelebration({ week }: { week: Week }) {
     } catch { return; }
     setShow(true);
     Animated.spring(pop, { toValue: 1, friction: 4, useNativeDriver: true }).start();
-  }, [week?.streak_today, n]);
+  }, [week?.streak_today, n, waited]);
   if (!show || !week) return null;
   return (
     <Modal transparent animationType="fade" visible onRequestClose={() => setShow(false)}>

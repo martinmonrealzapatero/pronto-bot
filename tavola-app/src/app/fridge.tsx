@@ -12,6 +12,7 @@ import { useFeed } from "../lib/feed";
 import { amount, Spot, spot, SPOTS } from "../lib/food";
 import { FoodIcon } from "../lib/FoodIcon";
 import { AllGrid, CheckCard, CheckDoneBar, due, FoodPic, GoneFood, Header, ORDER, RecentlyGone, SECTION, Sections, Switch, Timeline, View3 } from "../lib/kitchen";
+import { streakWaits } from "../lib/Streak";
 import { SwipeCheck, swipeCandidates } from "../lib/SwipeCheck";
 import { FoodSheet } from "../lib/FoodSheet";
 import { Action, Busy, Message, T, styles, ring, ringRound } from "../lib/ui";
@@ -133,6 +134,7 @@ export default function Fridge() {
   async function change(item: Item, what: Change) {
     if (since === null) setSince(feed.items.length ? feed.items[feed.items.length - 1].id : 0);
     setOpen(null);
+    if (what === "finished" || what === "binned") streakWaits();
     await feed.change(item, what).catch(() => {});
   }
 
@@ -315,12 +317,12 @@ export default function Fridge() {
               <Switch view={view} soonN={soonN} onPick={(v) => { clear(); setView(v); }} />
               {view === "sections" && (
                 <View ref={sections}>
-                  <Sections groups={secGroups} open={shown} onToggle={showSection} onFood={open_} />
+                  <Sections groups={secGroups} open={shown} onToggle={showSection} onFood={open_} onGone={change} />
                 </View>
               )}
               {view === "soon" && (
                 <>
-                  <Timeline soon={soon} past={past} onFood={open_}
+                  <Timeline soon={soon} past={past} onFood={open_} onGone={change}
                     empty={<T kind="small">Nothing needs using in the next 3 days.</T>} />
                   {past.length + unsure >= 3 && (
                     <View style={s.cardActions}>

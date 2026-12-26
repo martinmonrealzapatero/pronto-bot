@@ -13,6 +13,7 @@ import { Item } from "./api";
 import { FoodIcon } from "./FoodIcon";
 import { INGREDIENT_PHOTOS } from "./ingredient-photos";
 import { flavour, Spot, spot } from "./food";
+import { Gone, SwipeRow } from "./SwipeRow";
 import { ring, ringRound } from "./ui";
 import { color, font, radius, size, space, web } from "./theme";
 
@@ -366,7 +367,7 @@ export function Switch({ view, soonN, onPick }: { view: View3; soonN: number; on
 }
 
 // Sections: photo boxes, 2 per row; the open one as a card on top.
-export function Sections({ groups, open, onToggle, onFood }: { groups: { sec: Section; items: Item[] }[]; open: Spot | null; onToggle: (k: Spot | null) => void; onFood: (i: Item) => void }) {
+export function Sections({ groups, open, onToggle, onFood, onGone }: { onGone: (i: Item, what: Gone) => Promise<unknown>; groups: { sec: Section; items: Item[] }[]; open: Spot | null; onToggle: (k: Spot | null) => void; onFood: (i: Item) => void }) {
   const cur = groups.find((g) => g.sec.key === open) ?? null;
   const rest = groups.filter((g) => g !== cur);
   return (
@@ -385,8 +386,14 @@ export function Sections({ groups, open, onToggle, onFood }: { groups: { sec: Se
               <Text style={s.closeX}>✕</Text>
             </Pressable>
           </View>
-          <View style={{ paddingHorizontal: space(4), paddingTop: space(1), paddingBottom: space(1.5) }}>
-            {soonest(cur.items).map((i) => <FoodRow key={i.id} item={i} sub={i.packs > 1 && i.units == null ? `${i.packs} packs` : undefined} onOpen={() => onFood(i)} />)}
+          <View style={{ paddingTop: space(1), paddingBottom: space(1.5) }}>
+            {soonest(cur.items).map((i, n) => (
+              <SwipeRow key={i.id} item={i} tint={cur.sec.tint} hint={n === 0} onGone={(what) => onGone(i, what)}>
+                <View style={{ paddingHorizontal: space(4) }}>
+                  <FoodRow item={i} sub={i.packs > 1 && i.units == null ? `${i.packs} packs` : undefined} onOpen={() => onFood(i)} />
+                </View>
+              </SwipeRow>
+            ))}
           </View>
         </View>
       )}
@@ -430,7 +437,7 @@ const DAYS: { d: number; label: string; node: string; tint: string; text: string
   { d: 2, label: "In 2 days", node: "#E8A33D", tint: "#FFF0D2", text: "#8A5300" },
   { d: 3, label: "In 3 days", node: "#D4A13A", tint: "#FFF7E4", text: "#8A5300" },
 ];
-export function Timeline({ soon, past, onFood, empty }: { soon: Item[]; past: Item[]; onFood: (i: Item) => void; empty: React.ReactNode }) {
+export function Timeline({ soon, past, onFood, onGone, empty }: { onGone: (i: Item, what: Gone) => Promise<unknown>; soon: Item[]; past: Item[]; onFood: (i: Item) => void; empty: React.ReactNode }) {
   const stops = [
     ...(past.length ? [{ d: -1, label: "Check these", node: "#9B2C14", tint: "#FBD5C9", text: "#9B2C14", items: soonest(past) }] : []),
     ...DAYS.map((x) => ({ ...x, items: soonest(soon.filter((i) => i.days_left === x.d)) })),
@@ -448,7 +455,8 @@ export function Timeline({ soon, past, onFood, empty }: { soon: Item[]; past: It
               const t = tagOf(i);
               const sec = SECTION[spot(i)];
               return (
-                <Pressable key={i.id} accessibilityRole="button" accessibilityLabel={`${i.name}, ${sec.short}, ${qty(i)} left`} onPress={() => onFood(i)}
+                <SwipeRow key={i.id} item={i} tint={x.tint} corner={18} onGone={(what) => onGone(i, what)}>
+                <Pressable accessibilityRole="button" accessibilityLabel={`${i.name}, ${sec.short}, ${qty(i)} left`} onPress={() => onFood(i)}
                   style={({ pressed, focused }: any) => [s.dayCard, { backgroundColor: x.tint }, pressed && { opacity: 0.8 }, ring(focused)]}>
                   <FoodPic item={i} px={54} r={15} />
                   <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
@@ -457,6 +465,7 @@ export function Timeline({ soon, past, onFood, empty }: { soon: Item[]; past: It
                   </View>
                   <View style={s.qty}><Text style={s.qtyText}>{qty(i)}</Text></View>
                 </Pressable>
+                </SwipeRow>
               );
             })}
           </View>
