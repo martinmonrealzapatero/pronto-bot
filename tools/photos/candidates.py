@@ -52,6 +52,11 @@ def words(text):
 
 # Foods whose plain name finds dishes instead: better searches, and tags the photo must have.
 MORE = {
+    # 26 Dec 2026: general photos for the Kitchen sections Bread and Ready meals (Martin: no icons).
+    "food_section_bread": (["any:assorted bread loaves", "any:bread bakery variety", "any:bread rolls loaf", "bread"], "bread breads loaf loaves bakery"),
+    "food_section_bread_wraps": (["any:sliced bread board", "any:rustic bread", "any:flatbread bread", "any:baguette bread"], "bread breads loaf baguette flatbread tortilla"),
+    "food_section_fresh_pasta": (["any:fresh pasta", "any:homemade pasta tagliatelle", "any:ravioli fresh", "any:tortellini"], "ravioli tortellini tagliatelle fettuccine homemade pasta"),
+    "food_section_ready": (["any:lasagna", "any:lasagne dish", "any:meal prep containers", "any:pasta sauce pesto", "any:casserole"], "lasagna lasagne prep container containers pesto casserole"),
     # 24 Dec 2026: ingredients without a photo (Martin).
     "food_tempeh": (["any:tempeh", "any:tempe", "any:fermented soybeans"], "tempeh tempe"),
     "food_seitan": (["any:vegan schnitzel", "any:vegan roast", "any:meat substitute", "any:vegetarian sausage slices", "any:veggie meat", "any:mock meat"], "seitan substitute vegan veggie meatless"),
@@ -203,6 +208,11 @@ def main():
                 if any(ph - o <= 6 for o in all_hashes):
                     continue
                 seen_ids.add(h["id"]); all_hashes.append(ph)
+                if key.startswith("food_section_"):  # keep a large copy, to judge the crop at the tile's shape
+                    try:
+                        big = fetch(h["largeImageURL"]); big.thumbnail((1280, 1280)); big.save(os.path.join(OUT, f"{key}-{len(picked) + 1:02d}.jpg"), quality=88)
+                    except Exception as e:
+                        DIAG.append({"large_error": type(e).__name__}); continue
                 picked.append({"id": h["id"], "page": h["pageURL"], "user": h.get("user"), "tags": h.get("tags"),
                                "large": h["largeImageURL"], "w": h["imageWidth"], "h": h["imageHeight"],
                                "hash": str(ph), "query": q, "_img": img, "source": SOURCE,
