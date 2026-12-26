@@ -17,7 +17,7 @@ import { logEvent } from "./events.ts";
 import { clearAskKeyboard, confirmHave, missingKeyboard, quickCheck, repairKeyboard } from "./belief.ts";
 import { cutText, T } from "./texts.ts";
 import { dinnerFromTyped, listIsEmpty } from "./typed-dinner.ts";
-import { countFoods, namesFoods, saysTheyHave, typedNames, withoutAvoided } from "./typed-foods.ts";
+import { countFoods, namesFoods, saysOld, saysTheyHave, typedNames } from "./typed-foods.ts";
 import { openOneTap, applyOneTap, processReceipt } from "./receipt-flow.ts";
 import { moveOpenedToFridge } from "./opened.ts";
 import { binnedFoods, isOpened, openedFoods } from "./verbs.ts";
@@ -253,7 +253,7 @@ export async function handleFreeText(p: Participant, chatId: number, text: strin
   const foods = routed?.foods ?? [];
   const fridgeKinds = ["gone", "low", "opened", "count", "add", "set_date", "back"];
   if (category === "freezer_update" && foods.some((f) => fridgeKinds.includes(f.change))) {
-    await fridgeUpdate(p, chatId, foods.filter((f) => fridgeKinds.includes(f.change)));
+    await fridgeUpdate(p, chatId, foods.filter((f) => fridgeKinds.includes(f.change)), text);
   } else if (category === "fridge_update" && foods.some((f) => !fridgeKinds.includes(f.change))) {
     await freezerUpdate(p, chatId, foods.filter((f) => !fridgeKinds.includes(f.change)));
   }
@@ -280,22 +280,29 @@ const ABOUT_LIST = /\b(have|fridge|list|food|ate|eaten|finished|gone|suggest\w*|
 
 // Asked for ideas with nothing on the list to cook with: cook from the foods in their own words.
 // Without any (the "What can I cook tonight?" button), the usual line says what to do.
-const fromTyped = (p: Participant, chatId: number, text: string, meal?: string) =>
+type AskedDinner = { servings?: number; tomorrow?: boolean };
+const fromTyped = (p: Participant, chatId: number, text: string, meal?: string, asked: AskedDinner = {}) =>
   namesFoods(text) ? { onEmpty: async () => {
     // "I have eggs and rice, what can I make?": they go on the list and dinner comes from it,
     // with photos and a recipe like any other (Martin, 26 Dec).
     const slot = slotFor(p, meal);
-    if (saysTheyHave(text) && await listIsEmpty(p.id)
-      && await dinnerFromList(p, chatId, typedNames(withoutAvoided(text, await blocklist(p.id)).text).map((name) => ({ name })), slot)) return;
+    if (await dinnerFromList(p, chatId, text, typedNames(text)?.map((name) => ({ name })) ?? null, slot, asked)) return;
     return dinnerFromTyped(p, chatId, text, slot);
   } } : {};
 
-// Typed foods on an empty list, then the usual ideas from it. False: nothing could be added.
-async function dinnerFromList(p: Participant, chatId: number, foods: { name: string; count?: number }[], slot: ReturnType<typeof slotFor>): Promise<boolean> {
-  const lines = foods.length ? await addFoods(p, foods) : [];
+// Typed foods on an empty list, then the usual ideas from it, for the same sentence (how many eat,
+// what they feel like). False: not sure enough to add them, so the caller answers their words as a
+// whole. An allergy in the sentence always goes that way: it must never be cut off from the foods.
+async function dinnerFromList(p: Participant, chatId: number, text: string, foods: { name: string; count?: number }[] | null, slot: ReturnType<typeof slotFor>, asked: AskedDinner = {}): Promise<boolean> {
+  if (!foods?.length || !saysTheyHave(text) || !await listIsEmpty(p.id)) return false;
+  const avoid = await blocklist(p.id);
+  const can = foods.filter((f) => !isBlocked(f.name, avoid));
+  const lines = can.length ? await addFoods(p, can, text) : [];
   if (!lines.length) return false;
+  if (can.length < foods.length) lines.push(T.typedLeftOut);
   await sendMessage(chatId, lines.join("\n"));
-  await sendIdeas(p as any, slot, {});
+  // Only their foods, no wish ("eggs, rice, spinach"): the plain ideas, as from Home.
+  await sendIdeas(p as any, slot, { ...asked, ...(countFoods(text) && /\b(for|something|warm|cold|quick|light|fresh|easy|minutes?|min|oven|spicy|per|veloce)\b/i.test(text) ? { request: text } : {}) });
   return true;
 }
 
@@ -343,7 +350,7 @@ async function routeOne(p: Participant, chatId: number, text: string, category: 
       .filter((f: { change: string }) => ["gone", "low", "opened", "count", "add", "set_date", "back"].includes(f.change))
       .map((f: { name: string; change: string }) => (f.change === "gone" || f.change === "low") && isOpened(f.name, opened) ? { ...f, change: "opened" } : f)
       .map((f: { name: string; change: string }) => f.change === "gone" && isOpened(f.name, thrown) ? { ...f, change: "binned" } : f);
-    return fridgeUpdate(p, chatId, foods.map((f: { change: string; unit?: string }) => f.change === "count" ? { ...f, unit: unitSaid(text, f.unit) } : f));
+    return fridgeUpdate(p, chatId, foods.map((f: { change: string; unit?: string }) => f.change === "count" ? { ...f, unit: unitSaid(text, f.unit) } : f), text);
   }
   // "I had pasta and chicken wings last night": the same as [Cooked something
   // else]: which pack, some or all, then [Sounds right] [Not quite].
@@ -402,7 +409,7 @@ async function routeOne(p: Participant, chatId: number, text: string, category: 
     const people = parseInt(routed?.value ?? "", 10);
     return sendIdeas(p as any, slotFor(p, routed?.meal), {
       request: text, tomorrow: !!routed?.tomorrow, ...(people >= 1 && people <= MAX_SERVINGS ? { servings: people } : {}),
-      ...fromTyped(p, chatId, text, routed?.meal),
+      ...fromTyped(p, chatId, text, routed?.meal, { tomorrow: !!routed?.tomorrow, ...(people >= 1 && people <= MAX_SERVINGS ? { servings: people } : {}) }),
     });
   }
   if (category === "more_ideas") {
@@ -417,6 +424,7 @@ async function routeOne(p: Participant, chatId: number, text: string, category: 
   // "eggs rice potatoes" with an empty list is an answer to "tell me 3 or 4 foods you have",
   // even when the AI took it for small talk.
   if (["chat", "unclear"].includes(category) && !finished && countFoods(text) >= 2 && await listIsEmpty(p.id)) {
+    if (await dinnerFromList(p, chatId, text, typedNames(text)?.map((name) => ({ name })) ?? null, slotFor(p, routed?.meal))) return;
     return dinnerFromTyped(p, chatId, text, slotFor(p, routed?.meal));
   }
   // Thanks, plans and small talk get a short reply; something not understood
@@ -634,7 +642,7 @@ export function unitSaid(text: string, model?: string): "packs" | "pieces" | "un
   return "unclear";
 }
 
-async function fridgeUpdate(p: Participant, chatId: number, foods: { name: string; change: string; count?: number; unit?: string; date?: string }[]) {
+async function fridgeUpdate(p: Participant, chatId: number, foods: { name: string; change: string; count?: number; unit?: string; date?: string }[], said = "") {
   const backNames = foods.filter((f) => f.change === "back").map((f) => f.name);
   const back = await putBack(p.id, backNames);
   // A later word beats an earlier tap (history.ts): a food they talk about as
@@ -690,12 +698,9 @@ async function fridgeUpdate(p: Participant, chatId: number, foods: { name: strin
   const adds = foods.filter((f) => f.change === "add");
   const cooked = adds.length > 0 && await listIsEmpty(p.id);
   if (cooked) {
-    const avoid = await blocklist(p.id);
-    const can = adds.filter((f) => !isBlocked(f.name, avoid));
-    // Nothing left, or it couldn't be added: dinnerFromTyped still answers from their words.
-    if (!await dinnerFromList(p, chatId, can, slotFor(p, undefined))) await dinnerFromTyped(p, chatId, adds.map((f) => f.name).join(", "), slotFor(p, undefined));
-    else if (can.length < adds.length) lines.push(T.typedLeftOut);
-  } else lines.push(...await addFoods(p, adds));
+    // Not sure enough, or an allergy in the sentence: a dinner from all their words, nothing added.
+    if (!await dinnerFromList(p, chatId, said, adds, slotFor(p, undefined))) await dinnerFromTyped(p, chatId, said || adds.map((f) => f.name).join(", "), slotFor(p, undefined));
+  } else lines.push(...await addFoods(p, adds, said));
   lines.push(...await setDates(p, foods.filter((f) => f.change === "set_date")));
   if (back.length) lines.push(T.fridgeBack(back.join(", ")));
   lines.push(...unfrozen);
@@ -803,7 +808,7 @@ async function receiptForAdding(pid: string) {
   return r;
 }
 
-async function addFoods(p: Participant, foods: { name: string; count?: number }[]): Promise<string[]> {
+async function addFoods(p: Participant, foods: { name: string; count?: number }[], said = ""): Promise<string[]> {
   if (!foods.length) return [];
   const r = await receiptForAdding(p.id);
   // Never twice: one already on the list only counts as "still there".
@@ -822,10 +827,14 @@ async function addFoods(p: Participant, foods: { name: string; count?: number }[
     system: "For each food, give a short plain English name (at most 4 words), its food group and where it is kept. If in doubt, the fridge. Fresh pasta, meat, dairy and anything chilled go in the fridge.",
     user: foods.map((f) => f.name).join("\n"), schema: ADD_SCHEMA, effort: "low", maxTokens: 1500, participantId: p.id,
   }).catch(() => null);
-  const added: { name: string; by: string }[] = [];
+  const added: { name: string; by: string }[] = [], raw: string[] = [];
   for (const [n, f] of (sorted?.foods ?? []).slice(0, foods.length).entries()) {
     const count = Math.max(1, Math.min(20, Math.round(foods[n]?.count || 1)));
-    const days = SHELF_DAYS[f.food_group] ?? 3;
+    // Raw meat and fish they typed: nobody knows when it was bought, so its date is today, or
+    // already past when they say it is old. Past food is never suggested; the pack's date fixes it.
+    const rawTyped = f.food_group === "raw_meat" && (!r || saysOld(said));
+    const days = rawTyped ? (saysOld(said) ? -1 : 0) : SHELF_DAYS[f.food_group] ?? 3;
+    if (rawTyped) raw.push(f.name.toLowerCase());
     const [it] = await sql`
       insert into items (receipt_id, participant_id, name, food_group, storage, est_use_by, shelf_life_source, status,
         pack_count, stock_basis)
@@ -837,6 +846,7 @@ async function addFoods(p: Participant, foods: { name: string; count?: number }[
   }
   if (added.length > 2) lines.push(T.foodsAdded(added.map((a) => a.name.toLowerCase()).join(", ")));
   else lines.push(...added.map((a) => T.foodAdded(a.name, a.by)));
+  if (raw.length) lines.push(T.typedRaw([...new Set(raw)].join(" and the "), saysOld(said)));
   await logEvent(p.id, "food_added_by_message", { items: added.length, receipt: !!r });
   return lines;
 }

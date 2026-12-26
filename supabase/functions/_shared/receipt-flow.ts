@@ -40,12 +40,12 @@ export async function applyLabelDates(
 ): Promise<{ isReceipt: boolean; lines: string[]; ask: Keyboard } | null> {
   const asked = askedIds?.length
     ? await sql`select i.id, i.name, i.raw_text, i.food_group, r.purchased_at, i.est_use_by
-        from items i join receipts r on r.id = i.receipt_id where i.id = any(${askedIds}::uuid[])`
+        from items i left join receipts r on r.id = i.receipt_id where i.id = any(${askedIds}::uuid[])`
     : [];
   // Every fresh food on the list (a long receipt has 40), meat and fresh pasta first.
   const others = await sql`
     select i.id, i.name, i.raw_text, i.food_group, r.purchased_at, i.est_use_by
-    from items i join receipts r on r.id = i.receipt_id
+    from items i left join receipts r on r.id = i.receipt_id
     where i.participant_id = ${p.id} and i.status <> 'gone' and i.storage in ('fridge', 'freezer')
       and i.food_group not in ('pantry', 'drink') and not (i.id = any(${askedIds ?? []}::uuid[]))
     order by (i.food_group in ('raw_meat', 'fresh_pasta')) desc, i.est_use_by nulls last limit 80`;

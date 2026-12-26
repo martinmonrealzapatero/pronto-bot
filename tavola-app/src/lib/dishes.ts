@@ -121,7 +121,7 @@ export function useDishes() {
       if (!have) setBusy("Finding you another dish…");
       setError("");
       try {
-        const out = await call<{ how: string }>("dish_have", { id: current.id, n: dish.n, have });
+        const out = await call<{ how: string }>("dish_have", { id: current.id, n: dish.n, item: dish.ask.id, have });
         await load();
         tip = have ? null : out.how === "none" ? `Okay, no ${name}. I found nothing to replace that dish.` : `Okay, no ${name}. Here's something else.`;
         emit();

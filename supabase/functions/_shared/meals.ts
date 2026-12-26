@@ -57,6 +57,7 @@ type Option = {
   starter?: boolean; // the one dish of a notification, picked in code; two more are made when it is opened
   english?: string; // a few plain English words for a dish named in another language
   ask?: { id: string; name: string }; // the food Pronto isn't sure they still have: asked on the dish (26 Dec)
+  asked?: boolean; // made for a special wish ("no nuts, a guest is allergic"): only an idea of the same round may replace it
   out?: boolean; // a food for it is gone and nothing could replace it: never shown again
   recipe?: { ingredients: { name: string; amount: string }[]; steps: string[]; doneness: string; cards?: any[] }; recipe_servings?: number; // written once, kept with the idea
 };
@@ -492,8 +493,9 @@ export async function sendIdeas(
   const left = [...cands, ...benched.filter((o) => !options.some((x) => x.title === o.title)).map(asCand)].filter((x) => x.minutes <= minutes && !picked.some((k) => k.title === x.title) && !(keep && sameDish(x, keep)));
   const spares: Option[] = left.length ? choose(left, ctx, left.length, { ...scoring, balancedMin: 0 }).picked
     .map(({ main: _m, foodsDays: _f, usesToday: _u, ...o }) => withDoubts(o as Option, safe, unsureIds, belief, answers.basics)) : [];
+  if (opts.request) for (const o of spares) o.asked = true;
   const chosen: Option[] = picked.map(({ main: _m, foodsDays: _f, usesToday, score, ...o }) => {
-    const opt = { ...o, score, balance: balanceScore(o.tags as Tags), use_today: usesToday } as Option;
+    const opt = { ...o, score, balance: balanceScore(o.tags as Tags), use_today: usesToday, ...(opts.request ? { asked: true } : {}) } as Option;
     if (usesToday) {
       const it = todayFoods.find((i) => opt.item_ids.includes(i.id));
       if (it && !/expires today/i.test(opt.reason)) opt.reason = `${T.usesToday(shortName(it.name).toLowerCase())} ${opt.reason}`;
@@ -599,17 +601,26 @@ async function putInPlace(p: P, at: { id: string; index: number }, o: Option, ho
 // each idea that needs it is replaced: by a spare of the same round, else a cookbook dish, else a
 // new AI idea (5 a day at most). Every candidate passes the allergy, diet and dislike filter as it
 // is today, not as it was when the idea was made. Returns how, or null if there is nothing to answer.
-export async function stillHave(p: P & { id: string }, sid: string, n: number, have: boolean): Promise<string | null> {
+export async function stillHave(p: P & { id: string }, sid: string, n: number, have: boolean, item: string): Promise<string | null> {
   const read = async () => (await sql`select id, slot, servings, options, spares, tapped_option from suggestions where id = ${sid} and participant_id = ${p.id}`)[0];
   let s = await read();
   const food = (s?.options?.[n - 1] as Option | undefined)?.ask;
-  if (!s || !food || s.tapped_option) return null;
+  // The food they were asked about, not one that took its place in the meantime (two quick taps).
+  if (!s || !food || food.id !== item || s.tapped_option) return null;
   if (have) {
     await confirmHave(p.id, food.id);
     const sure = (l: Option[]) => l.map(({ ask, ...o }) => ask?.id === food.id ? { ...o, note: o.hedge ? String(o.note ?? "").replace(o.hedge, "").trim() : o.note, hedge: undefined } : { ...o, ...(ask ? { ask } : {}) });
-    await sql`update suggestions set options = ${sql.json(sure(s.options) as any)}, spares = ${sql.json(sure(s.spares ?? []) as any)} where id = ${sid} and participant_id = ${p.id} and tapped_option is null`;
+    // Read and written under a lock, so a dish replaced at the same moment stays replaced.
+    await sql.begin(async (tx: any) => {
+      const [now] = await tx`select options, spares from suggestions where id = ${sid} and participant_id = ${p.id} and tapped_option is null for update`;
+      if (now) await tx`update suggestions set options = ${tx.json(sure(now.options) as any)}, spares = ${tx.json(sure(now.spares ?? []) as any)} where id = ${sid}`;
+    });
     return "kept";
   }
+  // The question is taken away first, by one tap only: a second one finds nothing to answer.
+  const [mine] = await sql`update suggestions set options = options #- ${[String(n - 1), "ask"]}::text[]
+    where id = ${sid} and participant_id = ${p.id} and tapped_option is null and options #>> ${[String(n - 1), "ask", "id"]}::text[] = ${food.id} returning id`;
+  if (!mine) return null;
   await confirmGone(p.id, food.id);
   let how = "none";
   for (let i = 0; i < (s.options as Option[]).length; i++) {
@@ -625,7 +636,7 @@ export async function stillHave(p: P & { id: string }, sid: string, n: number, h
       done = await putInPlace(p, { id: sid, index: i }, spares[k], "spare");
       if (done) await sql`update suggestions set spares = ${sql.json(spares.filter((_, j) => j !== k) as any)} where id = ${sid}`;
       if (done) how = "spare";
-    } else {
+    } else if (!(s.options as Option[]).some((o) => o.asked)) {
       const [{ c }] = await sql`select count(*)::int as c from events where participant_id = ${p.id} and event = 'dish_replaced' and props->>'how' = 'ai' and at > now() - interval '1 day'`;
       if (c < 5) done = await sendIdeas(p, s.slot, { servings: s.servings, avoid: [...titles], replace: { id: sid, index: i } }).catch((e) => { logError("replace dish", e); return false; });
       if (done) how = "new";
@@ -646,12 +657,14 @@ export async function stillHave(p: P & { id: string }, sid: string, n: number, h
 // Ready food from the freezer, only when nothing fresh or in the cupboard makes a dinner
 // (frozen-ready.ts). Not for breakfast, not for a scheduled message, not with a special wish.
 async function sendFrozen(p: P, slot: Slot, servings: number, tz: string, blocked: string[], opts: { scheduled?: boolean; complete?: unknown; request?: string; mood?: string; lead?: string; tomorrow?: boolean }): Promise<boolean> {
-  if (opts.scheduled || opts.complete || slot === "breakfast") return false;
-  const refused = refusedFoods(opts.request ?? "");
-  const rows = await sql`select id, name, raw_text, food_group, frozen_at from items where participant_id = ${p.id} and status <> 'gone' and storage = 'freezer' order by created_at`;
+  if (opts.scheduled || opts.complete || opts.request || slot === "breakfast") return false;
+  // A date read from the pack counts in the freezer too.
+  const rows = await sql`select i.id, i.name, i.raw_text, i.food_group, i.frozen_at from items i left join receipts r on r.id = i.receipt_id
+    where i.participant_id = ${p.id} and i.status <> 'gone' and i.storage = 'freezer' and r.status is distinct from 'needs_review'
+      and not (i.shelf_life_source is not distinct from 'pack_date' and i.est_use_by < (now() at time zone ${tz})::date) order by i.created_at`;
   const seen = new Set<string>();
   const foods = rows.filter((i) => cooksFromFrozen(i as unknown as Frozen) && !isBlocked(`${i.name} ; ${i.raw_text ?? ""}`, blocked)
-    && !(refused.length && mentionsRefused(`${i.name} ${i.raw_text ?? ""}`, refused)) && isMainDish("other", [i as any]) && !seen.has(shortName(i.name)) && seen.add(shortName(i.name))).slice(0, 3);
+    && isMainDish("other", [i as any]) && !seen.has(shortName(i.name)) && seen.add(shortName(i.name))).slice(0, 3);
   const made: Option[] = foods.map((i) => {
     const name = shortName(i.name), recipe = frozenRecipe(name);
     return { title: name, emoji: "🍽️", minutes: roughMinutes(i.name), reason: T.fromFreezer, item_ids: [i.id], uses_urgent: false, may_have: [], to_buy: [],
@@ -659,7 +672,7 @@ async function sendFrozen(p: P, slot: Slot, servings: number, tz: string, blocke
   }).filter((o) => !isBlocked([o.title, ...frozenRecipe(o.title).steps].join(" ; "), blocked));
   if (!made.length) return false;
   await logEvent(p.id, "frozen_offered", { items: made.length });
-  return await sendOptions(p, slot, servings, tz, made, null, !!opts.request, false, !!opts.tomorrow, opts.lead);
+  return await sendOptions(p, slot, servings, tz, made, null, false, false, !!opts.tomorrow, opts.lead);
 }
 
 async function sendStarter(p: P, slot: Slot, servings: number, tz: string, o: {
@@ -1023,7 +1036,10 @@ export async function ideasTap(
     const o: Option | undefined = s.options[Number(choice) - 1];
     if (!o || o.out) return { ok: false };
     if (await holdsAvoided(pid, [o])) return { ok: false, avoided: true };
-    await sql`update suggestions set tapped_option = ${Number(choice)}, tapped_at = now(), outcome = 'planned' where id = ${s.id}`;
+    // Only if it is still the dish they saw: one can be replaced at the same moment (stillHave).
+    const [ok] = await sql`update suggestions set tapped_option = ${Number(choice)}, tapped_at = now(), outcome = 'planned'
+      where id = ${s.id} and options #>> ${[String(Number(choice) - 1), "title"]}::text[] = ${o.title} returning id`;
+    if (!ok) return { ok: false };
     await logEvent(pid, "option_tapped", { option: Number(choice) });
     return { ok: true, title: o.title, option: o, servings: s.servings };
   }

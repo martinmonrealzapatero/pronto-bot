@@ -390,7 +390,8 @@ Deno.serve(async (req) => {
         const [setupOk, items, receipt, wk, off, mail] = await Promise.all([
           ok ? setupDone(pid) : Promise.resolve(true),
           feed(pid, null, Math.max(0, Number(body.after ?? 0))),
-          sql`select 1 from receipts where participant_id = ${pid} limit 1`,
+          // Foods they typed count as a start too (26 Dec).
+          sql`(select 1 from receipts where participant_id = ${pid} limit 1) union all (select 1 from items where participant_id = ${pid} limit 1)`,
           ok ? week(pid).catch(() => null) : Promise.resolve(null),
           weekOff(pid).catch(() => false),
           ok ? emailState(authId, pid) : Promise.resolve(null),
@@ -857,7 +858,7 @@ Deno.serve(async (req) => {
         if (!/^[0-9a-f-]{36}$/i.test(sid) || !Number.isInteger(n) || n < 1 || n > 3) return json({ error: "dish not found" }, 400);
         const [p] = await sql`select * from participants where id = ${pid}`;
         if (p?.status !== "approved") return json({ error: "not available" }, 403);
-        const { result: how, newIds } = await inAppRequest(() => stillHave(p as any, sid, n, body.have === true));
+        const { result: how, newIds } = await inAppRequest(() => stillHave(p as any, sid, n, body.have === true, String(body.item ?? "")));
         if (!how) return json({ error: "That dish has changed. Go back and look again." }, 404);
         await logEvent(pid, "dish_food_answer", { have: body.have === true, how });
         return json({ how, feed: await feed(pid, newIds) });

@@ -199,6 +199,7 @@ export const T = {
   foodAdded: (name: string, by: string) => `➕ Added ${name} to your list (use by ${by}, estimated: check the pack).`,
   alreadyListed: (names: string) => `Already on your list: ${names}.`,
   foodsAdded: (names: string) => `➕ On your list now: ${names}. Their dates are my estimates: check the packs.`,
+  typedRaw: (names: string, old: boolean) => `⚠ Check the date on the pack of the ${names} before you cook ${/ and the |s$/.test(names) ? "them" : "it"}, and tell me the date. ${old ? "Until then I leave it out of your dinners." : "Until then I count on today only."}`,
   fromFreezer: "From your freezer: cook it as the pack says.",
   cookingQuestionFailed: "I'm not sure about that one. Follow the pack instructions, and cook meat and eggs until there's no pink left.",
   chatAck: "👍 Got it.",

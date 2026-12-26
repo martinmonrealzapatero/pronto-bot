@@ -49,23 +49,42 @@ export function withoutAvoided(text: string, avoid: Blocklist): { text: string; 
 
 // The foods in their words, one by one, for their list ("I have eggs and some rice" → eggs, rice).
 // They must say they have them, or give a plain list: a wish ("something with eggs") adds nothing.
+// Null when any part can't be read for sure: an allergy, "no milk", "finished the eggs", or words
+// that are no food Pronto knows. Then nothing is added and the whole sentence is answered instead.
 const SAYS_HAVE = /\b(i(?:'ve| have) got|i(?: only| just| still| also)? have|we(?: only| just| still| also)? have|i've|there(?:'s| is| are)|ho (?:solo|ancora|anche|del|della|dei|delle|un|una)|abbiamo)\b/i;
-const ASKS = /\b(would|could|can|want|feel like|something|ideas?|cook|make|recipe|without|no|not|don't|allerg\w*)\b/i;
-export const saysTheyHave = (text: string): boolean =>
-  !/\b(?:don't|do not|no longer|never|non) (?:have|ho)\b/i.test(text) && (SAYS_HAVE.test(text) || (countFoods(text) >= 2 && !ASKS.test(text)));
-export function typedNames(text: string): string[] {
+const UNSURE = /\b(allerg\w*|intoleran\w*|c?o?eliac|vegan\w*|vegetarian\w*|halal|kosher|can(?:'|no)?t|can not|don'?t|do not|doesn'?t|didn'?t|won'?t|isn'?t|aren'?t|haven'?t|no|not|never|without|free|finished|finish|gone|ate|eaten|ran|run|used|threw|thrown|binned|except|but|used to|senza|non|niente|finit\w*|buy|bought|need|want)\b/i;
+const TALK = /\b(what|which|how|can|could|would|should|make|cook|dinner|lunch|tonight|today|ideas?|suggest|recipe|help|please|thanks|thank you|hi|hello|hey|ciao|cosa|cucin\w*|stasera|something|anything|feel|fancy|craving|qualcosa|with|con)\b/i;
+export const saysTheyHave = (text: string): boolean => !UNSURE.test(text) && (SAYS_HAVE.test(text) || (countFoods(text) >= 2 && !TALK.test(text)));
+export function typedNames(text: string): string[] | null {
+  if (UNSURE.test(text)) return null;
+  const words = (s: string) => s.split(/\s+/).filter((w) => w && !FILLER.has(w.toLowerCase().replace(/[^\p{L}']/gu, "")) && !/^\d+$/.test(w));
   const out: string[] = [];
   for (const part of text.split(SPLIT).map((x) => x.trim()).filter(Boolean)) {
+    const found = foodsIn(part);
+    if (!found.length) {
+      // A question around the list is fine; one to three other words are a food ("okra", "smoked tofu").
+      const rest = words(part);
+      if (!rest.length || TALK.test(part)) continue;
+      if (rest.length > 3) return null;
+      out.push(rest.join(" "));
+      continue;
+    }
     let from = 0;
-    for (const f of foodsIn(part)) {
-      const before = part.slice(from, f.at).split(/\s+/).filter((w) => w && !FILLER.has(w.toLowerCase().replace(/[^\p{L}']/gu, "")) && !/^\d+$/.test(w));
-      out.push([...before.slice(-2), part.slice(f.at, f.end)].join(" ").trim());
+    for (const f of found) {
+      const before = words(part.slice(from, f.at));
+      if (before.length > 3) return null;
+      out.push([...before, part.slice(f.at, f.end)].join(" ").trim());
       from = f.end;
     }
+    if (words(part.slice(from)).length > 3) return null;
   }
   const seen = new Set<string>();
-  return out.filter((n) => n && !seen.has(n.toLowerCase()) && seen.add(n.toLowerCase())).slice(0, 15);
+  const names = out.filter((n) => n && !seen.has(n.toLowerCase()) && seen.add(n.toLowerCase()));
+  return names.length && names.length <= 15 ? names : null;
 }
+// "The salmon from last week": older than a food bought today, so its date can't be guessed.
+export const saysOld = (text: string): boolean =>
+  /\b(last (?:week|month|weekend|monday|tuesday|wednesday|thursday|friday|saturday|sunday)|days? ago|weeks? ago|yesterday|old|a while|for (?:days|a week)|expired|since|ieri|settimana scorsa|giorni fa|vecchi[oaie])\b/i.test(text);
 
 const NEEDS_COOKING = /\b(eggs?|uova|chicken|pollo|turkey|tacchino|beef|manzo|mince\w*|macinat\w*|pork|maiale|lamb|agnello|veal|vitello|rabbit|sausages?|salsicc\w*|burgers?|steaks?|meat|carne|fish|pesce|salmon\w*|tuna|tonno|cod|merluzzo|prawns?|shrimps?|gamber\w*|squid|calamar\w*|mussels?|cozze|clams?|vongole)\b/i;
 export const needsCooking = (text: string): boolean => NEEDS_COOKING.test(text);

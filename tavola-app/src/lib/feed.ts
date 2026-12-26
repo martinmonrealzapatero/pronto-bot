@@ -1,5 +1,6 @@
 // Pronto's messages and the person's state, shared by every screen: one copy,
 // kept in memory while the app is open.
+import { clearDraft } from "./signup-draft";
 import { useCallback, useEffect, useState } from "react";
 import { Button, call, Change, FeedItem, Item, Left, Week } from "./api";
 import { answerReading, finishReading, Reading, startReading } from "./reading";
@@ -93,7 +94,7 @@ export function useFeed() {
       if (typeof out.owner === "boolean") owner = out.owner;
       if (typeof out.push_details === "boolean") pushDetails = out.push_details;
       if (out.measurement !== undefined) { measurement = out.measurement; setMeasurement(measurement); }
-      if (out.status === "left") left = out.left || GOODBYE;
+      if (out.status === "left") { left = out.left || GOODBYE; clearDraft(); }
       emit();
     } catch (e: any) {
       if (e instanceof Left) {

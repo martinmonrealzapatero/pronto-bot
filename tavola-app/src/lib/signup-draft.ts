@@ -20,7 +20,8 @@ export async function saveDraft(step: number, a: Record<string, unknown>) {
 export async function readDraft(): Promise<Saved | null> {
   try {
     const v = JSON.parse(globalThis.localStorage?.getItem(await key()) ?? "null") as Saved | null;
-    if (!v || !Number.isInteger(v.step) || Date.now() - v.at > DAYS * 86400000) return null;
+    if (v && !(Date.now() - v.at < DAYS * 86400000)) { await clearDraft(); return null; }
+    if (!v || !Number.isInteger(v.step)) return null;
     return { ...v, a: withoutPrivate(v.a ?? {}) };
   } catch { return null; }
 }

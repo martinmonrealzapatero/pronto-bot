@@ -6,9 +6,10 @@
 export type Frozen = { id: string; name: string; food_group: string; frozen_at: unknown };
 const RAW = /\b(raw|crud[oaie]|chicken|pollo|turkey|tacchino|mince\w*|macinat\w*|burgers?|hamburger|steaks?|sausages?|salsicc\w*|bacon|pork|maiale|beef|manzo|lamb|agnello|veal|fillets?|filett\w*|salmon\w*|cod|merluzzo|tuna|prawns?|shrimps?|gamber\w*|squid|calamar\w*|mussels?|cozze|clams?|vongole)\b/i;
 // Coated or filled food is sold to be cooked from frozen, whatever is inside.
+const OWN = /\b(home[- ]?made|leftovers?|left over|my|mum'?s|fatt[oaie] in casa|avanz\w*)\b/i;
 const MADE = /\b(pizza|gyoza|dumplings?|spring rolls?|fish fingers?|bastoncini|nuggets?|croquettes?|crocchette|lasagn\w*|cannelloni|ravioli|tortellini|filled pasta|paella|risotto|stir[- ]?fry|curry|soup|minestrone|pie|quiche|arancini|falafel|samosas?|burritos?|ready meals?|parmigiana)\b/i;
 export const cooksFromFrozen = (f: Frozen): boolean =>
-  !f.frozen_at && f.food_group !== "raw_meat" && ["chilled_ready", "fresh_pasta", "bread", "pantry"].includes(f.food_group) && MADE.test(f.name)
+  !f.frozen_at && !OWN.test(f.name) && f.food_group !== "raw_meat" && ["chilled_ready", "fresh_pasta", "bread", "pantry"].includes(f.food_group) && MADE.test(f.name)
   && (!RAW.test(f.name) || /\b(pizza|gyoza|dumplings?|fish fingers?|bastoncini|nuggets?|spring rolls?|lasagn\w*|curry|paella|pie)\b/i.test(f.name));
 // Only to place it among other dishes; the page says the pack decides.
 export const roughMinutes = (name: string): number =>

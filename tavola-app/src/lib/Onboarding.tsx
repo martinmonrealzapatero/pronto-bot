@@ -264,19 +264,24 @@ function Assessment({ onChef, onClose }: { onChef: (c: { key: string; name: stri
   // Back after leaving halfway (signup-draft.ts): the same step, except that the no-go list
   // (step 7) is never skipped, because its answers aren't kept on the phone.
   const [back, setBack] = useState(false);
+  // Then diet and allergies start unanswered and must be answered: an allergy given before
+  // leaving must never turn into a "No" nobody chose.
+  const [again, setAgain] = useState(false);
+  const [allergySaid, setAllergySaid] = useState(false);
   const restored = useRef(false);
   useEffect(() => {
     let here = true;
     readDraft().then((d) => {
-      if (here && d && d.step > 1) { setA((x) => ({ ...x, ...d.a })); setStep(Math.min(d.step, 7)); setBack(true); }
+      if (here && d && d.step > 1) { setA((x) => ({ ...x, ...d.a, diet: "" })); setStep(Math.min(d.step, 7)); setBack(true); setAgain(true); }
     }).finally(() => { restored.current = true; });
     return () => { here = false; };
   }, []);
   useEffect(() => { if (restored.current) saveDraft(step, a); }, [step, a]);
   const set = (p: Partial<A>) => setA({ ...a, ...p });
   const m = META[step - 1];
-  const healthSet = a.diet !== "everything" || (a.allergic && a.allergies.length > 0);
-  const blocked = step === 7 && healthSet && !a.health_consent;
+  const redo = again && (!a.diet || !allergySaid);
+  const healthSet = (!!a.diet && a.diet !== "everything") || (a.allergic && a.allergies.length > 0);
+  const blocked = step === 7 && (redo || (healthSet && !a.health_consent));
 
   async function finish() {
     setBusy(true); setError("");
@@ -290,7 +295,7 @@ function Assessment({ onChef, onClose }: { onChef: (c: { key: string; name: stri
     } catch (e: any) { setError(e?.message ?? "That didn't save. Try again."); }
     setBusy(false);
   }
-  const next = () => { setBack(false); if (step < LAST) setStep(step + 1); else finish(); };
+  const next = () => { if (step === 7 && redo) return; setBack(false); if (step < LAST) setStep(step + 1); else finish(); };
   const addTyped = () => { const v = draft.trim(); if (v && !a.typed.includes(v)) set({ typed: [...a.typed, v] }); setDraft(""); };
 
   return (
@@ -308,7 +313,7 @@ function Assessment({ onChef, onClose }: { onChef: (c: { key: string; name: stri
           <Text style={s.eyebrow}>{step} of {LAST} · {m[0]}</Text>
           <Text style={s.h1}>{m[1]}</Text>
           <Text style={s.sub}>{m[2]}</Text>
-          {back && <Text accessibilityLiveRegion="polite" style={[s.sub, { color: C.mint, fontFamily: font.bodyBold }]}>{step === 7 ? "Welcome back. Diet and allergies are never kept on your phone, so please answer this one again." : "Welcome back. Your answers are still here."}</Text>}
+          {(step === 7 ? redo : back) && <Text accessibilityLiveRegion="polite" style={[s.sub, { color: C.mint, fontFamily: font.bodyBold }]}>{step === 7 ? "Diet and allergies are never kept on your phone, so please answer both again." : "Welcome back. Your answers are still here."}</Text>}
         </View>
 
         {step === 1 && (
@@ -483,8 +488,8 @@ function Assessment({ onChef, onClose }: { onChef: (c: { key: string; name: stri
             <Text style={s.label}>Any allergies or intolerances?</Text>
             <View style={s.segment}>
               {["No", "Yes"].map((l, i) => {
-                const on = (i === 1) === a.allergic;
-                return <Pressable key={l} accessibilityRole="radio" accessibilityState={{ checked: on }} aria-checked={on} onPress={() => set({ allergic: i === 1 })} style={[s.segItem, on && { backgroundColor: C.forest }]}><Text style={[s.segText, on && { color: C.white }]}>{l}</Text></Pressable>;
+                const on = (i === 1) === a.allergic && !(again && !allergySaid);
+                return <Pressable key={l} accessibilityRole="radio" accessibilityState={{ checked: on }} aria-checked={on} onPress={() => { setAllergySaid(true); set({ allergic: i === 1 }); }} style={[s.segItem, on && { backgroundColor: C.forest }]}><Text style={[s.segText, on && { color: C.white }]}>{l}</Text></Pressable>;
               })}
             </View>
             {a.allergic && (

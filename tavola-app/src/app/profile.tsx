@@ -3,6 +3,7 @@
 // confirmations apply as anywhere else (allergies need consent; leaving
 // deletes everything); the answer appears in the chat. The "Your week"
 // switch and going away are done directly.
+import { clearDraft } from "../lib/signup-draft";
 import { track } from "../lib/track";
 import { useEffect, useRef, useState } from "react";
 import { Animated, Easing, Image, Linking, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
@@ -308,7 +309,7 @@ export default function Profile() {
   const st = feed.settings;
   const n = week?.streak ?? 0;
   const days = week?.last_days ?? [];
-  const signOut = () => { try { localStorage.removeItem("tavola-quickstart"); } catch { /* */ } supabase.auth.signOut().then(() => router.navigate("/pronto")); };
+  const signOut = () => { clearDraft(); try { localStorage.removeItem("tavola-quickstart"); } catch { /* */ } supabase.auth.signOut().then(() => router.navigate("/pronto")); };
 
   const summary: Record<Section, string> = {
     cooking: st ? `${st.servings} ${st.servings === 1 ? "person" : "people"} · ${st.meals === "dinner_only" ? "dinner" : "lunch and dinner"}${feed.awayUntil ? " · away" : ""}` : "Servings, meals, allergies, away",
