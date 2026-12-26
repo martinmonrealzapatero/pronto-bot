@@ -1,6 +1,6 @@
 // A food's details (Martin's pick W4, 15 Dec): a photo of the food, then two
 // rows, Use by and Status, each opening its own small screen; one big
-// "Cook with it" photo; "Ask Pronto about this". Greens only, red only for a
+// "Cook with it" photo; "Ask Pronto" and "Finished" side by side. Greens only, red only for a
 // date that has passed. Canvas "Tavola app redesign", row "Food details W4".
 import { track } from "./track";
 import { useEffect, useState } from "react";
@@ -43,6 +43,7 @@ export function FoodSheet({ item, busy, onClose, onDate, onChange, onCount, onCo
   const many = item.units != null || item.packs > 1;
   const count = item.units ?? item.packs;
   const unit = item.units != null ? (item.group === "eggs" ? (count === 1 ? "egg" : "eggs") : (count === 1 ? "piece" : "pieces")) : (count === 1 ? "pack" : "packs");
+  const finish = item.units == null && item.packs > 1 ? "Finished one" : "Finished";
   const statusWord = frozen ? "Frozen" : WORD[item.status] ?? "In your kitchen";
   const hero = photoFor(item, "m") ?? SECTION[spot(item)]?.hero ?? null;
 
@@ -124,9 +125,6 @@ export function FoodSheet({ item, busy, onClose, onDate, onChange, onCount, onCo
                 <Text style={s.mealSub}>Dishes that use the {item.name.toLowerCase()} first</Text>
               </View>
             </Pressable>
-            <Pressable accessibilityRole="button" onPress={onAsk} style={({ focused }: any) => [{ minHeight: 44, alignItems: "center", justifyContent: "center" }, ring(focused)]}>
-              <Text style={s.ask}>Ask Pronto about this</Text>
-            </Pressable>
           </>
         )}
 
@@ -191,6 +189,19 @@ export function FoodSheet({ item, busy, onClose, onDate, onChange, onCount, onCo
           </>
         )}
       </ScrollView>
+      {/* Always in view, whatever the phone's height (Martin, 26 Dec). One pack at a time, as in Status. */}
+      {view === "main" && (
+        <View style={s.foot}>
+          <Pressable accessibilityRole="button" accessibilityLabel={`Ask Pronto about the ${item.name.toLowerCase()}`} onPress={onAsk}
+            style={({ pressed, focused }: any) => [s.footBtn, s.footAsk, pressed && { backgroundColor: "#F3F8F5" }, ring(focused)]}>
+            <Text style={s.footAskText}>Ask Pronto</Text>
+          </Pressable>
+          <Pressable accessibilityRole="button" accessibilityLabel={`${finish}: ${item.name}`} accessibilityHint="Takes it off your list. You can undo it." accessibilityState={{ disabled: busy }} disabled={busy}
+            onPress={() => onChange("finished")} style={({ pressed, focused }: any) => [s.footBtn, s.footDone, (pressed || busy) && { opacity: 0.85 }, ring(focused)]}>
+            <Text style={s.footDoneText}>{finish}</Text>
+          </Pressable>
+        </View>
+      )}
     </View>
   );
 }
@@ -217,7 +228,12 @@ const s = StyleSheet.create({
   mealText: { padding: space(4.5) },
   mealTitle: { fontFamily: font.bodyBold, fontSize: 18, color: "#FFFFFF" },
   mealSub: { fontFamily: font.body, fontSize: 12, color: "#CDEBD8", marginTop: 2 },
-  ask: { fontFamily: font.bodyBold, fontSize: 14, color: color.mint },
+  foot: { flexDirection: "row", gap: space(2.5), paddingTop: space(3), paddingBottom: space(5), backgroundColor: "#FFFFFF" },
+  footBtn: { flex: 1, height: 54, borderRadius: 14, alignItems: "center", justifyContent: "center" },
+  footAsk: { borderWidth: 1.5, borderColor: "#D5DED9", backgroundColor: "#FFFFFF" },
+  footAskText: { fontFamily: font.bodyBold, fontSize: 16, color: "#0F5C36" },
+  footDone: { backgroundColor: "#0F5C36" },
+  footDoneText: { fontFamily: font.bodyBold, fontSize: 16, color: "#FFFFFF" },
   subHead: { flexDirection: "row", alignItems: "center", gap: space(2.5), marginLeft: -space(2.5) },
   back: { width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center" },
   backText: { fontFamily: font.bodyBold, fontSize: 26, lineHeight: 28, color: color.text, marginTop: -3 },

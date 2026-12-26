@@ -373,8 +373,8 @@ export function Sections({ groups, open, onToggle, onFood }: { groups: { sec: Se
     <View style={{ gap: space(3) }}>
       {cur && (
         <View style={[s.card, { backgroundColor: cur.sec.tint }]}>
-          <View style={s.cardHero}>
-            {cur.sec.hero ? <Image source={cur.sec.hero} style={s.fill} resizeMode="cover" /> : <IconCollage items={cur.items} tint={cur.sec.tint} />}
+          <View style={[s.cardHero, !cur.sec.hero && { height: 104, backgroundColor: cur.sec.tint }]}>
+            {cur.sec.hero ? <Image source={cur.sec.hero} style={s.fill} resizeMode="cover" /> : null /* the icons are in the rows below; behind the title they made it hard to read */}
             {cur.sec.hero && <View style={[StyleSheet.absoluteFill, s.heroShade, web({ backgroundImage: "linear-gradient(rgba(0,0,0,0) 20%, rgba(0,0,0,0.62))" })]} />}
             <View style={s.cardHeroText}>
               <Text style={[s.cardTitle, !cur.sec.hero && { color: color.text }]}>{cur.sec.name}</Text>
