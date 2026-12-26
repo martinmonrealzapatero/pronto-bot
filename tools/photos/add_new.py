@@ -5,7 +5,7 @@
 
 approved.json: [{"key": "need_...", "file": "/path/photo.png", "source": "pixabay" | "chatgpt",
   and, only where the picture shows something else than was asked for: "form", "see", "shape", "sauce",
-  "smooth", "cold", "only"}]. UPLOAD_DIR: a checkout of the branch photos/dish-files.
+  "smooth", "cold", "only", and "crop" [x0,y0,x1,y1] as fractions of the centre square}]. UPLOAD_DIR: a checkout of the branch photos/dish-files.
 Writes the note for each photo (seen-notes.txt), three sizes into UPLOAD_DIR/dishes and its manifest.
 Then run build_seen.py and the tests."""
 import io, json, os, re, sys
@@ -29,6 +29,10 @@ for a in ok:
     if icc:
         try: im = ImageCms.profileToProfile(im, ImageCms.ImageCmsProfile(io.BytesIO(icc)), ImageCms.createProfile("sRGB"))
         except Exception: pass
+    if a.get("crop"):
+        q = min(im.size); ox, oy = (im.width - q) / 2, (im.height - q) / 2; c = a["crop"]
+        im = im.crop(tuple(round(v) for v in (ox + c[0] * q, oy + c[1] * q, ox + c[2] * q, oy + c[3] * q)))
+        if min(im.size) < 600: print("small after cropping:", k, im.size)
     os.makedirs(f"{out}/dishes/{k}", exist_ok=True)
     for s, w in (("l", 1200), ("m", 600), ("s", 160)):
         w = min(w, im.width); im.resize((w, round(im.height * w / im.width)), Image.LANCZOS).save(f"{out}/dishes/{k}/{s}.jpg", quality=84, progressive=True, optimize=True)

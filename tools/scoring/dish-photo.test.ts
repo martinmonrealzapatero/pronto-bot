@@ -32,6 +32,9 @@ for (const [t, k, w, want] of [
 ok(!sees(one("Pan-fried salmon steak", "fish_plate", "Salmon steak")).some((f) => ["beef_steak", "minced_beef"].includes(f)), "salmon steak never shows beef");
 ok(!sees(one("Bean burger", "burger", "Burger buns ; Beans")).some((f) => ["burger", "minced_beef"].includes(f)), "a bean burger never shows a beef one");
 ok(one("Creamy pumpkin soup", "soup", "Pumpkin ; Potatoes") !== null, "a pumpkin soup gets a pumpkin soup");
+ok(!sees(one("Lentil meatballs", "meatballs", "Lentils ; Breadcrumbs")).includes("meatballs") && !sees(one("Aubergine polpette", "meatballs", "Aubergine ; Breadcrumbs")).includes("meatballs"), "lentil and aubergine balls never show meatballs");
+ok(!sees(one("Pizza with spinach and ricotta", "pizza", "Pizza dough ; Spinach ; Ricotta")).includes("gorgonzola"), "no blue cheese that isn't in it");
+ok(sees(one("Fusilli with pesto and cherry tomatoes", "pasta", "Fusilli ; Pesto ; Cherry tomatoes")).includes("pesto"), "pesto pasta shows pesto");
 ok(one("Toast with ricotta and pear", "toast", "Bread ; Ricotta ; Pear") !== "toast_avocado_feta", "ricotta toast isn't avocado toast");
 
 // Missing photos: what they must show, never the dish's own words.
@@ -47,7 +50,7 @@ ok(one("Toast with ricotta and pear", "toast", "Bread ; Ricotta ; Pear") !== "to
 
 // Rather none than a wrong one.
 for (const [t, k, w, why] of [
-  ["Tuna fusilli in bianco", "pasta", "Fusilli ; Tuna in water", "no plain short pasta in the gallery, and never a red or a long one"], ["Fusilli with pesto and cherry tomatoes", "pasta", "Fusilli ; Pesto ; Cherry tomatoes", "pesto is green"],
+  ["Tuna fusilli in bianco", "pasta", "Fusilli ; Tuna in water", "no plain short pasta in the gallery, and never a red or a long one"],
   ["Chicken and avocado salad", "salad", "Chicken breast ; Avocado ; Lettuce", "no photo shows both"], ["Tuna and taralli bites", "salad", "Tuna ; Taralli", "nothing like it"], ["Chicken and broccoli stir-fry", "stir_fry", "Chicken breast ; Broccoli", "broccoli alone isn't it"],
 ]) { const p = one(t, k, w); ok(p === null || t.startsWith("Chicken and broccoli") && sees(p).some((f) => f.startsWith("chicken")), `${t}: ${p} (${why})`); }
 

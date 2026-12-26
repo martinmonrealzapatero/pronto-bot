@@ -763,3 +763,67 @@ What the picture shows, not what the recipe says. Notes made by eye on 26 Dec 20
 | yu_xiang_aubergine | Stir fry, in a red tomato sauce. You can see: aubergine, rice. |
 | zuppa_lenticchie_zucca | Soup, blended smooth. You can see: pumpkin. Not visible, though in the recipe: lentils, carrot, celery. |
 | zuppa_verde_beans_courgette | Soup, blended smooth, in a green sauce. You can see: courgette. Not visible, though in the recipe: spinach, beans, pesto. |
+| need_bowl_couscous | Bowl. You can see: couscous. |
+| need_burger_burger_cheese | Burger. You can see: burger, hard cheese, salad leaves. |
+| need_crumble_apple | Crumble. You can see: apple. |
+| need_curry_peas_potato | Curry. You can see: potato, peas, carrot. |
+| need_curry_prawns | Curry. You can see: prawns. |
+| need_dip_avocado_flatbread | Dip. You can see: avocado, flatbread. |
+| need_dip_beans | Dip. You can see: beans. |
+| need_dip_cucumber_yogurt | Dip. You can see: cucumber, yogurt. |
+| need_gnocchi_plain_gnocchi | Gnocchi, without a coloured sauce. You can see: gnocchi. |
+| need_gratin_broccoli_hard_cheese_potato | Gratin. You can see: broccoli, potato, hard cheese. |
+| need_gratin_courgette | Gratin. You can see: courgette, cherry tomato, hard cheese. |
+| need_gratin_potato | Gratin. You can see: potato. |
+| need_meatballs_plain_balls | Meatballs, without a coloured sauce. You can see: meatballs. |
+| need_meatballs_plain_balls_chicken | Meatballs, without a coloured sauce. You can see: chicken breast, meatballs, courgette. |
+| need_noodles_cabbage_noodle | Noodles. You can see: noodle, cabbage, carrot. |
+| need_pasta_short_green_pasta_pesto | Pasta, short pasta, in a green sauce. You can see: dry pasta, pesto. |
+| need_pasta_short_green_pasta_pesto_tomato | Pasta, short pasta, in a green sauce. You can see: dry pasta, pesto, cherry tomato, salad leaves. |
+| need_pasta_short_plain_cauliflower_pasta | Pasta, short pasta, without a coloured sauce. You can see: dry pasta, cauliflower, carrot, olives. |
+| need_patties_cauliflower | Patties. You can see: cauliflower. |
+| need_pie_apple_pastry | Pie. You can see: apple, pastry. |
+| need_pizza_anchovies_olives_pizza_dough | Pizza. You can see: pizza dough, olives, anchovies, spinach. |
+| need_pizza_cured_leaves_pizza_dough | Pizza. You can see: pizza dough, prosciutto, rocket. |
+| need_pizza_gorgonzola_pizza_dough | Pizza. You can see: pizza dough, gorgonzola, spinach. |
+| need_pizza_pizza_dough_salami | Pizza. You can see: pizza dough, salami. |
+| need_plate_asparagus_chicken | Plate. You can see: chicken breast, asparagus. |
+| need_plate_beef_steak_greens | Plate. You can see: beef steak, spinach. |
+| need_plate_courgette_prawns | Plate. You can see: prawns, courgette, bell pepper. |
+| need_plate_potato_ribs | Plate. You can see: pork ribs, potato. |
+| need_rice_beef_steak_rice | Rice. You can see: rice, beef steak. |
+| need_rice_chicken_eggs_rice | Rice. You can see: rice, chicken breast, eggs. |
+| need_rice_prawns_rice | Rice. You can see: rice, prawns. |
+| need_salad_beans_leaves_rice_sweetcorn | Salad. You can see: rice, beans, sweetcorn, cherry tomato, salad leaves. |
+| need_salad_bell_pepper_crumbled_leaves | Salad. You can see: bell pepper, feta, olives, salad leaves. |
+| need_salad_carrot_leaves | Salad. You can see: carrot. |
+| need_salad_chickpeas_cucumber_leaves | Salad. You can see: chickpeas, cucumber, cherry tomato, olives. |
+| need_salad_eggs_leaves_tuna_tin | Salad. You can see: tuna tin, eggs, cherry tomato, salad leaves, olives. |
+| need_salad_leaves_potato | Salad. You can see: potato. |
+| need_sandwich_bread_cheese | Sandwich. You can see: bread, hard cheese, cherry tomato, salad leaves. |
+| need_sandwich_bread_chicken | Sandwich. You can see: chicken breast, bread, hard cheese, cherry tomato, salad leaves. |
+| need_sandwich_bread_sausage | Sandwich. You can see: bread, sausage. |
+| need_scramble_bread_eggs | Scramble. You can see: eggs, bread. |
+| need_scramble_eggs_ham | Scramble. You can see: eggs, ham. |
+| need_skewers_beef_steak_meat_skewers | Skewers. You can see: beef steak, meat skewers, bell pepper. |
+| need_skewers_bell_pepper_carrot_cherry_tomato_courgette | Skewers. You can see: courgette, bell pepper, carrot, cherry tomato. |
+| need_soup_chickpeas | Soup. You can see: chickpeas. |
+| need_soup_eggs | Soup. You can see: eggs. |
+| need_soup_smooth_asparagus | Soup, blended smooth. You can see: asparagus. |
+| need_soup_smooth_greens | Soup, blended smooth. You can see: spinach. |
+| need_soup_tomato | Soup, blended smooth. You can see: cherry tomato. |
+| need_stew_carrot_tomato | Stew. You can see: cherry tomato, carrot, courgette. |
+| need_stir_fry_beef_steak_bell_pepper | Stir fry. You can see: beef steak, bell pepper. |
+| need_stir_fry_beef_steak_broccoli | Stir fry. You can see: beef steak, broccoli. |
+| need_stir_fry_bell_pepper_pork_loin | Stir fry. You can see: pork loin, bell pepper. |
+| need_stir_fry_bell_pepper_prawns | Stir fry. You can see: prawns, bell pepper. |
+| need_stir_fry_broccoli_carrot | Stir fry. You can see: broccoli, carrot. |
+| need_tacos_flatbread_mince | Tacos. You can see: minced beef, salad leaves. |
+| need_tacos_pork_loin | Tacos. You can see: pork loin. |
+| need_toast_avocado_bread | Toast. You can see: bread, avocado. |
+| need_toast_avocado_bread_smoked_salmon | Toast. You can see: bread, smoked salmon, avocado. |
+| need_toast_bread_cured | Toast. You can see: bread, prosciutto, hard cheese. |
+| need_tray_aubergine_tomato | Tray. You can see: aubergine, cherry tomato, courgette. |
+| need_tray_courgette | Tray. You can see: courgette. |
+| need_tray_crumbled_pumpkin | Tray. You can see: pumpkin, feta, bell pepper. |
+| need_wrap_flatbread_smoked_salmon | Wrap. You can see: flatbread, smoked salmon, soft cheese. |

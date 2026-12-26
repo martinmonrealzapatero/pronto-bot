@@ -478,3 +478,68 @@ swedish_meatballs | see=meatballs,potato
 ricotta_strawberry_toast | see=bread,ricotta,strawberries only=strawberr
 zuppa_lenticchie_zucca | smooth see=pumpkin
 asparagus_egg_parmesan | form=fried_egg see=asparagus,eggs
+# --- Photos made for dishes that had none (photo_gaps, daily photo run). Usable by any dish they fit.
+need_salad_eggs_leaves_tuna_tin | form=salad see=tuna_tin,eggs,cherry_tomato,salad_leaves,olives
+need_gnocchi_plain_gnocchi | plain form=gnocchi see=gnocchi
+need_sandwich_bread_chicken | form=sandwich see=chicken_breast,bread,hard_cheese,cherry_tomato,salad_leaves
+need_pasta_short_green_pasta_pesto | short green form=pasta see=dry_pasta,pesto
+need_meatballs_plain_balls | plain form=meatballs see=meatballs
+need_pasta_short_green_pasta_pesto_tomato | short green form=pasta see=dry_pasta,pesto,cherry_tomato,salad_leaves
+need_salad_beans_leaves_rice_sweetcorn | form=salad see=rice,beans,sweetcorn,cherry_tomato,salad_leaves
+need_stir_fry_beef_steak_bell_pepper | form=stir_fry see=beef_steak,bell_pepper
+need_stir_fry_bell_pepper_prawns | form=stir_fry see=prawns,bell_pepper
+need_plate_asparagus_chicken | form=plate see=chicken_breast,asparagus
+need_scramble_bread_eggs | form=scramble see=eggs,bread
+need_wrap_flatbread_smoked_salmon | form=wrap see=flatbread,smoked_salmon,soft_cheese
+need_meatballs_plain_balls_chicken | plain form=meatballs see=chicken_breast,meatballs,courgette
+need_stir_fry_beef_steak_broccoli | form=stir_fry see=beef_steak,broccoli
+need_soup_tomato | smooth form=soup see=cherry_tomato
+need_pasta_short_plain_cauliflower_pasta | short plain form=pasta see=dry_pasta,cauliflower,carrot,olives
+need_rice_prawns_rice | form=rice see=rice,prawns
+need_rice_chicken_eggs_rice | form=rice see=rice,chicken_breast,eggs
+need_rice_beef_steak_rice | form=rice see=rice,beef_steak
+need_soup_smooth_greens | smooth form=soup see=spinach
+need_soup_smooth_asparagus | smooth form=soup see=asparagus
+need_soup_chickpeas | form=soup see=chickpeas
+need_soup_eggs | form=soup see=eggs
+need_salad_chickpeas_cucumber_leaves | form=salad see=chickpeas,cucumber,cherry_tomato,olives
+need_salad_carrot_leaves | form=salad see=carrot
+need_salad_leaves_potato | form=salad see=potato
+need_salad_bell_pepper_crumbled_leaves | form=salad see=bell_pepper,feta,olives,salad_leaves
+need_bowl_couscous | form=bowl see=couscous
+need_curry_prawns | form=curry see=prawns
+need_curry_peas_potato | form=curry see=potato,peas,carrot
+need_stir_fry_bell_pepper_pork_loin | form=stir_fry see=pork_loin,bell_pepper
+need_stir_fry_broccoli_carrot | form=stir_fry see=broccoli,carrot
+need_noodles_cabbage_noodle | form=noodles see=noodle,cabbage,carrot
+need_plate_beef_steak_greens | form=plate see=beef_steak,spinach
+need_plate_courgette_prawns | form=plate see=prawns,courgette,bell_pepper
+need_plate_potato_ribs | form=plate see=pork_ribs,potato
+need_tray_crumbled_pumpkin | form=tray see=pumpkin,feta,bell_pepper
+need_tray_courgette | form=tray see=courgette
+need_tray_aubergine_tomato | form=tray see=aubergine,cherry_tomato,courgette
+need_scramble_eggs_ham | form=scramble see=eggs,ham
+need_toast_avocado_bread | form=toast see=bread,avocado
+need_toast_avocado_bread_smoked_salmon | form=toast see=bread,smoked_salmon,avocado
+need_toast_bread_cured | form=toast see=bread,prosciutto,hard_cheese
+need_sandwich_bread_cheese | form=sandwich see=bread,hard_cheese,cherry_tomato,salad_leaves
+need_sandwich_bread_sausage | form=sandwich see=bread,sausage
+need_tacos_flatbread_mince | form=tacos see=minced_beef,salad_leaves
+need_tacos_pork_loin | form=tacos see=pork_loin
+need_pizza_cured_leaves_pizza_dough | form=pizza see=pizza_dough,prosciutto,rocket
+need_pizza_gorgonzola_pizza_dough | form=pizza see=pizza_dough,gorgonzola,spinach
+need_pizza_pizza_dough_salami | form=pizza see=pizza_dough,salami
+need_pizza_anchovies_olives_pizza_dough | form=pizza see=pizza_dough,olives,anchovies,spinach
+need_patties_cauliflower | form=patties see=cauliflower
+need_burger_burger_cheese | form=burger see=burger,hard_cheese,salad_leaves
+need_stew_carrot_tomato | form=stew see=cherry_tomato,carrot,courgette
+need_skewers_beef_steak_meat_skewers | form=skewers see=beef_steak,meat_skewers,bell_pepper
+need_skewers_bell_pepper_carrot_cherry_tomato_courgette | form=skewers see=courgette,bell_pepper,carrot,cherry_tomato
+need_gratin_potato | form=gratin see=potato
+need_gratin_broccoli_hard_cheese_potato | form=gratin see=broccoli,potato,hard_cheese
+need_gratin_courgette | form=gratin see=courgette,cherry_tomato,hard_cheese
+need_pie_apple_pastry | form=pie see=apple,pastry
+need_crumble_apple | form=crumble see=apple
+need_dip_avocado_flatbread | form=dip see=avocado,flatbread
+need_dip_cucumber_yogurt | form=dip see=cucumber,yogurt
+need_dip_beans | form=dip see=beans

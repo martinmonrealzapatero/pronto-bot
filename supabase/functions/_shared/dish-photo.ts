@@ -38,7 +38,7 @@ const SAY: Record<string, string> = {
   prawns: "prawn|shrimp|gamber", mushroom: "mushroom|funghi|champignon", yogurt: "yog", greek_yogurt: "yog",
   parmesan: "parmesan|parmigiano|grana|cheese", hard_cheese: "cheese|grana|parmesan|parmigiano|pecorino|cheddar|emmental|gruyere|comte|asiago|provolone|manchego",
   soft_cheese: "cheese|stracchino|philadelphia|crescenza|robiola|squacquerone", pecorino: "pecorino", mozzarella: "mozzarella|burrata|fior di latte",
-  ricotta: "ricotta", feta: "feta", gorgonzola: "gorgonzola", mascarpone: "mascarpone", brie: "brie|camembert",
+  ricotta: "ricotta", feta: "feta|goat'?s? cheese|caprino|chevre", gorgonzola: "gorgonzola", mascarpone: "mascarpone", brie: "brie|camembert",
   pastry: "pastry|puff|tart|pie|quiche|sfoglia", pizza_dough: "pizza|focaccia|dough", burger: "burger", gnocchi: "gnocchi",
   couscous: "couscous", oats: "oat|porridge|granola", olives: "olive", pumpkin: "pumpkin|squash|zucca",
   strawberries: "strawberr", kiwi: "kiwi", banana: "banana", apple: "apple", orange: "orange", avocado: "avocado|guacamole",
@@ -136,6 +136,8 @@ export function read(i: PhotoIdea): Read {
   if (type === "eggs_sauce" || type === "scramble" || type === "fried_egg") all.add("eggs");
   if (type === "pasta") all.add("pasta");
   if (type === "noodles" && star.includes("noodle") && star.includes("pasta")) star.splice(star.indexOf("pasta"), 1);
+  // "Vegetable skewers": the skewer isn't meat.
+  if (type === "skewers" && star.length > 1 && star.includes("meat_skewers")) { star.splice(star.indexOf("meat_skewers"), 1); if (!star.some((f) => ANIMAL.has(f))) all.delete("meat_skewers"); }
   if (type === "burger") { // the patty: beef unless the name says otherwise, and then never a beef one
     const other = star.some((f) => !["burger", "mince", "beef_steak", "bread"].includes(f) && (ANIMAL.has(f) && !["eggs", "bacon"].includes(f) || PULSE.has(f) || ["mushroom", "aubergine"].includes(f)));
     const gone = other ? ["burger"] : ["mince", "beef_steak"];
@@ -143,7 +145,9 @@ export function read(i: PhotoIdea): Read {
     if (other) all.delete("burger");
   }
   if (type === "pancakes") all.add("flour");
-  if (type === "meatballs") { all.add("balls"); star.splice(0, star.length, ...star.filter((f) => !["mince", "beef_steak"].includes(f))); }
+  if (type === "meatballs" && [...all].some((f) => PULSE.has(f) || ["aubergine", "mushroom", "greens", "courgette", "crumbled"].includes(f) && star.includes(f)) && ![...all].some((f) => ["mince", "beef_steak", "chicken", "pork_loin", "sausage", "veal", "lamb"].includes(f)) && !/\bwith\b|\bin\b|\band\b/.test(title.split(/(?:meat)?balls?|polpette/)[1] ?? "")) {
+    star.splice(0, star.length, ...star.filter((f) => f !== "balls")); all.delete("balls"); // lentil or aubergine balls: no meat in the picture
+  } else if (type === "meatballs") { all.add("balls"); star.splice(0, star.length, ...star.filter((f) => !["mince", "beef_steak"].includes(f))); }
   if (all.has("smoked_salmon")) { all.delete("salmon"); if (star.includes("salmon")) star.splice(star.indexOf("salmon"), 1); }
   // The name says no meat ("Chilli con carne")? Then the meat or fish in its foods counts as named.
   if (!star.some((f) => ANIMAL.has(f))) for (const f of all) if (ANIMAL.has(f) && f !== "eggs" && !star.length) star.push(f);
@@ -158,7 +162,7 @@ export function fit(i: PhotoIdea, x: Read, r: PhotoRecipe, p: Seen): number | nu
   if (norm(i.title) === norm(r.title)) return 1000;
   const see = [...new Set(p.see.map(fam))].filter((f) => f !== "sauce").map((f) => f === "mince" && x.anyBeef ? "beef_steak" : f);
   const extra = see.filter((f) => !x.all.has(f));
-  if (extra.some((f) => ANIMAL.has(f) || BASE.has(f) || PULSE.has(f)) || extra.includes("yogurt") && p.form === "yogurt") return null;
+  if (extra.some((f) => ANIMAL.has(f) || BASE.has(f) || PULSE.has(f)) || extra.includes("gorgonzola") || extra.includes("yogurt") && p.form === "yogurt") return null;
   const heavy = extra.filter((f) => !LIGHT.has(f));
   if (p.sauce === "red" && !x.red) return null;
   const shared = norm(r.title).split(/\W+/).filter((w) => w.length > 3 && x.title.has(w)).length;
@@ -174,7 +178,7 @@ export function fit(i: PhotoIdea, x: Read, r: PhotoRecipe, p: Seen): number | nu
   const shown = main.filter((f) => see.includes(f)), missing = main.filter((f) => !see.includes(f) && !(p.sauce === "red" && f === "tomato"));
   if (own && missing.some((f) => ANIMAL.has(f)) && !BASE_LED.has(x.type)) return null;
   if (own && heavy.length <= 1) return 300 + shown.length * 10 - heavy.length * 20 - missing.length * 5;
-  if ((p.extra || x.type === "toast") && heavy.length) return null; // on toast, the one thing on top is the picture
+  if (x.type === "toast" && heavy.length) return null; // on toast, the one thing on top is the picture
   const common = [...see.filter((f) => x.all.has(f)), ...(p.sauce === "red" && x.red ? ["sauce"] : [])];
   if (!common.length || heavy.length > (common.length >= 2 ? 1 : 0)) return null;
   if (extra.length > 2) return null;
