@@ -6,7 +6,7 @@
 import { useEffect, useRef, useState } from "react";
 import { AccessibilityInfo, Animated, Modal, PanResponder, Pressable, StyleSheet, Text, View } from "react-native";
 import { Item } from "./api";
-import { FoodIcon } from "./FoodIcon";
+import { FoodPic } from "./kitchen";
 import { Action, T } from "./ui";
 import { color, font, glow, radius, size, space } from "./theme";
 
@@ -81,7 +81,7 @@ export function SwipeCheck({ foods, onAnswer, onClose }: {
               accessible accessibilityLabel={`${food.name}. Still in your kitchen?`}
               style={[s.card, glow.panel, { transform: [{ translateX: x }, { rotate: tilt }] }]}
             >
-              <FoodIcon item={food} px={88} />
+              <FoodPic item={food} px={150} r={24} size="m" />
               <Text style={s.name} numberOfLines={2}>{food.name}</Text>
               <Text style={s.hint}>Swipe right if it's still here, left if it's gone</Text>
             </Animated.View>

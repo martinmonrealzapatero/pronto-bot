@@ -5,12 +5,11 @@
 // change in code, at once, and its reply (with Undo) floats above the tabs.
 import { track } from "../lib/track";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Modal, Pressable, RefreshControl, ScrollView, ScrollViewInstance, StyleSheet, Text, TextInput, View, ViewInstance } from "react-native";
+import { Image, Modal, Pressable, RefreshControl, ScrollView, ScrollViewInstance, StyleSheet, Text, TextInput, View, ViewInstance } from "react-native";
 import { router, useFocusEffect } from "expo-router";
 import { call, Change, Item } from "../lib/api";
 import { useFeed } from "../lib/feed";
 import { amount, Spot, spot, SPOTS } from "../lib/food";
-import { FoodIcon } from "../lib/FoodIcon";
 import { AllGrid, CheckCard, CheckDoneBar, due, FoodPic, GoneFood, Header, ORDER, RecentlyGone, SECTION, Sections, Switch, Timeline, View3 } from "../lib/kitchen";
 import { SwipeCheck, swipeCandidates } from "../lib/SwipeCheck";
 import { FoodSheet } from "../lib/FoodSheet";
@@ -307,7 +306,7 @@ export default function Fridge() {
 
           {items !== null && all.length === 0 && (
             <View style={[s.empty, { marginTop: checking ? 0 : space(5) }]}>
-              <Text style={{ fontSize: 44 }} importantForAccessibility="no">🧊</Text>
+              <Image source={SECTION.drawer.hero} style={{ width: 132, height: 88, borderRadius: 20 }} resizeMode="cover" accessibilityIgnoresInvertColors />
               <T style={{ textAlign: "center" }}>Your kitchen is empty for now. Tap + Receipt at the top and Pronto fills it in for you.</T>
               <Action kind="strong" label="Add a receipt" onPress={() => router.navigate("/receipt")} />
             </View>

@@ -11,7 +11,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { call, SignedOut, supabase } from "../lib/api";
 import { quickStart, useFeed } from "../lib/feed";
 import { Ask, HERO, lastAskFor, MOOD, tallPhotoFor, useCook, useDishes } from "../lib/dishes";
-import { FoodIcon } from "../lib/FoodIcon";
+import { FoodPic } from "../lib/kitchen";
 import { Avatar, Busy, T, ring, ringRound } from "../lib/ui";
 import { DateAsk, WaitDates } from "../lib/WaitDates";
 import { RateMeal } from "../lib/RateMeal";
@@ -159,7 +159,7 @@ export default function Home() {
         {soon.length > 0 && (
           <Pressable accessibilityRole="button" accessibilityLabel={`Use first: ${soon.map((i) => i.name).join(", ")}. Opens your kitchen.`}
             onPress={() => router.navigate("/fridge")} style={({ focused }: any) => [s.useFirst, ringRound(focused)]}>
-            {soon.map((i) => <FoodIcon key={i.id} item={i} px={22} />)}
+            {soon.map((i) => <FoodPic key={i.id} item={i} px={26} r={8} />)}
             <Text style={s.useFirstText} numberOfLines={1}>Use first: {soon.map((i) => i.name.toLowerCase()).join(", ")}</Text>
           </Pressable>
         )}

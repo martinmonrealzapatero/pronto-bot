@@ -4,22 +4,21 @@
 // as in the chat, so Pronto plans it and writes the recipe as before.
 import { track } from "../lib/track";
 import { useEffect, useState } from "react";
-import { Image, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useDishes } from "../lib/dishes";
 import { DishPicture } from "../lib/DishPicture";
-import { ICONS } from "../lib/icons";
+import { Item } from "../lib/api";
+import { FoodPic } from "../lib/kitchen";
 import { Action, Busy, T, ring } from "../lib/ui";
 import { color, font, radius, size, space, web } from "../lib/theme";
 
 function Food({ name, icon, amount }: { name: string; icon?: string | null; amount?: string }) {
-  const pic = icon ? ICONS[icon] : undefined;
+  const item = { name, icon, group: "", storage: "fridge" } as any as Item;
   return (
     <View style={s.food}>
-      <View style={s.foodPic}>
-        {pic ? <Image source={pic} style={{ width: 38, height: 38 }} /> : <Text style={s.initials}>{name.slice(0, 2)}</Text>}
-      </View>
+      <FoodPic item={item} px={62} r={31} />
       <Text style={s.foodName} numberOfLines={2}>{name}</Text>
       {!!amount && <Text style={s.foodAmount} numberOfLines={2}>{amount}</Text>}
     </View>
@@ -164,8 +163,6 @@ const s = StyleSheet.create({
   segText: { fontFamily: font.body, fontSize: size.s, color: "#3E4B44" },
   foods: { flexDirection: "row", flexWrap: "wrap", rowGap: space(4) },
   food: { width: "25%", alignItems: "center", gap: 4, paddingHorizontal: 2 },
-  foodPic: { width: 62, height: 62, borderRadius: 31, backgroundColor: color.leaf, alignItems: "center", justifyContent: "center" },
-  initials: { fontFamily: font.bodyBold, fontSize: 18, color: "#0B4A30" },
   foodName: { fontFamily: font.bodyBold, fontSize: size.xs, color: color.text, textAlign: "center" },
   foodAmount: { fontFamily: font.body, fontSize: 12, color: color.muted, textAlign: "center" },
   step: { flexDirection: "row", gap: space(3), alignItems: "flex-start" },

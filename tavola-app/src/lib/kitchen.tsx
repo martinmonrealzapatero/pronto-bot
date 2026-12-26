@@ -10,10 +10,10 @@ import { track } from "./track";
 import { useEffect, useRef, useState } from "react";
 import { Image, ImageSourcePropType, Platform, Pressable, StyleSheet, Text, View } from "react-native";
 import { Item } from "./api";
-import { FoodIcon } from "./FoodIcon";
 import { INGREDIENT_PHOTOS } from "./ingredient-photos";
-import { flavour, Spot, spot } from "./food";
+import { Spot, spot } from "./food";
 import { sectionPhoto } from "./tile-photos";
+import { madeKey, typeKey } from "./type-photo";
 import { ring, ringRound } from "./ui";
 import { color, font, radius, size, space, web } from "./theme";
 
@@ -113,9 +113,18 @@ export function ingredientKey(name: string): string | null {
   KEY_LEN.set(name, len);
   return best;
 }
+// The food's photo: a dish or product by its own name, then the exact food, then its type
+// (type-photo.ts), so there is always one (Martin, 26 Dec: photos, no icons).
 export function photoFor(i: Item, size: "t" | "m" = "t"): ImageSourcePropType | null {
-  // Flavoured foods (mango skyr) keep their icon with the flavour badge.
-  if (flavour(i)) return null;
+  return preciseFor(i, size) ?? (PHOTO_BASE.startsWith("http") ? online(typeKey(i), size) : null);
+}
+const online = (key: string, size: "t" | "m") => ({ uri: `${COMMON_BASE.replace(/foods$/, "")}${key}/${key.startsWith("foods/") ? "m" : size}.jpg` });
+// Without the type photos: the wide section pictures only show a food when the photo is really it.
+export function preciseFor(i: Item, size: "t" | "m" = "t"): ImageSourcePropType | null {
+  const made = PHOTO_BASE.startsWith("http") ? madeKey(i.name) : null;
+  return made ? online(made, size) : exactPhoto(i, size);
+}
+function exactPhoto(i: Item, size: "t" | "m"): ImageSourcePropType | null {
   const online = PHOTO_BASE.startsWith("http");
   const common = () => {
     const u = online ? commonPhoto(i.name, i.group) : null;
@@ -136,17 +145,15 @@ export function photoFor(i: Item, size: "t" | "m" = "t"): ImageSourcePropType | 
   return key ? { uri: `${PHOTO_BASE}/${key}/${size}.jpg` } : common();
 }
 
-// A food's picture in a rounded square: its photo, or its icon on a soft tint.
-// An online photo that fails to load (no connection) falls back to the icon.
-export function FoodPic({ item, px, r = 13 }: { item: Item; px: number; r?: number }) {
-  const p = photoFor(item);
-  const [failed, setFailed] = useState(false);
-  if (p && !failed) return <Image source={p} onError={() => setFailed(true)} style={{ width: px, height: px, borderRadius: r, backgroundColor: SECTION[spot(item)]?.tint ?? "#F4F8F5" }} resizeMode="cover" accessibilityIgnoresInvertColors />;
-  return (
-    <View style={{ width: px, height: px, borderRadius: r, backgroundColor: SECTION[spot(item)]?.tint ?? "#F4F8F5", alignItems: "center", justifyContent: "center" }}>
-      <FoodIcon item={item} px={Math.round(px * 0.6)} />
-    </View>
-  );
+// A food's photo in a rounded square. If it doesn't load (no connection), the general photo of
+// its section, which is inside the app. Big pictures ask for size "m".
+export function FoodPic({ item, px, r = 13, size = "t" }: { item: Item; px: number; r?: number; size?: "t" | "m" }) {
+  const p = photoFor(item, size);
+  const [failed, setFailed] = useState("");
+  const id = `${item.name}|${item.group}`;
+  const sec = SECTION[spot(item)];
+  return <Image source={p && failed !== id ? p : general(sec, [item])} onError={() => { if (failed !== id) setFailed(id); }} resizeMode="cover" accessibilityIgnoresInvertColors
+    style={{ width: px, height: px, borderRadius: r, backgroundColor: sec.tint }} />;
 }
 
 // A section's picture: a food they have (tile-photos.ts), else the section's general photo. Never icons (Martin, 26 Dec).

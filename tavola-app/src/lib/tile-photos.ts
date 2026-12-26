@@ -5,15 +5,17 @@
 //  - it stays the same all day, and a finished food's photo goes with it;
 //  - no fitting photo: the section keeps its general picture.
 import type { Item } from "./api";
-import { photoFor } from "./kitchen";
+import { preciseFor } from "./kitchen";
 
 // Folder in the public "photos" bucket, then the photo. "*" marks a white background: it gets the
 // section's soft colour behind it, so the picture doesn't melt into the white card.
 const ing = (names: string) => names.split(" ").map((k) => ["ingredients/" + k.replace("*", ""), k] as const);
 const com = (names: string) => names.split(" ").map((k) => ["foods/" + k.replace("*", ""), k] as const);
+// Ready dishes and products, matched by their own name (type-photo.ts).
+const DISHES = "vegetable_soup cream_soup curry stew risotto pizza lasagne noodles dumplings sushi onigiri* pasta_salad grain_salad grilled_vegetables fruit_salad meat_ragu quiche frittata arancini falafel fish_fingers sandwich wrap mixed_vegetables blueberry_yogurt raspberry_yogurt mango_yogurt strawberry_yogurt popcorn crisps chocolates muesli bread_rolls plant_milk tea";
 const GOOD = new Map<string, { path: string; soft: boolean }>([
   ...ing("onions garlic carrots tomatoes cherry_tomatoes courgettes aubergines mushrooms spinach broccoli cauliflower cucumber* celery leeks green_beans peas fennel pumpkin white_cabbage lemons apples oranges strawberries kiwi basil parsley asparagus artichokes radicchio swiss_chard brussels_sprouts* beetroot sweetcorn belgian_endive kale* radishes eggs milk pecorino cream_cheese beef_steak prawns mussels clams squid tuna_steak veal_cutlets lamb_chops cooked_ham prosciutto_crudo speck_alto_adige green_olives smoked_salmon tofu bread flour_tortillas rice chickpeas brown_lentils couscous wheat_flour white_sugar honey white_wine oats mandarins pears* peaches nectarines plums apricots watermelon iceberg_lettuce lettuce* spring_onions ginger sweet_potatoes raspberries blueberries blackberries cherries figs rosemary persimmon mango pineapple cooked_chicken fontina sea_bream almonds panettone taralli breadsticks peanut_butter gala_apples fusilli penne coffee olive_oil spaghetti baguette croissants frozen_peas emmental gouda macaroni rigatoni farfalle turkey_breast natural_yogurt orange_juice apple_juice* wholemeal_bread sourdough_bread rye_bread sliced_white_bread walnuts dark_chocolate hazelnuts hass_avocados loose_black_tea wheat_beer ripe_green_table_grapes carrot_juice almond_milk soy_milk pita_bread focaccia_bread romaine_lettuce lamb_s_lettuce peanuts yellow_bell_pepper tomato_juice*"),
-  ...com("rocket parmesan ricotta gorgonzola feta brie scamorza cottage_cheese primo_sale chicken_breast octopus surimi whole_chicken meat_skewers bresaola hummus frankfurter tempeh gnocchi pizza_dough passata pesto soy_sauce mayonnaise mustard stock tomato_paste breadcrumbs beef_steak* hard_cheese salad_leaves* cream sliced_bread mozzarella banana* potato* minced_beef* pork_loin salami* butter* salmon*"),
+  ...com("rocket parmesan ricotta gorgonzola feta brie scamorza cottage_cheese primo_sale chicken_breast octopus surimi whole_chicken meat_skewers bresaola hummus frankfurter tempeh gnocchi pizza_dough passata pesto soy_sauce mayonnaise mustard stock tomato_paste breadcrumbs beef_steak* hard_cheese salad_leaves* cream sliced_bread mozzarella banana* potato* minced_beef* pork_loin salami* butter* salmon*"), ...com(DISHES),
 ].map(([path, k]) => [path, { path, soft: k.endsWith("*") }]));
 // A better photo at this shape than the one used for the small pictures.
 const INSTEAD: Record<string, string> = {
@@ -50,18 +52,19 @@ export type TilePhoto = { uri: string; soft: boolean };
 const PREPARED = new Set(["foods/pesto", "foods/hummus", "foods/gnocchi", "foods/passata", "foods/pizza_dough", "foods/mayonnaise", "foods/mustard",
   "foods/stock", "foods/surimi", "foods/tempeh", "ingredients/tofu", "ingredients/cooked_chicken"]);
 
+const DISH = new Set(com(DISHES).map(([path]) => path));
 const MADE_WITH = /\b(pasta|trofie|gnocch\w* al\w*|lasagn\w*|sandwich\w*|wraps?|salads?|insalat\w*|risott\w*|soups?|zupp\w*)\b/i;
 
 export function tilePhoto(i: Item): TilePhoto | null {
   if (HALF_RIGHT.test(i.name)) return null;
-  const p = photoFor(i, "m") as any;
+  const p = preciseFor(i, "m") as any;
   if (!p) return null;
   let key: string | undefined, base = "";
   if (p.uri) { const m = /^(.*\/photos)\/((?:ingredients|foods)\/[^/]+)\//.exec(p.uri); if (m) { base = m[1]; key = m[2]; } }
   else { base = `${process.env.EXPO_PUBLIC_SUPABASE_URL ?? ""}/storage/v1/object/public/photos`; key = BUNDLED.find(([re]) => re.test(i.name))?.[1]; }
   if (/\b(white|green)( seedless)? grapes|uva bianca/i.test(i.name)) key = "ingredients/ripe_green_table_grapes";
   key = key && (INSTEAD[key] ?? key);
-  if ((i.group === "chilled_ready" || i.group === "fresh_pasta") && (!key || !PREPARED.has(key) || MADE_WITH.test(i.name))) return null;
+  if ((i.group === "chilled_ready" || i.group === "fresh_pasta") && (!key || (!DISH.has(key) && (!PREPARED.has(key) || MADE_WITH.test(i.name))))) return null;
   const good = key ? GOOD.get(key) : undefined;
   if (!key || !good || !base.startsWith("http")) return null;
   if (COLOUR.test(i.name) && !FITS[key]?.test(i.name)) return null;
