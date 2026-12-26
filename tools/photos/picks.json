@@ -1,81 +1,311 @@
 {
- "candidates": "tools/photos/runs/20261224-0150/candidates.json",
+ "candidates": "tools/photos/runs/20261226-types/candidates.json",
  "picks": {
-  "food_tempeh": {
-   "cell": "1:tempeh",
-   "reason": "clear"
+  "food_fruit_salad": {
+   "cell": "fruit_salad",
+   "reason": "type photo, checked by eye 26 Dec"
   },
-  "food_scamorza": {
-   "cell": "1:scamorza",
-   "reason": "clear"
+  "food_vegetable_soup": {
+   "cell": "vegetable_soup",
+   "reason": "type photo, checked by eye 26 Dec"
   },
-  "food_cottage_cheese": {
-   "cell": "1:cottage_cheese",
-   "reason": "clear"
+  "food_cream_soup": {
+   "cell": "cream_soup",
+   "reason": "type photo, checked by eye 26 Dec"
   },
-  "food_cuttlefish": {
-   "cell": "1:cuttlefish",
-   "reason": "clear"
+  "food_curry": {
+   "cell": "curry",
+   "reason": "type photo, checked by eye 26 Dec"
   },
-  "food_octopus": {
-   "cell": "1:octopus",
-   "reason": "clear"
+  "food_stew": {
+   "cell": "stew",
+   "reason": "type photo, checked by eye 26 Dec"
   },
-  "food_whole_chicken": {
-   "cell": "1:whole_chicken",
-   "reason": "clear",
+  "food_pasta_salad": {
+   "cell": "pasta_salad",
+   "reason": "type photo, checked by eye 26 Dec"
+  },
+  "food_grain_salad": {
+   "cell": "grain_salad",
+   "reason": "type photo, checked by eye 26 Dec"
+  },
+  "food_lasagne": {
+   "cell": "lasagne",
+   "reason": "type photo, checked by eye 26 Dec"
+  },
+  "food_parmigiana": {
+   "cell": "parmigiana",
+   "reason": "type photo, checked by eye 26 Dec"
+  },
+  "food_grilled_vegetables": {
+   "cell": "grilled_vegetables",
+   "reason": "type photo, checked by eye 26 Dec"
+  },
+  "food_sushi": {
+   "cell": "sushi",
+   "reason": "type photo, checked by eye 26 Dec"
+  },
+  "food_onigiri": {
+   "cell": "onigiri",
+   "reason": "type photo, checked by eye 26 Dec"
+  },
+  "food_chicken_nuggets": {
+   "cell": "chicken_nuggets",
+   "reason": "type photo, checked by eye 26 Dec"
+  },
+  "food_meat_ragu": {
+   "cell": "meat_ragu",
+   "reason": "type photo, checked by eye 26 Dec"
+  },
+  "food_strawberry_yogurt": {
+   "cell": "strawberry_yogurt",
+   "reason": "type photo, checked by eye 26 Dec"
+  },
+  "food_blueberry_yogurt": {
+   "cell": "blueberry_yogurt",
+   "reason": "type photo, checked by eye 26 Dec"
+  },
+  "food_raspberry_yogurt": {
+   "cell": "raspberry_yogurt",
+   "reason": "type photo, checked by eye 26 Dec"
+  },
+  "food_mango_yogurt": {
+   "cell": "mango_yogurt",
+   "reason": "type photo, checked by eye 26 Dec"
+  },
+  "food_smoothie": {
+   "cell": "smoothie",
+   "reason": "type photo, checked by eye 26 Dec"
+  },
+  "food_tiramisu": {
+   "cell": "tiramisu",
+   "reason": "type photo, checked by eye 26 Dec"
+  },
+  "food_pudding": {
+   "cell": "pudding",
+   "reason": "type photo, checked by eye 26 Dec"
+  },
+  "food_panna_cotta": {
+   "cell": "panna_cotta",
+   "reason": "type photo, checked by eye 26 Dec"
+  },
+  "food_fresh_anchovies": {
+   "cell": "fresh_anchovies",
+   "reason": "type photo, checked by eye 26 Dec"
+  },
+  "food_chocolate_milk": {
+   "cell": "chocolate_milk",
+   "reason": "type photo, checked by eye 26 Dec"
+  },
+  "food_crisps": {
+   "cell": "crisps",
+   "reason": "type photo, checked by eye 26 Dec"
+  },
+  "food_mixed_nuts": {
+   "cell": "mixed_nuts",
+   "reason": "type photo, checked by eye 26 Dec"
+  },
+  "food_cake": {
+   "cell": "cake",
+   "reason": "type photo, checked by eye 26 Dec"
+  },
+  "food_crostata": {
+   "cell": "crostata",
+   "reason": "type photo, checked by eye 26 Dec"
+  },
+  "food_pizza": {
+   "cell": "pizza",
+   "reason": "type photo, checked by eye 26 Dec"
+  },
+  "food_fish_fingers": {
+   "cell": "fish_fingers",
+   "reason": "type photo, checked by eye 26 Dec"
+  },
+  "food_risotto": {
+   "cell": "risotto",
+   "reason": "type photo, checked by eye 26 Dec"
+  },
+  "food_mixed_vegetables": {
+   "cell": "mixed_vegetables",
+   "reason": "type photo, checked by eye 26 Dec"
+  },
+  "food_tahini": {
+   "cell": "tahini",
+   "reason": "type photo, checked by eye 26 Dec"
+  },
+  "food_ketchup": {
+   "cell": "ketchup",
+   "reason": "type photo, checked by eye 26 Dec",
    "crop": [
-    0.18,
+    0.44,
     0,
-    0.9,
+    1,
     1
    ]
   },
-  "food_meat_skewers": {
-   "cell": "1:meat_skewers",
-   "reason": "clear"
+  "food_red_wine": {
+   "cell": "red_wine",
+   "reason": "type photo, checked by eye 26 Dec"
   },
-  "food_frankfurter": {
-   "cell": "1:frankfurter",
-   "reason": "clear",
-   "crop": [
-    0.22,
-    0,
-    1,
-    0.97
-   ]
+  "food_sparkling_wine": {
+   "cell": "sparkling_wine",
+   "reason": "type photo, checked by eye 26 Dec"
   },
-  "food_surimi": {
-   "cell": "1:surimi",
-   "reason": "clear",
-   "crop": [
-    0,
-    0.08,
-    1,
-    0.7
-   ]
+  "food_water": {
+   "cell": "water",
+   "reason": "type photo, checked by eye 26 Dec"
   },
-  "food_primo_sale": {
-   "cell": "1:primo_sale",
-   "reason": "close",
-   "crop": [
-    0.12,
-    0.22,
-    1,
-    0.82
-   ]
+  "food_soft_drink": {
+   "cell": "soft_drink",
+   "reason": "type photo, checked by eye 26 Dec"
   },
-  "food_seitan": {
-   "cell": null,
-   "reason": "none fit"
+  "food_porridge": {
+   "cell": "porridge",
+   "reason": "type photo, checked by eye 26 Dec"
   },
-  "food_swordfish": {
-   "cell": null,
-   "reason": "none fit"
+  "food_muesli": {
+   "cell": "muesli",
+   "reason": "type photo, checked by eye 26 Dec"
   },
-  "food_rabbit": {
-   "cell": null,
-   "reason": "none fit"
+  "food_popcorn": {
+   "cell": "popcorn",
+   "reason": "type photo, checked by eye 26 Dec"
+  },
+  "food_sandwich": {
+   "cell": "sandwich",
+   "reason": "type photo, checked by eye 26 Dec"
+  },
+  "food_wrap": {
+   "cell": "wrap",
+   "reason": "type photo, checked by eye 26 Dec"
+  },
+  "food_chocolates": {
+   "cell": "chocolates",
+   "reason": "type photo, checked by eye 26 Dec"
+  },
+  "food_salt": {
+   "cell": "salt",
+   "reason": "type photo, checked by eye 26 Dec"
+  },
+  "food_baking_soda": {
+   "cell": "baking_soda",
+   "reason": "type photo, checked by eye 26 Dec"
+  },
+  "food_supplements": {
+   "cell": "supplements",
+   "reason": "type photo, checked by eye 26 Dec"
+  },
+  "food_spices": {
+   "cell": "spices",
+   "reason": "type photo, checked by eye 26 Dec"
+  },
+  "food_quiche": {
+   "cell": "quiche",
+   "reason": "type photo, checked by eye 26 Dec"
+  },
+  "food_frittata": {
+   "cell": "frittata",
+   "reason": "type photo, checked by eye 26 Dec"
+  },
+  "food_dumplings": {
+   "cell": "dumplings",
+   "reason": "type photo, checked by eye 26 Dec"
+  },
+  "food_noodles": {
+   "cell": "noodles",
+   "reason": "type photo, checked by eye 26 Dec"
+  },
+  "food_fries": {
+   "cell": "fries",
+   "reason": "type photo, checked by eye 26 Dec"
+  },
+  "food_sweets": {
+   "cell": "sweets",
+   "reason": "type photo, checked by eye 26 Dec"
+  },
+  "food_cereal_bar": {
+   "cell": "cereal_bar",
+   "reason": "type photo, checked by eye 26 Dec"
+  },
+  "food_cold_cuts": {
+   "cell": "cold_cuts",
+   "reason": "type photo, checked by eye 26 Dec"
+  },
+  "food_pastries": {
+   "cell": "pastries",
+   "reason": "type photo, checked by eye 26 Dec"
+  },
+  "food_bread_rolls": {
+   "cell": "bread_rolls",
+   "reason": "type photo, checked by eye 26 Dec"
+  },
+  "food_groceries": {
+   "cell": "groceries",
+   "reason": "type photo, checked by eye 26 Dec"
+  },
+  "food_baby_leaves": {
+   "cell": "baby_leaves",
+   "reason": "type photo, checked by eye 26 Dec"
+  },
+  "food_raw_meat": {
+   "cell": "raw_meat",
+   "reason": "type photo, checked by eye 26 Dec"
+  },
+  "food_falafel": {
+   "cell": "falafel",
+   "reason": "type photo, checked by eye 26 Dec"
+  },
+  "food_plant_burger": {
+   "cell": "plant_burger",
+   "reason": "type photo, checked by eye 26 Dec"
+  },
+  "food_tea": {
+   "cell": "tea",
+   "reason": "type photo, checked by eye 26 Dec"
+  },
+  "food_cooked_veg": {
+   "cell": "cooked_veg",
+   "reason": "type photo, checked by eye 26 Dec"
+  },
+  "food_fruit_juice": {
+   "cell": "fruit_juice",
+   "reason": "type photo, checked by eye 26 Dec"
+  },
+  "food_capers": {
+   "cell": "capers",
+   "reason": "type photo, checked by eye 26 Dec"
+  },
+  "food_plant_milk": {
+   "cell": "plant_milk",
+   "reason": "type photo, checked by eye 26 Dec"
+  },
+  "food_biscuits": {
+   "cell": "biscuits",
+   "reason": "type photo, checked by eye 26 Dec"
+  },
+  "food_arancini": {
+   "cell": "arancini",
+   "reason": "type photo, checked by eye 26 Dec"
+  },
+  "food_spirits": {
+   "cell": "spirits",
+   "reason": "type photo, checked by eye 26 Dec"
+  },
+  "food_iced_tea": {
+   "cell": "iced_tea",
+   "reason": "type photo, checked by eye 26 Dec"
+  },
+  "food_poultry_pieces": {
+   "cell": "poultry_pieces",
+   "reason": "type photo, checked by eye 26 Dec"
+  },
+  "food_baby_food": {
+   "cell": "baby_food",
+   "reason": "type photo, checked by eye 26 Dec"
+  },
+  "food_pet_food": {
+   "cell": "pet_food",
+   "reason": "type photo, checked by eye 26 Dec"
   }
  }
 }
