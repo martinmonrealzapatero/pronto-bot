@@ -1415,7 +1415,8 @@
    ],
    "allergens": [
     "eggs",
-    "gluten"
+    "gluten",
+    "mustard"
    ],
    "steps": [
     "Pour boiling water over the couscous and peas, cover 5 minutes and fluff.",
@@ -1586,7 +1587,8 @@
     "halal"
    ],
    "allergens": [
-    "milk"
+    "milk",
+    "mustard"
    ],
    "steps": [
     "Boil the rice.",

@@ -182,7 +182,8 @@
    ],
    "allergens": [
     "celery",
-    "gluten"
+    "gluten",
+    "mustard"
    ],
    "steps": [
     "Brown the chicken pieces and onion in oil for 6 minutes and stir in the curry powder.",
@@ -621,6 +622,7 @@
     "crustaceans",
     "fish",
     "milk",
+    "mustard",
     "tree_nuts"
    ],
    "steps": [

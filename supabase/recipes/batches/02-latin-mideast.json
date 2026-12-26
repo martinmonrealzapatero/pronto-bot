@@ -1970,7 +1970,9 @@
     "halal",
     "kosher"
    ],
-   "allergens": [],
+   "allergens": [
+    "mustard"
+   ],
    "steps": [
     "Brown the chicken until cooked through; remove.",
     "Blend tomatoes, pepper and half the onion; fry the rest of the onion with tomato paste and spices.",
