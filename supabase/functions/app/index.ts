@@ -53,6 +53,7 @@ import { freezerDays, isSafetyFood, daysIfKept, lookUncertainty, RAW_MEAT_FISH, 
 import { hasLook, lookFor } from "../_shared/shelf-look.ts";
 import { readPackDate } from "../_shared/pack-date.ts";
 import { dishPhotos, type PhotoRecipe } from "../_shared/dish-photo.ts";
+import { gapsOf, recordGaps } from "../_shared/photo-gaps.ts";
 import { dishRoles } from "../_shared/dish-roles.ts";
 const EXPORTS_PER_DAY = 3;
 
@@ -669,10 +670,14 @@ Deno.serve(async (req) => {
         const noPhoto = await avoidedDishes(avoided);
         // An idea they can't have now is not shown; the others keep their numbers.
         const hidden = await avoidedNow(pid, opts, avoided);
-        const photos = dishPhotos(opts.map((o) => ({
+        const pictured = opts.map((o) => ({
           title: String(o.title ?? ""), kind: o.kind, base: o.base,
           words: [...(o.item_ids ?? []).map((id: string) => full.get(id) ?? ""), ...(o.to_buy ?? []).map((b: any) => String(b.item ?? ""))].join(" ; "),
-        })), (await photoBook()).filter((r) => !noPhoto.has(r.id)));
+        }));
+        const gallery = await photoBook();
+        const photos = dishPhotos(pictured, gallery.filter((r) => !noPhoto.has(r.id)));
+        // No photo that fits: noted without the dish's name or whose it was, so one gets made (photo-gaps.ts).
+        await recordGaps(sql, gapsOf(pictured.filter((_, i) => !hidden[i]), photos.filter((_, i) => !hidden[i]), gallery)).catch((e) => logError("photo gaps", e));
         // Each idea's job on the screen (dish-roles.ts): use it up, fastest, something new.
         const cooked = new Set((await sql`select lower(dish_name) as d from meal_log where participant_id = ${pid} and dish_name is not null`
           .catch(() => [] as any[])).map((r: any) => String(r.d)));

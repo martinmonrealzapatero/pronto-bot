@@ -2,7 +2,8 @@
 // A dish gets one of Martin's own photos when one honestly fits (26 Dec), against the real cookbook.
 import { readFileSync, readdirSync } from "node:fs";
 import { PHOTO_SEEN } from "../../supabase/functions/_shared/photo-seen.ts";
-import { dishPhotos } from "../../supabase/functions/_shared/dish-photo.ts";
+import { dishPhotos, needSeen, photoNeed } from "../../supabase/functions/_shared/dish-photo.ts";
+import { gapsOf } from "../../supabase/functions/_shared/photo-gaps.ts";
 const dir = new URL("../../supabase/recipes/batches/", import.meta.url);
 const R: any[] = readdirSync(dir).filter((f) => f.endsWith(".json")).flatMap((f) => JSON.parse(readFileSync(new URL(f, dir), "utf8")).recipes);
 let failed = 0;
@@ -26,6 +27,23 @@ for (const [t, k, w, want] of [
   ["Mushroom omelette", "omelette", "Eggs ; Mushrooms", "omelette_champignons_salade"], ["Spinach omelette", "omelette", "Eggs ; Spinach", "omelette_spinach_mozzarella"], ["Potato and onion tortilla", "omelette", "Eggs ; Potatoes ; Onion", "tortilla_espanola"],
   ["Tuna rice bowl with avocado", "bowl", "Tuna ; Rice ; Avocado ; Carrots", "korean_tuna_rice_bowl"], ["Prawn tacos", "tacos", "Tortillas ; Prawns ; Cabbage", "prawn_tacos"], ["Mushroom risotto", "risotto", "Rice ; Mushrooms", "risotto_funghi"],
 ]) ok(one(t, k, w) === want, `${t} → ${one(t, k, w)}`);
+
+// Words that used to be misread (26 Dec evening).
+ok(!sees(one("Pan-fried salmon steak", "fish_plate", "Salmon steak")).some((f) => ["beef_steak", "minced_beef"].includes(f)), "salmon steak never shows beef");
+ok(!sees(one("Bean burger", "burger", "Burger buns ; Beans")).some((f) => ["burger", "minced_beef"].includes(f)), "a bean burger never shows a beef one");
+ok(one("Creamy pumpkin soup", "soup", "Pumpkin ; Potatoes") !== null, "a pumpkin soup gets a pumpkin soup");
+ok(one("Toast with ricotta and pear", "toast", "Bread ; Ricotta ; Pear") !== "toast_avocado_feta", "ricotta toast isn't avocado toast");
+
+// Missing photos: what they must show, never the dish's own words.
+{
+  const secret = { title: "Grandma Rosa's nut-free halal fusilli with tuna", kind: "pasta", words: "Barilla Fusilli ; Rio Mare tuna in water" };
+  const [g] = gapsOf([secret], [null], R);
+  ok(g?.key === "need_pasta_short_plain_pasta_tuna_tin" && !/rosa|nut|halal|barilla|rio/i.test(JSON.stringify(g)), `a gap says only what to show: ${JSON.stringify(g)}`);
+  ok(gapsOf([{ title: "Mushroom risotto", kind: "risotto", words: "Rice ; Mushrooms" }], [null], R).length === 0, "no gap when the gallery has one (it was taken by another dish)");
+  ok(gapsOf([secret], [null], []).length === 0, "no gap when the cookbook didn't load");
+  const n = photoNeed(secret)!; PHOTO_SEEN.test_photo = needSeen(n);
+  ok(PHOTO_SEEN.test_photo.extra === true && PHOTO_SEEN.test_photo.form === "pasta", "a finished photo's description comes from the gap"); delete PHOTO_SEEN.test_photo;
+}
 
 // Rather none than a wrong one.
 for (const [t, k, w, why] of [
