@@ -49,7 +49,7 @@ import { beliefs, chanceOf, clearAskKeyboard, confirmGone, confirmHave, quickChe
 import { checkRounds, MAX_CHECK_ROUNDS } from "../_shared/check-rounds.ts";
 import { revive } from "../_shared/history.ts";
 import { nearDateDiscount } from "../_shared/shelf-life.ts";
-import { daysIfKept, lookUncertainty, RAW_MEAT_FISH, rowDays, shelfRow, uncertainty } from "../_shared/shelf-match.ts";
+import { freezerDays, isSafetyFood, daysIfKept, lookUncertainty, RAW_MEAT_FISH, rowDays, shelfRow, uncertainty } from "../_shared/shelf-match.ts";
 import { hasLook, lookFor } from "../_shared/shelf-look.ts";
 import { readPackDate } from "../_shared/pack-date.ts";
 import { dishPhotos, type PhotoRecipe } from "../_shared/dish-photo.ts";
@@ -187,7 +187,8 @@ async function kitchen(pid: string) {
     select i.id, i.name, i.food_group, i.storage, i.status, i.est_use_by::text as use_by, i.pack_count,
       coalesce(i.checked_at > now() - interval '24 hours', false) as checked_recently,
       i.frozen_at::date::text as frozen, i.shelf_life_source = 'pack_date' as from_label, i.is_staple,
-      i.units_left, i.raw_text, i.icon, i.price_eur, i.discount_eur,
+      i.units_left, i.raw_text, i.icon, i.price_eur, i.discount_eur, i.shelf_row, i.shelf_cat,
+      coalesce((i.frozen_at at time zone coalesce(p.time_zone, 'Europe/Rome'))::date = (now() at time zone coalesce(p.time_zone, 'Europe/Rome'))::date, false) as frozen_today,
       (i.est_use_by - (now() at time zone coalesce(p.time_zone, 'Europe/Rome'))::date)::int as days_left
     from items i join participants p on p.id = i.participant_id
     where i.participant_id = ${pid} and i.status <> 'gone'
@@ -200,6 +201,11 @@ async function kitchen(pid: string) {
     // Every fresh food shows a date, staples included (Martin, 17 November: piadina and bread had none).
     days_left: ["pantry", "drink"].includes(r.food_group) || r.storage === "freezer" ? null : r.days_left,
     from_label: !!r.from_label,
+    // A date about safety (use-by) or only quality (best before): the food sheet words a passed pack date by it.
+    safety: isSafetyFood(shelfRow(r.shelf_row), r.shelf_cat, r.food_group, r.storage),
+    // In the freezer: how many days it keeps there, when the table knows.
+    freezer_days: r.storage === "freezer" ? freezerDays(shelfRow(r.shelf_row), r.shelf_cat) : null,
+    frozen_today: r.frozen_today === true,
     // How sure Pronto is that it's still there (belief.ts): "unsure" gets a
     // small mark, "probably_gone" moves to "Check these first".
     // Confirmed by the person in the last day: Pronto takes their word (15 Dec).

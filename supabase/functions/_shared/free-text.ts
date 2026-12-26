@@ -584,7 +584,8 @@ async function markItems(pid: string, ids: string[], change: string) {
     update items set status = ${change === "low" ? "low" : "gone"},
       used_at = case when ${change} = 'gone' then now() else used_at end
     where participant_id = ${pid} and id = any(${ids}::uuid[])`;
-  if (change === "low") await moveOpenedToFridge(ids);
+  // Running low means it's open, so the opened date applies too (26 Dec).
+  if (change === "low") { await moveOpenedToFridge(ids); await shortenOnOpen(ids); }
 }
 
 // "We're out of milk", "low on eggs". A word that matches one product is

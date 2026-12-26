@@ -18,14 +18,16 @@ import { freezerTap } from "./freezer.ts";
 import { stockAnswer } from "./stock.ts";
 import { T } from "./texts.ts";
 
-export const KITCHEN_CHANGES = ["finished", "binned", "low", "opened", "froze", "took_out", "still_have"] as const;
+export const KITCHEN_CHANGES = ["finished", "binned", "low", "opened", "froze", "took_out", "still_have", "unopened", "unfroze"] as const;
 export type KitchenChange = (typeof KITCHEN_CHANGES)[number];
 
 // What each change is allowed on. Used by the app function before anything
 // is touched, and tested on its own.
 export function changeAllowed(change: string, item: { status: string; storage: string }): change is KitchenChange {
   if (!(KITCHEN_CHANGES as readonly string[]).includes(change) || item.status === "gone") return false;
-  if (change === "took_out") return item.storage === "freezer";
+  if (change === "took_out" || change === "unfroze") return item.storage === "freezer";
+  // A second tap on Opened takes it back (Martin, 26 Dec).
+  if (change === "unopened") return item.storage !== "freezer" && (item.status === "partly" || item.status === "low");
   if (change === "froze" || change === "opened") return item.storage !== "freezer";
   return true;
 }
@@ -60,19 +62,51 @@ export async function kitchenChange(p: P, chatId: number, itemId: string, change
   }
   if (change === "low") {
     await rememberItems(p.id, [it.id], { [it.id]: it.status }, "marked as running low");
-    await sql`update items set status = 'low' where id = ${it.id} and participant_id = ${p.id}`;
+    await sql`update items set status = 'low', opened_at = coalesce(opened_at, now()) where id = ${it.id} and participant_id = ${p.id}`;
     await moveOpenedToFridge([it.id]);
+    // Running low means it's open, so the opened date applies too (26 Dec).
+    await shortenOnOpen([it.id]);
     return sendMessage(chatId, T.fridgeLow(name));
   }
   if (change === "opened") {
+    // Kept so a second tap can put it back exactly as it was (no text, only the food's own state).
+    const [was] = await sql`select est_use_by::text as use_by, storage, food_group, shelf_life_source as source from items where id = ${it.id}`;
     await sql`update items set status = 'partly', opened_at = coalesce(opened_at, now()), checked_at = now()
       where id = ${it.id} and participant_id = ${p.id} and status = 'full'`;
     const moved = await moveOpenedToFridge([it.id]);
     await shortenOnOpen([it.id]);
+    const [now] = await sql`select est_use_by::text as use_by from items where id = ${it.id}`;
+    await logEvent(p.id, "opened_tap", { item: it.id, prev: was, to: now?.use_by ?? null } as any);
     await rememberItems(p.id, [it.id]);
     if (!moved.length) return sendMessage(chatId, T.openedNoted(name));
     const [r] = await sql`select est_use_by from items where id = ${it.id}`;
     return sendMessage(chatId, T.openedToFridge(name, byWhen(r.est_use_by, tz)));
+  }
+  // Opened by mistake: not opened again. Its date and place come back too,
+  // unless the person has set another date since.
+  if (change === "unopened") {
+    const [ev] = await sql`
+      select props from events where participant_id = ${p.id} and event = 'opened_tap' and props->>'item' = ${it.id}
+      order by at desc limit 1`;
+    await sql`update items set status = 'full', opened_at = null, est_left = null, checked_at = now()
+      where id = ${it.id} and participant_id = ${p.id}`;
+    const prev = ev?.props?.prev;
+    if (prev) {
+      await sql`update items set est_use_by = ${prev.use_by ?? null}, storage = ${prev.storage}, food_group = ${prev.food_group}, shelf_life_source = ${prev.source ?? null}
+        where id = ${it.id} and participant_id = ${p.id} and est_use_by is not distinct from ${ev.props.to ?? null}::date`;
+    }
+    return sendMessage(chatId, T.notOpened(name));
+  }
+  // Frozen by mistake: back where it was. Freezing never changes the date.
+  if (change === "unfroze") {
+    const [ev] = await sql`
+      select props from events where participant_id = ${p.id} and event = 'items_discussed' and props->>'action' = 'frozen' and props->'prev' ? ${it.id}
+      order by at desc limit 1`;
+    const back = ev?.props?.prev?.[it.id];
+    await sql`update items set storage = ${back && back !== "freezer" ? back : "fridge"}, frozen_at = null
+      where id = ${it.id} and participant_id = ${p.id}`;
+    await logEvent(p.id, "freeze_undone", { items: 1 });
+    return sendMessage(chatId, T.unfrozen(name));
   }
   // Freezing and defrosting keep their own rules and wording (freezer.ts).
   if (change === "froze") return freezerTap(p, chatId, `fz:f:${it.id}`);

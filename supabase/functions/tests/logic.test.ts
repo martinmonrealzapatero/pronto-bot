@@ -634,6 +634,13 @@ Deno.test("kitchen taps: only changes that fit the food", () => {
   assertEquals(changeAllowed("opened", frozen), false);
   assertEquals(changeAllowed("finished", { status: "gone", storage: "fridge" }), false);
   assertEquals(changeAllowed("delete everything", fridge), false);
+  // Taking back a tap on Opened or Froze (26 Dec).
+  assertEquals(changeAllowed("unopened", { status: "partly", storage: "fridge" }), true);
+  assertEquals(changeAllowed("unopened", { status: "low", storage: "fridge" }), true);
+  assertEquals(changeAllowed("unopened", fridge), false);
+  assertEquals(changeAllowed("unopened", { status: "partly", storage: "freezer" }), false);
+  assertEquals(changeAllowed("unfroze", frozen), true);
+  assertEquals(changeAllowed("unfroze", fridge), false);
 });
 
 Deno.test("app wording: nothing points to Telegram's buttons or commands", () => {

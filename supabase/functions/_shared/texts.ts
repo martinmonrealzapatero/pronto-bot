@@ -167,7 +167,7 @@ export const T = {
   whichOfGroup: (group: string) => `Which ${group} should I always leave out? A few words is fine.`,
   oldReceipt: (on: string, names: string) =>
     `⚠️ This receipt is from ${on}, so I've counted dates from then: ${names} may be past their date. Check them before eating, and when in doubt, throw it out.`,
-  unfrozen: (names: string) => `OK, the ${names} is back where it was, with its date as before.`,
+  unfrozen: (names: string) => `OK, the ${names} went back out of the freezer, with the same date as before.`,
   formCodeExpired: "Your sign-up link had expired, so I couldn't use that form. Send /start and I'll give you a new link.",
   ownerExpiredForm: (code: string) =>
     `A sign-up form came in with an expired code (${code}). I didn't save it and told them to send /start. Please delete that submission in Tally.`,
@@ -178,6 +178,7 @@ export const T = {
   notMeDone: "Thanks for telling me. I've cancelled that sign-up and let Martin know. If you'd like to join yourself, use the new link below.",
   openedToFridge: (name: string, by: string) => `Got it: the ${name} is open, so I've moved it to the fridge. Use it by ${by}.`,
   openedNoted: (name: string) => `Got it: the ${name} is open.`,
+  notOpened: (name: string) => `Got it: the ${name} isn't open yet.`,
   labelDate: (name: string, by: string) => `📅 ${name} · use by ${by} <i>(from the label)</i>`,
   labelMore: (names: string) => `Still to check: ${names}. Send ${names.includes(",") ? "those labels" : "that label"} too, or tap Skip.`,
   labelNotMatched: "I can see a food label, but I couldn't match its date to anything on your list. Send a receipt first, then the label.",

@@ -30,6 +30,10 @@ export type Item = {
   from_label: boolean;
   // Eggs: how many are left, one by one. null for other foods (counted in packs).
   units?: number | null;
+  // true: its pack date is about safety (use-by); false: only quality (best before).
+  safety?: boolean;
+  // In the freezer: days it keeps there (null: not known), and whether it went in today.
+  freezer_days?: number | null; frozen_today?: boolean;
   // The picture picked while reading the receipt (one of the bundled icons), or null.
   icon?: string | null;
   // How sure Pronto is that it's still there: "unsure" gets a "not sure?" note,
@@ -51,7 +55,7 @@ export type Week = {
   // Thrown away this week, kept apart from food used in time.
   binned?: number; binned_eur?: number; used_names?: string[]; binned_names?: string[];
 } | null;
-export type Change = "finished" | "binned" | "low" | "opened" | "froze" | "took_out" | "still_have";
+export type Change = "finished" | "binned" | "low" | "opened" | "froze" | "took_out" | "still_have" | "unopened" | "unfroze";
 
 export class SignedOut extends Error {}
 // The person left the pilot: everything is deleted and the account is closed.
