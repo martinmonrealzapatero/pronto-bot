@@ -7,6 +7,7 @@ import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-
 import { router, useFocusEffect } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Dish, lastAskFor, useDishes } from "../lib/dishes";
+import { takeArrival } from "../lib/arrival";
 import { DishPicture } from "../lib/DishPicture";
 import { track } from "../lib/track";
 import { Action, Busy, T, ring } from "../lib/ui";
@@ -37,7 +38,16 @@ export default function Dishes() {
   const starter = !!d.dishes?.starter || d.completing;
   // The saved copy may be from before the notification: look again, then ask.
   const [fresh, setFresh] = useState(false);
-  useFocusEffect(useCallback(() => { d.load().catch(() => {}).finally(() => setFresh(true)); return () => setFresh(false); }, []));
+  // Opened from a notification that named their foods (Martin, 26 Dec): straight to dishes with those.
+  const [retry, setRetry] = useState(false);
+  const fromFoods = () => { setRetry(false); return d.openNudge().then(() => {}, () => setRetry(true)); };
+  useFocusEffect(useCallback(() => {
+    // The app builds this screen twice while it starts: only the one on show may ask.
+    let here = true;
+    d.load().then(() => { if (here && takeArrival() === "ideas" && d.hasNudge()) return fromFoods(); })
+      .catch(() => {}).finally(() => { if (here) setFresh(true); });
+    return () => { here = false; setFresh(false); };
+  }, []));
   useEffect(() => { if (fresh && d.dishes?.starter && !d.completing && !d.completeError) d.complete(); }, [fresh, d.dishes?.starter]);
   const list = d.dishes?.options ?? [];
   const order = (d.dishes?.order ?? list.map((o) => o.n)).map((n) => list.find((o) => o.n === n)).filter(Boolean) as Dish[];
@@ -73,9 +83,9 @@ export default function Dishes() {
           </View>
 
           {!!d.busy && <View style={s.note}><Busy label={d.busy} on="cream" /></View>}
-          {!!d.error && <View style={s.note}><T style={{ color: color.danger }}>{d.error}</T></View>}
+          {!!d.error && <View style={[s.note, { gap: space(4) }]}><T style={{ color: color.danger }}>{d.error}</T>{retry && !d.busy && <Action kind="strong" label="Try again" onPress={fromFoods} />}</View>}
           {!!d.tip && !d.busy && <View style={s.note}><T kind="small">{d.tip}</T></View>}
-          {d.loaded && !list.length && !d.busy && (
+          {d.loaded && fresh && !list.length && !d.busy && !retry && (
             <View style={[s.note, { gap: space(4), alignItems: "center" }]}>
               <T style={{ textAlign: "center" }}>No ideas yet today. Tell Pronto what you feel like on Home.</T>
               <Action kind="strong" label="Back to Home" onPress={() => router.navigate("/")} />

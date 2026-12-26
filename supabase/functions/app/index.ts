@@ -36,7 +36,7 @@ import { weekLines, weekOff, weekSummary, rhythmLine } from "../_shared/week.ts"
 import { EmailMode, emailOn, modeOf, setEmailMode } from "../_shared/weekly-email.ts";
 import { planFor } from "../_shared/plan.ts";
 import { blocklist, isBlocked } from "../_shared/safety.ts";
-import { avoidedDishes, avoidedNow, latestSuggestionToday, minutesAsked, sendIdeas, tastesOf } from "../_shared/meals.ts";
+import { avoidedDishes, avoidedNow, latestSuggestionToday, minutesAsked, pendingNudge, sendIdeas, tastesOf } from "../_shared/meals.ts";
 import { quickMinutes } from "../_shared/scoring.ts";
 import { T } from "../_shared/texts.ts";
 import { needOf, needsCare } from "../_shared/feeling.ts";
@@ -577,7 +577,7 @@ Deno.serve(async (req) => {
         // Home for anything for the same meal does too, so the dish they came for is there.
         const latest = ask ? await latestSuggestionToday(pid, tz) : null;
         const meal = ask && ["lunch_today", "tonight"].includes(String(ask.when)) ? (ask.when === "lunch_today" ? "lunch" : "dinner") : null;
-        const wantsMore = !!ask && !!latest && (ask.complete === true || (ask.more !== true && String(ask.mood) === "any" && !!meal));
+        const wantsMore = !!ask && ask.nudge !== true && !!latest && (ask.complete === true || (ask.more !== true && String(ask.mood) === "any" && !!meal));
         const [starter] = wantsMore ? await sql`update suggestions set options = jsonb_set(options, '{0,starter}', 'false')
           where id = ${latest} and options->0->>'starter' = 'true' and jsonb_array_length(options) = 1 and tapped_at is null
             and (${ask!.complete === true} or slot = ${meal ?? "dinner"}) returning id, slot, servings, options` : [];
@@ -594,6 +594,24 @@ Deno.serve(async (req) => {
             // One message for this meal in the chat, not two.
             await quiet(pid, before);
           } catch (e) { await undo(); throw e; }
+        } else if (ask?.nudge === true) {
+          // Opened from a notification that named their foods (Martin, 26 Dec): dishes with those,
+          // once per notification. Already used or replaced by other dishes: those are shown.
+          const nudge = await pendingNudge(pid, tz);
+          if (nudge) {
+            const [{ n }] = await sql`select count(*)::int as n from events where participant_id = ${pid} and event = 'app_dishes_asked' and at > now() - interval '1 day'`;
+            if (n >= 10) return json({ error: "That's a lot of ideas for one day. Try again tomorrow, or ask Pronto in the chat." }, 429);
+            const [mine] = await sql`update events set props = props || '{"opened": true}'::jsonb where id = ${nudge.id} and not props ? 'opened' returning id`;
+            if (mine) {
+              const undo = () => sql`update events set props = props - 'opened' where id = ${nudge.id}`;
+              await logEvent(pid, "app_dishes_asked", { when: nudge.slot === "lunch" ? "lunch_today" : "tonight", mood: "any", nudge: true });
+              try {
+                const out = await inAppRequest(() => sendIdeas(p as any, nudge.slot, { mood: "anything", foods: nudge.foods.map((f) => f.id) }));
+                newIds = out.newIds;
+                if (!out.result) { await undo(); return json({ error: "Pronto couldn't find dishes with those right now. Try again in a moment." }, 503); }
+              } catch (e) { await undo(); throw e; }
+            }
+          }
         } else if (ask && ask.complete !== true) {
           const [{ n }] = await sql`select count(*)::int as n from events where participant_id = ${pid} and event = 'app_dishes_asked' and at > now() - interval '1 day'`;
           // Cost limit (Martin, 21 Dec): 10 requests a day, new rounds included.
@@ -632,7 +650,9 @@ Deno.serve(async (req) => {
           newIds = out.newIds;
         }
         const sid = await latestSuggestionToday(pid, tz);
-        if (!sid) return json({ dishes: null, feed: newIds.length ? await feed(pid, newIds) : [] });
+        // Waiting to be opened from its notification: the ideas screen says which foods it is about.
+        const waiting = ask ? null : (await pendingNudge(pid, tz).catch(() => null))?.foods.map((f) => f.name) ?? null;
+        if (!sid) return json({ dishes: null, nudge: waiting, feed: newIds.length ? await feed(pid, newIds) : [] });
         const [s] = await sql`select id, slot, servings, options, tapped_option, outcome, sent_at from suggestions where id = ${sid}`;
         const opts = (s.options ?? []) as any[];
         const ids = [...new Set(opts.flatMap((o) => o.item_ids ?? []))];
@@ -670,6 +690,7 @@ Deno.serve(async (req) => {
         return json({
           feed: newIds.length ? await feed(pid, newIds) : [],
           // Shown once above the dishes, never stored (feeling.ts).
+          nudge: waiting,
           tip: ask && needOf(String(ask.mood) === "custom" ? String(ask.text ?? "") : "") ? T.gentleLead : null,
           dishes: {
             // Only the notification's dish so far: the ideas screen asks for two more when it opens.

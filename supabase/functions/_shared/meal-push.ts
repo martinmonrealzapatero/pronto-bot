@@ -83,19 +83,19 @@ const NEED: Style[] = [
 // No dish at all. a and b are foods of theirs.
 type F = { a: string; b: string; many: boolean; loved: string; date: string; meal: string };
 const LOW: { key: string; on: "pair" | "one" | "loved" | "shop"; ask?: boolean; make: (f: F) => [string, string] }[] = [
-  { key: "pairmove", on: "pair", make: (f) => [`${cap(f.a)} + ${f.b}: your move ♟️`, `Tell Pronto your mood and ${f.meal} is sorted.`] },
-  { key: "pairchef", on: "pair", make: (f) => [`${cap(f.a)} and ${f.b} walk into a pan… 🍳`, `Ask Pronto what they make for ${f.meal}.`] },
-  { key: "pairteam", on: "pair", make: (f) => [`${cap(f.meal)} is in the cupboard 🚪`, `Your ${f.a} and ${f.b} make a good team. Ask Pronto for ideas.`] },
-  { key: "pairbeat", on: "pair", make: (f) => [`Two things and a pan 🍳`, `Your ${f.a} and ${f.b} are all it takes to start ${f.meal}.`] },
-  { key: "pairstill", on: "pair", ask: true, make: (f) => [`Still got the ${f.a} and ${f.b}? 👀`, `Ask Pronto what they could be for ${f.meal}.`] },
-  { key: "pairif", on: "pair", ask: true, make: (f) => [`${cap(f.meal)} from what's left? 🍳`, `If the ${f.a} and ${f.b} are still there, Pronto has ideas.`] },
+  { key: "pairmove", on: "pair", make: (f) => [`${cap(f.a)} + ${f.b}: your move ♟️`, `Tap for ${f.meal} ideas with both.`] },
+  { key: "pairchef", on: "pair", make: (f) => [`${cap(f.a)} and ${f.b} walk into a pan… 🍳`, `Tap to see what they make for ${f.meal}.`] },
+  { key: "pairteam", on: "pair", make: (f) => [`${cap(f.meal)} is in the cupboard 🚪`, `Your ${f.a} and ${f.b} make a good team. Tap for dishes.`] },
+  { key: "pairbeat", on: "pair", make: (f) => [`Two things and a pan 🍳`, `Your ${f.a} and ${f.b} are a good start. Tap for ${f.meal} ideas.`] },
+  { key: "pairstill", on: "pair", ask: true, make: (f) => [`Still got the ${f.a} and ${f.b}? 👀`, `Tap for ${f.meal} ideas with both.`] },
+  { key: "pairif", on: "pair", ask: true, make: (f) => [`${cap(f.meal)} from what's left? 🍳`, `If the ${f.a} and ${f.b} are still there, tap for dishes.`] },
   { key: "pairroll", on: "pair", ask: true, make: (f) => ["Quick roll call 🙋", `${cap(f.a)}? ${cap(f.b)}? If they're here, so is ${f.meal}.`] },
-  { key: "onewaiting", on: "one", make: (f) => [`Your ${f.a} ${f.many ? "are" : "is"} on standby 🫡`, `Ask Pronto what ${f.many ? "they" : "it"} could be for ${f.meal}.`] },
-  { key: "onestar", on: "one", make: (f) => [`Tonight's star: ${f.a} ⭐`.replace("Tonight's", f.meal === "lunch" ? "Lunch's" : "Tonight's"), "Ask Pronto for the supporting cast."] },
-  { key: "oneenough", on: "one", make: (f) => ["One food is a start 🌱", `Ask Pronto where your ${f.a} can go.`] },
-  { key: "onestill", on: "one", ask: true, make: (f) => [`Still got the ${f.a}? 👀`, `Ask Pronto what ${f.many ? "they" : "it"} could be for ${f.meal}.`] },
+  { key: "onewaiting", on: "one", make: (f) => [`Your ${f.a} ${f.many ? "are" : "is"} on standby 🫡`, `Tap to see what ${f.many ? "they" : "it"} could be for ${f.meal}.`] },
+  { key: "onestar", on: "one", make: (f) => [`Tonight's star: ${f.a} ⭐`.replace("Tonight's", f.meal === "lunch" ? "Lunch's" : "Tonight's"), "Tap for the supporting cast."] },
+  { key: "oneenough", on: "one", make: (f) => ["One food is a start 🌱", `Tap to see where your ${f.a} can go.`] },
+  { key: "onestill", on: "one", ask: true, make: (f) => [`Still got the ${f.a}? 👀`, `Tap to see what ${f.many ? "they" : "it"} could be for ${f.meal}.`] },
   { key: "oneif", on: "one", ask: true, make: (f) => [`${cap(f.meal)} idea, one condition ☝️`, `The ${f.a} ${f.many ? "have" : "has"} to still be there. ${f.many ? "Are they" : "Is it"}?`] },
-  { key: "oneroll", on: "one", ask: true, make: (f) => ["Quick roll call 🙋", `${cap(f.a)}, still here? Then Pronto can start on ${f.meal}.`] },
+  { key: "oneroll", on: "one", ask: true, make: (f) => ["Quick roll call 🙋", `${cap(f.a)}, still here? Then tap for ${f.meal} ideas.`] },
   { key: "missed", on: "loved", make: (f) => [`Missing your ${f.loved}? 💚`, "It's one of your favourites. Worth a spot on the next shopping list."] },
   { key: "comeback", on: "loved", make: (f) => ["A favourite is due a comeback 🎤", `${cap(f.loved)}. One for your next shop?`] },
   { key: "shopped", on: "shop", make: (f) => ["Been shopping lately? 🛒", `Your last receipt here is from ${f.date}. Add a new one for new dishes.`] },
@@ -110,6 +110,9 @@ const NUDGE_FOOD: Style[] = [
   { key: "anyplans", group: "today", make: (v) => [`Any plans for the ${v.t}? 👀`, "Best used today. Pronto has ideas."] },
   { key: "ticking", group: "today", make: (v) => [`Tick tock, ${v.t} ⏰`, "Best used today. Tap for ideas."] },
 ];
+
+// The styles that name foods of theirs: tapping one opens dishes with those foods.
+export const FOOD_STYLES = [...LOW.filter((s) => s.on === "pair" || s.on === "one"), ...NUDGE_FOOD].map((s) => s.key);
 
 // Words that stay capital inside a sentence.
 const PROPER = /^(Thai|Yu|Khai|Greek|Spanish|Turkish|Italian|French|Caribbean|Ethiopian|Mexican|Korean|Japanese|Chinese|Vietnamese|Indian|South|North|Moroccan|Persian|Georgian|Lebanese|German|Irish|British|Swedish|Danish|Hungarian|Polish|Peruvian|Brazilian|Argentinian|Portuguese|Indonesian|Filipino|Middle|West|Tuscan|Roman|Sicilian|Milanese|American|Cajun|Swiss|Austrian|Scottish|Welsh|Russian|Ukrainian|Catalan|Basque|Tex|Hainanese|Cantonese|Massaman|Caesar|Waldorf|Provençal|Ligurian|Neapolitan|Belgian|Norwegian|Finnish|Dutch|Cuban|Jamaican|Senegalese|Ghanaian|Nigerian|Tunisian|Egyptian|Syrian|Palestinian|Israeli|Afghan)\b/;

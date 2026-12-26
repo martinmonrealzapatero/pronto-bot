@@ -17,7 +17,7 @@ import { defrostCandidate } from "./freezer.ts";
 import { T } from "./texts.ts";
 import { allergenWords, blocklist, isBlocked, littleHeat } from "./safety.ts";
 import { HOT_POINTS, isHot } from "./dislikes.ts";
-import { foodWord, mealPush, SHOP_STYLES, type PushDish } from "./meal-push.ts";
+import { FOOD_STYLES, foodWord, mealPush, SHOP_STYLES, type PushDish } from "./meal-push.ts";
 import { closest, pairOf, plainFood, tierOf } from "./starter-pick.ts";
 import { quickTastePoints, withTastes, type Tastes } from "./quick-taste.ts";
 import { decrypt } from "./crypto.ts";
@@ -169,6 +169,8 @@ export async function sendIdeas(
     mood?: "anything" | "quick" | "light" | "custom";
     // The dish of the notification they opened: it stays first and two more join it (24 Dec).
     complete?: { id: string; first: Option };
+    // The foods a notification named (26 Dec): dishes with those, made when it is opened.
+    foods?: string[];
   } = {},
 ): Promise<boolean> {
   const chatId = p.telegram_chat_id;
@@ -220,7 +222,7 @@ export async function sendIdeas(
   // A food the person names ("what can I cook with the rocket?") is always
   // offered, hedged if Pronto is unsure (UI round 4: rocket was left out).
   const asked = (opts.request ?? "").toLowerCase();
-  const askedFor = asked ? known.filter((i) => asksFor(asked, i.name)) : [];
+  const askedFor = asked ? known.filter((i) => asksFor(asked, i.name)) : opts.foods?.length ? known.filter((i) => opts.foods!.includes(i.id)) : [];
   // A frozen food they ask for ("a quick recipe with the shrimp") is used too,
   // as if defrosted, and the message asks if it is (Martin, 17 Nov). Same
   // allergy and diet filter in code as every other food.
@@ -366,7 +368,7 @@ export async function sendIdeas(
     opts.request ? `Request (the brief: every meal meets all of it): ${opts.request}` : "",
     feltNeed ? `What that means for the food (this comes before variety, creativity and using food up): ${BRIEF[feltNeed]}` : "",
     refused.length ? `They don't want: ${refused.join(", ")}. No idea may contain it, not even as a small side; this beats the plan.` : "",
-    askedFor.length ? `They asked about ${askedFor.map((i) => shortName(i.name).toLowerCase()).join(", ")}: every idea uses at least one of these (list it in item_ids), not all of them.` : "",
+    askedFor.length ? `They asked about ${askedFor.map((i) => shortName(i.name).toLowerCase()).join(", ")}: every idea uses at least one of these (list it in item_ids), ${opts.foods && askedFor.length > 1 ? "and at least 4 ideas use both, as different kinds of dish (for example a pasta, a salad, a soup). Simple dishes are fine" : "not all of them"}.` : "",
     opts.longer ? "They have more time today: dishes that take longer (oven, slow-cooked, homemade) are welcome." : "",
     keep ? `Already chosen: ${keep.title} (${(keep.kind ?? "dish").replace(/_/g, " ")}). Suggest different kinds of dish to go next to it.` : "",
     opts.avoid?.length ? `Do not suggest these dishes again: ${opts.avoid.join(", ")}.` : "",
@@ -431,7 +433,8 @@ export async function sendIdeas(
   // oats" as 1 and 2). Same name, or the same set of foods, counts as the same.
   const seen = new Set<string>();
   options = options.filter((o: any) => {
-    const keys = [String(o.title ?? "").toLowerCase().trim(), [...(o.item_ids ?? [])].map((x: unknown) => String(x).toLowerCase()).sort().join("|")];
+    // Asked for two foods, a pasta and a salad with both are different dishes (26 Dec).
+    const keys = [String(o.title ?? "").toLowerCase().trim(), [...(o.item_ids ?? [])].map((x: unknown) => String(x).toLowerCase()).sort().join("|") + (opts.foods ? `|${o.kind ?? ""}` : "")];
     if (keys.some((k) => k && seen.has(k))) return false;
     keys.forEach((k) => k && seen.add(k));
     return true;
@@ -450,6 +453,15 @@ export async function sendIdeas(
     const others = keep ? cands.filter((x) => !sameDish(x, keep)) : cands;
     const unlike = keep ? others.filter((x) => x.kind !== keep.kind) : others;
     res = choose(unlike.length >= 2 ? unlike : others, ctx, keep ? 2 : 3, scoring);
+    // They came for these two foods: dishes with both go first, the rest only fill up to three.
+    if (opts.foods && askedFor.length > 1) {
+      const both = others.filter((x) => askedFor.every((f) => x.item_ids.includes(f.id)));
+      const a = both.length ? choose(both, ctx, 3, scoring) : null;
+      if (a?.picked.length) {
+        const left = 3 - a.picked.length, rest = others.filter((x) => !both.includes(x));
+        res = { ...res, picked: [...a.picked, ...(left && rest.length ? choose(rest, ctx, left, scoring).picked : [])] };
+      }
+    }
   } catch (e) {
     logError("scoring", e);
     res = { picked: cands.filter((x) => x.minutes <= minutes).slice(0, keep ? 2 : 3).map((x) => ({ ...x, score: 0, usesToday: false })), dropped: [] };
@@ -494,6 +506,22 @@ export async function tastesOf(pid: string): Promise<Tastes> {
     const [r] = await sql`select tastes from participants where id = ${pid}`;
     return JSON.parse((await decrypt(r?.tastes)) ?? "{}");
   } catch (e) { logError("tastes", e); return {}; }
+}
+
+// Today's notification about foods of theirs ("Fusilli + tuna"), while nothing was made from it
+// and no other dishes came after it (Martin, 26 Dec). names: only the foods still there.
+export async function pendingNudge(pid: string, tz: string): Promise<{ id: string; slot: "lunch" | "dinner"; foods: { id: string; name: string }[] } | null> {
+  const [e] = await sql`select id, props, at from events where participant_id = ${pid} and event = 'ideas_nudge'
+    and (at at time zone ${tz})::date = (now() at time zone ${tz})::date order by at desc limit 1`;
+  if (!e?.props?.items || e.props.opened) return null;
+  const [later] = await sql`select 1 from suggestions where participant_id = ${pid} and sent_at > ${e.at} limit 1`;
+  if (later) return null;
+  const ids = String(e.props.items).split(",");
+  const rows = await sql`select id, name from items where participant_id = ${pid} and id = any(${ids}::uuid[]) and status <> 'gone'`;
+  const foods = ids.flatMap((id) => rows.filter((r) => r.id === id)).map((r) => ({ id: String(r.id), name: foodWord(shortName(r.name)) }));
+  // A lunch notification opened in the evening is about dinner now (as Home's buttons, 16:30).
+  const now = new Intl.DateTimeFormat("en-GB", { timeZone: tz, hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date());
+  return foods.length ? { id: String(e.id), slot: e.props.slot === "lunch" && now < "16:30" ? "lunch" : "dinner", foods } : null;
 }
 
 // The dish of the lunch or dinner notification (Martin, 24 Dec): the best cookbook dish for
@@ -552,8 +580,10 @@ async function sendStarter(p: P, slot: Slot, servings: number, tz: string, o: {
     } });
     if (!n) return false;
     const shop = SHOP_STYLES.includes(n.style);
-    await logEvent(p.id, "ideas_nudge", { slot, style: n.style });
-    await withPush({ kind: "ideas", title: n.title, body: n.body, style: n.style, url: shop ? "/fridge" : "/" }, () => sendMessage(p.telegram_chat_id, `<b>${escapeHtml(n.title)}</b>\n${escapeHtml(n.body)}`, undefined, true));
+    // The foods it named: opening it makes dishes with them (nudgeFoods), and not before.
+    const named = FOOD_STYLES.includes(n.style) ? (ask.today.length ? o.today.slice(0, 1) : pair) : [];
+    await logEvent(p.id, "ideas_nudge", { slot, style: n.style, ...(named.length ? { items: named.map((i) => i.id).join(",") } : {}) });
+    await withPush({ kind: "ideas", title: n.title, body: n.body, style: n.style, url: shop ? "/fridge" : named.length ? "/dishes" : "/" }, () => sendMessage(p.telegram_chat_id, `<b>${escapeHtml(n.title)}</b>\n${escapeHtml(n.body)}`, undefined, true));
     return true;
   }
   const byDate = [...best.used].filter((i) => !i.is_staple).sort((a, b) =>
