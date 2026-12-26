@@ -6,7 +6,7 @@ import { AccessibilityInfo, Animated, PanResponder, Pressable, StyleSheet, Text,
 import { Item } from "./api";
 import { track } from "./track";
 import { ring } from "./ui";
-import { font, web } from "./theme";
+import { color, font, web } from "./theme";
 
 export type Gone = "finished" | "binned";
 const ONE = 88, OPEN = ONE * 2; // px per choice
@@ -88,7 +88,7 @@ export function SwipeRow({ item, onGone, children, tint, hint = false, corner = 
     return (
       <Pressable accessibilityRole="button" accessibilityLabel={`${label}: ${item.name}`} onPress={() => act(what)}
         {...({ tabIndex: open ? 0 : -1 } as any)}
-        style={({ pressed, focused }: any) => [s.choice, { backgroundColor: what === "finished" ? "#0F5C36" : "#56645C" }, pressed && { opacity: 0.85 }, ring(focused)]}>
+        style={({ pressed, focused }: any) => [s.choice, { backgroundColor: what === "finished" ? "#0F5C36" : color.danger }, pressed && { opacity: 0.85 }, ring(focused)]}>
         {what === "finished" ? <Text style={s.tick} importantForAccessibility="no">✓</Text> : <Bin />}
         <Text style={s.word} numberOfLines={1}>{label}</Text>
       </Pressable>
