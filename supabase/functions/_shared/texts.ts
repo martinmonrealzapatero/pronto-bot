@@ -197,7 +197,7 @@ export const T = {
   lunchCheck: "🥪 Did you have lunch at home today? If you cooked, tell me in a few words what you had (for example \"pasta with pesto\"), and I'll update your fridge.",
   stopAsking: "Stop asking",
   lunchStopped: "OK, I won't ask about lunch again. You can still tell me any time what you ate.",
-  foodAdded: (name: string, by: string) => `➕ Added ${name} to your list (use by ${by}, estimated: check the pack).`,
+  foodAdded: (name: string, by: string) => by ? `➕ Added ${name} to your list (use by ${by}, estimated: check the pack).` : `➕ Added ${name} to your list.`,
   alreadyListed: (names: string) => `Already on your list: ${names}.`,
   foodsAdded: (names: string) => `➕ On your list now: ${names}. Their dates are my estimates: check the packs.`,
   typedRaw: (names: string, old: boolean) => `⚠ Check the date on the pack of the ${names} before you cook ${/ and the |s$/.test(names) ? "them" : "it"}, and tell me the date. ${old ? "Until then I leave it out of your dinners." : "Until then I count on today only."}`,
@@ -281,6 +281,7 @@ export const T = {
   },
   // Dinner from foods they typed while the list is empty (typed-dinner.ts).
   typedNothing: "I have no dinner idea for that right now. Tell me 3 or 4 foods you have, and I'll try again.",
+  typedDate: "Check the date on each pack first, and leave out anything past it.",
   typedAllAvoided: "I leave out everything on your avoid list, and then nothing was left. Tell me 3 or 4 other foods you have, and I'll suggest dinner.",
   typedLeftOut: "I left out what's on your avoid list.",
   cookThrough: "Cook meat, fish and eggs all the way through.",

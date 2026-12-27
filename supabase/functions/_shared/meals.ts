@@ -20,6 +20,7 @@ import { HOT_POINTS, isHot } from "./dislikes.ts";
 import { FOOD_STYLES, foodWord, mealPush, SHOP_STYLES, type PushDish } from "./meal-push.ts";
 import { closest, pairOf, plainFood, tierOf } from "./starter-pick.ts";
 import { namesLimit } from "./limits.ts";
+import { saidLimits } from "./typed-foods.ts";
 import { quickTastePoints, withTastes, type Tastes } from "./quick-taste.ts";
 import { decrypt } from "./crypto.ts";
 import { portionsLeft, recipeUses, stockQuestion, useUp } from "./stock.ts";
@@ -208,7 +209,8 @@ export async function sendIdeas(
       and (i.est_use_by is null or i.est_use_by >= (now() at time zone ${tz})::date
            or i.food_group in ('pantry', 'drink'))
     order by i.est_use_by nulls last`;
-  const blocked = await blocklist(p.id);
+  // Their own avoid list, and what someone at the table can't have according to this request.
+  const blocked = [...await blocklist(p.id), ...saidLimits(opts.request ?? "")];
   // Meals they saved as favourites: ideas lean towards them (Martin, 18 Nov).
   const saved: string[] = (await sql`
     select dish_name, max(logged_at) as at from meal_log where participant_id = ${p.id} and favourite and dish_name is not null

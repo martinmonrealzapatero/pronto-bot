@@ -10,7 +10,7 @@ import { sendMessage } from "./telegram.ts";
 import { logEvent } from "./events.ts";
 import { type Blocklist, blocklist } from "./safety.ts";
 import { verdictOf } from "./open-reply.ts";
-import { LEFTOVER, needsCooking, tooOld, withoutAvoided } from "./typed-foods.ts";
+import { daysPast, LEFTOVER, needsCooking, saidLimits, saysDate, tooOld, withoutAvoided } from "./typed-foods.ts";
 import { T } from "./texts.ts";
 
 export type TypedDinner = { title: string; foods: string[]; how: string };
@@ -21,7 +21,9 @@ Someone's food list is empty, and they typed foods they have at home. Suggest on
 - Use only the foods they typed, plus salt, pepper, oil and water. Never name or suggest any other food, not even as an option.
 - Meat, fish and eggs are always fully cooked: never raw, runny, soft-boiled or pink.
 - title: a short plain dish name. foods: every food the dish uses. how: how to make it in 2 or 3 short, plain sentences, with rough times.
-- Foods they avoid were already taken out of their words, so a sentence about an allergy can look cut off. Make the dinner from the foods that are left. If they name a food they can't or don't want to eat, never use it.
+- Their own avoid list was already taken out of their words, so a sentence can look cut off. Make the dinner from the foods that are left.
+- If their words say that they or anyone eating (a child, a guest, a partner) can't have a food, is allergic or follows a diet, that food and everything made from it stays out of every meal, also when it is among the foods they typed.
+- A food they say is past its date, or has been open or cooked for more than two days, stays out too.
 - If you see no foods in their words, or nothing can be made of them, return no meals.`;
 
 const SCHEMA = {
@@ -60,24 +62,27 @@ export async function listIsEmpty(pid: string): Promise<boolean> {
 }
 
 export async function dinnerFromTyped(p: { id: string }, chatId: number, text: string, slot = "dinner") {
-  const avoid = await blocklist(p.id);
-  const typed = withoutAvoided(text, avoid);
+  const mine = await blocklist(p.id);
+  const typed = withoutAvoided(text, mine);
+  // What someone else at the table can't have, from the same words, is kept in code as well.
+  const avoid = [...mine, ...saidLimits(text)];
   if (!typed.text) {
     await logEvent(p.id, "typed_foods", { outcome: "all_avoided" });
     return sendMessage(chatId, T.typedAllAvoided);
   }
   // Something old in it ("ham that expired last week"): no dinner until they checked the packs (independent check, 27 Dec).
-  if (tooOld(text)) {
+  const [z] = await sql`select (now() at time zone coalesce(time_zone, 'Europe/Rome'))::date::text as d from participants where id = ${p.id}`;
+  if (tooOld(text) || (/\b(?:cooked|opened|open|made|left)\b/i.test(text) && daysPast(text, new Date(`${z.d}T12:00:00Z`).getUTCDay()))) {
     await logEvent(p.id, "typed_foods", { outcome: "old" });
     return sendMessage(chatId, T.typedOld);
   }
   const { main } = await models();
   const answer = await askJson<{ meals: TypedDinner[] }>({
     purpose: "free_text", model: main, system: SYSTEM, schema: SCHEMA,
-    user: `Meal: ${slot}\nWhat they typed: ${typed.text}`,
+    user: `Today is ${z.d}. Meal: ${slot}\nWhat they typed: ${typed.text}`,
     effort: "low", maxTokens: 1500, participantId: p.id,
   }).catch(() => null);
   const meals = safeDinners(answer?.meals ?? [], avoid);
   await logEvent(p.id, "typed_foods", { outcome: meals.length ? "ok" : "none", returned: answer?.meals?.length ?? 0, shown: meals.length });
-  return sendMessage(chatId, [typedReply(meals, typed.leftOut), meals.length && LEFTOVER.test(text) ? T.leftovers : ""].filter(Boolean).join("\n\n"));
+  return sendMessage(chatId, [typedReply(meals, typed.leftOut), meals.length && LEFTOVER.test(text) ? T.leftovers : "", meals.length && saysDate(text) ? T.typedDate : ""].filter(Boolean).join("\n\n"));
 }

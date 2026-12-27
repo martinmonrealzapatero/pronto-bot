@@ -18,7 +18,7 @@ import { logEvent } from "./events.ts";
 import { clearAskKeyboard, confirmHave, missingKeyboard, quickCheck, repairKeyboard } from "./belief.ts";
 import { cutText, T } from "./texts.ts";
 import { dinnerFromTyped, listIsEmpty } from "./typed-dinner.ts";
-import { countFoods, daysPast, hasWish, LEFTOVER, namesFoods, namesLimit, notFresh, saysDate, saysPackDate, staysDry, saysOld, saysTheyHave, tooOld, typedNames } from "./typed-foods.ts";
+import { countFoods, daysPast, hasWish, LEFTOVER, namesFoods, namesLimit, notFresh, partAbout, saysDate, saysPackDate, staysDry, saysOld, saysTheyHave, tooOld, typedNames } from "./typed-foods.ts";
 import { openOneTap, applyOneTap, processReceipt } from "./receipt-flow.ts";
 import { moveOpenedToFridge } from "./opened.ts";
 import { binnedFoods, isOpened, openedFoods } from "./verbs.ts";
@@ -832,8 +832,8 @@ async function addFoods(p: Participant, foods: { name: string; count?: number; d
   const sorted = await askJson<{ foods: { name: string; food_group: string; storage: string; state?: string }[] }>({
     purpose: "classify", model: small,
     system: "For each food, give a short plain English name (at most 4 words), its food group and where it is kept. If in doubt, the fridge. Fresh pasta, meat, dairy and anything chilled go in the fridge. " +
-      "state is what their message says about that food. cooked: already cooked, made at home, left over from a meal or a takeaway, or defrosted (\"rice I made yesterday\", \"rice from last night\", \"rice and beans cooked on Monday\": both). " +
-      "opened: its pack, tin, jar or bottle is open, started or partly used (\"half a tin of tuna\", \"the rest of the passata\"). new: everything else. " +
+      "state is what their message says about that food. cooked: already cooked, made at home, left over from a meal or a takeaway, or defrosted (\"rice I made yesterday\", \"rice from last night\", \"the pasta we had for dinner yesterday\", \"rice and beans cooked on Monday\": both). " +
+      "opened: its pack, tin, jar or bottle is open, started or partly used (\"half a tin of tuna\", \"the rest of the passata\", \"some cream left\", \"a cut avocado\"). new: everything else. " +
       "A product as sold in a shop is new, also when its name has such a word: cooked ham, prosciutto cotto, baked beans, roasted nuts, panna cotta. So is an amount bought: half a dozen eggs, half a kilo of tomatoes. " +
       "Give exactly one answer for each food, in the same order.",
     user: `${said ? `Their message: ${said.slice(0, 600)}\n\nFoods:\n` : ""}${foods.map((f) => f.name).join("\n")}`, schema: ADD_SCHEMA, effort: "low", maxTokens: 1500, participantId: p.id,
@@ -856,13 +856,14 @@ async function addFoods(p: Participant, foods: { name: string; count?: number; d
     }
     const pack = /^\d{4}-\d{2}-\d{2}$/.test(foods[n]?.date ?? "") && Math.abs(new Date(`${foods[n].date}T12:00:00Z`).getTime() - Date.now()) < 400 * 86400000 ? foods[n].date! : null;
     const keeps = ["pantry", "drink"].includes(f.food_group) || f.storage === "freezer";
-    const old = !keeps && ((f.food_group === "raw_meat" ? saysOld(said) : tooOld(said))
-      || (state !== null && daysPast(said, new Date(new Date().toLocaleString("en-US", { timeZone: p.time_zone ?? "Europe/Rome" })).getDay())));
-    const unknown = !keeps && (old || state !== null || saysDate(said) || (f.food_group === "raw_meat" && !r) || LEFTOVER.test(`${f.name} ${foods[n]?.name ?? ""}`) || (f.food_group === "chilled_ready" && LEFTOVER.test(said)));
+    const part = partAbout(said, typedAs);
+    const old = !keeps && ((f.food_group === "raw_meat" ? saysOld(part) : tooOld(part))
+      || (state !== null && daysPast(part, new Date(new Date().toLocaleString("en-US", { timeZone: p.time_zone ?? "Europe/Rome" })).getDay())));
+    const unknown = !keeps && (old || state !== null || saysDate(part) || (f.food_group === "raw_meat" && !r) || LEFTOVER.test(`${f.name} ; ${foods[n]?.name ?? ""}`) || (f.food_group === "chilled_ready" && LEFTOVER.test(part)));
     const usual = unknown ? (old ? -1 : 0) : SHELF_DAYS[f.food_group] ?? 3;
     // A date they read from the pack counts, unless it's open or cooked. Any other date can only make it shorter.
     const left = pack ? Math.round((Date.parse(pack) - Date.parse(new Date().toISOString().slice(0, 10))) / 86400000) : null;
-    const packed = left !== null && saysPackDate(said) && state === null && !LEFTOVER.test(said);
+    const packed = left !== null && saysPackDate(part) && state === null && !LEFTOVER.test(part);
     const days = left === null ? usual : packed ? left : Math.min(left, usual);
     if (unknown && !packed) raw.push(f.name.toLowerCase());
     const [it] = await sql`
@@ -872,7 +873,7 @@ async function addFoods(p: Participant, foods: { name: string; count?: number; d
         current_date + ${days}::int, ${packed ? "pack_date" : "category_default"}, 'full', ${count}, 'known')
       returning id, est_use_by`;
     await rememberItems(p.id, [it.id], {}, "added");
-    added.push({ name: f.name, by: byWhen(it.est_use_by, p.time_zone ?? "Europe/Rome") });
+    added.push({ name: f.name, by: days < 0 ? "" : byWhen(it.est_use_by, p.time_zone ?? "Europe/Rome") });
   }
   if (added.length > 2) lines.push(T.foodsAdded(added.map((a) => a.name.toLowerCase()).join(", ")));
   else lines.push(...added.map((a) => T.foodAdded(a.name, a.by)));

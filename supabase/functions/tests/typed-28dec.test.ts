@@ -1,7 +1,8 @@
 // The third independent check (27 Dec): typed lists that used to go wrong.
-import { assertEquals } from "jsr:@std/assert@1.0.13";
+import { assert, assertEquals } from "jsr:@std/assert@1.0.13";
 import { mustStay } from "../_shared/limits.ts";
-import { daysPast, LEFTOVER, notFresh, saysDate, saysPackDate, saysTheyHave, tooOld, typedNames } from "../_shared/typed-foods.ts";
+import { isBlocked } from "../_shared/safety.ts";
+import { daysPast, LEFTOVER, notFresh, partAbout, saidLimits, saysDate, saysPackDate, saysTheyHave, tooOld, typedNames } from "../_shared/typed-foods.ts";
 const list = (s: string) => (saysTheyHave(s) ? typedNames(s) : null)?.map((x) => x.toLowerCase()) ?? null;
 Deno.test("food that isn't fresh never fills the list, wherever the word stands", () => {
   for (const s of ["rice cooked last week, eggs, peas", "I have eggs and rice cooked yesterday", "pasta cooked yesterday, ham, peas", "beans cooked 3 days ago, rice", "I've rice left from yesterday, eggs", "half a tin of tuna, rice",
@@ -47,4 +48,20 @@ Deno.test("third check: clear cases of cooked and opened food in code, and every
   assertEquals([saysPackDate("ham, use by 10 jan"), saysPackDate("chicken for friday"), saysDate("ham 20/12")], [true, false, true]);
   for (const s of ["I have tomatoes, potatoes - soup?", "chicken, rice, eggs, veggie only", "I have rice and eggs. chicken for dinner", "chicken cube, rice, eggs", "eggs, rice, prawns from friday"]) assertEquals(typedNames(s), null, s);
   for (const [s, n] of [["half a dozen eggs, rice", 2], ["prosciutto cotto, uova, pane", 3], ["baked beans, eggs, bread", 3], ["2-3 carrots, eggs, rice", 3]] as const) assertEquals(typedNames(s)?.length, n as number, s);
+});
+
+Deno.test("what someone at the table can't have is kept in code, from the sentence itself", () => {
+  const out = (s: string, food: string) => isBlocked(food, saidLimits(s));
+  for (const [s, food] of [["chicken, peanuts, noodles, kid has nut allergy", "Peanuts"], ["no nuts, my guest is allergic", "Walnuts"], ["I have milk but my son can't have it", "Milk"], ["dinner, my wife is dairy intolerant", "Butter"],
+    ["eggs make my son itchy", "Eggs"], ["vegetarian please, my friend is coming", "Chicken breast"], ["mia moglie \u00e8 vegana", "Eggs"], ["mio figlio \u00e8 allergico alle uova", "Uova"], ["my guest is coeliac", "Spaghetti"],
+    ["eggs and rice, my son is allergic to kiwi", "Kiwi"], ["my friend can\u2019t have shellfish", "Prawns"], ["walnuts make my guest itchy", "Walnuts"], ["rice, tuna, daughter is allergic to fish", "Tinned tuna"], ["i noci fanno male a mio figlio", "Noci"]] as const) assert(out(s, food), `${s} / ${food}`);
+  for (const [s, food] of [["chicken, peanuts, noodles, kid has nut allergy", "Chicken"], ["use dairy first", "Milk"], ["something with cheese", "Cheese"], ["I have eggs, rice and spinach", "Eggs"], ["nobody is allergic to nuts", "Walnuts"], ["not too heavy, something with eggs", "Eggs"],
+    ["no onions please", "Eggs"], ["I can't do much tonight, maybe eggs", "Rice"], ["no cheese tonight", "Milk"], ["eggs and rice, my son is allergic to kiwi", "Eggs"], ["something quick, I'm tired", "Chicken"]] as const) assert(!out(s, food), `${s} / ${food}`);
+});
+
+Deno.test("old goes for the food it is said about", () => {
+  assertEquals([tooOld(partAbout("I also got a new milk, the old one is finished", "milk")), tooOld(partAbout("also got eggs, and ham from last week", "eggs")), tooOld(partAbout("also got eggs, and ham from last week", "ham")), tooOld(partAbout("also milk, the old one from last week", "milk"))], [false, false, true, true]);
+  assertEquals(notFresh("also the pasta we had for dinner yesterday", "pasta"), "cooked");
+  for (const f of ["cooked beetroot", "cooked prawns"]) assertEquals(LEFTOVER.test(f), false, f);
+  for (const [s, n] of [["eggs, corn, mayo, bread", 4], ["eggs, rice pls", 2]] as const) assertEquals(typedNames(s)?.length, n as number, s);
 });

@@ -5,7 +5,8 @@
 // Pure: tested in tests/typed-foods.test.ts. Nothing typed is stored.
 import { namesLimit as anyLimit } from "./limits.ts";
 import { FOOD_KEYS } from "./food-keys.ts";
-import { type Blocklist, isBlocked } from "./safety.ts";
+import { allergensIn, allergenWords, type Blocklist, dietWords, isBlocked } from "./safety.ts";
+import { dislikeWords } from "./dislikes.ts";
 
 const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 // Longest first, so "cherry tomatoes" is never read as "tomatoes".
@@ -81,17 +82,17 @@ const DESCRIBES = set("fresh frozen smoked whole wholewheat wholemeal white brow
   "basmati jasmine arborio long grain egg cherry plum spring new baked cotto cotta fresco fresca freschi fresche surgelati surgelato integrale");
 // Everyday foods the cookbook's list doesn't name, or only as part of a longer name. Only for reading a typed list.
 const MORE = ("chicken beef pork veal duck fish meat mince noodle quinoa bulgur cheese oil herb okra plantain ginger lime nut almond pizza soup sauce stock broth caper gyoza dumpling kimchi miso " +
-  "cracker cereal granola pear grape peach peache melon mango pineapple coconut lasagne pollo manzo pesce carne formaggio patate cipolla cipolle carota carote chilli chili peperoncino veg veggies wrap insalata prosciutto noci").split(" ");
+  "cracker cereal granola pear grape peach peache melon mango pineapple coconut lasagne pollo manzo pesce carne formaggio patate cipolla cipolle carota carote chilli chili peperoncino veg veggies wrap mayo mayonnaise corn sweetcorn insalata prosciutto noci").split(" ");
 const ANY_FOOD = new RegExp(`${FOOD.source}|(?<!\\p{L})(?:${MORE.join("|")})(?:e?s)?(?!\\p{L})`, "giu");
 // "chicken stock", "basmati rice", "cheese pizza" are one food, not two.
 const HEAD = /^(stock|broth|soup|sauce|rice|pizza|pasta|salad|oil|butter|milk|cheese|bread|noodles?|burgers?|lasagne|wraps?|nuts?|dumplings?|cereal|crackers?|flour|cream|sausages?|juice)$/i;
 // Plain talk around a list: asking for a meal, how many eat, when, how quick. Nothing about a person's body or rules.
 const AROUND = set("what which how could should would you suggest ideas idea recipe recipes for dinner lunch breakfast tonight today now please thanks thank hi hello hey ciao pronto to with using these those this them it all " +
   "do me us people person persons adults kids friends one girlfriend boyfriend wife husband partner family friend flatmate flatmates guests two three four five six seven eight nine ten dozen couple cosa posso fare faccio cucino mangio cucinare whats stasera cena pranzo per persone in quick easy fast warm hot cold light healthy simple something anything " +
-  "min mins minutes minute under about less than eat we're i'm there's here's let's cooking also too and or plus still lot lots bunch loaf piece pieces slices slice g kg ml l grams salt pepper water");
+  "min mins minutes minute under about less than eat we're i'm there's here's let's cooking also too and or plus still lot lots bunch loaf piece pieces slices slice g kg ml l grams salt pepper water pls plz lol");
 // In the same breath as a food only these: how much of it, a greeting, salt and pepper. "Easy chicken
 // dinner please" or "something with chicken" is a wish, not a chicken they have.
-const BESIDE = set("half mezzo mezza kilo kilos chilo litro litre dozzina di also too and or plus still lot lots bunch loaf piece pieces slices slice g kg ml l grams one two three four five six seven eight nine ten dozen couple those these them it all hi hello hey ciao pronto there's here's salt pepper water");
+const BESIDE = set("half mezzo mezza kilo kilos chilo litro litre dozzina di also too and or plus still lot lots bunch loaf piece pieces slices slice g kg ml l grams one two three four five six seven eight nine ten dozen couple those these them it all hi hello hey ciao pronto there's here's salt pepper water pls plz lol");
 // A question after the foods starts a new thought ("I have eggs and rice what can I cook").
 const CLAUSE = /[,;:\n.!?]+|(?=\b(?:whats?|which|how|can you|could you|any ideas|cosa|(?:for|per) (?:\d+|two|three|four|five|six|seven|eight|due|tre|quattro))\b)/i;
 // Two foods side by side with nothing between. These make one food of it ("chicken stock"); the
@@ -120,7 +121,7 @@ const asksForOne = (text: string): boolean =>
 // date. A part without a food of its own ("open since Monday") belongs to the one before it.
 const CLEAR_COOKED = new RegExp("(?<!\\p{L})(?:" + ["left[- ]?overs?", "avanz\\p{L}*", "homemade", "home-made", "defrost\\p{L}*", "thaw\\p{L}*", "scongelat\\p{L}*", "(?:i|we|i've|we've) (?:made|cooked|boiled|roasted|baked)",
   "(?:cooked|made|boiled) (?:it |them )?(?:yesterday|today|last|on|earlier|this|a|two|three|\\d+)", "(?:cooked|boiled) (?:rice|pasta|beans|lentils|potato(?:es)?|chicken|beef|pork|mince|fish|salmon|vegetables|veg)",
-  "from (?:last night|yesterday|dinner|lunch|the takeaway)", "(?:riso|pasta|pollo|carne|pesce|verdure|patate) (?:gi[aà] )?cott[oaie]", "(?:fatt|cott|cucinat)[oaie] (?:ieri|stamattina|domenica|luned.|marted.|mercoled.|gioved.|venerd.|sabato)", "di ieri"].join("|") + ")(?!\\p{L})", "iu");
+  "from (?:last night|yesterday|dinner|lunch|the takeaway)", "(?:we|i) (?:had|ate) (?:it |them )?(?:for|last|yesterday|on|at)", "(?:riso|pasta|pollo|carne|pesce|verdure|patate) (?:gi[aà] )?cott[oaie]", "(?:fatt|cott|cucinat)[oaie] (?:ieri|stamattina|domenica|luned.|marted.|mercoled.|gioved.|venerd.|sabato)", "di ieri"].join("|") + ")(?!\\p{L})", "iu");
 const PACK = "(?:tin|can|jar|carton|pot|tub|pack|packet|bottle|bag|box|scatol\\p{L}*|barattolo|confezione|pacco|bottiglia|vasetto)";
 const CLEAR_OPENED = new RegExp("(?<!\\p{L})(?:" + ["opened", "started", "an? (?:already )?open", "open (?:since|for)", `open ${PACK}`, "(?:the )?rest of", `half (?:of )?(?:an? |the )?(?:\\p{L}+ )?${PACK}`,
   `mezz[oa] ${PACK}`, "apert[oaie]", "iniziat[oaie]"].join("|") + ")(?!\\p{L})|,\\s*(?:already )?open\\s*$", "iu");
@@ -128,8 +129,14 @@ const DRY = /(?:^|\s)(rice|pasta|spaghetti|penne|fusilli|flour|sugar|salt|oats?|
 // Dry food keeps as well in an open bag as in a closed one.
 export const staysDry = (name: string): boolean => DRY.test(name.trim()) && !/\bfresh|fresc/i.test(name);
 export function notFresh(said: string, name: string): "cooked" | "opened" | null {
-  const text = clean(said).replace(PRODUCTS, " ");
-  if (!CLEAR_COOKED.test(text) && !CLEAR_OPENED.test(text)) return null;
+  const about = partAbout(said, name);
+  if (CLEAR_COOKED.test(about)) return "cooked";
+  return CLEAR_OPENED.test(about) && !(staysDry(name) && !/\b(tin|can|jar|carton|scatol\w*|barattolo)\b/i.test(about)) ? "opened" : null;
+}
+// The part of a sentence that is about this food (all of it when the food isn't named there).
+// "The old one is finished" is about the pack before it.
+export function partAbout(said: string, name: string): string {
+  const text = clean(said).replace(PRODUCTS, " ").replace(/\b(?:the|my|our) (?:old|last|other) (?:ones?|packs?|cartons?|bottles?|tins?|jars?|\p{L}+)(?: (?:is|are|was|were|has|had|'s))?(?: \p{L}+)? (?:finished|gone|empty|expired|over|out|off|used up|binned)\b/giu, " ");
   const parts: string[] = [];
   let lead = ""; // "leftovers: rice and beans" is about all of them
   for (const x of text.split(SPLIT).map((y) => y.trim()).filter(Boolean)) {
@@ -139,9 +146,32 @@ export function notFresh(said: string, name: string): "cooked" | "opened" | null
   }
   const words = name.toLowerCase().split(/[^\p{L}]+/u).filter((w) => w.length > 2 && !DESCRIBES.has(w)).map((w) => w.replace(/(es|s)$/, ""));
   const mine = parts.filter((x) => words.some((w) => x.toLowerCase().includes(w)));
-  const about = (mine.length ? mine : [text]).join(" ");
-  if (CLEAR_COOKED.test(about)) return "cooked";
-  return CLEAR_OPENED.test(about) && !(staysDry(name) && !/\b(tin|can|jar|carton|scatol\w*|barattolo)\b/i.test(about)) ? "opened" : null;
+  return (mine.length ? mine : [text]).join(" ");
+}
+
+// Something in the sentence makes someone ill ("my guest is allergic to nuts", "my son can't have milk",
+// "vegetarian please"): what the dinner must not hold, on top of their own avoid list. The AI is told too,
+// but like every allergy and diet this is also kept in code (independent check, 28 Dec).
+const HARM = /(?<!\p{L})(?:all?[eé]rg\p{L}*|anaphyla\p{L}*|anafila\p{L}*|intoll?eran\p{L}*|(?:can|could)(?:'|no)?(?:n't|t| not| no longer) (?:have|eat|do|tolerate|touch|stand)|non (?:pu[oò]|possono|posso) (?:mangiare|avere)|sick|ill|reacts?|reaction|rash|hives|swell\p{L}*|itch\p{L}*|poison\p{L}*|kills?|dies?|hospital|upsets?|bloat\p{L}*|hurts?|bad for|dangerous|harmful|pericolos\p{L}*|(?:fa|fanno) male|\p{L}+[- ]free|co?eliac\p{L}*|celiac\p{L}*|celiach\p{L}*)(?!\p{L})/iu;
+const NO_HARM = /(?<!\p{L})(?:(?:not|isn't|aren't|no longer|nobody|no one|non [eè]|nessuno) (?:is |are )?(?:all?[eé]rg\p{L}*|intoll?eran\p{L}*|co?eliac)|no all?[eé]rg\p{L}*)/iu;
+const DIET_SAID: [RegExp, string][] = [[/(?<!\p{L})vegan\p{L}*/iu, "vegan"], [/(?<!\p{L})(?:vegetarian\p{L}*|veggie(?!s))(?!\p{L})/iu, "vegetarian"], [/(?<!\p{L})pescatarian\p{L}*/iu, "pescatarian"], [/(?<!\p{L})(?:halal|muslim)/iu, "halal"], [/(?<!\p{L})kosher/iu, "kosher"]];
+export function saidLimits(said: string): Blocklist {
+  const parts = flat(said).split(/[,;.!?\n()]+|\s(?:but|ma|because|perch[eé]|so|and my|and our|e mi[oa])\s/i).map((x) => x.trim()).filter(Boolean);
+  const words: string[] = [];
+  const named = (part: string, last = false): string[] => {
+    const keys = allergensIn(part), foods = [...part.matchAll(ANY_FOOD)].map((m) => m[0]);
+    if (keys.length) return keys.flatMap(allergenWords);
+    return foods.length ? (last ? foods.slice(-1) : foods).flatMap((f) => dislikeWords(f)) : [];
+  };
+  parts.forEach((part, i) => {
+    for (const [re, diet] of DIET_SAID) if (re.test(part) && !/\b(?:not|nothing|isn't|aren't|non)\b/i.test(part)) words.push(...dietWords(diet));
+    if (!HARM.test(part) || NO_HARM.test(part)) return;
+    const to = part.match(/(?:all?[eé]rgic\p{L}*|all?[eé]rgy|intoll?eran\p{L}*) (?:to|a|al|ai|alle|alla|agli) (.+)/iu)?.[1];
+    const here = [...named(part), ...(to ? dislikeWords(to) : [])];
+    // "Peanuts, my son is allergic": the food is in the part before it, or right after.
+    words.push(...(here.length ? here : named(parts[i - 1] ?? "", true).length ? named(parts[i - 1], true) : named(parts[i + 1] ?? "", true)));
+  });
+  return [...new Set(words)];
 }
 export function typedNames(said: string): string[] | null {
   // "for dinner tonight" says when, not what.
@@ -199,7 +229,7 @@ export const tooOld = (text: string): boolean => saysOld(text.replace(/\b(yester
 const WEEK = [["sunday", "domenica"], ["monday", "luned"], ["tuesday", "marted"], ["wednesday", "mercoled"], ["thursday", "gioved"], ["friday", "venerd"], ["saturday", "sabato"]];
 export const daysPast = (said: string, today: number): boolean => WEEK.some((names, d) =>
   names.some((n) => flat(said).toLowerCase().includes(n)) && (((today - d + 7) % 7) || 7) > 2);
-export const LEFTOVER = /\b(left[- ]?overs?|avanz\w*|(?:cooked|boiled|roasted) (?!ham\b)\p{L}+|\p{L}+ (?:cooked|boiled|roasted|left from)|(?:riso|pasta|pollo|carne|pesce) cott[oa])\b/iu;
+export const LEFTOVER = /\b(left[- ]?overs?|avanz\w*|(?:cooked|boiled|roasted) (?!ham\b|beetroots?\b|prawns?\b|shrimps?\b|chestnuts?\b)\p{L}+|\p{L}+ (?:cooked|boiled|roasted|left from)|(?:riso|pasta|pollo|carne|pesce) cott[oa])\b/iu;
 
 const NEEDS_COOKING = /\b(eggs?|uova|chicken|pollo|turkey|tacchino|beef|manzo|mince\w*|macinat\w*|pork|maiale|lamb|agnello|veal|vitello|rabbit|sausages?|salsicc\w*|burgers?|steaks?|meat|carne|fish|pesce|salmon\w*|tuna|tonno|cod|merluzzo|prawns?|shrimps?|gamber\w*|squid|calamar\w*|mussels?|cozze|clams?|vongole)\b/i;
 export const needsCooking = (text: string): boolean => NEEDS_COOKING.test(text);
