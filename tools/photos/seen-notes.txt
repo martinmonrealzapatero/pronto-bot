@@ -562,3 +562,31 @@ bangers_mash | see=sausage,mashed_potato,peas
 plain_chicken_spinach_mash | see=chicken_breast,mashed_potato,spinach
 mashed_potato_pumpkin_turkey | see=mashed_potato,pumpkin,turkey
 borlotti_cabbage_potato_mash | see=beans,mashed_potato,cabbage,pecorino
+need_bowl_chicken_rice | form=bowl see=chicken_breast,rice,salad_leaves
+need_curry_beef_steak | form=curry see=beef_steak
+need_curry_chicken | form=curry see=chicken_thighs
+need_curry_chickpeas | form=curry see=chickpeas
+need_dessert_banana_oats_yogurt | form=dessert see=yogurt,oats,banana,strawberries
+need_dessert_berries_yogurt | form=dessert see=yogurt,berries only=\bberries|\bberry|raspberr
+need_pancakes_berries | form=pancakes see=berries only=\bberries|\bberry|blueberr
+need_pancakes_chocolate | form=pancakes see=chocolate
+need_pancakes_strawberries | form=pancakes see=strawberries,banana
+need_pasta_long_plain_greens_pasta | long plain form=pasta see=dry_pasta,spinach
+need_pasta_long_plain_mushroom_pasta | long plain form=pasta see=dry_pasta,mushroom
+need_pasta_long_red_mince_pasta | long red form=pasta see=dry_pasta,minced_beef
+need_pasta_long_white_mushroom_pasta | long white form=pasta see=dry_pasta,mushroom
+need_pasta_short_red_melted_pasta_tomato | short red form=pasta see=dry_pasta,mozzarella,cherry_tomato
+need_pasta_short_plain_pasta_prawns | short plain form=pasta see=dry_pasta,prawns
+need_pie_pastry_pumpkin | form=pie see=pumpkin,pastry only=pumpkin pie
+need_pizza_ham_mushroom_pizza_dough | form=pizza see=pizza_dough,ham,mushroom,bell_pepper,olives
+need_plate_beef_steak_courgette | form=plate see=beef_steak,courgette,bell_pepper
+need_plate_chicken_rice | form=plate see=chicken_breast,rice,salad_leaves
+need_plate_mashed_pork_loin_potato | form=plate see=pork_loin,mashed_potato,cauliflower
+need_plate_pork_loin_rice | form=plate see=pork_loin,rice
+need_plate_red_chicken_tomato | red form=plate see=chicken_thighs,cherry_tomato
+need_porridge_berries_oats | form=porridge see=oats,berries only=\bberries|\bberry|blueberr
+need_quesadilla_cheese | form=quesadilla see=hard_cheese
+need_salad_cured_leaves_melon | form=salad see=prosciutto,melon
+need_sandwich_avocado_bread_chicken | form=sandwich see=bread,chicken_breast,avocado,salad_leaves
+need_stir_fry_chicken_nuts | form=stir_fry see=chicken_breast,nuts,rice
+need_toast_bread_jam | form=toast see=bread,jam

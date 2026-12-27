@@ -123,7 +123,7 @@ const TYPE: [RegExp, string][] = [
   [/shakshuka|eggs? in (?:tomato|purgatory)|uova in purgatorio|huevos rancheros/i, "eggs_sauce"],
   [/\b(?:rolled omelette|gyeran|tamagoyaki)/i, "rolled"],
   [/quesadilla/i, "quesadilla"], [/enchilad/i, "enchiladas"], [/lettuce (?:wrap|cup)/i, "lettuce_wrap"], [/\btacos?\b(?! (?:salad|bowl|soup|pasta))/i, "tacos"], [/\bwrap\b|burrito\b(?! bowl)|in piadina|fajitas?\b(?! (?:tray|bowl|salad|rice|pasta|chicken bake))/i, "wrap"], [/^(?!.*(?:toast|soup)).*piadina/i, "wrap"],
-  [/(?:omelett?e|frittata) (?:sandwich|panino|roll|bagel)/i, "sandwich"], [/omelett?e|khai jiao|khai jeow/i, "omelette"], [/frittata|tortilla (?:de|esp)|(?:spanish|potato|onion|patata) (?:potato )?tortilla|egg bake/i, "frittata"],
+  [/(?:omelett?e|frittata) (?:sandwich|panino|roll|bagel)/i, "sandwich"], [/(?:chicken|turkey|veal|pollo|vitello)\b.*\bparm(?:igiana|esan bake)?\b/i, "cutlet"], [/omelett?e|khai jiao|khai jeow/i, "omelette"], [/frittata|tortilla (?:de|esp)|(?:spanish|potato|onion|patata) (?:potato )?tortilla|egg bake/i, "frittata"],
   [/scrambl|bhurji|menemen|egg stir/i, "scramble"], [/\bhash\b/i, "hash"],
   [/burger(?! bowl)/i, "burger"], [/pizza(?!iola)/i, "pizza"], [/sandwich|panino|toastie|\bclub\b/i, "sandwich"], [/toast(?!ed)|bruschett|crostin|tartine/i, "toast"],
   [/meatball|polpett|kefte|kofte|kofta/i, "meatballs"], [/skewer|souvlaki|satay|spiedin/i, "skewers"],
@@ -288,7 +288,7 @@ export function fit(i: PhotoIdea, x: Read, r: PhotoRecipe, p: Seen): number | nu
   }
   if (x.type === "soup" && p.smooth !== undefined && !(top.length === 1 && /(?:^|; )(?:tomato|pumpkin|carrot|pea|leek|broccoli) soup/i.test(say)) && !/cream|vellut|velout|smooth|blend|puree/i.test(say)) return null;
   if (x.type === "soup" && /cream|vellut|velout|smooth|blend|puree/i.test(say) && !p.smooth) return null;
-  return Math.round(100 * fits) + shown.length * 14 + common.length * 4 - missing.length * 9 - x.odd * 5 - heavy.length * 18 - (extra.length - heavy.length) * 3 + shared * 3;
+  return Math.round(100 * fits) + shown.length * 14 + common.length * 4 - missing.length * 9 - x.odd * 5 - heavy.length * 18 - (extra.length - heavy.length) * 3 + shared * 3 - (PASTAS.has(x.type) && IN_WHITE.test(say) && p.sauce !== "white" ? 12 : 0);
 }
 
 const MAIN = new Set(["tofu", "seitan", "tempeh", "halloumi", "paneer"]); // the meat of a meatless dish

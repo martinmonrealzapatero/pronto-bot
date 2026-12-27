@@ -77,7 +77,7 @@ for (const [t, k, w, good] of [
   ["Penne al pomodoro", "pasta", "Penne ; Passata", (p: any) => p?.shape === "short" && p.sauce === "red"], ["Spaghetti al pomodoro", "pasta", "Spaghetti ; Passata", (p: any) => p?.shape === "long" && p.sauce === "red"],
   ["Sausages with mash", "meat_plate", "Sausages ; Potatoes", (p: any) => p?.see.includes("mashed_potato")], ["Chicken cutlet with salad", "cutlet", "Chicken cutlet ; Lettuce", (p: any) => p?.form === "cutlet"],
   ["Omelette sandwich", "sandwich", "Eggs ; Bread", (p: any) => p?.form === "sandwich" || p?.form === "toast"], ["Chicken cacciatore", "stew", "Chicken thighs ; Chopped tomatoes ; Olives", (p: any) => p?.sauce === "red"],
-  ["Fusilli with salmon and broccoli", "pasta", "Fusilli ; Salmon ; Broccoli", (p: any) => p === null || p.see.includes("salmon")], ["Pancakes with blueberries", "pancakes", "Flour ; Eggs ; Blueberries", (p: any) => p === null],
+  ["Fusilli with salmon and broccoli", "pasta", "Fusilli ; Salmon ; Broccoli", (p: any) => p === null || p.see.includes("salmon")], ["Pancakes with blueberries", "pancakes", "Flour ; Eggs ; Blueberries", (p: any) => p === null || !/raspberr/.test(p.only ?? "")],
   ["Margherita pizza", "pizza", "Pizza dough ; Mozzarella ; Passata", (p: any) => p === null || !p.see.some((f: string) => /mushroom|ham|speck|tuna/.test(f))],
 ] as [string, string, string, (p: any) => boolean][]) { const k2 = one(t, k, w); ok(good(k2 ? PHOTO_SEEN[k2] : null), `${t}: ${k2}`); }
 // 3. A dish named in another language is read by its English name.
