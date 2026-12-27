@@ -187,7 +187,7 @@ function StreakBarGate() {
   const feed = useFeed();
   const path = usePathname();
   const cook = useCook();
-  const timer = !!cook?.timer?.endsAt && timeLeft(cook.timer) >= 0;
+  const timer = !!cook?.timers.some((t) => t.endsAt);
   const blocked = feed.tour || showReadNote(feed.reading, path) || timer;
   return <StreakBar week={feed.week} weekOn={feed.weekOn} path={path} blocked={!!blocked} />;
 }

@@ -2,11 +2,11 @@
 // sign-in.tsx): Join the pilot (4C) → 8 questions (style A) → chef type (A8 v2) → without an
 // invite, waiting for Martin → receipt → kitchen → first dishes and "Meet Pronto" → Report.
 import { ReactNode, useEffect, useRef, useState } from "react";
-import { Animated, Easing, Image, Linking, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { Image, Linking, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { router, usePathname } from "expo-router";
 import { call, Item, supabase } from "./api";
 import { useFeed } from "./feed";
-import { chefArt } from "./chef-art";
+import { ChefCharacter } from "./ChefCharacter";
 import { currentState, enablePush, IphoneSteps, State } from "./push";
 import { web } from "./theme";
 import { Btn, C, Ic, IcBox, PATH, Page, Steps, afterFirstRun, firstWin, font, setFirstWin, useFirstWin } from "./first-run";
@@ -591,26 +591,8 @@ function Option({ label, on, onPress }: { label: string; on: boolean; onPress: (
 
 // ---------------------------------------------------------------- chef type (A8 v2)
 function ChefPoster({ chef, approved, onDone }: { chef: { key: string; name: string }; approved: boolean; onDone: () => void }) {
-  const x = useRef(new Animated.Value(380)).current;
-  const bob = useRef(new Animated.Value(0)).current;
-  const pose = useRef(new Animated.Value(0)).current;
   const words = chef.name.replace(/ Chef$/, "").replace(/^The /, "").split(" ");
   const lines = ["The", ...words.flatMap((w) => (w === "Globetrotting" ? ["Globe‑", "trotting"] : w === "All-rounder" ? ["All‑", "rounder"] : [w]))];
-  useEffect(() => {
-    const reduce = typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-    if (reduce) { x.setValue(0); return; }
-    Animated.parallel([
-      Animated.timing(x, { toValue: 0, duration: 1600, easing: Easing.bezier(0.22, 0.8, 0.3, 1), useNativeDriver: false }),
-      Animated.sequence([...Array(4)].map(() => Animated.sequence([
-        Animated.timing(bob, { toValue: -6, duration: 200, useNativeDriver: false }),
-        Animated.timing(bob, { toValue: 0, duration: 200, useNativeDriver: false }),
-      ]))),
-    ]).start(() => Animated.sequence([...Array(3)].map(() => Animated.sequence([
-      Animated.timing(pose, { toValue: 1, duration: 250, useNativeDriver: false }),
-      Animated.timing(pose, { toValue: 0, duration: 250, useNativeDriver: false }),
-    ]))).start());
-  }, []);
-  const tilt = pose.interpolate({ inputRange: [0, 1], outputRange: ["0deg", "-5deg"] });
   async function share() {
     const text = `I'm ${chef.name} on Tavola. Which one are you?`;
     try { if ((navigator as any).share) await (navigator as any).share({ text }); else await navigator.clipboard?.writeText(text); } catch { /* */ }
@@ -634,10 +616,8 @@ function ChefPoster({ chef, approved, onDone }: { chef: { key: string; name: str
         <View accessibilityRole="header" accessibilityLabel={chef.name} style={{ marginTop: 4 }}>
           {[...lines, "Chef"].map((l, i) => <Text key={i} numberOfLines={1} style={[s.posterLine, { fontSize: big, lineHeight: big * 0.9, letterSpacing: big * -0.035 }, i === lines.length && { color: C.green }]}>{l.toUpperCase()}</Text>)}
         </View>
-        <Animated.View pointerEvents="none" style={{ position: "absolute", right: 4, bottom: 98, transform: [{ translateX: x }, { translateY: bob }, { rotate: tilt }] }}>
-          {/* A plain <img>: the web Image component doesn't show an SVG drawing. */}
-          <img src={chefArt(chef.key)} width={Math.round(art * 220 / 240)} height={art} alt="Your chef character" style={{ display: "block" }} />
-        </Animated.View>
+        {/* Drawn once the space is measured: starting at the wrong size would cut its move. */}
+        {box && <View pointerEvents="none" style={{ position: "absolute", right: 4, bottom: 98 }}><ChefCharacter chefKey={chef.key} name="Your chef character" width={Math.round(art * 220 / 240)} height={art} from={400} /></View>}
         <View style={{ flex: 1 }} />
         <View style={{ flexDirection: "row", gap: 10, marginBottom: 24 }}>
           <Pressable accessibilityRole="button" accessibilityLabel="Share with friends" onPress={share} style={s.shareBtn}><Ic d={PATH.share} px={22} tone={C.forest} /></Pressable>
