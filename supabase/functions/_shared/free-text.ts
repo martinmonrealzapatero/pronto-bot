@@ -282,7 +282,7 @@ const ABOUT_LIST = /\b(have|fridge|list|food|ate|eaten|finished|gone|suggest\w*|
 // Asked for ideas with nothing on the list to cook with: cook from the foods in their own words.
 // Without any (the "What can I cook tonight?" button), the usual line says what to do.
 type AskedDinner = { servings?: number; tomorrow?: boolean };
-const fromTyped = (p: Participant, chatId: number, text: string, meal?: string, asked: AskedDinner = {}) =>
+export const fromTyped = (p: Participant, chatId: number, text: string, meal?: string, asked: AskedDinner = {}) =>
   namesFoods(text) ? { onEmpty: async () => {
     // "I have eggs and rice, what can I make?": they go on the list and dinner comes from it,
     // with photos and a recipe like any other (Martin, 26 Dec).
@@ -297,10 +297,12 @@ const fromTyped = (p: Participant, chatId: number, text: string, meal?: string, 
 async function dinnerFromList(p: Participant, chatId: number, text: string, foods: { name: string; count?: number }[] | null, slot: ReturnType<typeof slotFor>, asked: AskedDinner = {}): Promise<boolean> {
   if (!foods?.length || !saysTheyHave(text) || !typedNames(text) || !await listIsEmpty(p.id)) return false;
   const avoid = await blocklist(p.id);
-  const can = foods.filter((f) => !isBlocked(f.name, avoid));
+  // Their own words, read in code: how the AI split the foods can be wrong ("chicken rice", 27 Dec).
+  const named = typedNames(text)!.map((name) => ({ name, count: foods.find((f) => f.name.toLowerCase() === name.toLowerCase())?.count }));
+  const can = named.filter((f) => !isBlocked(f.name, avoid));
   const lines = can.length ? await addFoods(p, can, text) : [];
   if (!lines.length) return false;
-  if (can.length < foods.length) lines.push(T.typedLeftOut);
+  if (can.length < named.length) lines.push(T.typedLeftOut);
   await sendMessage(chatId, lines.join("\n"));
   // Only their foods, no wish ("eggs, rice, spinach"): the plain ideas, as from Home. Anything more: the whole sentence.
   await sendIdeas(p as any, slot, { ...asked, ...(hasWish(text) ? { request: text } : {}) });

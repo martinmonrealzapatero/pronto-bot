@@ -1073,11 +1073,11 @@ export async function showIdeasAgain(pid: string, chatId: number, suggestionId: 
 
 // [Cooked] under a recipe, or 12 hours without an answer (assumed = true):
 // the meal goes into the meal log and its fresh ingredients are partly used.
-export async function confirmCooked(pid: string, suggestionId: string, assumed: boolean): Promise<string | null> {
+export async function confirmCooked(pid: string, suggestionId: string, assumed: boolean, day: string | null = null): Promise<string | null> {
   const [s] = await sql`
     update suggestions set outcome = 'cooked'
     where id = ${suggestionId} and participant_id = ${pid} and outcome = 'planned'
-    returning servings, options, tapped_option`;
+    returning servings, options, tapped_option, meal_on::text as meal_on`;
   if (!s) return null;
   const o: Option = s.options[s.tapped_option - 1];
   // A guess can turn out wrong: what the foods were is kept, so "No, I didn't cook it" puts them back (cook-ask.ts).
@@ -1091,7 +1091,7 @@ export async function confirmCooked(pid: string, suggestionId: string, assumed: 
   // standard portions). Less sure when the meal was only assumed.
   const recipe = (o as Option & { recipe?: { ingredients: { name: string; amount: string }[] } }).recipe;
   await useUp(pid, await recipeUses(o.item_ids, recipe, s.servings), assumed ? 0.5 : 0.9);
-  await moveOpenedToFridge(o.item_ids);
+  await moveOpenedToFridge(o.item_ids, assumed ? s.meal_on : day);
   if (assumed) {
     const after = new Map((await foods()).map((f) => [f.id, f]));
     await sql`update meal_log set foods_before = ${sql.json(before.map((f) => {

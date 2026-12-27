@@ -24,6 +24,7 @@ export type Dish = {
   recipe: Recipe | null;
 };
 export type Dishes = {
+  limited?: boolean; // the request named something to leave out
   id: string; slot: "lunch" | "dinner"; servings: number; outcome: string | null; chosen: number | null;
   ideas_msg: number | null; recipe_msg: number | null; options: Dish[];
   starter?: boolean; // only the notification's dish so far: two more are made when the ideas open
@@ -46,6 +47,10 @@ let lastAsk: Ask | null = null;
 // A line from Pronto above these dishes (plain food when someone isn't well). Not kept.
 let tip: string | null = null;
 export const lastAskFor = () => lastAsk;
+// The words sent with the ideas on screen. If they named something to leave out (the server says so:
+// limited), they go along with every new round. Kept in memory only, never on the phone.
+let sentWords = "";
+export const wordsKept = () => (current?.limited ? sentWords : "");
 // Set when the last ask brought no new dishes: the reason, shown on the ideas screen. Not kept.
 let emptyWhy: string | null = null;
 export const nothingNew = () => emptyWhy !== null;
@@ -67,6 +72,7 @@ export function useDishes() {
 
   const load = async (ask?: Ask) => {
     if (ask && !ask.more && !ask.nudge) lastAsk = { ...ask };
+    const words = ask ? String((ask as { text?: string }).text ?? "") : null;
     if (ask) emptyWhy = null;
     setError("");
     setBusy(ask?.nudge && nudge?.length ? `Pronto is finding dishes with your ${nudge.join(" and ")}… about 20 seconds.`
@@ -75,6 +81,7 @@ export function useDishes() {
       const out = await call<{ dishes: Dishes; feed?: FeedItem[]; tip?: string | null; nudge?: string[] | null }>("dishes", ask ? { ask } : {});
       if (ask) emptyWhy = whyEmpty(current, out.dishes, out.feed);
       current = out.dishes;
+      if (words !== null) sentWords = words;
       nudge = out.nudge ?? null;
       if (ask) tip = out.tip ?? null;
       loaded = true;

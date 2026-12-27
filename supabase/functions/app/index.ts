@@ -24,7 +24,8 @@ import "../_shared/edge-runtime.ts";
 import { sql } from "../_shared/db.ts";
 import { logError } from "../_shared/log.ts";
 import { handleUpdate, nextSetupStep } from "../telegram/handler.ts";
-import { awayChange } from "../_shared/free-text.ts";
+import { awayChange, fromTyped } from "../_shared/free-text.ts";
+import { namesLimit } from "../_shared/limits.ts";
 import { APP_CHAT_BASE, feed, inAppRequest, processAuthDeletions, quiet, saveUpload, withPush } from "../_shared/app-channel.ts";
 import { decrypt, encrypt } from "../_shared/crypto.ts";
 import { cleanEvent, type Tracked } from "../_shared/track.ts";
@@ -654,6 +655,13 @@ Deno.serve(async (req) => {
             and props->>'more' = 'true' and props->>'when' = ${when} and at > now() - interval '12 hours'` : [{ r: -1 }];
           // At most 3 new rounds for one meal (Martin, 21 Dec).
           if (r >= 3) return json({ error: "That's 3 new rounds for this meal. Pick one of these, or ask Pronto in the chat." }, 429);
+          // Something to leave out was named for these ideas, and the words are gone (the app was closed):
+          // new ideas without it could hold just that food. Nothing typed is stored, so ask again (27 Dec).
+          const before = more ? await latestSuggestionToday(pid, tz) : null;
+          if (before && !namesLimit(ownWords)) {
+            const [b] = await sql`select limited from suggestions where id = ${before}`;
+            if (b?.limited) return json({ error: "Earlier you named a food to leave out. Tap Tweak and type it again, so it stays out of the new ideas." }, 409);
+          }
           await logEvent(pid, "app_dishes_asked", { when, mood, ...(more ? { more: true, round: r + 1, chips: chips.join(","), typed: !!ownWords } : {}) });
           const onScreen = more ? await sql`select options from suggestions where id = ${await latestSuggestionToday(pid, tz)}`.catch(() => []) : [];
           const avoid = ((onScreen[0]?.options ?? []) as any[]).map((o) => String(o.title ?? "")).filter(Boolean);
@@ -666,14 +674,18 @@ Deno.serve(async (req) => {
             // "We're 4 tonight" in their own words (Martin, 26 Dec): for these dishes only.
             ...(typed && servingsAsked(ownWords, p?.default_servings ?? 1) ? { servings: servingsAsked(ownWords, p?.default_servings ?? 1) } : {}),
             ...(when === "lunch" || when === "tomorrow" ? { tomorrow: true } : {}),
+            // "I have eggs, rice and spinach" typed on Home with an empty kitchen: they fill it, as in the chat.
+            ...(typed && ownWords ? fromTyped(p as any, Number(p?.telegram_chat_id), ownWords, when === "lunch" || when === "lunch_today" ? "lunch" : "dinner",
+              when === "lunch" || when === "tomorrow" ? { tomorrow: true } : {}) : {}),
           }));
           newIds = out.newIds;
+          if (namesLimit(ownWords)) await sql`update suggestions set limited = true where id = ${await latestSuggestionToday(pid, tz)}`;
         }
         const sid = await latestSuggestionToday(pid, tz);
         // Waiting to be opened from its notification: the ideas screen says which foods it is about.
         const waiting = ask ? null : (await pendingNudge(pid, tz).catch(() => null))?.foods.map((f) => f.name) ?? null;
         if (!sid) return json({ dishes: null, nudge: waiting, feed: newIds.length ? await feed(pid, newIds) : [] });
-        const [s] = await sql`select id, slot, servings, options, tapped_option, outcome, sent_at from suggestions where id = ${sid}`;
+        const [s] = await sql`select id, slot, servings, options, tapped_option, outcome, sent_at, limited from suggestions where id = ${sid}`;
         const opts = (s.options ?? []) as any[];
         const ids = [...new Set(opts.flatMap((o) => o.item_ids ?? []))];
         const rows = ids.length ? await sql`select id, name, icon, food_group, is_staple,
@@ -716,7 +728,7 @@ Deno.serve(async (req) => {
           dishes: {
             // Only the notification's dish so far: the ideas screen asks for two more when it opens.
             starter: opts.length === 1 && opts[0].starter === true && !s.tapped_option,
-            id: s.id, slot: s.slot, servings: s.servings, outcome: s.outcome, chosen: s.tapped_option,
+            id: s.id, slot: s.slot, servings: s.servings, outcome: s.outcome, limited: !!s.limited, chosen: s.tapped_option,
             ideas_msg: withData(`s:${s.id}:1`), recipe_msg: withData(`k:${s.id}:cooked`), order: order.filter((i) => !hidden[i]).map((i) => i + 1),
             options: opts.map((o, i) => ({
               n: i + 1, title: o.title, emoji: o.emoji, minutes: o.minutes, note: (o.ask && o.hedge ? String(o.note ?? "").replace(o.hedge, "").trim() : o.note) ?? o.reason ?? "", ask: s.tapped_option ? null : o.ask ?? null, english: o.english ?? null, cuisine: o.cuisine ?? null, photo: photos[i], role: roles[i].role, role_food: roles[i].food ?? null, role_days: roles[i].days ?? null,
@@ -1121,7 +1133,7 @@ Deno.serve(async (req) => {
           return json({ meal: { id: last.id, ...await card(last.dish_name, dayOf(new Date(last.logged_at)), today, o, slot, options) } });
         }
         // Phones with the older app don't know this question, so only the new one asks for it.
-        const q = body.cook === true ? await cookQuestion(pid, tz) : null;
+        const q = body.cook === true ? await cookQuestion(pid, tz, body.cooking === true) : null;
         if (!q) return json({ meal: null });
         return json({ meal: { id: "", cook: q.row.id, ...await card(q.option.title, q.row.day, today, q.option, q.row.slot, q.row.options) } });
       }

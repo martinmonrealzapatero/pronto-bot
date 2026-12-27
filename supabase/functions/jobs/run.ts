@@ -146,6 +146,10 @@ export async function runJobs(only: string | null = null) {
         and (meal_on is null or meal_on < (select (now() at time zone coalesce(p.time_zone, 'Europe/Rome'))::date from participants p where p.id = participant_id))
         and (${only}::uuid is null or participant_id = ${only})`;
     for (const m of planned) {
+      // They already said in the chat what they made that day: no guess on top of it.
+      const [told] = await sql`update suggestions s set outcome = 'other' where id = ${m.id} and outcome = 'planned' and exists (select 1 from meal_log l
+        where l.participant_id = s.participant_id and l.logged_at > s.tapped_at and l.logged_at < s.tapped_at + interval '12 hours' and not (l.assumed and l.foods_before is not null)) returning id`;
+      if (told) continue;
       if (await each("assume cooked", () => confirmCooked(m.participant_id, m.id, true))) done.assumedCooked++;
     }
 

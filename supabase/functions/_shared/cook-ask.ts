@@ -20,36 +20,41 @@ const localNow = (tz: string) => {
 
 // The guess Pronto wrote down for this dish, if nobody has said anything about it yet.
 async function guessFor(pid: string, s: Row) {
-  const [m] = await sql`select id, foods_before from meal_log where participant_id = ${pid} and assumed and confirmed = 'not_asked' and rating is null
+  const [m] = await sql`select id, foods_before from meal_log where participant_id = ${pid} and assumed and confirmed = 'not_asked' and rating is null and jsonb_array_length(coalesce(foods_before, '[]')) > 0
     and dish_name = ${s.options[s.tapped_option - 1]?.title ?? ""} and logged_at >= ${s.tapped_at} order by logged_at limit 1`;
   return m ?? null;
 }
 
 // The dish to ask about, marked as asked. Only the last dish they picked, whose recipe they opened.
-export async function cookQuestion(pid: string, tz: string): Promise<{ row: Row; option: Option } | null> {
+export async function cookQuestion(pid: string, tz: string, cooking = false): Promise<{ row: Row; option: Option } | null> {
   const [s] = await sql<Row[]>`
     select id, slot, options, tapped_option, tapped_at, outcome, cook_asked_at,
       coalesce(meal_on, (tapped_at at time zone ${tz})::date)::text as day
     from suggestions where participant_id = ${pid} and tapped_option is not null and tapped_at > now() - interval '3 days'
     order by tapped_at desc limit 1` as any;
-  if (!s || (s as any).cook_asked_at || !["planned", "cooked"].includes(s.outcome)) return null;
+  // Asked once for each dish they pick: another pick from the same ideas is a new question.
+  if (!s || ((s as any).cook_asked_at && new Date((s as any).cook_asked_at) > new Date(s.tapped_at)) || !["planned", "cooked"].includes(s.outcome)) return null;
   const o = s.options?.[s.tapped_option - 1] as (Option & { recipe?: unknown }) | undefined;
   const { today, clock } = localNow(tz);
   if (!o?.recipe || !mealOver(s.slot, s.day, today, clock) || Date.now() - new Date(s.tapped_at).getTime() < 90 * 60000) return null;
+  if (cooking && s.day >= today) return null; // Cook with me is still open tonight
   if (Date.parse(today) - Date.parse(s.day) > 2 * 86400000) return null;
   if (s.outcome === "cooked" && !await guessFor(pid, s)) return null; // they already told Pronto
+  // They already said in the chat what they made.
+  const [told] = await sql`select 1 from meal_log where participant_id = ${pid} and logged_at > ${s.tapped_at} and logged_at < ${s.tapped_at}::timestamptz + interval '12 hours' and not (assumed and foods_before is not null) limit 1`;
+  if (told) return null;
   if (await holdsAvoided(pid, [o])) return null;
-  const [mine] = await sql`update suggestions set cook_asked_at = now() where id = ${s.id} and cook_asked_at is null returning id`;
+  const [mine] = await sql`update suggestions set cook_asked_at = now() where id = ${s.id} and (cook_asked_at is null or cook_asked_at < tapped_at) returning id`;
   if (!mine) return null;
   await logEvent(pid, "cook_asked");
   return { row: s, option: o };
 }
 
 // Their answer. Returns the meal to rate after a Yes; after a No, whether foods came back.
-export async function cookAnswer(pid: string, tz: string, id: string, cooked: boolean): Promise<{ meal: string | null; back: boolean } | null> {
+export async function cookAnswer(pid: string, tz: string, id: string, cooked: boolean, again = false): Promise<{ meal: string | null; back: boolean } | null> {
   const [s] = await sql<Row[]>`
     select id, slot, options, tapped_option, tapped_at, outcome, coalesce(meal_on, (tapped_at at time zone ${tz})::date)::text as day
-    from suggestions where id = ${id} and participant_id = ${pid} and cook_asked_at is not null and tapped_option is not null` as any;
+    from suggestions where id = ${id} and participant_id = ${pid} and cook_asked_at > tapped_at and tapped_option is not null` as any;
   if (!s) return null;
   const { today } = localNow(tz);
   if (cooked) {
@@ -57,7 +62,7 @@ export async function cookAnswer(pid: string, tz: string, id: string, cooked: bo
     const at = `${s.day} ${s.slot === "lunch" ? "13:00" : "20:00"}`;
     const when = sql`least(now(), greatest(${s.tapped_at}, (${at}::timestamp at time zone ${tz})))`;
     if (s.outcome === "planned") {
-      if (!await confirmCooked(pid, id, false)) return null;
+      if (!await confirmCooked(pid, id, false, s.day)) return again ? null : cookAnswer(pid, tz, id, cooked, true);
       const [m] = await sql`update meal_log set rating_asked_at = now(), logged_at = ${when}
         where id = (select id from meal_log where participant_id = ${pid} and dish_name = ${s.options[s.tapped_option - 1].title} and not assumed order by logged_at desc limit 1) returning id`;
       return { meal: m?.id ?? null, back: false };
@@ -73,8 +78,10 @@ export async function cookAnswer(pid: string, tz: string, id: string, cooked: bo
   }
   if (s.outcome === "planned") {
     // The same day the ideas come back on Home; later that meal is over.
-    if (s.day >= today) await sql`update suggestions set tapped_option = null, tapped_at = null, outcome = null where id = ${id} and outcome = 'planned'`;
-    else await sql`update suggestions set outcome = 'skipped' where id = ${id} and outcome = 'planned'`;
+    const [freed] = s.day >= today ? await sql`update suggestions set tapped_option = null, tapped_at = null, outcome = null where id = ${id} and outcome = 'planned' returning id`
+      : await sql`update suggestions set outcome = 'skipped' where id = ${id} and outcome = 'planned' returning id`;
+    // The background job was just guessing at the same moment: then the guess is taken back.
+    if (!freed) return again ? null : cookAnswer(pid, tz, id, cooked, true);
     await logEvent(pid, "cook_no");
     return { meal: null, back: false };
   }
