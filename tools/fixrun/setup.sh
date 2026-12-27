@@ -17,6 +17,10 @@ ANTHROPIC_API_KEY=test deno test --allow-env --allow-read --import-map="$MAP" te
 cd ../..
 echo "--- scoring, notification and photo tests"
 for t in tools/scoring/*.test.ts tools/recipes/*.test.ts; do
+  if grep -q "^Deno.test(" "$t"; then  # written for Deno: Node can't load it
+    out=$(ANTHROPIC_API_KEY=test deno test --no-check --allow-env --allow-read --import-map="$MAP" "$t" 2>&1) || { echo "FAILED: $t"; tail -15 <<< "$out"; exit 1; }
+    continue
+  fi
   out=$(node --experimental-strip-types "$t" 2>&1) && ! grep -q "^FAIL" <<< "$out" || { echo "FAILED: $t"; tail -15 <<< "$out"; exit 1; }
 done
 echo "OK: ready"
