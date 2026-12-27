@@ -35,7 +35,7 @@ What the picture shows, not what the recipe says. Notes made by eye on 26 Dec 20
 | baked_fish_potato_crust_tomato | Plate. You can see: white fish, potato, cherry tomato, olives, salad leaves. |
 | baked_oats_carrot_orange | Porridge. You can see: oats, carrot, orange, eggs, yogurt. |
 | baked_potato_steamed_egg_spinach | Jacket. You can see: potato, spinach, eggs. Very particular picture: only for its own dish. |
-| baked_tortellini_tomato | Pasta bake, in a red tomato sauce. You can see: filled pasta, passata, mozzarella. |
+| baked_tortellini_tomato | Pasta bake, tortellini pasta, in a red tomato sauce. You can see: filled pasta, passata, mozzarella. |
 | banana_curry_chicken_quick | Curry. You can see: chicken breast, banana, peas, yogurt, rice. Very particular picture: only for its own dish. |
 | banana_oat_pancakes | Pancakes. You can see: flour, banana. Not visible, though in the recipe: eggs, oats. |
 | banana_oat_water_porridge | Porridge. You can see: oats, banana. |
@@ -206,10 +206,10 @@ What the picture shows, not what the recipe says. Notes made by eye on 26 Dec 20
 | filipino_chop_suey_chicken | Stir fry. You can see: chicken breast, broccoli, carrot, rice. Not visible, though in the recipe: cabbage. |
 | filipino_ginger_fish_greens | Plate. You can see: white fish, spinach, tomato, rice. |
 | filipino_pancit | Noodles, without a coloured sauce. You can see: noodle, chicken breast, carrot, cabbage. |
-| filled_pasta_courgette_lemon | Filled, without a coloured sauce. You can see: filled pasta. Not visible, though in the recipe: courgette. |
-| filled_pasta_mushroom_peas | Filled, in a pale, creamy sauce. You can see: filled pasta, mushroom, peas. |
-| filled_pasta_salad_olives_rocket | Filled, served cold, in a green sauce. You can see: filled pasta, cherry tomato, pesto. Not visible, though in the recipe: olives, rocket. |
-| filled_pasta_spinach_tomato | Filled, in a red tomato sauce. You can see: filled pasta, passata. Not visible, though in the recipe: spinach, cherry tomato. |
+| filled_pasta_courgette_lemon | Filled, tortellini pasta, without a coloured sauce. You can see: filled pasta. Not visible, though in the recipe: courgette. |
+| filled_pasta_mushroom_peas | Filled, ravioli pasta, in a pale, creamy sauce. You can see: filled pasta, mushroom, peas. |
+| filled_pasta_salad_olives_rocket | Pasta, short pasta, served cold, in a green sauce. You can see: dry pasta, cherry tomato, pesto. Not visible, though in the recipe: filled pasta, olives, rocket. |
+| filled_pasta_spinach_tomato | Filled, ravioli pasta, in a red tomato sauce. You can see: filled pasta, passata. Not visible, though in the recipe: spinach, cherry tomato. |
 | finnish_salmon_leek_soup | Soup. You can see: salmon, potato, leek, carrot. |
 | finocchi_arance | Salad, served cold. You can see: fennel, orange, olives. |
 | fish_chermoula | Plate. You can see: white fish, potato, tomato. |
@@ -531,7 +531,7 @@ What the picture shows, not what the recipe says. Notes made by eye on 26 Dec 20
 | radish_cucumber_yogurt_salad | Salad, served cold. You can see: radish, cucumber, eggs, yogurt, bread. |
 | ratatouille | Stew, in a red tomato sauce. You can see: aubergine, courgette, bell pepper, chopped tomatoes. |
 | ratatouille_lentils | Stew, in a red tomato sauce. You can see: aubergine, courgette, tomato. Not visible, though in the recipe: bell pepper, lentils. |
-| ravioli_burro_salvia | Filled, without a coloured sauce. You can see: filled pasta, parmesan, pumpkin. Very particular picture: only for its own dish. |
+| ravioli_burro_salvia | Filled, ravioli pasta, without a coloured sauce. You can see: filled pasta, parmesan, pumpkin. Very particular picture: only for its own dish. |
 | ribollita | Soup, in a red tomato sauce. You can see: cabbage, chopped tomatoes. Not visible, though in the recipe: beans, carrot, celery, bread. |
 | rice_porridge_egg_courgette | Soup. You can see: rice, courgette, eggs. |
 | rice_salad_eggs_peas_cucumber | Salad, served cold. You can see: rice, eggs, peas, cucumber, cherry tomato, olives. |
@@ -699,8 +699,8 @@ What the picture shows, not what the recipe says. Notes made by eye on 26 Dec 20
 | tomato_ricotta_puff_tart | Pie. You can see: pastry, cherry tomato, ricotta. |
 | torta_salata_salame_cheese | Pie. You can see: pastry, salami, hard cheese, eggs. |
 | torta_salata_spinaci | Pie. You can see: pastry, spinach, eggs. Not visible, though in the recipe: ricotta, parmesan. |
-| tortellini_in_brodo | Soup, in clear broth. You can see: filled pasta, parmesan. |
-| tortellini_panna | Filled, in a pale, creamy sauce. You can see: filled pasta, ham. Not visible, though in the recipe: peas, parmesan. |
+| tortellini_in_brodo | Soup, tortellini pasta, in clear broth. You can see: filled pasta, parmesan. |
+| tortellini_panna | Filled, tortellini pasta, in a pale, creamy sauce. You can see: filled pasta, ham. Not visible, though in the recipe: peas, parmesan. |
 | tortilla_espanola | Frittata. You can see: eggs, potato. |
 | trofie_pesto | Pasta, long pasta, in a green sauce. You can see: dry pasta, pesto, cherry tomato. Not visible, though in the recipe: potato, green beans, parmesan. |
 | trout_style_fish_leeks | Plate. You can see: white fish, leek, potato. Very particular picture: only for its own dish. |
@@ -777,6 +777,7 @@ What the picture shows, not what the recipe says. Notes made by eye on 26 Dec 20
 | need_dip_avocado_flatbread | Dip. You can see: avocado, flatbread. |
 | need_dip_beans | Dip. You can see: beans. |
 | need_dip_cucumber_yogurt | Dip. You can see: cucumber, yogurt. |
+| need_filled_tortellini_plain_filled_pasta_tomato | Filled, tortellini pasta, without a coloured sauce. You can see: filled pasta, tomato, parmesan. |
 | need_gnocchi_plain_gnocchi | Gnocchi, without a coloured sauce. You can see: gnocchi. |
 | need_gratin_broccoli_hard_cheese_potato | Gratin. You can see: broccoli, potato, hard cheese. |
 | need_gratin_courgette | Gratin. You can see: courgette, cherry tomato, hard cheese. |
@@ -784,6 +785,7 @@ What the picture shows, not what the recipe says. Notes made by eye on 26 Dec 20
 | need_meatballs_plain_balls | Meatballs, without a coloured sauce. You can see: meatballs. |
 | need_meatballs_plain_balls_chicken | Meatballs, without a coloured sauce. You can see: chicken breast, meatballs, courgette. |
 | need_noodles_cabbage_noodle | Noodles. You can see: noodle, cabbage, carrot. |
+| need_omelette_eggs_greens | Omelette. You can see: eggs, spinach, mozzarella. |
 | need_pancakes_berries | Pancakes. You can see: berries. Very particular picture: only for its own dish. |
 | need_pancakes_chocolate | Pancakes. You can see: chocolate. |
 | need_pancakes_strawberries | Pancakes. You can see: strawberries, banana. |
@@ -793,6 +795,7 @@ What the picture shows, not what the recipe says. Notes made by eye on 26 Dec 20
 | need_pasta_long_white_mushroom_pasta | Pasta, long pasta, in a pale, creamy sauce. You can see: dry pasta, mushroom. |
 | need_pasta_short_green_pasta_pesto | Pasta, short pasta, in a green sauce. You can see: dry pasta, pesto. |
 | need_pasta_short_green_pasta_pesto_tomato | Pasta, short pasta, in a green sauce. You can see: dry pasta, pesto, cherry tomato, salad leaves. |
+| need_pasta_short_plain_bacon_pasta | Pasta, short pasta, without a coloured sauce. You can see: dry pasta, pancetta, parmesan. |
 | need_pasta_short_plain_cauliflower_pasta | Pasta, short pasta, without a coloured sauce. You can see: dry pasta, cauliflower, carrot, olives. |
 | need_pasta_short_plain_pasta_prawns | Pasta, short pasta, without a coloured sauce. You can see: dry pasta, prawns. |
 | need_pasta_short_red_melted_pasta_tomato | Pasta, short pasta, in a red tomato sauce. You can see: dry pasta, mozzarella, cherry tomato. |
@@ -807,6 +810,7 @@ What the picture shows, not what the recipe says. Notes made by eye on 26 Dec 20
 | need_plate_asparagus_chicken | Plate. You can see: chicken breast, asparagus. |
 | need_plate_beef_steak_courgette | Plate. You can see: beef steak, courgette, bell pepper. |
 | need_plate_beef_steak_greens | Plate. You can see: beef steak, spinach. |
+| need_plate_chicken_greens_tomato | Plate. You can see: chicken breast, spinach, cherry tomato. |
 | need_plate_chicken_rice | Plate. You can see: chicken breast, rice, salad leaves. |
 | need_plate_courgette_prawns | Plate. You can see: prawns, courgette, bell pepper. |
 | need_plate_mashed_pork_loin_potato | Plate. You can see: pork loin, mashed potato, cauliflower. |

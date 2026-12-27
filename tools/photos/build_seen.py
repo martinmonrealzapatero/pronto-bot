@@ -15,7 +15,7 @@ for l in open("tools/photos/seen-notes.txt"):
     for t in r.split():
         if t.startswith("see="): d["see"] = t[4:].split(",")
         elif t.startswith("form="): d["form"] = t[5:]
-        elif t in ("long", "short"): d["shape"] = t
+        elif t in ("long", "short", "ravioli", "tortellini"): d["shape"] = t
         elif t in ("red", "white", "green", "plain", "egg", "broth"): d["sauce"] = t
         elif t == "smooth": d["smooth"] = True
         elif t == "salad": d["cold"] = True

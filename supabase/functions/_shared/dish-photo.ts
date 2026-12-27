@@ -52,7 +52,7 @@ const SAY: Record<string, string> = {
   cucumber: "cucumber|cetriol|tzatziki", beetroot: "beetroot|beets?\\b|barbabietol", fennel: "fennel(?! seed)|finocchi", leek: "leek|porri\\b", radicchio: "radicchio", radish: "radish", asparagus: "asparag", celery: "celery|sedano\\b",
   // Foods without a photo of their own until one is made: known, so they are never ignored.
   duck: "duck|anatra", trout: "trout|trota\\b", mackerel: "mackerel|sgombro", sardines: "sardine|sarde\\b", herring: "herring|kipper", crab: "crabs?\\b(?! ?stick)|granchio", lobster: "lobster|langoustine|crayfish|aragosta", scallops: "scallop|capesante", oysters: "oysters?\\b(?! (?:sauce|mushroom))", game: "venison|wild boar|cinghiale|deer\\b", liver: "liver|fegato|pate\\b|foie",
-  halloumi: "halloumi", paneer: "paneer", grains: "quinoa|farro|spelt|barley|orzo\\b|bulgur|buckwheat|freekeh|millet", polenta: "polenta",
+  halloumi: "halloumi", paneer: "paneer", taralli: "taralli|tarallucci", popcorn: "pop ?corn", grains: "quinoa|farro|spelt|barley|orzo\\b|bulgur|buckwheat|freekeh|millet", polenta: "polenta",
   pear: "pears?\\b", peach: "peach|nectarine|apricot", mango: "mango", pineapple: "pineapple", berries: "raspberr|blueberr|blackberr|berries|forest fruit|mirtill|lampon|cherries\\b", grapes: "grapes?\\b", fig: "figs?\\b", melon: "melon", pomegranate: "pomegranate",
   nuts: "walnut|almond|hazelnut|pistachio|pecan|cashew|peanut|pine nut|nuts?\\b|pinoli|chestnut", chocolate: "chocolate|cocoa|nutella",
 };
@@ -61,6 +61,9 @@ const norm = (s: string) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u
 // (found by running 2,175 real ingredient names through the matcher, 27 Dec 2026).
 const MEATY = "(?:chicken|beef|pork|turkey|lamb|veal|duck|fish|tuna|salmon|prawns?|shrimps?|ham|bacon|speck|chorizo|salami|pepperoni|prosciutto|sausages?|hot ?dogs?|frankfurters?|wurstel|mince|minced meat|ground meat|meatballs?|meat|steaks?|burgers?|ragu|bolognese|cutlets?|schnitzel|nuggets?|kebabs?)";
 const FIX: [RegExp, string][] = [
+  // "Mushroom ravioli", "ricotta and spinach tortellini": the filling is inside, no photo can show it.
+  [/(^|[;,]\s*|\b(?:with|and|in|of|fried|fresh)\s+)((?:(?!creamy|baked|pesto|tomato|with|in|and|soup)[a-z]+\s+(?:(?:and|&|e)\s+)?){0,2}(?!creamy|baked|pesto|tomato|with|in|and|soup|e\b)[a-z]+\s+)(?=(?:ravioli|raviolini|tortellini|tortelloni|cappelletti|mezzelune|agnolotti)\b)/g, "$1"],
+  [/\ball['’ ]?uovo\b/g, " "],
   [/\b(?:without|no|senza|minus|zero|hold the|free (?:of|from))\s+(?:any\s+)?[a-z]+(?:\s*(?:,|or|and|&|e)\s+(?:no\s+)?[a-z]+)?(?=$|[ ;,.)])/g, " "],
   [/\b[a-z]+-(?:free|less)\b|\b(?:gluten|dairy|lactose|meat|egg|nut|cheese|milk|sugar|fish|alcohol|fat) free\b/g, " "], [/\b(?:egg|cheese|meat)less\b/g, " "],
   // Plant versions: the plant stays, the meat it copies goes.
@@ -112,8 +115,8 @@ const ANIMAL = new Set(["eggs", "chicken", "pork_loin", "ribs", "veal", "beef_st
 const NEVER = new Set(["nuts", "gorgonzola", "halloumi", "paneer", "chocolate"]);
 const BASE = new Set(["pasta", "filled_pasta", "gnocchi", "noodle", "rice", "couscous", "potato", "bread", "flatbread", "pizza_dough", "pastry", "oats", "hummus", "jam", "grains", "polenta"]);
 const PULSE = new Set(["beans", "chickpeas", "lentils", "tofu", "tempeh", "seitan", "kiwi", "strawberries", "banana", "apple", "orange", "pear", "peach", "mango", "pineapple", "berries", "grapes", "fig", "melon", "pomegranate"]);
-// Barely changes a picture: a few leaves, olives, grated or melted cheese.
-const LIGHT = new Set(["leaves", "olives", "grated", "cheese", "creamy"]);
+// Barely changes a picture: a few leaves, grated or melted cheese.
+const LIGHT = new Set(["leaves", "grated", "cheese", "creamy"]);
 
 // The type of dish an idea is, from its name first (the first rule that fits), then its kind.
 const TYPE: [RegExp, string][] = [
@@ -152,6 +155,11 @@ function typeOf(i: PhotoIdea): string {
   // "Pork chops with salad" is a plate of pork, not a salad.
   if (/salad/i.test(i.title) && !(i.kind && i.kind !== "salad" && i.kind !== "bowl" && /\b(?:with|and)\b.*\bsalad\b/i.test(i.title))) return "salad";
   if (/bowl/i.test(i.title)) return "bowl";
+  // "Pan-fried potatoes with fried egg", kind "other": still a known kind of plate.
+  if ((i.kind ?? "other") === "other") {
+    if (/potato|patat/i.test(i.title) && /fried|crispy|skillet|roast|pan/i.test(i.title)) return "hash";
+    if (/fried eggs?/i.test(i.title)) return "fried_egg";
+  }
   return KIND[i.kind ?? ""] ?? i.kind ?? "none";
 }
 // Which types of picture can stand for a type of dish, and how well.
@@ -166,16 +174,16 @@ const FITS: Record<string, Record<string, number>> = {
 };
 // Here the base is most of the picture: a dish that names nothing else ("Pasta with butter") can have a plain one.
 const BASE_LED = new Set(["pasta", "filled", "gnocchi", "risotto", "omelette", "frittata", "rolled", "pancakes", "porridge", "eggs_sauce"]);
-// The filling is inside: a plain one is honest when a vegetable or cheese doesn't show. Never for meat or fish.
-const PASTAS = new Set(["pasta", "filled", "gnocchi", "risotto"]), SMALL = new Set(["tuna_tin", "anchovies", "bacon", "ham", "cured", "salami", "eggs"]);
-const HIDES = new Set(["omelette", "frittata", "rolled"]);
+// The base a type of dish always has, so the name can leave it out. Any other base in the name must be in the picture.
+const OWN_BASE: Record<string, string[]> = { pasta: ["pasta"], filled: ["filled_pasta", "pasta"], gnocchi: ["gnocchi"], risotto: ["rice"], porridge: ["oats"], noodles: ["noodle", "pasta"], pizza: ["pizza_dough", "bread"], toast: ["bread"], sandwich: ["bread"], burger: ["bread"], pasta_bake: ["pasta"], pie: ["pastry"], wrap: ["flatbread", "bread"], quesadilla: ["flatbread", "bread"], tacos: ["flatbread"], fried_rice: ["rice"] };
+const PASTAS = new Set(["pasta", "filled", "gnocchi", "risotto"]);
 
 const ANY = new RegExp(`\\b(?:${[...new Set(Object.values(SAY))].join("|")}|garlic|onion|soy|vinegar|sugar|honey|flour|butter|lemon|lime|mustard|mayo|milk|wine|crumb|parsley|basil|cream|chilli|ginger|sage|herbs?|sauce|peppers?|toast)\\w*`, "g");
 const stem = (w: string) => w.replace(/(?:es|s)$/, "");
 // Words of a name that say how, not what.
 const PLAIN = /^(?:with|style|free|range|drop|teriyaki|cacciator[ae]|cutlets?|breaded|mashed|chips|crumbs?|rolls?|sesame|gratin|stew|paste|fresh|frozen|cooked|steam\w*|grilled|roast\w*|baked|fried|crispy|mixed|dried|smoked|spic\w+|sweet|baby|small|large|organic|plain|whole\w*|light|natural|water|grated|sliced|slices|pieces|cubes|strips|fillets?|tails|pack|ready|green|white|black|yellow|brown|golden|italian|tuscan|english|vegetables?|meat|steak|plant|cheese|breakfast|dinner|lunch|salad|bowl|soup|curry|protein|wings|legs|thighs|breasts?)$/;
 
-type Read = { type: string; all: Set<string>; star: string[]; red: boolean; white: boolean; green: boolean; shape: string; bianco: boolean; anyBeef: boolean; odd: number; oddFirst: boolean; title: Set<string> };
+type Read = { type: string; all: Set<string>; star: string[]; red: boolean; white: boolean; green: boolean; mustRed: boolean; shape: string; bianco: boolean; anyBeef: boolean; odd: number; title: Set<string> };
 const FOODS = [...new Set([...Object.keys(SAY), ...Object.values(PHOTO_SEEN).flatMap((p) => p.see)])];
 export function read(i: PhotoIdea): Read {
   const title = tidy(i.english ? `${i.title} ; ${i.english}` : i.title), text = `${title} ; ${tidy(i.words)}`;
@@ -188,6 +196,8 @@ export function read(i: PhotoIdea): Read {
   const real = (l: string[]) => clean(l).filter((f) => !(notBeef && (f === "beef_steak" || f === "minced_beef")) && !(freshTuna && f === "tuna_tin"));
   const star = [...new Set(real(keys(title)).sort((a, b) => at(a) - at(b)).map(fam))];
   const all = new Set(real(keys(text)).map(fam));
+  // "Spaghetti-style egg pasta" with eggs among its foods: cooked with egg, not just pasta made with it.
+  if (!star.includes("eggs") && /\beggs?\b/i.test(i.title) && /(?:^|;)[^;]*\beggs?\b(?! (?:pasta|noodle|tagliatelle|fettuccine))/i.test(i.words)) { star.push("eggs"); all.add("eggs"); }
   if (all.has("bell_pepper") && !star.includes("bell_pepper") && /(?<!black |cracked |lemon |pink |white |cayenne |salt and |& )\bpepper\b/.test(title)) star.push("bell_pepper");
   // Plain "beef" can be mince or slices: either in the photo will do.
   const anyBeef = star.includes("beef_steak") && star.includes("mince");
@@ -206,6 +216,8 @@ export function read(i: PhotoIdea): Read {
     if (other) all.delete("burger");
   }
   if (type === "pancakes") all.add("flour");
+  // A Spanish tortilla is eggs, not a wrap.
+  if (type === "omelette" || type === "frittata") { const l = /tortilla/.test(title) && !/piadina|wraps?\b|flatbread|in (?:a )?tortilla/.test(title) ? star.indexOf("flatbread") : -1; if (l >= 0) { star.splice(l, 1); all.delete("flatbread"); } }
   if (type === "meatballs" && [...all].some((f) => PULSE.has(f) || ["aubergine", "mushroom", "greens", "courgette", "crumbled"].includes(f) && star.includes(f)) && ![...all].some((f) => ["mince", "beef_steak", "chicken", "pork_loin", "sausage", "veal", "lamb"].includes(f)) && !/\bwith\b|\bin\b|\band\b/.test(title.split(/(?:meat)?balls?|polpette/)[1] ?? "")) {
     star.splice(0, star.length, ...star.filter((f) => f !== "balls")); all.delete("balls"); // lentil or aubergine balls: no meat in the picture
   } else if (type === "meatballs") { all.add("balls"); star.splice(0, star.length, ...star.filter((f) => !["mince", "beef_steak"].includes(f))); }
@@ -217,14 +229,16 @@ export function read(i: PhotoIdea): Read {
   const known = title.replace(ANY, (m) => "#".repeat(m.length)), inFoods = new Set(tidy(i.words).split(";").filter((w) => w.search(ANY) < 0).join(" ").split(/[^a-z]+/).map(stem));
   const odd = [...known.matchAll(/[a-z]{4,}/g)].filter((m) => inFoods.has(stem(m[0])) && !PLAIN.test(m[0])).map((m) => m.index);
   if (title.includes(" plant ")) odd.push(title.indexOf(" plant ")); // "Vegan sausages": nothing here shows them for sure
-  const first = Math.min(...star.map(at).filter((n) => n >= 0), Infinity);
-  return { type, odd: odd.length, oddFirst: odd.some((n) => n < first), all, star, anyBeef, red: /tomato|passata|pomodoro|ragu|arrabbiata|amatriciana|sugo|marinara/.test(text), white: /cream|panna|mascarpone|ricotta|gorgonzola|philadelphia|stracchino|bechamel|alfredo|cheese sauce/.test(text),
+  if (type !== "burger" && star.includes("burger") && star.includes("beef_steak")) star.splice(star.indexOf("beef_steak"), 1); // "beef burger in piadina"
+  // Cherry tomatoes can cook down to a sauce or stay whole; passata is always a sauce.
+  const whole = /cherry|datterin|ciliegin|pachino|fresh tomato/.test(text) && !/passata|pomodoro|ragu|sugo|arrabbiata|marinara|amatriciana|tomato sauce|chopped tomato/.test(text);
+  return { type, odd: odd.length, mustRed: !whole && /tomato|passata|pomodoro|ragu|arrabbiata|amatriciana|sugo|marinara/.test(text), all, star, anyBeef, red: /tomato|passata|pomodoro|ragu|arrabbiata|amatriciana|sugo|marinara/.test(text), white: /cream|panna|mascarpone|ricotta|gorgonzola|philadelphia|stracchino|bechamel|alfredo|cheese sauce/.test(text),
     green: /pesto|spinach|basil|kale|chard|broccoli|\bpeas?\b|courgette/.test(text), bianco: /\bbianco\b|aglio|\bplain\b/.test(title),
-    shape: LONG.test(title) && SHORT.test(title) ? (SHORT.test(i.words) ? "short" : "long") : LONG.test(title) ? "long" : SHORT.test(title) ? "short" : LONG.test(names) ? "long" : SHORT.test(names) ? "short" : "", title: new Set(title.split(/\W+/).filter((w) => w.length > 3)) };
+    shape: all.has("filled_pasta") ? (/raviol|mezzelune|agnolott/.test(text) ? "ravioli" : /tortell|cappellett/.test(text) ? "tortellini" : "") : LONG.test(title) && SHORT.test(title) ? (SHORT.test(i.words) ? "short" : "long") : LONG.test(title) ? "long" : SHORT.test(title) ? "short" : LONG.test(names) ? "long" : SHORT.test(names) ? "short" : "", title: new Set(title.split(/\W+/).filter((w) => w.length > 3)) };
 }
 
 // The colour of the sauce, where the name says it.
-const IN_RED = /tomato sauce|in tomato|cacciator|pizzaiola|puttanesca|arrabbiata|livornese|marinara/i, IN_WHITE = /cream|white sauce|alfredo|stroganoff/i;
+const IN_RED = /tomato sauce|in tomato|passata|cacciator|pizzaiola|puttanesca|arrabbiata|livornese|marinara/i, IN_WHITE = /cream|white sauce|alfredo|stroganoff/i;
 const MASH = /\bmash(?:ed potato(?:es)?)?\b|pure di patate|colcannon|\bchamp\b/i;
 // How well a photo fits an idea. null: it would show something that isn't so.
 export function fit(i: PhotoIdea, x: Read, r: PhotoRecipe, p: Seen): number | null {
@@ -233,7 +247,8 @@ export function fit(i: PhotoIdea, x: Read, r: PhotoRecipe, p: Seen): number | nu
   const see = [...new Set(p.see.map(fam))].filter((f) => f !== "sauce").map((f) => f === "mince" && x.anyBeef ? "beef_steak" : f);
   const extra = see.filter((f) => !x.all.has(f));
   if (extra.some((f) => ANIMAL.has(f) || BASE.has(f) || PULSE.has(f) || NEVER.has(f)) || extra.includes("yogurt") && p.form === "yogurt") return null;
-  const heavy = extra.filter((f) => !LIGHT.has(f));
+  // Tomato belongs on a pizza unless it's a white one; melted cheese in a dish with cheese.
+  const heavy = extra.filter((f) => !LIGHT.has(f) && !(f === "tomato" && p.form === "pizza" && !x.bianco && !/bianca|white/i.test(say)) && !(f === "melted" && (x.all.has("cheese") || x.all.has("grated"))));
   if (p.sauce === "red" && !x.red) return null;
   const shared = norm(r.title).split(/\W+/).filter((w) => w.length > 3 && x.title.has(w)).length;
   const fits = FITS[x.type]?.[p.form];
@@ -245,41 +260,36 @@ export function fit(i: PhotoIdea, x: Read, r: PhotoRecipe, p: Seen): number | nu
   if (p.only && !own && !called || !fits) return null;
   // The foods the name promises, without the base, a garnish or a sauce. Ricotta in a creamy pasta is the sauce.
   const inSauce = (f: string) => f === "tomato" && p.sauce === "red" || f === "crumbled" && p.sauce === "white";
-  const main = x.star.filter((f) => !LIGHT.has(f) && f !== "sauce" && f !== "stock" && !inSauce(f));
-  const top = main.filter((f) => !BASE.has(f)), shown = top.filter((f) => see.includes(f)), missing = top.filter((f) => !see.includes(f));
-  // Rule 1: a meat or fish in the name is in the picture, or there is no picture (Martin, 27 Dec: bulletproof).
-  // Only small bits in a plate of pasta may stay out of sight, and then a better photo is still asked for (exact).
-  const quiet = PASTAS.has(x.type) && !heavy.length;
-  if (missing.some((f) => (ANIMAL.has(f) || MAIN.has(f)) && !(quiet && SMALL.has(f)))) return null;
+  const top = x.star.filter((f) => !LIGHT.has(f) && f !== "sauce" && f !== "stock" && !inSauce(f) && !(OWN_BASE[x.type] ?? []).includes(f));
+  const shown = top.filter((f) => see.includes(f)), missing = top.filter((f) => !see.includes(f));
+  // Rule 1: every food in the name is in the picture (Martin, 27 Dec: "we absolutely need to get this right").
+  // Only in a name with four foods or more may one be missing: never the first, never a meat, fish, egg or base.
+  if (missing.some((f) => ANIMAL.has(f) || MAIN.has(f) || BASE.has(f) || f === top[0]) || missing.length + x.odd > (top.length >= 4 ? 1 : 0)) return null;
+  // Rule 2: and nothing else is, except a few leaves or some grated cheese.
+  if (heavy.length || extra.length > 2) return null;
   // Mash looks nothing like potatoes in pieces.
   if (see.includes("potato") && !p.see.includes("mashed_potato") && MASH.test(say)) return null;
-  // Rule 2: its main food is one this file doesn't know, so no picture can be trusted to show it.
-  if (x.oddFirst && !own && !called) return null;
+  if (x.shape && p.shape && x.shape !== p.shape) return null;
   // Pasta: the shape and the colour of the sauce are what the eye sees first, so they hold for every photo.
   if (x.type === "pasta" || x.type === "gnocchi" || x.type === "filled") {
-    if (x.shape && p.shape && x.shape !== p.shape) return null;
-    if (x.red !== (p.sauce === "red") && !(x.red && see.includes("tomato"))) return null;
+    if (x.mustRed && p.sauce !== "red" && !see.includes("tomato")) return null;
     if (p.sauce === "white" && !x.white || p.sauce === "green" && !x.green || p.sauce === "egg" && !x.all.has("eggs")) return null;
     if (/pesto/i.test(say) !== see.includes("pesto") && (p.sauce === "red" || see.includes("pesto"))) return null;
     if (/pesto/i.test(say) && p.sauce !== "green") return null;
-    if (x.bianco && (p.sauce !== "plain" || heavy.length || see.includes("tomato"))) return null;
+    if (x.bianco && (p.sauce !== "plain" || see.includes("tomato"))) return null;
     if (/salad|insalata|\bcold\b/i.test(say) !== !!p.cold) return null;
   }
-  if (own && heavy.length <= 1 && (quiet || missing.length < Math.max(1, top.length))) return 300 + shown.length * 10 - heavy.length * 20 - missing.length * 5;
-  // Rule 3: the first food in the name shows, and at most one in three is missing.
-  if (top.length && !HIDES.has(x.type) && !(called && !missing.length) && !(quiet && missing.length === 1 && SMALL.has(missing[0])) && (!see.includes(top[0]) || missing.length + x.odd > Math.floor((top.length + x.odd) / 3))) return null;
-  if (top.length && HIDES.has(x.type) && (missing.length > 2 || missing.length && heavy.length)) return null;
-  if (main.some((f) => BASE.has(f) && !see.includes(f)) && !BASE_LED.has(x.type)) return null;
-  // Rule 4: one extra vegetable only when everything promised is there, and at least two foods are.
+  if (/carbonara/i.test(say) && p.sauce !== "egg") return null;
+  if (own) return 300 + shown.length * 10 - missing.length * 5;
   const common = [...see.filter((f) => x.all.has(f)), ...(p.sauce === "red" && x.red ? ["sauce"] : [])];
-  if (!common.length || heavy.length > 1 || extra.length > 2 || heavy.length && (missing.length || !top.length || common.filter((f) => !LIGHT.has(f)).length < 2 || x.type === "toast")) return null;
-  // Rule 5: a name that promises nothing ("Fattoush", "Quiche lorraine") needs most of its foods in the picture.
+  if (!common.length) return null;
+  // Rule 3: a name that promises nothing ("Fattoush", "Quiche lorraine") needs most of its foods in the picture.
   if (!top.length && !called) {
     const own = [...x.all].filter((f) => !LIGHT.has(f) && !BASE.has(f) && !["sauce", "stock", "noodle"].includes(f) && !(f === "tomato" && p.sauce === "red"));
     const there = own.filter((f) => see.includes(f)).length;
     if (BASE_LED.has(x.type) ? there < see.filter((f) => !LIGHT.has(f) && !BASE.has(f)).length : there * 2 < own.length || own.length && common.length < 2 && !common.includes("sauce")) return null;
   }
-  if (x.type === "meatballs" && x.red !== (p.sauce === "red")) return null;
+  if (x.type === "meatballs" && x.mustRed && p.sauce !== "red" && !see.includes("tomato")) return null;
   // The colour of the sauce, where the name says it.
   if (["stew", "plate", "curry", "legumes", "soup"].includes(p.form)) {
     if (p.sauce === "white" && !x.white) return null;
@@ -288,16 +298,16 @@ export function fit(i: PhotoIdea, x: Read, r: PhotoRecipe, p: Seen): number | nu
   }
   if (x.type === "soup" && p.smooth !== undefined && !(top.length === 1 && /(?:^|; )(?:tomato|pumpkin|carrot|pea|leek|broccoli) soup/i.test(say)) && !/cream|vellut|velout|smooth|blend|puree/i.test(say)) return null;
   if (x.type === "soup" && /cream|vellut|velout|smooth|blend|puree/i.test(say) && !p.smooth) return null;
-  return Math.round(100 * fits) + shown.length * 14 + common.length * 4 - missing.length * 9 - x.odd * 5 - heavy.length * 18 - (extra.length - heavy.length) * 3 + shared * 3 - (PASTAS.has(x.type) && IN_WHITE.test(say) && p.sauce !== "white" ? 12 : 0);
+  return Math.round(100 * fits) + shown.length * 14 + common.length * 4 - missing.length * 9 - x.odd * 5 - extra.length * 3 + shared * 3 - (PASTAS.has(x.type) && IN_WHITE.test(say) && p.sauce !== "white" ? 12 : 0);
 }
 
 const MAIN = new Set(["tofu", "seitan", "tempeh", "halloumi", "paneer"]); // the meat of a meatless dish
 // Is everything the name promises really in the picture? If not, the photo is honest but a better one is wanted.
 export function exact(i: PhotoIdea, key: string): boolean {
   const x = read(i), p = PHOTO_SEEN[key];
-  if (!p || x.odd || p.see.map(fam).some((f) => !x.all.has(f) && !LIGHT.has(f) && f !== "sauce")) return false;
+  if (!p || x.odd || p.see.map(fam).some((f) => !x.all.has(f) && !LIGHT.has(f) && f !== "sauce" && f !== "melted")) return false;
   const see = new Set(p.see.map(fam));
-  return x.star.every((f) => see.has(f) || LIGHT.has(f) || BASE.has(f) || f === "sauce" || f === "stock" || f === "tomato" && p.sauce === "red" || f === "crumbled" && p.sauce === "white");
+  return x.star.every((f) => see.has(f) || LIGHT.has(f) || (OWN_BASE[x.type] ?? []).includes(f) || f === "sauce" || f === "stock" || f === "tomato" && p.sauce === "red" || f === "crumbled" && p.sauce === "white");
 }
 
 // A photo for each idea shown together, no photo twice, the best total of the set.
@@ -355,6 +365,8 @@ export function photoNeed(i: PhotoIdea): PhotoNeed | null {
     const keep = /cream cheese|cheese cream|philadelphia|stracchino/.test(names) ? "creamy" : cheeses.includes("cheese") ? "cheese" : cheeses[0];
     see = see.filter((f) => f === keep || !cheeses.includes(f));
   }
+  // Grated cheese hardly shows: the same photo serves the dish with and without it.
+  if (see.some((f) => !BASE.has(f) && !LIGHT.has(f) && f !== "eggs")) see = see.filter((f) => f !== "cheese" && f !== "grated");
   see = see.slice(0, 4);
   if (form === "pasta" || form === "pasta_cake" && !see.includes("pasta")) see.unshift("pasta");
   if (["omelette", "frittata", "scramble", "fried_egg", "eggs_sauce"].includes(form) && !see.includes("eggs")) see.unshift("eggs");
@@ -365,17 +377,17 @@ export function photoNeed(i: PhotoIdea): PhotoNeed | null {
   const pasta = form === "pasta" || form === "pasta_cake";
   const sauce = !SAUCED.has(form) ? ["stew", "plate"].includes(form) && IN_RED.test(say) ? "red" : ["stew", "plate"].includes(form) && IN_WHITE.test(say) ? "white" : null : /pesto/.test(names) ? "green" : red ? "red" : x.bianco ? "plain" : x.white ? "white" : x.all.has("eggs") && /carbonara/.test(say) ? "egg" : "plain";
   const smooth = form === "soup" ? (/cream|vellut|velout|smooth|blend|puree/i.test(say) ? "smooth" : null) : null;
-  const cold = form === "pasta" && /salad|insalata|\bcold\b/i.test(say) ? "salad" : null;
-  const shape = pasta ? (x.shape || "short") : null;
+  const cold = (form === "pasta" || form === "filled") && /salad|insalata|\bcold\b/i.test(say) ? "salad" : null;
+  const shape = pasta ? (x.shape || "short") : see.includes("filled_pasta") ? (x.shape || "tortellini") : null;
   const key = ["need", form, shape, sauce, smooth, cold, see.includes("mashed_potato") && "mashed", ...look].filter(Boolean).join("_").slice(0, 120);
-  const need: PhotoNeed = { key, form, shape: cold ? `${shape} salad` : shape, sauce: sauce ?? smooth ?? null, see };
+  const need: PhotoNeed = { key, form, shape: cold ? `${shape ?? ""} salad`.trim() : shape, sauce: sauce ?? smooth ?? null, see };
   // A photo like this must really be one the dish would get; if not, don't ask for it.
   return fit(i, x, { id: "need", title: "", kind: form, foods: see, photo_key: key }, needSeen(need)) === null ? null : need;
 }
 // The description the finished photo will have (a line in tools/photos/seen-notes.txt).
 export function needSeen(n: PhotoNeed): Seen {
   return {
-    form: n.form, see: n.see, extra: true, ...(n.shape ? { shape: n.shape.split(" ")[0] } : {}), ...(n.shape?.endsWith("salad") ? { cold: true } : {}),
+    form: n.form, see: n.see, extra: true, ...(n.shape && n.shape !== "salad" ? { shape: n.shape.split(" ")[0] } : {}), ...(n.shape?.endsWith("salad") ? { cold: true } : {}),
     ...(n.sauce === "smooth" ? { smooth: true } : n.sauce ? { sauce: n.sauce } : {}),
   };
 }

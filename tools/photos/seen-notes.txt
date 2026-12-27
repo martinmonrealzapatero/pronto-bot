@@ -56,13 +56,13 @@ gnocchi_sorrentina | red
 gnocchi_speck_mascarpone | white
 gnocchi_tomato_spinach_beans | red
 sausage_broccoli_gnocchi | plain
-baked_tortellini_tomato | red bake
-filled_pasta_courgette_lemon | plain see=filled_pasta
-filled_pasta_mushroom_peas | white
-filled_pasta_spinach_tomato | red see=filled_pasta,passata
-ravioli_burro_salvia | plain only=ravioli|mezzelune
-tortellini_in_brodo | broth form=soup
-tortellini_panna | white see=filled_pasta,ham
+baked_tortellini_tomato | red bake tortellini
+filled_pasta_courgette_lemon | plain tortellini see=filled_pasta
+filled_pasta_mushroom_peas | white ravioli
+filled_pasta_spinach_tomato | red ravioli see=filled_pasta,passata
+ravioli_burro_salvia | plain ravioli only=ravioli|mezzelune
+tortellini_in_brodo | broth tortellini form=soup
+tortellini_panna | white tortellini see=filled_pasta,ham
 filipino_pancit | plain see=noodle,chicken_breast,carrot,cabbage
 japanese_soba_veg_broth | broth form=soup see=noodle only=soba|noodle
 japchae | plain see=noodle,carrot
@@ -253,7 +253,7 @@ chicken_pesto_salad_bowl | only=^$
 chicken_thigh_avocado_salad | see=chicken_breast,salad_leaves,carrot,radish
 couscous_chickpea_orange_carrot | see=couscous,chickpeas,carrot
 fattoush | see=salad_leaves,tomato,carrot,radish
-filled_pasta_salad_olives_rocket | green salad form=filled see=filled_pasta,cherry_tomato,pesto
+filled_pasta_salad_olives_rocket | green short salad form=pasta see=dry_pasta,cherry_tomato,pesto
 georgian_aubergine_bean_salad | see=aubergine,pomegranate form=salad
 japanese_hiyashi_noodle_salad | only=hiyashi|noodle
 nicoise_pasta_salad | short plain salad form=pasta see=dry_pasta,tuna_tin,green_beans,eggs,cherry_tomato,olives
@@ -590,3 +590,7 @@ need_salad_cured_leaves_melon | form=salad see=prosciutto,melon
 need_sandwich_avocado_bread_chicken | form=sandwich see=bread,chicken_breast,avocado,salad_leaves
 need_stir_fry_chicken_nuts | form=stir_fry see=chicken_breast,nuts,rice
 need_toast_bread_jam | form=toast see=bread,jam
+need_filled_tortellini_plain_filled_pasta_tomato | tortellini plain form=filled see=filled_pasta,tomato,parmesan
+need_omelette_eggs_greens | form=omelette see=eggs,spinach,mozzarella
+need_pasta_short_plain_bacon_pasta | short plain form=pasta see=dry_pasta,pancetta,parmesan
+need_plate_chicken_greens_tomato | form=plate see=chicken_breast,spinach,cherry_tomato
