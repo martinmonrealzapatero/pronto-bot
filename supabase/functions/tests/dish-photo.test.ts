@@ -1,5 +1,6 @@
 import { assertEquals } from "jsr:@std/assert@1.0.13";
 import { dishPhotos, type PhotoRecipe } from "../_shared/dish-photo.ts";
+import { PHOTO_SEEN } from "../_shared/photo-seen.ts";
 
 const book: PhotoRecipe[] = [
   { id: "aglio", title: "Spaghetti aglio, olio e peperoncino", kind: "pasta", foods: ["dry_pasta", "garlic"], photo_key: "spaghetti_aglio_olio" },
@@ -9,10 +10,14 @@ const book: PhotoRecipe[] = [
 ];
 const idea = (title: string, kind: string | undefined, words: string) => ({ title, kind, words });
 
-Deno.test("a photo only when every food it shows is in the idea", () => {
-  assertEquals(dishPhotos([idea("Pasta with peas and egg", "pasta", "Fusilli ; Peas ; Eggs")], book), ["pasta_peas_egg"]);
-  // No peas: the plain pasta photo, never the one with peas.
-  assertEquals(dishPhotos([idea("Cheesy egg-fried fusilli", "pasta", "Fusilli ; Eggs")], book), ["spaghetti_aglio_olio"]);
+// Since 26 Dec photos are matched on what they show (photo-seen.ts); the full set of checks is in
+// tools/scoring/dish-photo.test.ts, against the real cookbook.
+Deno.test("never a meat, fish or egg that isn't in the idea", () => {
+  const animal = ["eggs", "prawns", "salmon", "tuna_tin", "chicken_breast", "minced_beef", "beef_steak", "sausage", "ham", "pancetta", "anchovies"];
+  for (const [t, k, w] of [["Fusilli with peas", "pasta", "Fusilli ; Peas"], ["Mushroom fried rice", "rice", "Rice ; Mushrooms"], ["Bean burger", "burger", "Burger buns ; Beans"], ["Courgette curry", "curry", "Courgettes ; Chopped tomatoes"]]) {
+    const [p] = dishPhotos([idea(t, k, w)], book);
+    assertEquals(p ? PHOTO_SEEN[p].see.filter((f) => animal.includes(f)) : [], [], t);
+  }
 });
 
 Deno.test("broth shows: pan-fried tortellini don't get the soup photo", () => {
@@ -20,9 +25,8 @@ Deno.test("broth shows: pan-fried tortellini don't get the soup photo", () => {
   assertEquals(dishPhotos([idea("Tortellini in broth", "filled_pasta", "Tortellini")], book), ["tortellini_in_brodo"]);
 });
 
-Deno.test("the same kind of dish only, never without a kind, never twice in one set", () => {
-  assertEquals(dishPhotos([idea("Banana pancakes", "dessert", "Bananas ; Eggs")], book), [null]);
-  assertEquals(dishPhotos([idea("Banana pancakes", undefined, "Bananas ; Eggs")], book), [null]);
-  assertEquals(dishPhotos([idea("Fusilli with egg", "pasta", "Eggs"), idea("Penne with egg", "pasta", "Penne")], book),
-    ["spaghetti_aglio_olio", null]);
+Deno.test("a cookbook dish gets its own photo, and no photo is used twice in one set", () => {
+  assertEquals(dishPhotos([idea("Banana pancakes", "pancakes", "Bananas ; Eggs ; Flour")], book), ["banana_pancakes"]);
+  const set = dishPhotos([idea("Fusilli with pesto", "pasta", "Fusilli ; Pesto"), idea("Penne with pesto", "pasta", "Penne ; Pesto"), idea("Short pasta with pesto", "pasta", "Fusilli ; Pesto")], book).filter(Boolean);
+  assertEquals(new Set(set).size, set.length);
 });
