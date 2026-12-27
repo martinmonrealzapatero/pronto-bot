@@ -26,3 +26,7 @@ Deno.test("other ways to say it", () => {
   for (const x of ["severe strawberry allergy", "allergia alle fragole", "alergia a las fresas", "alergic to strawberries", "alérgica a las fresas"]) no(x, "Strawberry risotto");
   no("crostacei", "Prawn tacos"); no("molluscs", "Mussels in tomato sauce"); no("alergia a los huevos", "Potato omelette");
 });
+Deno.test("fruit and more in Italian and Spanish", () => {
+  no("maní allergy", "Peanut noodles"); no("groundnuts allergy", "Peanut noodles"); no("cerezas allergy", "Cherries"); no("pesche allergy", "Grilled peaches"); no("melocotón allergy", "Peach salad"); no("manzana allergy", "Apple cake"); no("tomate allergy", "Tomato pasta"); no("ajo allergy", "Garlic bread"); no("plátano allergy", "Banana pancakes");
+  yes("peaches", "Pesce al forno"); yes("apples", "Potato soup"); yes("garlic", "Tomato pasta"); no("aglio", "Spaghetti aglio e olio"); yes("ajo allergy", "Tomato salad"); yes("tomatoes", "Rice with egg"); yes("apples", "Pineapple rice");
+});

@@ -779,7 +779,7 @@ const ALLERGY_WORD = /\ball?[eé]rg\w*|\bintoll?eran\w*|\bco?eliac\w*|\bcel[ií]
 const TYPED_ALLERGY: [RegExp, string[], boolean][] = [
   [/\b(?:tree )?nuts?\b|\bfrutta secca\b|\bfrutta a guscio\b|\bfrutos secos\b|\bnueces\b/, ["tree_nuts", "peanuts"], true],
   [/\b(?:wal|hazel|pea|chest|cashew |pine |brazil |macadamia |pecan )nuts?\b|\bnoc[ei]\b|\bnocciol\w*|\bmandorl\w*|\balmonds?\b|\balmendras?\b|\bavellanas?\b|\bcashews?\b|\banacardi?\w*|\bpistac\w*|\bpecans?\b/, ["tree_nuts"], false],
-  [/\bpeanuts?\b|\barachidi\b|\bcacahuetes?\b/, ["peanuts"], true],
+  [/\bpeanuts?\b|\bground ?nuts?\b|\barachidi\b|\bcacahuetes?\b|\bman[ií](?![\p{L}])/u, ["peanuts"], true],
   [/\bgluten(?:[- ]free)?\b|\bglutine\b|\bwheat\b|\bfrumento\b|\btrigo\b|\bco?eliac\w*|\bcel[ií]ac\w*/, ["gluten"], true],
   [/\blactose\b|\blattosio\b|\blactosa\b|\bdairy(?: products?)?\b|\blatticini\b|\bl[aá]cteos\b/, ["milk"], true],
   [/\bmilk\b|\blatte\b|\bleche\b|\bcheeses?\b|\bformaggi\w*|\bqueso\b|\bbutter\b/, ["milk"], false],

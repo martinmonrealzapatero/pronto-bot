@@ -44,9 +44,9 @@ const TYPED: [RegExp, string[]][] = [
 const ALSO: string[][] = [
   ["coriander", "cilantro", "coriandolo"], ["chicken", "pollo"], ["beef", "manzo"], ["pork", "maiale"], ["turkey", "tacchino"],
   ["prawn", "shrimp", "gamber"], ["aubergine", "eggplant", "melanzan"], ["courgette", "zucchin"], ["rocket", "arugula", "rucola"], ["beetroot", "barbabietol", "beets"],
-  ["caper", "capperi"], ["raisin", "sultana", "uvetta", "uva passa"], ["coconut", "cocco"], ["ginger", "zenzero"], ["tomato", "pomodor", "passata", "ketchup", "polpa di pomodoro"],
+  ["caper", "capperi"], ["raisin", "sultana", "uvetta", "uva passa"], ["coconut", "cocco"], ["ginger", "zenzero"], ["tomato", "tomate", "pomodor", "passata", "ketchup", "polpa di pomodoro"],
   ["onion", "cipoll", "shallot", "scalogno"], ["olives", "olive nere", "olive verdi", "olive tapenade", "black olive", "green olive", "taggiasc", "kalamata", "tapenade"], ["celery", "sedano"], ["mint", "menta"],
-  ["mayonnaise", "maionese", "mayo"], ["avocado", "guacamole"], ["pumpkin", "zucca", "squash"], ["strawberry", "fragol", "fresa"], ["cherry", "ciliegi"], ["blueberry", "mirtill"], ["raspberry", "lampon"], ["kiwi", "kiwifruit"], ["corn", "sweetcorn", "mais"],
+  ["mayonnaise", "maionese", "mayo"], ["avocado", "guacamole"], ["pumpkin", "zucca", "squash"], ["strawberry", "fragol", "fresa"], ["cherry", "ciliegi", "cereza"], ["peach", "pesche", "melocot"], ["apple", "manzana"], ["banana", "plátano", "platano"], ["garlic", "aglio", "ajo"], ["blueberry", "mirtill"], ["raspberry", "lampon"], ["kiwi", "kiwifruit"], ["corn", "sweetcorn", "mais"],
 ];
 
 // Foods whose name holds another food's word: "olive oil" isn't olives, "green beans" aren't
