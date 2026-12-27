@@ -5,7 +5,7 @@ What the picture shows, not what the recipe says. Notes made by eye on 26 Dec 20
 | Photo | What it shows |
 |---|---|
 | acqua_pazza | Plate. You can see: white fish, cherry tomato. |
-| aji_de_gallina | Stew. You can see: chicken breast, bread, parmesan, rice. |
+| aji_de_gallina | Stew, in a pale, creamy sauce. You can see: chicken breast, rice. Not visible, though in the recipe: bread, parmesan. |
 | aloo_gobi | Stir fry. You can see: potato. Not visible, though in the recipe: cauliflower, tomato. |
 | amatriciana | Pasta, long pasta, in a red tomato sauce. You can see: dry pasta, pancetta. Not visible, though in the recipe: chopped tomatoes, pecorino. |
 | anchovies_baked_breadcrumbs | Gratin. You can see: anchovies, cherry tomato. |
@@ -13,7 +13,7 @@ What the picture shows, not what the recipe says. Notes made by eye on 26 Dec 20
 | anchovies_pasta_courgette | Pasta, short pasta, without a coloured sauce. You can see: anchovies, dry pasta, courgette. |
 | anchovies_potato_tray | Tray. You can see: anchovies, potato, tomato. Very particular picture: only for its own dish. |
 | apple_cinnamon_oat_pancakes | Pancakes. You can see: flour, honey. Not visible, though in the recipe: oats, eggs, apple. |
-| apple_porridge | Porridge. You can see: oats, apple, banana. |
+| apple_porridge | Porridge. You can see: oats, apple, banana, berries. |
 | argentinian_beef_empanadas | Pie. You can see: pastry, minced beef, eggs. Very particular picture: only for its own dish. |
 | argentinian_carbonada_style | Stew. You can see: beef steak, potato, carrot. Not visible, though in the recipe: pumpkin, tomato. |
 | argentinian_chicken_chimichurri_veg | Plate. You can see: chicken breast, bell pepper. Not visible, though in the recipe: courgette, potato. |
@@ -39,8 +39,8 @@ What the picture shows, not what the recipe says. Notes made by eye on 26 Dec 20
 | banana_curry_chicken_quick | Curry. You can see: chicken breast, banana, peas, yogurt, rice. Very particular picture: only for its own dish. |
 | banana_oat_pancakes | Pancakes. You can see: flour, banana. Not visible, though in the recipe: eggs, oats. |
 | banana_oat_water_porridge | Porridge. You can see: oats, banana. |
-| banana_pancakes | Pancakes. You can see: flour. Not visible, though in the recipe: banana, eggs. |
-| bangers_mash | Plate. You can see: sausage, potato. |
+| banana_pancakes | Pancakes. You can see: flour, banana. Not visible, though in the recipe: eggs. |
+| bangers_mash | Plate. You can see: sausage, mashed potato, peas. Not visible, though in the recipe: potato. |
 | banh_mi | Sandwich. You can see: bread, salad leaves. Not visible, though in the recipe: chicken breast, carrot, cucumber. Very particular picture: only for its own dish. |
 | bbq_chicken_tray | Grill. You can see: chicken breast. Not visible, though in the recipe: chicken thighs, potato. |
 | bean_avocado_rice_bowl | Bowl. You can see: beans, avocado. Not visible, though in the recipe: rice, cherry tomato. |
@@ -53,17 +53,17 @@ What the picture shows, not what the recipe says. Notes made by eye on 26 Dec 20
 | beetroot_orange_smoked_fish | Salad, served cold. You can see: beetroot, orange, smoked salmon, salad leaves, bread. |
 | beetroot_soup_potato | Soup. You can see: beetroot, potato, carrot, yogurt. |
 | bibimbap | Bowl. You can see: rice, minced beef, spinach, carrot, courgette, eggs. Very particular picture: only for its own dish. |
-| black_bean_soup | Soup. You can see: beans. Not visible, though in the recipe: avocado, yogurt. |
+| black_bean_soup | Soup. You can see: beans. Not visible, though in the recipe: avocado, yogurt. Very particular picture: only for its own dish. |
 | black_pepper_beef | Stir fry. You can see: beef steak, bell pepper. Not visible, though in the recipe: rice. |
-| blanquette_turkey_yogurt | Stew. You can see: turkey, carrot, leek, mushroom, rice, greek yogurt. |
-| borlotti_cabbage_potato_mash | Legumes. You can see: beans, potato, cabbage, pecorino. |
+| blanquette_turkey_yogurt | Stew, in a pale, creamy sauce. You can see: turkey, carrot, leek, mushroom, rice. Not visible, though in the recipe: greek yogurt. |
+| borlotti_cabbage_potato_mash | Legumes. You can see: beans, mashed potato, cabbage, pecorino. Not visible, though in the recipe: potato. |
 | bratwurst_cabbage | Plate. You can see: sausage. Not visible, though in the recipe: cabbage. |
 | brazilian_black_beans_rice | Legumes. You can see: beans, rice. |
 | brazilian_chicken_rice_beans | Plate. You can see: chicken breast, rice, beans, cabbage. |
 | brazilian_galinhada | Rice. You can see: chicken thighs, rice, bell pepper, tomato, peas. |
 | brazilian_moqueca | Stew. You can see: prawns, bell pepper, tomato, rice. Very particular picture: only for its own dish. |
 | bread_dumplings_mushroom_yogurt | Dumplings. You can see: bread, eggs, mushroom, yogurt. Very particular picture: only for its own dish. |
-| bresaola_bean_lunch_bowl | Bowl. You can see: beans, salad leaves, avocado. Not visible, though in the recipe: bresaola, rocket, cherry tomato. |
+| bresaola_bean_lunch_bowl | Bowl. You can see: beans, salad leaves, avocado, cherry tomato. Not visible, though in the recipe: bresaola, rocket. |
 | bresaola_fennel_orange_salad | Salad, served cold. You can see: bresaola, fennel, orange, rocket. |
 | bresaola_rolls_soft_cheese | Plate. You can see: bresaola, soft cheese, rocket. Very particular picture: only for its own dish. |
 | bresaola_rucola | Salad, served cold. You can see: bresaola, rocket, parmesan. |
@@ -97,7 +97,7 @@ What the picture shows, not what the recipe says. Notes made by eye on 26 Dec 20
 | caribbean_fish_pumpkin_curry | Curry. You can see: white fish, pumpkin, bell pepper, rice. |
 | caribbean_jerk_salmon_slaw | Plate. You can see: salmon, tomato, broccoli. Not visible, though in the recipe: rice, beans, cabbage, carrot. |
 | caribbean_rice_and_peas | Rice. You can see: rice, beans. |
-| carrot_cake_porridge | Porridge. You can see: oats, carrot. |
+| carrot_cake_porridge | Porridge. You can see: oats, carrot, nuts. |
 | carrot_hummus_feta_sandwich | Sandwich. You can see: hummus, carrot, feta, salad leaves, sliced bread. |
 | carrot_pumpkin_soup_toast | Soup. You can see: carrot, pumpkin, potato, bread. Very particular picture: only for its own dish. |
 | cassoeula_light | Stew. You can see: pork loin, sausage, cabbage, carrot, celery. |
@@ -112,17 +112,17 @@ What the picture shows, not what the recipe says. Notes made by eye on 26 Dec 20
 | chard_ricotta_frittata | Frittata. You can see: chard, ricotta, eggs, parmesan. |
 | chard_white_bean_pasta_soup | Soup. You can see: chard, beans, dry pasta, carrot. |
 | cheeseburger | Burger. You can see: burger, bread, hard cheese, tomato, salad leaves. |
-| chicken_adobo | Stew. You can see: chicken thighs. Not visible, though in the recipe: rice. |
-| chicken_avocado_tomato_sandwich | Sandwich. You can see: sliced bread, salad leaves, tomato. Not visible, though in the recipe: chicken breast, avocado, bread. |
+| chicken_adobo | Stew. You can see: chicken thighs. Not visible, though in the recipe: rice. Very particular picture: only for its own dish. |
+| chicken_avocado_tomato_sandwich | Sandwich. You can see: sliced bread, salad leaves, tomato, potato. Not visible, though in the recipe: chicken breast, avocado, bread. |
 | chicken_bulgogi | Wrap. You can see: flatbread, chicken breast, tomato, salad leaves. Not visible, though in the recipe: chicken thighs, rice. |
 | chicken_caponata | Plate. You can see: chicken breast, aubergine, celery, tomato, olives. |
 | chicken_chilindron | Stew. You can see: chicken thighs, bell pepper. Not visible, though in the recipe: chopped tomatoes, potato. |
 | chicken_couscous_salad | Salad, served cold. You can see: chicken breast, couscous, cucumber, cherry tomato, feta. |
 | chicken_fajita_tray | Tray. You can see: chicken breast, bell pepper. Not visible, though in the recipe: flatbread, yogurt. |
 | chicken_katsu_curry | Cutlet. You can see: chicken breast, eggs, carrot, potato, rice. |
-| chicken_mascarpone_mushrooms | Plate. You can see: chicken breast, mushroom, mascarpone. |
+| chicken_mascarpone_mushrooms | Plate, in a pale, creamy sauce. You can see: chicken breast, mushroom. Not visible, though in the recipe: mascarpone. |
 | chicken_mushroom_green_beans | Stir fry. You can see: chicken breast, green beans, bell pepper. Not visible, though in the recipe: mushroom, rice. |
-| chicken_orange_fennel | Plate. You can see: chicken thighs. Not visible, though in the recipe: orange, fennel. |
+| chicken_orange_fennel | Plate. You can see: chicken thighs, fennel, potato. Not visible, though in the recipe: orange. |
 | chicken_paprikash_yogurt | Stew. You can see: chicken thighs, bell pepper, greek yogurt. Very particular picture: only for its own dish. |
 | chicken_peperonata | Plate, in a red tomato sauce. You can see: chicken breast, bell pepper, tomato, potato. |
 | chicken_pepper_quesadilla | Quesadilla. You can see: flatbread, chicken breast. Not visible, though in the recipe: bell pepper, mozzarella, avocado. |
@@ -132,7 +132,7 @@ What the picture shows, not what the recipe says. Notes made by eye on 26 Dec 20
 | chicken_strips_courgette_couscous | Plate. You can see: chicken breast, courgette, couscous. |
 | chicken_tagine | Stew. You can see: chicken thighs. Not visible, though in the recipe: olives, couscous. |
 | chicken_tarragon_leeks | Plate. You can see: chicken breast, potato, leek. Not visible, though in the recipe: greek yogurt. |
-| chicken_teriyaki | Plate. You can see: chicken thighs. Not visible, though in the recipe: rice. |
+| chicken_teriyaki | Plate. You can see: chicken thighs, cabbage. Not visible, though in the recipe: rice. Very particular picture: only for its own dish. |
 | chicken_thigh_avocado_salad | Salad, served cold. You can see: chicken breast, salad leaves, carrot, radish. Not visible, though in the recipe: chicken thighs, avocado. |
 | chicken_tikka | Skewers. You can see: chicken breast. Not visible, though in the recipe: yogurt, cucumber. |
 | chicken_tinga_tacos | Tacos. You can see: flatbread, chicken breast, tomato. Not visible, though in the recipe: chopped tomatoes, avocado. |
@@ -145,7 +145,7 @@ What the picture shows, not what the recipe says. Notes made by eye on 26 Dec 20
 | chinese_smashed_cucumber_chicken | Salad, served cold. You can see: chicken breast, cucumber, carrot. |
 | chinese_sweetcorn_egg_drop_soup | Soup. You can see: eggs, sweetcorn. Not visible, though in the recipe: chicken breast, carrot, spinach. |
 | chinese_tofu_mince_mapo | Stew, in a red tomato sauce. You can see: tofu, minced beef. Not visible, though in the recipe: peas, rice, leek. |
-| chkmeruli | Plate. You can see: chicken thighs. Not visible, though in the recipe: bread. |
+| chkmeruli | Plate, in a pale, creamy sauce. You can see: chicken thighs. Not visible, though in the recipe: bread. |
 | cilbir | Fried egg. You can see: eggs, greek yogurt, bread. Very particular picture: only for its own dish. |
 | clams_spaghetti_parsley | Pasta, long pasta, without a coloured sauce. You can see: clams, dry pasta, courgette. |
 | clams_white_beans | Legumes. You can see: clams, beans. |
@@ -165,7 +165,7 @@ What the picture shows, not what the recipe says. Notes made by eye on 26 Dec 20
 | cuttlefish_chickpea_spinach | Legumes, in a red tomato sauce. You can see: cuttlefish, chickpeas, spinach, tomato. |
 | cuttlefish_peas_polenta_style | Stew, in a red tomato sauce. You can see: cuttlefish, peas, potato, passata. |
 | czech_potato_mushroom_soup | Soup. You can see: potato, carrot. Not visible, though in the recipe: mushroom, celery. |
-| dal_tadka | Legumes, blended smooth. You can see: lentils. Not visible, though in the recipe: tomato, rice. |
+| dal_tadka | Legumes, blended smooth. You can see: lentils. Not visible, though in the recipe: tomato, rice. Very particular picture: only for its own dish. |
 | eastern_european_beetroot_style_soup | Soup, in a red tomato sauce. You can see: beetroot, potato, cabbage. Not visible, though in the recipe: carrot, beans, yogurt. |
 | egg_bites_courgette_feta | Frittata. You can see: eggs, courgette, feta, spinach. Very particular picture: only for its own dish. |
 | egg_curry | Curry, in a red tomato sauce. You can see: eggs, chopped tomatoes, rice. |
@@ -179,7 +179,7 @@ What the picture shows, not what the recipe says. Notes made by eye on 26 Dec 20
 | eggs_pancetta_tomato_pan | Fried egg. You can see: eggs, pancetta, tomato, bread. |
 | eggs_sausage_mushroom_pan | Fried egg. You can see: eggs, sausage, mushroom. |
 | eggs_speck_cabbage_pan | Scramble. You can see: eggs, speck, cabbage. |
-| enchiladas | Tray. You can see: chicken breast, flatbread, passata, hard cheese. Very particular picture: only for its own dish. |
+| enchiladas | Enchiladas. You can see: chicken breast, flatbread, passata, hard cheese. |
 | endive_apple_walnut_salad | Salad, served cold. You can see: endive, apple, tuna tin. |
 | endive_ham_gratin | Gratin. You can see: endive, ham, hard cheese. |
 | endive_olive_raisin_pan | Legumes. You can see: endive, olives, beans, bread. |
@@ -196,10 +196,10 @@ What the picture shows, not what the recipe says. Notes made by eye on 26 Dec 20
 | feijoada | Stew. You can see: beans, sausage, rice, orange. Very particular picture: only for its own dish. |
 | festive_baked_fish_tomato_herb | Plate. You can see: white fish, potato, asparagus, cherry tomato. Not visible, though in the recipe: fennel, olives. |
 | festive_beef_roast_veg_mustard | Plate. You can see: beef steak, carrot, broccoli. Not visible, though in the recipe: potato, yogurt. |
-| festive_chicken_red_cabbage_apple | Plate. You can see: chicken thighs, potato. Not visible, though in the recipe: cabbage, apple. |
+| festive_chicken_red_cabbage_apple | Plate. You can see: whole chicken, potato, cabbage, apple. Not visible, though in the recipe: chicken thighs. |
 | festive_mushroom_chestnut_risotto | Risotto. You can see: rice, mushroom. Not visible, though in the recipe: pumpkin, parmesan. |
 | festive_salmon_orange_fennel | Plate. You can see: salmon, lemon. Not visible, though in the recipe: orange, fennel, potato, salad leaves. |
-| festive_stuffed_pumpkin | Plate. You can see: pumpkin, rice, mushroom, feta, spinach. Very particular picture: only for its own dish. |
+| festive_stuffed_pumpkin | Stuffed. You can see: pumpkin. Not visible, though in the recipe: rice, mushroom, feta, spinach. |
 | festive_turkey_roast_veg | Plate. You can see: turkey, carrot, green beans. Not visible, though in the recipe: potato. |
 | filipino_chicken_sinigang_style | Soup. You can see: chicken thighs, tomato, green beans, spinach. |
 | filipino_chicken_tinola | Soup. You can see: chicken thighs, cabbage, spinach. |
@@ -208,7 +208,7 @@ What the picture shows, not what the recipe says. Notes made by eye on 26 Dec 20
 | filipino_pancit | Noodles, without a coloured sauce. You can see: noodle, chicken breast, carrot, cabbage. |
 | filled_pasta_courgette_lemon | Filled, without a coloured sauce. You can see: filled pasta. Not visible, though in the recipe: courgette. |
 | filled_pasta_mushroom_peas | Filled, in a pale, creamy sauce. You can see: filled pasta, mushroom, peas. |
-| filled_pasta_salad_olives_rocket | Salad, short pasta, served cold, in a green sauce. You can see: dry pasta, cherry tomato, pesto. Not visible, though in the recipe: filled pasta, olives, rocket. |
+| filled_pasta_salad_olives_rocket | Filled, served cold, in a green sauce. You can see: filled pasta, cherry tomato, pesto. Not visible, though in the recipe: olives, rocket. |
 | filled_pasta_spinach_tomato | Filled, in a red tomato sauce. You can see: filled pasta, passata. Not visible, though in the recipe: spinach, cherry tomato. |
 | finnish_salmon_leek_soup | Soup. You can see: salmon, potato, leek, carrot. |
 | finocchi_arance | Salad, served cold. You can see: fennel, orange, olives. |
@@ -232,23 +232,23 @@ What the picture shows, not what the recipe says. Notes made by eye on 26 Dec 20
 | fresh_pasta_peas_ham | Pasta, long pasta, without a coloured sauce. You can see: fresh pasta, ham. Not visible, though in the recipe: peas, parmesan. |
 | fresh_pasta_pumpkin_ricotta | Pasta, long pasta, without a coloured sauce. You can see: fresh pasta, pumpkin, ricotta. |
 | frittata_broccoli_ricotta | Frittata. You can see: eggs, salad leaves, tomato. Not visible, though in the recipe: broccoli, ricotta, cherry tomato. |
-| frittata_mortadella_potatoes | Frittata. You can see: eggs. Not visible, though in the recipe: mortadella, potato, parmesan. |
+| frittata_mortadella_potatoes | Frittata. You can see: eggs. Not visible, though in the recipe: mortadella, potato, parmesan. Very particular picture: only for its own dish. |
 | frittata_peppers_potatoes_oven | Frittata. You can see: eggs, asparagus, cherry tomato. Not visible, though in the recipe: bell pepper, spinach, feta, salad leaves. |
-| frittata_salami_peas | Frittata. You can see: eggs, salami. Not visible, though in the recipe: peas, parmesan. |
+| frittata_salami_peas | Frittata. You can see: eggs, salami, peas. Not visible, though in the recipe: parmesan. |
 | frittata_zucchine | Frittata. You can see: eggs, courgette, bell pepper. Not visible, though in the recipe: parmesan. |
-| gado_gado | Salad, served cold. You can see: potato, green beans, cabbage, eggs, cucumber. |
+| gado_gado | Salad, served cold. You can see: potato, green beans, cabbage, eggs, cucumber, nuts. |
 | gambas_ajillo | Plate, in a red tomato sauce. You can see: prawns, bread. |
 | garlic_broccoli | Stir fry. You can see: broccoli. Not visible, though in the recipe: rice. |
 | gazpacho | Soup, blended smooth, in a red tomato sauce. You can see: tomato. Not visible, though in the recipe: cucumber, bell pepper, bread. |
 | georgian_ajapsandali | Stew, in a red tomato sauce. You can see: aubergine, bell pepper, tomato, potato. |
-| georgian_aubergine_bean_salad | Salad, served cold. You can see: aubergine. Not visible, though in the recipe: beans, tomato, cucumber. |
+| georgian_aubergine_bean_salad | Salad, served cold. You can see: aubergine, pomegranate. Not visible, though in the recipe: beans, tomato, cucumber. |
 | georgian_chakhokhbili | Stew, in a red tomato sauce. You can see: chicken thighs, potato, chopped tomatoes. Not visible, though in the recipe: tomato, carrot, rice. |
 | georgian_chicken_walnut_beans | Plate. You can see: chicken breast, beans, salad leaves. |
-| german_chicken_cabbage_potato | Plate. You can see: chicken thighs, potato, cabbage. Not visible, though in the recipe: apple. |
+| german_chicken_cabbage_potato | Plate. You can see: chicken thighs, potato, cabbage, apple. |
 | german_lentil_stew | Stew. You can see: lentils, carrot, potato, leek, celery. |
-| ghanaian_red_red | Legumes, in a red tomato sauce. You can see: beans, chopped tomatoes. |
+| ghanaian_red_red | Legumes, in a red tomato sauce. You can see: beans, chopped tomatoes, banana. Very particular picture: only for its own dish. |
 | gigantes | Legumes. You can see: beans. Not visible, though in the recipe: passata, feta. |
-| gnocchi_gorgonzola | Gnocchi, in a pale, creamy sauce. You can see: gnocchi, gorgonzola. |
+| gnocchi_gorgonzola | Gnocchi, in a pale, creamy sauce. You can see: gnocchi, gorgonzola, nuts. |
 | gnocchi_green_beans_pesto | Gnocchi, in a green sauce. You can see: gnocchi, green beans, pesto, cherry tomato. |
 | gnocchi_mushroom_chicken | Gnocchi, without a coloured sauce. You can see: gnocchi, chicken breast, mushroom, peas. |
 | gnocchi_sausage_peppers | Tray. You can see: gnocchi, sausage, bell pepper. |
@@ -263,7 +263,7 @@ What the picture shows, not what the recipe says. Notes made by eye on 26 Dec 20
 | greek_salad | Salad, served cold. You can see: tomato, cucumber, feta, olives, bell pepper. |
 | gyeran_mari | Omelette. You can see: eggs, rocket. Not visible, though in the recipe: carrot. Very particular picture: only for its own dish. |
 | gyudon | Bowl. You can see: beef steak, onion. Not visible, though in the recipe: rice. |
-| halloumi_couscous_salad | Salad, served cold. You can see: couscous, hard cheese, cucumber, tomato. |
+| halloumi_couscous_salad | Salad, served cold. You can see: couscous, halloumi, cucumber, tomato. Not visible, though in the recipe: hard cheese. |
 | ham_potato_hash_egg | Hash. You can see: ham, potato, eggs. |
 | harira | Soup, in a red tomato sauce. You can see: chickpeas, lentils, chopped tomatoes. Not visible, though in the recipe: celery. |
 | hot_sour_soup | Soup. You can see: mushroom, eggs. Very particular picture: only for its own dish. |
@@ -276,28 +276,28 @@ What the picture shows, not what the recipe says. Notes made by eye on 26 Dec 20
 | hummus_spinach_pasta | Pasta, short pasta, without a coloured sauce. You can see: dry pasta, spinach. Not visible, though in the recipe: hummus. |
 | hummus_with_meat | Dip. You can see: hummus, minced beef, flatbread. Very particular picture: only for its own dish. |
 | hummus_wrap | Wrap. You can see: hummus, flatbread, courgette, bell pepper, rocket. |
-| imam_bayildi | Plate. You can see: aubergine, tomato. Very particular picture: only for its own dish. |
+| imam_bayildi | Stuffed. You can see: aubergine, tomato. |
 | indian_cauliflower_pea_keema | Curry. You can see: turkey, cauliflower, peas, tomato, rice. |
 | indian_chickpea_flour_pancakes_spinach | Pancakes. You can see: spinach, tomato, yogurt. Very particular picture: only for its own dish. |
 | indian_saag_chicken | Curry. You can see: chicken thighs, spinach. Not visible, though in the recipe: chopped tomatoes, yogurt, rice. |
 | indian_sambar_veg_lentils | Legumes. You can see: lentils, aubergine, carrot, green beans, tomato, rice. Very particular picture: only for its own dish. |
 | indian_tandoori_fish_tray | Tray. You can see: white fish, bell pepper, yogurt, flatbread. |
-| indonesian_chicken_satay | Skewers. You can see: chicken breast, cucumber, carrot, rice. |
+| indonesian_chicken_satay | Skewers. You can see: chicken breast. Not visible, though in the recipe: cucumber, carrot, rice. |
 | indonesian_soto_ayam | Soup. You can see: chicken breast, cabbage, carrot, rice. Very particular picture: only for its own dish. |
 | indonesian_tempeh_green_bean_sambal | Stir fry. You can see: tempeh, green beans, carrot, rice. |
 | insalata_chicken_fennel_apple | Salad, served cold. You can see: chicken breast, fennel, apple, greek yogurt, salad leaves. |
 | insalata_di_riso | Salad, served cold. You can see: rice, tuna tin, eggs, peas, ham, cherry tomato. |
 | irish_barley_vegetable_soup | Soup, in a red tomato sauce. You can see: carrot, leek, potato, chopped tomatoes. Not visible, though in the recipe: celery. |
-| irish_colcannon_salmon | Plate. You can see: salmon, potato, spinach. Not visible, though in the recipe: cabbage. |
-| irish_salmon_champ | Plate. You can see: salmon, spinach. Not visible, though in the recipe: potato, broccoli. |
+| irish_colcannon_salmon | Plate. You can see: salmon, mashed potato, spinach. Not visible, though in the recipe: potato, cabbage. |
+| irish_salmon_champ | Plate. You can see: salmon, spinach, pancetta. Not visible, though in the recipe: potato, broccoli. |
 | irish_stew | Stew. You can see: beef steak, carrot, potato. |
 | jacket_potato | Jacket. You can see: potato. Not visible, though in the recipe: tuna tin, salad leaves, sweetcorn. Very particular picture: only for its own dish. |
 | jacket_potato_lentil_tomato | Jacket. You can see: potato, lentils, chopped tomatoes, carrot, celery. Very particular picture: only for its own dish. |
-| japanese_chicken_soboro_bowl | Bowl. You can see: rice, minced beef. Not visible, though in the recipe: turkey, eggs, green beans. |
+| japanese_chicken_soboro_bowl | Bowl. You can see: rice, minced beef. Not visible, though in the recipe: turkey, eggs, green beans. Very particular picture: only for its own dish. |
 | japanese_curry_vegetables | Curry. You can see: carrot, broccoli. Not visible, though in the recipe: potato, chicken thighs, rice, apple. |
 | japanese_hiyashi_noodle_salad | Salad, served cold. You can see: eggs, ham, cucumber, cherry tomato. Very particular picture: only for its own dish. |
 | japanese_miso_salmon_greens | Plate. You can see: salmon, cabbage, bell pepper. Not visible, though in the recipe: carrot, rice. |
-| japanese_nikujaga | Stew. You can see: beef steak. Not visible, though in the recipe: potato, carrot, peas. |
+| japanese_nikujaga | Stew. You can see: beef steak, carrot. Not visible, though in the recipe: potato, peas. |
 | japanese_pork_ginger | Stir fry. You can see: pork loin, cabbage, rice, tomato. |
 | japanese_soba_veg_broth | Soup, in clear broth. You can see: noodle. Not visible, though in the recipe: mushroom, spinach, eggs. Very particular picture: only for its own dish. |
 | japanese_tofu_steak_mushroom | Plate. You can see: tofu. Not visible, though in the recipe: mushroom, spinach, rice. |
@@ -308,13 +308,13 @@ What the picture shows, not what the recipe says. Notes made by eye on 26 Dec 20
 | kale_pesto_orecchiette | Pasta, long pasta, without a coloured sauce. You can see: kale, dry pasta, pecorino, beans. |
 | kale_sausage_bean_soup | Soup, in a red tomato sauce. You can see: kale, beans, potato, carrot, chopped tomatoes. |
 | kartoffelpuffer | Patties. You can see: potato. Not visible, though in the recipe: eggs, apple. |
-| keema_matar | Curry. You can see: minced beef. Not visible, though in the recipe: peas, chopped tomatoes, flatbread. |
+| keema_matar | Curry. You can see: minced beef. Not visible, though in the recipe: peas, chopped tomatoes, flatbread. Very particular picture: only for its own dish. |
 | khai_jiao | Omelette. You can see: eggs. Not visible, though in the recipe: rice. |
 | khao_pad_goong | Rice. You can see: rice, prawns, eggs. Not visible, though in the recipe: peas. |
 | kiwi_cucumber_prawn_rice_bowl | Bowl. You can see: prawns, kiwi, cucumber, rice. |
 | kofte | Skewers. You can see: minced beef, flatbread. Not visible, though in the recipe: yogurt, tomato, cucumber. |
 | korean_beef_lettuce_wraps | Plate. You can see: beef steak, rice, salad leaves, carrot. Not visible, though in the recipe: cucumber. |
-| korean_braised_chicken | Stew, in a red tomato sauce. You can see: chicken thighs, carrot. Not visible, though in the recipe: potato. |
+| korean_braised_chicken | Stew, without a coloured sauce. You can see: chicken thighs, carrot. Not visible, though in the recipe: potato. |
 | korean_courgette_pancakes | Patties. You can see: courgette, eggs, carrot. |
 | korean_doenjang_stew | Stew. You can see: tofu. Not visible, though in the recipe: courgette, potato, mushroom. |
 | korean_potato_soy_braise | Stew. You can see: potato, eggs, green beans. |
@@ -328,7 +328,7 @@ What the picture shows, not what the recipe says. Notes made by eye on 26 Dec 20
 | lamb_chops_white_beans | Plate. You can see: lamb, beans, cherry tomato. |
 | lamb_flatbread_yogurt_cucumber | Wrap. You can see: lamb, flatbread, cucumber, yogurt, tomato. |
 | lamb_pepper_rice_pan | Rice. You can see: lamb, bell pepper, rice. |
-| larb_gai | Salad, served cold. You can see: chicken breast, salad leaves. |
+| larb_gai | Salad, served cold. You can see: chicken breast, salad leaves. Very particular picture: only for its own dish. |
 | leek_egg_stir_fry_rice | Rice. You can see: leek, eggs, rice. |
 | leek_potato_soup | Soup, blended smooth. You can see: potato, leek. |
 | leek_potato_white_fish_chowder | Soup. You can see: white fish, leek, potato, peas. |
@@ -338,10 +338,10 @@ What the picture shows, not what the recipe says. Notes made by eye on 26 Dec 20
 | lentils_roast_fennel_orange | Legumes. You can see: lentils, fennel, orange, rocket. |
 | linguine_gamberi | Pasta, long pasta, in a red tomato sauce. You can see: dry pasta, prawns, cherry tomato. |
 | lobio | Legumes. You can see: beans. Not visible, though in the recipe: bread. |
-| lomo_saltado | Stir fry. You can see: beef steak, tomato, potato. Not visible, though in the recipe: rice. |
+| lomo_saltado | Stir fry. You can see: beef steak, tomato, mashed potato. Not visible, though in the recipe: potato, rice. |
 | mac_and_cheese | Pasta bake. You can see: dry pasta. Not visible, though in the recipe: hard cheese. |
 | masala_omelette | Omelette. You can see: eggs, tomato. Not visible, though in the recipe: flatbread. |
-| mashed_potato_pumpkin_turkey | Plate. You can see: potato, pumpkin, turkey. |
+| mashed_potato_pumpkin_turkey | Plate. You can see: mashed potato, pumpkin, turkey. Not visible, though in the recipe: potato. |
 | meat_skewers_beans_tomato | Plate. You can see: meat skewers, beans, tomato. |
 | meat_skewers_couscous_peppers | Skewers. You can see: meat skewers, couscous, bell pepper, chickpeas. |
 | meat_skewers_flatbread_salad | Skewers. You can see: meat skewers, cucumber, tomato, flatbread, yogurt. |
@@ -366,7 +366,7 @@ What the picture shows, not what the recipe says. Notes made by eye on 26 Dec 20
 | mussels_tomato_garlic_bread | Plate, in a red tomato sauce. You can see: mussels, chopped tomatoes, bread. |
 | mussels_white_wine_leek | Soup. You can see: mussels, leek, carrot, bread. |
 | nasi_goreng | Rice. You can see: rice, cucumber. Not visible, though in the recipe: eggs. |
-| nicoise_pasta_salad | Salad, short pasta, served cold. You can see: dry pasta, tuna tin, green beans, eggs, cherry tomato, olives. |
+| nicoise_pasta_salad | Pasta, short pasta, served cold, without a coloured sauce. You can see: dry pasta, tuna tin, green beans, eggs, cherry tomato, olives. |
 | octopus_potato_salad | Salad, served cold. You can see: octopus, potato, olives. |
 | octopus_tomato_stew | Stew, in a red tomato sauce. You can see: octopus, chopped tomatoes, olives, bread. |
 | okonomiyaki | Pancakes. You can see: cabbage, eggs, pancetta. Very particular picture: only for its own dish. |
@@ -386,7 +386,7 @@ What the picture shows, not what the recipe says. Notes made by eye on 26 Dec 20
 | omelette_tomato_feta | Omelette. You can see: eggs, tomato, feta. |
 | onion_soup | Soup. You can see: bread, hard cheese. Very particular picture: only for its own dish. |
 | orange_chicken_rocket_salad | Salad, served cold. You can see: orange, chicken breast, rocket, olives. |
-| orange_oat_porridge_walnut | Porridge. You can see: oats, banana. Not visible, though in the recipe: orange. |
+| orange_oat_porridge_walnut | Porridge. You can see: oats, banana, nuts. Not visible, though in the recipe: orange. |
 | orecchiette_broccoli | Pasta, short pasta, without a coloured sauce. You can see: dry pasta, broccoli, chickpeas. |
 | orecchiette_cauliflower_chickpeas | Pasta, short pasta, without a coloured sauce. You can see: dry pasta, cauliflower, chickpeas. |
 | overnight_oats | Porridge. You can see: oats, yogurt, kiwi, jam. |
@@ -395,13 +395,13 @@ What the picture shows, not what the recipe says. Notes made by eye on 26 Dec 20
 | pad_kra_pao | Stir fry. You can see: minced beef, rice, spinach. Not visible, though in the recipe: chicken breast, eggs. |
 | paella | Rice. You can see: rice, chicken thighs, prawns, bell pepper, peas, chopped tomatoes. |
 | pain_perdu | Toast. You can see: sliced bread, eggs, strawberries. Very particular picture: only for its own dish. |
-| palak_paneer | Curry. You can see: spinach, soft cheese. |
+| palak_paneer | Curry. You can see: spinach, paneer. Not visible, though in the recipe: soft cheese. |
 | pancakes_jam_yogurt | Pancakes. You can see: flour. Not visible, though in the recipe: eggs, jam, yogurt. |
 | pancetta_mushroom_couscous | Bowl. You can see: pancetta, mushroom, couscous, spinach. |
 | pancetta_peas_cabbage_pan | Plate. You can see: pancetta, cabbage, peas, bread. |
 | panino_prosciutto_mozzarella | Sandwich. You can see: bread, prosciutto, mozzarella, tomato. |
 | panino_salame | Sandwich. You can see: bread, salami, rocket. Not visible, though in the recipe: pecorino. |
-| panzanella | Salad, served cold. You can see: tomato, olives, salad leaves. Not visible, though in the recipe: bread, cucumber. |
+| panzanella | Salad, served cold. You can see: tomato, olives, salad leaves, bread. Not visible, though in the recipe: cucumber. |
 | papa_a_la_huancaina | Salad, served cold. You can see: potato, eggs, soft cheese, salad leaves. Very particular picture: only for its own dish. |
 | papillote_salmon_leek_carrot | Plate. You can see: salmon, carrot. Not visible, though in the recipe: leek, potato. |
 | pappa_al_pomodoro | Soup, blended smooth, in a red tomato sauce. You can see: chopped tomatoes. Not visible, though in the recipe: bread. |
@@ -413,11 +413,11 @@ What the picture shows, not what the recipe says. Notes made by eye on 26 Dec 20
 | pasta_e_ceci | Soup, in a red tomato sauce. You can see: dry pasta, chickpeas, chopped tomatoes. |
 | pasta_e_patate_peas | Soup. You can see: dry pasta, carrot, peas, celery. Not visible, though in the recipe: potato, pecorino. |
 | pasta_fagioli_veneta | Soup. You can see: beans. Not visible, though in the recipe: dry pasta, carrot, celery, passata. |
-| pasta_fredda_green_beans_mozzarella | Salad, short pasta, served cold. You can see: dry pasta, green beans, cherry tomato, mozzarella, olives. |
+| pasta_fredda_green_beans_mozzarella | Pasta, short pasta, served cold, without a coloured sauce. You can see: dry pasta, green beans, cherry tomato, mozzarella, olives. |
 | pasta_gorgonzola_walnuts | Pasta, short pasta, in a pale, creamy sauce. You can see: dry pasta, mushroom, gorgonzola. |
 | pasta_lentils_tomato | Pasta, short pasta, in a red tomato sauce. You can see: dry pasta, passata. Not visible, though in the recipe: lentils, carrot. |
 | pasta_mascarpone_spinach | Pasta, short pasta, in a pale, creamy sauce. You can see: dry pasta, mascarpone, spinach, parmesan. |
-| pasta_mortadella_pistachio | Pasta, short pasta, in a pale, creamy sauce. You can see: dry pasta, mortadella, ricotta, parmesan. |
+| pasta_mortadella_pistachio | Pasta, short pasta, in a pale, creamy sauce. You can see: dry pasta, mortadella, ricotta, parmesan, nuts. |
 | pasta_peppers_tuna_olives | Pasta, short pasta, in a red tomato sauce. You can see: dry pasta, cherry tomato, olives. Not visible, though in the recipe: bell pepper, tuna tin. Very particular picture: only for its own dish. |
 | pasta_pomodoro | Pasta, long pasta, in a red tomato sauce. You can see: dry pasta, passata. Not visible, though in the recipe: cherry tomato, parmesan. |
 | pasta_prawns_peas_lemon | Pasta, long pasta, without a coloured sauce. You can see: dry pasta, prawns. Not visible, though in the recipe: peas, rocket. |
@@ -453,7 +453,7 @@ What the picture shows, not what the recipe says. Notes made by eye on 26 Dec 20
 | piselli_e_uova | Eggs sauce. You can see: peas, eggs, passata, parmesan. |
 | pisto_with_eggs | Eggs sauce. You can see: eggs, chopped tomatoes, courgette. Not visible, though in the recipe: bell pepper, tomato. |
 | pizza_margherita | Pizza. You can see: pizza dough, passata, mozzarella. |
-| pizza_mortadella_ricotta | Pizza. You can see: pizza dough, mortadella, ricotta. |
+| pizza_mortadella_ricotta | Pizza. You can see: pizza dough, mortadella, ricotta, nuts. |
 | pizza_speck | Pizza. You can see: pizza dough, mushroom, mozzarella. Not visible, though in the recipe: speck. |
 | pizza_tuna_onion_peppers | Pizza. You can see: pizza dough, passata, tuna tin, bell pepper, olives. |
 | pizzoccheri_light | Pasta, long pasta, in a pale, creamy sauce. You can see: dry pasta, cabbage, potato, hard cheese. |
@@ -461,7 +461,7 @@ What the picture shows, not what the recipe says. Notes made by eye on 26 Dec 20
 | plain_chicken_congee_spinach | Soup. You can see: rice, chicken breast, spinach. |
 | plain_chicken_potato_green_beans | Plate. You can see: chicken thighs, potato. Not visible, though in the recipe: chicken breast, green beans. |
 | plain_chicken_potato_soup | Soup. You can see: chicken breast, potato, courgette. |
-| plain_chicken_spinach_mash | Plate. You can see: chicken breast, potato, spinach. |
+| plain_chicken_spinach_mash | Plate. You can see: chicken breast, mashed potato, spinach. Not visible, though in the recipe: potato. |
 | plain_chicken_thigh_rice_carrot | Rice. You can see: chicken thighs, rice, carrot. Very particular picture: only for its own dish. |
 | plain_chicken_thigh_veg_stew | Stew. You can see: chicken thighs, potato, carrot, celery. |
 | plain_courgette_rice_soup | Soup. You can see: courgette, rice, eggs. |
@@ -490,7 +490,7 @@ What the picture shows, not what the recipe says. Notes made by eye on 26 Dec 20
 | plain_turkey_rice_soup | Soup. You can see: turkey, rice, carrot, celery. |
 | poached_fish_potato_carrot | Plate. You can see: white fish, potato, carrot. |
 | polenta_mushroom_sausage | Plate, in a red tomato sauce. You can see: sausage, mushroom, parmesan, spinach. Very particular picture: only for its own dish. |
-| polenta_peperonata_chickpeas | Legumes, in a red tomato sauce. You can see: bell pepper, chickpeas, passata. |
+| polenta_peperonata_chickpeas | Legumes, in a red tomato sauce. You can see: polenta, bell pepper, chickpeas, passata. |
 | pollo_cacciatora | Stew, in a red tomato sauce. You can see: chicken thighs, chopped tomatoes, olives. |
 | pollo_finocchio_arancia | Tray. You can see: chicken thighs, fennel, orange, olives, couscous. |
 | polpette_al_sugo | Meatballs, in a red tomato sauce. You can see: minced beef, eggs, parmesan, passata. Very particular picture: only for its own dish. |
@@ -498,7 +498,7 @@ What the picture shows, not what the recipe says. Notes made by eye on 26 Dec 20
 | pork_apples_mustard | Plate. You can see: pork loin. Not visible, though in the recipe: apple. |
 | pork_cabbage_apple_roast | Plate. You can see: pork loin, potato. Not visible, though in the recipe: cabbage, apple. |
 | pork_cabbage_patties | Patties. You can see: minced beef. Not visible, though in the recipe: sausage, cabbage. |
-| pork_chops_apples | Plate. You can see: pork loin, kale. Not visible, though in the recipe: apple. |
+| pork_chops_apples | Plate. You can see: pork loin, kale, apple. |
 | pork_fennel_apple_pan | Plate. You can see: pork loin, fennel, apple, potato, salad leaves. |
 | pork_lentils_auvergne | Stew. You can see: pork loin, lentils, carrot. |
 | pork_ribs_oven_honey_soy | Plate. You can see: pork ribs, cabbage, carrot, yogurt. |
@@ -508,8 +508,8 @@ What the picture shows, not what the recipe says. Notes made by eye on 26 Dec 20
 | portuguese_fish_stew | Stew, in a red tomato sauce. You can see: white fish, potato, bell pepper, chopped tomatoes. |
 | potato_carrot_rosti_egg | Patties. You can see: potato. Not visible, though in the recipe: carrot, eggs. |
 | potato_leek_gorgonzola_bake | Gratin. You can see: potato, leek, gorgonzola. |
-| poulet_basquaise_rice | Plate, in a red tomato sauce. You can see: chicken thighs, bell pepper, chopped tomatoes, rice. |
-| poulet_moutarde | Stew. You can see: chicken breast, cream. Not visible, though in the recipe: rice. |
+| poulet_basquaise_rice | Plate, in a red tomato sauce. You can see: bell pepper, chopped tomatoes, rice. Not visible, though in the recipe: chicken thighs. Very particular picture: only for its own dish. |
+| poulet_moutarde | Stew, in a pale, creamy sauce. You can see: chicken breast. Not visible, though in the recipe: rice. |
 | poulet_provencal_beans | Stew, in a red tomato sauce. You can see: chicken thighs, beans, chopped tomatoes, courgette, olives. |
 | pozole | Soup, in a red tomato sauce. You can see: pork loin, beans, cabbage, chopped tomatoes. |
 | prawn_broccoli_stir_fry | Stir fry. You can see: prawns, broccoli, carrot, rice. |
@@ -520,7 +520,7 @@ What the picture shows, not what the recipe says. Notes made by eye on 26 Dec 20
 | primo_sale_bean_tomato_salad | Salad, served cold. You can see: primo sale, beans, tomato, rocket, olives. |
 | primo_sale_pan_courgette | Bowl. You can see: primo sale, courgette, couscous. |
 | pumpkin_bean_stew | Stew. You can see: pumpkin, beans, potato. Very particular picture: only for its own dish. |
-| pumpkin_cinnamon_porridge | Porridge. You can see: oats. Not visible, though in the recipe: pumpkin. |
+| pumpkin_cinnamon_porridge | Porridge. You can see: oats, pumpkin. Very particular picture: only for its own dish. |
 | quiche_lorraine | Pie. You can see: pastry, pancetta, eggs, hard cheese. |
 | rabbit_mustard_carrot | Stew. You can see: rabbit, carrot, bread. |
 | rabbit_olive_ligurian | Stew. You can see: rabbit, olives, potato. |
@@ -535,27 +535,27 @@ What the picture shows, not what the recipe says. Notes made by eye on 26 Dec 20
 | ribollita | Soup, in a red tomato sauce. You can see: cabbage, chopped tomatoes. Not visible, though in the recipe: beans, carrot, celery, bread. |
 | rice_porridge_egg_courgette | Soup. You can see: rice, courgette, eggs. |
 | rice_salad_eggs_peas_cucumber | Salad, served cold. You can see: rice, eggs, peas, cucumber, cherry tomato, olives. |
-| ricotta_apple_honey_toast | Toast. You can see: bread, apple. Not visible, though in the recipe: ricotta, sliced bread. |
-| ricotta_orange_honey_bowl | Yogurt. You can see: ricotta, orange. |
-| ricotta_pancakes_berries | Pancakes. You can see: flour, strawberries. Not visible, though in the recipe: ricotta, eggs. |
+| ricotta_apple_honey_toast | Toast. You can see: bread, apple, berries. Not visible, though in the recipe: ricotta, sliced bread. |
+| ricotta_orange_honey_bowl | Yogurt. You can see: ricotta, orange, nuts. |
+| ricotta_pancakes_berries | Pancakes. You can see: flour, berries. Not visible, though in the recipe: ricotta, eggs, strawberries. Very particular picture: only for its own dish. |
 | ricotta_spinach_gnudi | Dumplings. You can see: ricotta, spinach, eggs, parmesan, passata. Very particular picture: only for its own dish. |
 | ricotta_strawberry_toast | Toast. You can see: bread, ricotta, strawberries. Not visible, though in the recipe: sliced bread. Very particular picture: only for its own dish. |
 | riso_in_bianco_chicken | Plate. You can see: chicken breast. Not visible, though in the recipe: rice, courgette. Very particular picture: only for its own dish. |
 | risotto_fennel_salmon | Risotto. You can see: rice, fennel, salmon. |
 | risotto_funghi | Risotto. You can see: rice, mushroom, parmesan. |
-| risotto_milanese | Risotto. You can see: rice. Not visible, though in the recipe: parmesan. |
+| risotto_milanese | Risotto. You can see: rice. Not visible, though in the recipe: parmesan. Very particular picture: only for its own dish. |
 | risotto_spinach_lentils | Risotto. You can see: rice, spinach, lentils, carrot, parmesan. |
 | risotto_zucca | Risotto. You can see: rice, pumpkin. Not visible, though in the recipe: parmesan. |
 | risotto_zucchine_gamberi | Risotto. You can see: rice, prawns. Not visible, though in the recipe: courgette. |
 | roast_chicken_root_veg | Plate. You can see: chicken thighs, potato, carrot. |
 | roast_veg_mozzarella_ciabatta | Sandwich. You can see: bread, tomato, mozzarella. Not visible, though in the recipe: courgette, bell pepper. |
 | saffron_chicken_rice | Rice. You can see: chicken thighs, rice, yogurt. Very particular picture: only for its own dish. |
-| salad_gorgonzola_apple_walnut | Salad, served cold. You can see: salad leaves, apple, gorgonzola. |
+| salad_gorgonzola_apple_walnut | Salad, served cold. You can see: salad leaves, apple, gorgonzola, nuts. |
 | salade_lyonnaise_style_lentils | Salad, served cold. You can see: salad leaves, lentils, eggs, carrot. |
 | salade_nicoise | Salad, served cold. You can see: tuna tin, eggs, potato, green beans, tomato. Not visible, though in the recipe: olives, salad leaves. |
 | salmon_courgette_skewers | Skewers. You can see: salmon, courgette, cherry tomato, couscous. |
 | salmon_cubes_peas_couscous | Plate. You can see: salmon, carrot, peas. Not visible, though in the recipe: couscous. |
-| salmon_dill_potatoes | Plate. You can see: salmon, salad leaves, tomato. Not visible, though in the recipe: potato, cucumber, yogurt. |
+| salmon_dill_potatoes | Plate. You can see: salmon, salad leaves, tomato, avocado. Not visible, though in the recipe: potato, cucumber, yogurt. |
 | salmon_egg_potato_lunch_box | Plate. You can see: salmon, eggs, green beans, potato. |
 | salmon_en_croute | Pie. You can see: salmon, pastry, spinach, soft cheese. |
 | salmon_lentils_dijon | Plate. You can see: salmon, lentils, carrot, celery, salad leaves. |
@@ -573,7 +573,7 @@ What the picture shows, not what the recipe says. Notes made by eye on 26 Dec 20
 | savoury_oats_tomato_pecorino | Porridge. You can see: oats, cherry tomato, pecorino. |
 | savoury_pancakes_mushroom_spinach_egg | Pancakes. You can see: eggs, mushroom, spinach, hard cheese. Very particular picture: only for its own dish. |
 | savoury_yogurt_cucumber_bowl | Porridge. You can see: greek yogurt, cucumber, tomato, olives. Very particular picture: only for its own dish. |
-| savoy_cabbage_sausage | Plate. You can see: sausage, cabbage. |
+| savoy_cabbage_sausage | Plate. You can see: sausage, cabbage, mashed potato. |
 | scamorza_grilled_aubergine | Plate. You can see: aubergine, tomato, bread. Not visible, though in the recipe: scamorza. |
 | scamorza_mushroom_potato_bake | Gratin. You can see: scamorza, potato, mushroom. |
 | scandi_smoked_salmon_potato_salad | Salad, served cold. You can see: smoked salmon, potato, cucumber, salad leaves, greek yogurt. |
@@ -609,7 +609,7 @@ What the picture shows, not what the recipe says. Notes made by eye on 26 Dec 20
 | speck_brie_toast | Toast. You can see: sliced bread, speck, brie, rocket. |
 | speck_potatoes_onion | Hash. You can see: potato, speck. |
 | spicy_cabbage_fried_rice | Rice, in a red tomato sauce. You can see: rice. Not visible, though in the recipe: cabbage, eggs. |
-| spinach_mushroom_quesadilla | Quesadilla. You can see: flatbread, spinach. Not visible, though in the recipe: mushroom, hard cheese, tomato. |
+| spinach_mushroom_quesadilla | Quesadilla. You can see: flatbread, spinach, cherry tomato. Not visible, though in the recipe: mushroom, hard cheese, tomato. |
 | spinach_pancakes_ricotta_tomato | Pancakes. You can see: spinach, eggs, ricotta, cherry tomato. Very particular picture: only for its own dish. |
 | spinach_strawberry_feta_salad | Salad, served cold. You can see: spinach, strawberries, feta. Very particular picture: only for its own dish. |
 | squid_chilli_rice | Stir fry. You can see: squid, bell pepper, green beans, rice. |
@@ -618,17 +618,17 @@ What the picture shows, not what the recipe says. Notes made by eye on 26 Dec 20
 | steak_chimichurri | Plate. You can see: beef steak, potato. |
 | steamed_fish_ginger | Plate. You can see: white fish. Not visible, though in the recipe: rice. |
 | steamed_fish_ginger_cabbage | Plate. You can see: white fish, cabbage, rice. |
-| strawberry_kiwi_oat_yogurt_jar | Yogurt. You can see: greek yogurt, strawberries, oats. Not visible, though in the recipe: kiwi. |
+| strawberry_kiwi_oat_yogurt_jar | Yogurt. You can see: greek yogurt, strawberries, berries, oats. Not visible, though in the recipe: kiwi. |
 | strawberry_mozzarella_rocket_salad | Salad, served cold. You can see: strawberries, mozzarella, rocket, bread. |
-| stuffed_courgettes_ricotta_peas | Tray. You can see: courgette, ricotta, peas, eggs. Very particular picture: only for its own dish. |
-| stuffed_peppers_rice_turkey | Tray. You can see: bell pepper, turkey, rice, courgette, passata, parmesan. Very particular picture: only for its own dish. |
+| stuffed_courgettes_ricotta_peas | Stuffed. You can see: courgette, cherry tomato. Not visible, though in the recipe: ricotta, peas, eggs. |
+| stuffed_peppers_rice_turkey | Stuffed. You can see: bell pepper. Not visible, though in the recipe: turkey, rice, courgette, passata, parmesan. |
 | sundubu_jjigae | Stew. You can see: tofu, courgette, mushroom, eggs. Very particular picture: only for its own dish. |
 | surimi_avocado_rice_bowl | Bowl. You can see: surimi, avocado, cucumber, rice. |
 | surimi_egg_omelette | Frittata. You can see: surimi, eggs, leek. |
 | surimi_pasta_courgette_lemon | Pasta, short pasta, without a coloured sauce. You can see: surimi, dry pasta, courgette. |
 | surimi_pea_fried_rice | Rice. You can see: surimi, rice, peas, carrot. |
 | surimi_sweetcorn_salad | Salad, served cold. You can see: surimi, sweetcorn, salad leaves, tomato, yogurt. |
-| swedish_meatballs | Meatballs. You can see: meatballs, potato. Not visible, though in the recipe: minced beef, jam. |
+| swedish_meatballs | Meatballs, without a coloured sauce. You can see: meatballs, potato. Not visible, though in the recipe: minced beef, jam. |
 | swedish_turkey_meatballs_jam | Patties. You can see: minced beef. Not visible, though in the recipe: turkey, eggs, potato, cucumber, jam. |
 | sweet_couscous_apple_yogurt_breakfast | Porridge. You can see: couscous, apple, orange, yogurt. |
 | sweetcorn_black_bean_salad | Salad, served cold. You can see: sweetcorn, beans, avocado, tomato. |
@@ -644,22 +644,22 @@ What the picture shows, not what the recipe says. Notes made by eye on 26 Dec 20
 | tempeh_cabbage_apple_bowl | Bowl. You can see: tempeh, cabbage, apple, couscous, yogurt. |
 | tempeh_tomato_pepper_wrap | Wrap. You can see: tempeh, bell pepper, avocado, flatbread. |
 | thai_chicken_aubergine_basil | Stir fry. You can see: chicken breast, bell pepper. Not visible, though in the recipe: chicken thighs, aubergine, green beans, rice. |
-| thai_cucumber_salad | Salad, served cold. You can see: cucumber, cherry tomato. |
+| thai_cucumber_salad | Salad, served cold. You can see: cucumber, cherry tomato, nuts. |
 | thai_fish_green_beans_curry | Curry. You can see: white fish, green beans, bell pepper, rice. |
-| thai_green_curry | Curry. You can see: chicken breast. Not visible, though in the recipe: courgette, green beans, rice. |
+| thai_green_curry | Curry. You can see: chicken breast. Not visible, though in the recipe: courgette, green beans, rice. Very particular picture: only for its own dish. |
 | thai_massaman_chicken | Curry, in a red tomato sauce. You can see: chicken thighs, potato. Not visible, though in the recipe: rice. |
 | thai_pork_meatball_cabbage_soup | Soup. You can see: meatballs, carrot, noodle. Not visible, though in the recipe: pork loin, cabbage. |
 | thai_red_curry_pumpkin | Curry. You can see: pumpkin, courgette. Not visible, though in the recipe: spinach, rice. |
 | thai_style_apple_prawn_salad | Salad, served cold. You can see: prawns, apple, carrot, cucumber. |
 | thai_tofu_skewers_peanut | Skewers. You can see: tofu, bell pepper, courgette, cucumber, rice. |
 | thit_kho | Stew. You can see: pork loin, eggs, rice. Very particular picture: only for its own dish. |
-| toast_avocado_feta | Toast. You can see: sliced bread, avocado, feta. |
+| toast_avocado_feta | Toast. You can see: sliced bread, avocado. Not visible, though in the recipe: feta. |
 | toast_banana_yogurt_cinnamon | Toast. You can see: sliced bread, banana, greek yogurt. |
 | toast_bresaola_ricotta_rocket | Toast. You can see: bread, bresaola, ricotta, rocket, cherry tomato. |
 | toast_brie_strawberry | Toast. You can see: bread, brie, strawberries. |
 | toast_courgette_ricotta_mint | Toast. You can see: bread, courgette, ricotta. |
 | toast_egg_salad_leaves | Sandwich. You can see: sliced bread, eggs. Not visible, though in the recipe: bread, salad leaves, yogurt. |
-| toast_gorgonzola_apple | Toast. You can see: bread, gorgonzola, apple. |
+| toast_gorgonzola_apple | Toast. You can see: bread, gorgonzola, apple, nuts. |
 | toast_ham_cheese_tomato | Toast. You can see: bread, ham, hard cheese, tomato. |
 | toast_ham_soft_cheese_cucumber | Toast. You can see: bread, ham, hard cheese. Not visible, though in the recipe: soft cheese, cucumber, tomato. |
 | toast_hummus_cucumber_egg | Toast. You can see: bread, hummus, cucumber, eggs. |
@@ -712,7 +712,7 @@ What the picture shows, not what the recipe says. Notes made by eye on 26 Dec 20
 | tuna_steak_bean_onion | Plate. You can see: tuna steak, beans, tomato. |
 | tuna_steak_sesame_rice_bowl | Bowl. You can see: tuna steak, rice, cucumber, carrot. |
 | tuna_sweetcorn_quesadilla | Quesadilla. You can see: flatbread, tomato. Not visible, though in the recipe: tuna tin, cherry tomato, rocket, hard cheese. |
-| turkey_broccoli_pepper_stir_fry | Stir fry. You can see: rice, turkey, bell pepper. Not visible, though in the recipe: broccoli. |
+| turkey_broccoli_pepper_stir_fry | Stir fry. You can see: rice, turkey, bell pepper, broccoli. |
 | turkey_club | Sandwich. You can see: sliced bread, turkey, pancetta, tomato, salad leaves. |
 | turkey_courgette_pasta_plain | Pasta, short pasta, without a coloured sauce. You can see: dry pasta, turkey, courgette. |
 | turkey_green_beans_mustard_pan | Plate. You can see: turkey, green beans, bread. |
@@ -741,7 +741,7 @@ What the picture shows, not what the recipe says. Notes made by eye on 26 Dec 20
 | warm_milk_couscous_banana | Porridge. You can see: couscous, banana. |
 | warm_orange_strawberry_ricotta | Yogurt. You can see: ricotta, orange, strawberries. |
 | welsh_rarebit | Toast. You can see: bread, hard cheese. |
-| west_african_chicken_peanut_stew | Stew. You can see: chicken thighs, potato. Not visible, though in the recipe: chopped tomatoes, spinach. |
+| west_african_chicken_peanut_stew | Stew. You can see: chicken thighs, potato. Not visible, though in the recipe: chopped tomatoes, spinach. Very particular picture: only for its own dish. |
 | west_african_fish_tomato_stew | Stew, in a red tomato sauce. You can see: white fish, chopped tomatoes, bell pepper, spinach, rice. |
 | white_beans_leeks_mustard | Legumes. You can see: beans, leek, mushroom, greek yogurt. |
 | white_beans_spinach_paprika | Legumes, in a red tomato sauce. You can see: beans, spinach, tomato. |
@@ -754,11 +754,11 @@ What the picture shows, not what the recipe says. Notes made by eye on 26 Dec 20
 | whole_chicken_roast_veg | Plate. You can see: whole chicken, potato, carrot. |
 | yaki_udon | Noodles, without a coloured sauce. You can see: noodle, prawns. Not visible, though in the recipe: dry pasta, cabbage, carrot, mushroom. |
 | yogurt_apple_walnut_bowl | Yogurt. You can see: greek yogurt, apple. |
-| yogurt_fruit_bowl | Yogurt. You can see: greek yogurt, oats, strawberries. Not visible, though in the recipe: banana. |
-| yogurt_honey_walnut | Yogurt. You can see: greek yogurt, kiwi. |
+| yogurt_fruit_bowl | Yogurt. You can see: greek yogurt, oats, strawberries, berries. Not visible, though in the recipe: banana. |
+| yogurt_honey_walnut | Yogurt. You can see: greek yogurt, kiwi, nuts. |
 | yogurt_kiwi_banana_bowl | Yogurt. You can see: greek yogurt, kiwi, banana. |
-| yogurt_kiwi_oat_crunch | Yogurt. You can see: yogurt, kiwi, orange, oats. |
-| yogurt_orange_almond_bowl | Yogurt. You can see: yogurt, oats. Not visible, though in the recipe: orange. |
+| yogurt_kiwi_oat_crunch | Yogurt. You can see: yogurt, kiwi, orange, oats, berries. |
+| yogurt_orange_almond_bowl | Yogurt. You can see: yogurt, oats, orange. |
 | yogurt_pancakes_orange | Pancakes. You can see: flour. Not visible, though in the recipe: yogurt, eggs, orange. |
 | yu_xiang_aubergine | Stir fry, in a red tomato sauce. You can see: aubergine, rice. |
 | zuppa_lenticchie_zucca | Soup, blended smooth. You can see: pumpkin. Not visible, though in the recipe: lentils, carrot, celery. |

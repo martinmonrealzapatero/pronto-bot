@@ -1,13 +1,15 @@
 // Records which dish photo is missing, so one can be found or made (Martin, 26 Dec 2026).
 // Only what the picture must show, never the dish's name or whose dish it was; one count a day.
-import { dishPhotos, photoNeed, type PhotoIdea, type PhotoNeed, type PhotoRecipe } from "./dish-photo.ts";
+import { dishPhotos, exact, photoNeed, type PhotoIdea, type PhotoNeed, type PhotoRecipe } from "./dish-photo.ts";
 
-// Dishes with no fitting photo in the whole gallery (not just none left after the others took theirs).
+// Dishes with no fitting photo in the whole gallery (not just none left after the others took theirs),
+// or with one that leaves out a food the name promises.
 export function gapsOf(ideas: PhotoIdea[], photos: (string | null)[], book: PhotoRecipe[]): PhotoNeed[] {
   if (!book.length) return [];
   const out = new Map<string, PhotoNeed>();
   ideas.forEach((idea, i) => {
-    if (photos[i] || dishPhotos([idea], book)[0]) return;
+    const got = photos[i] ?? dishPhotos([idea], book)[0];
+    if (got && exact(idea, got)) return; // an honest but plainer photo is shown, and a better one still asked for
     const need = photoNeed(idea);
     if (need) out.set(need.key, need);
   });

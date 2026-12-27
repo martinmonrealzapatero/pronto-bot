@@ -327,17 +327,22 @@ const TWEAKS: Record<string, string> = {
 // 10 minutes (no personal data). If it can't be read, ideas keep their kind photo.
 let book: { at: number; rows: PhotoRecipe[] } | null = null;
 // The idea a cooked meal came from, for its photo and its facts (kind, cuisine, recipe).
-async function cookedIdea(pid: string, dish: string, at: Date | string): Promise<{ option: any | null; slot: string | null }> {
+async function cookedIdea(pid: string, dish: string, at: Date | string): Promise<{ option: any | null; slot: string | null; options: any[] }> {
   const rows = await sql`select options, tapped_option, slot from suggestions
     where participant_id = ${pid} and outcome = 'cooked' and sent_at <= ${at} and sent_at > ${at}::timestamptz - interval '4 days'
     order by sent_at desc limit 20`;
   for (const r of rows) {
     const o = r.options?.[r.tapped_option - 1];
-    if (o && String(o.title).toLowerCase() === String(dish).toLowerCase()) return { option: o, slot: r.slot ?? null };
+    if (o && String(o.title).toLowerCase() === String(dish).toLowerCase()) return { option: o, slot: r.slot ?? null, options: r.options };
   }
-  return { option: null, slot: null };
+  return { option: null, slot: null, options: [] };
 }
 
+// What the photo match reads of an idea: its name, its English name and its foods. Used here only, not kept.
+const toPicture = (o: any, foods: Map<string, string>) => ({
+  title: String(o.title ?? ""), kind: o.kind, base: o.base, ...(o.english ? { english: String(o.english) } : {}),
+  words: [...(o.item_ids ?? []).map((id: string) => foods.get(id) ?? ""), ...(o.to_buy ?? []).map((b: any) => String(b.item ?? ""))].join(" ; "),
+});
 async function photoBook(): Promise<PhotoRecipe[]> {
   if (book && Date.now() - book.at < 10 * 60_000) return book.rows;
   const rows = await sql`select id, title, kind, foods, photo_key from recipes`.catch((e) => { logError("photo book", e); return []; });
@@ -670,12 +675,9 @@ Deno.serve(async (req) => {
         const noPhoto = await avoidedDishes(avoided);
         // An idea they can't have now is not shown; the others keep their numbers.
         const hidden = await avoidedNow(pid, opts, avoided);
-        const pictured = opts.map((o) => ({
-          title: String(o.title ?? ""), kind: o.kind, base: o.base,
-          words: [...(o.item_ids ?? []).map((id: string) => full.get(id) ?? ""), ...(o.to_buy ?? []).map((b: any) => String(b.item ?? ""))].join(" ; "),
-        }));
+        const pictured = opts.map((o) => toPicture(o, full));
         const gallery = await photoBook();
-        const photos = dishPhotos(pictured, gallery.filter((r) => !noPhoto.has(r.id)));
+        const photos = dishPhotos(pictured, gallery.filter((r) => !noPhoto.has(r.id)), (f) => isBlocked(f, avoided));
         // No photo that fits: noted without the dish's name or whose it was, so one gets made (photo-gaps.ts).
         await recordGaps(sql, gapsOf(pictured.filter((_, i) => !hidden[i]), photos.filter((_, i) => !hidden[i]), gallery)).catch((e) => logError("photo gaps", e));
         // Each idea's job on the screen (dish-roles.ts): use it up, fastest, something new.
@@ -1048,17 +1050,23 @@ Deno.serve(async (req) => {
         if (!mine) return json({ meal: null });
         const [me] = await sql`select time_zone from participants where id = ${pid}`;
         const tz = me?.time_zone ?? "Europe/Rome";
-        const { option: o, slot } = await cookedIdea(pid, last.dish_name, last.logged_at);
-        const ids = (o?.item_ids ?? []) as string[];
-        const foods = ids.length ? await sql`select name from items where id = any(${ids}::uuid[]) and participant_id = ${pid}` : [];
-        const [photo] = o ? dishPhotos([{ title: last.dish_name, kind: o.kind, base: o.base, words: foods.map((f) => f.name).join(" ; ") }], await photoBook()) : [null];
+        const { option: o, slot, options } = await cookedIdea(pid, last.dish_name, last.logged_at);
+        // The same photo the dish had among its ideas: worked out the same way, for the same set.
+        const ids = [...new Set(options.flatMap((x) => x.item_ids ?? []))] as string[];
+        const foods = ids.length ? await sql`select id, name, icon, food_group from items where id = any(${ids}::uuid[]) and participant_id = ${pid}` : [];
+        const full = new Map(foods.map((f: any) => [f.id, String(f.name)]));
+        const avoided = await blocklist(pid), noPhoto = await avoidedDishes(avoided);
+        const photo = o ? dishPhotos(options.map((x) => toPicture(x, full)), (await photoBook()).filter((r) => !noPhoto.has(r.id)), (f) => isBlocked(f, avoided))[options.indexOf(o)] : null;
         const dayOf = (d: Date) => new Intl.DateTimeFormat("en-CA", { timeZone: tz }).format(d);
         const at = new Date(last.logged_at);
         const days = Math.round((Date.parse(dayOf(new Date())) - Date.parse(dayOf(at))) / 86400000);
         const day = days <= 0 ? "today" : days === 1 ? "yesterday" : `on ${new Intl.DateTimeFormat("en-GB", { timeZone: tz, weekday: "long" }).format(at)}`;
         const meal = slot === "lunch" ? "Lunch" : slot === "breakfast" ? "Breakfast" : slot === "dinner" ? "Dinner" : "Cooked";
         await logEvent(pid, "meal_rating_asked");
-        return json({ meal: { id: last.id, dish: last.dish_name, when: `${meal} ${day}`, photo } });
+        // With no photo of its own, the card shows one of its foods, as the ideas screen does.
+        const its = new Set((o?.item_ids ?? []) as string[]);
+        const uses = foods.filter((f: any) => its.has(f.id)).map((f: any) => ({ name: shortName(f.name), icon: f.icon ?? null, group: f.food_group }));
+        return json({ meal: { id: last.id, dish: last.dish_name, when: `${meal} ${day}`, photo, uses } });
       }
 
       // The stars (1 to 5) and the describers they tapped. 5 stars also saves it as a favourite.
