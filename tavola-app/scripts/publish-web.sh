@@ -13,7 +13,7 @@ EXPO_PUBLIC_SUPABASE_ANON_KEY=sb_publishable_tFp_RQFfXrXitVyGlKWuPQ_ZVsqXfJR \
 python3 - <<'PY'
 p = "dist-prod/index.html"; s = open(p).read()
 tags = ('<link rel="manifest" href="/manifest.json"/>'
-        '<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png"/>'
+        '<link rel="apple-touch-icon" href="/icons/apple-touch-icon-2.png"/>'
         '<meta name="apple-mobile-web-app-capable" content="yes"/>'
         '<meta name="mobile-web-app-capable" content="yes"/>'
         '<meta name="apple-mobile-web-app-title" content="Tavola"/>'

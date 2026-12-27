@@ -11,7 +11,8 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { call, SignedOut, supabase } from "../lib/api";
 import { quickStart, useFeed } from "../lib/feed";
 import { canTellCooked, thanksFor } from "../lib/cooked";
-import { Ask, cookSession, HERO, lastAskFor, MOOD, nothingNew, useCook, useDishes } from "../lib/dishes";
+import { Ask, cookSession, lastAskFor, nothingNew, useCook, useDishes } from "../lib/dishes";
+import { moodPhoto, useOpening } from "../lib/home-photos";
 import { FoodPic } from "../lib/kitchen";
 import { lateNight, nextMeals } from "../lib/next-meals";
 import { Avatar, Busy, T, ring, ringRound } from "../lib/ui";
@@ -42,6 +43,7 @@ export default function Home() {
   const feed = useFeed();
   const d = useDishes();
   const insets = useSafeAreaInsets();
+  const { hero: HERO, opens } = useOpening();
   const WHEN = nextMeals(feed.settings?.meals ?? quickStart?.meals);
   // What they asked last time (still there after going back from the dishes).
   const last = lastAskFor();
@@ -79,7 +81,8 @@ export default function Home() {
   const ready = !!d.dishes?.options?.length && d.dishes.outcome !== "cooked";
   // The photo is tonight's top idea when there is one, with its name and time
   // on a label (Martin, 24 Nov, like the Marriott app); otherwise a new photo each visit.
-  const top = ready ? d.dishes!.options.find((o) => o.n === d.dishes!.chosen) ?? d.dishes!.options[0] : null;
+  // No dish chosen yet: each opening shows the next idea, so the photo is new too (Martin, 28 Dec).
+  const top = ready ? d.dishes!.options.find((o) => o.n === d.dishes!.chosen) ?? d.dishes!.options[opens % d.dishes!.options.length] ?? d.dishes!.options[0] : null;
   // The same photo as on the ideas screen (Martin, 26 Dec), in the clear top part of the screen: those
   // photos are square, so filling the whole screen would blow them up.
   const [ownFailed, setOwnFailed] = useState<{ title: string; n: number } | null>(null);
@@ -226,7 +229,7 @@ export default function Home() {
                   <View style={[s.ring, mood === k && { borderColor: color.mint }]}>
                     {k === "custom"
                       ? <View style={[s.circle, { backgroundColor: color.leaf, alignItems: "center", justifyContent: "center" }]}><Text style={{ fontSize: 24, color: color.mint }}>✎</Text></View>
-                      : <Image source={MOOD[k as "any" | "quick" | "light"]} style={s.circle} />}
+                      : <Image source={moodPhoto(k as "any" | "quick" | "light", when)} style={[s.circle, { backgroundColor: color.leaf }]} />}
                   </View>
                   <Text style={[s.moodText, mood === k && { fontFamily: font.bodyBold }]}>{label}</Text>
                 </Pressable>
