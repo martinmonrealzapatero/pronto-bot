@@ -63,6 +63,8 @@ const MEATY = "(?:chicken|beef|pork|turkey|lamb|veal|duck|fish|tuna|salmon|prawn
 const FIX: [RegExp, string][] = [
   // "Mushroom ravioli", "ricotta and spinach tortellini": the filling is inside, no photo can show it.
   [/(^|[;,]\s*|\b(?:with|and|in|of|fried|fresh)\s+)((?:(?!creamy|baked|pesto|tomato|with|in|and|soup)[a-z]+\s+(?:(?:and|&|e)\s+)?){0,2}(?!creamy|baked|pesto|tomato|with|in|and|soup|e\b)[a-z]+\s+)(?=(?:ravioli|raviolini|tortellini|tortelloni|cappelletti|mezzelune|agnolotti)\b)/g, "$1"],
+  // A beef patty on a plate is a burger without its bun.
+  [/\b(?:minced )?beef (?:burger )?patt(?:y|ies)\b(?= with\b| and\b)/g, "beef burger"],
   [/\ball['’ ]?uovo\b/g, " "],
   [/\b(?:without|no|senza|minus|zero|hold the|free (?:of|from))\s+(?:any\s+)?[a-z]+(?:\s*(?:,|or|and|&|e)\s+(?:no\s+)?[a-z]+)?(?=$|[ ;,.)])/g, " "],
   [/\b[a-z]+-(?:free|less)\b|\b(?:gluten|dairy|lactose|meat|egg|nut|cheese|milk|sugar|fish|alcohol|fat) free\b/g, " "], [/\b(?:egg|cheese|meat)less\b/g, " "],
@@ -121,14 +123,14 @@ const LIGHT = new Set(["leaves", "grated", "cheese", "creamy"]);
 // Where mozzarella has melted. Elsewhere it is white balls, which only a dish with mozzarella has.
 const HOT = new Set(["pizza", "gratin", "pasta_bake", "toast", "sandwich", "wrap", "quesadilla", "omelette", "frittata", "nachos", "burger", "pie", "tray", "stuffed"]);
 // Words of a name that promise something a photo can lack without any one food missing.
-const VEG = /\b(?:vegetables?|veggies|veg|verdure)\b(?! (?:broth|stock|oil))/i, SIDE_SALAD = /\b(?:with|and) (?:an? )?(?:\w+ )?(?:side )?salad\b/i;
+const VEG = /\b(?:vegetables?|veggies|veg|verdure)\b(?! (?:broth|stock|oil))/i, LEAF = /\b(?:rocket|rucola|arugula|lettuce|watercress)\b/i, SIDE_SALAD = /\b(?:with|and) (?:an? )?(?:\w+ )?(?:side )?salad\b/i;
 
 // The type of dish an idea is, from its name first (the first rule that fits), then its kind.
 const TYPE: [RegExp, string][] = [
   [/nachos/i, "nachos"], [/(?:shepherd|cottage|fish(?:erman)?)'?s? pie/i, "mash_pie"], [/(?:carrot|banana|apple|chocolate|lemon|sponge|coffee|honey|pear|berry|orange|yogurt) cakes?\b(?! porridge)|cheesecake|muffin|brownie|cookies?\b|tiramisu|smoothie|milkshake/i, "cake"],
   [/(?:pasta|spaghetti|penne|fusilli|linguine|tagliatelle)\b.*meatball|meatball.*(?:pasta|spaghetti|penne|fusilli)\b/i, "pasta"], [/(?:soup|broth)\b.*meatball|meatball.*(?:soup|broth)\b/i, "soup"], [/meatball.*(?:sandwich|\bsub\b)/i, "sandwich"],
   [/stuffed (?:\w+ )?(?:pepper|aubergine|eggplant|courgette|zucchini|tomato|cabbage|mushroom|potato|squash)|(?:pepper|aubergine|courgette|tomato|mushroom)e?s stuffed|ripien[ie]/i, "stuffed"], [/(?<!tray[ -])(?:baked|jacket) potato/i, "jacket"], [/(?:apple|pear|peach|plum|berry|fruit|rhubarb).*crumble|crumble.*(?:apple|pear|peach|plum|berries|fruit)/i, "crumble"], [/crumble/i, "none"], [/popcorn mix|crunch mix/i, "none"],
-  [/shakshuka|eggs? in (?:tomato|purgatory)|uova in purgatorio|huevos rancheros/i, "eggs_sauce"],
+  [/shakshuka|eggs? in (?:tomato|purgatory)|uova in purgatorio|huevos rancheros|eggs? (?:poached|baked|cooked) in (?:the |a )?(?:tomato|passata|sugo)|tomato[- ]baked eggs?/i, "eggs_sauce"],
   [/\b(?:rolled omelette|gyeran|tamagoyaki)/i, "rolled"],
   [/quesadilla/i, "quesadilla"], [/enchilad/i, "enchiladas"], [/lettuce (?:wrap|cup)/i, "lettuce_wrap"], [/\btacos?\b(?! (?:salad|bowl|soup|pasta))/i, "tacos"], [/\bwrap\b|burrito\b(?! bowl)|in piadina|fajitas?\b(?! (?:tray|bowl|salad|rice|pasta|chicken bake))/i, "wrap"], [/^(?!.*(?:toast|soup)).*piadina/i, "wrap"],
   [/(?:omelett?e|frittata) (?:sandwich|panino|roll|bagel)/i, "sandwich"], [/(?:chicken|turkey|veal|pollo|vitello)\b.*\bparm(?:igiana|esan bake)?\b/i, "cutlet"], [/omelett?e|khai jiao|khai jeow/i, "omelette"], [/frittata|tortilla (?:de|esp)|(?:spanish|potato|onion|patata) (?:potato )?tortilla|egg bake/i, "frittata"],
@@ -136,7 +138,7 @@ const TYPE: [RegExp, string][] = [
   [/burger(?! bowl)/i, "burger"], [/pizza(?!iola)/i, "pizza"], [/sandwich|panino|toastie|\bclub\b/i, "sandwich"], [/toast(?!ed)|bruschett|crostin|tartine/i, "toast"],
   [/meatball|polpett|kefte|kofte|kofta/i, "meatballs"], [/skewer|souvlaki|satay|spiedin/i, "skewers"],
   [/(?:pasta|spaghetti|fusilli|penne|maccheroni) (?:cake|frittata|pie|nest)/i, "pasta_cake"],
-  [/(?:\b|fish|crab)cakes?\b|patt(?:y|ies)|fritters?|croquette|r[oö]sti|latke/i, "patties"],
+  [/(?:\b|fish|crab)cakes?\b|(?<!beef |burger )patt(?:y|ies)|fritters?|croquette|r[oö]sti|latke/i, "patties"],
   [/risotto/i, "risotto"], [/noodle(?!.*soup).*curry|curr(?:y|ied) (?:\w+ )?noodle/i, "noodles"], [/curr(?:y|ied) (?:\w+ )?fried rice|fried rice.*curry/i, "rice"], [/curry|masala|korma|\bdal\b/i, "curry"], [/soup|broth|brodo|minestr|chowder|ramen|vellutata|velout|cream of/i, "soup"],
   [/\bstew|chilli con|chili con|tagine|goulash|casserole/i, "stew"], [/fried rice|pilaf|pulao|paella/i, "rice"],
   [/porridge|overnight oats/i, "porridge"], [/pancake|cr[eê]pe/i, "pancakes"], [/lasagn|mac and cheese|pasta (?:bake|al forno)|baked (?:pasta|penne|ziti)/i, "pasta_bake"], [/gratin/i, "gratin"],
@@ -277,7 +279,18 @@ export function fit(i: PhotoIdea, x: Read, r: PhotoRecipe, p: Seen): number | nu
   if (VEG.test(say) && !see.some((f) => !ANIMAL.has(f) && !BASE.has(f) && !PULSE.has(f) && !NEVER.has(f) && !LIGHT.has(f) && !["melted", "crumbled", "yogurt", "pesto"].includes(f))) return null;
   if (SIDE_SALAD.test(say) && x.type !== "salad" && !see.some((f) => ["leaves", "greens", "cucumber", "tomato"].includes(f))) return null;
   if (/falafel/i.test(say) && see.includes("chickpeas") && !["patties", "meatballs"].includes(p.form) && !/falafel/i.test(`${r.title} ${r.photo_key}`)) return null;
-  // Mash looks nothing like potatoes in pieces.
+  // Lettuce or rocket in the name shows too ("Chicken and lettuce sandwich"), unless it is in a pesto.
+  if (LEAF.test(say) && !/pesto/i.test(say) && x.type !== "salad" && !see.some((f) => f === "leaves" || f === "greens")) return null;
+  // Eggs: a boiled, poached or baked one isn't a fried one, and "fried egg" isn't a boiled one.
+  if (p.form === "fried_egg" && /boil|poach|bak(?:ed|ing)|shakshuka|purgator/i.test(say)) return null;
+  if (r.photo_key === "need_plate_burger_eggs_leaves" && /fried egg/i.test(say)) return null;
+  if (/fish ?(?:finger|stick)/i.test(say) && !["cutlet", "breaded"].includes(p.form)) return null;
+  // Lasagne is made of sheets: another pasta bake doesn't look like it.
+  if (/lasagn/i.test(say) && p.form === "pasta_bake" && !/lasagn/i.test(`${r.title} ${r.photo_key}`)) return null;
+  // "Chicken and pepper stir-fry" is the vegetable, "eggs with pepper" the spice.
+  if (["stir_fry", "curry", "skewers", "tray"].includes(x.type) && /(?<!black |salt )\b(?:and|with) peppers?\b/i.test(say) && !see.includes("bell_pepper")) return null;
+  // Mash looks nothing like potatoes in pieces, nor the other way round.
+  if (p.see.includes("mashed_potato") && x.star.includes("potato") && !MASH.test(say)) return null;
   if (see.includes("potato") && !p.see.includes("mashed_potato") && MASH.test(say)) return null;
   if (x.shape && p.shape && x.shape !== p.shape) return null;
   // Pasta: the shape and the colour of the sauce are what the eye sees first, so they hold for every photo.
@@ -299,7 +312,7 @@ export function fit(i: PhotoIdea, x: Read, r: PhotoRecipe, p: Seen): number | nu
     const there = own.filter((f) => see.includes(f)).length;
     if (BASE_LED.has(x.type) ? there < see.filter((f) => !LIGHT.has(f) && !BASE.has(f)).length : there * 2 < own.length || own.length && common.length < 2 && !common.includes("sauce")) return null;
   }
-  if (x.type === "meatballs" && x.mustRed && p.sauce !== "red" && !see.includes("tomato")) return null;
+  if (x.type === "meatballs" && x.mustRed && p.sauce !== "red" && (!see.includes("tomato") || IN_RED.test(say))) return null;
   // The colour of the sauce, where the name says it.
   if (["stew", "plate", "curry", "legumes", "soup"].includes(p.form)) {
     if (p.sauce === "white" && !x.white) return null;
