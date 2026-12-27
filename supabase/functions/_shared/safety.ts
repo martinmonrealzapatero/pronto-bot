@@ -775,36 +775,43 @@ export const dietWords = (key: string): string[] => DIETS[key] ?? [];
 // An allergy typed as food instead of ticked ("nuts", "gluten", "egg allergy") gets the same
 // strict list as the tick. "Milk", "eggs" or "fish" alone can be a plain dislike; with a word
 // like allergy they count as the allergy.
-const ALLERGY_WORD = /\b(?:allerg\w*|intoleran\w*|coeliac|celiac)\b/;
+const ALLERGY_WORD = /\ball?[eé]rg\w*|\bintoll?eran\w*|\bco?eliac\w*|\bcel[ií]ac\w*/;
 const TYPED_ALLERGY: [RegExp, string[], boolean][] = [
-  [/\b(?:tree )?nuts?\b|\bfrutta secca\b|\bnueces\b/, ["tree_nuts", "peanuts"], true],
+  [/\b(?:tree )?nuts?\b|\bfrutta secca\b|\bfrutta a guscio\b|\bfrutos secos\b|\bnueces\b/, ["tree_nuts", "peanuts"], true],
+  [/\b(?:wal|hazel|pea|chest|cashew |pine |brazil |macadamia |pecan )nuts?\b|\bnoc[ei]\b|\bnocciol\w*|\bmandorl\w*|\balmonds?\b|\balmendras?\b|\bavellanas?\b|\bcashews?\b|\banacardi?\w*|\bpistac\w*|\bpecans?\b/, ["tree_nuts"], false],
   [/\bpeanuts?\b|\barachidi\b|\bcacahuetes?\b/, ["peanuts"], true],
-  [/\bgluten\b|\bglutine\b|\bwheat\b|\bcoeliac\b|\bceliac\b/, ["gluten"], true],
-  [/\blactose\b|\blattosio\b|\blactosa\b|\bdairy\b/, ["milk"], true],
-  [/\bmilk\b|\blatte\b|\bleche\b/, ["milk"], false],
+  [/\bgluten(?:[- ]free)?\b|\bglutine\b|\bwheat\b|\bfrumento\b|\btrigo\b|\bco?eliac\w*|\bcel[ií]ac\w*/, ["gluten"], true],
+  [/\blactose\b|\blattosio\b|\blactosa\b|\bdairy(?: products?)?\b|\blatticini\b|\bl[aá]cteos\b/, ["milk"], true],
+  [/\bmilk\b|\blatte\b|\bleche\b|\bcheeses?\b|\bformaggi\w*|\bqueso\b|\bbutter\b/, ["milk"], false],
   [/\beggs?\b|\buov[ao]\b|\bhuevos?\b/, ["eggs"], false],
-  [/\bsesame\b|\bsesamo\b/, ["sesame"], true],
+  [/\bsesame\b|\bsesamo\b|\bs[eé]samo\b/, ["sesame"], true],
   [/\bsoya?\b|\bsoia\b|\bsoja\b/, ["soy"], true],
-  [/\bshellfish\b|\bcrustaceans?\b|\bseafood\b/, ["crustaceans", "molluscs"], true],
-  [/\bfish\b|\bpesce\b/, ["fish"], false],
-  [/\bcelery\b|\bsedano\b/, ["celery"], false], [/\bmustard\b|\bsenape\b/, ["mustard"], false],
-  [/\bsul(?:ph|f)ites?\b/, ["sulphites"], true], [/\blupins?\b/, ["lupin"], true],
+  [/\bshellfish\b|\bcrustaceans?\b|\bcrostacei\b|\bcrust[aá]ceos\b|\bseafood\b|\bmariscos?\b|\bfrutti di mare\b|\bmollus[ck]s?\b|\bmolluschi\b|\bmoluscos\b/, ["crustaceans", "molluscs"], true],
+  [/\bprawns?\b|\bshrimps?\b|\bgamber\w*|\bgambas?\b|\bcrabs?\b|\blobsters?\b/, ["crustaceans"], false],
+  [/\bmussels?\b|\bclams?\b|\boysters?\b|\bsquid\b|\boctopus\b|\bcozze\b|\bvongole\b/, ["molluscs"], false],
+  [/\bfish\b|\bpesce\b|\bpescado\b/, ["fish"], false],
+  [/\bcelery\b|\bsedano\b|\bapio\b/, ["celery"], false], [/\bmustard\b|\bsenape\b|\bmostaza\b/, ["mustard"], false],
+  [/\bsul(?:ph|f)it\w*|\bsolfiti\b/, ["sulphites"], true], [/\blupins?\b|\blupini\b/, ["lupin"], true],
 ];
 export function typedAllergies(saved: string): string[] {
   const out = new Set<string>();
-  for (const part of saved.toLowerCase().split(/,|;|\n|\band\b/).map((w) => w.trim())) {
+  let list = false; // "allergic to eggs, milk and nuts": the foods after the first count too
+  for (const part of saved.toLowerCase().split(/,|;|\n|&|\band\b|\s[ey]\s/).map((w) => w.trim())) {
     if (!part || part.startsWith("type:")) continue;
-    const said = ALLERGY_WORD.test(part);
+    if (/\ball?[eé]rgic\w* (?:to|a)\b/.test(part)) list = true;
+    const said = list || ALLERGY_WORD.test(part);
     // Without a word like allergy, only the bare name counts: "soy sauce" is a dislike of soy sauce.
-    const bare = part.replace(/^(?:i )?(?:hate |dislike |no |any |all |don['’]?t (?:eat |like )|can['’]?t (?:eat |have ))+/, "").replace(/[.!]+$/, "").trim();
+    const bare = part.replace(/\(.*?\)/g, " ").replace(/^(?:i )?(?:hate |dislike |no |any |all |don['’]?t (?:eat |like )|can['’]?t (?:eat |have ))+/, "").replace(/[.!]+$/, "").trim();
     for (const [re, keys, alone] of TYPED_ALLERGY) {
       if (said ? re.test(part) : alone && re.exec(bare)?.[0].length === bare.length) for (const k of keys) out.add(k);
     }
   }
   return [...out];
 }
-// "strawberry allergy" names the strawberry.
-export const withoutAllergyWords = (saved: string) => saved.replace(/\b(?:i['’]?m |i am )?allerg\w*(?: to)?\b|\bintoleran\w*(?: to)?\b/gi, " ").replace(/ +/g, " ");
+// "severe strawberry allergy", "allergia alle fragole": the food itself is what's blocked.
+export const withoutAllergyWords = (saved: string) => saved
+  .replace(/\(.*?\)/g, " ").replace(/\b(?:severe|serious|mild|strong|grave|forte)\b(?=[^,;]*(?:ll?[eé]rg|intoll?eran))/gi, " ")
+  .replace(/(?:\b(?:i['’]?m|i am|sono|soy)\s+)?(?:\ball?[eé]rg\w*|\bintoll?eran\w*)(?:\s+(?:to|a la|a las|a los|al|ai|agli|alle|alla|allo|all['’]|a)\b)?/gi, " ").replace(/ +/g, " ");
 
 // Everything this person must not be offered, as lower-case words.
 export async function blocklist(participantId: string): Promise<Blocklist> {

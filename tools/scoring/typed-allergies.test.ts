@@ -15,3 +15,14 @@ Deno.test("typed allergy names", () => {
 Deno.test("a dislike stays a dislike", () => {
   yes("milk", "Mozzarella salad"); yes("soy sauce", "Tofu with rice"); yes("coriander", "Bread with ham"); no("coriander", "Coriander rice"); yes("celery", "Tomato soup"); yes("strawberries", "Fried rice with egg"); yes("pine nuts", "Almond cake");
 });
+Deno.test("the box for another allergy: every food is saved with the word allergy", () => {
+  no("coriander, milk allergy", "Mozzarella salad"); no("eggs allergy", "Mayonnaise sandwich"); no("strawberries allergy", "Strawberries with cream"); no("kiwi allergy, peach allergy", "Grilled peaches"); no("wheat allergy", "Spaghetti");
+  no("walnuts allergy", "Walnut pasta"); no("prawns allergy", "Crab cakes"); no("mango allergy", "Mango rice"); yes("mango allergy", "Tomato pasta"); no("allergic to eggs, milk and nuts", "Mozzarella salad"); no("allergic to eggs, milk and nuts", "Walnut bread");
+});
+Deno.test("other ways to say it", () => {
+  for (const x of ["gluten free", "celiachia", "celíaco", "intollerante al glutine", "coeliac disease"]) no(x, "Spaghetti al pomodoro");
+  for (const x of ["dairy products", "latticini", "lácteos", "alergia a la leche", "allergia al latte"]) no(x, "Mozzarella salad");
+  for (const x of ["nuts (severe)", "frutos secos", "allergia alle noci", "alergia a las almendras", "allergia alle mandorle"]) no(x, "Walnut and almond cake");
+  for (const x of ["severe strawberry allergy", "allergia alle fragole", "alergia a las fresas", "alergic to strawberries", "alérgica a las fresas"]) no(x, "Strawberry risotto");
+  no("crostacei", "Prawn tacos"); no("molluscs", "Mussels in tomato sauce"); no("alergia a los huevos", "Potato omelette");
+});

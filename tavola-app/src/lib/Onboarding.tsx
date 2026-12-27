@@ -244,12 +244,16 @@ const START: A = {
 };
 const toggle = (list: string[] | number[], v: any, max = 99) => (list as any[]).includes(v) ? (list as any[]).filter((x) => x !== v) : [...(list as any[]), v].slice(-max);
 
+// "strawberries, kiwi and peach": one food each, short enough to be saved whole.
+const otherFoods = (t: string) => t.split(/,|;|\n|&|\band\b|\s[ey]\s/i).map((x) => x.replace(/[^\p{L}\p{N} '’()-]/gu, " ").replace(/ +/g, " ").trim().slice(0, 30)).filter((x) => /\p{L}{2}/u.test(x)).slice(0, 8);
+
 function Assessment({ onChef, onClose }: { onChef: (c: { key: string; name: string }) => void; onClose?: () => void }) {
   const feed = useFeed();
   const [step, setStep] = useState(1);
   const [a, setA] = useState<A>(START);
   const [allergySaid, setAllergySaid] = useState(false);
   const [other, setOther] = useState(false); // an allergy that isn't in the list
+  const [otherText, setOtherText] = useState("");
   const [draft, setDraft] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -258,14 +262,16 @@ function Assessment({ onChef, onClose }: { onChef: (c: { key: string; name: stri
   const healthSet = a.diet !== "everything" || (a.allergic && (a.allergies.length > 0 || other));
   // Allergies are never assumed: nothing is ticked beforehand, Skip isn't offered on this step,
   // and "Yes" needs an allergy ticked, or "Something else" with the food typed.
-  const allergyOpen = !allergySaid || (a.allergic && (other ? !a.typed.length && !draft.trim() : !a.allergies.length));
+  const allergyOpen = !allergySaid || (a.allergic && (!a.allergies.length && !other || (other && otherFoods(otherText).length === 0)));
   const blocked = step === 7 && (allergyOpen || (healthSet && !a.health_consent));
 
   async function finish() {
     setBusy(true); setError("");
     try {
       const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
-      const answers = { ...a, allergies: a.allergic ? a.allergies : [], tz };
+      // Each typed allergy is saved with the word "allergy", so the server blocks it as one.
+      const typed = [...a.typed, ...(a.allergic && other ? otherFoods(otherText).map((x) => `${x} allergy`) : [])];
+      const answers = { ...a, typed, allergies: a.allergic ? a.allergies : [], tz };
       const out = await call<{ chef: { key: string; name: string }; status: string }>("assess", { answers });
       await feed.patch({ assessed: true, chef: out.chef.key, status: out.status });
       onChef(out.chef);
@@ -477,6 +483,9 @@ function Assessment({ onChef, onClose }: { onChef: (c: { key: string; name: stri
                 <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: other }} aria-checked={other} onPress={() => setOther(!other)} style={[s.tag, other ? { backgroundColor: C.green } : { backgroundColor: C.white, borderWidth: 1.5, borderColor: C.line }]}><Text style={[s.tagText, other && { color: C.white }]}>Something else</Text></Pressable>
               </View>
             )}
+            {a.allergic && other && (
+              <TextInput value={otherText} onChangeText={setOtherText} accessibilityLabel="What are you allergic to?" placeholder="e.g. strawberries, kiwi" placeholderTextColor={C.faint} maxLength={200} style={[s.input, { height: 46 }]} />
+            )}
             {healthSet && (
               <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: a.health_consent }} onPress={() => set({ health_consent: !a.health_consent })} style={[s.checkRow, { backgroundColor: C.soft, borderRadius: 14, padding: 10 }]}>
                 <Check on={a.health_consent} />
@@ -503,7 +512,7 @@ function Assessment({ onChef, onClose }: { onChef: (c: { key: string; name: stri
 
         <View style={{ flexGrow: 1, minHeight: 12 }} />
         {!!error && <Text style={s.error}>{error}</Text>}
-        {step === 7 && allergyOpen && <Text accessibilityLiveRegion="polite" style={{ color: C.text, fontFamily: font.bodyBold, fontSize: 14, textAlign: "center" }}>{a.allergic ? other ? "Type the food under Foods you don't eat." : "Tick your allergy, or Something else." : "Tap No or Yes for allergies to go on."}</Text>}
+        {step === 7 && allergyOpen && <Text accessibilityLiveRegion="polite" style={{ color: C.text, fontFamily: font.bodyBold, fontSize: 14, textAlign: "center" }}>{a.allergic ? other ? "Type what you're allergic to." : "Tick your allergy, or Something else." : "Tap No or Yes for allergies to go on."}</Text>}
         <Btn label={busy ? "Saving…" : step === LAST ? "See what kind of chef you are" : "Next"} disabled={busy || blocked} onPress={next} style={{ marginBottom: 24 }} />
       </View>
     </ScrollView>
