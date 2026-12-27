@@ -7,45 +7,85 @@ import { useEffect, useState } from "react";
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { cookSession, StepCard, stepMinutes, timeLeft, useCook, useDishes } from "../lib/dishes";
+import { cookSession, StepCard, timeLeft, timerDone, useCook, useDishes } from "../lib/dishes";
 import { photoFor as foodPhoto } from "../lib/kitchen";
 import { stopSound, unlockSound } from "../lib/CookBar";
+import { Chain, stepTimes } from "../lib/step-times";
 import { DishPicture } from "../lib/DishPicture";
 import { Action, Busy, T, ring } from "../lib/ui";
 import { color, font, radius, size, space } from "../lib/theme";
 
-// The step's timer lives in the cooking session (dishes.ts), so it keeps
-// running if you leave this screen, and CookBar rings when it's done.
-function Timer({ step, minutes, note }: { step: number; minutes: number; note: string }) {
+// The step's timers live in the cooking session (dishes.ts), so they keep
+// running if you leave this screen, and CookBar rings when one is done.
+// A step with several times ("1 minute, then 5, then the last 30 seconds")
+// shows them all in order (Martin, 28 Dec). The next one never starts by
+// itself: there's usually something to put in the pan first.
+const clock = (n: number) => `${Math.floor(n / 60)}:${n % 60 < 10 ? "0" : ""}${n % 60}`;
+function Timer({ step, id, chain, place }: { step: number; id: number; chain: Chain; place: string }) {
   const session = useCook();
-  const t = session?.timer?.step === step ? session.timer : null;
-  const total = minutes * 60;
-  const left = t ? timeLeft(t) : total;
-  const running = !!t?.endsAt && left > 0;
-  const mm = Math.floor(left / 60), ss = left % 60;
-  const start = () => { unlockSound(); cookSession.setTimer({ step, note, total, left, endsAt: Date.now() + left * 1000 }); };
-  const pause = () => cookSession.setTimer({ step, note, total, left, endsAt: null });
+  const key = `${step}.${id}`;
+  const { phases } = chain;
+  const at = session?.at[key] ?? 0;
+  const over = at >= phases.length;
+  const many = phases.length > 1;
+  const t = session?.timers.find((x) => x.key === key);
+  const now = phases[Math.min(at, phases.length - 1)];
+  const next = phases[at + 1];
+  const left = t ? timeLeft(t) : over ? 0 : now.seconds;
+  const done = !!t && timerDone(t);
+  const running = !!t?.endsAt && !done;
+  const run = (phase: number, from: number) => {
+    unlockSound();
+    cookSession.setTimer({ key, step, phase, label: phases[phase].label, total: phases[phase].seconds, left: from, endsAt: Date.now() + from * 1000 });
+  };
+  const pause = () => cookSession.setTimer({ ...t!, left, endsAt: null });
+  const press = () => {
+    if (done) { stopSound(); return next ? run(at + 1, next.seconds) : cookSession.setPhase(key, phases.length); }
+    return running ? pause() : run(at, left);
+  };
+  const button = done ? (next ? "Start next" : "Stop") : running ? "Pause" : t ? "Resume" : "Start";
+  const sub = over ? "All done here" : done ? (next ? `Next: ${next.label} · ${clock(next.seconds)}` : "Check it's ready")
+    : running ? "Running · you can leave this screen" : "Rings when it's done, while Tavola is open";
   return (
     <View style={s.timer}>
-      <View style={{ flex: 1, minWidth: 0 }}>
-        <Text style={s.timerNote}>{left === 0 ? "TIME'S UP: CHECK IT" : "TIMER"}</Text>
-        <Text style={s.timerValue} accessibilityRole="timer">{`${mm}:${ss < 10 ? "0" : ""}${ss}`}</Text>
-        <Text style={s.timerSub}>{running ? "Running · you can leave this screen" : "Rings when it's done, while Tavola is open"}</Text>
+      <View style={{ flexDirection: "row", alignItems: "center", gap: space(3) }}>
+        <View style={{ flex: 1, minWidth: 0 }}>
+          <Text style={s.timerNote}>{[done ? "TIME'S UP: CHECK IT" : many ? `TIMER ${Math.min(at + 1, phases.length)} OF ${phases.length}` : "TIMER", place.toUpperCase()].filter(Boolean).join(" · ")}</Text>
+          <Text style={s.timerValue} accessibilityRole="timer">{clock(left)}</Text>
+        </View>
+        {(!!t || at > 0) && !done && (
+          <Pressable accessibilityRole="button" accessibilityLabel={t ? "Reset this timer" : "Back to the first timer"} onPress={() => cookSession.setPhase(key, t ? at : 0)}
+            style={({ focused }: any) => [s.timerBtn, { width: 48, backgroundColor: "transparent", borderWidth: 1.5, borderColor: "rgba(255,255,255,0.5)" }, ring(focused)]}>
+            <Text style={{ color: "#FFFFFF", fontSize: 18 }}>↺</Text>
+          </Pressable>
+        )}
+        {!over && (
+          <Pressable accessibilityRole="button" onPress={press} style={({ focused }: any) => [s.timerBtn, { paddingHorizontal: space(5) }, ring(focused)]}>
+            <Text style={s.timerBtnText}>{button}</Text>
+          </Pressable>
+        )}
       </View>
-      <View style={{ flexDirection: "row", gap: space(2) }}>
-        <Pressable accessibilityRole="button" accessibilityLabel="Reset timer" onPress={() => { stopSound(); cookSession.setTimer(null); }}
-          style={({ focused }: any) => [s.timerBtn, { backgroundColor: "transparent", borderWidth: 1.5, borderColor: "rgba(255,255,255,0.5)" }, ring(focused)]}>
-          <Text style={{ color: "#FFFFFF", fontSize: 18 }}>↺</Text>
-        </Pressable>
-        <Pressable accessibilityRole="button" onPress={() => (left === 0 ? (stopSound(), cookSession.setTimer(null)) : running ? pause() : start())}
-          style={({ focused }: any) => [s.timerBtn, { paddingHorizontal: space(5), width: undefined }, ring(focused)]}>
-          <Text style={s.timerBtnText}>{left === 0 ? "Stop" : running ? "Pause" : "Start"}</Text>
-        </Pressable>
-      </View>
+      {many && (
+        <View style={s.phases}>
+          {phases.map((p, i) => {
+            const past = i < at, cur = i === at;
+            return (
+              // Tap one to go straight to it, e.g. when the oil is already hot.
+              <Pressable key={i} accessibilityRole="button" accessibilityState={{ selected: cur }} accessibilityLabel={`${p.label}, ${clock(p.seconds)}${past ? ", done" : ""}`}
+                disabled={cur} onPress={() => { if (done) stopSound(); cookSession.setPhase(key, i); }}
+                style={({ focused }: any) => [s.phase, cur && { backgroundColor: "rgba(255,255,255,0.14)" }, ring(focused)]}>
+                <Text style={[s.phaseN, (past || cur) && { backgroundColor: "#A8E6C1", color: "#0B3B25", borderColor: "#A8E6C1" }]}>{past ? "✓" : i + 1}</Text>
+                <Text style={[s.phaseText, cur && { fontFamily: font.bodyBold, color: "#FFFFFF" }]}>{p.label}</Text>
+                <Text style={[s.phaseText, { flex: 0 }, cur && { fontFamily: font.bodyBold, color: "#FFFFFF" }]}>{clock(p.seconds)}</Text>
+              </Pressable>
+            );
+          })}
+        </View>
+      )}
+      <Text style={s.timerSub}>{sub}</Text>
     </View>
   );
 }
-
 
 // Where a part of a step happens, said plainly (A3 · 2, Martin 21 Dec).
 const PLACE: Record<string, string> = {
@@ -117,7 +157,6 @@ export default function Cook() {
   const step = mine ? Math.min(session!.step, steps.length - 1) : 0;
   const setStep = (x: number) => { cookSession.start(d.dishes!.id, dish.n, dish.title, steps.length); cookSession.step(x); };
   const last = steps.length - 1;
-  const mins = stepMinutes(steps[step] ?? "");
 
   if (done) {
     return (
@@ -152,6 +191,7 @@ export default function Cook() {
   }
 
   const card: StepCard | undefined = recipe.cards?.[step];
+  const chains = stepTimes(steps[step] ?? "", card?.title, card?.parts);
   const amounts = (names: string[]) => names.map((n) => recipe.ingredients.find((x) => x.name === n)).filter(Boolean) as { name: string; amount: string }[];
   return (
     <View style={s.page}>
@@ -190,7 +230,7 @@ export default function Cook() {
                 {recipe.ingredients.map((i) => <T key={i.name} kind="small">{`${i.name} · ${i.amount}`}</T>)}
               </View>
             )}
-            {mins !== null && <Timer step={step} minutes={mins} note={steps[step]} />}
+            {chains.map((c, i) => <Timer key={`${step}.${i}`} step={step} id={i} chain={c} place={chains.length > 1 ? PLACE[c.place] ?? "" : ""} />)}
             {step === last && !!recipe.doneness && (
               <View style={s.tip}><Text style={s.tipText}>{`✓ ${recipe.doneness}`}</Text></View>
             )}
@@ -234,11 +274,15 @@ const s = StyleSheet.create({
   stepText: { fontFamily: font.display, fontSize: 24, lineHeight: 32, color: color.text, letterSpacing: -0.3 },
   ingredients: { backgroundColor: "#F1F6F3", borderRadius: radius.m, padding: space(4), gap: 4 },
   small: { fontFamily: font.bodyBold, fontSize: size.s, color: color.text, marginBottom: 2 },
-  timer: { backgroundColor: "#0B4A30", borderRadius: radius.l, paddingVertical: space(4), paddingHorizontal: space(5), flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  timer: { backgroundColor: "#0B4A30", borderRadius: radius.l, paddingVertical: space(4), paddingHorizontal: space(5), gap: space(3) },
+  phases: { gap: 2, marginHorizontal: -space(2) },
+  phase: { flexDirection: "row", alignItems: "center", gap: space(3), minHeight: 44, borderRadius: 12, paddingHorizontal: space(2), paddingVertical: 6 },
+  phaseN: { width: 24, height: 24, borderRadius: 12, borderWidth: 1.5, borderColor: "rgba(255,255,255,0.5)", color: "#CDE6D8", textAlign: "center", lineHeight: 21, fontFamily: font.bodyBold, fontSize: 12, overflow: "hidden" },
+  phaseText: { flex: 1, fontFamily: font.body, fontSize: size.s, lineHeight: 20, color: "#CDE6D8" },
   timerNote: { fontFamily: font.bodyBold, fontSize: 12, letterSpacing: 0.6, color: "#CDE6D8" },
   timerSub: { fontFamily: font.body, fontSize: 12, color: "#CDE6D8" },
   timerValue: { fontFamily: font.display, fontSize: 40, color: "#FFFFFF", letterSpacing: 1 },
-  timerBtn: { height: 48, width: 48, borderRadius: 24, backgroundColor: "#A8E6C1", alignItems: "center", justifyContent: "center" },
+  timerBtn: { height: 48, minWidth: 48, borderRadius: 24, backgroundColor: "#A8E6C1", alignItems: "center", justifyContent: "center" },
   timerBtnText: { fontFamily: font.bodyBold, fontSize: size.m, color: "#0B3B25" },
   tip: { backgroundColor: "#FFF2DA", borderRadius: radius.m, padding: space(4) },
   tipText: { fontFamily: font.body, fontSize: size.s, lineHeight: 22, color: "#6B4100" },
