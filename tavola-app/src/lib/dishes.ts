@@ -145,25 +145,6 @@ function kindFor(title: string, others: string[]): Kind {
   return kindsFor(all)[all.indexOf(title)];
 }
 
-// Home's big photo: a different one each time the app opens (Martin, 22 Nov),
-// each cropped so the food sits in the clear top part, above the greeting (24 Nov).
-const HEROES = [
-  require("../../assets/dishes/hero-bowl.jpg"), require("../../assets/dishes/hero-pasta.jpg"),
-  require("../../assets/dishes/hero-eggs.jpg"), require("../../assets/dishes/hero-salad.jpg"),
-  require("../../assets/dishes/hero-pizza.jpg"), require("../../assets/dishes/hero-veg.jpg"),
-  require("../../assets/dishes/hero-spinach.jpg"),
-  require("../../assets/dishes/hero-toast.jpg"),
-];
-const pick = (() => {
-  // Never the same photo twice in a row (remembered on this phone only).
-  let last = -1;
-  try { last = Number(globalThis.localStorage?.getItem("tavola_hero") ?? -1); } catch { /* no storage */ }
-  let n = Math.floor(Math.random() * HEROES.length);
-  if (n === last) n = (n + 1) % HEROES.length;
-  try { globalThis.localStorage?.setItem("tavola_hero", String(n)); } catch { /* no storage */ }
-  return n;
-})();
-export const HERO = HEROES[pick];
 export const INGREDIENTS = P.veg;
 // For a dish no photo is right for: a set table, no food (27 Dec).
 export const NO_FOOD = require("../../assets/dishes/no-food.jpg");
