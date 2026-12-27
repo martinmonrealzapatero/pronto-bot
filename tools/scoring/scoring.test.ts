@@ -113,5 +113,15 @@ for (const [name, cs, c] of scenarios) {
 console.log(`  ${runs - flips} of ${runs} nudges leave the shown ideas unchanged`);
 ok(flips / runs <= 0.15, "at most 15% of ±20% nudges change what's shown (stable, not knife-edge)");
 
+// A photo of that very dish (Martin, 27 Dec): it decides between similar ideas, never over the time limit or food going off today.
+{
+  const t = T(1, "poultry", "refined"), pic = (c: Candidate) => ({ ...c, pictured: true });
+  const four = [C("A", 20, "rice", "thai", "a", t, [3]), C("B", 20, "soup", "greek", "b", t, [3]), C("C", 20, "salad", "french", "c", t, [3]), pic(C("D", 20, "curry", "indian", "d", t, [4]))];
+  ok(choose(four, ctx({ urgentDays: [3, 3, 3, 4] })).picked[0].title === "D", "an idea with its own photo comes first among similar ones");
+  ok(!choose([...four, pic(C("Slow", 90, "stew", "irish", "s", t, [3]))], ctx({})).picked.some((x) => x.title === "Slow"), "a photo never beats the time limit");
+  const today = choose([C("Today 1", 20, "rice", "thai", "a", t, [0]), C("Today 2", 20, "soup", "greek", "b", t, [0]), pic(four[0]), pic(four[2]), four[3]], ctx({ urgentDays: [0, 3, 4] })).picked;
+  ok(today.filter((x) => x.usesToday).length === 2, "2 ideas still use the food going off today");
+}
+
 console.log(failed ? `\n${failed} FAILED` : "\nAll scoring tests passed.");
 if (failed) process.exit(1);

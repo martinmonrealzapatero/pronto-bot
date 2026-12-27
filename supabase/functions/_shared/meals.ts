@@ -33,6 +33,7 @@ import { planFor, planLine, today } from "./plan.ts";
 import { daysUntil, type Plan } from "./plan-core.ts";
 import { freezeButtons } from "./freezer.ts";
 import { baseLines, cuisinesAsked, pickBase, recipeText, skeletonLines, foodLabel, type BaseAsk, type BasePick, type BaseRecipe } from "./base-recipes.ts";
+import { dishPhotos, type PhotoRecipe } from "./dish-photo.ts";
 import { BRIEF, fitsNeed, namesFeeling, needOf, quietReason } from "./feeling.ts";
 import { asksForDish, comesBack, isOut as tasteOut, learn, likes, ratingOf, sameDish, tasteLines, tastePoints, type Rated } from "./taste.ts";
 import { choose, lovedCuisines, needs as scoringNeeds, scoringFrom, withGoals, type Answers, type Candidate, type Context, type PastMeal, type Tags, balanceScore } from "./scoring.ts";
@@ -450,6 +451,14 @@ export async function sendIdeas(
     tags: o.tags ?? { veg: 0, protein: "none", carb: "none", fried: false, rich: false } as Tags,
     foodsDays: o.item_ids.map((id) => { const it = safe.find((i) => i.id === id); return it && !it.is_staple ? daysLeft(it.est_use_by, tz) : null; }),
   })) as (Option & Candidate)[];
+  // Ideas with a photo of that very dish come first (Martin, 27 Dec). Matched as on the ideas screen.
+  try {
+    const no = await avoidedDishes(blocked);
+    const pics = dishPhotos(cands.map((o) => ({ title: String(o.title ?? ""), kind: o.kind, base: o.base, ...(o.english ? { english: String(o.english) } : {}),
+      words: [...o.item_ids.map((id) => safe.find((i) => i.id === id)?.name ?? ""), ...(o.to_buy ?? []).map((b: any) => String(b.item ?? ""))].join(" ; ") })),
+      (await sql`select id, title, kind, foods, photo_key from recipes` as unknown as PhotoRecipe[]).filter((r) => !no.has(r.id)), (f) => isBlocked(f, blocked));
+    cands.forEach((o, i) => { o.pictured = !!pics[i]; });
+  } catch (e) { logError("photo first", e); }
   // If scoring ever fails, the ideas still go out in the model's order (within the time limit).
   let res: ReturnType<typeof choose<(Option & Candidate)>>;
   try {
@@ -474,9 +483,10 @@ export async function sendIdeas(
     candidates: first.length, kept: options.length, shown: picked.length, over_time: dropped.length,
     today_food: todayFoods.length > 0, today_shown: picked.filter((x) => x.usesToday).length,
     health_need: need.health, balanced_shown: picked.filter((x) => balanceScore(x.tags) >= scoring.balancedAt).length,
+    pictured: cands.filter((x) => x.pictured).length, pictured_shown: picked.filter((x) => x.pictured).length,
     base_listed: basePicks.length, base_used: options.filter((o) => o.base).length, base_shown: picked.filter((x) => x.base).length,
   });
-  const chosen: Option[] = picked.map(({ main: _m, foodsDays: _f, usesToday, score, ...o }) => {
+  const chosen: Option[] = picked.map(({ main: _m, foodsDays: _f, pictured: _p, usesToday, score, ...o }) => {
     const opt = { ...o, score, balance: balanceScore(o.tags as Tags), use_today: usesToday } as Option;
     if (usesToday) {
       const it = todayFoods.find((i) => opt.item_ids.includes(i.id));

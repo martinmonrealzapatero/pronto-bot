@@ -6,6 +6,7 @@ export type RoleIdea = {
   minutes: number;
   foods: { name: string; days: number | null }[]; // their foods it uses, days left
   cookedBefore: boolean; // they have cooked a dish of this name before
+  pictured?: boolean; // a photo of that very dish exists
 };
 export type Role = { role: "use" | "fast" | "new" | null; food?: string; days?: number };
 
@@ -20,19 +21,24 @@ export function dishRoles(ideas: RoleIdea[]): { roles: Role[]; order: number[] }
 
   // Use it up: the idea with the food that goes off soonest.
   let use = -1, useFood: { name: string; days: number } | null = null;
-  ideas.forEach((o, i) => {
+  // The big photo should be the dish itself (Martin, 27 Dec): one with its own photo goes first,
+  // unless something else goes off today.
+  const soonest = (only: (o: RoleIdea) => boolean) => ideas.forEach((o, i) => {
+    if (!only(o)) return;
     for (const f of o.foods) {
       if (f.days === null || f.days > USE_WITHIN) continue;
       if (!useFood || f.days < useFood.days) { use = i; useFood = { name: f.name, days: f.days }; }
     }
   });
+  if (!ideas.some((o) => !o.pictured && o.foods.some((f) => f.days !== null && f.days <= 0))) soonest((o) => !!o.pictured);
+  if (use < 0) soonest(() => true);
   if (use >= 0 && useFood) {
     roles[use] = { role: "use", food: (useFood as { name: string }).name, days: (useFood as { days: number }).days };
     take(use);
   }
   // Without one, Pronto's first idea is the big photo, with no label.
-  const hero = use >= 0 ? use : 0;
-  if (use < 0) take(0);
+  const hero = use >= 0 ? use : Math.max(0, ideas.findIndex((o) => o.pictured));
+  if (use < 0) take(hero);
 
   // Fastest: the quickest of the others, if it really is quicker than the big one.
   if (left.length) {

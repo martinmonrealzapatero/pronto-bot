@@ -760,7 +760,7 @@ const ADD_SCHEMA = {
 async function addFoods(p: Participant, foods: { name: string; count?: number }[]): Promise<string[]> {
   if (!foods.length) return [];
   const [r] = await sql`
-    select id from receipts where participant_id = ${p.id} and status in ('read', 'tentative', 'confirmed')
+    select id from receipts where participant_id = ${p.id} and status in ('read', 'tentative', 'confirmed') and model_used is distinct from 'example'
       and received_at > now() - interval '7 days' order by received_at desc limit 1`;
   if (!r) return [T.addNeedsReceipt];
   const { small } = await models();

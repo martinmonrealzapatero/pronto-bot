@@ -102,6 +102,8 @@ export default function Home() {
   const waitOpen = useRef(false);
   const go = async () => {
     if (busy) return;
+    // An empty kitchen has no dishes: straight to the screen that says how to fill it.
+    if (feed.kitchen !== null && items.length === 0) return router.navigate("/dishes");
     // Pilot measurement: the request, how long until results, and leaving early.
     const job = newId(); const t0 = Date.now();
     track("dishes_requested", { job, attempt: "first" });

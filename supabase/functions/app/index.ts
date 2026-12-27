@@ -55,6 +55,7 @@ import { readPackDate } from "../_shared/pack-date.ts";
 import { dishPhotos, type PhotoRecipe } from "../_shared/dish-photo.ts";
 import { gapsOf, recordGaps } from "../_shared/photo-gaps.ts";
 import { dishRoles } from "../_shared/dish-roles.ts";
+import { addExamples, clearExamples } from "../_shared/example-kitchen.ts";
 const EXPORTS_PER_DAY = 3;
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL") ?? "";
@@ -189,6 +190,7 @@ async function kitchen(pid: string) {
       coalesce(i.checked_at > now() - interval '24 hours', false) as checked_recently,
       i.frozen_at::date::text as frozen, i.shelf_life_source = 'pack_date' as from_label, i.is_staple,
       i.units_left, i.raw_text, i.icon, i.price_eur, i.discount_eur, i.shelf_row, i.shelf_cat,
+      exists (select 1 from receipts r where r.id = i.receipt_id and r.model_used = 'example') as example,
       coalesce((i.frozen_at at time zone coalesce(p.time_zone, 'Europe/Rome'))::date = (now() at time zone coalesce(p.time_zone, 'Europe/Rome'))::date, false) as frozen_today,
       (i.est_use_by - (now() at time zone coalesce(p.time_zone, 'Europe/Rome'))::date)::int as days_left
     from items i join participants p on p.id = i.participant_id
@@ -197,6 +199,8 @@ async function kitchen(pid: string) {
   return rows.map((r) => ({
     id: r.id, name: shortName(r.name), group: r.food_group, storage: r.storage, status: r.status,
     use_by: r.use_by, packs: r.pack_count, frozen: r.frozen,
+    // From "Try it with an example kitchen" (example-kitchen.ts): the Kitchen says so.
+    ...(r.example ? { example: true } : {}),
     // Days until its date in the person's own time zone (negative: the date has passed).
     // Pantry food and drinks keep, and breakfast staples are only "may have": no countdown for those.
     // Every fresh food shows a date, staples included (Martin, 17 November: piadina and bread had none).
@@ -401,7 +405,7 @@ Deno.serve(async (req) => {
         const [setupOk, items, receipt, wk, off, mail] = await Promise.all([
           ok ? setupDone(pid) : Promise.resolve(true),
           feed(pid, null, Math.max(0, Number(body.after ?? 0))),
-          sql`select 1 from receipts where participant_id = ${pid} limit 1`,
+          sql`select 1 from receipts where participant_id = ${pid} and model_used is distinct from 'example' limit 1`,
           ok ? week(pid).catch(() => null) : Promise.resolve(null),
           weekOff(pid).catch(() => false),
           ok ? emailState(authId, pid) : Promise.resolve(null),
@@ -451,6 +455,12 @@ Deno.serve(async (req) => {
         const [me] = await sql`select status from participants where id = ${pid}`;
         if (me?.status === "approved" && !(await setupDone(pid))) await inAppRequest(() => nextSetupStep(pid, chat)).catch((e) => logError("setup after assess", e));
         return json({ chef: out.chef, status: me?.status ?? "left" });
+      }
+      case "example_kitchen": {
+        // No receipt at hand: everyday foods to try Tavola with, or take them away again.
+        if (body.clear === true) await clearExamples(pid);
+        else if (!(await addExamples(pid)) && !(await kitchen(pid)).length) return json({ error: "That didn't work. Try again, or add a receipt." }, 400);
+        return json({ status: "approved", items: await kitchen(pid), week: await week(pid).catch(() => null) });
       }
       case "people": {
         // Pilot people: Martin only.
@@ -685,8 +695,8 @@ Deno.serve(async (req) => {
         const cooked = new Set((await sql`select lower(dish_name) as d from meal_log where participant_id = ${pid} and dish_name is not null`
           .catch(() => [] as any[])).map((r: any) => String(r.d)));
         const byId = new Map(rows.map((r: any) => [r.id, r]));
-        const { roles, order } = dishRoles(opts.map((o) => ({
-          minutes: Number(o.minutes) || 0,
+        const { roles, order } = dishRoles(opts.map((o, i) => ({
+          minutes: Number(o.minutes) || 0, pictured: !!photos[i],
           cookedBefore: cooked.has(String(o.title ?? "").toLowerCase()),
           foods: (o.item_ids ?? []).map((id: string) => byId.get(id)).filter((r: any) => r && !r.is_staple)
             .map((r: any) => ({ name: shortName(r.name).toLowerCase(), days: r.days ?? null })),

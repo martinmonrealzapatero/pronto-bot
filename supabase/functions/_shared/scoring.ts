@@ -18,6 +18,7 @@ export type Scoring = {
   healthFloor: number; // need for balance (0-10) in a week that already meets the target
   balancedMin: number; // of the ideas shown, how many are balanced dishes, where any fit
   cookbook: number; // points for an idea built on a tested cookbook recipe (Martin, 21 Dec: cookbook first)
+  photo: number; // points for an idea with a photo of that very dish (Martin, 27 Dec: the picture must be the dish)
 };
 
 // Weights: first set 2 Dec, reviewed 24 Dec when the onboarding answers joined (cuisines they love is
@@ -31,6 +32,7 @@ export const DEFAULT_SCORING: Scoring = {
   healthFloor: 6, // was 2: health almost never changed the dishes in a normal week (tested 24 Dec)
   balancedMin: 1,
   cookbook: 10, // a tested recipe with its own photo wins over a similar own idea (Martin, 24 Dec; was 15)
+  photo: 25, // enough to beat most differences between ideas; the time limit and "expires today" still come first
 };
 
 export function scoringFrom(stored: unknown): Scoring {
@@ -115,6 +117,7 @@ export type Candidate = {
   hard?: boolean; // a "hard" dish
   difficulty?: string; // easy, medium or hard, when it is built on a cookbook recipe
   base?: string; // the cookbook recipe it is built on, if any
+  pictured?: boolean; // a photo of that very dish exists (dish-photo.ts)
 };
 
 export function needs(c: Context, s: Scoring = DEFAULT_SCORING): Record<Factor, number> {
@@ -191,7 +194,7 @@ export function choose<T extends Candidate>(cands: T[], c: Context, show = 3, s:
     if (x.minutes > c.limit) { dropped.push({ title: x.title, why: `over the ${c.limit} min limit` }); return false; }
     return true;
   });
-  const scored = allowed.map((x) => ({ ...x, score: total(n, fits(x, c, s), s) + (x.base ? s.cookbook ?? 0 : 0) + (c.taste?.(x) ?? 0), usesToday: x.foodsDays.some((d) => d === 0) }))
+  const scored = allowed.map((x) => ({ ...x, score: total(n, fits(x, c, s), s) + (x.base ? s.cookbook ?? 0 : 0) + (x.pictured ? s.photo ?? 0 : 0) + (c.taste?.(x) ?? 0), usesToday: x.foodsDays.some((d) => d === 0) }))
     .sort((a, b) => b.score - a.score);
   const todayInKitchen = c.urgentDays.some((d) => d === 0);
   const picked: typeof scored = [];

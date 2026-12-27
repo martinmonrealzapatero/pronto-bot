@@ -20,3 +20,11 @@ Deno.test("not quicker than the big one: no fastest label", () => {
   const { roles } = dishRoles([idea(10, [["chicken", 1]]), idea(20, []), idea(30, [])]);
   assertEquals(roles, [{ role: "use", food: "chicken", days: 1 }, { role: "new" }, { role: null }]);
 });
+
+Deno.test("the big photo: a dish with its own photo first, unless something goes off today", () => {
+  const idea = (pictured: boolean, days: number | null) => ({ minutes: 20, cookedBefore: false, pictured, foods: [{ name: "x", days }] });
+  assertEquals(dishRoles([idea(false, 1), idea(true, 2)]).order[0], 1);
+  assertEquals(dishRoles([idea(false, 0), idea(true, 2)]).order[0], 0);
+  assertEquals(dishRoles([idea(false, 1), idea(false, 2)]).order[0], 0);
+  assertEquals(dishRoles([idea(false, null), idea(true, null)]).order[0], 1);
+});

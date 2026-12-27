@@ -7,6 +7,7 @@ import { Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 
 import { router, useFocusEffect } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Dish, lastAskFor, useDishes } from "../lib/dishes";
+import { useFeed } from "../lib/feed";
 import { takeArrival } from "../lib/arrival";
 import { DateAsk, waitAsks, WaitDates } from "../lib/WaitDates";
 import { DishPicture } from "../lib/DishPicture";
@@ -30,6 +31,9 @@ const line = (o: Dish) => [o.english, `${o.minutes} min`].filter(Boolean).join("
 
 export default function Dishes() {
   const d = useDishes();
+  const feed = useFeed();
+  // Nothing to cook from: say so, with the two ways to fill the kitchen.
+  const bare = feed.kitchen !== null && feed.kitchen.length === 0;
   const insets = useSafeAreaInsets();
   const [tweak, setTweak] = useState(false);
   const [chips, setChips] = useState<string[]>([]);
@@ -101,8 +105,13 @@ export default function Dishes() {
           {!!d.tip && !d.busy && <View style={s.note}><T kind="small">{d.tip}</T></View>}
           {d.loaded && fresh && !list.length && !d.busy && !retry && (
             <View style={[s.note, { gap: space(4), alignItems: "center" }]}>
-              <T style={{ textAlign: "center" }}>No ideas yet today. Tell Pronto what you feel like on Home.</T>
-              <Action kind="strong" label="Back to Home" onPress={() => router.navigate("/")} />
+              <T style={{ textAlign: "center" }}>{bare ? "Your kitchen is empty, so there's nothing to cook from yet." : "No ideas yet today. Tell Pronto what you feel like on Home."}</T>
+              {bare ? (
+                <>
+                  <Action kind="strong" label="Add a receipt" onPress={() => router.navigate("/receipt")} />
+                  <Action kind="plain" label="No receipt? Try an example kitchen" disabled={!!feed.busy} onPress={() => { feed.exampleKitchen().then(() => router.navigate("/")).catch(() => {}); }} />
+                </>
+              ) : <Action kind="strong" label="Back to Home" onPress={() => router.navigate("/")} />}
             </View>
           )}
 

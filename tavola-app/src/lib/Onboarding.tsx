@@ -441,7 +441,7 @@ function Assessment({ onChef, onClose }: { onChef: (c: { key: string; name: stri
             </View>
             <Text style={[s.label, { marginTop: 6 }]}>Foods you don't eat</Text>
             <View style={{ flexDirection: "row", gap: 8 }}>
-              <TextInput value={draft} onChangeText={setDraft} onSubmitEditing={addTyped} placeholder="Type any food, e.g. coriander" placeholderTextColor={C.faint} style={[s.input, { flex: 1, height: 46 }]} accessibilityLabel="A food you don't eat" />
+              <TextInput value={draft} onChangeText={setDraft} onSubmitEditing={addTyped} placeholder="Type any food, e.g. coriander" placeholderTextColor={C.faint} style={[s.input, { flex: 1, minWidth: 0, height: 46 }]} accessibilityLabel="A food you don't eat" />
               <Btn label="Add" onPress={addTyped} disabled={!draft.trim()} style={{ height: 46, paddingHorizontal: 18 }} />
             </View>
             {a.typed.length > 0 && (
@@ -621,6 +621,9 @@ function Waiting({ name }: { name: string | null }) {
 
 // ---------------------------------------------------------------- first win, step 1 (Martin, 23 Dec: receipt first)
 function FillKitchen({ onDone }: { onDone: () => void }) {
+  const feed = useFeed();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
   const [ask, setAsk] = useState(true);
   const [st, setSt] = useState<State>("hidden");
   useEffect(() => { currentState().then(setSt).catch(() => {}); }, []);
@@ -636,6 +639,12 @@ function FillKitchen({ onDone }: { onDone: () => void }) {
     );
   }
   const go = (to: string) => { onDone(); setTimeout(() => router.navigate(to as any), 50); };
+  // No receipt at hand: example foods, then the Kitchen they fill.
+  async function examples() {
+    setBusy(true); setError("");
+    try { await feed.exampleKitchen(); go("/fridge"); } catch (e: any) { setError(e?.message ?? "That didn't work. Try again."); }
+    setBusy(false);
+  }
   return (
     <Screen>
       <View style={{ gap: 14, paddingTop: 56 }}>
@@ -649,9 +658,10 @@ function FillKitchen({ onDone }: { onDone: () => void }) {
         </View>
         <View style={[s.card, { gap: 8 }]}>
           <View style={[s.pill, { position: "relative", top: 0, left: 0, alignSelf: "flex-start", backgroundColor: C.soft }]}><Text style={[s.pillText, { color: C.green }]}>No receipt? Try it now</Text></View>
-          <Text style={[s.cardTitle, { fontSize: 18 }]}>Tell Pronto a few foods you have</Text>
-          <Text style={s.muted}>See what Pronto cooks from them. Good for a first try, but typing everything you bought, when, and what's opened gets long, so start for real with your next receipt.</Text>
-          <Btn kind="quiet" label="Tell Pronto what's in my fridge →" onPress={() => go("/pronto")} style={{ alignItems: "flex-start", paddingHorizontal: 0 }} />
+          <Text style={[s.cardTitle, { fontSize: 18 }]}>Try it with an example kitchen</Text>
+          <Text style={s.muted}>Everyday foods, minus anything you don't eat, so you can see what Pronto would cook. Your first receipt replaces them.</Text>
+          <Btn kind="mint" label={busy ? "Filling your kitchen…" : "Fill it with examples"} disabled={busy} onPress={examples} />
+          {!!error && <Text style={s.error}>{error}</Text>}
         </View>
       </View>
     </Screen>
