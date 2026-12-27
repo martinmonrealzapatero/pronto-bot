@@ -900,7 +900,7 @@ Deno.test("typed request: foods asked for and cooking time (request-match check,
     "use anything free from gluten", "senza latte per mio figlio", "mia figlia non tollera il latte", "le noci fanno male a mio figlio", "\u{1F6AB} nuts", "don't use the peanuts", "keep away from shellfish"])
     assert(namesLimit(s), s);
   for (const s of ["something with the rocket", "prawns tonight \u{1F364}", "no time tonight, something with the shrimp", "use the bacon rashers", "salmon for dinner tonight", "chicken and rice for dinner", "pasta con zucchine",
-    "use up the courgettes", "finish the courgettes before they go off", "something warm for 4", "free-range eggs tonight", "salmone per cena stasera", "a quick recipe with the shrimp", "I feel free tonight, cook the salmon"])
+    "use up the courgettes", "finish the courgettes before they go off", "something warm for 4", "free-range eggs tonight", "salmone per cena stasera", "a quick recipe with the shrimp", "chicken, not too spicy", "not sure what to do with the chicken", "not too heavy, with the salmon", "something vegetarian with the courgettes", "I feel free tonight, cook the salmon"])
     assert(!namesLimit(s), s);
   assert(!asksFor("What I want: Thai green curry", "Prawn curry onigiri"));
   assert(!asksFor("What I want: Asian", "Basil lemon pesto"));

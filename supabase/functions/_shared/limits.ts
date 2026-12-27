@@ -5,8 +5,8 @@ const flat = (s: string) => s.replace(/[\u2018\u2019\u02BC\u00B4`]/g, "'"); // p
 const SIGNS = /[\u{1F6AB}\u26D4\u274C\u2620\u{1F480}\u26A0\u2716\u{1F922}\u{1F92E}\u{1F645}]|(?:^|\s)!\s*\p{L}/u;
 const WORDS = new RegExp("(?<!\\p{L})(?:" + [
   "allerg\\p{L}*", "anaphyla\\p{L}*", "anafila\\p{L}*", "intoll?eran\\p{L}*", "co?eliac\\p{L}*", "celiac\\p{L}*", "celiach\\p{L}*",
-  "vegan\\p{L}*", "vegetarian\\p{L}*", "halal", "kosher", "pregnan\\p{L}*", "incinta", "avoid\\p{L}*", "evit\\p{L}*",
-  "sick", "ill", "unwell", "reacts?", "reaction", "never", "not", "nothing with", "no (?!more\\b|idea|time|problem|rush|matter|oven|cooking|fuss)\\p{L}+", "zero",
+  "(?:is|are|'s|è) (?:a )?(?:vegan|vegetarian)", "halal", "kosher", "pregnan\\p{L}*", "incinta", "avoid\\p{L}*", "evit\\p{L}*",
+  "sick", "ill", "unwell", "reacts?", "reaction", "never", "not(?! (?:sure|too|very|much|so|spicy|heavy)\\b)", "nothing with", "no (?!more\\b|idea|time|problem|rush|matter|oven|cooking|fuss)\\p{L}+", "zero",
   "(?:can|could|should|must|may)(?:'|no)?(?:n't|t| not) (?:have|eat|stand|be|contain|touch|include)", "(?:couldn|shouldn|mustn|wouldn|isn|aren)'?t",
   "(?:don|doesn|won|didn)'?t (?:eat|like|have|want|use|tolerate|add|put|include|do)", "hates?", "dislikes?", "without", "leave out", "leave \\p{L}+ out", "leave the \\p{L}+ out",
   "keep(?:s|ing)? (?:the |my |any )?\\p{L}+ (?:out|away|off)", "keep(?:s|ing)? (?:away|off|clear)", "stay(?:s|ing)? away", "off limits", "off-limits", "skip", "except", "minus", "remove", "swap out", "instead of", "rather than",
