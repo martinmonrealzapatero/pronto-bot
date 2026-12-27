@@ -772,6 +772,40 @@ export function allergenKey(ticked: string): string | null {
 export const allergenWords = (key: string): string[] => ALLERGENS[key] ?? [];
 export const dietWords = (key: string): string[] => DIETS[key] ?? [];
 
+// An allergy typed as food instead of ticked ("nuts", "gluten", "egg allergy") gets the same
+// strict list as the tick. "Milk", "eggs" or "fish" alone can be a plain dislike; with a word
+// like allergy they count as the allergy.
+const ALLERGY_WORD = /\b(?:allerg\w*|intoleran\w*|coeliac|celiac)\b/;
+const TYPED_ALLERGY: [RegExp, string[], boolean][] = [
+  [/\b(?:tree )?nuts?\b|\bfrutta secca\b|\bnueces\b/, ["tree_nuts", "peanuts"], true],
+  [/\bpeanuts?\b|\barachidi\b|\bcacahuetes?\b/, ["peanuts"], true],
+  [/\bgluten\b|\bglutine\b|\bwheat\b|\bcoeliac\b|\bceliac\b/, ["gluten"], true],
+  [/\blactose\b|\blattosio\b|\blactosa\b|\bdairy\b/, ["milk"], true],
+  [/\bmilk\b|\blatte\b|\bleche\b/, ["milk"], false],
+  [/\beggs?\b|\buov[ao]\b|\bhuevos?\b/, ["eggs"], false],
+  [/\bsesame\b|\bsesamo\b/, ["sesame"], true],
+  [/\bsoya?\b|\bsoia\b|\bsoja\b/, ["soy"], true],
+  [/\bshellfish\b|\bcrustaceans?\b|\bseafood\b/, ["crustaceans", "molluscs"], true],
+  [/\bfish\b|\bpesce\b/, ["fish"], false],
+  [/\bcelery\b|\bsedano\b/, ["celery"], false], [/\bmustard\b|\bsenape\b/, ["mustard"], false],
+  [/\bsul(?:ph|f)ites?\b/, ["sulphites"], true], [/\blupins?\b/, ["lupin"], true],
+];
+export function typedAllergies(saved: string): string[] {
+  const out = new Set<string>();
+  for (const part of saved.toLowerCase().split(/,|;|\n|\band\b/).map((w) => w.trim())) {
+    if (!part || part.startsWith("type:")) continue;
+    const said = ALLERGY_WORD.test(part);
+    // Without a word like allergy, only the bare name counts: "soy sauce" is a dislike of soy sauce.
+    const bare = part.replace(/^(?:i )?(?:hate |dislike |no |any |all |don['’]?t (?:eat |like )|can['’]?t (?:eat |have ))+/, "").replace(/[.!]+$/, "").trim();
+    for (const [re, keys, alone] of TYPED_ALLERGY) {
+      if (said ? re.test(part) : alone && re.exec(bare)?.[0].length === bare.length) for (const k of keys) out.add(k);
+    }
+  }
+  return [...out];
+}
+// "strawberry allergy" names the strawberry.
+export const withoutAllergyWords = (saved: string) => saved.replace(/\b(?:i['’]?m |i am )?allerg\w*(?: to)?\b|\bintoleran\w*(?: to)?\b/gi, " ").replace(/ +/g, " ");
+
 // Everything this person must not be offered, as lower-case words.
 export async function blocklist(participantId: string): Promise<Blocklist> {
   const [s] = await sql`
@@ -795,7 +829,8 @@ export async function blocklist(participantId: string): Promise<Blocklist> {
   // Typed words count with and without their accents ("jalapeño", "jalapeno").
   words.push(...typed, ...typed.map(plain));
   // Types of food (type:fish) and typed foods with their other names (dislikes.ts, 24 Dec).
-  words.push(...dislikeWords(dislikes));
+  words.push(...dislikeWords(withoutAllergyWords(dislikes)));
+  for (const k of typedAllergies(dislikes)) words.push(...(ALLERGENS[k] ?? []));
 
   return [...new Set(words.map((w) => w.toLowerCase().trim()).filter(Boolean))];
 }

@@ -249,15 +249,16 @@ function Assessment({ onChef, onClose }: { onChef: (c: { key: string; name: stri
   const [step, setStep] = useState(1);
   const [a, setA] = useState<A>(START);
   const [allergySaid, setAllergySaid] = useState(false);
+  const [other, setOther] = useState(false); // an allergy that isn't in the list
   const [draft, setDraft] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const set = (p: Partial<A>) => setA({ ...a, ...p });
   const m = META[step - 1];
-  const healthSet = a.diet !== "everything" || (a.allergic && a.allergies.length > 0);
+  const healthSet = a.diet !== "everything" || (a.allergic && (a.allergies.length > 0 || other));
   // Allergies are never assumed: nothing is ticked beforehand, Skip isn't offered on this step,
-  // and "Yes" needs an allergy ticked or a food typed.
-  const allergyOpen = !allergySaid || (a.allergic && !a.allergies.length && !a.typed.length);
+  // and "Yes" needs an allergy ticked, or "Something else" with the food typed.
+  const allergyOpen = !allergySaid || (a.allergic && (other ? !a.typed.length && !draft.trim() : !a.allergies.length));
   const blocked = step === 7 && (allergyOpen || (healthSet && !a.health_consent));
 
   async function finish() {
@@ -271,7 +272,7 @@ function Assessment({ onChef, onClose }: { onChef: (c: { key: string; name: stri
     } catch (e: any) { setError(e?.message ?? "That didn't save. Try again."); }
     setBusy(false);
   }
-  const next = () => { if (blocked) return; if (step < LAST) setStep(step + 1); else finish(); };
+  const next = () => { if (blocked) return; if (step === 7) addTyped(); if (step < LAST) setStep(step + 1); else finish(); };
   const addTyped = () => { const v = draft.trim(); if (v && !a.typed.includes(v)) set({ typed: [...a.typed, v] }); setDraft(""); };
 
   return (
@@ -473,6 +474,7 @@ function Assessment({ onChef, onClose }: { onChef: (c: { key: string; name: stri
                   const on = a.allergies.includes(k);
                   return <Pressable key={k} accessibilityRole="checkbox" accessibilityState={{ checked: on }} onPress={() => set({ allergies: toggle(a.allergies, k) as string[] })} style={[s.tag, on ? { backgroundColor: C.green } : { backgroundColor: C.white, borderWidth: 1.5, borderColor: C.line }]}><Text style={[s.tagText, on && { color: C.white }]}>{l}</Text></Pressable>;
                 })}
+                <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: other }} aria-checked={other} onPress={() => setOther(!other)} style={[s.tag, other ? { backgroundColor: C.green } : { backgroundColor: C.white, borderWidth: 1.5, borderColor: C.line }]}><Text style={[s.tagText, other && { color: C.white }]}>Something else</Text></Pressable>
               </View>
             )}
             {healthSet && (
@@ -501,7 +503,7 @@ function Assessment({ onChef, onClose }: { onChef: (c: { key: string; name: stri
 
         <View style={{ flexGrow: 1, minHeight: 12 }} />
         {!!error && <Text style={s.error}>{error}</Text>}
-        {step === 7 && allergyOpen && <Text accessibilityLiveRegion="polite" style={{ color: C.text, fontFamily: font.bodyBold, fontSize: 14, textAlign: "center" }}>{a.allergic ? "Tick your allergy, or type the food above." : "Tap No or Yes for allergies to go on."}</Text>}
+        {step === 7 && allergyOpen && <Text accessibilityLiveRegion="polite" style={{ color: C.text, fontFamily: font.bodyBold, fontSize: 14, textAlign: "center" }}>{a.allergic ? other ? "Type the food under Foods you don't eat." : "Tick your allergy, or Something else." : "Tap No or Yes for allergies to go on."}</Text>}
         <Btn label={busy ? "Saving…" : step === LAST ? "See what kind of chef you are" : "Next"} disabled={busy || blocked} onPress={next} style={{ marginBottom: 24 }} />
       </View>
     </ScrollView>

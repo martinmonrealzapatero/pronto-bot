@@ -46,7 +46,7 @@ const ALSO: string[][] = [
   ["prawn", "shrimp", "gamber"], ["aubergine", "eggplant", "melanzan"], ["courgette", "zucchin"], ["rocket", "arugula", "rucola"], ["beetroot", "barbabietol", "beets"],
   ["caper", "capperi"], ["raisin", "sultana", "uvetta", "uva passa"], ["coconut", "cocco"], ["ginger", "zenzero"], ["tomato", "pomodor", "passata", "ketchup", "polpa di pomodoro"],
   ["onion", "cipoll", "shallot", "scalogno"], ["olives", "olive nere", "olive verdi", "olive tapenade", "black olive", "green olive", "taggiasc", "kalamata", "tapenade"], ["celery", "sedano"], ["mint", "menta"],
-  ["mayonnaise", "maionese", "mayo"], ["avocado", "guacamole"], ["pumpkin", "zucca", "squash"], ["corn", "sweetcorn", "mais"],
+  ["mayonnaise", "maionese", "mayo"], ["avocado", "guacamole"], ["pumpkin", "zucca", "squash"], ["strawberry", "fragol"], ["cherry", "ciliegi"], ["blueberry", "mirtill"], ["raspberry", "lampon"], ["kiwi", "kiwifruit"], ["corn", "sweetcorn", "mais"],
 ];
 
 // Foods whose name holds another food's word: "olive oil" isn't olives, "green beans" aren't
@@ -95,7 +95,8 @@ export function blockedByDislike(text: string, word: string): boolean {
   let t = ` ${text.toLowerCase()} `;
   for (const [name, re] of NOT_THAT) if (!w.includes(name)) t = t.replace(re, " ");
   if (w.length <= 4) return new RegExp(`[^a-zà-ù]${w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}s?[^a-zà-ù]`).test(t);
-  return t.includes(w);
+  // "strawberry" is also in "strawberries".
+  return t.includes(w) || (w.endsWith("y") && t.replace(/ies\b/g, "y").includes(w));
 }
 
 // "A little is fine": spicy dishes stay possible but come up less.
