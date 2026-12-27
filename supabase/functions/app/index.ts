@@ -633,9 +633,10 @@ Deno.serve(async (req) => {
           // for the same meal, never the ideas on screen again; chips come from a fixed list.
           const more = ask.more === true;
           const chips = (Array.isArray(ask.chips) ? ask.chips : []).map(String).filter((c) => c in TWEAKS).slice(0, 5);
-          const ownWords = String(ask.text ?? "").replace(/\s+/g, " ").trim().slice(0, 300);
-          const mood = chips.length ? "custom" : ["any", "quick", "light", "custom"].includes(String(ask.mood)) ? String(ask.mood) : "any";
-          const typed = mood === "custom" ? [...chips.map((c) => TWEAKS[c]), ownWords].filter(Boolean).join(" ").slice(0, 400) : "";
+          const ownWords = String(ask.text ?? "").replace(/\s+/g, " ").trim().slice(0, 600);
+          // Words in the Tweak box count without a chip too: "no nuts, my guest is allergic" was dropped (27 Dec).
+          const mood = chips.length || (more && ownWords) ? "custom" : ["any", "quick", "light", "custom"].includes(String(ask.mood)) ? String(ask.mood) : "any";
+          const typed = mood === "custom" ? [...chips.map((c) => TWEAKS[c]), ownWords].filter(Boolean).join(" ").slice(0, 800) : "";
           const request = mood === "quick" ? `Something quick, ready in about ${quickMinutes(p?.weekday_cook_minutes ?? 30)} minutes.`
             : mood === "light" ? "Something light and fresh."
             : typed ? `What I want: ${typed}` : undefined;

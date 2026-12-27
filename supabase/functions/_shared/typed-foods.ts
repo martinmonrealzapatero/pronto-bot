@@ -61,7 +61,7 @@ export const saysTheyHave = (said: string): boolean => { const text = flat(said)
 const SIGNS = /[^\p{L}\p{M}\p{N}\s,;:.!?&+/'"()%€–-]|(?:^|\s)!\s*\p{L}|[:;]-?[(/]|(?:^|\s)-\p{L}/u;
 // Something someone can't or won't eat, named in the sentence: it always goes along with the wish.
 export const namesLimit = (said: string): boolean => SIGNS.test(flat(said)) ||
-  /\b(allerg\w*|anaphyla\w*|anafila\w*|intoll?eran\w*|co?eliac\w*|celiac\w*|celiach\w*|vegan\w*|vegetarian\w*|halal|kosher|pregnan\w*|incinta|avoid\w*|evit\w*|sick|ill|react\w*|never|not|no (?!more\b|idea)\p{L}+|can(?:'|no)?t (?:have|eat|stand)|(?:don|doesn|won)'?t (?:eat|like|have)|hates?|dislikes?|without|senza|non (?:pu[oò]|posso|mangia\w*))/iu.test(flat(said));
+  /\b(allerg\w*|anaphyla\w*|anafila\w*|intoll?eran\w*|co?eliac\w*|celiac\w*|celiach\w*|vegan\w*|vegetarian\w*|halal|kosher|pregnan\w*|incinta|avoid\w*|evit\w*|sick|ill|react\w*|never|not|no (?!more\b|idea)\p{L}+|can(?:'|no)?t (?:have|eat|stand)|(?:don|doesn|won)'?t (?:eat|like|have)|hates?|dislikes?|without|senza|leave out|skip|except|minus|dangerous|harmful|rash|hives|swell\w*|pericolos\w*|niente|\p{L}+-free|non (?:pu[oò]|posso|mangia\w*))/iu.test(flat(said));
 const set = (s: string) => new Set(s.split(" "));
 // Words that belong to a food's name or say how it is.
 const DESCRIBES = set("fresh frozen smoked whole wholewheat wholemeal white brown red green yellow black baby mixed plain natural greek skimmed semi-skimmed semi full-fat low-fat sliced " +

@@ -75,8 +75,10 @@ export default function Dishes() {
   // A new round for the same meal: the ideas on screen are never shown again.
   const more = (mode: "new" | "tweak") => {
     const last = lastAskFor();
+    const wish = last?.mood === "custom" ? (last.text ?? "").trim() : "";
     const ask = { when: last?.when ?? (d.dishes?.slot === "lunch" ? "lunch_today" : "tonight"), mood: "any", more: true,
-      ...(mode === "tweak" ? { chips, text: words.trim() } : {}) } as const;
+      // What they wrote on Home still counts ("no nuts, my guest is allergic"), with the new words after it (27 Dec).
+      ...(mode === "tweak" ? { chips } : {}), text: [wish, mode === "tweak" ? words.trim() : ""].filter(Boolean).join(". ") } as const;
     track("ideas_more", { mode, chips: mode === "tweak" ? chips.length : 0, typed: mode === "tweak" && !!words.trim() });
     setTweak(false); setChips([]); setWords("");
     d.ask(ask as any).catch(() => {});
