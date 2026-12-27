@@ -5,20 +5,21 @@ import { Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 
 import { supabase } from "./api";
 import { web } from "./theme";
 import { Btn, C, Ic, IcBox, PATH, font } from "./first-run";
-import { inviteCode, rememberJoining } from "./Onboarding";
-import { needsHomeScreen } from "./push";
+import { inviteCode, inviteInAddress, rememberJoining } from "./Onboarding";
+import { needsHomeScreen, onHomeScreen } from "./push";
 
 // Where people are from (Martin, 23 Dec: some dishes from home).
 const COUNTRIES = ["Afghanistan", "Albania", "Algeria", "Andorra", "Angola", "Argentina", "Armenia", "Australia", "Austria", "Azerbaijan", "Bahrain", "Bangladesh", "Belarus", "Belgium", "Bolivia", "Bosnia and Herzegovina", "Brazil", "Bulgaria", "Cambodia", "Cameroon", "Canada", "Chile", "China", "Colombia", "Costa Rica", "Croatia", "Cuba", "Cyprus", "Czechia", "Denmark", "Dominican Republic", "Ecuador", "Egypt", "El Salvador", "Estonia", "Ethiopia", "Finland", "France", "Georgia", "Germany", "Ghana", "Greece", "Guatemala", "Honduras", "Hong Kong", "Hungary", "Iceland", "India", "Indonesia", "Iran", "Iraq", "Ireland", "Israel", "Italy", "Ivory Coast", "Jamaica", "Japan", "Jordan", "Kazakhstan", "Kenya", "Kosovo", "Kuwait", "Latvia", "Lebanon", "Libya", "Lithuania", "Luxembourg", "Malaysia", "Malta", "Mexico", "Moldova", "Monaco", "Mongolia", "Montenegro", "Morocco", "Nepal", "Netherlands", "New Zealand", "Nicaragua", "Nigeria", "North Macedonia", "Norway", "Oman", "Pakistan", "Palestine", "Panama", "Paraguay", "Peru", "Philippines", "Poland", "Portugal", "Qatar", "Romania", "Russia", "San Marino", "Saudi Arabia", "Senegal", "Serbia", "Singapore", "Slovakia", "Slovenia", "South Africa", "South Korea", "Spain", "Sri Lanka", "Sweden", "Switzerland", "Syria", "Taiwan", "Thailand", "Tunisia", "Turkey", "Ukraine", "United Arab Emirates", "United Kingdom", "United States", "Uruguay", "Uzbekistan", "Venezuela", "Vietnam", "Yemen"];
 
-// Someone who has signed in on this phone before goes straight to "Welcome back".
+// Someone who has signed in on this phone before goes straight to "Welcome back"; opened from the
+// Home Screen icon, they have already seen Welcome, so the next step is signing in.
 const BEEN = "tavola-been-here";
 const beenHere = () => { try { return localStorage.getItem(BEEN) === "1"; } catch { return false; } };
 
 export default function SignIn() {
-  const [step, setStep] = useState<"welcome" | "install" | "email">(beenHere() ? "email" : "welcome");
+  const [step, setStep] = useState<"welcome" | "install" | "email">(beenHere() || onHomeScreen() ? "email" : "welcome");
   if (step === "welcome") return <Welcome onNext={() => setStep(needsHomeScreen() ? "install" : "email")} />;
-  if (step === "install") return <Install onNext={() => setStep("email")} />;
+  if (step === "install") return <Install onNext={() => { inviteInAddress(false); setStep("email"); }} />;
   return <Email />;
 }
 
@@ -51,13 +52,11 @@ const WHY: [string, string, string][] = [
 ];
 function Install({ onNext }: { onNext: () => void }) {
   const [done, setDone] = useState(false);
-  const code = inviteCode();
   const B = ({ children }: { children: ReactNode }) => <Text style={{ fontFamily: font.bodyBold }}>{children}</Text>;
   const how: [ReactNode, string][] = [
     [<>Tap <B>Share</B> at the bottom of Safari</>, PATH.share],
     [<>Scroll down, tap <B>Add to Home Screen</B></>, PATH.add],
-    // The Home Screen app doesn't see what Safari remembers, so the invite is shown here to type there.
-    [<>Open <B>Tavola</B> from your Home Screen{code ? <>. Your invite code: <B>{code}</B></> : null}</>, PATH.phone],
+    [<>Open <B>Tavola</B> from your Home Screen</>, PATH.phone],
   ];
   return (
     <ScrollView style={{ flex: 1, backgroundColor: C.page }} contentContainerStyle={{ flexGrow: 1 }}>

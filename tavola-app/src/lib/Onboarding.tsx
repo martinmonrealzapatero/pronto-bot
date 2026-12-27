@@ -7,9 +7,10 @@ import { router, usePathname } from "expo-router";
 import { call, Item, supabase } from "./api";
 import { useFeed } from "./feed";
 import { ChefCharacter } from "./ChefCharacter";
-import { currentState, enablePush, IphoneSteps, State } from "./push";
+import { currentState, enablePush, IphoneSteps, needsHomeScreen, State } from "./push";
 import { web } from "./theme";
 import { Btn, C, Ic, IcBox, PATH, Page, Steps, afterFirstRun, firstWin, font, setFirstWin, useFirstWin } from "./first-run";
+import { readAllergies } from "./allergy-words";
 import { useDishes } from "./dishes";
 import { FoodPic } from "./kitchen";
 import { FoodSheet } from "./FoodSheet";
@@ -28,12 +29,26 @@ const INVITE = "tavola-invite";
 export function rememberJoining(v: { name: string; country: string }) { try { localStorage.setItem(JOINING, JSON.stringify(v)); } catch { /* */ } }
 function joining(): { name: string; country: string } { try { return JSON.parse(localStorage.getItem(JOINING) ?? "null") ?? { name: "", country: "" }; } catch { return { name: "", country: "" }; } }
 // ?invite=K4P9 in the link (Martin's invite links), read once when the app opens.
+// On an iPhone the Home Screen app can't see what Safari remembers. Its icon keeps the page's
+// address when the manifest names no start page, so until Tavola is on the Home Screen the
+// invite stays in the address, and the icon opens Tavola with it.
+export function inviteInAddress(on: boolean) {
+  try {
+    const code = inviteCode();
+    const u = new URL(location.href);
+    if (on && code) u.searchParams.set("invite", code); else u.searchParams.delete("invite");
+    if (u.toString() !== location.href) history.replaceState(history.state, "", u.toString());
+    const link = document.querySelector('link[rel="manifest"]');
+    const file = on && code ? "/manifest-invite.json" : "/manifest.json";
+    if (link && link.getAttribute("href") !== file) link.setAttribute("href", file);
+  } catch { /* */ }
+}
 export function captureInvite() {
   try {
-    const u = new URL(location.href);
-    const c = (u.searchParams.get("invite") ?? "").toUpperCase().replace(/[^A-Z0-9]/g, "");
-    if (c.length === 4) { localStorage.setItem(INVITE, c); u.searchParams.delete("invite"); history.replaceState(history.state, "", u.toString()); }
+    const c = (new URL(location.href).searchParams.get("invite") ?? "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+    if (c.length === 4) localStorage.setItem(INVITE, c);
   } catch { /* */ }
+  inviteInAddress(needsHomeScreen());
 }
 export const inviteCode = () => { try { return localStorage.getItem(INVITE) ?? ""; } catch { return ""; } };
 // ---------------------------------------------------------------- which screen
@@ -135,9 +150,10 @@ function Scale({ q, value, set }: { q: string; value: string; set: (v: string) =
 function Join() {
   const feed = useFeed();
   const who = joining();
-  // From the link, or typed: the Home Screen app doesn't see the link opened in Safari.
+  // From the link, by itself. Someone who was told a code can still type it.
   const linked = inviteCode();
   const [invite, setInvite] = useState(linked);
+  const [typing, setTyping] = useState(false);
   const [name, setName] = useState(who.name);
   const [waste, setWaste] = useState("");
   const [deciding, setDeciding] = useState("");
@@ -176,12 +192,17 @@ function Join() {
         {!who.name && (
           <TextInput value={name} onChangeText={setName} placeholder="Your name" placeholderTextColor={C.faint} style={s.input} accessibilityLabel="Your name" />
         )}
-        <View style={s.inviteRow}>
-          <Text style={[s.muted, { fontSize: 15 }]}>Invite code</Text>
-          <TextInput value={invite} onChangeText={(v) => setInvite(v.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 4))} placeholder="If you have one" placeholderTextColor={C.faint} autoCapitalize="characters" autoCorrect={false} accessibilityLabel="Invite code"
-            style={[s.inviteCode, { flex: 1, textAlign: "right", height: 44 }, !invite && { fontFamily: font.body, letterSpacing: 0 }]} />
-          {!!linked && invite === linked && <View style={{ marginLeft: 10 }}><Ic d={PATH.tick} px={18} w={2.6} /></View>}
-        </View>
+        {linked ? (
+          <View style={s.inviteRow}><Text style={[s.muted, { fontSize: 15 }]}>Invite code</Text><View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}><Text style={s.inviteCode}>{linked}</Text><Ic d={PATH.tick} px={18} w={2.6} /></View></View>
+        ) : typing ? (
+          <View style={[s.inviteRow, { paddingVertical: 4 }]}>
+            <Text style={[s.muted, { fontSize: 15 }]}>Invite code</Text>
+            <TextInput autoFocus value={invite} onChangeText={(v) => setInvite(v.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 4))} placeholder="4 letters or numbers" placeholderTextColor={C.faint} autoCapitalize="characters" autoCorrect={false} accessibilityLabel="Invite code"
+              style={[s.inviteCode, { flex: 1, textAlign: "right", height: 44 }, !invite && { fontFamily: font.body, letterSpacing: 0 }]} />
+          </View>
+        ) : (
+          <Pressable accessibilityRole="button" onPress={() => setTyping(true)} style={{ alignSelf: "flex-start", minHeight: 32, justifyContent: "center" }}><Text style={s.linkText}>Have an invite code?</Text></Pressable>
+        )}
         <Scale q="How much does throwing food away bother you?" value={waste} set={setWaste} />
         <Scale q="How much does deciding what to cook bother you?" value={deciding} set={setDeciding} />
         <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: consent }} onPress={() => setConsent(!consent)} style={s.checkRow}>
@@ -247,7 +268,6 @@ const CUISINES: [string, string, string, string][] = [
 const DIETS: [string, string][] = [["everything", "Everything"], ["vegetarian", "Vegetarian"], ["vegan", "Vegan"], ["pescatarian", "Pescatarian"]];
 // Types of food, not single ones (Martin, 24 Dec): each one tells Pronto more about a taste.
 const DISLIKES: [string, string][] = [["spicy", "Spicy food"], ["fish", "Fish"], ["seafood", "Seafood"], ["strong_cheese", "Strong cheeses"], ["mushrooms", "Mushrooms"], ["pulses", "Beans, lentils"]];
-const ALLERGENS: [string, string][] = [["gluten", "Gluten"], ["milk", "Milk or lactose"], ["eggs", "Eggs"], ["peanuts", "Peanuts"], ["tree_nuts", "Tree nuts"], ["soy", "Soy"], ["fish", "Fish"], ["crustaceans", "Shellfish"], ["molluscs", "Molluscs"], ["sesame", "Sesame"], ["celery", "Celery"], ["mustard", "Mustard"], ["sulphites", "Sulphites"], ["lupin", "Lupin"]];
 const GOALS: [string, string, string][] = [["less_thinking", "Less thinking", "Know what to cook without deciding"], ["healthier", "Eating healthier", "More veg, more balanced meals"], ["saving", "Saving money", "Use what you buy, buy less"], ["less_waste", "Wasting less food", "Nothing goes off in the fridge"]];
 const META = [
   ["Who's eating", "How many people do you usually cook for?", "Portions follow this number."],
@@ -274,16 +294,13 @@ const START: A = {
 };
 const toggle = (list: string[] | number[], v: any, max = 99) => (list as any[]).includes(v) ? (list as any[]).filter((x) => x !== v) : [...(list as any[]), v].slice(-max);
 
-// "strawberries, kiwi and peach": one food each, short enough to be saved whole.
-const otherFoods = (t: string) => t.split(/[,;\n&\/+.()]|\s(?:and|or|o|e|y)\s/i).map((x) => x.replace(/[^\p{L}\p{N} '’-]/gu, " ").replace(/ +/g, " ").replace(/^ *(?:i have an? |raw |i['’]?m allergic to (?:raw )?)/i, "").trim().slice(0, 30)).filter((x) => /\p{L}{2}/u.test(x)).slice(0, 20);
-
 function Assessment({ onChef, onClose }: { onChef: (c: { key: string; name: string }) => void; onClose?: () => void }) {
   const feed = useFeed();
   const [step, setStep] = useState(1);
   const [a, setA] = useState<A>(START);
   const [allergySaid, setAllergySaid] = useState(false);
-  const [other, setOther] = useState(false); // an allergy that isn't in the list
-  const [otherText, setOtherText] = useState("");
+  const [allergyText, setAllergyText] = useState("");
+  const allergy = readAllergies(a.allergic ? allergyText : "");
   const [draft, setDraft] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -292,10 +309,10 @@ function Assessment({ onChef, onClose }: { onChef: (c: { key: string; name: stri
   // Every page opens at its top, also when the one before was scrolled.
   const page = useRef<any>(null);
   useEffect(() => { page.current?.scrollTo({ y: 0, animated: false }); }, [step]);
-  const healthSet = (a.diet !== "" && a.diet !== "everything") || (a.allergic && (a.allergies.length > 0 || other));
-  // Allergies are never assumed: nothing is ticked beforehand, Skip isn't offered on this step,
-  // and "Yes" needs an allergy ticked, or "Something else" with the food typed.
-  const allergyOpen = !allergySaid || (a.allergic && (!a.allergies.length && !other || (other && otherFoods(otherText).length === 0)));
+  const healthSet = (a.diet !== "" && a.diet !== "everything") || (a.allergic && allergy.labels.length > 0);
+  // Allergies are never assumed: nothing is picked beforehand, Skip isn't offered on this step,
+  // and "Yes" needs at least one food typed.
+  const allergyOpen = !allergySaid || (a.allergic && (!allergy.labels.length || allergy.tooMany));
   // What's still to answer on this page ("" = nothing): shown above the gray Next.
   const todo = step === 1 ? (a.share === null ? "Pick who else eats your food." : "")
     : step === 2 ? (!a.lunches.length && !a.evenings.length ? "Tap the days you eat at home, or Skip." : "")
@@ -304,7 +321,7 @@ function Assessment({ onChef, onClose }: { onChef: (c: { key: string; name: stri
     : step === 5 ? (!a.basics.length ? "Tap the basics you always have, or Skip." : "")
     : step === 6 ? (!a.cuisines.length ? "Pick at least one, or Skip." : "")
     : step === 7 ? (!a.diet ? "Pick your diet." : a.dislikes.includes("spicy") && !a.spicy ? "Pick how spicy is too spicy."
-      : allergyOpen ? (a.allergic ? other ? "Type what you're allergic to." : "Tick your allergy, or Something else." : "Tap No or Yes for allergies.")
+      : allergyOpen ? (a.allergic ? allergy.tooMany ? "That's more than 20 foods. Shorten the list, or write to us." : "Type what you're allergic to." : "Tap No or Yes for allergies.")
       : healthSet && !a.health_consent ? "Tick the box so Pronto can keep this." : "")
     : !a.goals.length ? "Pick one or two, or Skip." : "";
   const blocked = !!todo;
@@ -313,11 +330,12 @@ function Assessment({ onChef, onClose }: { onChef: (c: { key: string; name: stri
     setBusy(true); setError("");
     try {
       const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
-      // Each typed allergy is saved with the word "allergy", so the server blocks it as one.
-      const typed = [...(a.allergic && other ? otherFoods(otherText).map((x) => `${x} allergy`) : []), ...a.typed];
+      // Each typed allergy is saved with the word "allergy", so the server blocks it as one; the
+      // ones among the 14 EU allergens are sent as those too.
+      const typed = [...allergy.words.map((x) => `${x} allergy`), ...a.typed];
       // The server keeps where they have lunch, not yet which days (that needs the privacy notice first).
       const { lunches, ...rest } = a;
-      const answers = { ...rest, lunch: lunches.length ? "home" : "out", share: a.share ?? 0, minutes: a.minutes ?? 30, feel: a.feel ?? 1, typed, allergies: a.allergic ? a.allergies : [], tz };
+      const answers = { ...rest, lunch: lunches.length ? "home" : "out", share: a.share ?? 0, minutes: a.minutes ?? 30, feel: a.feel ?? 1, typed, allergies: allergy.keys, tz };
       const out = await call<{ chef: { key: string; name: string }; status: string }>("assess", { answers });
       onChef(out.chef);
       await feed.patch({ assessed: true, chef: out.chef.key, status: out.status, setup: false });
@@ -509,16 +527,12 @@ function Assessment({ onChef, onClose }: { onChef: (c: { key: string; name: stri
               })}
             </View>
             {a.allergic && (
-              <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
-                {ALLERGENS.map(([k, l]) => {
-                  const on = a.allergies.includes(k);
-                  return <Pressable key={k} accessibilityRole="checkbox" accessibilityState={{ checked: on }} onPress={() => set({ allergies: toggle(a.allergies, k) as string[] })} style={[s.tag, on ? { backgroundColor: C.green } : { backgroundColor: C.white, borderWidth: 1.5, borderColor: C.line }]}><Text style={[s.tagText, on && { color: C.white }]}>{l}</Text></Pressable>;
-                })}
-                <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: other }} aria-checked={other} onPress={() => setOther(!other)} style={[s.tag, other ? { backgroundColor: C.green } : { backgroundColor: C.white, borderWidth: 1.5, borderColor: C.line }]}><Text style={[s.tagText, other && { color: C.white }]}>Something else</Text></Pressable>
+              <View style={{ gap: 8 }}>
+                <TextInput value={allergyText} onChangeText={setAllergyText} accessibilityLabel="What are you allergic to?" placeholder="e.g. peanuts, milk, kiwi" placeholderTextColor={C.faint} maxLength={300} multiline style={[s.input, { height: 76, paddingTop: 12, textAlignVertical: "top" }]} />
+                <Text accessibilityLiveRegion="polite" style={[s.muted, allergy.labels.length > 0 && { color: C.text }]}>
+                  {allergy.labels.length ? <>Pronto will leave out: <Text style={{ fontFamily: font.bodyBold }}>{allergy.labels.join(", ")}</Text></> : "Put a comma between foods."}
+                </Text>
               </View>
-            )}
-            {a.allergic && other && (
-              <TextInput value={otherText} onChangeText={setOtherText} accessibilityLabel="What are you allergic to?" placeholder="e.g. strawberries, kiwi" placeholderTextColor={C.faint} maxLength={200} style={[s.input, { height: 46 }]} />
             )}
             {healthSet && (
               <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: a.health_consent }} onPress={() => set({ health_consent: !a.health_consent })} style={[s.checkRow, { backgroundColor: C.soft, borderRadius: 14, padding: 10 }]}>
