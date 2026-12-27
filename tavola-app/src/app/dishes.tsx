@@ -34,6 +34,8 @@ const line = (o: Dish) => [o.english, `${o.minutes} min`].filter(Boolean).join("
 export default function Dishes() {
   const d = useDishes();
   const feed = useFeed();
+  // Nothing to cook from: say so, with the two ways to fill the kitchen.
+  const bare = feed.kitchen !== null && feed.kitchen.length === 0;
   const insets = useSafeAreaInsets();
   const [tweak, setTweak] = useState(false);
   const [chips, setChips] = useState<string[]>([]);
@@ -110,12 +112,13 @@ export default function Dishes() {
           {d.loaded && !d.busy && !!d.dateAsks.length && <View style={{ marginBottom: space(3) }}><DateWhichCard /></View>}
           {d.loaded && fresh && !list.length && !d.busy && !retry && !d.dateAsks.length && (
             <View style={[s.note, { gap: space(4), alignItems: "center" }]}>
-              {d.emptyWhy || !feed.kitchen?.length ? (
+              {d.emptyWhy || bare || !feed.kitchen?.length ? (
                 <>
-                  <T style={{ textAlign: "center" }}>{d.emptyWhy ?? "No ideas yet today."}</T>
+                  <T style={{ textAlign: "center" }}>{d.emptyWhy ?? (bare ? "Your kitchen is empty, so there's nothing to cook from yet." : "No ideas yet today.")}</T>
                   <View style={{ alignSelf: "stretch", gap: space(3) }}>
                     <Action kind="strong" label="Add a receipt" onPress={() => router.navigate("/receipt")} />
                     <Action label="Tell Pronto what I have" onPress={() => router.navigate("/pronto")} />
+                    {bare && <Action kind="plain" label="No receipt? Try an example kitchen" disabled={!!feed.busy} onPress={() => { feed.exampleKitchen().then(() => router.navigate("/")).catch(() => {}); }} />}
                     {!!feed.kitchen?.length && <Action label="Check my kitchen" onPress={() => router.navigate("/fridge")} />}
                   </View>
                 </>

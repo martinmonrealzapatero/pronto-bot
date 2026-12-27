@@ -59,7 +59,8 @@ const flat = (s: string) => s.replace(/[\u2018\u2019\u02BC\u00B4`]/g, "'"); // p
 const SAYS_HAVE = /\b(i(?:'ve| have) got|i(?: only| just| still| also)? have|we(?: only| just| still| also)? have|i've|there(?:'s| is| are)|ho|abbiamo)\b|^\s*got\b/i;
 const UNSURE = /\b(allerg\w*|anaphyla\w*|anafila\w*|intoll?eran\w*|co?eliac\w*|celiac\w*|celiach\w*|vegan\w*|vegetarian\w*|halal|kosher|veggie|sin|al[eé]rgic\w*|(?<!\b(?:i|we|i've|we've) )only|avoid\w*|evit\w*|sick|ill|react\w*|can(?:'|no)?t|can not|don'?t|do not|doesn'?t|didn'?t|won'?t|isn'?t|aren'?t|haven'?t|no|not|never|without|free|finished|finish|gone|ate|eaten|ran|run|used|threw|thrown|binned|except|but|used to|senza|non|niente|finit\w*|buy|bought|need|want)\b/i;
 const TALK = /\b(what|which|how|can|could|would|should|make|cook|dinner|lunch|tonight|today|ideas?|suggest|recipe|help|please|thanks|thank you|hi|hello|hey|ciao|cosa|cucin\w*|stasera|something|anything|feel|fancy|craving|qualcosa|with|con)\b/i;
-export const saysTheyHave = (said: string): boolean => { const text = clean(noDates(said)); return !UNSURE.test(text) && (SAYS_HAVE.test(text) || ([...text.matchAll(ANY_FOOD)].length >= 2 && text.split(CLAUSE).every((c) => ![...c.matchAll(ANY_FOOD)].length || !TALK.test(c)))); };
+// few: how many foods make a plain list (one, when the sorting step already says they are adding food).
+export const saysTheyHave = (said: string, few = 2): boolean => { const text = clean(noDates(said)); return !UNSURE.test(text) && (SAYS_HAVE.test(text) || ([...text.matchAll(ANY_FOOD)].length >= few && text.split(CLAUSE).every((c) => ![...c.matchAll(ANY_FOOD)].length || !TALK.test(c)))); };
 // Signs that carry a meaning of their own ("🚫 nuts", "nuts = ☠️"): never read as a plain list.
 const SIGNS = /[^\p{L}\p{M}\p{N}\s,;:.!?&+/'"()%€–-]|(?:^|\s)!\s*\p{L}|[:;]-?[(/]|(?:^|\s)-\p{L}/u;
 // Something someone can't or won't eat, named in the sentence: it always goes along with the wish.

@@ -47,6 +47,8 @@ export type Item = {
   faded?: boolean; // well past its date: folded under "Probably gone"
   // A food you leave out: on the list, but never "use this first".
   avoid?: boolean;
+  // An example food ("Try it with an example kitchen"), not their own.
+  example?: boolean;
 };
 // "Your week": the same words as the Sunday summary. null when switched off.
 export type DayState = "done" | "frozen" | "away" | "today" | "later" | "missed";

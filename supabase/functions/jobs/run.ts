@@ -158,6 +158,9 @@ export async function runJobs(only: string | null = null) {
       if (await each("assume cooked", () => confirmCooked(m.participant_id, m.id, true))) done.assumedCooked++;
     }
 
+    // Example foods nobody cleared go after two days (example-kitchen.ts).
+    await each("old examples", () => sql`delete from receipts where model_used = 'example' and received_at < now() - interval '2 days' and (${only}::uuid is null or participant_id = ${only})`);
+
     // A "Same receipt?" question unanswered for a day: keep the best copy.
     const unanswered = await sql`
       select id from receipts where status = 'needs_review' and received_at < now() - interval '24 hours'

@@ -3,6 +3,7 @@
 // Only the category is logged, never the words. Anything that might be a
 // request to leave is checked again by the main model before acting.
 import { sql } from "./db.ts";
+import { clearExamples } from "./example-kitchen.ts";
 import { applyDate, type DateAsk, sendDateAsks, todayIn } from "./date-ask.ts";
 import { dateOf, takeDates } from "./typed-dates.ts";
 import { servingsAsked } from "./servings-asked.ts";
@@ -249,6 +250,10 @@ export async function handleFreeText(p: Participant, chatId: number, text: strin
   if (p.status !== "approved") return;
   if (forwarded && CHANGES.includes(category)) return sendMessage(chatId, T.forwardedNoAction);
 
+  // Their own foods take the place of the example kitchen, as a first receipt does.
+  if ((category === "fridge_update" && (routed?.foods ?? []).some((f) => f.change === "add")) || ["meal_request", "chat", "unclear", "food_question"].includes(category)) {
+    await ownFoodsNow(p.id, text, category === "fridge_update");
+  }
   const wasEmpty = category === "fridge_update" && await listIsEmpty(p.id);
   await routeOne(p, chatId, text, category, routed);
   // Several requests in one message ("froze the mince, out of milk, ideas
@@ -284,6 +289,9 @@ const ABOUT_LIST = /\b(have|fridge|list|food|ate|eaten|finished|gone|suggest\w*|
 
 // Asked for ideas with nothing on the list to cook with: cook from the foods in their own words.
 // Without any (the "What can I cook tonight?" button), the usual line says what to do.
+export async function ownFoodsNow(pid: string, text: string, sure = false) {
+  if (sure || (saysTheyHave(text) && typedNames(text))) await clearExamples(pid).catch((e) => logError("clear examples", e));
+}
 type AskedDinner = { servings?: number; tomorrow?: boolean };
 export const fromTyped = (p: Participant, chatId: number, text: string, meal?: string, asked: AskedDinner = {}) =>
   namesFoods(text) ? { onEmpty: async () => {
@@ -297,10 +305,10 @@ export const fromTyped = (p: Participant, chatId: number, text: string, meal?: s
 // Typed foods on an empty list, then the usual ideas from it, for the same sentence (how many eat,
 // what they feel like). False: not sure enough to add them, so the caller answers their words as a
 // whole. An allergy in the sentence always goes that way: it must never be cut off from the foods.
-async function dinnerFromList(p: Participant, chatId: number, typed: string, foods: { name: string; count?: number }[] | null, slot: ReturnType<typeof slotFor>, asked: AskedDinner = {}): Promise<boolean> {
+async function dinnerFromList(p: Participant, chatId: number, typed: string, foods: { name: string; count?: number }[] | null, slot: ReturnType<typeof slotFor>, asked: AskedDinner = {}, few = 2): Promise<boolean> {
   // Dates go with their food ("ham 20/12"); the wish is read without them.
   const { text } = takeDates(typed, todayIn(p));
-  if (!foods?.length || !saysTheyHave(text) || !typedNames(text) || !await listIsEmpty(p.id)) return false;
+  if (!foods?.length || !saysTheyHave(text, few) || !typedNames(text) || !await listIsEmpty(p.id)) return false;
   const avoid = await blocklist(p.id);
   // Their own words, read in code: how the AI split the foods can be wrong ("chicken rice", 27 Dec).
   const named = typedNames(text)!.map((name) => ({ name, count: foods.find((f) => f.name.toLowerCase() === name.toLowerCase())?.count }));
@@ -716,7 +724,7 @@ async function fridgeUpdate(p: Participant, chatId: number, foods: { name: strin
   const cooked = adds.length > 0 && await listIsEmpty(p.id);
   if (cooked) {
     // Not sure enough, or an allergy in the sentence: a dinner from all their words, nothing added.
-    if (!await dinnerFromList(p, chatId, said, adds, slotFor(p, undefined))) await dinnerFromTyped(p, chatId, said || adds.map((f) => f.name).join(", "), slotFor(p, undefined));
+    if (!await dinnerFromList(p, chatId, said, adds, slotFor(p, undefined), {}, 1)) await dinnerFromTyped(p, chatId, said || adds.map((f) => f.name).join(", "), slotFor(p, undefined));
   } else lines.push(...await addFoods(p, adds, said, asks));
   lines.push(...await setDates(p, foods.filter((f) => f.change === "set_date"), said, asks));
   if (back.length) lines.push(T.fridgeBack(back.join(", ")));
@@ -830,7 +838,7 @@ const ADD_SCHEMA = {
 
 async function receiptForAdding(pid: string) {
   const [r] = await sql`
-    select id from receipts where participant_id = ${pid} and status in ('read', 'tentative', 'confirmed')
+    select id from receipts where participant_id = ${pid} and status in ('read', 'tentative', 'confirmed') and model_used is distinct from 'example'
       and received_at > now() - interval '7 days' order by received_at desc limit 1`;
   return r;
 }
@@ -902,7 +910,7 @@ async function addFoods(p: Participant, foods: { name: string; count?: number; d
       insert into items (receipt_id, participant_id, name, food_group, storage, est_use_by, shelf_life_source, status,
         pack_count, stock_basis)
       values (${r?.id ?? null}, ${p.id}, ${f.name.slice(0, 60)}, ${f.food_group}, ${storageFor(f.food_group, f.storage, 1)},
-        current_date + ${days}::int, ${packed ? "pack_date" : "category_default"}, 'full', ${count}, 'known')
+        ${todayIn(p)}::date + ${days}::int, ${packed ? "pack_date" : "category_default"}, 'full', ${count}, 'known')
       returning id, est_use_by`;
     await rememberItems(p.id, [it.id], {}, "added");
     if (own && !state) {

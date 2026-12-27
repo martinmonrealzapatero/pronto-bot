@@ -141,6 +141,8 @@ export function useFeed() {
     // After joining or the assessment: the new status and chef type, without a full reload.
     patch: (r: Reply) => run("", async () => r),
     loadKitchen: () => run("", () => call<Reply>("kitchen")),
+    // Everyday foods to try Tavola with, without a receipt; clear = take them away again.
+    exampleKitchen: (clear = false) => run(clear ? "" : "Filling your kitchen…", () => call<Reply>("example_kitchen", { clear })),
     say: (text: string, show = true) => {
       if (show) {
         mine = [...mine, { after: shared.length ? shared[shared.length - 1].id : 0, text, key: Date.now() }];

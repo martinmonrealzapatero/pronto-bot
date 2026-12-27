@@ -2,6 +2,7 @@
 // confirmation and at most 2 questions. Used by the bot and by the hourly
 // job (which retries a reading that failed).
 import { sql } from "./db.ts";
+import { clearExamples } from "./example-kitchen.ts";
 import { editKeyboard, escapeHtml, Keyboard, sendMessage, tellOwner } from "./telegram.ts";
 import { logEvent } from "./events.ts";
 import { T } from "./texts.ts";
@@ -311,6 +312,8 @@ export async function processReceipt(
   }
 
   const saved = await saveReading(p.id, receiptId, x);
+  // Their own food is in: the example foods go, before anything compares the two.
+  if (saved.foodCount > 0) await clearExamples(p.id).catch((e) => logError("clear examples", e));
   // A rebuy: how long the last pack lasted, and a nearly finished one leaves the list.
   const newIds = (await sql`select id from items where receipt_id = ${receiptId}`).map((r) => r.id as string);
   await rebought(p.id, newIds).catch((e) => logError("rebuy", e));

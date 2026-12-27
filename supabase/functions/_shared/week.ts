@@ -176,7 +176,7 @@ export async function weekSummary(pid: string, timeZone: string, now = new Date(
         where e.participant_id = ${pid} and e.event = 'item_binned' and e.props->>'item' = i.id::text)`;
   const [rc] = await sql`
     select count(*)::int as n from receipts
-    where participant_id = ${pid} and (received_at at time zone ${timeZone})::date >= ${monday}::date`;
+    where participant_id = ${pid} and model_used is distinct from 'example' and (received_at at time zone ${timeZone})::date >= ${monday}::date`;
   const today = new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
   const active = await sql`
     select distinct to_char(at at time zone ${timeZone}, 'YYYY-MM-DD') as d

@@ -319,11 +319,18 @@ export default function Fridge() {
               <Image source={SECTION.drawer.hero} style={{ width: 132, height: 88, borderRadius: 20 }} resizeMode="cover" accessibilityIgnoresInvertColors />
               <T style={{ textAlign: "center" }}>Your kitchen is empty for now. Tap + Receipt at the top and Pronto fills it in for you.</T>
               <Action kind="strong" label="Add a receipt" onPress={() => router.navigate("/receipt")} />
+              <Action kind="plain" label="No receipt? Try an example kitchen" disabled={!!feed.busy} onPress={() => { feed.exampleKitchen().catch(() => {}); }} />
             </View>
           )}
 
           {all.length > 0 && (
             <View style={{ marginTop: checking || checkedAll ? 0 : space(5), gap: space(4) }}>
+              {all.some((i) => i.example) && (
+                <View style={s.example}>
+                  <T kind="small" style={{ flex: 1, color: "#0B4A30" }}>These are example foods. Your own foods replace them.</T>
+                  <Action kind="plain" label="Clear them" disabled={!!feed.busy} onPress={() => { feed.exampleKitchen(true).catch(() => {}); }} />
+                </View>
+              )}
               {!checking && !checkedAll && !!checkList && checkStep < checkList.length && (
                 <Pressable accessibilityRole="button" accessibilityHint="Opens a quick check, one food at a time" onPress={() => { setCheckHidden(false); scroller.current?.scrollTo({ y: 0, animated: true }); }}
                   style={({ pressed, focused }: any) => [s.checkLine, pressed && { opacity: 0.8 }, ring(focused)]}>
@@ -442,6 +449,7 @@ const s = StyleSheet.create({
   searchBar: { minHeight: 48, borderRadius: 24, paddingLeft: space(4), paddingRight: space(1), flexDirection: "row", alignItems: "center", backgroundColor: "rgba(255,255,255,0.22)" },
   searchIcon: { fontSize: 22, color: "#FFFFFF", marginRight: space(2), marginTop: -2 },
   searchInput: { flex: 1, minHeight: 48, color: "#FFFFFF", fontFamily: font.body, fontSize: size.m, outlineStyle: "none" } as any,
+  example: { flexDirection: "row", alignItems: "center", gap: space(2), backgroundColor: color.leaf, borderRadius: radius.m, paddingVertical: space(2), paddingHorizontal: space(3) },
   empty: { alignItems: "center", gap: space(4), paddingVertical: space(10), paddingHorizontal: space(4), borderRadius: radius.xl, backgroundColor: "#F4F8F5" },
   searchClear: { width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center", backgroundColor: "#DDE7E1" },
   searchClearText: { fontFamily: font.bodyBold, fontSize: 15, color: color.text },
