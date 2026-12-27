@@ -18,7 +18,7 @@ export type Dish = {
   photo?: string | null; // a cookbook dish's own photo (dish-photo.ts on the server), when one matches
   // Its job on the ideas screen (dish-roles.ts on the server): use it up, fastest, something new.
   role?: "use" | "fast" | "new" | null; role_food?: string | null; role_days?: number | null;
-  uses: { name: string; icon: string | null }[];
+  uses: { name: string; icon: string | null; group?: string }[];
   to_buy: { item: string; why: string }[];
   ask?: { id: string; name: string } | null; // a food for it Pronto isn't sure you still have (26 Dec)
   recipe: Recipe | null;
@@ -30,8 +30,10 @@ export type Dishes = {
   order?: number[]; // dish numbers in screen order, the big photo first
 } | null;
 export type Ask = { when: "lunch_today" | "tonight" | "lunch" | "tomorrow"; mood: "any" | "quick" | "light" | "custom"; text?: string;
-  more?: boolean; chips?: string[] }; // more: "3 new ideas" or "Tweak" on the ideas screen
+  more?: boolean; chips?: string[]; nudge?: boolean }; // more: "3 new ideas" or "Tweak" on the ideas screen
 
+// The foods of a notification not opened yet ("Fusilli + tuna"): opening it makes dishes with them.
+let nudge: string[] | null = null;
 let current: Dishes = null;
 let loaded = false;
 const listeners = new Set<() => void>();
@@ -64,14 +66,16 @@ export function useDishes() {
   }, []);
 
   const load = async (ask?: Ask) => {
-    if (ask && !ask.more) lastAsk = { ...ask };
+    if (ask && !ask.more && !ask.nudge) lastAsk = { ...ask };
     if (ask) emptyWhy = null;
     setError("");
-    setBusy(ask ? "Pronto is choosing dishes from your kitchen… about 20 seconds." : "");
+    setBusy(ask?.nudge && nudge?.length ? `Pronto is finding dishes with your ${nudge.join(" and ")}… about 20 seconds.`
+      : ask ? "Pronto is choosing dishes from your kitchen… about 20 seconds." : "");
     try {
-      const out = await call<{ dishes: Dishes; feed?: FeedItem[]; tip?: string | null }>("dishes", ask ? { ask } : {});
+      const out = await call<{ dishes: Dishes; feed?: FeedItem[]; tip?: string | null; nudge?: string[] | null }>("dishes", ask ? { ask } : {});
       if (ask) emptyWhy = whyEmpty(current, out.dishes, out.feed);
       current = out.dishes;
+      nudge = out.nudge ?? null;
       if (ask) tip = out.tip ?? null;
       loaded = true;
       emit();
@@ -102,6 +106,9 @@ export function useDishes() {
     error,
     load,
     ask: (a: Ask) => load(a),
+    // From its notification: dishes with the foods it named, or whatever is already there.
+    nudgeFoods: () => nudge,
+    openNudge: () => load({ when: "tonight", mood: "any", nudge: true }),
     completing: !!completing,
     completeError,
     complete: () => {

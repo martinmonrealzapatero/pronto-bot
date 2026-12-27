@@ -188,6 +188,7 @@
     "kosher"
    ],
    "allergens": [
+    "mustard",
     "soy"
    ],
    "steps": [
@@ -230,15 +231,14 @@
     }
    ],
    "diets": [
-    "vegetarian",
     "pescatarian",
-    "halal",
-    "kosher"
+    "halal"
    ],
    "allergens": [
     "crustaceans",
     "fish",
     "milk",
+    "mustard",
     "soy",
     "tree_nuts"
    ],

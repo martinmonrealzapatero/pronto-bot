@@ -5,12 +5,11 @@
 // change in code, at once, and its reply (with Undo) floats above the tabs.
 import { track } from "../lib/track";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Modal, Pressable, RefreshControl, ScrollView, ScrollViewInstance, StyleSheet, Text, TextInput, View, ViewInstance } from "react-native";
+import { Image, Modal, Pressable, RefreshControl, ScrollView, ScrollViewInstance, StyleSheet, Text, TextInput, View, ViewInstance } from "react-native";
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { call, Change, Item } from "../lib/api";
 import { useFeed } from "../lib/feed";
 import { amount, Spot, spot, SPOTS } from "../lib/food";
-import { FoodIcon } from "../lib/FoodIcon";
 import { AllGrid, CheckCard, CheckDoneBar, due, FoodPic, GoneFood, Header, ORDER, ProbablyGone, RecentlyGone, SECTION, Sections, Switch, Timeline, View3 } from "../lib/kitchen";
 import { streakWaits } from "../lib/Streak";
 import { SwipeCheck, swipeCandidates } from "../lib/SwipeCheck";
@@ -139,7 +138,10 @@ export default function Fridge() {
 
   async function change(item: Item, what: Change) {
     if (since === null) setSince(feed.items.length ? feed.items[feed.items.length - 1].id : 0);
-    setOpen(null);
+    // Opened and frozen can be tapped again to take them back, so the card stays
+    // open and its date changes in view. "Still have it" too, unless its date has passed.
+    const stays = ["opened", "unopened", "froze", "unfroze", "took_out"].includes(what) || (what === "still_have" && (item.days_left ?? 0) >= 0);
+    if (!stays) setOpen(null);
     if (what === "finished" || what === "binned") streakWaits();
     await feed.change(item, what).catch(() => {});
   }
@@ -314,7 +316,7 @@ export default function Fridge() {
 
           {items !== null && all.length === 0 && (
             <View style={[s.empty, { marginTop: checking ? 0 : space(5) }]}>
-              <Text style={{ fontSize: 44 }} importantForAccessibility="no">🧊</Text>
+              <Image source={SECTION.drawer.hero} style={{ width: 132, height: 88, borderRadius: 20 }} resizeMode="cover" accessibilityIgnoresInvertColors />
               <T style={{ textAlign: "center" }}>Your kitchen is empty for now. Tap + Receipt at the top and Pronto fills it in for you.</T>
               <Action kind="strong" label="Add a receipt" onPress={() => router.navigate("/receipt")} />
             </View>
@@ -379,8 +381,7 @@ export default function Fridge() {
             onDate={(d) => { const it = open; feed.setDate(it, d).then(load).catch(() => {}); }}
             onChange={(what) => change(open, what)}
             onCount={(n) => { const it = open; feed.setCount(it, n).then(() => { if (n === 0) setOpen(null); }).catch(() => {}); }}
-            onCook={() => { const n = open.name; setOpen(null); feed.say(`What can I cook with the ${n.toLowerCase()}?`).catch(() => {}); router.navigate("/pronto"); }}
-            onAsk={() => { const it = open; setOpen(null); router.navigate({ pathname: "/pronto", params: { about: it.name } }); }} />
+            onCook={() => { const n = open.name; setOpen(null); feed.say(`What can I cook with the ${n.toLowerCase()}?`).catch(() => {}); router.navigate("/pronto"); }} />
         )}
       </Modal>
     </View>

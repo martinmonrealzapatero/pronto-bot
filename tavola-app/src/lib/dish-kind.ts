@@ -14,7 +14,7 @@ export const KINDS: [RegExp, Kind][] = [
   [/salad|caprese|slaw/i, "salad"],
   [/pizza|piadin|flatbread|focaccia|wrap|quesadilla|taco|tortilla|burrito/i, "pizza"],
   [/toast|pancake|porridge|\boats?\b|yog(h)?urt|granola|crostin|bruschett|sandwich/i, "toast"],
-  [/cake|tiramis|dessert|crumble|pudding|brownie|cookie|fruit/i, "sweet"],
+  [/cheesecake|(?:chocolate|carrot|apple|lemon|sponge|fruit|banana|yog(?:h)?urt) cake|tiramis|dessert|crumble|pudding|brownie|cookie|fruit/i, "sweet"],
   [/pepper|stir.?fr|fajita|paprika|kebab|skewer/i, "peppers"],
   [/spinach|greens|kale|broccoli|courgette|zucchini|pesto|soup|minestrone|green|stew/i, "greens"],
 ];

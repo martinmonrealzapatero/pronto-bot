@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import "../lib/arrival"; // first: it reads the address before it is cleaned
 import { screenView, track } from "../lib/track";
 import { setReportFrom } from "./report";
 import { CookBar } from "../lib/CookBar";

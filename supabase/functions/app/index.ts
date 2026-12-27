@@ -37,7 +37,7 @@ import { weekLines, weekOff, weekSummary, rhythmLine } from "../_shared/week.ts"
 import { EmailMode, emailOn, modeOf, setEmailMode } from "../_shared/weekly-email.ts";
 import { planFor } from "../_shared/plan.ts";
 import { blocklist, isBlocked } from "../_shared/safety.ts";
-import { avoidedDishes, avoidedNow, latestSuggestionToday, minutesAsked, sendIdeas, servingsAsked, stillHave, tastesOf } from "../_shared/meals.ts";
+import { avoidedDishes, avoidedNow, latestSuggestionToday, minutesAsked, pendingNudge, sendIdeas, servingsAsked, stillHave, tastesOf } from "../_shared/meals.ts";
 import { quickMinutes } from "../_shared/scoring.ts";
 import { T } from "../_shared/texts.ts";
 import { needOf, needsCare } from "../_shared/feeling.ts";
@@ -50,10 +50,11 @@ import { beliefs, chanceOf, clearAskKeyboard, confirmGone, confirmHave, quickChe
 import { checkRounds, MAX_CHECK_ROUNDS } from "../_shared/check-rounds.ts";
 import { revive } from "../_shared/history.ts";
 import { nearDateDiscount } from "../_shared/shelf-life.ts";
-import { daysIfKept, lookUncertainty, RAW_MEAT_FISH, rowDays, shelfRow, uncertainty } from "../_shared/shelf-match.ts";
+import { freezerDays, isSafetyFood, daysIfKept, lookUncertainty, RAW_MEAT_FISH, rowDays, shelfRow, uncertainty } from "../_shared/shelf-match.ts";
 import { hasLook, lookFor } from "../_shared/shelf-look.ts";
 import { readPackDate } from "../_shared/pack-date.ts";
 import { dishPhotos, type PhotoRecipe } from "../_shared/dish-photo.ts";
+import { gapsOf, recordGaps } from "../_shared/photo-gaps.ts";
 import { dishRoles } from "../_shared/dish-roles.ts";
 const EXPORTS_PER_DAY = 3;
 
@@ -173,6 +174,10 @@ function eggsLeft(r: { units_left: number | null; name: string; raw_text: string
   return (m ? Number(m[1]) : 6) * Math.max(1, r.pack_count || 1);
 }
 
+// Once Pronto has asked about a food, answered or not, it leaves that food alone for some days:
+// in the simulation of 26 Dec two people quit over the same question again. Raw meat and fish: one day.
+const LEAVE_ALONE_DAYS = 3;
+
 async function kitchen(pid: string) {
   const belief = await beliefs(pid);
   const avoid = await blocklist(pid);
@@ -187,8 +192,10 @@ async function kitchen(pid: string) {
   const rows = await sql`
     select i.id, i.name, i.food_group, i.storage, i.status, i.est_use_by::text as use_by, i.pack_count,
       coalesce(i.checked_at > now() - interval '24 hours', false) as checked_recently, i.checked_at,
+      coalesce(i.checked_at > now() - make_interval(days => case when i.food_group = 'raw_meat' then 1 else ${LEAVE_ALONE_DAYS} end), false) as leave_alone,
       i.frozen_at::date::text as frozen, i.shelf_life_source = 'pack_date' as from_label, i.is_staple, i.receipt_id is null as typed,
-      i.units_left, i.raw_text, i.icon, i.price_eur, i.discount_eur,
+      i.units_left, i.raw_text, i.icon, i.price_eur, i.discount_eur, i.shelf_row, i.shelf_cat,
+      coalesce((i.frozen_at at time zone coalesce(p.time_zone, 'Europe/Rome'))::date = (now() at time zone coalesce(p.time_zone, 'Europe/Rome'))::date, false) as frozen_today,
       (i.est_use_by - (now() at time zone coalesce(p.time_zone, 'Europe/Rome'))::date)::int as days_left
     from items i join participants p on p.id = i.participant_id
     where i.participant_id = ${pid} and i.status <> 'gone'
@@ -203,12 +210,18 @@ async function kitchen(pid: string) {
     days_left: ["pantry", "drink"].includes(r.food_group) || r.storage === "freezer" ? null : r.days_left,
     from_label: !!r.from_label,
     faded: isFaded(r as any), // well past its date: folded under "Probably gone"
+    // A date about safety (use-by) or only quality (best before): the food sheet words a passed pack date by it.
+    safety: isSafetyFood(shelfRow(r.shelf_row), r.shelf_cat, r.food_group, r.storage),
+    // In the freezer: how many days it keeps there, when the table knows.
+    freezer_days: r.storage === "freezer" ? freezerDays(shelfRow(r.shelf_row), r.shelf_cat) : null,
+    frozen_today: r.frozen_today === true,
     // How sure Pronto is that it's still there (belief.ts): "unsure" gets a
     // small mark, "probably_gone" moves to "Check these first".
     // Confirmed by the person in the last day: Pronto takes their word (15 Dec).
     belief: r.checked_recently ? "sure" : belief.get(r.id)?.belief ?? "sure",
     // May the Kitchen quick check ask about it now? (see checkRounds)
-    ask_ok: !r.checked_recently && roundsDone < MAX_CHECK_ROUNDS,
+    // Once answered, a food is left alone for 3 days (LEAVE_ALONE_DAYS), raw meat and fish for one.
+    ask_ok: !r.leave_alone && roundsDone < MAX_CHECK_ROUNDS,
     // Eggs are counted one by one; everything else by packs.
     // Single pieces left: eggs always; other foods once someone said pieces ("3 piadine left").
     units: r.food_group === "eggs" ? eggsLeft(r as any) : r.units_left ?? null,
@@ -228,7 +241,7 @@ async function dateCandidates(pid: string) {
       exists (select 1 from events e where e.participant_id = ${pid} and e.event = 'date_ask_skipped'
         and e.props->>'id' = i.id::text and e.at > now() - interval '30 days') as skipped_month,
       exists (select 1 from events e where e.participant_id = ${pid} and e.event in ('date_ask_skipped', 'date_asked')
-        and e.props->>'id' = i.id::text and e.at > now() - interval '1 day') as asked_today
+        and e.props->>'id' = i.id::text and e.at > now() - make_interval(days => case when i.food_group = 'raw_meat' then 1 else ${LEAVE_ALONE_DAYS} end)) as asked_today
     from items i
     where i.participant_id = ${pid} and i.status <> 'gone' and i.storage <> 'freezer'
       and i.est_use_by is not null and coalesce(i.shelf_life_source, '') not in ('pack_date', 'person')
@@ -575,7 +588,7 @@ Deno.serve(async (req) => {
         // Home for anything for the same meal does too, so the dish they came for is there.
         const latest = ask ? await latestSuggestionToday(pid, tz) : null;
         const meal = ask && ["lunch_today", "tonight"].includes(String(ask.when)) ? (ask.when === "lunch_today" ? "lunch" : "dinner") : null;
-        const wantsMore = !!ask && !!latest && (ask.complete === true || (ask.more !== true && String(ask.mood) === "any" && !!meal));
+        const wantsMore = !!ask && ask.nudge !== true && !!latest && (ask.complete === true || (ask.more !== true && String(ask.mood) === "any" && !!meal));
         const [starter] = wantsMore ? await sql`update suggestions set options = jsonb_set(options, '{0,starter}', 'false')
           where id = ${latest} and options->0->>'starter' = 'true' and jsonb_array_length(options) = 1 and tapped_at is null
             and (${ask!.complete === true} or slot = ${meal ?? "dinner"}) returning id, slot, servings, options` : [];
@@ -592,6 +605,24 @@ Deno.serve(async (req) => {
             // One message for this meal in the chat, not two.
             await quiet(pid, before);
           } catch (e) { await undo(); throw e; }
+        } else if (ask?.nudge === true) {
+          // Opened from a notification that named their foods (Martin, 26 Dec): dishes with those,
+          // once per notification. Already used or replaced by other dishes: those are shown.
+          const nudge = await pendingNudge(pid, tz);
+          if (nudge) {
+            const [{ n }] = await sql`select count(*)::int as n from events where participant_id = ${pid} and event = 'app_dishes_asked' and at > now() - interval '1 day'`;
+            if (n >= 10) return json({ error: "That's a lot of ideas for one day. Try again tomorrow, or ask Pronto in the chat." }, 429);
+            const [mine] = await sql`update events set props = props || '{"opened": true}'::jsonb where id = ${nudge.id} and not props ? 'opened' returning id`;
+            if (mine) {
+              const undo = () => sql`update events set props = props - 'opened' where id = ${nudge.id}`;
+              await logEvent(pid, "app_dishes_asked", { when: nudge.slot === "lunch" ? "lunch_today" : "tonight", mood: "any", nudge: true });
+              try {
+                const out = await inAppRequest(() => sendIdeas(p as any, nudge.slot, { mood: "anything", foods: nudge.foods.map((f) => f.id) }));
+                newIds = out.newIds;
+                if (!out.result) { await undo(); return json({ error: "Pronto's ideas didn't come through this time. It's not your food: please try again." }, 503); }
+              } catch (e) { await undo(); throw e; }
+            }
+          }
         } else if (ask && ask.complete !== true) {
           const [{ n }] = await sql`select count(*)::int as n from events where participant_id = ${pid} and event = 'app_dishes_asked' and at > now() - interval '1 day'`;
           // Cost limit (Martin, 21 Dec): 10 requests a day, new rounds included.
@@ -632,14 +663,16 @@ Deno.serve(async (req) => {
           newIds = out.newIds;
         }
         const sid = await latestSuggestionToday(pid, tz);
-        if (!sid) return json({ dishes: null, feed: newIds.length ? await feed(pid, newIds) : [] });
+        // Waiting to be opened from its notification: the ideas screen says which foods it is about.
+        const waiting = ask ? null : (await pendingNudge(pid, tz).catch(() => null))?.foods.map((f) => f.name) ?? null;
+        if (!sid) return json({ dishes: null, nudge: waiting, feed: newIds.length ? await feed(pid, newIds) : [] });
         const [s] = await sql`select id, slot, servings, options, tapped_option, outcome, sent_at from suggestions where id = ${sid}`;
         const opts = (s.options ?? []) as any[];
         const ids = [...new Set(opts.flatMap((o) => o.item_ids ?? []))];
-        const rows = ids.length ? await sql`select id, name, icon, is_staple,
+        const rows = ids.length ? await sql`select id, name, icon, food_group, is_staple,
             (est_use_by - (now() at time zone ${tz})::date)::int as days from items where id = any(${ids}::uuid[])` : [];
-        const names = new Map<string, { name: string; icon: string | null }>(
-          rows.map((r: any) => [r.id, { name: shortName(r.name), icon: r.icon ?? null }]),
+        const names = new Map<string, { name: string; icon: string | null; group: string }>(
+          rows.map((r: any) => [r.id, { name: shortName(r.name), icon: r.icon ?? null, group: r.food_group }]),
         );
         // A real photo per idea where a cookbook dish matches (dish-photo.ts); the
         // food names are used here only and not kept.
@@ -649,10 +682,14 @@ Deno.serve(async (req) => {
         const noPhoto = await avoidedDishes(avoided);
         // An idea they can't have now is not shown; the others keep their numbers.
         const hidden = (await avoidedNow(pid, opts, avoided)).map((h, i) => h || !!opts[i].out);
-        const photos = dishPhotos(opts.map((o) => ({
+        const pictured = opts.map((o) => ({
           title: String(o.title ?? ""), kind: o.kind, base: o.base,
           words: [...(o.item_ids ?? []).map((id: string) => full.get(id) ?? ""), ...(o.to_buy ?? []).map((b: any) => String(b.item ?? ""))].join(" ; "),
-        })), (await photoBook()).filter((r) => !noPhoto.has(r.id)));
+        }));
+        const gallery = await photoBook();
+        const photos = dishPhotos(pictured, gallery.filter((r) => !noPhoto.has(r.id)));
+        // No photo that fits: noted without the dish's name or whose it was, so one gets made (photo-gaps.ts).
+        await recordGaps(sql, gapsOf(pictured.filter((_, i) => !hidden[i]), photos.filter((_, i) => !hidden[i]), gallery)).catch((e) => logError("photo gaps", e));
         // Each idea's job on the screen (dish-roles.ts): use it up, fastest, something new.
         const cooked = new Set((await sql`select lower(dish_name) as d from meal_log where participant_id = ${pid} and dish_name is not null`
           .catch(() => [] as any[])).map((r: any) => String(r.d)));
@@ -670,6 +707,7 @@ Deno.serve(async (req) => {
         return json({
           feed: newIds.length ? await feed(pid, newIds) : [],
           // Shown once above the dishes, never stored (feeling.ts).
+          nudge: waiting,
           tip: ask && needOf(String(ask.mood) === "custom" ? String(ask.text ?? "") : "") ? T.gentleLead : null,
           dishes: {
             // Only the notification's dish so far: the ideas screen asks for two more when it opens.
@@ -829,13 +867,22 @@ Deno.serve(async (req) => {
         const [me] = await sql`select status from participants where id = ${pid}`;
         if (me?.status !== "approved") return json({ foods: [] });
         const [dates, items, asked] = await Promise.all([dateCandidates(pid), kitchen(pid),
-          sql`select distinct props->>'id' as id from events where participant_id = ${pid} and event in ('have_asked', 'date_asked') and at > now() - interval '1 day'`]);
+          sql`select distinct e.props->>'id' as id from events e left join items i on i.id::text = e.props->>'id' where e.participant_id = ${pid} and e.event in ('have_asked', 'date_asked')
+            and e.at > now() - make_interval(days => case when i.food_group = 'raw_meat' then 1 else ${LEAVE_ALONE_DAYS} end)`]);
         const today = new Set(asked.map((r) => String(r.id)));
+        // While dishes load from a notification (Martin, 26 Dec): 3 at most, as on Home, and never
+        // about the foods it named, which Pronto is cooking with right now.
+        const forDishes = body.wait === "dishes";
+        if (forDishes) {
+          const [e] = await sql`select props->>'items' as items from events where participant_id = ${pid} and event = 'ideas_nudge' order by at desc limit 1`;
+          for (const id of String(e?.items ?? "").split(",")) if (id) today.add(id);
+        }
         const listed = items.filter((i) => !i.faded) as any[];
         // Once a week one of them is a food picked by chance (receipt-asks.ts). Logged with the
         // chance Pronto gave it, so its answers show how right the list is. No food names.
         const [lately] = await sql`select 1 from events where participant_id = ${pid} and event = 'have_asked' and (props->>'random')::boolean and at > now() - make_interval(days => ${RANDOM_EVERY_DAYS}) limit 1`;
         const random = lately ? null : randomFood(listed, today);
+        // Three at most in all, also here.
         const { have, date } = receiptAsks(listed, dates.map((x) => ({ id: String(x.r.id), x })).filter((x) => !today.has(x.id)), today, random);
         for (const i of have) await logEvent(pid, "have_asked", { id: i.id, ...(i.id === random?.id ? { random: true, of: listed.length, ...await chanceOf(pid, i.id).catch(() => ({})) } : {}) });
         for (const d of date) await logEvent(pid, "date_asked", { id: d.x.r.id, look: d.x.look });

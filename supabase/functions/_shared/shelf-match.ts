@@ -89,6 +89,26 @@ export function daysIfKept(row: ShelfRow, storage: string): number | null {
   return other ? rowDays(other) : null;
 }
 
+// Is this a food whose printed date is about safety (use-by), not quality
+// (best before)? Decided by the table, then its kind of food, then its group,
+// so nobody has to say which kind of date the pack has (Martin, 26 Dec).
+export function isSafetyFood(row: ShelfRow | null, cat: string | null | undefined, group: string, storage = "fridge"): boolean {
+  if (row) return row[RISK] === "safety";
+  const rule = categoryRule(cat, "", storage);
+  if (rule) return rule[6] === "safety";
+  return ["raw_meat", "cured_meat", "fresh_pasta", "chilled_ready", "steam_veg"].includes(group);
+}
+
+// How long this food keeps in the freezer, in days; null if the table doesn't say.
+export function freezerDays(row: ShelfRow | null, cat: string | null | undefined): number | null {
+  if (row) {
+    const f = SHELF_ROWS.filter((r) => r[KEY] === row[KEY] && r[STORE] === "freezer" && r[EST] > 0);
+    if (f.length) return Math.min(...f.map((r) => r[EST]));
+  }
+  const rules = CATEGORY_RULES.filter((c) => !!cat && c[0] === cat && c[2] === "freezer" && c[4] > 0);
+  return rules.length ? Math.min(...rules.map((c) => c[4])) : null;
+}
+
 // How unsure Pronto is about a food's date, to choose what to ask while dishes
 // load (Martin, 21 Dec: questions follow how unsure the estimate is, raw meat
 // and fish first). Higher = ask sooner. A date the person gave is never asked.

@@ -31,6 +31,7 @@ export type BaseAsk = {
   skip?: (r: BaseRecipe) => boolean; // dishes they gave 1 star (taste.ts)
   boost?: (r: BaseRecipe) => number; // how they rated it and dishes like it (taste.ts)
   exact?: boolean; // only dishes they have the real foods for: no stand-ins, nothing missing
+  wide?: boolean; // no cap per cuisine or kind: the notification picks one dish, and a pasta-only cupboard has only pasta
   need?: Need | null; // how they feel, as a style of food (feeling.ts)
 };
 export type StandIn = { key: string; index: number; by: string };
@@ -266,7 +267,7 @@ export function pickBase(recipes: BaseRecipe[], kitchen: KitchenFood[], ask: Bas
     if (picked.length >= max) break;
     const c = perCuisine.get(s.recipe.cuisine) ?? 0;
     const k = perKind.get(s.recipe.kind) ?? 0;
-    if ((group || !asked.length) && c >= 2 || k >= 2) continue;
+    if (!ask.wide && ((group || !asked.length) && c >= 2 || k >= 2)) continue;
     picked.push(s);
     perCuisine.set(s.recipe.cuisine, c + 1);
     perKind.set(s.recipe.kind, k + 1);

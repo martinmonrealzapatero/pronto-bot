@@ -143,12 +143,13 @@
     }
    ],
    "diets": [
-    "halal",
-    "kosher"
+    "halal"
    ],
    "allergens": [
+    "crustaceans",
     "fish",
     "milk",
+    "mustard",
     "tree_nuts"
    ],
    "steps": [
@@ -196,13 +197,14 @@
     }
    ],
    "diets": [
-    "vegetarian",
     "pescatarian",
-    "halal",
-    "kosher"
+    "halal"
    ],
    "allergens": [
+    "crustaceans",
+    "fish",
     "milk",
+    "mustard",
     "tree_nuts"
    ],
    "steps": [
@@ -922,7 +924,8 @@
    ],
    "allergens": [
     "eggs",
-    "gluten"
+    "gluten",
+    "mustard"
    ],
    "steps": [
     "Cook the rice.",
@@ -1017,6 +1020,7 @@
     "kosher"
    ],
    "allergens": [
+    "gluten",
     "soy"
    ],
    "steps": [

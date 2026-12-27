@@ -10,10 +10,11 @@ import { track } from "./track";
 import { useEffect, useRef, useState } from "react";
 import { Image, ImageSourcePropType, Platform, Pressable, StyleSheet, Text, View } from "react-native";
 import { Item } from "./api";
-import { FoodIcon } from "./FoodIcon";
 import { INGREDIENT_PHOTOS } from "./ingredient-photos";
 import { flavour, Spot, spot } from "./food";
 import { Gone, SwipeRow } from "./SwipeRow";
+import { sectionPhoto } from "./tile-photos";
+import { madeKey, typeKey } from "./type-photo";
 import { ring, ringRound } from "./ui";
 import { color, font, radius, size, space, web } from "./theme";
 
@@ -113,9 +114,18 @@ export function ingredientKey(name: string): string | null {
   KEY_LEN.set(name, len);
   return best;
 }
+// The food's photo: a dish or product by its own name, then the exact food, then its type
+// (type-photo.ts), so there is always one (Martin, 26 Dec: photos, no icons).
 export function photoFor(i: Item, size: "t" | "m" = "t"): ImageSourcePropType | null {
-  // Flavoured foods (mango skyr) keep their icon with the flavour badge.
-  if (flavour(i)) return null;
+  return preciseFor(i, size) ?? (PHOTO_BASE.startsWith("http") ? online(typeKey(i), size) : null);
+}
+const online = (key: string, size: "t" | "m") => ({ uri: `${COMMON_BASE.replace(/foods$/, "")}${key}/${key.startsWith("foods/") ? "m" : size}.jpg` });
+// Without the type photos: the wide section pictures only show a food when the photo is really it.
+export function preciseFor(i: Item, size: "t" | "m" = "t"): ImageSourcePropType | null {
+  const made = PHOTO_BASE.startsWith("http") ? madeKey(i.name) : null;
+  return made ? online(made, size) : exactPhoto(i, size);
+}
+function exactPhoto(i: Item, size: "t" | "m"): ImageSourcePropType | null {
   const online = PHOTO_BASE.startsWith("http");
   const common = () => {
     const u = online ? commonPhoto(i.name, i.group) : null;
@@ -136,29 +146,49 @@ export function photoFor(i: Item, size: "t" | "m" = "t"): ImageSourcePropType | 
   return key ? { uri: `${PHOTO_BASE}/${key}/${size}.jpg` } : common();
 }
 
-// A food's picture in a rounded square: its photo, or its icon on a soft tint.
-// An online photo that fails to load (no connection) falls back to the icon.
-export function FoodPic({ item, px, r = 13 }: { item: Item; px: number; r?: number }) {
-  const p = photoFor(item);
-  const [failed, setFailed] = useState(false);
-  if (p && !failed) return <Image source={p} onError={() => setFailed(true)} style={{ width: px, height: px, borderRadius: r, backgroundColor: SECTION[spot(item)]?.tint ?? "#F4F8F5" }} resizeMode="cover" accessibilityIgnoresInvertColors />;
-  return (
-    <View style={{ width: px, height: px, borderRadius: r, backgroundColor: SECTION[spot(item)]?.tint ?? "#F4F8F5", alignItems: "center", justifyContent: "center" }}>
-      <FoodIcon item={item} px={Math.round(px * 0.6)} />
+// A food's photo in a rounded square. If it doesn't load (no connection), the general photo of
+// its section, which is inside the app. Big pictures ask for size "m".
+export function FoodPic({ item, px, r = 13, size = "t" }: { item: Item; px: number; r?: number; size?: "t" | "m" }) {
+  const p = photoFor(item, size);
+  const [failed, setFailed] = useState("");
+  const id = `${item.name}|${item.group}`;
+  const sec = SECTION[spot(item)];
+  return <Image source={p && failed !== id ? p : general(sec, [item])} onError={() => { if (failed !== id) setFailed(id); }} resizeMode="cover" accessibilityIgnoresInvertColors
+    style={{ width: px, height: px, borderRadius: r, backgroundColor: sec.tint }} />;
+}
+
+// A section's picture: a food they have (tile-photos.ts), else the section's general photo. Never icons (Martin, 26 Dec).
+function SectionPic({ sec, items }: { sec: Section; items: Item[] }) {
+  const p = sectionPhoto(items);
+  const [failed, setFailed] = useState("");
+  const own = p && failed !== p.uri ? p : null;
+  if (own) return (
+    <View style={[s.fill, { backgroundColor: sec.tint }]}>
+      <Image key={own.uri} source={{ uri: own.uri }} onError={() => setFailed(own.uri)} resizeMode="cover" accessibilityIgnoresInvertColors
+        style={[s.fill, own.soft && (web({ mixBlendMode: "multiply" }) as any)]} />
     </View>
   );
+  return <Image source={general(sec, items)} style={s.fill} resizeMode="cover" />;
+}
+
+// The general photo. Ready meals also holds fresh pasta: with only pasta in it, a lasagne would be wrong.
+const RAVIOLI = require("../../assets/kitchen/h-ravioli.jpg");
+const FRESH_PASTA = require("../../assets/kitchen/h-fresh-pasta.jpg");
+function general(sec: Section, items: Item[]): ImageSourcePropType {
+  if (sec.key !== "middle" || !items.length || !items.every((i) => i.group === "fresh_pasta")) return sec.hero;
+  return items.some((i) => /ravioli|raviolo/i.test(i.name)) ? RAVIOLI : FRESH_PASTA;
 }
 
 export const HEADER = require("../../assets/kitchen/header.jpg");
 
 // ---------- sections ----------
-export type Section = { key: Spot; name: string; short: string; tint: string; strong: string; hero: ImageSourcePropType | null };
+export type Section = { key: Spot; name: string; short: string; tint: string; strong: string; hero: ImageSourcePropType };
 export const SECTION: Record<Spot, Section> = {
   top: { key: "top", name: "Dairy, cheese and eggs", short: "Dairy", tint: "#FFF4D6", strong: "#E9B949", hero: require("../../assets/kitchen/h-dairy.jpg") },
   bottom: { key: "bottom", name: "Meat and fish", short: "Meat and fish", tint: "#FCE6E2", strong: "#E07A64", hero: require("../../assets/kitchen/h-meat.jpg") },
   drawer: { key: "drawer", name: "Fruit and veg", short: "Fruit and veg", tint: "#E3F4E8", strong: "#4FA36E", hero: require("../../assets/kitchen/h-veg.jpg") },
-  middle: { key: "middle", name: "Ready meals, fresh pasta and sauces", short: "Ready meals", tint: "#F1EAFA", strong: "#9C7FD0", hero: null },
-  bread: { key: "bread", name: "Bread and wraps", short: "Bread", tint: "#F7EFE3", strong: "#C9A26B", hero: null },
+  middle: { key: "middle", name: "Ready meals, fresh pasta and sauces", short: "Ready meals", tint: "#F1EAFA", strong: "#9C7FD0", hero: require("../../assets/kitchen/h-ready.jpg") },
+  bread: { key: "bread", name: "Bread and wraps", short: "Bread", tint: "#F7EFE3", strong: "#C9A26B", hero: require("../../assets/kitchen/h-bread.jpg") },
   door: { key: "door", name: "Drinks", short: "Drinks", tint: "#E3EEFA", strong: "#5F95D3", hero: require("../../assets/kitchen/h-drinks.jpg") },
   counter: { key: "counter", name: "Counter", short: "Counter", tint: "#FFEEDB", strong: "#EB9A50", hero: require("../../assets/kitchen/h-counter.jpg") },
   freezer: { key: "freezer", name: "Freezer", short: "Freezer", tint: "#E1F2FA", strong: "#4DACCB", hero: require("../../assets/kitchen/h-freezer.jpg") },
@@ -410,12 +440,12 @@ export function Sections({ groups, open, onToggle, onFood, onGone }: { onGone: (
     <View style={{ gap: space(3) }}>
       {cur && (
         <View style={[s.card, { backgroundColor: cur.sec.tint }]}>
-          <View style={[s.cardHero, !cur.sec.hero && { height: 104, backgroundColor: cur.sec.tint }]}>
-            {cur.sec.hero ? <Image source={cur.sec.hero} style={s.fill} resizeMode="cover" /> : null /* the icons are in the rows below; behind the title they made it hard to read */}
-            {cur.sec.hero && <View style={[StyleSheet.absoluteFill, s.heroShade, web({ backgroundImage: "linear-gradient(rgba(0,0,0,0) 20%, rgba(0,0,0,0.62))" })]} />}
+          <View style={s.cardHero}>
+            <SectionPic sec={cur.sec} items={cur.items} />
+            <View style={[StyleSheet.absoluteFill, s.heroShade, web({ backgroundImage: "linear-gradient(rgba(0,0,0,0) 10%, rgba(0,0,0,0.5) 60%, rgba(0,0,0,0.68))" })]} />
             <View style={s.cardHeroText}>
-              <Text style={[s.cardTitle, !cur.sec.hero && { color: color.text }]}>{cur.sec.name}</Text>
-              <Text style={[s.cardSub, !cur.sec.hero && { color: color.muted }]}>{secLine(cur.items)}</Text>
+              <Text style={[s.cardTitle, web({ textShadow: "0 1px 6px rgba(0,0,0,0.45)" }) as any]}>{cur.sec.name}</Text>
+              <Text style={s.cardSub}>{secLine(cur.items)}</Text>
             </View>
             <Pressable accessibilityRole="button" accessibilityLabel={`Close ${cur.sec.name}`} onPress={() => onToggle(null)}
               style={({ focused }: any) => [s.close, ringRound(focused)]}>
@@ -441,8 +471,8 @@ export function Sections({ groups, open, onToggle, onFood, onGone }: { onGone: (
             <Pressable key={sec.key} accessibilityRole="button" accessibilityLabel={`${sec.name}, ${foods(items.length)}${nx ? `, next expiry ${nx.text}` : ""}`}
               onPress={() => onToggle(sec.key)} style={({ pressed, focused }: any) => [s.tile, pressed && { opacity: 0.85 }, ringRound(focused)]}>
               <View style={s.tileTop}>
-                {sec.hero ? <Image source={sec.hero} style={s.fill} resizeMode="cover" /> : <IconCollage items={items} tint={sec.tint} />}
-                <View style={s.count}><Text style={s.countText}>{items.length}</Text></View>
+                <SectionPic sec={sec} items={items} />
+                <View style={[s.count, web({ boxShadow: "0 1px 4px rgba(18,32,26,0.22)" })]}><Text style={s.countText}>{items.length}</Text></View>
               </View>
               <View style={{ paddingHorizontal: space(3), paddingTop: space(2), paddingBottom: space(2.5), gap: 1 }}>
                 <Text style={s.tileName} numberOfLines={1}>{sec.short}</Text>
@@ -458,13 +488,6 @@ export function Sections({ groups, open, onToggle, onFood, onGone }: { onGone: (
 const secLine = (xs: Item[]) => { const nx = nextExpiry(xs); return `${foods(xs.length)}${nx ? ` · Next expiry: ${nx.text}` : ""}`; };
 
 // Sections without a photo (ready meals, bread): their foods' pictures on the section's tint.
-function IconCollage({ items, tint }: { items: Item[]; tint: string }) {
-  return (
-    <View style={[StyleSheet.absoluteFill, { backgroundColor: tint, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6 }]}>
-      {soonest(items).slice(0, 3).map((i) => <FoodIcon key={i.id} item={i} px={36} />)}
-    </View>
-  );
-}
 
 // Use soon: a timeline, each day one urgency colour (Martin, 1 Dec: option 2, a card per food, no alert bubble).
 const DAYS: { d: number; label: string; node: string; tint: string; text: string }[] = [
