@@ -88,7 +88,7 @@ export default function DishPage() {
             </View>
           )}
 
-          {!chosen && !!dish.ask && <StillHave dish={dish} after={(have) => { if (!have) router.navigate("/dishes"); }} />}
+          {!chosen && !d.dishes?.starter && !!dish.ask && <StillHave dish={dish} after={(have) => { if (!have) router.navigate("/dishes"); }} />}
 
           <Text style={s.h2}>Ingredients</Text>
           <View style={s.seg} accessibilityRole="tablist">

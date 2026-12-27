@@ -34,6 +34,10 @@ Deno.test("typed foods for the list: only when every part is sure", () => {
     assertEquals(typedNames(s)?.length, n as number, s);
   for (const s of ["I have eggs, rice, \u{1F6AB} nuts", "eggs, rice, nuts = \u2620\uFE0F"]) { assertEquals(typedNames(s), null, s); assertEquals([hasWish(s), namesLimit(s)], [true, true], s); }
   assertEquals(["eggs, ham 2 weeks, rice", "I have ham from 10 days and eggs", "uova, prosciutto scaduto ieri", "I have ham that expired last week and eggs", "eggs from the weekend"].map(tooOld), [true, true, true, true, true]);
+  assertEquals(["I have eggs, ham and rice, dinner for the weekend", "eggs, ham, ideas for this week", "eggs and ham for 2 days", "uova e prosciutto, idee per la settimana"].map(tooOld), [false, false, false, false]);
+  assertEquals(["eggs, ham from Monday", "prosciutto di luned\u00EC scorso", "ham 3 wks"].map(tooOld), [true, true, true]);
+  assertEquals(["got milk, no nuts for my son", "milk, nuts make my son ill", "milk, my guest reacts to nuts", "latte, mia figlia evita le noci"].map(namesLimit), [true, true, true, true]);
+  for (const s of ["eggs, rice, nuts :(", "eggs, rice, !nuts"]) assertEquals(typedNames(s), null, s);
   assertEquals([LEFTOVER.test("boiled rice"), LEFTOVER.test("cooked salmon"), LEFTOVER.test("cooked ham")], [true, true, false]);
   assertEquals([namesLimit("I also got milk, my son can\u2019t have it, ideas?"), namesLimit("I froze the mince, ideas?")], [true, false]);
   assertEquals([hasWish("I have eggs, rice and spinach"), hasWish("eggs and rice, something warm"), hasWish("I have eggs and rice for 4"), hasWish("eggs, rice, my son is small")], [false, true, true, true]);

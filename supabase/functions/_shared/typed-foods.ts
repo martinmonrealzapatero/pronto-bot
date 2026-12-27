@@ -58,10 +58,10 @@ const UNSURE = /\b(allerg\w*|anaphyla\w*|anafila\w*|intoll?eran\w*|co?eliac\w*|c
 const TALK = /\b(what|which|how|can|could|would|should|make|cook|dinner|lunch|tonight|today|ideas?|suggest|recipe|help|please|thanks|thank you|hi|hello|hey|ciao|cosa|cucin\w*|stasera|something|anything|feel|fancy|craving|qualcosa|with|con)\b/i;
 export const saysTheyHave = (said: string): boolean => { const text = flat(said); return !UNSURE.test(text) && (SAYS_HAVE.test(text) || ([...text.matchAll(ANY_FOOD)].length >= 2 && !TALK.test(text))); };
 // Signs that carry a meaning of their own ("🚫 nuts", "nuts = ☠️"): never read as a plain list.
-const SIGNS = /[^\p{L}\p{M}\p{N}\s,;:.!?&+/'"()%€-]/u;
+const SIGNS = /[^\p{L}\p{M}\p{N}\s,;:.!?&+/'"()%€–-]|(?:^|\s)!\s*\p{L}|[:;]-?[(/]/u;
 // Something someone can't or won't eat, named in the sentence: it always goes along with the wish.
 export const namesLimit = (said: string): boolean => SIGNS.test(said) ||
-  /\b(allerg\w*|anaphyla\w*|anafila\w*|intoll?eran\w*|co?eliac\w*|celiac\w*|celiach\w*|vegan\w*|vegetarian\w*|halal|kosher|pregnan\w*|incinta|avoid\w*|sick|can(?:'|no)?t (?:have|eat|stand)|(?:don|doesn|won)'?t (?:eat|like|have)|hates?|dislikes?|without|senza|non (?:pu[oò]|posso|mangia\w*))/i.test(flat(said));
+  /\b(allerg\w*|anaphyla\w*|anafila\w*|intoll?eran\w*|co?eliac\w*|celiac\w*|celiach\w*|vegan\w*|vegetarian\w*|halal|kosher|pregnan\w*|incinta|avoid\w*|evit\w*|sick|ill|react\w*|never|not|no (?!more\b|idea)\p{L}+|can(?:'|no)?t (?:have|eat|stand)|(?:don|doesn|won)'?t (?:eat|like|have)|hates?|dislikes?|without|senza|non (?:pu[oò]|posso|mangia\w*))/iu.test(flat(said));
 const set = (s: string) => new Set(s.split(" "));
 // Words that belong to a food's name or say how it is.
 const DESCRIBES = set("fresh frozen smoked whole wholewheat wholemeal white brown red green yellow black baby mixed plain natural greek skimmed semi-skimmed semi full-fat low-fat sliced " +
@@ -76,7 +76,7 @@ const HEAD = /^(stock|broth|soup|sauce|rice|pizza|pasta|salad|oil|butter|milk|ch
 // Plain talk around a list: asking for a meal, how many eat, when, how quick. Nothing about a person's body or rules.
 const AROUND = set("what which how could should would you suggest ideas idea recipe recipes for dinner lunch breakfast tonight today now please thanks thank hi hello hey ciao pronto to with using these those this them it all " +
   "do me us people person persons adults kids friends one girlfriend boyfriend wife husband partner family friend flatmate flatmates guests two three four five six seven eight nine ten dozen couple cosa posso fare cucinare stasera cena pranzo per persone in quick easy fast warm hot cold light healthy simple something anything " +
-  "min mins minutes minute under about less than eat we're i'm cooking also too and or plus still lot lots bunch loaf piece pieces slices slice g kg ml l grams last week month weekend yesterday ago days day weeks ieri scorsa settimana");
+  "min mins minutes minute under about less than eat we're i'm there's here's let's cooking also too and or plus still lot lots bunch loaf piece pieces slices slice g kg ml l grams last week month weekend yesterday ago days day weeks ieri scorsa settimana");
 export function typedNames(said: string): string[] | null {
   const text = flat(said);
   if (UNSURE.test(text) || SIGNS.test(text)) return null;
@@ -111,8 +111,10 @@ export function typedNames(said: string): string[] | null {
 export const hasWish = (said: string): boolean => SIGNS.test(said) || flat(said).toLowerCase().replace(ANY_FOOD, " ").split(/[^\p{L}'-]+/u)
   .some((w) => w && !FILLER.has(w) && !DESCRIBES.has(w) && !/^(and|or|plus|also|too|still|e|con|anche)$/.test(w));
 // "The salmon from last week": older than a food bought today, so its date can't be guessed.
+// Planning ahead isn't old food ("dinner for the weekend", "ideas for this week", "per la settimana").
+const AHEAD = /\b(?:for|this|next|coming|per|questa|prossima)\s+(?:(?:the|a|an|this|next|coming|whole|la|questa|prossima|few|two|three|four|five|\d+)\s+)*(?:days?|weeks?|weekend|months?|settiman[ae]|giorn[oi]|mes[ei])\b/gi;
 export const saysOld = (text: string): boolean =>
-  /\b(last (?:week|month|weekend|monday|tuesday|wednesday|thursday|friday|saturday|sunday)|(?:days?|weeks?|months?|weekend)(?: ago)?|yesterday|old|a while|expired|out of date|past (?:its|the|their)|since|ieri|settiman[ae]|mes[ei]|giorn[oi]|vecchi[oaie]|scadut[oaie])\b/i.test(text);
+  /\b(last (?:week|month|weekend|monday|tuesday|wednesday|thursday|friday|saturday|sunday)|(?:days?|weeks?|months?|weekend)(?: ago)?|yesterday|old|a while|expired|out of date|past (?:its|the|their)|since|ieri|settiman[ae]|mes[ei]|giorn[oi]|vecchi[oaie]|scadut[oaie]|wks?|from (?:mon|tues|wednes|thurs|fri|satur|sun)day|(?:luned|marted|mercoled|gioved|venerd)[iì] scorso|sabato scorso|domenica scorsa)(?!\p{L})/iu.test(text.replace(AHEAD, " "));
 
 // Old enough that a food from the fridge can't be trusted (yesterday's shopping is fine), or leftovers.
 export const tooOld = (text: string): boolean => saysOld(text.replace(/\b(yesterday|ieri)\b/gi, " "));
