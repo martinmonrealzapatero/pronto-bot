@@ -268,7 +268,7 @@ export default function Home() {
         </View>
       </ScrollView>
       {/* How was your last meal? Never on top of the tour, loading dishes or a meal being cooked. */}
-      <RateMeal ready={feed.status === "approved" && !feed.tour && !busy && !wait && !(cooking && session?.timer?.endsAt)} cooking={cooking}
+      <RateMeal ready={feed.status === "approved" && !feed.tour && !busy && !wait && !(cooking && session?.timers.some((t) => t.endsAt))} cooking={cooking}
         onAnswer={() => { cookSession.end(); d.load().catch(() => {}); feed.loadKitchen().catch(() => {}); }} />
       <Modal visible={!!wait} animationType="slide" onRequestClose={closeWait}>
         {wait && <WaitDates foods={wait.foods} ready={wait.ready} error={wait.error}

@@ -7,7 +7,7 @@ import { Image, Modal, Pressable, ScrollView, StyleSheet, Text, View } from "rea
 import { Slot, router, usePathname } from "expo-router";
 import { SafeAreaProvider, useSafeAreaInsets } from "react-native-safe-area-context";
 import { useFonts } from "expo-font";
-import { BricolageGrotesque_500Medium, BricolageGrotesque_700Bold } from "@expo-google-fonts/bricolage-grotesque";
+import { BricolageGrotesque_500Medium, BricolageGrotesque_700Bold, BricolageGrotesque_800ExtraBold } from "@expo-google-fonts/bricolage-grotesque";
 import { AtkinsonHyperlegible_400Regular, AtkinsonHyperlegible_700Bold } from "@expo-google-fonts/atkinson-hyperlegible";
 import { call, devMode, supabase } from "../lib/api";
 import { color, font, glow, size, space } from "../lib/theme";
@@ -15,7 +15,8 @@ import SignIn from "../lib/sign-in";
 import { useFeed } from "../lib/feed";
 import { Avatar, T, styles, ringRound } from "../lib/ui";
 import { Tour } from "../lib/Tour";
-import { Onboarding, captureInvite, useOnboarding } from "../lib/Onboarding";
+import { FirstFoodsWatch, MeetPronto, Onboarding, captureInvite, useOnboarding } from "../lib/Onboarding";
+import { useFirstWin } from "../lib/first-run";
 import { StreakBar, StreakCelebration } from "../lib/Streak";
 import { rateIsOpen } from "../lib/RateMeal";
 import { useCook, timeLeft } from "../lib/dishes";
@@ -75,10 +76,12 @@ function Goodbye({ text }: { text: string }) {
 
 export default function Root() {
   const feed = useFeed();
-  const [loaded] = useFonts({ BricolageGrotesque_500Medium, BricolageGrotesque_700Bold, AtkinsonHyperlegible_400Regular, AtkinsonHyperlegible_700Bold });
+  const [loaded] = useFonts({ BricolageGrotesque_500Medium, BricolageGrotesque_700Bold, BricolageGrotesque_800ExtraBold, AtkinsonHyperlegible_400Regular, AtkinsonHyperlegible_700Bold });
   const [signedIn, setSignedIn] = useState<boolean | null>(devMode ? true : null);
   // First run (23 Dec): join, assessment, chef type, fill your kitchen, or waiting for Martin.
   const onboarding = useOnboarding();
+  // The last steps of the first run (Meet Pronto, Report) take the place of the old tour.
+  const win = useFirstWin();
   useEffect(() => { captureInvite(); }, []);
 
   useEffect(() => {
@@ -104,7 +107,9 @@ export default function Root() {
             <CookBar />
             <StreakBarGate />
             <TabBar />
-            <Tour />
+            {(win === "" || win === "1") && <Tour />}
+            <FirstFoodsWatch />
+            <MeetPronto />
             <StreakCelebrationGate />
             <Presence />
           </>
