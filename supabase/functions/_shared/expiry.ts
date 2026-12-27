@@ -22,7 +22,7 @@ export async function dueSoon(pid: string, tz: string): Promise<Due> {
     select id, name, raw_text, food_group, est_use_by,
       est_use_by = (now() at time zone ${tz})::date as is_today
     from items
-    where participant_id = ${pid} and status <> 'gone' and storage = 'fridge' and not is_staple
+    where participant_id = ${pid} and status <> 'gone' and storage = 'fridge' and not is_staple and shelf_life_source is distinct from 'date_asked'
       and food_group not in ('pantry', 'drink')
       and est_use_by between (now() at time zone ${tz})::date and (now() at time zone ${tz})::date + 1
     order by est_use_by, name`;

@@ -788,7 +788,7 @@ async function setDates(p: Participant, foods: { name: string; date?: string }[]
       continue;
     }
     // "Ham 20/12", and that day has passed: the expiry date, or the day they bought it?
-    const typed = dateOf(f.name, dates) ?? (dates.length === 1 && foods.length === 1 ? dates[0] : null);
+    const typed = dateOf(f.name, dates, foods.map((x) => x.name)) ?? (dates.length === 1 && foods.length === 1 ? dates[0] : null);
     if (typed && typed.iso <= todayIn(p) && typed.kind !== "expiry") {
       const line = await applyDate(p, same[0] as any, typed, asks);
       if (line) lines.push(line);
@@ -845,10 +845,10 @@ async function addFoods(p: Participant, foods: { name: string; count?: number; d
   const lines: string[] = [];
   // With a number ("another 2 yoghurts") it is a new pack, as before.
   const had = foods.filter((f) => !f.count && same(f));
-  const dated: string[] = [];
+  const dated: string[] = [], all = foods.map((f) => f.name);
   for (const f of had) {
     await confirmHave(p.id, same(f)!.id);
-    const d = dateOf(f.name, dates);
+    const d = dateOf(f.name, dates, all);
     const line = d && await applyDate(p, same(f) as any, d, asks);
     if (line) dated.push(line);
   }
@@ -884,7 +884,7 @@ async function addFoods(p: Participant, foods: { name: string; count?: number; d
       if (state === "cooked" && !/\b(cooked|leftover)/i.test(f.name)) f.name = `Cooked ${f.name.toLowerCase()}`;
     }
     // A date they typed for this food, unless it's open or cooked: then it says how old it is, not how long it keeps.
-    const own = dateOf(typedAs, dates);
+    const own = dateOf(typedAs, dates, all);
     const pack = own ? own.iso : /^\d{4}-\d{2}-\d{2}$/.test(foods[n]?.date ?? "") && Math.abs(new Date(`${foods[n].date}T12:00:00Z`).getTime() - Date.now()) < 400 * 86400000 ? foods[n].date! : null;
     const keeps = ["pantry", "drink"].includes(f.food_group) || f.storage === "freezer";
     const part = partAbout(said, typedAs);

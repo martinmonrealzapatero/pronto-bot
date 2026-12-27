@@ -20,8 +20,8 @@ export const longDate = (iso: string): string => new Intl.DateTimeFormat("en-GB"
 
 // Bought that day: the usual time for that kind of food, counted from then.
 async function bought(p: Who, id: string, iso: string): Promise<string> {
-  const [it] = await sql`select name, food_group from items where id = ${id} and participant_id = ${p.id}`;
-  const days = SHELF_DAYS[it.food_group] ?? 3;
+  const [it] = await sql`select name, food_group, storage from items where id = ${id} and participant_id = ${p.id}`;
+  const days = it.storage === "freezer" ? 90 : SHELF_DAYS[it.food_group] ?? 3; // frozen keeps for months
   const [r] = await sql`update items set est_use_by = ${iso}::date + ${days}::int, shelf_life_source = 'category_default' where id = ${id} and participant_id = ${p.id} returning est_use_by::text as by`;
   const name = shortName(it.name).toLowerCase();
   return r.by < todayIn(p) ? T.dateBoughtOld(name, longDate(iso), days) : T.dateBought(name, longDate(iso), byWhen(r.by, tzOf(p)));
@@ -43,26 +43,34 @@ export async function applyDate(p: Who, item: { id: string; name: string }, d: P
 }
 
 const buttons = (id: string) => [[{ text: T.expiryDate, callback_data: `dq:${id}:e` }, { text: T.purchaseDate, callback_data: `dq:${id}:b` }]];
-export async function sendDateAsks(p: Who, chatId: number, asks: DateAsk[]) {
+// One question for foods with the same date ("milk and yoghurt 20/12").
+const together = (asks: DateAsk[]): DateAsk[] => [...new Set(asks.map((a) => a.iso))].map((iso) => {
+  const same = asks.filter((a) => a.iso === iso), names = [...new Set(same.map((a) => a.name))];
+  return { id: same[0].id, iso, name: names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names.at(-1)}` : names[0] };
+});
+export async function sendDateAsks(p: Who, chatId: number, given: DateAsk[]) {
+  const asks = together(given);
   for (const a of asks.slice(0, 5)) await sendMessage(chatId, T.dateWhich(a.name, longDate(a.iso)), buttons(a.id));
   if (asks.length) await logEvent(p.id, "date_meaning_asked", { items: asks.length });
 }
 
 // The questions still open, for the dishes page.
 export async function openDateAsks(pid: string): Promise<DateAsk[]> {
-  return (await sql`select id, name, est_use_by::text as iso from items where participant_id = ${pid} and status <> 'gone' and shelf_life_source = 'date_asked'
-    and created_at > now() - interval '7 days' order by created_at limit 5`).map((r) => ({ id: r.id, name: shortName(r.name).toLowerCase(), iso: r.iso }));
+  return together((await sql`select id, name, est_use_by::text as iso from items where participant_id = ${pid} and status <> 'gone' and shelf_life_source = 'date_asked'
+    and est_use_by > current_date - 60 order by created_at limit 10`).map((r) => ({ id: String(r.id), name: shortName(r.name).toLowerCase(), iso: String(r.iso) })));
 }
 
 // A tap on [Expiry date] or [Purchase date]. Only the first one counts.
 export async function dateAnswer(p: Who, chatId: number, data: string) {
   const [, id, kind] = data.split(":");
   if (!/^[0-9a-f-]{36}$/.test(id ?? "") || !["e", "b"].includes(kind)) return;
-  const [it] = await sql`update items set shelf_life_source = 'category_default' where id = ${id} and participant_id = ${p.id} and shelf_life_source = 'date_asked' and status <> 'gone'
+  const its = await sql`update items set shelf_life_source = 'category_default' where participant_id = ${p.id} and shelf_life_source = 'date_asked' and status <> 'gone'
+      and est_use_by = (select est_use_by from items where id = ${id} and participant_id = ${p.id} and shelf_life_source = 'date_asked')
     returning id, est_use_by::text as iso`;
-  if (!it) return sendMessage(chatId, T.dateDone);
-  const line = kind === "e" ? await expires(p, id, it.iso) : await bought(p, id, it.iso);
-  await rememberItems(p.id, [id], {}, "dated");
+  if (!its.length) return sendMessage(chatId, T.dateDone);
+  const lines: string[] = [];
+  for (const it of its) lines.push(kind === "e" ? await expires(p, it.id, it.iso) : await bought(p, it.id, it.iso));
+  await rememberItems(p.id, its.map((it) => it.id), {}, "dated");
   await logEvent(p.id, "date_meaning", { kind: kind === "e" ? "expiry" : "bought" });
-  return sendMessage(chatId, line);
+  return sendMessage(chatId, lines.join("\n"));
 }

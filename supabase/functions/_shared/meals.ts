@@ -252,7 +252,8 @@ export async function sendIdeas(
   if (asked && !askedFor.length && !opts.noFrozen) {
     const frozen: Item[] = await sql`
       select id, name, raw_text, food_group, storage, est_use_by, is_staple, pack_size, pack_count, est_left
-      from items where participant_id = ${p.id} and status <> 'gone' and storage = 'freezer'`;
+      from items where participant_id = ${p.id} and status <> 'gone' and storage = 'freezer'
+        and shelf_life_source is distinct from 'date_asked' and not (shelf_life_source is not distinct from 'pack_date' and est_use_by < (now() at time zone ${tz})::date)`;
     for (const i of frozen) {
       if (isBlocked(`${i.name} ; ${i.raw_text ?? ""}`, blocked) || !notRefused(i)) continue;
       if (asksFor(asked, i.name)) frozenAsked.push(i);
@@ -670,8 +671,8 @@ export async function stillHave(p: P & { id: string }, sid: string, n: number, h
   for (let i = 0; i < (s.options as Option[]).length; i++) {
     if (!(s.options[i] as Option).item_ids.includes(food.id) || (s.options[i] as Option).out) continue;
     const spares = (s.spares ?? []) as Option[];
-    const here = new Set((await sql`select id from items where participant_id = ${p.id} and status <> 'gone' and storage <> 'freezer'
-      and (est_use_by is null or est_use_by >= (now() at time zone ${p.time_zone ?? "Europe/Rome"})::date or food_group in ('pantry', 'drink'))`).map((r) => String(r.id)));
+    const here = new Set((await sql`select id from items where participant_id = ${p.id} and status <> 'gone' and storage <> 'freezer' and shelf_life_source is distinct from 'date_asked'
+      and (est_use_by is null or est_use_by >= (now() at time zone ${p.time_zone ?? "Europe/Rome"})::date or (food_group in ('pantry', 'drink') and shelf_life_source is distinct from 'pack_date'))`).map((r) => String(r.id)));
     const no = await avoidedNow(p.id, spares);
     const titles = new Set((s.options as Option[]).map((o) => o.title.toLowerCase()));
     const k = spares.findIndex((o, j) => !no[j] && o.item_ids.every((id) => here.has(id)) && !titles.has(o.title.toLowerCase()));

@@ -106,7 +106,7 @@ const KINDS = /^(basmati|jasmine|arborio|carnaroli) rice$|^(coconut|oat|almond|s
 const keyOf = (w: string) => FOOD_KEYS.findIndex((f) => f.terms.some((t) => t === w.toLowerCase()));
 const sameFood = (a: string, b: string) => KINDS.test(`${a} ${b}`) || (HEAD.test(b) && keyOf(a) >= 0 && keyOf(a) === keyOf(b));
 // "ham 20/12", "milk 18.12", "ham 20 dec": a date Pronto would have to throw away. Then nothing is added.
-const DATE = /\b\d{1,2}\/\d{1,2}\b|\b(?:0?[1-9]|[12]\d|3[01])\.(?:0?[1-9]|1[0-2])\b(?!\s*(?:kg|kilos?|l|lit\p{L}*|g|chil\p{L}*)\b)|\b\d{1,2}(?:st|nd|rd|th)?\s+(?:of\s+)?(?:jan|january|gennaio|feb|february|febbraio|mar|march|marzo|apr|april|aprile|may|maggio|june?|giugno|july?|luglio|aug|august|agosto|sept?|september|settembre|oct|october|ottobre|nov|november|novembre|dec|december|dicembre|gen|mag|giu|lug|ago|set|ott|dic)\b|\b(?:best before|use[- ]by|expir\p{L}*|going off|goes off|scad\p{L}*)\b/iu;
+const DATE = /\b\d{1,2}\/\d{1,2}\b|\b\d{1,2}-\d{1,2}\b(?!\s*\p{L}|-)|\b(?:0?[1-9]|[12]\d|3[01])\.(?:0?[1-9]|1[0-2])\b(?!\s*(?:%|€|(?:kg|kilos?|l|lt|lit\p{L}*|ml|cl|dl|g|gr|chil\p{L}*|lbs?|oz|pounds?|euros?)\b))|\b\d{1,2}(?:st|nd|rd|th)?\s+(?:of\s+)?(?:jan|january|gennaio|feb|february|febbraio|mar|march|marzo|apr|april|aprile|may|maggio|june?|giugno|july?|luglio|aug|august|agosto|sept?|september|settembre|oct|october|ottobre|nov|november|novembre|dec|december|dicembre|gen|mag|giu|lug|ago|set|ott|dic)\b|\b(?:best before|use[- ]by|expir\p{L}*|going off|goes off|scad\p{L}*)\b/iu;
 export const saysDate = (said: string): boolean => DATE.test(flat(said));
 // Only then is a date in the sentence the one on the pack: "chicken for Friday" says when they'll cook it.
 export const saysPackDate = (said: string): boolean => /\b(?:best before|use[- ]by|expir\p{L}*|scad\p{L}*)\b/iu.test(flat(said));
@@ -194,7 +194,7 @@ export function typedNames(given: string): string[] | null {
   const beside = (s: string): string[] | null => {
     const keep: string[] = [];
     for (const w of s.split(/\s+/).map((x) => x.toLowerCase().replace(/^[^\p{L}\d]+|[^\p{L}\d]+$/gu, "")).filter(Boolean)) {
-      if (/^\d+(-\d+)?(g|kg|ml|l|x)?$/.test(w) || FILLER.has(w) || around.has(w)) continue;
+      if (/^\d+(-\d+)?(g|kg|ml|l|lt|cl|x|%)?$/.test(w) || /^(lt|cl|dl|gr|lbs?|oz)$/.test(w) || FILLER.has(w) || around.has(w)) continue;
       if (!DESCRIBES.has(w)) return null;
       keep.push(w);
     }

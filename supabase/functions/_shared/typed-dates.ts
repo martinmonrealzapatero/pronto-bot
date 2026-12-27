@@ -1,16 +1,19 @@
 // Dates people type next to a food ("ham 20/12"). Martin, 27 Dec: a date still to come is the expiry
 // date; one that has passed can also be the day they bought it, so Pronto asks (date-ask.ts).
 // Pure: tested in tests/typed-dates.test.ts. Day first, as in Italy; without a year, the nearest one.
-export type TypedDate = { iso: string; kind: "expiry" | "bought" | null; segment: string };
+// segment: the part the date stood in; shared: foods joined to it by "and" ("milk and yoghurt 20/12").
+export type TypedDate = { iso: string; kind: "expiry" | "bought" | null; segment: string; shared: string };
 
 const MONTHS = ["jan|january|gen|gennaio", "feb|february|febbraio", "mar|march|marzo", "apr|april|aprile", "may|mag|maggio", "jun|june|giu|giugno", "jul|july|lug|luglio",
   "aug|august|ago|agosto", "sep|sept|september|set|settembre", "oct|october|ott|ottobre", "nov|november|novembre", "dec|december|dic|dicembre"];
 const NAMES = MONTHS.join("|");
 const D = "(\\d{1,2})(?:st|nd|rd|th)?";
+// What makes a number an amount, a price or a time.
+const UNIT = "\\s*(?:%|€|(?:kg|kilos?|l|lt|lit\\p{L}*|ml|cl|dl|g|gr|grams?|chil\\p{L}*|lbs?|oz|pounds?|euros?|am|pm)(?!\\p{L}))";
 const YEAR = "(?:[\\s,/.-]{1,2}(20\\d\\d|2\\d))?(?!\\d)";
 const DATE = new RegExp([
   `(?<![\\d.,/])(\\d{1,2})[/](\\d{1,2})(?:/(20\\d\\d|\\d\\d))?(?![\\d/])`,
-  `(?<![\\d.,/])(\\d{1,2})[.](\\d{1,2})(?:[.](20\\d\\d|\\d\\d))?(?![\\d]|\\s*(?:kg|kilos?|l|lit\\p{L}*|ml|g|gr|grams?|chil\\p{L}*|euros?|€)(?!\\p{L}))`,
+  `(?<![\\d.,/-]|€ ?|(?<!\\p{L})(?:at|alle|ore) )(\\d{1,2})([.-])(\\d{1,2})(?:[.-](20\\d\\d|\\d\\d))?(?![\\d.-]|${UNIT})`,
   `(?<!\\d)${D}\\s+(?:of\\s+)?(${NAMES})(?!\\p{L})\\.?${YEAR}`,
   `(?<!\\p{L})(${NAMES})\\.?\\s+${D}(?!\\p{L}|\\s*(?:x|g|kg|ml|packs?|pieces?)(?!\\p{L}))${YEAR}`,
 ].join("|"), "giu");
@@ -39,6 +42,7 @@ function read(d: number, m: number, y: number | null, today: string): string | n
 export function takeDates(said: string, today: string): { text: string; dates: TypedDate[] } {
   const dates: TypedDate[] = [];
   let last = "", bought = false;
+  const dated = new Set<number>();
   // Parts end at a comma, a new line or "and"; a date without a food of its own goes with the part before it.
   const parts = said.replace(/(^|[\s,;])(1\/[234]|[23]\/4|2\/3)(?=\s+(?!best|use|exp|scad)\p{L})/giu, "$1half").split(/([,;\n]+|\s+(?:and|e|ed|plus|&|\+)\s+)/i);
   const out = parts.map((part, i) => {
@@ -47,7 +51,13 @@ export function takeDates(said: string, today: string): { text: string; dates: T
     for (const m of [...part.matchAll(DATE)].reverse()) {
       const g = m.slice(1), n = (k: number) => Number(g[k]);
       const month = (w: string) => MONTHS.findIndex((x) => x.split("|").includes(w.toLowerCase())) + 1;
-      const [d, mo, y] = g[0] !== undefined ? [n(0), n(1), g[2]] : g[3] !== undefined ? [n(3), n(4), g[5]] : g[6] !== undefined ? [n(6), month(g[7]), g[8]] : [n(10), month(g[9]), g[11]];
+      const [d, mo, y] = g[0] !== undefined ? [n(0), n(1), g[2]] : g[3] !== undefined ? [n(3), n(5), g[6]] : g[7] !== undefined ? [n(7), month(g[8]), g[9]] : [n(11), month(g[10]), g[12]];
+      // "18.12" and "20-12" are dates; "1.5" and "2-3 carrots" are amounts, unless a word says otherwise.
+      if (g[3] !== undefined && g[6] === undefined) {
+        const two = /^\d\d$/.test(g[3]) && /^\d\d$/.test(g[5]), told = LEAD.test(part.slice(0, m.index)) && /\p{L}/u.test(part.slice(0, m.index).match(LEAD)![0]);
+        const amount = g[4] === "-" && d <= mo && /^\s*\p{L}/u.test(part.slice(m.index! + m[0].length));
+        if (amount || !(two || told || (g[4] === "-" && (d > mo && d > 6)))) continue;
+      }
       const year = y === undefined ? null : Number(y);
       // 12/20 can only be written month first.
       const iso = read(d, mo, year, today) ?? (g[0] !== undefined && mo > 12 ? read(mo, d, year, today) : null);
@@ -59,7 +69,11 @@ export function takeDates(said: string, today: string): { text: string; dates: T
       if (kind === "bought") bought = true;
       text = `${before.slice(0, before.length - lead.length)} ${rest.replace(/^\s*(?:\(?(?:expiry|expiration|use by|best before|purchase|scadenza)(?: date)?\)?)/i, "")}`;
       const own = /\p{L}{3,}/u.test(text.replace(/\b(?:the|and|also|have|got|it|which|that|expires?)\b/gi, ""));
-      dates.unshift({ iso, kind, segment: own ? text.trim() : last });
+      // Joined by "and", without a date of their own.
+      let shared = "";
+      for (let k = own ? i - 1 : -1; k > 0 && !/[,;\n]/.test(parts[k]) && !dated.has(k - 1); k -= 2) shared += ` ${parts[k - 1]}`;
+      dates.unshift({ iso, kind, segment: own ? text.trim() : last, shared });
+      dated.add(i);
       found = true;
     }
     if (/\p{L}{3,}/u.test(text)) last = text.trim();
@@ -73,10 +87,17 @@ export function takeDates(said: string, today: string): { text: string; dates: T
 }
 
 // The date that goes with this food, if they typed one.
-export function dateOf(name: string, dates: TypedDate[]): TypedDate | null {
-  const words = name.toLowerCase().split(/[^\p{L}]+/u).filter((w) => w.length > 2).map((w) => w.replace(/(es|s)$/, ""));
-  return dates.find((d) => words.some((w) => d.segment.toLowerCase().includes(w))) ?? null;
+// others: every food in the sentence, so "chicken stock 18/12 and chicken" dates only the stock.
+export function dateOf(name: string, dates: TypedDate[], others: string[] = []): TypedDate | null {
+  const wordsOf = (x: string) => x.toLowerCase().split(/[^\p{L}]+/u).filter((w) => w.length > 2).map((w) => w.replace(/(es|s)$/, ""));
+  const words = wordsOf(name);
+  const has = (part: string, ws: string[]) => ws.some((w) => part.toLowerCase().includes(w));
+  const longer = others.filter((o) => o.toLowerCase() !== name.toLowerCase() && wordsOf(o).length > words.length && words.every((w) => wordsOf(o).includes(w)));
+  return dates.find((d) => has(d.segment, words) && !longer.some((o) => wordsOf(o).every((w) => d.segment.toLowerCase().includes(w))))
+    // Dry food keeps for months: "rice and ham 20/12" is about the ham.
+    ?? (KEEPS.test(name.trim()) ? null : dates.find((d) => has(d.shared, words)) ?? null);
 }
+const KEEPS = /(?:^|\s)(rice|pasta|spaghetti|penne|fusilli|flour|sugar|salt|oats?|lentils?|noodles?|couscous|quinoa|bulgur|riso|farina|zucchero|sale)$/i;
 // What to do with it: the expiry date, the day it was bought, or ask which.
 export const meaning = (d: Pick<TypedDate, "iso" | "kind">, today: string): "expiry" | "bought" | "ask" =>
   d.iso > today ? "expiry" : d.kind ?? "ask";
