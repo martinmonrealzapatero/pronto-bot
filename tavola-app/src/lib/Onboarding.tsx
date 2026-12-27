@@ -266,11 +266,11 @@ type A = {
   people: number; share: number | null; lunches: number[]; evenings: number[]; minutes: number | null; feel: number | null; tools: string[]; basics: string[]; cuisines: string[];
   diet: string; typed: string[]; dislikes: string[]; spicy: "" | "never" | "little"; allergic: boolean; allergies: string[]; health_consent: boolean; goals: string[];
 };
-// Nothing is picked beforehand (Martin, 28 Dec): a default invites people to tap Next without
+// Nothing is picked beforehand, except 1 person to cook for (Martin, 28 Dec): a default invites people to tap Next without
 // reading, or to forget to untick it. Next stays gray until they answer; Skip is always there
 // (not on allergies), and a skipped question gets the server's own fallback.
 const START: A = {
-  people: 0, share: null, lunches: [], evenings: [], minutes: null, feel: null, tools: [], basics: [], cuisines: [],
+  people: 1, share: null, lunches: [], evenings: [], minutes: null, feel: null, tools: [], basics: [], cuisines: [],
   diet: "", typed: [], dislikes: [], spicy: "", allergic: false, allergies: [], health_consent: false, goals: [],
 };
 const toggle = (list: string[] | number[], v: any, max = 99) => (list as any[]).includes(v) ? (list as any[]).filter((x) => x !== v) : [...(list as any[]), v].slice(-max);
@@ -310,7 +310,7 @@ function Assessment({ onChef, onClose }: { onChef: (c: { key: string; name: stri
   // and "Yes" needs an allergy ticked, or "Something else" with the food typed.
   const allergyOpen = !allergySaid || (a.allergic && (!a.allergies.length && !other || (other && otherFoods(otherText).length === 0)));
   // What's still to answer on this page ("" = nothing): shown above the gray Next.
-  const todo = step === 1 ? (!a.people ? "Tap + to say how many people." : a.share === null ? "Pick who else eats your food." : "")
+  const todo = step === 1 ? (a.share === null ? "Pick who else eats your food." : "")
     : step === 2 ? (!a.lunches.length && !a.evenings.length ? "Tap the days you eat at home, or Skip." : "")
     : step === 3 ? (!a.minutes ? "Pick how long you can cook." : a.feel === null ? "Pick how you feel about cooking." : "")
     : step === 4 ? (!a.tools.length ? "Tap everything you have." : "")
@@ -330,7 +330,7 @@ function Assessment({ onChef, onClose }: { onChef: (c: { key: string; name: stri
       const typed = [...(a.allergic && other ? otherFoods(otherText).map((x) => `${x} allergy`) : []), ...a.typed];
       // The server keeps where they have lunch, not yet which days (that needs the privacy notice first).
       const { lunches, ...rest } = a;
-      const answers = { ...rest, lunch: lunches.length ? "home" : "out", people: a.people || 1, share: a.share ?? 0, minutes: a.minutes ?? 30, feel: a.feel ?? 1, typed, allergies: a.allergic ? a.allergies : [], tz };
+      const answers = { ...rest, lunch: lunches.length ? "home" : "out", share: a.share ?? 0, minutes: a.minutes ?? 30, feel: a.feel ?? 1, typed, allergies: a.allergic ? a.allergies : [], tz };
       const out = await call<{ chef: { key: string; name: string }; status: string }>("assess", { answers });
       clearDraft();
       onChef(out.chef);
@@ -366,7 +366,7 @@ function Assessment({ onChef, onClose }: { onChef: (c: { key: string; name: stri
               <Pressable accessibilityRole="button" accessibilityLabel="One fewer" onPress={() => set({ people: Math.max(1, a.people - 1) })} style={[s.round, { backgroundColor: C.white, borderWidth: 1.5, borderColor: C.line }]}><Text style={s.roundText}>−</Text></Pressable>
               <View style={{ alignItems: "center" }}>
                 <Text style={s.big}>{a.people >= 6 ? "6+" : a.people}</Text>
-                <Text style={s.muted}>{!a.people ? "tap + to start" : a.people === 1 ? "person, just me" : "people, me included"}</Text>
+                <Text style={s.muted}>{a.people === 1 ? "person, just me" : "people, me included"}</Text>
               </View>
               <Pressable accessibilityRole="button" accessibilityLabel="One more" onPress={() => set({ people: Math.min(6, a.people + 1) })} style={[s.round, { backgroundColor: C.forest }]}><Text style={[s.roundText, { color: C.white }]}>+</Text></Pressable>
             </View>
