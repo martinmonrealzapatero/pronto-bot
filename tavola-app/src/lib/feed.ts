@@ -1,8 +1,9 @@
 // Pronto's messages and the person's state, shared by every screen: one copy,
 // kept in memory while the app is open.
+import { clearDraft } from "./signup-draft";
 import { useCallback, useEffect, useState } from "react";
 import { Button, call, Change, FeedItem, Item, Left, Week } from "./api";
-import { finishReading, Reading, startReading } from "./reading";
+import { answerReading, finishReading, Reading, startReading } from "./reading";
 import { setMeasurement } from "./track";
 
 let shared: FeedItem[] = [];
@@ -93,7 +94,7 @@ export function useFeed() {
       if (typeof out.owner === "boolean") owner = out.owner;
       if (typeof out.push_details === "boolean") pushDetails = out.push_details;
       if (out.measurement !== undefined) { measurement = out.measurement; setMeasurement(measurement); }
-      if (out.status === "left") left = out.left || GOODBYE;
+      if (out.status === "left") { left = out.left || GOODBYE; clearDraft(); }
       emit();
     } catch (e: any) {
       if (e instanceof Left) {
@@ -155,8 +156,10 @@ export function useFeed() {
       reading = startReading(shared.length ? shared[shared.length - 1].id : 0);
       emit();
       try {
-        await run("Reading your receipt… this takes about a minute.", () => call("upload", { media_type, base64 }));
-        reading = finishReading(reading, true);
+        let answer: FeedItem[] | undefined;
+        await run("Reading your receipt… this takes about a minute.", async () => { const out = await call<Reply>("upload", { media_type, base64 }); answer = out.feed; return out; });
+        reading = answerReading(reading, answer);
+        return reading?.state === "done";
       } catch (e) {
         reading = finishReading(reading, false);
         throw e;
@@ -188,6 +191,7 @@ export function useFeed() {
     // The Fridge card: a quick check, or marking old fresh food as gone. The
     // question arrives in the chat, where it is answered.
     quickCheck: () => run("One moment…", () => call("check")),
+    clearFaded: (ids: string[]) => run("One moment…", () => call("clear_faded", { ids })),
     clearOld: () => run("One moment…", () => call("clear_old")),
     // The quick swipe: one food still here or gone, straight to the list, no chat message.
     // The person's own use-by date for one food (YYYY-MM-DD).

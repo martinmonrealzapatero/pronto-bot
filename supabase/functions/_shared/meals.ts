@@ -10,7 +10,7 @@ import { mentionsRefused, refusedFoods } from "./refusals.ts";
 import { sql } from "./db.ts";
 import { askJson, models } from "./claude.ts";
 import { PRINCIPLES } from "./principles.ts";
-import { escapeHtml, sendMessage } from "./telegram.ts";
+import { editMessage, escapeHtml, sendMessage } from "./telegram.ts";
 import { logEvent } from "./events.ts";
 import { moveOpenedToFridge } from "./opened.ts";
 import { defrostCandidate } from "./freezer.ts";
@@ -20,12 +20,13 @@ import { HOT_POINTS, isHot } from "./dislikes.ts";
 import { FOOD_STYLES, foodWord, mealPush, SHOP_STYLES, type PushDish } from "./meal-push.ts";
 import { closest, pairOf, plainFood, tierOf } from "./starter-pick.ts";
 import { namesLimit } from "./limits.ts";
+import { saidLimits } from "./typed-foods.ts";
 import { quickTastePoints, withTastes, type Tastes } from "./quick-taste.ts";
 import { decrypt } from "./crypto.ts";
 import { portionsLeft, recipeUses, stockQuestion, useUp } from "./stock.ts";
-import { beliefs, ideasCheck, missingButton, questionBudget } from "./belief.ts";
+import { beliefs, confirmGone, confirmHave, ideasCheck, missingButton, questionBudget } from "./belief.ts";
 import { dueSoon, expiryLine } from "./expiry.ts";
-import { isAppChat, withPush } from "./app-channel.ts";
+import { feed, isAppChat, withPush } from "./app-channel.ts";
 import { cut, ideasPush, type Push } from "./push-text.ts";
 import { byWhen, shortName } from "./fridge-view.ts";
 import { logError } from "./log.ts";
@@ -37,6 +38,10 @@ import { dishPhotos, type PhotoRecipe } from "./dish-photo.ts";
 import { BRIEF, fitsNeed, namesFeeling, needOf, quietReason } from "./feeling.ts";
 import { asksForDish, comesBack, isOut as tasteOut, learn, likes, ratingOf, sameDish, tasteLines, tastePoints, type Rated } from "./taste.ts";
 import { choose, lovedCuisines, needs as scoringNeeds, scoringFrom, withGoals, type Answers, type Candidate, type Context, type PastMeal, type Tags, balanceScore } from "./scoring.ts";
+import { isMainDish, wantsSweetOrBreakfast } from "./main-dish.ts";
+import { cooksFromFrozen, frozenRecipe, roughMinutes, type Frozen } from "./frozen-ready.ts";
+import { servingsAsked } from "./servings-asked.ts";
+export { servingsAsked };
 
 type P = {
   id: string; telegram_chat_id: number; time_zone: string | null;
@@ -46,7 +51,7 @@ type Item = {
   id: string; name: string; raw_text: string | null; food_group: string; storage: string;
   est_use_by: Date | null; is_staple: boolean;
 };
-type Option = {
+export type Option = {
   title: string; emoji: string; minutes: number; reason: string; item_ids: string[];
   uses_urgent: boolean; may_have: string[]; note?: string; hedge?: string;
   to_buy?: { item: string; why: string }[];
@@ -55,6 +60,10 @@ type Option = {
   base?: string; // id of the cookbook recipe it was built on, if any
   starter?: boolean; // the one dish of a notification, picked in code; two more are made when it is opened
   english?: string; // a few plain English words for a dish named in another language
+  ask?: { id: string; name: string }; // the food Pronto isn't sure they still have: asked on the dish (26 Dec)
+  asked?: boolean; // made for a special wish ("no nuts, a guest is allergic"): only an idea of the same round may replace it
+  out?: boolean; // a food for it is gone and nothing could replace it: never shown again
+  recipe?: { ingredients: { name: string; amount: string }[]; steps: string[]; doneness: string; cards?: any[] }; recipe_servings?: number; // written once, kept with the idea
 };
 type RawOption = {
   title: string; emoji: string; minutes: number; reason: string; ingredients: number[]; to_buy?: { item: string; why: string }[];
@@ -74,6 +83,7 @@ Rules:
 - Write everything in English, even if the request is in Italian or another language.
 - Use only foods from the list, by number, plus salt, pepper, oil and water. Never anything else, unless buying is allowed below; then put each extra food in to_buy. Otherwise to_buy is empty.
 - Using food up: if a plan is given, build meals around its main foods for tonight (Pronto plans the whole week so nothing goes off) and use the sides it lists, wherever that fits the request. Without a plan, use the most urgent food (fewest days left) in at least one meal where it fits the request. Using food up never overrides the request, and not every meal needs the same urgent food: spread the main foods across the meals. If a food expires today, at least 2 meals use it wherever it fits the request.
+- For lunch and dinner, every meal is a savoury main dish. Never a dessert, sweet, drink, snack, dip, breakfast cereal or porridge, unless the request asks for it. If the foods can't make one, return fewer meals.
 - Portions are rough estimates of what is left: the main foods of a meal must have about enough portions for the servings (or be combined so together they do).
 - Meat and eggs are always fully cooked: never soft-boiled, jammy, runny or "to your liking". Never suggest raw meat or beef tartare served raw. For dishes usually made with raw egg (tiramisu, mousse, mayonnaise), only an egg-free version or one with cooked eggs, and say so in the title.
 - Avoid the recent dishes listed, and the ideas already shown recently, including close variants (the same main food cooked the same way under a new name).
@@ -171,6 +181,12 @@ export async function sendIdeas(
     mood?: "anything" | "quick" | "light" | "custom";
     // The dish of the notification they opened: it stays first and two more join it (24 Dec).
     complete?: { id: string; first: Option };
+    // Nothing on the list to cook with: do this instead of saying so (foods they typed, typed-dinner.ts).
+    onEmpty?: () => Promise<unknown>;
+    // One new dish in the place of idea `index` of this suggestion, with no message (26 Dec).
+    replace?: { id: string; index: number };
+    // The sentence was about changes too ("I froze the mince, ideas?"): frozen food in it isn't a wish.
+    noFrozen?: boolean;
     // The foods a notification named (26 Dec): dishes with those, made when it is opened.
     foods?: string[];
   } = {},
@@ -188,13 +204,16 @@ export async function sendIdeas(
   const items: Item[] = await sql`
     select i.id, i.name, i.raw_text, i.food_group, i.storage, i.est_use_by, i.is_staple,
       i.pack_size, i.pack_count, i.est_left from items i
-    join receipts r on r.id = i.receipt_id
+    left join receipts r on r.id = i.receipt_id
     where i.participant_id = ${p.id} and i.status <> 'gone' and i.storage <> 'freezer'
-      and r.status <> 'needs_review'
+      and r.status is distinct from 'needs_review'
+      -- Waiting for "expiry date or purchase date?" (date-ask.ts), or past the date they read from the pack: never.
+      and i.shelf_life_source is distinct from 'date_asked'
       and (i.est_use_by is null or i.est_use_by >= (now() at time zone ${tz})::date
-           or i.food_group in ('pantry', 'drink'))
+           or (i.food_group in ('pantry', 'drink') and i.shelf_life_source is distinct from 'pack_date'))
     order by i.est_use_by nulls last`;
-  const blocked = await blocklist(p.id);
+  // Their own avoid list, and what someone at the table can't have according to this request.
+  const blocked = [...await blocklist(p.id), ...saidLimits(opts.request ?? "")];
   // Meals they saved as favourites: ideas lean towards them (Martin, 18 Nov).
   const saved: string[] = (await sql`
     select dish_name, max(logged_at) as at from meal_log where participant_id = ${p.id} and favourite and dish_name is not null
@@ -225,16 +244,17 @@ export async function sendIdeas(
   // offered, hedged if Pronto is unsure (UI round 4: rocket was left out).
   // Not when the sentence names something someone can't have ("my guest is allergic to peanuts"):
   // that food could be the one to keep out (27 Dec). The AI still gets the whole sentence.
-  const asked = namesLimit(opts.request ?? "") ? "" : (opts.request ?? "").toLowerCase();
+  const asked = opts.noFrozen || namesLimit(opts.request ?? "") ? "" : (opts.request ?? "").toLowerCase();
   const askedFor = asked ? known.filter((i) => asksFor(asked, i.name)) : opts.foods?.length ? known.filter((i) => opts.foods!.includes(i.id)) : [];
   // A frozen food they ask for ("a quick recipe with the shrimp") is used too,
   // as if defrosted, and the message asks if it is (Martin, 17 Nov). Same
   // allergy and diet filter in code as every other food.
   const frozenAsked: Item[] = [];
-  if (asked && !askedFor.length) {
+  if (asked && !askedFor.length && !opts.noFrozen) {
     const frozen: Item[] = await sql`
       select id, name, raw_text, food_group, storage, est_use_by, is_staple, pack_size, pack_count, est_left
-      from items where participant_id = ${p.id} and status <> 'gone' and storage = 'freezer'`;
+      from items where participant_id = ${p.id} and status <> 'gone' and storage = 'freezer'
+        and shelf_life_source is distinct from 'date_asked' and not (shelf_life_source is not distinct from 'pack_date' and est_use_by < (now() at time zone ${tz})::date)`;
     for (const i of frozen) {
       if (isBlocked(`${i.name} ; ${i.raw_text ?? ""}`, blocked) || !notRefused(i)) continue;
       if (asksFor(asked, i.name)) frozenAsked.push(i);
@@ -251,7 +271,10 @@ export async function sendIdeas(
     await sendMessage(chatId, T.cookedThroughOnly);
   }
   if (!safe.length) {
-    if (!opts.scheduled) await sendMessage(chatId, items.length ? T.noIdeas : T.fridgeEmpty);
+    if (opts.replace) return false;
+    if (await sendFrozen(p, slot, servings, tz, blocked, opts)) return true;
+    if (opts.onEmpty) { await opts.onEmpty(); return false; }
+    if (!opts.scheduled) await sendMessage(chatId, await whyNothing(p.id, tz, blocked));
     return false;
   }
 
@@ -278,7 +301,7 @@ export async function sendIdeas(
 
   // Weighted scoring with a memory of the week (meal-scoring design, Martin 2 Dec).
   // The onboarding answers (24 Dec): cuisines they love, how they feel about cooking, and their goals.
-  const answers: Answers = stored((await sql`select assessment from participants where id = ${p.id}`.catch(() => [] as any[]))[0]?.assessment) ?? {};
+  const answers: Answers & { basics?: string[] } = stored((await sql`select assessment from participants where id = ${p.id}`.catch(() => [] as any[]))[0]?.assessment) ?? {};
   const loved = lovedCuisines(answers.cuisines);
   // The quick taste answers and "a little spice is fine" (24 Dec): used here in code, never sent to the AI.
   const tastesNow: Tastes = await tastesOf(p.id);
@@ -338,8 +361,15 @@ export async function sendIdeas(
     return await sendStarter(p, slot, servings, tz, {
       picks: pickBase(await loadCookbook(), kitchenNow, { ...baseAsk, wide: true }, 400), safe, unsureIds, planIds, plan, urgent, ctx, scoring, taste,
       today: todayFoods, basics: ((answers as { basics?: string[] }).basics ?? []),
-      loved: favourites.filter((t) => !isBlocked(t, blocked) && !week.cooked.includes(t)),
+      belief, loved: favourites.filter((t) => !isBlocked(t, blocked) && !week.cooked.includes(t)),
     });
+  }
+  // A dish to replace one that lost its food: a cookbook dish they have everything for comes
+  // first, with no AI call.
+  if (opts.replace) {
+    const cands = baseCands(pickBase(await loadCookbook(), kitchenNow, { ...baseAsk, exact: true }, 40), safe, tz);
+    const best = cands.length ? choose(cands, ctx, 1, { ...scoring, balancedMin: 0 }).picked[0] : undefined;
+    if (best) return await putInPlace(p, opts.replace, withDoubts(fromCookbook(best, urgent), safe, unsureIds, belief, answers.basics), "cookbook");
   }
   let basePicks = pickBase(await loadCookbook(), kitchenNow, baseAsk);
   // When they asked about a food, only recipes that use it.
@@ -406,7 +436,11 @@ export async function sendIdeas(
   // An idea that still names a food they said no to is dropped.
   // So is one that doesn't suit how they feel, and no idea's words say how they feel.
   // And one they gave 1 star, whatever it is called this time.
-  const wanted = (os: Option[]) => os.filter((o) => !refused.length || !mentionsRefused(o.title, refused))
+  // And for lunch and dinner, one that is no main dish (main-dish.ts), unless they asked for
+  // something sweet or a breakfast food, or need plain food today.
+  const anyDish = slot === "breakfast" || !!feltNeed || wantsSweetOrBreakfast(opts.request ?? "", askedFor);
+  const wanted = (os: Option[]) => os.filter((o) => anyDish || isMainDish(o.kind ?? "", safe.filter((i) => o.item_ids.includes(i.id))))
+    .filter((o) => !refused.length || !mentionsRefused(o.title, refused))
     .filter((o) => !tasteOut(taste, o))
     .filter((o) => !feltNeed || (!namesFeeling(o.title) && fitsNeed(feltNeed, o as any, safe.filter((i) => o.item_ids.includes(i.id)).map((i) => shortName(i.name)))))
     .map((o) => feltNeed ? { ...o, reason: quietReason(o.reason) } : o);
@@ -421,11 +455,12 @@ export async function sendIdeas(
   // A base id is kept only if it was one of the recipes listed.
   for (const o of options) if (o.base && !baseIds.has(o.base)) o.base = undefined;
   // All ideas follow the plan (Martin: all 3). If none does, the ideas still go out.
+  let benched: Option[] = []; // good ideas not shown for that reason: still fine as spares
   if (planIds.size) {
     const onPlan = options.filter((o) => o.item_ids.some((id) => planIds.has(id)));
     if (onPlan.length < options.length) await logEvent(p.id, "ideas_off_plan", { kept: onPlan.length, of: options.length });
     // Next to a dish already chosen (it follows the plan), two others matter more than the plan.
-    if (keep ? onPlan.length >= 2 : onPlan.length) options = onPlan;
+    if (keep ? onPlan.length >= 2 : onPlan.length) { benched = options.filter((o) => !onPlan.includes(o)); options = onPlan; }
   }
   // Ideas with the food they asked about come first, and if some do, only those
   // (Martin's panel: "ideas with rocket" gave lasagne without rocket).
@@ -446,11 +481,12 @@ export async function sendIdeas(
   // Score and pick (scoring.ts): the time limit is a hard rule; then the best 3 that differ,
   // with at least 2 using a food that expires today wherever any can.
   const difficulty = new Map(basePicks.map((b) => [b.recipe.id, b.recipe.difficulty]));
-  const cands = options.map((o) => ({
+  const asCand = (o: Option) => ({
     ...o, difficulty: o.base ? difficulty.get(o.base) : undefined, kind: o.kind ?? "other", cuisine: o.cuisine ?? "", main: o.item_ids[0] ?? "",
     tags: o.tags ?? { veg: 0, protein: "none", carb: "none", fried: false, rich: false } as Tags,
     foodsDays: o.item_ids.map((id) => { const it = safe.find((i) => i.id === id); return it && !it.is_staple ? daysLeft(it.est_use_by, tz) : null; }),
-  })) as (Option & Candidate)[];
+  }) as Option & Candidate;
+  const cands = options.map(asCand);
   // Ideas with a photo of that very dish come first (Martin, 27 Dec). Matched as on the ideas screen.
   try {
     const no = await avoidedDishes(blocked);
@@ -464,7 +500,7 @@ export async function sendIdeas(
   try {
     const others = keep ? cands.filter((x) => !sameDish(x, keep)) : cands;
     const unlike = keep ? others.filter((x) => x.kind !== keep.kind) : others;
-    res = choose(unlike.length >= 2 ? unlike : others, ctx, keep ? 2 : 3, scoring);
+    res = choose(unlike.length >= 2 ? unlike : others, ctx, opts.replace ? 1 : keep ? 2 : 3, opts.replace ? { ...scoring, balancedMin: 0 } : scoring);
     // They came for these two foods: dishes with both go first, the rest only fill up to three.
     if (opts.foods && askedFor.length > 1) {
       const both = others.filter((x) => askedFor.every((f) => x.item_ids.includes(f.id)));
@@ -476,7 +512,7 @@ export async function sendIdeas(
     }
   } catch (e) {
     logError("scoring", e);
-    res = { picked: cands.filter((x) => x.minutes <= minutes).slice(0, keep ? 2 : 3).map((x) => ({ ...x, score: 0, usesToday: false })), dropped: [] };
+    res = { picked: cands.filter((x) => x.minutes <= minutes).slice(0, opts.replace ? 1 : keep ? 2 : 3).map((x) => ({ ...x, score: 0, usesToday: false })), dropped: [] };
   }
   const { picked, dropped } = res;
   await logEvent(p.id, "ideas_scored", {
@@ -486,8 +522,14 @@ export async function sendIdeas(
     pictured: cands.filter((x) => x.pictured).length, pictured_shown: picked.filter((x) => x.pictured).length,
     base_listed: basePicks.length, base_used: options.filter((o) => o.base).length, base_shown: picked.filter((x) => x.base).length,
   });
+  // The good ones that aren't shown wait with the suggestion, best first: one takes the place of
+  // a dish whose food turns out to be gone, without another AI call (Martin, 26 Dec).
+  const left = [...cands, ...benched.filter((o) => !options.some((x) => x.title === o.title)).map(asCand)].filter((x) => x.minutes <= minutes && !picked.some((k) => k.title === x.title) && !(keep && sameDish(x, keep)));
+  const spares: Option[] = left.length ? choose(left, ctx, left.length, { ...scoring, balancedMin: 0 }).picked
+    .map(({ main: _m, foodsDays: _f, usesToday: _u, pictured: _p, ...o }) => withDoubts(o as Option, safe, unsureIds, belief, answers.basics)) : [];
+  if (opts.request) for (const o of spares) o.asked = true;
   const chosen: Option[] = picked.map(({ main: _m, foodsDays: _f, pictured: _p, usesToday, score, ...o }) => {
-    const opt = { ...o, score, balance: balanceScore(o.tags as Tags), use_today: usesToday } as Option;
+    const opt = { ...o, score, balance: balanceScore(o.tags as Tags), use_today: usesToday, ...(opts.request ? { asked: true } : {}) } as Option;
     if (usesToday) {
       const it = todayFoods.find((i) => opt.item_ids.includes(i.id));
       if (it && !/expires today/i.test(opt.reason)) opt.reason = `${T.usesToday(shortName(it.name).toLowerCase())} ${opt.reason}`;
@@ -495,19 +537,33 @@ export async function sendIdeas(
     return opt;
   });
   if (!chosen.length) {
+    if (opts.replace) return false;
+    if (await sendFrozen(p, slot, servings, tz, blocked, opts)) return true;
     if (!opts.scheduled) await sendMessage(chatId, T.noIdeas);
     return false;
   }
   // An idea using a food Pronto isn't sure of says so, once per idea.
-  for (const o of chosen) {
-    const unsure = safe.filter((i) => o.item_ids.includes(i.id) && unsureIds.has(i.id)).map((i) => shortName(i.name).toLowerCase());
-    if (unsure.length) o.hedge = T.ifStillHave(unsure.join(" and the "));
-  }
+  for (const o of chosen) withDoubts(o, safe, unsureIds, belief, answers.basics);
+  if (opts.replace) return await putInPlace(p, opts.replace, chosen[0], "ai");
   const sent = await sendOptions(p, slot, servings, tz, chosen, urgent, !!opts.request, !!opts.scheduled, !!opts.tomorrow, opts.lead, plan,
-    keep && opts.complete ? { into: opts.complete.id, first: keep } : {});
+    { ...(keep && opts.complete ? { into: opts.complete.id, first: keep } : {}), spares });
   const usedFrozen = frozenAsked.filter((i) => chosen.some((o) => o.item_ids.includes(i.id)));
   if (usedFrozen.length) await sendMessage(p.telegram_chat_id, T.askedFrozen(usedFrozen.map((i) => shortName(i.name).toLowerCase()).join(" and ")));
   return sent;
+}
+
+// Nothing safe to cook with: an empty list, or food that is frozen or past its date. Foods
+// they avoid are left out, so no message ever names one as something to cook.
+async function whyNothing(pid: string, tz: string, blocked: string[]): Promise<string> {
+  const rows = await sql`
+    select i.name, i.raw_text, i.storage,
+      (i.est_use_by < (now() at time zone ${tz})::date and i.food_group not in ('pantry', 'drink')) as past
+    from items i left join receipts r on r.id = i.receipt_id
+    where i.participant_id = ${pid} and i.status <> 'gone' and r.status is distinct from 'needs_review'
+    order by i.est_use_by nulls last`;
+  if (!rows.length) return T.fridgeEmpty;
+  const names = (l: any[]) => [...new Set(l.filter((r) => !isBlocked(`${r.name} ; ${r.raw_text ?? ""}`, blocked)).map((r) => shortName(r.name).toLowerCase()))];
+  return T.nothingReady(names(rows.filter((r) => r.storage === "freezer")), names(rows.filter((r) => r.storage !== "freezer" && r.past)));
 }
 
 const recipeTags = (r: BaseRecipe): Tags => ({ veg: (r.veg ?? 0) as Tags["veg"], protein: (r.protein ?? "none") as Tags["protein"],
@@ -530,7 +586,10 @@ export async function pendingNudge(pid: string, tz: string): Promise<{ id: strin
   const [later] = await sql`select 1 from suggestions where participant_id = ${pid} and sent_at > ${e.at} limit 1`;
   if (later) return null;
   const ids = String(e.props.items).split(",");
-  const rows = await sql`select id, name from items where participant_id = ${pid} and id = any(${ids}::uuid[]) and status <> 'gone'`;
+  // Not a food they avoid by now: an allergy can be added after the notification went out.
+  const no = await blocklist(pid);
+  const rows = (await sql`select id, name, raw_text from items where participant_id = ${pid} and id = any(${ids}::uuid[]) and status <> 'gone'`)
+    .filter((r) => !isBlocked(`${r.name} ; ${r.raw_text ?? ""}`, no));
   const foods = ids.flatMap((id) => rows.filter((r) => r.id === id)).map((r) => ({ id: String(r.id), name: foodWord(shortName(r.name)) }));
   // A lunch notification opened in the evening is about dinner now (as Home's buttons, 16:30).
   const now = new Intl.DateTimeFormat("en-GB", { timeZone: tz, hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date());
@@ -547,9 +606,133 @@ const STARTER_EMOJI: Record<string, string> = { soup: "🍲", stew: "🍲", curr
 // What counts as at home without being on a list.
 const ALWAYS = /^(salt|pepper|black pepper|olive oil|oil|water|salt and pepper)$/i;
 const DRY_SPICES = /^(cumin|oregano|paprika|smoked paprika|sweet paprika|cinnamon|turmeric|curry powder|thyme|garam masala)$/i;
+// The cookbook's picks as candidates for scoring, and one of them as an idea.
+function baseCands(picks: BasePick[], safe: Item[], tz: string) {
+  return picks.map((b) => {
+    const used = [...new Set(b.have.map((h) => h.index))].map((n) => safe[n]);
+    const fresh = used.filter((i) => !i.is_staple && !["pantry", "drink"].includes(i.food_group));
+    return { pick: b, used, title: b.recipe.title, minutes: b.recipe.minutes, kind: b.recipe.kind, cuisine: b.recipe.cuisine, base: b.recipe.id,
+      difficulty: b.recipe.difficulty, tags: recipeTags(b.recipe), main: (fresh[0] ?? used[0]).id,
+      foodsDays: used.map((i) => i.is_staple ? null : daysLeft(i.est_use_by, tz)) };
+  });
+}
+function fromCookbook(best: ReturnType<typeof baseCands>[number] & { usesToday: boolean; score: number }, urgent: Item | null): Option {
+  const names = best.used.slice(0, 3).map((i) => shortName(i.name).toLowerCase());
+  return {
+    title: best.title, emoji: STARTER_EMOJI[best.kind] ?? "🍽️", minutes: best.minutes,
+    reason: `Uses your ${names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}` : names[0]}.`,
+    item_ids: best.used.map((i) => i.id), uses_urgent: !!urgent && best.used.some((i) => i.id === urgent.id),
+    may_have: best.used.filter((i) => i.is_staple).map((i) => shortName(i.name).toLowerCase()), to_buy: [], kind: best.kind, cuisine: best.cuisine,
+    tags: best.tags, balance: balanceScore(best.tags), use_today: best.usesToday, score: best.score, base: best.base,
+  };
+}
+
+// An idea that rests on a food Pronto isn't sure of says so ("if you still have"), and asks about
+// one of them on the dish itself: the one it doubts most, cupboard food included (Martin, 26 Dec:
+// "I ran out of bulgur and it still gave me bulgur"). Never about the basics they always have.
+function withDoubts(o: Option, safe: Item[], unsureIds: Set<string>, belief: Map<string, { p: number; belief: string }>, basics: string[] = []): Option {
+  const used = safe.filter((i) => o.item_ids.includes(i.id));
+  const unsure = used.filter((i) => unsureIds.has(i.id));
+  if (unsure.length) o.hedge = T.ifStillHave(unsure.map((i) => shortName(i.name).toLowerCase()).join(" and the "));
+  const always = (i: Item) => i.is_staple || ALWAYS.test(shortName(i.name)) || basics.some((b) => shortName(i.name).toLowerCase() === b.replace(/_/g, " "));
+  const [doubt] = used.filter((i) => !always(i) && (unsureIds.has(i.id) || (["pantry", "drink"].includes(i.food_group) && belief.get(i.id)?.belief === "probably")))
+    .sort((a, b) => (belief.get(a.id)?.p ?? 1) - (belief.get(b.id)?.p ?? 1));
+  if (doubt) o.ask = { id: doubt.id, name: shortName(doubt.name).toLowerCase() };
+  return o;
+}
+const noteOf = (o: Option, main: string) => [o.may_have?.length ? `${main} ${T.mayHaveNote(o.may_have.join(", "))}` : main, o.hedge].filter(Boolean).join(" ");
+
+// A new dish in the place of one: same number, so its buttons keep working. The row is locked, so a
+// dish chosen in the meantime is never swapped away.
+async function putInPlace(p: P, at: { id: string; index: number }, o: Option, how: string): Promise<boolean> {
+  o.note = noteOf(o, sentence(o.reason));
+  const [s] = await sql`update suggestions set options = jsonb_set(options, ${[String(at.index)]}::text[], ${sql.json(o as any)})
+    where id = ${at.id} and participant_id = ${p.id} and tapped_option is null returning id`;
+  if (s) await logEvent(p.id, "dish_replaced", { how });
+  return !!s;
+}
+
+// The answer to "Still have the bulgur?". Yes: Pronto is sure again. No: it leaves the list and
+// each idea that needs it is replaced: by a spare of the same round, else a cookbook dish, else a
+// new AI idea (5 a day at most). Every candidate passes the allergy, diet and dislike filter as it
+// is today, not as it was when the idea was made. Returns how, or null if there is nothing to answer.
+export async function stillHave(p: P & { id: string }, sid: string, n: number, have: boolean, item: string): Promise<string | null> {
+  const read = async () => (await sql`select id, slot, servings, options, spares, tapped_option from suggestions where id = ${sid} and participant_id = ${p.id}`)[0];
+  let s = await read();
+  const food = (s?.options?.[n - 1] as Option | undefined)?.ask;
+  // The food they were asked about, not one that took its place in the meantime (two quick taps).
+  if (!s || !food || food.id !== item || s.tapped_option) return null;
+  if (have) {
+    await confirmHave(p.id, food.id);
+    const sure = (l: Option[]) => l.map(({ ask, ...o }) => ask?.id === food.id ? { ...o, note: o.hedge ? String(o.note ?? "").replace(o.hedge, "").trim() : o.note, hedge: undefined } : { ...o, ...(ask ? { ask } : {}) });
+    // Read and written under a lock, so a dish replaced at the same moment stays replaced.
+    await sql.begin(async (tx: any) => {
+      const [now] = await tx`select options, spares from suggestions where id = ${sid} and participant_id = ${p.id} and tapped_option is null for update`;
+      if (now) await tx`update suggestions set options = ${tx.json(sure(now.options) as any)}, spares = ${tx.json(sure(now.spares ?? []) as any)} where id = ${sid}`;
+    });
+    return "kept";
+  }
+  // The question is taken away first, by one tap only: a second one finds nothing to answer.
+  const [mine] = await sql`update suggestions set options = options #- ${[String(n - 1), "ask"]}::text[]
+    where id = ${sid} and participant_id = ${p.id} and tapped_option is null and options #>> ${[String(n - 1), "ask", "id"]}::text[] = ${food.id} returning id`;
+  if (!mine) return null;
+  await confirmGone(p.id, food.id);
+  let how = "none";
+  for (let i = 0; i < (s.options as Option[]).length; i++) {
+    if (!(s.options[i] as Option).item_ids.includes(food.id) || (s.options[i] as Option).out) continue;
+    const spares = (s.spares ?? []) as Option[];
+    const here = new Set((await sql`select id from items where participant_id = ${p.id} and status <> 'gone' and storage <> 'freezer' and shelf_life_source is distinct from 'date_asked'
+      and (est_use_by is null or est_use_by >= (now() at time zone ${p.time_zone ?? "Europe/Rome"})::date or (food_group in ('pantry', 'drink') and shelf_life_source is distinct from 'pack_date'))`).map((r) => String(r.id)));
+    const no = await avoidedNow(p.id, spares);
+    const titles = new Set((s.options as Option[]).map((o) => o.title.toLowerCase()));
+    const k = spares.findIndex((o, j) => !no[j] && o.item_ids.every((id) => here.has(id)) && !titles.has(o.title.toLowerCase()));
+    let done = false;
+    if (k >= 0) {
+      done = await putInPlace(p, { id: sid, index: i }, spares[k], "spare");
+      if (done) await sql`update suggestions set spares = ${sql.json(spares.filter((_, j) => j !== k) as any)} where id = ${sid}`;
+      if (done) how = "spare";
+    } else if (!(s.options as Option[]).some((o) => o.asked)) {
+      const [{ c }] = await sql`select count(*)::int as c from events where participant_id = ${p.id} and event = 'dish_replaced' and props->>'how' = 'ai' and at > now() - interval '1 day'`;
+      if (c < 5) done = await sendIdeas(p, s.slot, { servings: s.servings, avoid: [...titles], replace: { id: sid, index: i } }).catch((e) => { logError("replace dish", e); return false; });
+      if (done) how = "new";
+    }
+    // Nothing fits: the dish goes, the others keep their numbers.
+    if (!done) await sql`update suggestions set options = jsonb_set(options, ${[String(i), "out"]}::text[], 'true') where id = ${sid} and participant_id = ${p.id} and tapped_option is null`;
+    s = await read();
+  }
+  // The same ideas in the chat follow, so both say the same.
+  if (isAppChat(p.telegram_chat_id)) {
+    const recent = (await sql`select id from app_messages where participant_id = ${p.id} order by id desc limit 40`).map((r) => Number(r.id));
+    const msg = (await feed(p.id, recent)).filter((m) => m.buttons.flat().some((b) => b.data?.startsWith(`s:${sid}:`))).pop();
+    if (msg) await editMessage(p.telegram_chat_id, msg.id, ideasText(s.slot, s.servings, s.options), ideasButtons(sid, s.options.length), true);
+  }
+  return how;
+}
+
+// Ready food from the freezer, only when nothing fresh or in the cupboard makes a dinner
+// (frozen-ready.ts). Not for breakfast, not for a scheduled message, not with a special wish.
+async function sendFrozen(p: P, slot: Slot, servings: number, tz: string, blocked: string[], opts: { scheduled?: boolean; complete?: unknown; request?: string; mood?: string; lead?: string; tomorrow?: boolean }): Promise<boolean> {
+  if (opts.scheduled || opts.complete || opts.request || slot === "breakfast") return false;
+  // A date read from the pack counts in the freezer too.
+  const rows = await sql`select i.id, i.name, i.raw_text, i.food_group, i.frozen_at from items i left join receipts r on r.id = i.receipt_id
+    where i.participant_id = ${p.id} and i.status <> 'gone' and i.storage = 'freezer' and r.status is distinct from 'needs_review'
+      and i.shelf_life_source is distinct from 'date_asked' and not (i.shelf_life_source is not distinct from 'pack_date' and i.est_use_by < (now() at time zone ${tz})::date) order by i.created_at`;
+  const seen = new Set<string>();
+  const foods = rows.filter((i) => cooksFromFrozen(i as unknown as Frozen) && !isBlocked(`${i.name} ; ${i.raw_text ?? ""}`, blocked)
+    && isMainDish("other", [i as any]) && !seen.has(shortName(i.name)) && seen.add(shortName(i.name))).slice(0, 3);
+  const made: Option[] = foods.map((i) => {
+    const name = shortName(i.name), recipe = frozenRecipe(name);
+    return { title: name, emoji: "🍽️", minutes: roughMinutes(i.name), reason: T.fromFreezer, item_ids: [i.id], uses_urgent: false, may_have: [], to_buy: [],
+      kind: "other", tags: { veg: 0, protein: "none", carb: "none", fried: false, rich: false } as Tags, recipe, recipe_servings: servings };
+  }).filter((o) => !isBlocked([o.title, ...frozenRecipe(o.title).steps].join(" ; "), blocked));
+  if (!made.length) return false;
+  await logEvent(p.id, "frozen_offered", { items: made.length });
+  return await sendOptions(p, slot, servings, tz, made, null, false, false, !!opts.tomorrow, opts.lead);
+}
+
 async function sendStarter(p: P, slot: Slot, servings: number, tz: string, o: {
   picks: BasePick[]; safe: Item[]; unsureIds: Set<string>; planIds: Set<string>; plan: Plan | null; urgent: Item | null;
-  ctx: Context; scoring: ReturnType<typeof scoringFrom>; taste: ReturnType<typeof learn>; today: Item[]; basics: string[]; loved: string[];
+  ctx: Context; scoring: ReturnType<typeof scoringFrom>; taste: ReturnType<typeof learn>; today: Item[]; basics: string[]; loved: string[]; belief: Map<string, { p: number; belief: string }>;
 }): Promise<boolean> {
   const name = (i: Item) => foodWord(shortName(i.name));
   const recent = (await sql`select props->>'style' as style from events where participant_id = ${p.id} and event in ('daily_sent', 'ideas_nudge')
@@ -624,8 +807,7 @@ async function sendStarter(p: P, slot: Slot, servings: number, tz: string, o: {
     may_have: best.used.filter((i) => i.is_staple).map(name), to_buy: need ? [{ item: foodLabel(best.pick.missing[0]).split(/ \/ | \(/)[0], why: "not in your kitchen yet" }] : [], kind: recipe.kind, cuisine: recipe.cuisine, tags: best.tags,
     balance: balanceScore(best.tags), use_today: best.usesToday, score: best.score, base: recipe.id, starter: true,
   };
-  const doubt = best.used.filter((i) => o.unsureIds.has(i.id)).map(name);
-  if (doubt.length) option.hedge = T.ifStillHave(doubt.join(" and the "));
+  withDoubts(option, o.safe, o.unsureIds, o.belief, o.basics); // "if you still have", and the question on the dish
   return await sendOptions(p, slot, servings, tz, [option], o.urgent, false, true, false, undefined, o.plan,
     { starter: { kind: "ideas", title: n.title, body: n.body, style: n.style, url: "/dishes" } });
 }
@@ -710,7 +892,7 @@ async function sendOptions(
   p: P, slot: Slot, servings: number, tz: string, chosen: Option[], urgent: Item | null, onRequest: boolean,
   scheduled = false, tomorrow = false, lead?: string, plan: Plan | null = null,
   // starter: its notification, already written. into: add these to the dish of that suggestion.
-  more: { starter?: Push; into?: string; first?: Option } = {},
+  more: { starter?: Push; into?: string; first?: Option; spares?: Option[] } = {},
 ): Promise<boolean> {
   const chatId = p.telegram_chat_id;
   chosen.forEach((o, n) => {
@@ -720,8 +902,7 @@ async function sendOptions(
     const main = o.uses_urgent && !o.use_today && n === 0 && urgent && close
       ? T.urgentNote(shortName(urgent.name).toLowerCase(), byWhen(urgent.est_use_by!, tz))
       : sentence(o.reason);
-    o.note = o.may_have.length ? `${main} ${T.mayHaveNote(o.may_have.join(", "))}` : main;
-    if (o.hedge) o.note = `${o.note} ${o.hedge}`;
+    o.note = noteOf(o, main);
   });
   // The same suggestion grows from one dish to three, so a dish already picked or a recipe
   // already written stays.
@@ -729,10 +910,11 @@ async function sendOptions(
     ? await sql`update suggestions set options = jsonb_build_array(options->0) || ${sql.json(chosen)}
         where id = ${more.into} and participant_id = ${p.id} returning id, options`
     : await sql`
-    insert into suggestions (participant_id, slot, servings, options)
-    values (${p.id}, ${slot}, ${servings}, ${sql.json(chosen)})
+    insert into suggestions (participant_id, slot, servings, options, meal_on)
+    values (${p.id}, ${slot}, ${servings}, ${sql.json(chosen)}, (now() at time zone ${tz})::date + ${tomorrow ? 1 : 0}::int)
     returning id`;
   if (!s) return false;
+  if (more.spares?.length) await sql`update suggestions set spares = ${sql.json(more.spares as any)} where id = ${s.id}`;
   if (more.into) chosen = s.options as Option[];
   // Anything going off today or tomorrow, said plainly at the top.
   const due = await expiryLine(p.id, tz);
@@ -792,9 +974,9 @@ function ideasText(slot: Slot, servings: number, options: Option[], tomorrow = f
     const buy = o.to_buy?.length
       ? `\n🛒 ${T.buyLine(o.to_buy.map((b) => `${escapeHtml(b.item)} (${escapeHtml(b.why)})`).join(", "))}`
       : "";
-    return `${n + 1}. ${o.emoji} <b>${escapeHtml(o.title)}</b>, about ${o.minutes} min.\n<i>${escapeHtml(o.note ?? sentence(o.reason))}</i>${buy}`;
+    return o.out ? "" : `${n + 1}. ${o.emoji} <b>${escapeHtml(o.title)}</b>, about ${o.minutes} min.\n<i>${escapeHtml(o.note ?? sentence(o.reason))}</i>${buy}`;
   });
-  return `<b>${T.ideasHeader(slot, servings, tomorrow)}</b>\n\n${lines.join("\n\n")}\n\n${starter ? T.starterPick : T.ideasPick}\n${T.ideasDisclaimer}`;
+  return `<b>${T.ideasHeader(slot, servings, tomorrow)}</b>\n\n${lines.filter(Boolean).join("\n\n")}\n\n${starter ? T.starterPick : T.ideasPick}\n${T.ideasDisclaimer}`;
 }
 
 function ideasButtons(suggestionId: string, count: number) {
@@ -906,21 +1088,32 @@ export async function showIdeasAgain(pid: string, chatId: number, suggestionId: 
 
 // [Cooked] under a recipe, or 12 hours without an answer (assumed = true):
 // the meal goes into the meal log and its fresh ingredients are partly used.
-export async function confirmCooked(pid: string, suggestionId: string, assumed: boolean): Promise<string | null> {
+export async function confirmCooked(pid: string, suggestionId: string, assumed: boolean, day: string | null = null): Promise<string | null> {
   const [s] = await sql`
     update suggestions set outcome = 'cooked'
     where id = ${suggestionId} and participant_id = ${pid} and outcome = 'planned'
-    returning servings, options, tapped_option`;
+    returning slot, servings, options, tapped_option, meal_on::text as meal_on`;
   if (!s) return null;
   const o: Option = s.options[s.tapped_option - 1];
-  await sql`
-    insert into meal_log (participant_id, dish_name, servings, ingredients_deducted, assumed)
-    values (${pid}, ${o.title}, ${s.servings}, ${sql.json(o.item_ids)}, ${assumed})`;
+  // A guess can turn out wrong: what the foods were is kept, so "No, I didn't cook it" puts them back (cook-ask.ts).
+  const foods = () => sql`select id, est_left::float as est_left, confidence::float as confidence, status, opened_at, used_at, storage, food_group, est_use_by::text as est_use_by, shelf_life_source
+    from items where id = any(${o.item_ids}::uuid[]) and participant_id = ${pid}`;
+  const before = assumed ? await foods() : [];
+  const [meal] = await sql`
+    insert into meal_log (participant_id, dish_name, servings, ingredients_deducted, assumed, slot)
+    values (${pid}, ${o.title}, ${s.servings}, ${sql.json(o.item_ids)}, ${assumed}, ${s.slot}) returning id`;
   // How much each pack lost: the recipe's amounts against the pack size (or
   // standard portions). Less sure when the meal was only assumed.
   const recipe = (o as Option & { recipe?: { ingredients: { name: string; amount: string }[] } }).recipe;
   await useUp(pid, await recipeUses(o.item_ids, recipe, s.servings), assumed ? 0.5 : 0.9);
-  await moveOpenedToFridge(o.item_ids);
+  await moveOpenedToFridge(o.item_ids, assumed ? s.meal_on : day);
+  if (assumed) {
+    const after = new Map((await foods()).map((f) => [f.id, f]));
+    await sql`update meal_log set foods_before = ${sql.json(before.map((f) => {
+      const a = after.get(f.id);
+      return { ...f, after_left: a?.est_left ?? null, after_status: a?.status, after_storage: a?.storage ?? null, after_use_by: a?.est_use_by ?? null };
+    }) as any)} where id = ${meal.id}`;
+  }
   await logEvent(pid, assumed ? "cooked_assumed" : "cooked_confirmed");
   return o.title;
 }
@@ -938,9 +1131,12 @@ export async function ideasTap(
 
   if (["1", "2", "3"].includes(choice)) {
     const o: Option | undefined = s.options[Number(choice) - 1];
-    if (!o) return { ok: false };
+    if (!o || o.out) return { ok: false };
     if (await holdsAvoided(pid, [o])) return { ok: false, avoided: true };
-    await sql`update suggestions set tapped_option = ${Number(choice)}, tapped_at = now(), outcome = 'planned' where id = ${s.id}`;
+    // Only if it is still the dish they saw: one can be replaced at the same moment (stillHave).
+    const [ok] = await sql`update suggestions set tapped_option = ${Number(choice)}, tapped_at = now(), outcome = 'planned'
+      where id = ${s.id} and options #>> ${[String(Number(choice) - 1), "title"]}::text[] = ${o.title} returning id`;
+    if (!ok) return { ok: false };
     await logEvent(pid, "option_tapped", { option: Number(choice) });
     return { ok: true, title: o.title, option: o, servings: s.servings };
   }

@@ -28,6 +28,7 @@ export type Item = {
   // date has passed. null: no countdown (pantry, freezer, "may have").
   days_left: number | null;
   from_label: boolean;
+  typed?: boolean; // no receipt: the person told Pronto they have it
   // Eggs: how many are left, one by one. null for other foods (counted in packs).
   units?: number | null;
   // true: its pack date is about safety (use-by); false: only quality (best before).
@@ -43,6 +44,9 @@ export type Item = {
   near_date?: boolean;
   // false: the quick check must not ask about it now (confirmed in the last day, or 2 rounds today).
   ask_ok?: boolean;
+  faded?: boolean; // well past its date: folded under "Probably gone"
+  // A food you leave out: on the list, but never "use this first".
+  avoid?: boolean;
   // An example food ("Try it with an example kitchen"), not their own.
   example?: boolean;
 };

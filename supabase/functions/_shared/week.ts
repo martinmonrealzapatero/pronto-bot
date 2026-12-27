@@ -148,9 +148,8 @@ export async function weekSummary(pid: string, timeZone: string, now = new Date(
   const [m] = await sql`
     select
       (select count(*)::int from meal_log
-        where participant_id = ${pid} and (logged_at at time zone ${timeZone})::date >= ${monday}::date)
-      - (select count(*)::int from events
-        where participant_id = ${pid} and event = 'cooked_assumed' and (at at time zone ${timeZone})::date >= ${monday}::date)
+        where participant_id = ${pid} and (logged_at at time zone ${timeZone})::date >= ${monday}::date
+          and not (assumed and foods_before is not null))
       as meals`;
   // Finished on or before its date, and not thrown away. Pantry food and
   // drinks keep for months, so they are left out: they were never at risk.

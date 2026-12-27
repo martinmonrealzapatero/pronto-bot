@@ -6,11 +6,12 @@
 import { track } from "../lib/track";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Image, Modal, Pressable, RefreshControl, ScrollView, ScrollViewInstance, StyleSheet, Text, TextInput, View, ViewInstance } from "react-native";
-import { router, useFocusEffect } from "expo-router";
+import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { call, Change, Item } from "../lib/api";
 import { useFeed } from "../lib/feed";
 import { amount, Spot, spot, SPOTS } from "../lib/food";
-import { AllGrid, CheckCard, CheckDoneBar, due, FoodPic, GoneFood, Header, ORDER, RecentlyGone, SECTION, Sections, Switch, Timeline, View3 } from "../lib/kitchen";
+import { AllGrid, CheckCard, CheckDoneBar, due, FoodPic, GoneFood, Header, ORDER, ProbablyGone, RecentlyGone, SECTION, Sections, Switch, Timeline, View3 } from "../lib/kitchen";
+import { streakWaits } from "../lib/Streak";
 import { SwipeCheck, swipeCandidates } from "../lib/SwipeCheck";
 import { FoodSheet } from "../lib/FoodSheet";
 import { Action, Busy, Message, T, styles, ring, ringRound } from "../lib/ui";
@@ -115,7 +116,13 @@ export default function Fridge() {
   // for this visit so the list doesn't jump while answering.
   const [checkList, setCheckList] = useState<Item[] | null>(null);
   const [checkStep, setCheckStep] = useState(0);
-  const [checkHidden, setCheckHidden] = useState(false);
+  // Closed until they open it (Martin, 26 Dec: it stood in the way of the list): a line says how many.
+  const [checkHidden, setCheckHidden] = useState(false); // open from the start: closed, hardly any food got checked (simulation, 26 Dec)
+  // From "Update your fridge for today" on Home: the quick check is what they came for.
+  // Or from the streak notification (sw.js adds n=streak).
+  const { check: asked, n: from } = useLocalSearchParams<{ check?: string; n?: string }>();
+  const check = asked ?? (from === "streak" ? from : undefined);
+  useEffect(() => { if (check) { setCheckHidden(false); setView("sections"); } }, [check]);
   // The answer given to each food in this round, so ‹ can go back and change it.
   const [checkAnswers, setCheckAnswers] = useState<Record<string, boolean>>({});
   const [barClosed, setBarClosed] = useState(false);
@@ -124,7 +131,7 @@ export default function Fridge() {
   // The open food follows the list: a saved date or count shows at once; gone closes it.
   useEffect(() => { if (!open || !items) return; const now = items.find((i) => i.id === open.id); if (!now) setOpen(null); else if (now !== open) setOpen(now); }, [items]);
   useEffect(() => { call<{ gone: GoneFood[] }>("recent_gone").then((r) => setGone(r.gone ?? [])).catch(() => {}); }, [items]);
-  useEffect(() => { if (items && checkList === null) setCheckList(swipeCandidates(items).slice(0, 5)); }, [items]);
+  useEffect(() => { if (items && checkList === null) setCheckList(swipeCandidates(items.filter((i) => !i.faded)).slice(0, 5)); }, [items]);
 
   useFocusEffect(useCallback(() => { feed.loadKitchen().catch(() => {}); }, []));
   const load = useCallback(() => feed.loadKitchen().catch(() => {}), []);
@@ -135,11 +142,14 @@ export default function Fridge() {
     // open and its date changes in view. "Still have it" too, unless its date has passed.
     const stays = ["opened", "unopened", "froze", "unfroze", "took_out"].includes(what) || (what === "still_have" && (item.days_left ?? 0) >= 0);
     if (!stays) setOpen(null);
+    if (what === "finished" || what === "binned") streakWaits();
     await feed.change(item, what).catch(() => {});
   }
 
   const answer = since === null ? undefined : feed.items.filter((m) => m.id > since).slice(-1)[0];
-  const all = items ?? [];
+  // Food well past its date is folded under "Probably gone" (26 Dec); the search still finds it.
+  const faded = (items ?? []).filter((i) => i.faded);
+  const all = (items ?? []).filter((i) => !i.faded);
   // Past its date, or Pronto thinks it's probably gone: checked first.
   // (A food you just said you still have stays in its place, marked "past date".)
   const past = all.filter((i) => i.storage !== "freezer" && i.belief !== "sure" && ((i.days_left !== null && i.days_left < 0) || i.belief === "probably_gone"));
@@ -147,7 +157,7 @@ export default function Fridge() {
   const pastIds = new Set(past.map((i) => i.id));
   // "Use first": what goes off in the next 3 days, wherever it is, soonest
   // first (UI round 3: the top complaint was having to hunt for it).
-  const soon = all.filter((i) => i.storage !== "freezer" && !pastIds.has(i.id) && i.days_left !== null && i.days_left >= 0 && i.days_left <= 3 && i.belief !== "probably_gone");
+  const soon = all.filter((i) => !i.avoid && i.storage !== "freezer" && !pastIds.has(i.id) && i.days_left !== null && i.days_left >= 0 && i.days_left <= 3 && i.belief !== "probably_gone");
   const soonIds = new Set(soon.map((i) => i.id));
   // Every food is in its group (panel, 18 Nov: people looked for the beef under
   // Meat and didn't find it); Use first only picks out the urgent ones on top.
@@ -158,8 +168,8 @@ export default function Fridge() {
   const q = query.trim().toLowerCase();
   const results = q.length < 2 ? null : (() => {
     const words = q.split(/\s+/);
-    const local = all.filter((i) => { const n = i.name.toLowerCase(); return words.every((w) => n.includes(w)); });
-    const extra = (found ?? []).map((id) => all.find((i) => i.id === id)).filter((i): i is Item => !!i);
+    const local = (items ?? []).filter((i) => { const n = i.name.toLowerCase(); return words.every((w) => n.includes(w)); });
+    const extra = (found ?? []).map((id) => (items ?? []).find((i) => i.id === id)).filter((i): i is Item => !!i);
     const seen = new Set<string>();
     return [...local, ...extra].filter((i) => !seen.has(i.id) && !!seen.add(i.id))
       .sort((a, b) => (a.days_left ?? 999) - (b.days_left ?? 999)).slice(0, 8);
@@ -317,19 +327,26 @@ export default function Fridge() {
             <View style={{ marginTop: checking || checkedAll ? 0 : space(5), gap: space(4) }}>
               {all.some((i) => i.example) && (
                 <View style={s.example}>
-                  <T kind="small" style={{ flex: 1, color: "#0B4A30" }}>These are example foods. Your first receipt replaces them.</T>
+                  <T kind="small" style={{ flex: 1, color: "#0B4A30" }}>These are example foods. Your own foods replace them.</T>
                   <Action kind="plain" label="Clear them" disabled={!!feed.busy} onPress={() => { feed.exampleKitchen(true).catch(() => {}); }} />
                 </View>
+              )}
+              {!checking && !checkedAll && !!checkList && checkStep < checkList.length && (
+                <Pressable accessibilityRole="button" accessibilityHint="Opens a quick check, one food at a time" onPress={() => { setCheckHidden(false); scroller.current?.scrollTo({ y: 0, animated: true }); }}
+                  style={({ pressed, focused }: any) => [s.checkLine, pressed && { opacity: 0.8 }, ring(focused)]}>
+                  <Text style={s.checkLineText}>{`Pronto isn't sure about ${checkList.length - checkStep === 1 ? "1 food" : `${checkList.length - checkStep} foods`}`}</Text>
+                  <Text style={[s.checkLineText, { fontFamily: font.bodyBold, color: color.mint }]}>Quick check  ›</Text>
+                </Pressable>
               )}
               <Switch view={view} soonN={soonN} onPick={(v) => { clear(); setView(v); }} />
               {view === "sections" && (
                 <View ref={sections}>
-                  <Sections groups={secGroups} open={shown} onToggle={showSection} onFood={open_} />
+                  <Sections groups={secGroups} open={shown} onToggle={showSection} onFood={open_} onGone={change} />
                 </View>
               )}
               {view === "soon" && (
                 <>
-                  <Timeline soon={soon} past={past} onFood={open_}
+                  <Timeline soon={soon} past={past} onFood={open_} onGone={change}
                     empty={<T kind="small">Nothing needs using in the next 3 days.</T>} />
                   {past.length + unsure >= 3 && (
                     <View style={s.cardActions}>
@@ -342,6 +359,7 @@ export default function Fridge() {
               {view === "all" && <AllGrid groups={secGroups} onFood={open_} />}
             </View>
           )}
+          <ProbablyGone foods={faded} busy={!!feed.busy} onHave={(i) => feed.swipe(i, true).catch(() => {})} onAll={() => { streakWaits(); feed.clearFaded(faded.map((i) => i.id)).catch(() => {}); }} />
           <RecentlyGone foods={gone} onBack={(f) => feed.bringBack(f.id).then(load).catch(() => {})} />
         </View>
       </ScrollView>
@@ -379,6 +397,8 @@ export default function Fridge() {
 
 const SQUARE = 72; // 4 per row on a phone (review, 18 Nov)
 const s = StyleSheet.create({
+  checkLine: { minHeight: 48, borderRadius: 14, backgroundColor: "#F1F6F3", paddingHorizontal: space(4), flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: space(2) },
+  checkLineText: { fontFamily: font.body, fontSize: 14, color: color.text },
   tiles: { flexDirection: "row", flexWrap: "wrap", gap: space(3) },
   tile: { width: "47%", flexGrow: 1, backgroundColor: "#FFFFFF", borderRadius: radius.l, borderWidth: 1, borderColor: color.edge, overflow: "hidden" },
   tileTop: { height: 88, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 4 },

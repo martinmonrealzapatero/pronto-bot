@@ -7,7 +7,8 @@ import { router, usePathname } from "expo-router";
 import { call, Item, supabase } from "./api";
 import { useFeed } from "./feed";
 import { ChefCharacter } from "./ChefCharacter";
-import { currentState, enablePush, IphoneSteps, needsHomeScreen, State } from "./push";
+import { clearDraft, readDraft, saveDraft } from "./signup-draft";
+import { currentState, enablePush, needsHomeScreen, State } from "./push";
 import { web } from "./theme";
 import { Btn, C, Ic, IcBox, PATH, Page, Steps, afterFirstRun, firstWin, font, setFirstWin, useFirstWin } from "./first-run";
 import { readAllergies } from "./allergy-words";
@@ -188,7 +189,7 @@ function Join() {
           <Text style={{ fontFamily: font.bodyBold, fontSize: 13, color: C.muted }}>3 of 3</Text>
         </View>
         <Text style={s.h1dark}>Join the pilot</Text>
-        <Text style={s.lead}>Free, and it runs until 15 February. Leave any time by telling Pronto.</Text>
+        <Text style={s.lead}>Free, until 15 February. Leave any time.</Text>
         {!who.name && (
           <TextInput value={name} onChangeText={setName} placeholder="Your name" placeholderTextColor={C.faint} style={s.input} accessibilityLabel="Your name" />
         )}
@@ -211,9 +212,8 @@ function Join() {
         </Pressable>
         <View style={s.helpCard}>
           <Text style={s.helpTitle}>It would help us out a lot</Text>
-          <Text style={s.helpText}>Let Tavola note which screens you use and how long things take, so we know what to fix. Never what you type, your photos or anything about health. Turn it off any time in Profile.</Text>
+          <Text style={s.helpText}>Let Tavola note which screens you use and for how long, so we know what to fix. Never what you type, your photos or your health. Turn it off any time in Profile.</Text>
           <View accessibilityRole="radiogroup" accessibilityLabel="Help improve Tavola" style={{ gap: 8, marginTop: 6 }}>
-            <Text style={s.helpAsk}>Can we do that? Pick one:</Text>
             {([[true, "Yes, I'll help (thank you!!!)"], [false, "No thanks"]] as const).map(([v, l]) => (
               <Pressable key={l} accessibilityRole="radio" accessibilityState={{ checked: help === v }} aria-checked={help === v} onPress={() => setHelp(v)}
                 style={[s.helpPick, help === v && { backgroundColor: C.mint, borderColor: C.mint }]}>
@@ -233,9 +233,9 @@ function Join() {
 
 // ---------------------------------------------------------------- the assessment
 const TIMES = [
-  { m: 15, label: "15 min", sub: "Quick and done", dishes: "Tomato egg stir-fry · Aglio e olio · Gambas al ajillo", pics: ["tomato_egg_stir_fry", "spaghetti_aglio_olio", "gambas_ajillo"] },
-  { m: 30, label: "30 min", sub: "A proper meal", dishes: "Beef fajitas · Thai fish curry · Risotto alla milanese", pics: ["fajitas", "thai_fish_green_beans_curry", "risotto_milanese"] },
-  { m: 45, label: "45+ min", sub: "I enjoy taking my time", dishes: "Paella · Jerk chicken · Cottage pie", pics: ["paella", "jerk_chicken", "cottage_pie"] },
+  { m: 15, label: "15 min", pics: ["tomato_egg_stir_fry", "spaghetti_aglio_olio", "gambas_ajillo"] },
+  { m: 30, label: "30 min", pics: ["fajitas", "thai_fish_green_beans_curry", "risotto_milanese"] },
+  { m: 45, label: "45+ min", pics: ["paella", "jerk_chicken", "cottage_pie"] },
 ];
 const TOOL_ICON: Record<string, string> = {
   hob: "M4 14h16v6H4zM7 14v-2a5 5 0 0 1 10 0v2M12 4v3", oven: "M3 4h18v16H3zM3 9h18M7 13h10v4H7z", microwave: "M2 5h20v14H2zM5 8h11v8H5zM19 9v1M19 13v1",
@@ -251,7 +251,7 @@ const GOAL_ICON: Record<string, string> = {
   saving: "M12 2v20M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6", less_waste: "M4 7h16M10 11v6M14 11v6M5 7l1 13h12l1-13M9 7V4h6v3",
 };
 // The dark band's height on each question, as approved.
-const BAND = [300, 300, 270, 290, 250, 250, 212, 290];
+const BAND = [272, 272, 244, 262, 224, 204, 190, 290];
 const TOOLS: [string, string][] = [["hob", "Stovetop"], ["oven", "Oven"], ["microwave", "Microwave"], ["air_fryer", "Air fryer"], ["blender", "Blender"], ["grill_pan", "Grill pan"], ["small_freezer", "Small freezer"], ["big_freezer", "Big freezer"]];
 // Kitchen basics: the app's own food photos (foods/ and ingredients/ in storage).
 const BASICS: [string, string, { uri: string }][] = [
@@ -260,24 +260,25 @@ const BASICS: [string, string, { uri: string }][] = [
   ["lemons", "Lemons", ing("lemons")], ["eggs", "Eggs", ing("eggs")], ["flour", "Flour", ing("wheat_flour")],
   ["passata", "Passata", food("passata")], ["spices", "Spices", ing("cumin_seeds")], ["chilli_flakes", "Chilli flakes", ing("dried_chilli_flakes")],
 ];
-const CUISINES: [string, string, string, string][] = [
-  ["italian", "Italian", "From Milan to Sicily", "risotto_milanese"], ["asian", "Asian", "Chinese, Japanese, Korean, Thai, Indian…", "bibimbap"],
-  ["mediterranean", "Mediterranean", "French, Spanish, Greek, Turkish", "paella"], ["northern_us", "Northern Europe and the US", "British, German, Nordic, American", "cottage_pie"],
-  ["latin_american", "Latin American", "Mexican, Peruvian, Brazilian…", "chicken_tinga_tacos"], ["middle_east_africa", "Middle East and Africa", "Lebanese, Persian, Moroccan…", "hummus_with_meat"],
+const CUISINES: [string, string, string][] = [
+  ["italian", "Italian", "risotto_milanese"], ["asian", "Asian", "bibimbap"],
+  ["mediterranean", "Mediterranean", "paella"], ["northern_us", "Northern Europe and the US", "cottage_pie"],
+  ["latin_american", "Latin American", "chicken_tinga_tacos"], ["middle_east_africa", "Middle East and Africa", "hummus_with_meat"],
 ];
 const DIETS: [string, string][] = [["everything", "Everything"], ["vegetarian", "Vegetarian"], ["vegan", "Vegan"], ["pescatarian", "Pescatarian"]];
 // Types of food, not single ones (Martin, 24 Dec): each one tells Pronto more about a taste.
 const DISLIKES: [string, string][] = [["spicy", "Spicy food"], ["fish", "Fish"], ["seafood", "Seafood"], ["strong_cheese", "Strong cheeses"], ["mushrooms", "Mushrooms"], ["pulses", "Beans, lentils"]];
-const GOALS: [string, string, string][] = [["less_thinking", "Less thinking", "Know what to cook without deciding"], ["healthier", "Eating healthier", "More veg, more balanced meals"], ["saving", "Saving money", "Use what you buy, buy less"], ["less_waste", "Wasting less food", "Nothing goes off in the fridge"]];
+const GOALS: [string, string][] = [["less_thinking", "Less thinking"], ["healthier", "Eating healthier"], ["saving", "Saving money"], ["less_waste", "Wasting less food"]];
+// Little text on purpose (Martin, 28 Dec): the title says it all; a line under it only when it adds something.
 const META = [
-  ["Who's eating", "How many people do you usually cook for?", "Portions follow this number."],
-  ["Your week", "When do you eat at home?", "Tap the days of a normal week."],
-  ["Your time", "How long can you cook on a weeknight?", "We never suggest anything longer."],
-  ["Your kitchen", "What do you have in your kitchen?", "Pronto only suggests dishes your kitchen can make."],
-  ["Your basics", "Which basics do you always have?", "Pronto counts on these, and asks about the rest."],
-  ["Your tastes", "Which cuisines do you love?", "Pick the ones you love. Pronto cooks mostly from these, with a surprise now and then."],
-  ["Your no-go list", "Foods you'd rather not see", "Diets, allergies, or plain dislikes."],
-  ["Last one", "What would make Tavola worth it for you?", "Pick up to two. Pronto puts these first."],
+  ["Who's eating", "How many people do you usually cook for?", ""],
+  ["Your week", "When do you eat at home?", ""],
+  ["Your time", "How long can you cook on a weeknight?", ""],
+  ["Your kitchen", "What do you have in your kitchen?", ""],
+  ["Your basics", "Which basics do you always have?", ""],
+  ["Your tastes", "Which cuisines do you love?", ""],
+  ["Your no-go list", "Foods you'd rather not see", ""],
+  ["Last one", "What would make Tavola worth it for you?", "Pick up to two."],
 ];
 const LAST = META.length;
 
@@ -304,6 +305,18 @@ function Assessment({ onChef, onClose }: { onChef: (c: { key: string; name: stri
   const [draft, setDraft] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  // Back after leaving halfway (signup-draft.ts): the same step, except that the no-go list (step 7)
+  // is never skipped, because its answers aren't kept on the phone.
+  const [back, setBack] = useState(false);
+  const restored = useRef(false);
+  useEffect(() => {
+    let here = true;
+    readDraft().then((d) => {
+      if (here && d && d.step > 1) { setA((x) => ({ ...x, ...d.a })); setStep(Math.min(d.step, 7)); setBack(true); }
+    }).finally(() => { restored.current = true; });
+    return () => { here = false; };
+  }, []);
+  useEffect(() => { if (restored.current) saveDraft(step, a); }, [step, a]);
   const set = (p: Partial<A>) => setA({ ...a, ...p });
   const m = META[step - 1];
   // Every page opens at its top, also when the one before was scrolled.
@@ -337,13 +350,14 @@ function Assessment({ onChef, onClose }: { onChef: (c: { key: string; name: stri
       const { lunches, ...rest } = a;
       const answers = { ...rest, lunch: lunches.length ? "home" : "out", share: a.share ?? 0, minutes: a.minutes ?? 30, feel: a.feel ?? 1, typed, allergies: allergy.keys, tz };
       const out = await call<{ chef: { key: string; name: string }; status: string }>("assess", { answers });
+      clearDraft();
       onChef(out.chef);
       await feed.patch({ assessed: true, chef: out.chef.key, status: out.status, setup: false });
     } catch (e: any) { setError(e?.message ?? "That didn't save. Try again."); }
     setBusy(false);
   }
   const next = () => { if (blocked) return; go(); };
-  const go = () => { if (busy) return; if (step === 7) addTyped(); if (step < LAST) setStep(step + 1); else finish(); };
+  const go = () => { if (busy) return; setBack(false); if (step === 7) addTyped(); if (step < LAST) setStep(step + 1); else finish(); };
   const addTyped = () => { const v = draft.trim(); if (v && !a.typed.includes(v)) set({ typed: [...a.typed, v] }); setDraft(""); };
 
   return (
@@ -355,12 +369,13 @@ function Assessment({ onChef, onClose }: { onChef: (c: { key: string; name: stri
             <Ic d={PATH.back} px={22} tone={C.mint} w={2.2} />
           </Pressable>
           <View style={s.track}><View style={[s.trackFill, { width: `${Math.round((step / LAST) * 100)}%` as any }]} /></View>
-          {step === 7 ? <View style={{ minWidth: 28 }} /> : <Pressable accessibilityRole="button" onPress={go}><Text style={{ color: C.mint, fontFamily: font.bodyBold, fontSize: 14 }}>Skip</Text></Pressable>}
+          {step === 7 ? <View style={{ minWidth: 28 }} /> : <Pressable accessibilityRole="button" onPress={go} style={TAP}><Text style={{ color: C.mint, fontFamily: font.bodyBold, fontSize: 14 }}>Skip</Text></Pressable>}
         </View>
         <View style={{ gap: 6 }}>
           <Text style={s.eyebrow}>{step} of {LAST} · {m[0]}</Text>
           <Text style={s.h1}>{m[1]}</Text>
-          <Text style={s.sub}>{m[2]}</Text>
+          {!!m[2] && <Text style={s.sub}>{m[2]}</Text>}
+          {back && <Text accessibilityLiveRegion="polite" style={[s.sub, { color: C.mint, fontFamily: font.bodyBold }]}>{step === 7 ? "Welcome back. Please answer these again." : "Welcome back. Your answers are still here."}</Text>}
         </View>
 
         {step === 1 && (
@@ -383,9 +398,9 @@ function Assessment({ onChef, onClose }: { onChef: (c: { key: string; name: stri
 
         {step === 2 && (
           <View style={s.card}>
-            <Days title="Lunch at home" note="Lunch you make and take with you counts too." days={a.lunches} set={(d) => set({ lunches: d })} />
+            <Days title="Lunch, at home or packed" days={a.lunches} set={(d) => set({ lunches: d })} />
             <View style={s.divider} />
-            <Days title="Dinner at home" days={a.evenings} set={(d) => set({ evenings: d })} />
+            <Days title="Dinner" days={a.evenings} set={(d) => set({ evenings: d })} />
           </View>
         )}
 
@@ -396,16 +411,12 @@ function Assessment({ onChef, onClose }: { onChef: (c: { key: string; name: stri
               return (
                 <Pressable key={t.m} accessibilityRole="radio" accessibilityState={{ checked: on }} onPress={() => set({ minutes: t.m })} style={[s.card, { gap: 8, padding: 14, borderWidth: 2, borderColor: on ? C.green : C.white }]}>
                   <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
-                    <View style={{ flex: 1 }}>
-                      <Text style={s.timeBig}>{t.label}</Text>
-                      <Text style={s.muted}>{t.sub}</Text>
-                    </View>
+                    <Text style={[s.timeBig, { flex: 1 }]}>{t.label}</Text>
                     <View style={{ flexDirection: "row" }}>
                       {t.pics.map((k, i) => <Image key={k} source={dish(k)} style={[s.pic, { marginLeft: i ? -12 : 0 }]} accessibilityIgnoresInvertColors />)}
                     </View>
                     <Dot on={on} />
                   </View>
-                  <Text style={[s.muted, { fontSize: 12.5, borderTopWidth: 1, borderTopColor: "#EEF3F0", paddingTop: 7 }]}>{t.dishes}</Text>
                 </Pressable>
               );
             })}
@@ -418,7 +429,6 @@ function Assessment({ onChef, onClose }: { onChef: (c: { key: string; name: stri
                 </Pressable>
               ))}
             </View>
-            <Text style={[s.muted, { fontSize: 13 }]}>Within your time, this sets how ambitious the dishes get.</Text>
           </View>
         )}
 
@@ -453,16 +463,15 @@ function Assessment({ onChef, onClose }: { onChef: (c: { key: string; name: stri
                 );
               })}
             </View>
-            <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", paddingHorizontal: 4, marginTop: 8 }}>
-              <Text style={s.muted}>{a.basics.length} of {BASICS.length} ticked</Text>
-              <Pressable accessibilityRole="button" onPress={() => set({ basics: BASICS.map((b) => b[0]) })}><Text style={s.linkText}>I have all of these</Text></Pressable>
+            <View style={{ flexDirection: "row", justifyContent: "flex-end", alignItems: "center", paddingHorizontal: 4, marginTop: 8 }}>
+              <Pressable accessibilityRole="button" onPress={() => set({ basics: BASICS.map((b) => b[0]) })} style={TAP}><Text style={s.linkText}>I have all of these</Text></Pressable>
             </View>
           </View>
         )}
 
         {step === 6 && (
           <View style={s.grid2}>
-            {CUISINES.map(([k, l, list, pic]) => {
+            {CUISINES.map(([k, l, pic]) => {
               const on = a.cuisines.includes(k);
               return (
                 <Pressable key={k} accessibilityRole="checkbox" accessibilityState={{ checked: on }} accessibilityLabel={l} onPress={() => set({ cuisines: toggle(a.cuisines, k) as string[] })}
@@ -472,7 +481,6 @@ function Assessment({ onChef, onClose }: { onChef: (c: { key: string; name: stri
                   <View style={[s.pill, { backgroundColor: on ? C.mint : "rgba(8,24,16,0.62)" }]}><Text style={[s.pillText, { color: on ? C.forest : C.white }]}>{on ? "Love it" : "+ Add"}</Text></View>
                   <View style={{ position: "absolute", left: 12, right: 10, bottom: 10 }}>
                     <Text style={s.cuisineName}>{l}</Text>
-                    <Text numberOfLines={2} style={s.cuisineList}>{list}</Text>
                   </View>
                 </Pressable>
               );
@@ -503,7 +511,6 @@ function Assessment({ onChef, onClose }: { onChef: (c: { key: string; name: stri
                 ))}
               </View>
             )}
-            <Text style={[s.muted, { fontSize: 13 }]}>Or tick a whole type of food:</Text>
             <View style={s.grid2}>
               {DISLIKES.map(([k, l]) => (
                 <Pressable key={k} accessibilityRole="checkbox" accessibilityState={{ checked: a.dislikes.includes(k) }} onPress={() => set({ dislikes: toggle(a.dislikes, k) as string[] })} style={[s.checkRow, { flexGrow: 1, flexBasis: "45%" }]}>
@@ -519,7 +526,7 @@ function Assessment({ onChef, onClose }: { onChef: (c: { key: string; name: stri
               </View>
             )}
             <View style={s.divider} />
-            <Text style={s.label}>Any allergies or intolerances?</Text>
+            <Text style={s.label}>Allergies or intolerances?</Text>
             <View style={s.segment}>
               {["No", "Yes"].map((l, i) => {
                 const on = allergySaid && (i === 1) === a.allergic;
@@ -530,14 +537,14 @@ function Assessment({ onChef, onClose }: { onChef: (c: { key: string; name: stri
               <View style={{ gap: 8 }}>
                 <TextInput value={allergyText} onChangeText={setAllergyText} accessibilityLabel="What are you allergic to?" placeholder="e.g. peanuts, milk, kiwi" placeholderTextColor={C.faint} maxLength={300} multiline style={[s.input, { height: 76, paddingTop: 12, textAlignVertical: "top" }]} />
                 <Text accessibilityLiveRegion="polite" style={[s.muted, allergy.labels.length > 0 && { color: C.text }]}>
-                  {allergy.labels.length ? <>Pronto will leave out: <Text style={{ fontFamily: font.bodyBold }}>{allergy.labels.join(", ")}</Text></> : "Put a comma between foods."}
+                  {allergy.labels.length ? <>Pronto will leave out: <Text style={{ fontFamily: font.bodyBold }}>{allergy.labels.join(", ")}</Text></> : " "}
                 </Text>
               </View>
             )}
             {healthSet && (
               <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: a.health_consent }} onPress={() => set({ health_consent: !a.health_consent })} style={[s.checkRow, { backgroundColor: C.soft, borderRadius: 14, padding: 10 }]}>
                 <Check on={a.health_consent} />
-                <Text style={[s.checkText, { fontSize: 13.5 }]}>I agree that Tavola keeps my diet and allergies, encrypted, only to leave those foods out of my dishes.</Text>
+                <Text style={[s.checkText, { fontSize: 13.5 }]}>Tavola may keep my diet and allergies, encrypted, only to leave those foods out.</Text>
               </Pressable>
             )}
           </View>
@@ -545,13 +552,13 @@ function Assessment({ onChef, onClose }: { onChef: (c: { key: string; name: stri
 
         {step === 8 && (
           <View style={{ gap: 10 }}>
-            {GOALS.map(([k, l, sub]) => {
+            {GOALS.map(([k, l]) => {
               const on = a.goals.includes(k);
               return (
                 <Pressable key={k} accessibilityRole="checkbox" accessibilityState={{ checked: on }} onPress={() => set({ goals: toggle(a.goals, k, 2) as string[] })}
                   style={[s.card, { flexDirection: "row", alignItems: "center", gap: 12, padding: 14, borderWidth: 2, borderColor: on ? C.green : C.white }]}>
                   <View style={{ width: 42, height: 42, borderRadius: 12, alignItems: "center", justifyContent: "center", backgroundColor: on ? C.green : "#F1F6F2" }}><Ic d={GOAL_ICON[k]} px={22} tone={on ? C.white : C.green} /></View>
-                  <View style={{ flex: 1 }}><Text style={s.goal}>{l}</Text><Text style={s.muted}>{sub}</Text></View>
+                  <View style={{ flex: 1 }}><Text style={s.goal}>{l}</Text></View>
                 </Pressable>
               );
             })}
@@ -567,9 +574,12 @@ function Assessment({ onChef, onClose }: { onChef: (c: { key: string; name: stri
   );
 }
 
+// Small words are easy to miss: 44 high to tap, without moving anything on the screen.
+const TAP = { minWidth: 44, minHeight: 44, marginVertical: -13, alignItems: "flex-end", justifyContent: "center" } as const;
+
 // One meal, its seven days: all empty until tapped.
 const WEEK = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
-function Days({ title, note, days, set }: { title: string; note?: string; days: number[]; set: (d: number[]) => void }) {
+function Days({ title, days, set }: { title: string; days: number[]; set: (d: number[]) => void }) {
   const all = days.length === 7;
   return (
     <View style={{ gap: 10 }}>
@@ -577,7 +587,6 @@ function Days({ title, note, days, set }: { title: string; note?: string; days: 
         <Text style={s.q}>{title}</Text>
         <Pressable accessibilityRole="button" accessibilityLabel={`${title}: ${all ? "clear" : "every day"}`} hitSlop={10} onPress={() => set(all ? [] : [0, 1, 2, 3, 4, 5, 6])}><Text style={s.linkText}>{all ? "Clear" : "Every day"}</Text></Pressable>
       </View>
-      {!!note && <Text style={[s.muted, { marginTop: -6 }]}>{note}</Text>}
       <View style={{ flexDirection: "row", gap: 6, justifyContent: "space-between" }}>
         {WEEK.map((d, i) => {
           const on = days.includes(i);
@@ -589,7 +598,6 @@ function Days({ title, note, days, set }: { title: string; note?: string; days: 
           );
         })}
       </View>
-      <Text style={s.muted}>{days.length} day{days.length === 1 ? "" : "s"} a week</Text>
     </View>
   );
 }
@@ -644,17 +652,16 @@ function ChefPoster({ chef, approved, onDone }: { chef: { key: string; name: str
 
 // ---------------------------------------------------------------- notifications ask (shared)
 // The whole page of design 14, used while waiting for Martin and once after joining with an invite.
-function NotifyAsk({ pill, title, lead, notNow, onDone }: { pill?: string; title: string; lead: string; notNow: string; onDone: () => void }) {
+function NotifyAsk({ pill, title, notNow, onDone }: { pill?: string; title: string; notNow: string; onDone: () => void }) {
   const feed = useFeed();
   const [st, setSt] = useState<State>("hidden");
   const [steps, setSteps] = useState(false);
   useEffect(() => { currentState().then(setSt).catch(() => setSt("hidden")); }, [feed.status]);
-  const reasons: [string, string, string][] = [[PATH.clock, "A heads-up the day before", " a food goes off, never after."], [PATH.pot, "Dinner ideas when you need them", ", from what you have."], [PATH.quiet, "At most 3 a day", ", never at night. Change it any time."]];
+  const reasons: [string, string][] = [[PATH.clock, "Know the day before food goes off"], [PATH.pot, "Dinner ideas from what you have"], [PATH.quiet, "At most 3 a day, never at night"]];
   return (
     <Screen>
       {!!pill && <View style={s.waitPill}><View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: "#F28C38" }} /><Text style={{ fontFamily: font.bodyBold, fontSize: 13, color: C.green }}>{pill}</Text></View>}
       <Text accessibilityRole="header" style={s.h1dark}>{title}</Text>
-      <Text style={s.lead}>{lead}</Text>
       <View style={{ paddingTop: 26, marginTop: 2 }}>
         <View style={{ position: "absolute", left: 14, right: 14, top: 0, height: 64, borderRadius: 18, backgroundColor: "rgba(255,255,255,0.55)" }} />
         <View style={{ position: "absolute", left: 6, right: 6, top: 12, height: 70, borderRadius: 18, backgroundColor: "rgba(255,255,255,0.8)" }} />
@@ -663,15 +670,15 @@ function NotifyAsk({ pill, title, lead, notNow, onDone }: { pill?: string; title
           <View style={{ flex: 1, gap: 2 }}>
             <View style={{ flexDirection: "row", justifyContent: "space-between" }}><Text style={{ color: C.text, fontFamily: font.bodyBold, fontSize: 12 }}>Tavola</Text><Text style={{ color: C.faint, fontFamily: font.body, fontSize: 12 }}>now</Text></View>
             <Text style={{ fontFamily: font.bodyBold, fontSize: 14.5, color: C.text }}>Your spinach goes off tomorrow</Text>
-            <Text style={[s.muted, { fontSize: 13.5 }]}>Spinach and feta omelette tonight? 15 minutes, all from your kitchen.</Text>
+            <Text style={[s.muted, { fontSize: 13.5 }]}>Spinach omelette tonight?</Text>
           </View>
         </View>
       </View>
       <View style={{ gap: 12 }}>
-        {reasons.map(([d, b, r]) => <View key={b} style={{ flexDirection: "row", alignItems: "center", gap: 12 }}><IcBox d={d} /><Text style={{ flex: 1, fontFamily: font.body, fontSize: 15, lineHeight: 20, color: C.text }}><Text style={{ fontFamily: font.bodyBold }}>{b}</Text>{r}</Text></View>)}
+        {reasons.map(([d, b]) => <View key={b} style={{ flexDirection: "row", alignItems: "center", gap: 12 }}><IcBox d={d} /><Text style={{ flex: 1, fontFamily: font.bodyBold, fontSize: 15, lineHeight: 20, color: C.text }}>{b}</Text></View>)}
       </View>
-      {steps && <View style={s.card}><IphoneSteps /></View>}
-      {st === "blocked" && <Text style={s.muted}>Notifications are blocked for Tavola. Allow them for this site in your phone's settings.</Text>}
+      {steps && <Text style={s.todo}>On iPhone, first add Tavola to your Home Screen: Share, then Add to Home Screen.</Text>}
+      {st === "blocked" && <Text style={s.muted}>Notifications are blocked. Allow them in your phone's settings.</Text>}
       {st === "unsupported" && <Text style={s.muted}>This browser can't show notifications. On Android, use Chrome.</Text>}
       <View style={{ flexGrow: 1 }} />
       {st === "on" ? <Text style={[s.todo, { color: C.green }]}>✓ Notifications are on.</Text>
@@ -691,13 +698,13 @@ function Waiting() {
     <Screen>
       <View style={s.waitPill}><View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: "#F28C38" }} /><Text style={{ fontFamily: font.bodyBold, fontSize: 13, color: C.green }}>Waiting for Martin, usually a few hours</Text></View>
       <Text accessibilityRole="header" style={s.h1dark}>You're on the list</Text>
-      <Text style={s.lead}>We'll show it here as soon as you're in. Meanwhile, keep your next supermarket receipt: it's how you fill your kitchen.</Text>
+      <Text style={s.lead}>Keep your next supermarket receipt. You'll need it.</Text>
       <View style={{ flexGrow: 1 }} />
       <Btn kind="green" label={feed.busy ? "Checking…" : "Check now"} disabled={!!feed.busy} onPress={() => feed.refresh().catch(() => {})} />
       <Btn kind="quiet" label="Turn on notifications" onPress={() => setSeen(false)} />
     </Screen>
   );
-  return <NotifyAsk pill="Waiting for Martin, usually a few hours" title="Don't miss the moment you're in" lead="Turn on notifications and we'll tell you straight away. Then they keep your food from going off:" notNow="Not now, I'll check back" onDone={() => setSeen(true)} />;
+  return <NotifyAsk pill="Waiting for Martin, usually a few hours" title="Don't miss the moment you're in" notNow="Not now, I'll check back" onDone={() => setSeen(true)} />;
 }
 
 // ---------------------------------------------------------------- 15. Fill your kitchen (Martin, 23 Dec: receipt first)
@@ -709,7 +716,7 @@ function FillKitchen({ onDone }: { onDone: () => void }) {
   const [ask, setAsk] = useState(true);
   const [st, setSt] = useState<State>("hidden");
   useEffect(() => { currentState().then(setSt).catch(() => {}); }, []);
-  if (ask && st === "offer") return <NotifyAsk title="One tap so nothing goes off" lead="Without notifications Tavola can't warn you in time. Turn them on and Pronto has your back:" notNow="Not now" onDone={() => setAsk(false)} />;
+  if (ask && st === "offer") return <NotifyAsk title="One tap so nothing goes off" notNow="Not now" onDone={() => setAsk(false)} />;
   const go = (to: string) => { onDone(); setTimeout(() => router.navigate(to as any), 50); };
   // No receipt at hand: example foods, then the Kitchen they fill (16).
   async function examples() {
@@ -721,11 +728,8 @@ function FillKitchen({ onDone }: { onDone: () => void }) {
     <Screen>
       <Steps at={1} />
       <Text accessibilityRole="header" style={[s.h1dark, { marginTop: 6 }]}>Let's fill your kitchen</Text>
-      <Text style={s.lead}>Tavola works from your supermarket receipts. One photo and Pronto knows what you bought, when, and how long each food keeps.</Text>
       <View style={[s.card, { borderWidth: 2, borderColor: C.green, gap: 10 }]}>
-        <View style={[s.pill, { position: "relative", top: 0, left: 0, alignSelf: "flex-start", backgroundColor: C.green }]}><Text style={[s.pillText, { color: C.white }]}>The real start</Text></View>
-        <Text style={s.cardTitle}>Your next supermarket receipt</Text>
-        <Text style={s.muted}>Keep it next time you shop and snap it here. Have a recent one in your bag? Snap that now.</Text>
+        <Text style={s.cardTitle}>One photo of a supermarket receipt</Text>
         <Btn kind="green" icon={PATH.camera} label="Snap a receipt" onPress={() => go("/receipt")} style={{ height: 52, marginTop: 4 }} />
       </View>
       <View style={{ flexGrow: 1 }} />
@@ -734,9 +738,7 @@ function FillKitchen({ onDone }: { onDone: () => void }) {
         <Pressable accessibilityRole="button" accessibilityState={{ expanded: false }} onPress={() => setOpen(true)} style={s.tryPill}><Text style={{ fontFamily: font.bodyBold, fontSize: 14, color: C.green }}>No receipt? Try it now</Text><Ic d={PATH.down} px={16} w={2.4} /></Pressable>
       ) : (
         <View style={[s.card, { gap: 8 }]}>
-          <View style={[s.pill, { position: "relative", top: 0, left: 0, alignSelf: "flex-start", backgroundColor: C.leaf }]}><Text style={[s.pillText, { color: C.green }]}>No receipt? Try it now</Text></View>
           <Text style={[s.cardTitle, { fontSize: 18 }]}>Tell Pronto a few foods you have</Text>
-          <Text style={s.muted}>See what Pronto cooks from them. Good for a first try, but typing everything you bought, when, and what's opened gets long, so start for real with your next receipt.</Text>
           <Pressable accessibilityRole="button" onPress={() => go("/pronto")} style={{ height: 40, justifyContent: "center" }}><Text style={s.linkText}>Tell Pronto what's in my fridge →</Text></Pressable>
         </View>
       )}
@@ -793,7 +795,7 @@ function Reveal() {
           ))}
         </View>
       )}
-      <Text style={[s.muted, { fontSize: 13, paddingHorizontal: 4 }]}>Dates are Pronto's estimates until you check the pack. Tap a food to set its real date.</Text>
+      <Text style={[s.muted, { fontSize: 13, paddingHorizontal: 4 }]}>Dates are estimates. Tap a food to set the real one.</Text>
       <View style={{ flexGrow: 1 }} />
       <View accessibilityLiveRegion="polite">{!!(d.busy || d.error) && <Text style={d.busy ? s.todo : [s.error, { textAlign: "center" }]}>{d.busy || d.error}</Text>}</View>
       <Btn kind="green" label={d.busy ? "Finding dishes…" : "What can I cook tonight?"} disabled={!!d.busy} onPress={cook} />
@@ -821,7 +823,7 @@ export function MeetPronto() {
         <View style={{ alignSelf: "center", width: 40, height: 5, borderRadius: 3, backgroundColor: "#E3EAE6" }} />
         <View style={{ flexDirection: "row", gap: 12, alignItems: "center" }}>
           <Image source={require("../../assets/pronto-face.png")} style={{ width: 56, height: 56, borderRadius: 16, backgroundColor: C.leaf }} />
-          <View style={{ flex: 1, gap: 2 }}><Text style={s.cardTitle}>Meet Pronto</Text><Text style={[s.muted, { fontSize: 13.5 }]}>Your kitchen helper. Talk to him like a friend.</Text></View>
+          <View style={{ flex: 1, gap: 2 }}><Text style={s.cardTitle}>Meet Pronto</Text><Text style={[s.muted, { fontSize: 13.5 }]}>Talk to him like a friend.</Text></View>
         </View>
         <View style={{ gap: 6 }}>
           {["I ate the chicken, the rice is half gone", "Something quick with eggs?", "I'm away this weekend"].map((t) => <View key={t} style={s.saying}><Text style={{ fontFamily: font.body, fontSize: 14, color: "#0B4A30" }}>“{t}”</Text></View>)}
@@ -836,9 +838,8 @@ export function MeetPronto() {
 }
 
 // ---------------------------------------------------------------- 17b. Report
-const CASES: [string, string, string][] = [
-  [PATH.food, "A food is wrong or missing", 'It read "milk" but you bought yogurt'], [PATH.date, "A date looks off", "Your spinach says 5 days, it is already wilting"],
-  [PATH.pot, "A dish idea doesn't fit", "It suggested pork, or needs an oven you don't have"], [PATH.warn, "Something isn't working", "A button does nothing, a screen won't load"],
+const CASES: [string, string][] = [
+  [PATH.food, "A food is wrong or missing"], [PATH.date, "A date looks off"], [PATH.pot, "A dish idea doesn't fit"], [PATH.warn, "Something isn't working"],
 ];
 function ReportIntro() {
   const feed = useFeed();
@@ -847,13 +848,12 @@ function ReportIntro() {
     <Screen>
       <View style={[s.card, { width: 56, height: 56, borderRadius: 18, padding: 0, alignItems: "center", justifyContent: "center" }]}><Ic d={PATH.flag} px={28} /></View>
       <Text accessibilityRole="header" style={[s.h1dark, { marginTop: 6 }]}>Pronto got something wrong? Tell us</Text>
-      <Text style={s.lead}>Tavola is new and still learning. Report sends what you saw straight to the Tavola team, and we usually fix it overnight.</Text>
+      <Text style={s.lead}>We usually fix it overnight.</Text>
       <View style={[s.card, { paddingVertical: 6, paddingHorizontal: 16, gap: 0 }]}>
-        <Text style={{ fontFamily: font.bodyBold, fontSize: 13, color: C.muted, paddingTop: 10, paddingBottom: 6 }}>Use Report when</Text>
-        {CASES.map(([d, t, eg]) => <View key={t} style={s.soonRow}><IcBox d={d} /><View style={{ flex: 1, gap: 2 }}><Text style={{ fontFamily: font.bodyBold, fontSize: 15, color: C.text }}>{t}</Text><Text style={[s.muted, { fontSize: 13 }]}>{eg}</Text></View></View>)}
+        {CASES.map(([d, t]) => <View key={t} style={s.soonRow}><IcBox d={d} /><View style={{ flex: 1, gap: 2 }}><Text style={{ fontFamily: font.bodyBold, fontSize: 15, color: C.text }}>{t}</Text></View></View>)}
       </View>
       <View style={{ flexDirection: "row", alignItems: "center", gap: 12, borderRadius: 16, backgroundColor: C.leaf, paddingVertical: 12, paddingHorizontal: 14 }}>
-        <Ic d={PATH.menu} w={2.2} /><Text style={{ flex: 1, fontFamily: font.body, fontSize: 14, lineHeight: 20, color: "#0B4A30" }}>Find <Text style={{ fontFamily: font.bodyBold }}>Report</Text> in the menu any time. It takes about 10 seconds.</Text>
+        <Ic d={PATH.menu} w={2.2} /><Text style={{ flex: 1, fontFamily: font.body, fontSize: 14, lineHeight: 20, color: "#0B4A30" }}>Find <Text style={{ fontFamily: font.bodyBold }}>Report</Text> in the menu any time.</Text>
       </View>
       <View style={{ flexGrow: 1 }} />
       <Btn kind="green" label="Got it, let's cook" onPress={done} />
@@ -902,7 +902,6 @@ const s = StyleSheet.create({
   soonRow: { flexDirection: "row", alignItems: "center", gap: 10, minHeight: 62, borderTopWidth: 1, borderTopColor: "#EEF3F0", paddingVertical: 6 },
   sheet: { position: "absolute", left: 0, right: 0, bottom: 0, zIndex: 60, backgroundColor: C.white, borderTopLeftRadius: 28, borderTopRightRadius: 28, paddingTop: 10, paddingHorizontal: 20, paddingBottom: 24, shadowColor: "#0B4A30", shadowOpacity: 0.18, shadowRadius: 30, shadowOffset: { width: 0, height: -10 } },
   saying: { alignSelf: "flex-start", maxWidth: "92%", borderRadius: 16, borderBottomLeftRadius: 4, backgroundColor: C.leaf, paddingVertical: 8, paddingHorizontal: 12 },
-  helpAsk: { fontFamily: font.bodyBold, fontSize: 15, color: C.white },
   helpPick: { minHeight: 50, borderRadius: 14, borderWidth: 1.5, borderColor: "#4B6B59", flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 14 },
   helpDot: { width: 24, height: 24, borderRadius: 12, borderWidth: 2, borderColor: C.mint, alignItems: "center", justifyContent: "center" },
   todo: { fontFamily: font.bodyBold, fontSize: 14, color: C.text, textAlign: "center" },

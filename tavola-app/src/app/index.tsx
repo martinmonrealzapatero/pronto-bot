@@ -10,30 +10,17 @@ import { router, useFocusEffect } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { call, SignedOut, supabase } from "../lib/api";
 import { quickStart, useFeed } from "../lib/feed";
-import { Ask, lastAskFor, useCook, useDishes } from "../lib/dishes";
+import { canTellCooked, thanksFor } from "../lib/cooked";
+import { Ask, cookSession, lastAskFor, nothingNew, useCook, useDishes } from "../lib/dishes";
 import { moodPhoto, useOpening } from "../lib/home-photos";
 import { FoodPic } from "../lib/kitchen";
+import { lateNight, nextMeals } from "../lib/next-meals";
 import { Avatar, Busy, T, ring, ringRound } from "../lib/ui";
 import { dishImages } from "../lib/DishPicture";
 import { DateAsk, waitAsks, WaitDates } from "../lib/WaitDates";
 import { RateMeal } from "../lib/RateMeal";
 import { color, font, radius, size, space, web } from "../lib/theme";
 
-// The next meals you cook, from your settings (Martin, 25 Nov): with lunch
-// and dinner, before 16:30 that's lunch today, tonight and lunch tomorrow;
-// from 16:30, tonight, lunch tomorrow and dinner tomorrow. Dinner only: tonight
-// and tomorrow night (from 21:00, tomorrow night first).
-function nextMeals(meals: string | undefined, now = new Date()): [Ask["when"], string][] {
-  const m = now.getHours() * 60 + now.getMinutes();
-  // After midnight (until 5:00) today's meals are, to the person, tomorrow's
-  // (Martin, 17 Dec: "lunch today" at 00:18 felt wrong). Same meals, honest names.
-  if (lateNight(now)) {
-    return meals === "dinner_only" ? [["tonight", "Tomorrow\nnight"]] : [["lunch_today", "Lunch\ntomorrow"], ["tonight", "Dinner\ntomorrow"]];
-  }
-  if (meals === "dinner_only") return m >= 21 * 60 ? [["tomorrow", "Tomorrow\nnight"]] : [["tonight", "Tonight"], ["tomorrow", "Tomorrow\nnight"]];
-  if (m < 16 * 60 + 30) return [["lunch_today", "Lunch\ntoday"], ["tonight", "Tonight"], ["lunch", "Lunch\ntomorrow"]];
-  return [["tonight", "Tonight"], ["lunch", "Lunch\ntomorrow"], ["tomorrow", "Dinner\ntomorrow"]];
-}
 const QUESTION: Record<Ask["when"], string> = {
   lunch_today: "What do you feel like for lunch today?",
   tonight: "What do you feel like eating tonight?",
@@ -42,7 +29,6 @@ const QUESTION: Record<Ask["when"], string> = {
 };
 const IDEAS = ["Something warm", "No oven", "High protein", "Under 20 min"];
 
-const lateNight = (now = new Date()) => now.getHours() < 5;
 // After midnight it's still the evening for the person.
 const LATE_QUESTION: Partial<Record<Ask["when"], string>> = {
   lunch_today: "What do you fancy for lunch tomorrow?",
@@ -67,6 +53,13 @@ export default function Home() {
   const [mood, setMood] = useState<Ask["mood"]>(last?.mood ?? "any");
   const [text, setText] = useState(last?.text ?? "");
 
+  // "I cooked it" under today's dish, for whoever cooked without the step-by-step mode.
+  const [thanks, setThanks] = useState("");
+  const cookedIt = () => {
+    const foods = d.dishes?.options.find((o) => o.n === d.dishes?.chosen)?.uses.map((u) => u.name) ?? [];
+    d.finish("cooked").then(() => setThanks(thanksFor("cooked", foods))).catch(() => {});
+  };
+
   // Loading failed (no connection): the old welcome screen, not a spinner forever.
   const [failed, setFailed] = useState(false);
   useEffect(() => {
@@ -75,20 +68,21 @@ export default function Home() {
   useFocusEffect(useCallback(() => {
     feed.loadKitchen().catch(() => {});
     d.load().catch(() => {});
+    return () => setThanks("");
   }, []));
 
   // Until the server answers, last visit's "approved" lets Home show at once.
   const approved = feed.status === "approved" || (!feed.status && !!quickStart);
   const items = feed.kitchen ?? [];
   // "Use first": what goes off soonest, as small pictures under the question.
-  const soon = items.filter((i) => i.storage !== "freezer" && i.days_left !== null && i.days_left >= 0 && i.days_left <= 3)
+  const soon = items.filter((i) => !i.avoid && i.storage !== "freezer" && i.days_left !== null && i.days_left >= 0 && i.days_left <= 3)
     .sort((a, b) => a.days_left! - b.days_left!).slice(0, 3);
   const session = useCook();
   const ready = !!d.dishes?.options?.length && d.dishes.outcome !== "cooked";
   // The photo is tonight's top idea when there is one, with its name and time
   // on a label (Martin, 24 Nov, like the Marriott app); otherwise a new photo each visit.
   // No dish chosen yet: each opening shows the next idea, so the photo is new too (Martin, 28 Dec).
-  const top = ready ? d.dishes!.options[d.dishes!.chosen ? d.dishes!.chosen - 1 : opens % d.dishes!.options.length] ?? d.dishes!.options[0] : null;
+  const top = ready ? d.dishes!.options.find((o) => o.n === d.dishes!.chosen) ?? d.dishes!.options[opens % d.dishes!.options.length] ?? d.dishes!.options[0] : null;
   // The same photo as on the ideas screen (Martin, 26 Dec), in the clear top part of the screen: those
   // photos are square, so filling the whole screen would blow them up.
   const [ownFailed, setOwnFailed] = useState<{ title: string; n: number } | null>(null);
@@ -106,19 +100,22 @@ export default function Home() {
   const go = async () => {
     if (busy) return;
     // An empty kitchen has no dishes: straight to the screen that says how to fill it.
-    if (feed.kitchen !== null && items.length === 0) return router.navigate("/dishes");
+    // Foods typed under "My way" can fill it, so those go on.
+    if (feed.kitchen !== null && items.length === 0 && !(custom && text.trim())) return router.navigate("/dishes");
     // Pilot measurement: the request, how long until results, and leaving early.
     const job = newId(); const t0 = Date.now();
+    let answered = false; // an empty list answers at once: no waiting screen after that
     track("dishes_requested", { job, attempt: "first" });
     let over = false; // questions that arrive after the dishes stay away
     waitAsks().then((foods) => {
       if (!over && foods.length && !waitOpen.current) { waitOpen.current = true; setWait({ foods, ready: false, error: "" }); }
     }).catch(() => {});
     try {
-      await d.ask({ when, mood, ...(custom && text.trim() ? { text: text.trim() } : {}) });
-      over = true;
+      await d.ask({ when, mood, ...(custom && text.trim() ? { text: text.trim() } : {}) }).finally(() => { over = true; });
       track("dishes_results_viewed", { job, elapsed_ms: Date.now() - t0, outcome: "ready" });
-      if (waitOpen.current) setWait((w) => (w ? { ...w, ready: true } : w));
+      // No new dishes: straight to the ideas screen, which says why. Never "Your dishes are ready".
+      if (nothingNew()) { closeWait(); router.navigate("/dishes"); }
+      else if (waitOpen.current) setWait((w) => (w ? { ...w, ready: true } : w));
       else router.navigate("/dishes");
     } catch (e: any) {
       over = true;
@@ -167,8 +164,14 @@ export default function Home() {
       <ScrollView style={{ flex: 1 }} contentContainerStyle={{ flexGrow: 1 }} keyboardShouldPersistTaps="handled" bounces={false}>
         <View style={[s.top, { paddingTop: insets.top + space(4) }]}>
           <Text style={s.brand}>Tavola</Text>
-          <Pressable accessibilityRole="button" accessibilityLabel="Ask Pronto" onPress={() => router.navigate("/pronto")}
-            style={({ focused }: any) => [ringRound(focused)]}><Avatar size={44} /></Pressable>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: space(2.5) }}>
+            <Pressable accessibilityRole="button" accessibilityLabel="Add a receipt" onPress={() => router.navigate("/receipt")}
+              style={({ pressed, focused }: any) => [s.receipt, pressed && { opacity: 0.85 }, ringRound(focused)]}>
+              <Text style={s.receiptPlus} importantForAccessibility="no">+</Text><Text style={s.receiptText}>Receipt</Text>
+            </Pressable>
+            <Pressable accessibilityRole="button" accessibilityLabel="Ask Pronto" onPress={() => router.navigate("/pronto")}
+              style={({ focused }: any) => [ringRound(focused)]}><Avatar size={44} /></Pressable>
+          </View>
         </View>
         {soon.length > 0 && (
           <Pressable accessibilityRole="button" accessibilityLabel={`Use first: ${soon.map((i) => i.name).join(", ")}. Opens your kitchen.`}
@@ -196,11 +199,18 @@ export default function Home() {
               style={({ focused }: any) => [s.readyCard, ring(focused)]}>
               <View style={{ flex: 1 }}>
                 <Text style={s.readyTitle}>{cooking ? `Back to cooking · step ${session!.step + 1} of ${session!.steps}` : d.dishes!.chosen ? "Your dish for today" : `${d.dishes!.options.length} ideas ready from your kitchen`}</Text>
-                <Text style={s.readySub} numberOfLines={1}>{d.dishes!.chosen ? d.dishes!.options[d.dishes!.chosen - 1]?.title : d.dishes!.options.map((o) => o.title).join(" · ")}</Text>
+                <Text style={s.readySub} numberOfLines={1}>{d.dishes!.chosen ? d.dishes!.options.find((o) => o.n === d.dishes!.chosen)?.title : d.dishes!.options.map((o) => o.title).join(" · ")}</Text>
               </View>
               <Text style={s.readyArrow}>›</Text>
             </Pressable>
           )}
+          {ready && !busy && canTellCooked(d.dishes) && (
+            <Pressable accessibilityRole="button" accessibilityHint="Pronto marks these foods as used" onPress={cookedIt}
+              style={({ pressed, focused }: any) => [s.cookedIt, pressed && { opacity: 0.75 }, ringRound(focused)]}>
+              <Text style={s.cookedItText}>✓  I cooked it</Text>
+            </Pressable>
+          )}
+          {!!thanks && !busy && <View style={s.readyCard} accessibilityLiveRegion="polite"><Text style={[s.readySub, { flex: 1, fontSize: size.s, lineHeight: 21 }]}>{thanks}</Text></View>}
 
           <View style={s.panel}>
             <View style={s.seg} accessibilityRole="radiogroup" accessibilityLabel="When">
@@ -230,7 +240,7 @@ export default function Home() {
               <View style={{ gap: space(2) }}>
                 <Text style={s.label} nativeID="feel">Tell Pronto what you feel like</Text>
                 <TextInput value={text} onChangeText={setText} multiline maxLength={300} accessibilityLabelledBy="feel" accessibilityLabel="Tell Pronto what you feel like"
-                  placeholder="e.g. tired, something warm, no oven, ready in 20 min" placeholderTextColor={color.faint} style={s.input} />
+                  placeholder="e.g. tired, something warm, no oven, for 3 people" placeholderTextColor={color.faint} style={s.input} />
                 <View style={s.ideas}>
                   {IDEAS.map((t) => (
                     <Pressable key={t} accessibilityRole="button" accessibilityLabel={`Add: ${t}`}
@@ -252,22 +262,31 @@ export default function Home() {
             )}
             {!!d.error && <T kind="small" style={{ color: color.danger }}>{d.error}</T>}
             {items.length === 0 && feed.kitchen !== null && (
-              <T kind="small" style={{ textAlign: "center" }}>Your kitchen is empty: add a receipt in Kitchen first.</T>
+              <Pressable accessibilityRole="button" accessibilityLabel="Your kitchen is empty. Add your first receipt" onPress={() => router.navigate("/receipt")}
+                style={({ pressed, focused }: any) => [s.emptyLine, pressed && { opacity: 0.8 }, ring(focused)]}>
+                <Text style={s.emptyText}>Your kitchen is empty. <Text style={{ fontFamily: font.bodyBold, color: color.mint }}>Add a receipt  ›</Text></Text>
+              </Pressable>
             )}
           </View>
         </View>
       </ScrollView>
       {/* How was your last meal? Never on top of the tour, loading dishes or a meal being cooked. */}
-      <RateMeal ready={feed.status === "approved" && !feed.tour && !busy && !wait && !cooking} />
+      <RateMeal ready={feed.status === "approved" && !feed.tour && !busy && !wait && !(cooking && session?.timers.some((t) => t.endsAt))} cooking={cooking}
+        onAnswer={() => { cookSession.end(); d.load().catch(() => {}); feed.loadKitchen().catch(() => {}); }} />
       <Modal visible={!!wait} animationType="slide" onRequestClose={closeWait}>
         {wait && <WaitDates foods={wait.foods} ready={wait.ready} error={wait.error}
-          onSeeDishes={() => { closeWait(); router.navigate("/dishes"); }} onClose={closeWait} />}
+          onSeeDishes={() => { track("feature_used", { feature: "wait_screen", result: "dishes" }); closeWait(); router.navigate("/dishes"); }} onClose={closeWait} />}
       </Modal>
     </View>
   );
 }
 
 const s = StyleSheet.create({
+  receipt: { minHeight: 44, borderRadius: 22, paddingLeft: 12, paddingRight: 16, flexDirection: "row", alignItems: "center", gap: 6, backgroundColor: "#FFFFFF" },
+  receiptPlus: { fontFamily: font.bodyBold, fontSize: 20, lineHeight: 24, color: "#0F2A1D" },
+  receiptText: { fontFamily: font.bodyBold, fontSize: 15, color: "#0F2A1D" },
+  emptyLine: { minHeight: 44, alignItems: "center", justifyContent: "center" },
+  emptyText: { fontFamily: font.body, fontSize: size.s, color: color.muted, textAlign: "center" },
   // On a phone build (no CSS gradient), a plain shade keeps the white text readable.
   // Explicit size: on the web the photo otherwise takes its own pixel size
   // (1080 × 2340) and shows only a blown-up corner (the bug Martin saw, 24 Nov).
@@ -289,6 +308,8 @@ const s = StyleSheet.create({
   hello: { fontFamily: font.bodyBold, fontSize: size.s, color: "rgba(255,255,255,0.9)", paddingHorizontal: space(1) },
   question: { fontFamily: font.display, fontSize: 32, lineHeight: 37, color: "#FFFFFF", letterSpacing: -0.8, paddingHorizontal: space(1), textShadowColor: "rgba(0,0,0,0.35)", textShadowRadius: 12 },
   readyCard: { flexDirection: "row", alignItems: "center", gap: space(3), backgroundColor: color.leaf, borderRadius: radius.l, paddingVertical: space(3), paddingHorizontal: space(4) },
+  cookedIt: { alignSelf: "flex-start", minHeight: 44, justifyContent: "center", paddingHorizontal: space(4), borderRadius: radius.pill, borderWidth: 1.5, borderColor: "rgba(255,255,255,0.7)" },
+  cookedItText: { fontFamily: font.bodyBold, fontSize: size.s, color: "#FFFFFF" },
   readyTitle: { fontFamily: font.bodyBold, fontSize: size.s, color: "#0B4A30" },
   readySub: { fontFamily: font.body, fontSize: size.xs, color: "#0B4A30", marginTop: 2 },
   readyArrow: { fontFamily: font.bodyBold, fontSize: 26, color: "#0B4A30" },

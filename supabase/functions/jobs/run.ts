@@ -5,6 +5,7 @@
 // - Codes unused after 7 days: the participant row is deleted.
 // - Receipt photo references are deleted after 48 hours; a failed reading is retried once.
 // - Technical rows are purged.
+import { toldAbout } from "../_shared/cook-ask.ts";
 import { appCleanup, processAuthDeletions } from "../_shared/app-channel.ts";
 import { sql } from "../_shared/db.ts";
 import { sendMessage } from "../_shared/telegram.ts";
@@ -12,7 +13,7 @@ import { logError } from "../_shared/log.ts";
 import { logEvent } from "../_shared/events.ts";
 import { formLink } from "../_shared/participants.ts";
 import { T } from "../_shared/texts.ts";
-import { keepOneCopy, processReceipt } from "../_shared/receipt-flow.ts";
+import { giveUpReceipt, keepOneCopy, processReceipt } from "../_shared/receipt-flow.ts";
 import { inQuietHours, localMinutes } from "../_shared/time.ts";
 import { confirmCooked, sendIdeas } from "../_shared/meals.ts";
 import { checkSpending, isPaused } from "../_shared/owner.ts";
@@ -108,6 +109,19 @@ export async function runJobs(only: string | null = null) {
       if (await each("lone half", () => processReceipt(l, l.receipt_id, { secondTry: true, loneHalf: true }))) done.retried++;
     }
 
+    // The one retry below ended without a word (the server stopped it half-way): say it didn't work.
+    const lost: any[] = await sql`
+      select r.id as receipt_id, p.id, p.telegram_chat_id
+      from receipts r join participants p on p.id = r.participant_id
+      where r.status = 'received' and r.telegram_file_id is not null
+        and not exists (select 1 from conversation_state cs where cs.related_receipt_id = r.id)
+        and exists (
+          select 1 from events e
+          where e.participant_id = p.id and e.event = 'receipt_retry' and e.props->>'receipt' = r.id::text
+            and e.at < now() - interval '10 minutes')
+        and (${only}::uuid is null or p.id = ${only})`;
+    for (const l of paused ? [] : lost) await each("receipt given up", () => giveUpReceipt(l, l.receipt_id, "last_try"));
+
     // A receipt that couldn't be read because the AI service was down is
     // tried once more, between 10 minutes and 48 hours after it arrived.
     const stuck: any[] = await sql`
@@ -122,15 +136,25 @@ export async function runJobs(only: string | null = null) {
         and (${only}::uuid is null or p.id = ${only})`;
     for (const s of paused ? [] : stuck) {
       await logEvent(s.id, "receipt_retry", { receipt: s.receipt_id });
-      if (await each("receipt retry", () => processReceipt(s, s.receipt_id))) done.retried++;
+      if (await each("receipt retry", () => processReceipt(s, s.receipt_id, { lastTry: true }))) done.retried++;
     }
 
-    // A planned meal with no [Cooked] or [Back] after 12 hours counts as cooked.
+    // A planned meal with no [Cooked] or [Back] after 12 hours counts as cooked, once the day it was
+    // for is over: a dish picked tonight for tomorrow isn't eaten by the morning (27 Dec).
     const planned = await sql`
-      select id, participant_id from suggestions
+      select id, participant_id, slot, options, tapped_option, tapped_at,
+        coalesce((select time_zone from participants p where p.id = participant_id), 'Europe/Rome') as tz,
+        coalesce(meal_on, (tapped_at at time zone coalesce((select time_zone from participants p where p.id = participant_id), 'Europe/Rome'))::date)::text as day
+      from suggestions
       where outcome = 'planned' and tapped_at < now() - interval '12 hours'
+        and (meal_on is null or meal_on < (select (now() at time zone coalesce(p.time_zone, 'Europe/Rome'))::date from participants p where p.id = participant_id))
         and (${only}::uuid is null or participant_id = ${only})`;
     for (const m of planned) {
+      // They already said in the chat what they made that day: no guess on top of it.
+      if (await toldAbout(m.participant_id, m.tz, m as any).catch(() => false)) {
+        await sql`update suggestions set outcome = 'other' where id = ${m.id} and outcome = 'planned'`;
+        continue;
+      }
       if (await each("assume cooked", () => confirmCooked(m.participant_id, m.id, true))) done.assumedCooked++;
     }
 

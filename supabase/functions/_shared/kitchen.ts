@@ -131,9 +131,11 @@ export async function keepLowRisk(itemId: string, tz: string): Promise<boolean> 
   if (!row) return false;
   const lowRisk = ["bread", "fruit_veg_hardy"].includes(row.food_group) ||
     (row.food_group === "dairy" && /parmesan|parmigiano|grana|pecorino|hard cheese|cheddar|emmental/i.test(row.name ?? ""));
-  if (!lowRisk || row.shelf_life_source === "pack_date") return false;
-  await sql`update items set est_use_by = (now() at time zone ${tz})::date + 2 where id = ${itemId} and est_use_by < (now() at time zone ${tz})::date`;
-  return true;
+  if (!lowRisk || ["pack_date", "date_asked"].includes(row.shelf_life_source)) return false;
+  // Never one 5 or more days past: it was folded under "Probably gone", and stays out of dinners.
+  const [row2] = await sql`update items set est_use_by = (now() at time zone ${tz})::date + 2 where id = ${itemId} and est_use_by < (now() at time zone ${tz})::date
+    and est_use_by > (now() at time zone ${tz})::date - 5 returning id`;
+  return !!row2;
 }
 
 // [Undo] under "marked as gone": back to what it was, within 30 minutes.

@@ -7,6 +7,7 @@ import { useEffect, useState } from "react";
 import { call, FeedItem } from "./api";
 import { useFeed } from "./feed";
 import { Kind, kindsFor } from "./dish-kind";
+import { whyEmpty } from "./why-empty";
 
 // cards: the same steps laid out for Cook with me (21 Dec); older recipes have none.
 export type StepCard = { title: string; uses: string[]; parts: { place: string; heat: string; text: string }[] };
@@ -19,9 +20,11 @@ export type Dish = {
   role?: "use" | "fast" | "new" | null; role_food?: string | null; role_days?: number | null;
   uses: { name: string; icon: string | null; group?: string }[];
   to_buy: { item: string; why: string }[];
+  ask?: { id: string; name: string } | null; // a food for it Pronto isn't sure you still have (26 Dec)
   recipe: Recipe | null;
 };
 export type Dishes = {
+  limited?: boolean; // the request named something to leave out
   id: string; slot: "lunch" | "dinner"; servings: number; outcome: string | null; chosen: number | null;
   ideas_msg: number | null; recipe_msg: number | null; options: Dish[];
   starter?: boolean; // only the notification's dish so far: two more are made when the ideas open
@@ -44,6 +47,16 @@ let lastAsk: Ask | null = null;
 // A line from Pronto above these dishes (plain food when someone isn't well). Not kept.
 let tip: string | null = null;
 export const lastAskFor = () => lastAsk;
+// The words sent with the ideas on screen. If they named something to leave out (the server says so:
+// limited), they go along with every new round. Kept in memory only, never on the phone.
+let sentWords = "";
+// Typed dates that have passed: expiry date, or the day they bought it? (27 Dec)
+export type DateWhich = { id: string; name: string; date: string; msg: number };
+let dateAsks: DateWhich[] = [];
+export const wordsKept = () => (current?.limited ? sentWords : "");
+// Set when the last ask brought no new dishes: the reason, shown on the ideas screen. Not kept.
+let emptyWhy: string | null = null;
+export const nothingNew = () => emptyWhy !== null;
 // Two more dishes next to the notification's one (Martin, 24 Dec): asked once, while that dish
 // is already on screen.
 let completing: Promise<void> | null = null;
@@ -62,13 +75,18 @@ export function useDishes() {
 
   const load = async (ask?: Ask) => {
     if (ask && !ask.more && !ask.nudge) lastAsk = { ...ask };
+    const words = ask ? String((ask as { text?: string }).text ?? "") : null;
+    if (ask) emptyWhy = null;
     setError("");
     setBusy(ask?.nudge && nudge?.length ? `Pronto is finding dishes with your ${nudge.join(" and ")}… about 20 seconds.`
       : ask ? "Pronto is choosing dishes from your kitchen… about 20 seconds." : "");
     try {
-      const out = await call<{ dishes: Dishes; feed?: FeedItem[]; tip?: string | null; nudge?: string[] | null }>("dishes", ask ? { ask } : {});
+      const out = await call<{ dishes: Dishes; feed?: FeedItem[]; tip?: string | null; nudge?: string[] | null; date_asks?: DateWhich[] }>("dishes", ask ? { ask } : {});
+      if (ask) emptyWhy = whyEmpty(current, out.dishes, out.feed);
       current = out.dishes;
+      if (words !== null) sentWords = words;
       nudge = out.nudge ?? null;
+      dateAsks = out.date_asks ?? [];
       if (ask) tip = out.tip ?? null;
       loaded = true;
       emit();
@@ -93,12 +111,25 @@ export function useDishes() {
   return {
     dishes: current,
     tip,
+    emptyWhy,
     loaded,
     busy: busy || "",
     error,
     load,
     ask: (a: Ask) => load(a),
     // From its notification: dishes with the foods it named, or whatever is already there.
+    dateAsks,
+    // The same buttons as in the chat; what Pronto answers shows above the dishes.
+    answerDate: async (a: DateWhich, expiry: boolean) => {
+      setBusy("One moment…"); setError("");
+      try {
+        await tap(a.msg, `dq:${a.id}:${expiry ? "e" : "b"}`);
+        track("feature_used", { feature: "date_meaning", result: expiry ? "expiry" : "purchase" });
+        const said = expiry ? `Okay, ${a.date} is the expiry date of the ${a.name}.` : `Okay, Pronto counts from the day you bought the ${a.name}.`;
+        if (current?.options.length) tip = said; else emptyWhy = said;
+        emit(); feed.loadKitchen().catch(() => {});
+      } catch (e: any) { setError(e?.message ?? "Something went wrong. Try again."); } finally { setBusy(""); }
+    },
     nudgeFoods: () => nudge,
     openNudge: () => load({ when: "tonight", mood: "any", nudge: true }),
     completing: !!completing,
@@ -112,10 +143,35 @@ export function useDishes() {
         .finally(() => { completing = null; emit(); });
       emit();
     },
+    // "Still have the bulgur?" on an idea. No: Pronto takes it off the list and puts another dish
+    // in the place of each one that needed it.
+    stillHave: async (dish: Dish, have: boolean) => {
+      if (!current || !dish.ask) return;
+      const name = dish.ask.name;
+      if (!have) setBusy("Finding you another dish…");
+      setError("");
+      try {
+        const out = await call<{ how: string }>("dish_have", { id: current.id, n: dish.n, item: dish.ask.id, have });
+        await load();
+        tip = have ? null : out.how === "none" ? `Okay, no ${name}. I found nothing to replace that dish.` : `Okay, no ${name}. Here's something else.`;
+        emit();
+        if (!have) { feed.loadKitchen().catch(() => {}); feed.refresh().catch(() => {}); }
+      } catch (e: any) { setError(e?.message ?? "Something went wrong. Try again."); throw e; } finally { setBusy(""); }
+    },
     // Choosing a dish: Pronto plans it and writes its recipe (kept with the idea).
     choose: (d: Dish) => current && (current.chosen === d.n && d.recipe ? Promise.resolve() : (setBusy("Writing the recipe…"), tap(current.ideas_msg, `s:${current.id}:${d.n}`).finally(() => setBusy("")))),
-    cooked: () => current && tap(current.recipe_msg, `k:${current.id}:cooked`),
-    notToday: () => current && tap(current.recipe_msg, `k:${current.id}:back`),
+    // "I cooked it" or "Not today", the same from every screen: Pronto is told, the cooking session
+    // (and its "Back to cooking" line) ends, and the kitchen is looked up again.
+    finish: async (outcome: "cooked" | "later") => {
+      if (!current) return;
+      setBusy("Telling Pronto…");
+      try {
+        await tap(current.recipe_msg, `k:${current.id}:${outcome === "cooked" ? "cooked" : "back"}`);
+        track("cook_completed", { outcome });
+        cookSession.end();
+        feed.loadKitchen().catch(() => {});
+      } finally { setBusy(""); }
+    },
   };
 }
 

@@ -11,7 +11,8 @@ import { useEffect, useRef, useState } from "react";
 import { Image, ImageSourcePropType, Platform, Pressable, StyleSheet, Text, View } from "react-native";
 import { Item } from "./api";
 import { INGREDIENT_PHOTOS } from "./ingredient-photos";
-import { Spot, spot } from "./food";
+import { flavour, Spot, spot } from "./food";
+import { Gone, SwipeRow } from "./SwipeRow";
 import { sectionPhoto } from "./tile-photos";
 import { madeKey, typeKey } from "./type-photo";
 import { ring, ringRound } from "./ui";
@@ -345,6 +346,42 @@ export function CheckDoneBar({ summary, onBack, onClose }: { summary: string; on
   );
 }
 
+// "Probably gone" (Martin, 26 Dec): food well past its date, folded away by itself. One tap on
+// "Still have it" brings a food back; "All gone" clears the rest (they stay a day in Recently gone).
+export function ProbablyGone({ foods, busy, onHave, onAll }: { foods: Item[]; busy: boolean; onHave: (i: Item) => void; onAll: () => void }) {
+  const [open, setOpen] = useState(false);
+  if (!foods.length) return null;
+  const ago = (i: Item) => { const n = -(i.days_left ?? 0); return `Its date passed ${n} days ago`; };
+  return (
+    <View style={s.goneWrap}>
+      <Pressable accessibilityRole="button" accessibilityState={{ expanded: open }} onPress={() => setOpen(!open)}
+        style={({ focused }: any) => [s.goneHead, ring(focused)]}>
+        <Text style={s.goneTitle}>{`Probably gone · ${foods.length}`}</Text>
+        <Text style={[s.goneChev, open && { transform: [{ rotate: "90deg" }] }]} importantForAccessibility="no">›</Text>
+      </Pressable>
+      {open && soonest(foods).map((i) => (
+        <View key={i.id} style={s.goneRow}>
+          <View style={{ opacity: 0.75 }}><FoodPic item={i} px={36} r={10} /></View>
+          <View style={{ flex: 1 }}>
+            <Text style={s.goneName} numberOfLines={1}>{i.name}</Text>
+            <Text style={s.goneWhen}>{ago(i)}</Text>
+          </View>
+          <Pressable accessibilityRole="button" accessibilityLabel={`Still have the ${i.name.toLowerCase()}`} disabled={busy} onPress={() => onHave(i)}
+            style={({ focused }: any) => [{ minHeight: 44, justifyContent: "center", paddingLeft: space(2) }, ring(focused)]}>
+            <Text style={s.goneBack}>Still have it</Text>
+          </Pressable>
+        </View>
+      ))}
+      {open && (
+        <Pressable accessibilityRole="button" accessibilityLabel={foods.length === 1 ? "It's gone" : `All ${foods.length} are gone`} disabled={busy} onPress={onAll}
+          style={({ pressed, focused }: any) => [s.allGone, pressed && { opacity: 0.8 }, ring(focused)]}>
+          <Text style={s.allGoneText}>{foods.length === 1 ? "It's gone" : `All ${foods.length} are gone`}</Text>
+        </Pressable>
+      )}
+    </View>
+  );
+}
+
 // "Recently gone" (Martin, 15 Dec): one folded line at the very bottom of Kitchen.
 export type GoneFood = { id: string; name: string; group: string; icon: string | null; gone_at: string };
 export function RecentlyGone({ foods, onBack }: { foods: GoneFood[]; onBack: (f: GoneFood) => void }) {
@@ -396,7 +433,7 @@ export function Switch({ view, soonN, onPick }: { view: View3; soonN: number; on
 }
 
 // Sections: photo boxes, 2 per row; the open one as a card on top.
-export function Sections({ groups, open, onToggle, onFood }: { groups: { sec: Section; items: Item[] }[]; open: Spot | null; onToggle: (k: Spot | null) => void; onFood: (i: Item) => void }) {
+export function Sections({ groups, open, onToggle, onFood, onGone }: { onGone: (i: Item, what: Gone) => Promise<unknown>; groups: { sec: Section; items: Item[] }[]; open: Spot | null; onToggle: (k: Spot | null) => void; onFood: (i: Item) => void }) {
   const cur = groups.find((g) => g.sec.key === open) ?? null;
   const rest = groups.filter((g) => g !== cur);
   return (
@@ -415,8 +452,14 @@ export function Sections({ groups, open, onToggle, onFood }: { groups: { sec: Se
               <Text style={s.closeX}>✕</Text>
             </Pressable>
           </View>
-          <View style={{ paddingHorizontal: space(4), paddingTop: space(1), paddingBottom: space(1.5) }}>
-            {soonest(cur.items).map((i) => <FoodRow key={i.id} item={i} sub={i.packs > 1 && i.units == null ? `${i.packs} packs` : undefined} onOpen={() => onFood(i)} />)}
+          <View style={{ paddingTop: space(1), paddingBottom: space(1.5) }}>
+            {soonest(cur.items).map((i, n) => (
+              <SwipeRow key={i.id} item={i} tint={cur.sec.tint} hint={n === 0} onGone={(what) => onGone(i, what)}>
+                <View style={{ paddingHorizontal: space(4) }}>
+                  <FoodRow item={i} sub={i.packs > 1 && i.units == null ? `${i.packs} packs` : undefined} onOpen={() => onFood(i)} />
+                </View>
+              </SwipeRow>
+            ))}
           </View>
         </View>
       )}
@@ -453,7 +496,7 @@ const DAYS: { d: number; label: string; node: string; tint: string; text: string
   { d: 2, label: "In 2 days", node: "#E8A33D", tint: "#FFF0D2", text: "#8A5300" },
   { d: 3, label: "In 3 days", node: "#D4A13A", tint: "#FFF7E4", text: "#8A5300" },
 ];
-export function Timeline({ soon, past, onFood, empty }: { soon: Item[]; past: Item[]; onFood: (i: Item) => void; empty: React.ReactNode }) {
+export function Timeline({ soon, past, onFood, onGone, empty }: { onGone: (i: Item, what: Gone) => Promise<unknown>; soon: Item[]; past: Item[]; onFood: (i: Item) => void; empty: React.ReactNode }) {
   const stops = [
     ...(past.length ? [{ d: -1, label: "Check these", node: "#9B2C14", tint: "#FBD5C9", text: "#9B2C14", items: soonest(past) }] : []),
     ...DAYS.map((x) => ({ ...x, items: soonest(soon.filter((i) => i.days_left === x.d)) })),
@@ -471,7 +514,8 @@ export function Timeline({ soon, past, onFood, empty }: { soon: Item[]; past: It
               const t = tagOf(i);
               const sec = SECTION[spot(i)];
               return (
-                <Pressable key={i.id} accessibilityRole="button" accessibilityLabel={`${i.name}, ${sec.short}, ${qty(i)} left`} onPress={() => onFood(i)}
+                <SwipeRow key={i.id} item={i} tint={x.tint} corner={18} onGone={(what) => onGone(i, what)}>
+                <Pressable accessibilityRole="button" accessibilityLabel={`${i.name}, ${sec.short}, ${qty(i)} left`} onPress={() => onFood(i)}
                   style={({ pressed, focused }: any) => [s.dayCard, { backgroundColor: x.tint }, pressed && { opacity: 0.8 }, ring(focused)]}>
                   <FoodPic item={i} px={54} r={15} />
                   <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
@@ -480,6 +524,7 @@ export function Timeline({ soon, past, onFood, empty }: { soon: Item[]; past: It
                   </View>
                   <View style={s.qty}><Text style={s.qtyText}>{qty(i)}</Text></View>
                 </Pressable>
+                </SwipeRow>
               );
             })}
           </View>
@@ -576,6 +621,8 @@ const s = StyleSheet.create({
   ansHaveWas: { borderWidth: 2.5, borderColor: "#0B4A30" },
   doneBar: { flexDirection: "row", alignItems: "center", height: 48, borderRadius: 22, backgroundColor: "#E4F4EA", paddingHorizontal: 2 },
   doneBarText: { flex: 1, fontFamily: font.body, fontSize: 14, color: "#0B4A30" },
+  allGone: { minHeight: 48, borderRadius: 14, marginTop: space(2), marginBottom: space(3), backgroundColor: "#DCEFE3", alignItems: "center", justifyContent: "center" },
+  allGoneText: { fontFamily: font.bodyBold, fontSize: 15, color: "#0B4A30" },
   goneWrap: { marginTop: space(6), borderTopWidth: 1, borderTopColor: color.edge },
   goneHead: { minHeight: 52, flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: space(1) },
   goneTitle: { fontFamily: font.bodyBold, fontSize: 14, color: "#3E4B44" },

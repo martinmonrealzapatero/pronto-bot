@@ -808,6 +808,8 @@ export function typedAllergies(saved: string): string[] {
   }
   return [...out];
 }
+// The allergens whose food is named in a text, whatever is said about it.
+export const allergensIn = (text: string): string[] => [...new Set(TYPED_ALLERGY.flatMap(([re, keys]) => re.test(text.toLowerCase()) ? keys : []))];
 // "severe strawberry allergy", "allergia alle fragole": the food itself is what's blocked.
 export const withoutAllergyWords = (saved: string) => saved
   .replace(/\(.*?\)/g, " ").replace(/\b(?:severe|serious|mild|strong|grave|forte)\b(?=[^,;]*(?:ll?[eé]rg|intoll?eran))/gi, " ")

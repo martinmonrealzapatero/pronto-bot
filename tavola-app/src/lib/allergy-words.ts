@@ -32,7 +32,7 @@ function apart(a: string, b: string): number {
 const corrected = (w: string) => (w.length < 5 ? null : SPELL.find((k) => k[0] === w[0] && apart(w, k) <= (w.length >= 8 ? 2 : 1)) ?? null);
 
 // Words that name no food by themselves.
-const NOT_FOOD = /^(?:all?[eé]rg\w*|intoll?eran\w*|disease|severe\w*|serious\w*|mild\w*|strong\w*|very|really|slightly|products?|free|raw|cooked|fresh|dried|and|or|the|any|all|every|most|some|kind|kinds|type|types|of|to|from|in|with|my|me|am|im|i['’]?m|i|have|an?|la|el|los|las|le|il|gli|al|alla|alle|agli|ai|di|de|del|fruits?|fruta|frutta|seeds?|oil|juice|sauce|red|green|white|black|yellow|sweet|also|mainly|only|please|foods?)$/i;
+const NOT_FOOD = /^(?:all?[eé]rg\w*|intoll?eran\w*|disease|severe\w*|serious\w*|mild\w*|strong\w*|very|really|slightly|products?|free|raw|cooked|fresh|dried|and|or|the|any|all|every|most|some|kind|kinds|type|types|of|to|from|in|with|my|me|am|im|i['’]?m|i|have|an?|la|el|los|las|le|il|gli|al|alla|alle|agli|ai|di|de|del|fruits?|fruta|frutta|seeds?|oil|juice|sauce|red|green|white|black|yellow|sweet|also|mainly|only|please|foods?|mum|mom|son|daughter|partner|has|had|got|not|eat|can['’]?t|cannot)$/i;
 const NONE = /^(?:none|no|nope|nothing|nada|niente|nessuna?|n a)$/i;
 const MOST = 20; // how many the server keeps
 const cap = (x: string) => x[0].toUpperCase() + x.slice(1);

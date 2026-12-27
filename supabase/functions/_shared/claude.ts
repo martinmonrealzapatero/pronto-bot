@@ -80,6 +80,7 @@ export async function askJson<T>(opts: {
   effort: "low" | "medium" | "high";
   maxTokens: number;
   participantId: string | null;
+  onCut?: () => void; // the answer was longer than maxTokens, so asking the same again won't help
   role?: "pronto" | "harness"; // harness = the simulator's own helpers (test planner, judge, simulated person)
 }): Promise<T | null> {
   const isSonnet = opts.model.startsWith("claude-sonnet");
@@ -121,6 +122,7 @@ export async function askJson<T>(opts: {
   // Spending warnings straight away, not only at the next background run.
   await import("./owner.ts").then((o) => o.checkSpending()).catch(() => {});
 
+  if (res.stop_reason === "max_tokens") opts.onCut?.();
   if (res.stop_reason === "refusal" || res.stop_reason === "max_tokens") return null;
   const text = (res.content ?? []).filter((b: any) => b.type === "text").map((b: any) => b.text).join("");
   try {

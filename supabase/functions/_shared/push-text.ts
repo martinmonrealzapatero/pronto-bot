@@ -64,8 +64,8 @@ export function expiryPush(foods: string[]): Push {
 
 export function streakPush(days: number, risk: string): Push {
   return risk === "reset"
-    ? { kind: "streak", title: `Your ${days}-day streak ends tonight 🔥`, body: "One change to your kitchen keeps it. Takes 10 seconds.", url: "/fridge" }
-    : { kind: "streak", title: `A freeze saved your ${days}-day streak`, body: "Update your kitchen today so you keep it.", url: "/fridge" };
+    ? { kind: "streak", title: "Update your fridge for today", body: `Takes 10 seconds and saves your ${days}-day streak 🔥`, url: "/fridge" }
+    : { kind: "streak", title: "Update your fridge for today", body: `Takes 10 seconds and keeps your ${days}-day streak. A freeze covered yesterday.`, url: "/fridge" };
 }
 
 // Reports or ideas the person sent that are now fixed or done. Only called when there is at least one.

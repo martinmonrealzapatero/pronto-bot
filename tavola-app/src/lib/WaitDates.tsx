@@ -39,9 +39,10 @@ const TASTE_PHOTO: Record<string, string> = { repeat: "bibimbap", meat: "paella"
 
 const lower = (n: string) => n.charAt(0).toLowerCase() + n.slice(1);
 
-export function WaitDates({ job = "dishes", about, foods, ready, error, onSeeDishes, onClose }: {
+// note: Pronto answered, but not with the list it was asked for (its own words, not an error).
+export function WaitDates({ job = "dishes", about, foods, ready, error, note, onSeeDishes, onClose }: {
   about?: string[] | null; // the foods a notification named: the loading line says so
-  job?: "dishes" | "receipt"; foods: DateAsk[]; ready: boolean; error: string; onSeeDishes: () => void; onClose: () => void;
+  job?: "dishes" | "receipt"; foods: DateAsk[]; ready: boolean; error: string; note?: string; onSeeDishes: () => void; onClose: () => void;
 }) {
   const [i, setI] = useState(0);
   const [picked, setPicked] = useState<string | null>(null);
@@ -95,9 +96,9 @@ export function WaitDates({ job = "dishes", about, foods, ready, error, onSeeDis
             <Text style={s.readyText}>{receipt ? "Your receipt is read" : "Your dishes are ready"}</Text>
             <View style={s.readyArrow}><Text style={s.readyArrowText}>→</Text></View>
           </Pressable>
-        ) : error ? (
+        ) : error || note ? (
           <View style={{ gap: space(2) }}>
-            <Text style={[s.loadText, { color: color.danger }]}>{error}</Text>
+            <Text style={[s.loadText, note ? { fontSize: 15, lineHeight: 21 } : { color: color.danger }]}>{note || error}</Text>
             <Pressable accessibilityRole="button" onPress={onClose} style={({ focused }: any) => [{ minHeight: 44, justifyContent: "center" }, ring(focused)]}>
               <Text style={s.link}>Back</Text>
             </Pressable>
@@ -108,7 +109,7 @@ export function WaitDates({ job = "dishes", about, foods, ready, error, onSeeDis
               <Text style={[s.loadText, { flexShrink: 1 }]}>{`${receipt ? "Pronto is reading your receipt" : about?.length ? `Pronto is finding dishes with your ${about.join(" and ")}` : "Pronto is cooking up ideas"} · ${pct}%`}</Text>
               {!done && (
                 <Pressable accessibilityRole="button" onPress={() => { foods.slice(i).forEach((f) => track("kitchen_prompt_skipped", { channel, topic: f.kind ?? "date", item: f.id, mode: "skip_all" })); if (receipt) onClose(); else setSkipped(true); }} style={({ focused }: any) => [{ minHeight: 44, justifyContent: "center" }, ring(focused)]}>
-                  <Text style={s.skip}>Skip all</Text>
+                  <Text style={s.skip}>Just wait</Text>
                 </Pressable>
               )}
             </View>
@@ -153,7 +154,7 @@ export function WaitDates({ job = "dishes", about, foods, ready, error, onSeeDis
                   {options.map((o) => {
                     const on = look === o.v;
                     return (
-                      <Pressable key={o.v} accessibilityRole="radio" accessibilityState={{ checked: on }} onPress={() => setLook(o.v)}
+                      <Pressable key={o.v} accessibilityRole="radio" accessibilityState={{ checked: on }} aria-checked={on} onPress={() => setLook(o.v)}
                         style={({ focused }: any) => [s.opt, on && s.optOn, ring(focused)]}>
                         <View style={[s.radio, on && s.radioOn]}>{on && <View style={s.radioDot} />}</View>
                         <Text style={s.optText}>{o.label}</Text>
@@ -190,7 +191,7 @@ export function WaitDates({ job = "dishes", about, foods, ready, error, onSeeDis
             <View style={s.doneTick}><Text style={s.doneTickText}>✓</Text></View>
             <Text style={s.doneTitle}>{saved === 0 ? "No problem" : allTaste ? "Got it, thanks" : anyLook ? (saved === 1 ? "1 food checked" : `${saved} foods checked`) : saved === 1 ? "1 date saved" : `${saved} dates saved`}</Text>
             <Text style={s.doneLine}>{saved === 0 ? (allTaste ? "Pronto learns your taste as you cook." : "Pronto keeps its guesses for now.") : allTaste ? "Your next dishes will follow your taste." : anyLook ? "Pronto plans with what you told it from now on. It counts for your streak." : "Pronto plans with the real dates from now on. It counts for your streak."}</Text>
-            {receipt && !ready && !error && (
+            {receipt && !ready && !error && !note && (
               <Pressable accessibilityRole="button" onPress={onClose} style={({ focused }: any) => [{ minHeight: 44, justifyContent: "center" }, ring(focused)]}>
                 <Text style={s.link}>Back to the app while it reads</Text>
               </Pressable>

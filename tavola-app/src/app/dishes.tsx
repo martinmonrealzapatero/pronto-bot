@@ -6,11 +6,13 @@ import { useCallback, useEffect, useState } from "react";
 import { Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { router, useFocusEffect } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Dish, lastAskFor, useDishes } from "../lib/dishes";
+import { Dish, lastAskFor, wordsKept, useDishes } from "../lib/dishes";
 import { useFeed } from "../lib/feed";
+import { DateWhichCard } from "../lib/DateWhichCard";
 import { takeArrival } from "../lib/arrival";
 import { DateAsk, waitAsks, WaitDates } from "../lib/WaitDates";
 import { DishPicture } from "../lib/DishPicture";
+import { StillHave } from "../lib/StillHave";
 import { track } from "../lib/track";
 import { Action, Busy, T, ring } from "../lib/ui";
 import { color, font, size, space, web } from "../lib/theme";
@@ -59,6 +61,7 @@ export default function Dishes() {
   useFocusEffect(useCallback(() => {
     // The app builds this screen twice while it starts: only the one on show may ask.
     let here = true;
+    if (!feed.kitchen) feed.loadKitchen().catch(() => {});
     d.load().then(() => { if (here && takeArrival() === "ideas" && d.nudgeFoods()?.length) return fromFoods(true); })
       .catch(() => {}).finally(() => { if (here) setFresh(true); });
     return () => { here = false; setFresh(false); };
@@ -75,8 +78,11 @@ export default function Dishes() {
   // A new round for the same meal: the ideas on screen are never shown again.
   const more = (mode: "new" | "tweak") => {
     const last = lastAskFor();
+    const wish = wordsKept() || (last?.mood === "custom" ? (last.text ?? "").trim() : "");
     const ask = { when: last?.when ?? (d.dishes?.slot === "lunch" ? "lunch_today" : "tonight"), mood: "any", more: true,
-      ...(mode === "tweak" ? { chips, text: words.trim() } : {}) } as const;
+      // What they wrote on Home, or anything to leave out named in Tweak, still counts ("no nuts, my
+      // guest is allergic"), with the new words after it (27 Dec).
+      ...(mode === "tweak" ? { chips } : {}), text: [wish, mode === "tweak" ? words.trim() : ""].filter(Boolean).join(". ") } as const;
     track("ideas_more", { mode, chips: mode === "tweak" ? chips.length : 0, typed: mode === "tweak" && !!words.trim() });
     setTweak(false); setChips([]); setWords("");
     d.ask(ask as any).catch(() => {});
@@ -103,17 +109,29 @@ export default function Dishes() {
           {!!d.busy && <View style={s.note}><Busy label={d.busy} on="cream" /></View>}
           {!!d.error && <View style={[s.note, { gap: space(4) }]}><T style={{ color: color.danger }}>{d.error}</T>{retry && !d.busy && <Action kind="strong" label="Try again" onPress={() => fromFoods()} />}</View>}
           {!!d.tip && !d.busy && <View style={s.note}><T kind="small">{d.tip}</T></View>}
-          {d.loaded && fresh && !list.length && !d.busy && !retry && (
+          {d.loaded && !d.busy && !!d.dateAsks.length && <View style={{ marginBottom: space(3) }}><DateWhichCard /></View>}
+          {d.loaded && fresh && !list.length && !d.busy && !retry && !d.dateAsks.length && (
             <View style={[s.note, { gap: space(4), alignItems: "center" }]}>
-              <T style={{ textAlign: "center" }}>{bare ? "Your kitchen is empty, so there's nothing to cook from yet." : "No ideas yet today. Tell Pronto what you feel like on Home."}</T>
-              {bare ? (
+              {d.emptyWhy || bare || !feed.kitchen?.length ? (
                 <>
-                  <Action kind="strong" label="Add a receipt" onPress={() => router.navigate("/receipt")} />
-                  <Action kind="plain" label="No receipt? Try an example kitchen" disabled={!!feed.busy} onPress={() => { feed.exampleKitchen().then(() => router.navigate("/")).catch(() => {}); }} />
+                  <T style={{ textAlign: "center" }}>{d.emptyWhy ?? (bare ? "Your kitchen is empty, so there's nothing to cook from yet." : "No ideas yet today.")}</T>
+                  <View style={{ alignSelf: "stretch", gap: space(3) }}>
+                    <Action kind="strong" label="Add a receipt" onPress={() => router.navigate("/receipt")} />
+                    <Action label="Tell Pronto what I have" onPress={() => router.navigate("/pronto")} />
+                    {bare && <Action kind="plain" label="No receipt? Try an example kitchen" disabled={!!feed.busy} onPress={() => { feed.exampleKitchen().then(() => router.navigate("/")).catch(() => {}); }} />}
+                    {!!feed.kitchen?.length && <Action label="Check my kitchen" onPress={() => router.navigate("/fridge")} />}
+                  </View>
                 </>
-              ) : <Action kind="strong" label="Back to Home" onPress={() => router.navigate("/")} />}
+              ) : (
+                <>
+                  <T style={{ textAlign: "center" }}>No ideas yet today. Tell Pronto what you feel like on Home.</T>
+                  <Action kind="strong" label="Back to Home" onPress={() => router.navigate("/")} />
+                </>
+              )}
             </View>
           )}
+          {/* Asked for new ones and none came: the ones from before stay, with the reason. */}
+          {!!list.length && !!d.emptyWhy && !d.busy && <View style={s.note}><T kind="small">{d.emptyWhy}</T></View>}
 
           {!!hero && !d.busy && (
             <View style={{ gap: space(3) }}>
@@ -143,6 +161,9 @@ export default function Dishes() {
                   </Pressable>
                 ))}
               </View>
+
+              {/* One question at a time, about the first dish that has one. */}
+              {!d.dishes?.chosen && !starter && (() => { const q = [hero, ...rest].find((o) => o.ask); return q ? <StillHave key={q.ask!.id} dish={q} named /> : null; })()}
 
               {starter && (
                 <View style={s.pair} accessibilityLiveRegion="polite">

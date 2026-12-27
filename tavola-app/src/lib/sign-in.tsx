@@ -36,26 +36,27 @@ function Welcome({ onNext }: { onNext: () => void }) {
           <View style={s.invited}><Ic d={PATH.tick} px={14} tone={C.forest} w={2.4} /><Text style={{ fontFamily: font.bodyBold, fontSize: 13, color: C.forest }}>Martin invited you</Text></View>
         )}
         <Text accessibilityRole="header" style={s.hero}>Dinner,{"\n"}decided.</Text>
-        <Text style={{ fontFamily: font.body, fontSize: 17, lineHeight: 25, color: C.sub, marginTop: 14 }}>Snap your receipt. Tavola knows what's in your kitchen and suggests dishes you'd enjoy tonight.</Text>
+        <Text style={{ fontFamily: font.body, fontSize: 17, lineHeight: 25, color: C.sub, marginTop: 14 }}>Snap your receipt. See what to cook.</Text>
         <Btn kind="mint" label="Get started" onPress={onNext} style={{ marginTop: 28 }} />
-        <Text style={{ fontFamily: font.body, fontSize: 13, color: "#A9C4B4", textAlign: "center", marginTop: 12 }}>Pilot runs until 15 February · about 3 minutes to set up</Text>
+        <Text style={{ fontFamily: font.body, fontSize: 13, color: "#A9C4B4", textAlign: "center", marginTop: 12 }}>About 3 minutes to set up</Text>
       </View>
     </ScrollView>
   );
 }
 
 // ---------------------------------------------------------------- 2. Add to Home Screen
-const WHY: [string, string, string][] = [
-  [PATH.bell, "Reminders before food goes off", "iPhone only lets Home Screen apps send notifications."],
-  [PATH.full, "Opens like a real app", "One tap, full screen, no hunting for a browser tab."],
-  [PATH.lock, "Sign in only once", "Do it now and you sign in inside the app, then stay in."],
+const WHY: [string, string][] = [
+  [PATH.bell, "Reminders before food goes off"],
+  [PATH.full, "Opens like a real app"],
+  [PATH.lock, "Sign in only once"],
 ];
 function Install({ onNext }: { onNext: () => void }) {
   const [done, setDone] = useState(false);
   const B = ({ children }: { children: ReactNode }) => <Text style={{ fontFamily: font.bodyBold }}>{children}</Text>;
   const how: [ReactNode, string][] = [
-    [<>Tap <B>Share</B> at the bottom of Safari</>, PATH.share],
-    [<>Scroll down, tap <B>Add to Home Screen</B></>, PATH.add],
+    // Newer Safari hides Share in a menu: ⋯ (iOS 26) or the lines next to the address (iOS 27).
+    [<>Tap <B>Share</B>{"\n"}<Text style={{ fontSize: 13.5, color: C.muted }}>Hidden? Look in the ⋯ or ☰ menu.</Text></>, PATH.share],
+    [<>Tap <B>Add to Home Screen</B></>, PATH.add],
     [<>Open <B>Tavola</B> from your Home Screen</>, PATH.phone],
   ];
   return (
@@ -67,10 +68,10 @@ function Install({ onNext }: { onNext: () => void }) {
             <Image source={{ uri: "/icons/icon-192.png" }} style={{ width: 68, height: 68, borderRadius: 15, borderWidth: 1.5, borderColor: "rgba(159,224,184,0.45)" }} accessibilityLabel="Tavola app icon" />
             <Text accessibilityRole="header" style={[s.title, { flex: 1, fontSize: 28, lineHeight: 31 }]}>Put Tavola on your Home Screen</Text>
           </View>
-          {WHY.map(([d, t, x]) => (
-            <View key={t} style={{ flexDirection: "row", gap: 14 }}>
+          {WHY.map(([d, t]) => (
+            <View key={t} style={{ flexDirection: "row", alignItems: "center", gap: 14 }}>
               <IcBox d={d} dark />
-              <View style={{ flex: 1, gap: 2 }}><Text style={{ fontFamily: font.bodyBold, fontSize: 15, color: "#F3F7F1" }}>{t}</Text><Text style={{ fontFamily: font.body, fontSize: 14, lineHeight: 19, color: C.sub }}>{x}</Text></View>
+              <Text style={{ flex: 1, fontFamily: font.bodyBold, fontSize: 15, color: "#F3F7F1" }}>{t}</Text>
             </View>
           ))}
         </View>
@@ -84,7 +85,7 @@ function Install({ onNext }: { onNext: () => void }) {
           </View>
         ))}
         <View style={{ flexGrow: 1, minHeight: 10 }} />
-        <View accessibilityLiveRegion="polite">{done && <Text style={{ fontFamily: font.bodyBold, fontSize: 15, lineHeight: 21, color: C.text, textAlign: "center" }}>Great. Now close Safari and open Tavola from your Home Screen to sign in there.</Text>}</View>
+        <View accessibilityLiveRegion="polite">{done && <Text style={{ fontFamily: font.bodyBold, fontSize: 15, lineHeight: 21, color: C.text, textAlign: "center" }}>Now open Tavola from your Home Screen.</Text>}</View>
         {!done && <Btn label="Done, it's on my Home Screen" onPress={() => setDone(true)} />}
         <Btn kind="quiet" label="Stay in the browser for now" onPress={onNext} />
       </View>
@@ -140,29 +141,19 @@ function Email() {
 
   return (
     <ScrollView style={{ flex: 1, backgroundColor: C.page }} contentContainerStyle={{ flexGrow: 1 }} keyboardShouldPersistTaps="handled">
-      <View style={{ position: "absolute", left: 0, right: 0, top: 0, height: 250, backgroundColor: C.forest, borderBottomLeftRadius: 36, borderBottomRightRadius: 36 }} />
+      <View style={{ position: "absolute", left: 0, right: 0, top: 0, height: sent ? 220 : 200, backgroundColor: C.forest, borderBottomLeftRadius: 36, borderBottomRightRadius: 36 }} />
       <View style={[s.column, { gap: 14, paddingBottom: 24 }]}>
         <Head n={2} />
         <Text accessibilityRole="header" style={s.title}>{sent ? "Check your inbox" : isNew ? "Nice to meet you" : "Welcome back"}</Text>
-        <Text style={{ fontFamily: font.body, fontSize: 15, lineHeight: 22, color: C.sub }}>
-          {sent ? `We sent a 6-digit code to ${email.trim()}. It can take a minute.` : isNew ? "Tell us who you are, then sign in with your email." : "Sign in with the email you joined with."}
-        </Text>
+        {sent && <Text style={{ fontFamily: font.body, fontSize: 15, lineHeight: 22, color: C.sub }}>Your code is on its way to {email.trim()}</Text>}
         <View style={[s.card, { gap: 12, padding: 18, marginTop: 4 }]}>
           {!sent ? (
             <>
               {isNew && (
                 <>
                   <Field label="Your name"><TextInput style={s.input} value={name} onChangeText={setName} autoComplete="name" placeholder="e.g. Giulia" placeholderTextColor={C.faint} accessibilityLabel="Your name" maxLength={60} /></Field>
-                  <Field label="Where you're from" hint="So some of your dishes come from home.">
-                    <View>
-                      <select value={country} onChange={(e: any) => setCountry(e.target.value)} aria-label="Where you're from"
-                        style={{ width: "100%", height: 50, boxSizing: "border-box", borderRadius: 14, border: "1.5px solid #CBD6D0", padding: "0 40px 0 14px", fontFamily: font.body, fontSize: 16, color: country ? C.text : C.faint, background: "#FFFFFF", appearance: "none", WebkitAppearance: "none" } as any}>
-                        <option value="">Pick your country</option>
-                        {COUNTRIES.map((c) => <option key={c} value={c}>{c}</option>)}
-                        <option value="Somewhere else">Somewhere else</option>
-                      </select>
-                      <View pointerEvents="none" style={{ position: "absolute", right: 14, top: 16 }}><Ic d={PATH.down} px={18} tone={C.muted} w={2.2} /></View>
-                    </View>
+                  <Field label="Where you're from">
+                    <CountryBox value={country} onPick={setCountry} />
                   </Field>
                 </>
               )}
@@ -185,18 +176,46 @@ function Email() {
             </>
           )}
           {!!error && <Text accessibilityLiveRegion="polite" style={{ fontFamily: font.body, fontSize: 14, lineHeight: 20, color: "#B42318" }}>{error}</Text>}
-          <Text style={{ fontFamily: font.body, fontSize: 12.5, lineHeight: 18, color: C.faint }}>No password to remember. We use your email only to sign you in and, if you want, for a weekly reminder.</Text>
         </View>
       </View>
     </ScrollView>
   );
 }
-function Field({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
+// Type a few letters, tap your country (Martin, 28 Dec: nicer than a long list).
+const ALSO: Record<string, string> = { uk: "United Kingdom", england: "United Kingdom", scotland: "United Kingdom", wales: "United Kingdom", "great britain": "United Kingdom", usa: "United States", us: "United States", america: "United States", holland: "Netherlands", uae: "United Arab Emirates", dubai: "United Arab Emirates", "czech republic": "Czechia", korea: "South Korea", italia: "Italy", "españa": "Spain", deutschland: "Germany" };
+const plain = (x: string) => x.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
+function CountryBox({ value, onPick }: { value: string; onPick: (c: string) => void }) {
+  const [text, setText] = useState(value);
+  const q = plain(text);
+  const found = !q || value ? [] : [...new Set([
+    ...Object.entries(ALSO).filter(([k]) => plain(k).startsWith(q)).map(([, c]) => c).filter(() => q.length > 1),
+    ...COUNTRIES.filter((c) => plain(c).startsWith(q)), ...COUNTRIES.filter((c) => plain(c).includes(` ${q}`)),
+  ])].slice(0, 4);
+  const pick = (c: string) => { setText(c); onPick(c); };
+  const type = (v: string) => { setText(v); const exact = COUNTRIES.find((c) => plain(c) === plain(v)); onPick(exact ?? ""); };
+  return (
+    <View style={{ gap: 6 }}>
+      <View>
+        <TextInput style={[s.input, { paddingRight: 40 }]} value={text} onChangeText={type} placeholder="Type your country" placeholderTextColor={C.faint} autoCorrect={false} autoComplete="off" accessibilityLabel="Where you're from" onSubmitEditing={() => { if (found.length) pick(found[0]); }} />
+        {!!value && <View pointerEvents="none" style={{ position: "absolute", right: 14, top: 16 }}><Ic d={PATH.tick} px={18} w={2.6} /></View>}
+      </View>
+      {!!q && !value && (
+        <View style={{ borderRadius: 14, borderWidth: 1.5, borderColor: "#CBD6D0", overflow: "hidden" }}>
+          {[...found, ...(found.length < 3 ? ["Somewhere else"] : [])].map((c, i) => (
+            <Pressable key={c} accessibilityRole="button" onPress={() => pick(c)} style={({ pressed }) => ({ minHeight: 46, justifyContent: "center", paddingHorizontal: 14, borderTopWidth: i ? 1 : 0, borderTopColor: "#EEF3F0", backgroundColor: pressed ? C.leaf : C.white })}>
+              <Text style={{ fontFamily: font.body, fontSize: 16, color: c === "Somewhere else" ? C.muted : C.text }}>{c}</Text>
+            </Pressable>
+          ))}
+        </View>
+      )}
+    </View>
+  );
+}
+function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
     <View style={{ gap: 6 }}>
       <Text style={{ fontFamily: font.bodyBold, fontSize: 13, color: C.muted }}>{label}</Text>
       {children}
-      {!!hint && <Text style={{ fontFamily: font.body, fontSize: 12.5, color: C.faint }}>{hint}</Text>}
     </View>
   );
 }

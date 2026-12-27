@@ -94,9 +94,9 @@ export async function silenceTap(p: any, chatId: number, data: string) {
 // test as the ideas use (meals.ts), without the allergy filter.
 export async function hasFoodToCook(pid: string, tz: string): Promise<boolean> {
   const rows = await sql`
-    select i.id from items i join receipts r on r.id = i.receipt_id
-    where i.participant_id = ${pid} and i.status <> 'gone' and i.storage <> 'freezer' and r.status <> 'needs_review'
-      and (i.est_use_by is null or i.est_use_by >= (now() at time zone ${tz})::date or i.food_group in ('pantry', 'drink'))`;
+    select i.id from items i left join receipts r on r.id = i.receipt_id
+    where i.participant_id = ${pid} and i.status <> 'gone' and i.storage <> 'freezer' and r.status is distinct from 'needs_review'
+      and (i.est_use_by is null or i.est_use_by >= (now() at time zone ${tz})::date or i.food_group in ('pantry', 'drink')) and i.shelf_life_source is distinct from 'date_asked'`;
   if (!rows.length) return false;
   // Foods Pronto thinks are probably gone don't count (belief.ts).
   const b = await beliefs(pid);

@@ -285,6 +285,7 @@ async function contentBlocks(refs: FileRef[]): Promise<unknown[] | null> {
 export type ReadResult =
   | { kind: "gone" }
   | { kind: "failed" }
+  | { kind: "too_long" } // the answer didn't fit: the same request would fail again
   | { kind: "ok"; extraction: Extraction };
 
 // Reads the receipt. With a correction, Claude also gets the previous list
@@ -303,6 +304,9 @@ export async function readReceipt(
     : refs.length > 1
     ? "Read this receipt. The photos show its two halves, top first; lines in the overlap appear once."
     : "Read this receipt.";
+  // No second pass for a long receipt: one full answer (16,000 tokens) already takes about as long
+  // as the server allows for a request (150 seconds), so two more would not fit.
+  let cut = false;
   const extraction = await askJson<Extraction>({
     purpose: "receipt_read",
     model: main,
@@ -312,11 +316,12 @@ export async function readReceipt(
     effort: s.receipt_effort,
     maxTokens: 16000,
     participantId,
+    onCut: () => { cut = true; },
   }).catch((e) => {
     logError("receipt read", e);
     return null;
   });
-  if (!extraction) return { kind: "failed" };
+  if (!extraction) return { kind: cut ? "too_long" : "failed" };
 
   // If the lines don't add up, one short follow-up asks Claude to find the
   // misread price, using the same image. Rare, so it costs little.

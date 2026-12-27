@@ -18,6 +18,7 @@ import { Tour } from "../lib/Tour";
 import { FirstFoodsWatch, MeetPronto, Onboarding, captureInvite, useOnboarding } from "../lib/Onboarding";
 import { useFirstWin } from "../lib/first-run";
 import { StreakBar, StreakCelebration } from "../lib/Streak";
+import { rateIsOpen } from "../lib/RateMeal";
 import { useCook, timeLeft } from "../lib/dishes";
 import { showReadNote } from "../lib/reading";
 import { DateAsk, WaitDates } from "../lib/WaitDates";
@@ -142,16 +143,17 @@ const s = StyleSheet.create({
 function ReadNote() {
   const feed = useFeed();
   const path = usePathname();
-  const done = feed.reading?.state === "done";
+  const read = feed.reading?.state === "done";
+  const done = read || feed.reading?.state === "other";
   useEffect(() => { if (done && path === "/pronto") feed.readingSeen(); }, [done, path]);
   if (!showReadNote(feed.reading, path)) return null;
   return (
     <View style={s.wrap}>
-      <Pressable accessibilityRole="button" accessibilityLabel="Your receipt is read. See the list"
+      <Pressable accessibilityRole="button" accessibilityLabel={read ? "Your receipt is read. See the list" : "Pronto wrote about your receipt. See it"}
         onPress={() => router.navigate("/receipt")}
         style={({ focused }: any) => [s.note, ringRound(focused)]}>
-        <Text style={s.noteText}>Your receipt is read.</Text>
-        <Text style={[s.noteText, { fontFamily: font.bodyBold }]}>See the list →</Text>
+        <Text style={s.noteText}>{read ? "Your receipt is read." : "Pronto wrote about your receipt."}</Text>
+        <Text style={[s.noteText, { fontFamily: font.bodyBold }]}>{read ? "See the list →" : "See it →"}</Text>
       </Pressable>
     </View>
   );
@@ -176,6 +178,7 @@ function ReceiptAsks() {
   return (
     <Modal visible animationType="slide" onRequestClose={close}>
       <WaitDates job="receipt" foods={foods} ready={state === "done"} error={state === "failed" ? "That receipt didn't go through. Go back to try again." : ""}
+        note={state === "other" ? feed.reading?.why : undefined}
         onSeeDishes={() => { close(); if (path !== "/receipt" && path !== "/pronto") router.navigate("/receipt"); }} onClose={close} />
     </Modal>
   );
@@ -195,7 +198,8 @@ function StreakBarGate() {
 // The streak celebration, anywhere in the app, but never on top of the tour.
 function StreakCelebrationGate() {
   const feed = useFeed();
-  return feed.tour ? null : <StreakCelebration week={feed.week} />;
+  const path = usePathname();
+  return feed.tour ? null : <StreakCelebration week={feed.week} home={path === "/"} busy={rateIsOpen} />;
 }
 
 // Notifications (Martin, 17 Dec): opening the app clears Tavola's notifications

@@ -23,7 +23,7 @@ export default function Receipt() {
     const job = newId(); const t0 = Date.now();
     track("receipt_submitted", { job, attempt: "first" });
     await feed.upload(file.type, file.base64)
-      .then(() => track("receipt_result_viewed", { job, elapsed_ms: Date.now() - t0, outcome: "ready" }))
+      .then((read) => track("receipt_result_viewed", { job, elapsed_ms: Date.now() - t0, outcome: read ? "ready" : "error" }))
       .catch(() => track("receipt_result_viewed", { job, elapsed_ms: Date.now() - t0, outcome: "error" }));
   }
   const answers = !reading ? [] : feed.items.filter((m) => m.id > reading.since);

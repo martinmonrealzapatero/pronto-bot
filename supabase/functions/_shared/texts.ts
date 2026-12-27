@@ -113,6 +113,8 @@ export const T = {
   totalMismatch: "I might have missed something. Martin will check it and I'll confirm shortly.",
   // New wording, waiting for Martin's approval:
   cantRead: "I still can't read this receipt, so I haven't added anything. A PDF or e-receipt works best, if your supermarket offers one.",
+  receiptTooLong: "I couldn't read this receipt, so I haven't added anything. If the photo was dark or at an angle, try a straight one in good light. A very long receipt is still too much for me, and sending it again won't help.",
+  rereadFailed: "I couldn't read the receipt again just now. Your list stays as it was.",
   serviceProblem: "I'm having trouble right now. I'll try again soon, so no need to resend.",
   uncertain:
     "Some lines were hard to read. Could you send the receipt as a file or PDF instead, or as two photos, one of each half? That keeps more detail.",
@@ -195,8 +197,12 @@ export const T = {
   lunchCheck: "🥪 Did you have lunch at home today? If you cooked, tell me in a few words what you had (for example \"pasta with pesto\"), and I'll update your fridge.",
   stopAsking: "Stop asking",
   lunchStopped: "OK, I won't ask about lunch again. You can still tell me any time what you ate.",
-  foodAdded: (name: string, by: string) => `➕ Added ${name} to your list (use by ${by}, estimated: check the pack).`,
-  addNeedsReceipt: "I add food from receipts. Send me the receipt (or a photo of it), and I'll add everything on it.",
+  foodAdded: (name: string, by: string) => by ? `➕ Added ${name} to your list (use by ${by}, estimated: check the pack).` : `➕ Added ${name} to your list.`,
+  alreadyListed: (names: string) => `Already on your list: ${names}.`,
+  foodsAdded: (names: string) => `➕ On your list now: ${names}. Their dates are my estimates: check the packs.`,
+  typedRaw: (names: string, old: boolean) => `⚠ Check the date on the pack of the ${names} before you cook ${/ and the |s$/.test(names) ? "them" : "it"}, and tell me the date. ${old ? "Until then I leave it out of your dinners." : "Until then I count on today only."}`,
+  typedOld: "Some of that sounds old, so check the dates on the packs first. Then tell me only the foods that are still good, and I'll find a dinner with those.",
+  fromFreezer: "From your freezer: cook it as the pack says.",
   cookingQuestionFailed: "I'm not sure about that one. Follow the pack instructions, and cook meat and eggs until there's no pink left.",
   chatAck: "👍 Got it.",
   clearKept: "Okay, nothing changed. Your list is as it was.",
@@ -220,6 +226,14 @@ export const T = {
   labelOddNo: (name: string) => `${name}: keep the estimate`,
   labelOddKept: (name: string) => `OK, I've kept the cautious estimate for the ${name}.`,
   dateSet: (name: string, by: string) => `📅 Got it: ${name} · use by ${by} (from you).`,
+  // A typed date that has passed (Martin, 27 Dec).
+  dateWhich: (name: string, date: string) => `📅 The ${name}: is ${date} the expiry date, or the day you bought it?`,
+  expiryDate: "Expiry date",
+  purchaseDate: "Purchase date",
+  dateExpired: (name: string, date: string) => `Got it: the ${name} expired on ${date}, so I leave it out of your dinners.`,
+  dateBought: (name: string, date: string, by: string) => `Got it: you bought the ${name} on ${date}. I count on it until ${by}, estimated: check the pack.`,
+  dateBoughtOld: (name: string, date: string, days: number) => `Got it: you bought the ${name} on ${date}. It usually keeps about ${days} days, so I leave it out of your dinners. If the pack has a later date, tell me "${name} use by" and that date.`,
+  dateDone: "That one is already sorted.",
   dateNotUnderstood: (name: string) => `I couldn't tell which date you mean for the ${name}. Try for example "${name} 5 Nov".`,
   stillGot: (name: string) => `Still got the ${name}?`,
   stockYes: "Some left",
@@ -266,7 +280,19 @@ export const T = {
   stillHaveIt: (name: string) => `🔄 I still have the ${name}`,
   revivedTap: (name: string) => `OK, the ${name} is back on your list.`,
   fridgeAlreadyGone: (names: string) => `${names.charAt(0).toUpperCase() + names.slice(1)}: already marked as finished.`,
-  fridgeEmpty: "Your fridge list is empty on my side. Send me a receipt to start.",
+  fridgeEmpty: "Your list is empty on my side. Add a receipt, or tell me 3 or 4 foods you have and I'll suggest dinner.",
+  // Food on the list, but none of it to cook with now: say why, by name.
+  nothingReady: (frozen: string[], past: string[]) => {
+    const names = (l: string[]) => l.length > 3 ? `${l.slice(0, 3).join(", ")} and ${l.length - 3} more` : l.length > 1 ? `${l.slice(0, -1).join(", ")} and ${l[l.length - 1]}` : l[0];
+    const parts = [frozen.length ? `in the freezer: ${names(frozen)}` : "", past.length ? `past the date I have: ${names(past)}` : ""].filter(Boolean);
+    return `Nothing on your list is ready to cook now${parts.length ? ` (${parts.join("; ")})` : ""}.${frozen.length ? " Want to cook something frozen? Ask me for it by name." : ""} Check your kitchen, or add a receipt.`;
+  },
+  // Dinner from foods they typed while the list is empty (typed-dinner.ts).
+  typedNothing: "I have no dinner idea for that right now. Tell me 3 or 4 foods you have, and I'll try again.",
+  typedDate: "Check the date on each pack first, and leave out anything past it.",
+  typedAllAvoided: "I leave out everything on your avoid list, and then nothing was left. Tell me 3 or 4 other foods you have, and I'll suggest dinner.",
+  typedLeftOut: "I left out what's on your avoid list.",
+  cookThrough: "Cook meat, fish and eggs all the way through.",
   // Settings changes (scripts section 5b).
   justOnce: "Just this once",
   fromNowOn: "From now on",
@@ -381,7 +407,7 @@ export const T = {
   steps: "Steps:",
   outcomeNoted: "Thanks, noted.",
   // Scripts 5c, without its buttons until Release 2.
-  noIdeas: "Your fridge looks nearly empty on my side. Did you shop since your last receipt? If so, send it whenever you're ready.",
+  noIdeas: "I couldn't find a good meal in your list this time. Did you shop since your last receipt? Add it, or tell me what you feel like.",
   resend: "I can't open that receipt any more. Could you send it again?",
   ownerTotalMismatch: (code: string, lines: string, discounts: string, total: string) =>
     `A receipt from ${code} doesn't add up: lines €${lines} minus discounts €${discounts} is not the printed total €${total}. It's in the review queue, and the list is marked tentative.`,
@@ -495,8 +521,8 @@ export const T = {
   weekTitle: "<b>Your week with Pronto</b>",
   weekNothing: "Nothing logged this week, and that's fine.",
   // The evening streak warning (streak-warning.ts, Martin, 23 Nov).
-  streakReset: (n: number) => `🔥 Your ${n}-day streak ends tonight: you have no streak freezes left. One change to your kitchen keeps it going (mark a food, add a receipt, or tell me what you cooked).`,
-  streakFreeze: (n: number, left: number) => `🔥 No kitchen update yesterday, so a streak freeze kept your ${n}-day streak. ${left === 1 ? "You have 1 freeze left" : `You have ${left} freezes left`}: update your kitchen today and you won't need it.`,
+  streakReset: (n: number) => `Update your fridge for today: mark a food, add a receipt, or tell me what you cooked. 🔥 It saves your ${n}-day streak, which ends tonight otherwise (no streak freezes left).`,
+  streakFreeze: (n: number, left: number) => `Update your fridge for today, so your dinners fit what you have. 🔥 It also keeps your ${n}-day streak: a freeze covered yesterday, and ${left === 1 ? "you have 1 left" : `you have ${left} left`}.`,
   weekSource: "From what you've told me. It's a rough count, not an exact one.",
   binAsk: "Did anything go in the bin this week?",
   // The same four answers as the sign-up form's "how much did you throw away last week?", so the two compare.
@@ -569,3 +595,6 @@ export const APP_T: Partial<Record<keyof typeof T, string>> = {
   labelPhoto:
     "Quick favour: could you add photos of the labels on the meat and other fresh foods (one photo or several, with the + next to the message box)? I'll read the use-by dates so I don't have to guess.",
 };
+
+// Cuts a long text without splitting an emoji in two.
+export const cutText = (s: string, max: number): string => Array.from(s).slice(0, max).join("");
