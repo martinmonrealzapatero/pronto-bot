@@ -10,7 +10,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { cookSession, StepCard, timeLeft, timerDone, useCook, useDishes } from "../lib/dishes";
 import { photoFor as foodPhoto } from "../lib/kitchen";
 import { stopSound, unlockSound } from "../lib/CookBar";
-import { Chain, stepTimes } from "../lib/step-times";
+import { Chain, Numbered, stepParts, stepTimes } from "../lib/step-times";
 import { DishPicture } from "../lib/DishPicture";
 import { Action, Busy, T, ring } from "../lib/ui";
 import { color, font, radius, size, space } from "../lib/theme";
@@ -21,7 +21,7 @@ import { color, font, radius, size, space } from "../lib/theme";
 // shows them all in order (Martin, 28 Dec). The next one never starts by
 // itself: there's usually something to put in the pan first.
 const clock = (n: number) => `${Math.floor(n / 60)}:${n % 60 < 10 ? "0" : ""}${n % 60}`;
-function Timer({ step, id, chain, place }: { step: number; id: number; chain: Chain; place: string }) {
+function Timer({ step, id, chain, place, numbered }: { step: number; id: number; chain: Chain; place: string; numbered: boolean }) {
   const session = useCook();
   const key = `${step}.${id}`;
   const { phases } = chain;
@@ -50,7 +50,7 @@ function Timer({ step, id, chain, place }: { step: number; id: number; chain: Ch
     <View style={s.timer}>
       <View style={{ flexDirection: "row", alignItems: "center", gap: space(3) }}>
         <View style={{ flex: 1, minWidth: 0 }}>
-          <Text style={s.timerNote}>{[done ? "TIME'S UP: CHECK IT" : many ? `TIMER ${Math.min(at + 1, phases.length)} OF ${phases.length}` : "TIMER", place.toUpperCase()].filter(Boolean).join(" · ")}</Text>
+          <Text style={s.timerNote}>{[done ? "TIME'S UP: CHECK IT" : numbered ? `TIMER FOR ${now.part}` : "TIMER", place.toUpperCase()].filter(Boolean).join(" · ")}</Text>
           <Text style={s.timerValue} accessibilityRole="timer">{clock(left)}</Text>
         </View>
         {(!!t || at > 0) && !done && (
@@ -74,7 +74,7 @@ function Timer({ step, id, chain, place }: { step: number; id: number; chain: Ch
               <Pressable key={i} accessibilityRole="button" accessibilityState={{ selected: cur }} accessibilityLabel={`${p.label}, ${clock(p.seconds)}${past ? ", done" : ""}`}
                 disabled={cur} onPress={() => { if (done) stopSound(); cookSession.setPhase(key, i); }}
                 style={({ focused }: any) => [s.phase, cur && { backgroundColor: "rgba(255,255,255,0.14)" }, ring(focused)]}>
-                <Text style={[s.phaseN, (past || cur) && { backgroundColor: "#A8E6C1", color: "#0B3B25", borderColor: "#A8E6C1" }]}>{past ? "✓" : i + 1}</Text>
+                <Text style={[s.phaseN, (past || cur) && { backgroundColor: "#A8E6C1", color: "#0B3B25", borderColor: "#A8E6C1" }]}>{past ? "✓" : p.part}</Text>
                 <Text style={[s.phaseText, cur && { fontFamily: font.bodyBold, color: "#FFFFFF" }]}>{p.label}</Text>
                 <Text style={[s.phaseText, { flex: 0 }, cur && { fontFamily: font.bodyBold, color: "#FFFFFF" }]}>{clock(p.seconds)}</Text>
               </Pressable>
@@ -112,15 +112,21 @@ function Uses({ names }: { names: string[] }) {
   );
 }
 
-function Parts({ card }: { card: StepCard }) {
+function Parts({ parts }: { parts: Numbered[] }) {
+  const many = parts.reduce((k, p) => k + p.lines.length, 0) > 1;
   return (
-    <View style={{ gap: space(4) }}>
-      {card.parts.map((p, i) => {
+    <View style={{ gap: space(5) }}>
+      {parts.map((p, i) => {
         const tag = placeTag(p.place, p.heat);
         return (
-          <View key={i} style={{ gap: space(1.5) }}>
+          <View key={i} style={{ gap: space(3) }}>
             {!!tag && <View style={s.tag}><Text style={s.tagText}>{tag}</Text></View>}
-            <Text style={s.partText}>{p.text}</Text>
+            {p.lines.map((l) => (
+              <View key={l.n} style={s.line}>
+                {many && <Text style={s.lineN}>{l.n}</Text>}
+                <Text style={s.partText}>{l.text}</Text>
+              </View>
+            ))}
           </View>
         );
       })}
@@ -191,6 +197,8 @@ export default function Cook() {
   }
 
   const card: StepCard | undefined = recipe.cards?.[step];
+  const parts = stepParts(steps[step] ?? "", card?.parts);
+  const lines = parts.reduce((k, p) => k + p.lines.length, 0);
   const chains = stepTimes(steps[step] ?? "", card?.title, card?.parts);
   const amounts = (names: string[]) => names.map((n) => recipe.ingredients.find((x) => x.name === n)).filter(Boolean) as { name: string; amount: string }[];
   return (
@@ -219,10 +227,10 @@ export default function Cook() {
               <>
                 <Text style={s.stepTitle} accessibilityRole="header">{card.title}</Text>
                 {card.uses.length > 0 && <Text style={s.usesText}>{amounts(card.uses).map((x) => `${x.amount} ${x.name.toLowerCase()}`).join(" · ")}</Text>}
-                <Parts card={card} />
+                <Parts parts={parts} />
               </>
             ) : (
-              <Text style={s.stepText} accessibilityRole="header">{steps[step]}</Text>
+              <Parts parts={parts} />
             )}
             {step === 0 && recipe.ingredients.length > 0 && (
               <View style={s.ingredients}>
@@ -230,7 +238,7 @@ export default function Cook() {
                 {recipe.ingredients.map((i) => <T key={i.name} kind="small">{`${i.name} · ${i.amount}`}</T>)}
               </View>
             )}
-            {chains.map((c, i) => <Timer key={`${step}.${i}`} step={step} id={i} chain={c} place={chains.length > 1 ? PLACE[c.place] ?? "" : ""} />)}
+            {chains.map((c, i) => <Timer key={`${step}.${i}`} step={step} id={i} chain={c} numbered={lines > 1} place={chains.length > 1 ? PLACE[c.place] ?? "" : ""} />)}
             {step === last && !!recipe.doneness && (
               <View style={s.tip}><Text style={s.tipText}>{`✓ ${recipe.doneness}`}</Text></View>
             )}
@@ -260,7 +268,9 @@ const s = StyleSheet.create({
   stepTitle: { fontFamily: font.display, fontSize: 28, lineHeight: 33, color: color.text, letterSpacing: -0.3, marginTop: -space(2) },
   tag: { alignSelf: "flex-start", backgroundColor: "#E4F4EA", borderRadius: 13, paddingHorizontal: space(2.5), paddingVertical: 4 },
   tagText: { fontFamily: font.bodyBold, fontSize: 12, color: "#0B4A30", letterSpacing: 0.3 },
-  partText: { fontFamily: font.body, fontSize: 17, lineHeight: 25, color: "#2C3832" },
+  line: { flexDirection: "row", gap: space(3), alignItems: "flex-start" },
+  lineN: { width: 26, height: 26, borderRadius: 13, backgroundColor: "#E4F4EA", color: "#0B4A30", textAlign: "center", lineHeight: 26, fontFamily: font.bodyBold, fontSize: size.xs, overflow: "hidden" },
+  partText: { flex: 1, fontFamily: font.body, fontSize: 17, lineHeight: 25, color: "#2C3832" },
   head: { position: "absolute", left: 0, right: 0, top: 0, paddingHorizontal: space(4), gap: space(3), width: "100%", maxWidth: 620, alignSelf: "center" },
   headRow: { flexDirection: "row", alignItems: "center", gap: space(2) },
   close: { width: 44, height: 44, borderRadius: 22, backgroundColor: "rgba(0,0,0,0.35)", alignItems: "center", justifyContent: "center" },
@@ -271,7 +281,6 @@ const s = StyleSheet.create({
   barSeg: { flex: 1, height: 5, borderRadius: 3, backgroundColor: "rgba(255,255,255,0.4)" },
   body: { padding: space(5), gap: space(4), width: "100%", maxWidth: 620, alignSelf: "center" },
   stepLabel: { fontFamily: font.bodyBold, fontSize: size.xs, letterSpacing: 1, color: color.mint },
-  stepText: { fontFamily: font.display, fontSize: 24, lineHeight: 32, color: color.text, letterSpacing: -0.3 },
   ingredients: { backgroundColor: "#F1F6F3", borderRadius: radius.m, padding: space(4), gap: 4 },
   small: { fontFamily: font.bodyBold, fontSize: size.s, color: color.text, marginBottom: 2 },
   timer: { backgroundColor: "#0B4A30", borderRadius: radius.l, paddingVertical: space(4), paddingHorizontal: space(5), gap: space(3) },
