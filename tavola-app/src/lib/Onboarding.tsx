@@ -2,14 +2,15 @@
 // Join the pilot (4C) → the assessment (style A, 8 questions) → your chef type
 // (poster A8 v2) → fill your kitchen (receipt first) or, without an invite,
 // waiting for Martin with the notifications ask.
-import { ReactNode, useEffect, useState } from "react";
-import { Image, Linking, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { ReactNode, useEffect, useRef, useState } from "react";
+import { Animated, Easing, Image, Linking, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { router } from "expo-router";
 import { call } from "./api";
 import { useFeed } from "./feed";
-import { ChefCharacter } from "./ChefCharacter";
+import { chefArt } from "./chef-art";
 import { currentState, enablePush, IphoneSteps, State } from "./push";
 import { font } from "./theme";
+import { ChefCharacter } from "./ChefCharacter";
 
 const NOTICE = "https://docs.google.com/document/d/1Jg6wtO-D-xuG0njaSMWndX9wRJY1cxWzh8o3rlbUszY/edit?usp=sharing";
 const BASE = `${process.env.EXPO_PUBLIC_SUPABASE_URL ?? ""}/storage/v1/object/public/photos`;
