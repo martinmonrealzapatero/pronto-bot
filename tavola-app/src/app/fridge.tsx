@@ -352,7 +352,7 @@ export default function Fridge() {
               {view === "all" && <AllGrid groups={secGroups} onFood={open_} />}
             </View>
           )}
-          <ProbablyGone foods={faded} busy={!!feed.busy} onHave={(i) => feed.swipe(i, true).catch(() => {})} onAll={() => { streakWaits(); feed.clearFaded().catch(() => {}); }} />
+          <ProbablyGone foods={faded} busy={!!feed.busy} onHave={(i) => feed.swipe(i, true).catch(() => {})} onAll={() => { streakWaits(); feed.clearFaded(faded.map((i) => i.id)).catch(() => {}); }} />
           <RecentlyGone foods={gone} onBack={(f) => feed.bringBack(f.id).then(load).catch(() => {})} />
         </View>
       </ScrollView>

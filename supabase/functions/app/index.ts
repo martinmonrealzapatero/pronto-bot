@@ -175,7 +175,7 @@ function eggsLeft(r: { units_left: number | null; name: string; raw_text: string
 }
 
 // Once Pronto has asked about a food, answered or not, it leaves that food alone for some days:
-// in the simulation of 26 Dec two people quit over the same question again. Raw meat and fish: one day.
+// in the simulation of 26 Dec two people quit over the same question again. Raw meat, fish and ready meals: one day.
 const LEAVE_ALONE_DAYS = 3;
 
 async function kitchen(pid: string) {
@@ -192,7 +192,7 @@ async function kitchen(pid: string) {
   const rows = await sql`
     select i.id, i.name, i.food_group, i.storage, i.status, i.est_use_by::text as use_by, i.pack_count,
       coalesce(i.checked_at > now() - interval '24 hours', false) as checked_recently, i.checked_at,
-      coalesce(i.checked_at > now() - make_interval(days => case when i.food_group = 'raw_meat' then 1 else ${LEAVE_ALONE_DAYS} end), false) as leave_alone,
+      coalesce(i.checked_at > now() - make_interval(days => case when i.food_group in ('raw_meat', 'chilled_ready') then 1 else ${LEAVE_ALONE_DAYS} end), false) as leave_alone,
       i.frozen_at::date::text as frozen, i.shelf_life_source = 'pack_date' as from_label, i.is_staple, i.receipt_id is null as typed,
       i.units_left, i.raw_text, i.icon, i.price_eur, i.discount_eur, i.shelf_row, i.shelf_cat,
       coalesce((i.frozen_at at time zone coalesce(p.time_zone, 'Europe/Rome'))::date = (now() at time zone coalesce(p.time_zone, 'Europe/Rome'))::date, false) as frozen_today,
@@ -241,7 +241,7 @@ async function dateCandidates(pid: string) {
       exists (select 1 from events e where e.participant_id = ${pid} and e.event = 'date_ask_skipped'
         and e.props->>'id' = i.id::text and e.at > now() - interval '30 days') as skipped_month,
       exists (select 1 from events e where e.participant_id = ${pid} and e.event in ('date_ask_skipped', 'date_asked')
-        and e.props->>'id' = i.id::text and e.at > now() - make_interval(days => case when i.food_group = 'raw_meat' then 1 else ${LEAVE_ALONE_DAYS} end)) as asked_today
+        and e.props->>'id' = i.id::text and e.at > now() - make_interval(days => case when i.food_group in ('raw_meat', 'chilled_ready') then 1 else ${LEAVE_ALONE_DAYS} end)) as asked_today
     from items i
     where i.participant_id = ${pid} and i.status <> 'gone' and i.storage <> 'freezer'
       and i.est_use_by is not null and coalesce(i.shelf_life_source, '') not in ('pack_date', 'person')
@@ -832,7 +832,7 @@ Deno.serve(async (req) => {
           select i.id, i.name, i.food_group, i.icon, coalesce(i.used_at, i.checked_at) as gone_at
           from items i where i.participant_id = ${pid} and i.status = 'gone'
             and coalesce(i.used_at, i.checked_at) > now() - interval '24 hours'
-          order by coalesce(i.used_at, i.checked_at) desc limit 20`;
+          order by coalesce(i.used_at, i.checked_at) desc limit 60`;
         return json({ gone: rows.map((r) => ({ id: r.id, name: r.name, group: r.food_group, icon: r.icon, gone_at: new Date(r.gone_at).toISOString() })) });
       }
 
@@ -868,7 +868,7 @@ Deno.serve(async (req) => {
         if (me?.status !== "approved") return json({ foods: [] });
         const [dates, items, asked] = await Promise.all([dateCandidates(pid), kitchen(pid),
           sql`select distinct e.props->>'id' as id from events e left join items i on i.id::text = e.props->>'id' where e.participant_id = ${pid} and e.event in ('have_asked', 'date_asked')
-            and e.at > now() - make_interval(days => case when i.food_group = 'raw_meat' then 1 else ${LEAVE_ALONE_DAYS} end)`]);
+            and e.at > now() - make_interval(days => case when i.food_group in ('raw_meat', 'chilled_ready') then 1 else ${LEAVE_ALONE_DAYS} end)`]);
         const today = new Set(asked.map((r) => String(r.id)));
         // While dishes load from a notification (Martin, 26 Dec): 3 at most, as on Home, and never
         // about the foods it named, which Pronto is cooking with right now.
@@ -961,7 +961,9 @@ Deno.serve(async (req) => {
       case "clear_faded": {
         // "All gone" under "Probably gone": what is folded there now. Each can come back for a day
         // ("Recently gone"). Not counted as thrown away: nobody said it was.
-        const ids = (await kitchen(pid)).filter((i) => i.faded).map((i) => i.id);
+        // Only the foods they saw on the screen.
+        const shown = new Set((Array.isArray(body.ids) ? body.ids : []).map(String));
+        const ids = (await kitchen(pid)).filter((i) => i.faded && shown.has(i.id)).map((i) => i.id);
         if (ids.length) {
           await sql`update items set status = 'gone', est_left = 0, used_at = null, checked_at = now() where participant_id = ${pid} and id = any(${ids}::uuid[])`;
           await sql`insert into events (participant_id, event, props) values (${pid}, 'item_cleared', ${sql.json({ count: ids.length, ids, faded: true })})`;

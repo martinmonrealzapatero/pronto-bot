@@ -49,42 +49,69 @@ export function withoutAvoided(text: string, avoid: Blocklist): { text: string; 
 
 // The foods in their words, one by one, for their list ("I have eggs and some rice" → eggs, rice).
 // They must say they have them, or give a plain list: a wish ("something with eggs") adds nothing.
-// Null when any part can't be read for sure: an allergy, "no milk", "finished the eggs", or words
-// that are no food Pronto knows. Then nothing is added and the whole sentence is answered instead.
+// Null unless EVERY word is known: a food Pronto knows, a word that describes it, or plain talk
+// around it. Anything else ("my son can't have milk", "sono celiaco", "peanuts make me sick",
+// "okra") adds nothing, and the whole sentence is answered instead, with nothing cut off.
+const flat = (s: string) => s.replace(/[\u2018\u2019\u02BC\u00B4`]/g, "'"); // phones type ’ for '
 const SAYS_HAVE = /\b(i(?:'ve| have) got|i(?: only| just| still| also)? have|we(?: only| just| still| also)? have|i've|there(?:'s| is| are)|ho (?:solo|ancora|anche|del|della|dei|delle|un|una)|abbiamo)\b/i;
-const UNSURE = /\b(allerg\w*|intoleran\w*|c?o?eliac|vegan\w*|vegetarian\w*|halal|kosher|can(?:'|no)?t|can not|don'?t|do not|doesn'?t|didn'?t|won'?t|isn'?t|aren'?t|haven'?t|no|not|never|without|free|finished|finish|gone|ate|eaten|ran|run|used|threw|thrown|binned|except|but|used to|senza|non|niente|finit\w*|buy|bought|need|want)\b/i;
+const UNSURE = /\b(allerg\w*|anaphyla\w*|anafila\w*|intoll?eran\w*|co?eliac\w*|celiac\w*|celiach\w*|vegan\w*|vegetarian\w*|halal|kosher|avoid\w*|evit\w*|sick|ill|react\w*|can(?:'|no)?t|can not|don'?t|do not|doesn'?t|didn'?t|won'?t|isn'?t|aren'?t|haven'?t|no|not|never|without|free|finished|finish|gone|ate|eaten|ran|run|used|threw|thrown|binned|except|but|used to|senza|non|niente|finit\w*|buy|bought|need|want)\b/i;
 const TALK = /\b(what|which|how|can|could|would|should|make|cook|dinner|lunch|tonight|today|ideas?|suggest|recipe|help|please|thanks|thank you|hi|hello|hey|ciao|cosa|cucin\w*|stasera|something|anything|feel|fancy|craving|qualcosa|with|con)\b/i;
-export const saysTheyHave = (text: string): boolean => !UNSURE.test(text) && (SAYS_HAVE.test(text) || (countFoods(text) >= 2 && !TALK.test(text)));
-export function typedNames(text: string): string[] | null {
+export const saysTheyHave = (said: string): boolean => { const text = flat(said); return !UNSURE.test(text) && (SAYS_HAVE.test(text) || ([...text.matchAll(ANY_FOOD)].length >= 2 && !TALK.test(text))); };
+const set = (s: string) => new Set(s.split(" "));
+// Words that belong to a food's name or say how it is.
+const DESCRIBES = set("fresh frozen smoked whole wholewheat wholemeal white brown red green yellow black baby mixed plain natural greek skimmed semi-skimmed semi full-fat low-fat sliced " +
+  "chopped grated minced ground tinned canned dried cooked boiled roast roasted raw organic large small big medium ripe sweet sour salted unsalted extra virgin olive sunflower free-range " +
+  "basmati jasmine arborio long grain egg cherry plum spring new leftover old homemade fresco fresca freschi fresche surgelati surgelato integrale");
+// Everyday foods the cookbook's list doesn't name, or only as part of a longer name. Only for reading a typed list.
+const MORE = ("chicken beef pork veal duck fish meat mince noodle quinoa bulgur cheese oil herb okra plantain ginger lime nut almond pizza soup sauce stock broth caper gyoza dumpling kimchi miso " +
+  "cracker cereal granola pear grape peach peache melon mango pineapple coconut lasagne pollo manzo pesce carne formaggio").split(" ");
+const ANY_FOOD = new RegExp(`${FOOD.source}|(?<!\\p{L})(?:${MORE.join("|")})(?:e?s)?(?!\\p{L})`, "giu");
+// "chicken stock", "basmati rice", "cheese pizza" are one food, not two.
+const HEAD = /^(stock|broth|soup|sauce|rice|pizza|pasta|salad|oil|butter|milk|cheese|bread|noodles?|burgers?|lasagne|wraps?|nuts?|dumplings?|cereal|crackers?|flour|cream|sausages?|juice)$/i;
+// Plain talk around a list: asking for a meal, how many eat, when, how quick. Nothing about a person's body or rules.
+const AROUND = set("what which how could should would you suggest ideas idea recipe recipes for dinner lunch breakfast tonight today now please thanks thank hi hello hey ciao pronto to with using these those this them it all " +
+  "do me us people person persons adults kids friends one girlfriend boyfriend wife husband partner family friend flatmate flatmates guests two three four five six seven eight nine ten dozen couple cosa posso fare cucinare stasera cena pranzo per persone in quick easy fast warm hot cold light healthy simple something anything " +
+  "min mins minutes minute under about less than eat we're i'm cooking also too and or plus still lot lots bunch loaf piece pieces slices slice g kg ml l grams last week month weekend yesterday ago days day weeks ieri scorsa settimana");
+export function typedNames(said: string): string[] | null {
+  const text = flat(said);
   if (UNSURE.test(text)) return null;
-  const words = (s: string) => s.split(/\s+/).filter((w) => w && !FILLER.has(w.toLowerCase().replace(/[^\p{L}']/gu, "")) && !/^\d+$/.test(w));
   const out: string[] = [];
-  for (const part of text.split(SPLIT).map((x) => x.trim()).filter(Boolean)) {
-    const found = foodsIn(part);
-    if (!found.length) {
-      // A question around the list is fine; one to three other words are a food ("okra", "smoked tofu").
-      const rest = words(part);
-      if (!rest.length || TALK.test(part)) continue;
-      if (rest.length > 3) return null;
-      out.push(rest.join(" "));
-      continue;
+  // The words beside a food: what describes it, or null when one of them isn't known.
+  const beside = (s: string): string[] | null => {
+    const keep: string[] = [];
+    for (const w of s.split(/\s+/).map((x) => x.toLowerCase().replace(/^[^\p{L}\d]+|[^\p{L}\d]+$/gu, "")).filter(Boolean)) {
+      if (/^\d+(g|kg|ml|l|x)?$/.test(w) || FILLER.has(w) || AROUND.has(w)) continue;
+      if (!DESCRIBES.has(w)) return null;
+      keep.push(w);
     }
+    return keep;
+  };
+  for (const part of text.split(SPLIT).map((x) => x.trim()).filter(Boolean)) {
     let from = 0;
-    for (const f of found) {
-      const before = words(part.slice(from, f.at));
-      if (before.length > 3) return null;
-      out.push([...before, part.slice(f.at, f.end)].join(" ").trim());
+    for (const m of part.matchAll(ANY_FOOD)) {
+      const f = { at: m.index!, end: m.index! + m[0].length };
+      const between = part.slice(from, f.at), before = beside(between);
+      if (!before) return null;
+      if (from && !between.trim() && HEAD.test(m[0])) out[out.length - 1] += ` ${m[0]}`;
+      else out.push([...before, m[0]].join(" ").trim());
       from = f.end;
     }
-    if (words(part.slice(from)).length > 3) return null;
+    if (!beside(part.slice(from))) return null;
   }
   const seen = new Set<string>();
   const names = out.filter((n) => n && !seen.has(n.toLowerCase()) && seen.add(n.toLowerCase()));
   return names.length && names.length <= 15 ? names : null;
 }
+// More than a bare list of foods: a wish, how many eat, how quick. Then the ideas get the whole sentence too.
+export const hasWish = (said: string): boolean => flat(said).toLowerCase().replace(ANY_FOOD, " ").split(/[^\p{L}'-]+/u)
+  .some((w) => w && !FILLER.has(w) && !DESCRIBES.has(w) && !/^(and|or|plus|also|too|still|e|con|anche)$/.test(w));
 // "The salmon from last week": older than a food bought today, so its date can't be guessed.
 export const saysOld = (text: string): boolean =>
   /\b(last (?:week|month|weekend|monday|tuesday|wednesday|thursday|friday|saturday|sunday)|days? ago|weeks? ago|yesterday|old|a while|for (?:days|a week)|expired|since|ieri|settimana scorsa|giorni fa|vecchi[oaie])\b/i.test(text);
+
+// Old enough that a food from the fridge can't be trusted (yesterday's shopping is fine), or leftovers.
+export const tooOld = (text: string): boolean => saysOld(text.replace(/\b(yesterday|ieri)\b/gi, " "));
+export const LEFTOVER = /\b(left[- ]?overs?|avanz\w*|cooked (?:rice|pasta|chicken|meat|fish))\b/i;
 
 const NEEDS_COOKING = /\b(eggs?|uova|chicken|pollo|turkey|tacchino|beef|manzo|mince\w*|macinat\w*|pork|maiale|lamb|agnello|veal|vitello|rabbit|sausages?|salsicc\w*|burgers?|steaks?|meat|carne|fish|pesce|salmon\w*|tuna|tonno|cod|merluzzo|prawns?|shrimps?|gamber\w*|squid|calamar\w*|mussels?|cozze|clams?|vongole)\b/i;
 export const needsCooking = (text: string): boolean => NEEDS_COOKING.test(text);

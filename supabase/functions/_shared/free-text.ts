@@ -17,7 +17,7 @@ import { logEvent } from "./events.ts";
 import { clearAskKeyboard, confirmHave, missingKeyboard, quickCheck, repairKeyboard } from "./belief.ts";
 import { cutText, T } from "./texts.ts";
 import { dinnerFromTyped, listIsEmpty } from "./typed-dinner.ts";
-import { countFoods, namesFoods, saysOld, saysTheyHave, typedNames } from "./typed-foods.ts";
+import { countFoods, hasWish, LEFTOVER, namesFoods, saysOld, saysTheyHave, tooOld, typedNames } from "./typed-foods.ts";
 import { openOneTap, applyOneTap, processReceipt } from "./receipt-flow.ts";
 import { moveOpenedToFridge } from "./opened.ts";
 import { binnedFoods, isOpened, openedFoods } from "./verbs.ts";
@@ -246,6 +246,7 @@ export async function handleFreeText(p: Participant, chatId: number, text: strin
   if (p.status !== "approved") return;
   if (forwarded && CHANGES.includes(category)) return sendMessage(chatId, T.forwardedNoAction);
 
+  const wasEmpty = category === "fridge_update" && await listIsEmpty(p.id);
   await routeOne(p, chatId, text, category, routed);
   // Several requests in one message ("froze the mince, out of milk, ideas
   // for tonight?"): the food changes of the other kind, then the ideas.
@@ -258,7 +259,7 @@ export async function handleFreeText(p: Participant, chatId: number, text: strin
     await freezerUpdate(p, chatId, foods.filter((f) => !fridgeKinds.includes(f.change)));
   }
   // Foods they typed with an empty list already got a dinner (fridgeUpdate).
-  if (category === "fridge_update" && foods.some((f) => f.change === "add") && await listIsEmpty(p.id)) return;
+  if (category === "fridge_update" && foods.some((f) => f.change === "add") && wasEmpty) return;
   if (routed?.wants_ideas && !["meal_request", "more_ideas", "recipe_request", "health_concern", "leave_or_stop", "filter_override"].includes(category)) {
     await sendIdeas(p as any, slotFor(p, routed?.meal), {});
   }
@@ -294,15 +295,15 @@ const fromTyped = (p: Participant, chatId: number, text: string, meal?: string, 
 // what they feel like). False: not sure enough to add them, so the caller answers their words as a
 // whole. An allergy in the sentence always goes that way: it must never be cut off from the foods.
 async function dinnerFromList(p: Participant, chatId: number, text: string, foods: { name: string; count?: number }[] | null, slot: ReturnType<typeof slotFor>, asked: AskedDinner = {}): Promise<boolean> {
-  if (!foods?.length || !saysTheyHave(text) || !await listIsEmpty(p.id)) return false;
+  if (!foods?.length || !saysTheyHave(text) || !typedNames(text) || !await listIsEmpty(p.id)) return false;
   const avoid = await blocklist(p.id);
   const can = foods.filter((f) => !isBlocked(f.name, avoid));
   const lines = can.length ? await addFoods(p, can, text) : [];
   if (!lines.length) return false;
   if (can.length < foods.length) lines.push(T.typedLeftOut);
   await sendMessage(chatId, lines.join("\n"));
-  // Only their foods, no wish ("eggs, rice, spinach"): the plain ideas, as from Home.
-  await sendIdeas(p as any, slot, { ...asked, ...(countFoods(text) && /\b(for|something|warm|cold|quick|light|fresh|easy|minutes?|min|oven|spicy|per|veloce)\b/i.test(text) ? { request: text } : {}) });
+  // Only their foods, no wish ("eggs, rice, spinach"): the plain ideas, as from Home. Anything more: the whole sentence.
+  await sendIdeas(p as any, slot, { ...asked, ...(hasWish(text) ? { request: text } : {}) });
   return true;
 }
 
@@ -833,9 +834,12 @@ async function addFoods(p: Participant, foods: { name: string; count?: number }[
     const count = Math.max(1, Math.min(20, Math.round(foods[n]?.count || 1)));
     // Raw meat and fish they typed: nobody knows when it was bought, so its date is today, or
     // already past when they say it is old. Past food is never suggested; the pack's date fixes it.
-    const rawTyped = f.food_group === "raw_meat" && (!r || saysOld(said));
-    const days = rawTyped ? (saysOld(said) ? -1 : 0) : SHELF_DAYS[f.food_group] ?? 3;
-    if (rawTyped) raw.push(f.name.toLowerCase());
+    // The same for any fresh food they call old, and for leftovers: a new date would be a guess (independent check, 27 Dec).
+    const keeps = ["pantry", "drink"].includes(f.food_group) || f.storage === "freezer";
+    const old = !keeps && (f.food_group === "raw_meat" ? saysOld(said) : tooOld(said));
+    const unknown = !keeps && (old || (f.food_group === "raw_meat" && !r) || LEFTOVER.test(`${f.name} ${foods[n]?.name ?? ""}`) || (f.food_group === "chilled_ready" && LEFTOVER.test(said)));
+    const days = unknown ? (old ? -1 : 0) : SHELF_DAYS[f.food_group] ?? 3;
+    if (unknown) raw.push(f.name.toLowerCase());
     const [it] = await sql`
       insert into items (receipt_id, participant_id, name, food_group, storage, est_use_by, shelf_life_source, status,
         pack_count, stock_basis)

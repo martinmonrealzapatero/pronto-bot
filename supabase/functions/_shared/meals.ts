@@ -350,7 +350,7 @@ export async function sendIdeas(
     return await sendStarter(p, slot, servings, tz, {
       picks: pickBase(await loadCookbook(), kitchenNow, { ...baseAsk, wide: true }, 400), safe, unsureIds, planIds, plan, urgent, ctx, scoring, taste,
       today: todayFoods, basics: ((answers as { basics?: string[] }).basics ?? []),
-      loved: favourites.filter((t) => !isBlocked(t, blocked) && !week.cooked.includes(t)),
+      belief, loved: favourites.filter((t) => !isBlocked(t, blocked) && !week.cooked.includes(t)),
     });
   }
   // A dish to replace one that lost its food: a cookbook dish they have everything for comes
@@ -566,7 +566,10 @@ export async function pendingNudge(pid: string, tz: string): Promise<{ id: strin
   const [later] = await sql`select 1 from suggestions where participant_id = ${pid} and sent_at > ${e.at} limit 1`;
   if (later) return null;
   const ids = String(e.props.items).split(",");
-  const rows = await sql`select id, name from items where participant_id = ${pid} and id = any(${ids}::uuid[]) and status <> 'gone'`;
+  // Not a food they avoid by now: an allergy can be added after the notification went out.
+  const no = await blocklist(pid);
+  const rows = (await sql`select id, name, raw_text from items where participant_id = ${pid} and id = any(${ids}::uuid[]) and status <> 'gone'`)
+    .filter((r) => !isBlocked(`${r.name} ; ${r.raw_text ?? ""}`, no));
   const foods = ids.flatMap((id) => rows.filter((r) => r.id === id)).map((r) => ({ id: String(r.id), name: foodWord(shortName(r.name)) }));
   // A lunch notification opened in the evening is about dinner now (as Home's buttons, 16:30).
   const now = new Intl.DateTimeFormat("en-GB", { timeZone: tz, hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date());
@@ -709,7 +712,7 @@ async function sendFrozen(p: P, slot: Slot, servings: number, tz: string, blocke
 
 async function sendStarter(p: P, slot: Slot, servings: number, tz: string, o: {
   picks: BasePick[]; safe: Item[]; unsureIds: Set<string>; planIds: Set<string>; plan: Plan | null; urgent: Item | null;
-  ctx: Context; scoring: ReturnType<typeof scoringFrom>; taste: ReturnType<typeof learn>; today: Item[]; basics: string[]; loved: string[];
+  ctx: Context; scoring: ReturnType<typeof scoringFrom>; taste: ReturnType<typeof learn>; today: Item[]; basics: string[]; loved: string[]; belief: Map<string, { p: number; belief: string }>;
 }): Promise<boolean> {
   const name = (i: Item) => foodWord(shortName(i.name));
   const recent = (await sql`select props->>'style' as style from events where participant_id = ${p.id} and event in ('daily_sent', 'ideas_nudge')
@@ -784,8 +787,7 @@ async function sendStarter(p: P, slot: Slot, servings: number, tz: string, o: {
     may_have: best.used.filter((i) => i.is_staple).map(name), to_buy: need ? [{ item: foodLabel(best.pick.missing[0]).split(/ \/ | \(/)[0], why: "not in your kitchen yet" }] : [], kind: recipe.kind, cuisine: recipe.cuisine, tags: best.tags,
     balance: balanceScore(best.tags), use_today: best.usesToday, score: best.score, base: recipe.id, starter: true,
   };
-  const doubt = best.used.filter((i) => o.unsureIds.has(i.id)).map(name);
-  if (doubt.length) option.hedge = T.ifStillHave(doubt.join(" and the "));
+  withDoubts(option, o.safe, o.unsureIds, o.belief, o.basics); // "if you still have", and the question on the dish
   return await sendOptions(p, slot, servings, tz, [option], o.urgent, false, true, false, undefined, o.plan,
     { starter: { kind: "ideas", title: n.title, body: n.body, style: n.style, url: "/dishes" } });
 }

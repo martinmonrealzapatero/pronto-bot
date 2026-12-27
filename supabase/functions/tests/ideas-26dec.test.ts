@@ -1,7 +1,7 @@
 // Martin's ideas of 26 Dec: how many eat tonight, typed foods for the list, frozen ready food.
 import { assertEquals } from "jsr:@std/assert@1.0.13";
 import { servingsAsked } from "../_shared/servings-asked.ts";
-import { saysOld, saysTheyHave, typedNames } from "../_shared/typed-foods.ts";
+import { hasWish, LEFTOVER, saysOld, saysTheyHave, tooOld, typedNames } from "../_shared/typed-foods.ts";
 import { cooksFromFrozen, frozenRecipe } from "../_shared/frozen-ready.ts";
 
 Deno.test("how many eat, in their own words", () => {
@@ -26,6 +26,14 @@ Deno.test("typed foods for the list: only when every part is sure", () => {
     assertEquals(typedNames(s), null, s); assertEquals(saysTheyHave(s), false, s);
   }
   assertEquals([saysTheyHave("I have eggs and rice, what can I make?"), saysTheyHave("eggs, rice, spinach"), saysTheyHave("something with eggs and rice"), saysTheyHave("pasta with tuna")], [true, true, false, false]);
+  // The second independent check (27 Dec): phones type ’, and only known words may add a food.
+  for (const s of ["I have eggs, rice and milk. My son can\u2019t have milk", "I have eggs, rice, bread, sono celiaco", "I have eggs, rice. Anaphylactic to shellfish", "I have eggs, rice and peanuts make me sick",
+    "I have eggs and rice, for my celiac daughter", "I have rice, eggs, nuts are dangerous for me", "I have eggs, rice, zorblax", "ho uova e riso, sono intollerante al latte", "I have eggs and rice, my wife avoids milk", "I have eggs, rice, anything safe for a nut thing"])
+    assertEquals(typedNames(s), null, s);
+  for (const [s, n] of [["I\u2019ve got 6 eggs and 200g rice", 2], ["I have smoked salmon, basmati rice and eggs for 4 people, something quick", 3], ["eggs, rice, frozen peas", 3], ["ho uova e riso", 2], ["I have chicken stock, basmati rice and chicken", 3], ["okra, plantain, quinoa", 3]] as const)
+    assertEquals(typedNames(s)?.length, n as number, s);
+  assertEquals([hasWish("I have eggs, rice and spinach"), hasWish("eggs and rice, something warm"), hasWish("I have eggs and rice for 4"), hasWish("eggs, rice, my son is small")], [false, true, true, true]);
+  assertEquals([tooOld("eggs from last week"), tooOld("I shopped yesterday: eggs"), LEFTOVER.test("leftover lasagne"), LEFTOVER.test("lasagne")], [true, false, true, false]);
   assertEquals([saysOld("I have raw salmon from last week"), saysOld("I have salmon and rice")], [true, false]);
 });
 
