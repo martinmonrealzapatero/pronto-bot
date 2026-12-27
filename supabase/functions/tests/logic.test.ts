@@ -2,6 +2,7 @@
 // Run from supabase/functions:
 //   ANTHROPIC_API_KEY=test deno test --allow-env --allow-read tests/
 // Test data is made up; no real receipts or personal data.
+import { namesLimit } from "../_shared/limits.ts";
 import { assert, assertEquals } from "jsr:@std/assert@1.0.13";
 import {
   changedFields, decodeRefs, dictionaryKey, encodeRefs, Line, mask, printedSize, reconcile, validDate,
@@ -892,6 +893,9 @@ Deno.test("typed request: foods asked for and cooking time (request-match check,
   assert(asksFor("What I want: use the minced beef", "Minced beef"));
   assert(asksFor("What I want: chicken", "Chicken slices"));
   assert(asksFor("ideas with rocket", "Rocket"));
+  assert(asksFor("What I want: something with eggs and rice", "Basmati rice") && asksFor("What I want: use up the last courgettes", "Courgettes"));
+  assert(!asksFor("What I want: leave out the milk, my son gets a rash", "Whole milk") && !asksFor("What I want: Peanuts are dangerous for my guest", "Peanuts"));
+  assert(["no nuts, my guest is allergic", "my son can\u2019t have milk", "nut-free please"].every(namesLimit) && !namesLimit("something with the rocket"));
   assert(!asksFor("What I want: Thai green curry", "Prawn curry onigiri"));
   assert(!asksFor("What I want: Asian", "Basil lemon pesto"));
   assertEquals(minutesAsked("ready in 10 minutes"), 10);

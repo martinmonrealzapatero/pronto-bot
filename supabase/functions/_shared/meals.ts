@@ -19,6 +19,7 @@ import { allergenWords, blocklist, isBlocked, littleHeat } from "./safety.ts";
 import { HOT_POINTS, isHot } from "./dislikes.ts";
 import { FOOD_STYLES, foodWord, mealPush, SHOP_STYLES, type PushDish } from "./meal-push.ts";
 import { closest, pairOf, plainFood, tierOf } from "./starter-pick.ts";
+import { namesLimit } from "./limits.ts";
 import { quickTastePoints, withTastes, type Tastes } from "./quick-taste.ts";
 import { decrypt } from "./crypto.ts";
 import { portionsLeft, recipeUses, stockQuestion, useUp } from "./stock.ts";
@@ -221,7 +222,9 @@ export async function sendIdeas(
   let safe = firmFresh.length >= 4 ? firm : known;
   // A food the person names ("what can I cook with the rocket?") is always
   // offered, hedged if Pronto is unsure (UI round 4: rocket was left out).
-  const asked = (opts.request ?? "").toLowerCase();
+  // Not when the sentence names something someone can't have ("my guest is allergic to peanuts"):
+  // that food could be the one to keep out (27 Dec). The AI still gets the whole sentence.
+  const asked = namesLimit(opts.request ?? "") ? "" : (opts.request ?? "").toLowerCase();
   const askedFor = asked ? known.filter((i) => asksFor(asked, i.name)) : opts.foods?.length ? known.filter((i) => opts.foods!.includes(i.id)) : [];
   // A frozen food they ask for ("a quick recipe with the shrimp") is used too,
   // as if defrosted, and the message asks if it is (Martin, 17 Nov). Same
@@ -633,8 +636,11 @@ export function minutesAsked(text: string): number | undefined {
 // for the prawn curry onigiri (request-match check, Martin 2 Dec).
 export function asksFor(request: string, name: string): boolean {
   const asked = request.toLowerCase().replace(/^what i want:\s*/, "").trim();
+  // Only after a word that asks for it ("with the rocket", "use up the milk and cream"), or when the
+  // food is the whole wish ("salmon tonight"). "Leave out the milk" doesn't ask for milk (27 Dec).
+  const short = asked.split(/\s+/).length <= 3;
   return name.toLowerCase().split(/[^\p{L}]+/u).some((w) => w.length > 3 &&
-    new RegExp(`(?:^|\\b(?:with|use|using|the|my|some|up|of|and|cook|con)\\s+(?:[\\p{L}-]+\\s+)?)${w}`, "u").test(asked));
+    new RegExp(`(?:${short ? "^|" : ""}\\b(?:with|use|using|cook|make|want|fancy|craving|con|usare)\\s+(?:[\\p{L}'-]+,?\\s+){0,5}?)${w}`, "u").test(asked));
 }
 
 // "Garlic-free Prawn Pesto Trofie" → "Prawn Pesto Trofie": a dish name says
