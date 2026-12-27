@@ -55,7 +55,7 @@ export function withoutAvoided(text: string, avoid: Blocklist): { text: string; 
 // "okra") adds nothing, and the whole sentence is answered instead, with nothing cut off.
 const flat = (s: string) => s.replace(/[\u2018\u2019\u02BC\u00B4`]/g, "'"); // phones type ’ for '
 const SAYS_HAVE = /\b(i(?:'ve| have) got|i(?: only| just| still| also)? have|we(?: only| just| still| also)? have|i've|there(?:'s| is| are)|ho|abbiamo)\b|^\s*got\b/i;
-const UNSURE = /\b(allerg\w*|anaphyla\w*|anafila\w*|intoll?eran\w*|co?eliac\w*|celiac\w*|celiach\w*|vegan\w*|vegetarian\w*|halal|kosher|avoid\w*|evit\w*|sick|ill|react\w*|can(?:'|no)?t|can not|don'?t|do not|doesn'?t|didn'?t|won'?t|isn'?t|aren'?t|haven'?t|no|not|never|without|free|finished|finish|gone|ate|eaten|ran|run|used|threw|thrown|binned|except|but|used to|senza|non|niente|finit\w*|buy|bought|need|want)\b/i;
+const UNSURE = /\b(allerg\w*|anaphyla\w*|anafila\w*|intoll?eran\w*|co?eliac\w*|celiac\w*|celiach\w*|vegan\w*|vegetarian\w*|halal|kosher|veggie|sin|al[eé]rgic\w*|(?<!\b(?:i|we|i've|we've) )only|avoid\w*|evit\w*|sick|ill|react\w*|can(?:'|no)?t|can not|don'?t|do not|doesn'?t|didn'?t|won'?t|isn'?t|aren'?t|haven'?t|no|not|never|without|free|finished|finish|gone|ate|eaten|ran|run|used|threw|thrown|binned|except|but|used to|senza|non|niente|finit\w*|buy|bought|need|want)\b/i;
 const TALK = /\b(what|which|how|can|could|would|should|make|cook|dinner|lunch|tonight|today|ideas?|suggest|recipe|help|please|thanks|thank you|hi|hello|hey|ciao|cosa|cucin\w*|stasera|something|anything|feel|fancy|craving|qualcosa|with|con)\b/i;
 export const saysTheyHave = (said: string): boolean => { const text = clean(said); return !UNSURE.test(text) && (SAYS_HAVE.test(text) || ([...text.matchAll(ANY_FOOD)].length >= 2 && text.split(CLAUSE).every((c) => ![...c.matchAll(ANY_FOOD)].length || !TALK.test(c)))); };
 // Signs that carry a meaning of their own ("🚫 nuts", "nuts = ☠️"): never read as a plain list.
@@ -67,21 +67,21 @@ export const namesLimit = (said: string): boolean => anyLimit(said) || SIGNS.tes
 const set = (s: string) => new Set(s.split(" "));
 // Friendly signs and list dots say nothing about a food.
 const clean = (s: string) => {
-  const t = flat(s).replace(/\bive\b/gi, "I've").replace(/\s[-–]\s*(?=(?:any )?ideas?\b|what)/gi, ", ").replace(/[\u{1F600}-\u{1F607}\u{1F609}-\u{1F60B}\u{1F642}\u{1F643}\u{1F44B}\u{1F44D}\u{1F64F}\u{1F970}\u{1F924}\u2764\uFE0F]/gu, " ");
+  const t = flat(s).replace(/\bive\b/gi, "I've").replace(/(\S[ \t]+)[-–][ \t]+/g, "$1. ").replace(/[\u{1F600}-\u{1F607}\u{1F609}-\u{1F60B}\u{1F642}\u{1F643}\u{1F44B}\u{1F44D}\u{1F64F}\u{1F970}\u{1F924}\u2764\uFE0F]/gu, " ");
   const lines = t.split("\n").filter((l) => l.trim());
   return lines.length > 1 && lines.every((l) => /^\s*[-\u2022*]\s+\S/.test(l)) ? lines.map((l) => l.replace(/^\s*[-\u2022*]\s+/, "")).join("\n") : t;
 };
 // Cooked before, opened, defrosted or not from today: a date for a fresh pack would be wrong, so such
 // a sentence never fills the list, wherever the word stands ("rice cooked last week").
-const NOT_FRESH = /\b(cooked|boiled|roast(?:ed)?|grilled|fried|baked|steamed|leftovers?|over|old|yesterday|ago|last|weeks?|weekend|months?|days?|since|open|opened|half|homemade|home-made|expired|defrost\w*|thaw\w*|ieri|scors[aoie]|settiman\w*|giorn\w*|mes[ei]|cott[oaie]|avanz\w*|apert[oaie]|mezz[oa]|scongelat\w*|scadut\w*)\b/i;
-const PRODUCTS = /\b(?:cooked ham|roast(?:ed)? (?:peppers?|peanuts?|almonds?)|half[- ]fat)\b/gi;
+const NOT_FRESH = /\b(cooked|boiled|roast(?:ed)?|grilled|fried|baked|steamed|leftovers?|over|old|yesterday|ago|last|weeks?|months?|days?|since|from (?:mon|tues|wednes|thurs|fri|satur|sun)day|started|rest of|made|takeaway|open|opened|half|homemade|home-made|expired|defrost\w*|thaw\w*|ieri|scors[aoie]|settiman\w*|giorn\w*|mes[ei]|cott[oaie]|avanz\w*|apert[oaie]|mezz[oa]|scongelat\w*|scadut\w*)\b/i;
+const PRODUCTS = /\b(?:prosciutto cotto|panna cotta|baked beans|half an? (?:dozen|kilo|litre|liter|pound)|half (?:dozen|kilo)|mezz[oa] (?:chilo|litro|kg|dozzina)|cooked ham|roast(?:ed)? (?:peppers?|peanuts?|almonds?)|half[- ]fat)\b/gi;
 // Words that belong to a food's name or say how it is.
 const DESCRIBES = set("fresh frozen smoked whole wholewheat wholemeal white brown red green yellow black baby mixed plain natural greek skimmed semi-skimmed semi full-fat low-fat risotto sliced " +
   "chopped grated minced ground tinned canned dried raw organic large small big medium ripe sweet sour salted unsalted extra virgin olive sunflower free-range " +
-  "basmati jasmine arborio long grain egg cherry plum spring new fresco fresca freschi fresche surgelati surgelato integrale");
+  "basmati jasmine arborio long grain egg cherry plum spring new baked cotto cotta fresco fresca freschi fresche surgelati surgelato integrale");
 // Everyday foods the cookbook's list doesn't name, or only as part of a longer name. Only for reading a typed list.
 const MORE = ("chicken beef pork veal duck fish meat mince noodle quinoa bulgur cheese oil herb okra plantain ginger lime nut almond pizza soup sauce stock broth caper gyoza dumpling kimchi miso " +
-  "cracker cereal granola pear grape peach peache melon mango pineapple coconut lasagne pollo manzo pesce carne formaggio patate cipolla cipolle carota carote chilli chili peperoncino veg veggy veggie wrap cube insalata prosciutto noci").split(" ");
+  "cracker cereal granola pear grape peach peache melon mango pineapple coconut lasagne pollo manzo pesce carne formaggio patate cipolla cipolle carota carote chilli chili peperoncino veg veggies wrap insalata prosciutto noci").split(" ");
 const ANY_FOOD = new RegExp(`${FOOD.source}|(?<!\\p{L})(?:${MORE.join("|")})(?:e?s)?(?!\\p{L})`, "giu");
 // "chicken stock", "basmati rice", "cheese pizza" are one food, not two.
 const HEAD = /^(stock|broth|soup|sauce|rice|pizza|pasta|salad|oil|butter|milk|cheese|bread|noodles?|burgers?|lasagne|wraps?|nuts?|dumplings?|cereal|crackers?|flour|cream|sausages?|juice)$/i;
@@ -91,7 +91,7 @@ const AROUND = set("what which how could should would you suggest ideas idea rec
   "min mins minutes minute under about less than eat we're i'm there's here's let's cooking also too and or plus still lot lots bunch loaf piece pieces slices slice g kg ml l grams salt pepper water");
 // In the same breath as a food only these: how much of it, a greeting, salt and pepper. "Easy chicken
 // dinner please" or "something with chicken" is a wish, not a chicken they have.
-const BESIDE = set("also too and or plus still lot lots bunch loaf piece pieces slices slice g kg ml l grams one two three four five six seven eight nine ten dozen couple those these them it all hi hello hey ciao pronto there's here's salt pepper water");
+const BESIDE = set("half mezzo mezza kilo kilos chilo litro litre dozzina di also too and or plus still lot lots bunch loaf piece pieces slices slice g kg ml l grams one two three four five six seven eight nine ten dozen couple those these them it all hi hello hey ciao pronto there's here's salt pepper water");
 // A question after the foods starts a new thought ("I have eggs and rice what can I cook").
 const CLAUSE = /[,;:\n.!?]+|(?=\b(?:whats?|which|how|can you|could you|any ideas|cosa|(?:for|per) (?:\d+|two|three|four|five|six|seven|eight|due|tre|quattro))\b)/i;
 // Two foods side by side with nothing between. These make one food of it ("chicken stock"); the
@@ -104,36 +104,49 @@ const KINDS = /^(basmati|jasmine|arborio|carnaroli) rice$|^(coconut|oat|almond|s
 const keyOf = (w: string) => FOOD_KEYS.findIndex((f) => f.terms.some((t) => t === w.toLowerCase()));
 const sameFood = (a: string, b: string) => KINDS.test(`${a} ${b}`) || (HEAD.test(b) && keyOf(a) >= 0 && keyOf(a) === keyOf(b));
 // "ham 20/12", "milk 18.12", "ham 20 dec": a date Pronto would have to throw away. Then nothing is added.
-const DATE = /\b\d{1,2}[/.-]\d{1,2}\b|\b\d{1,2}(?:st|nd|rd|th)?\s+(?:of\s+)?(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|gen|mag|giu|lug|ago|set|ott|dic)\p{L}*|\b(?:mon|tues|wednes|thurs|fri|satur|sun)day\b|\b(?:best before|use by|expires?|scade|scadenza)\b/iu;
+const DATE = /\b\d{1,2}\/\d{1,2}\b|\b(?:0?[1-9]|[12]\d|3[01])\.(?:0?[1-9]|1[0-2])\b(?!\s*(?:kg|kilos?|l|lit\p{L}*|g|chil\p{L}*)\b)|\b\d{1,2}(?:st|nd|rd|th)?\s+(?:of\s+)?(?:jan|january|gennaio|feb|february|febbraio|mar|march|marzo|apr|april|aprile|may|maggio|june?|giugno|july?|luglio|aug|august|agosto|sept?|september|settembre|oct|october|ottobre|nov|november|novembre|dec|december|dicembre|gen|mag|giu|lug|ago|set|ott|dic)\b|\b(?:best before|use[- ]by|expir\p{L}*|going off|goes off|scad\p{L}*)\b/iu;
 export const saysDate = (said: string): boolean => DATE.test(flat(said));
+// Only then is a date in the sentence the one on the pack: "chicken for Friday" says when they'll cook it.
+export const saysPackDate = (said: string): boolean => /\b(?:best before|use[- ]by|expir\p{L}*|scad\p{L}*)\b/iu.test(flat(said));
 // A food they ask for isn't one they have: "make pizza", "any soup", "rice or pasta", "Pizza?" on its own.
 const ASKED = /\b(?:make|cook|need|use|using|get|any|into|maybe|or|o|fare|cucinare)\b/i;
 const asksForOne = (text: string): boolean =>
   text.split(CLAUSE).some((c) => ASKED.test(c) && [...c.matchAll(ANY_FOOD)].length > 0)
-  || (text.match(/[^.!?\n]+\?/g) ?? []).some((q) => !SAYS_HAVE.test(q) && [...q.matchAll(ANY_FOOD)].length === 1);
-// Cooked, opened, half used or left over: does that go for THIS food in the sentence ("I also have rice I
-// cooked last week")? A part without a food of its own ("open since Monday") belongs to the one before it.
-// Dry food in an open bag keeps as well as before.
-const COOKED = /\b(cooked|boiled|roast(?:ed)?|grilled|fried|baked|steamed|left[- ]?overs?|left over|cott[oaie]|avanz\w*|homemade|home-made|defrost\w*|thaw\w*|scongelat\w*)\b/i;
-const OPENED = /\b(open|opened|half|apert[oaie]|mezz[oa])\b/i;
-const DRY = /\b(rice|pasta|spaghetti|penne|fusilli|flour|sugar|salt|oats?|lentils?|cereal|granola|noodles?|couscous|quinoa|bulgur|spices?|tea|coffee|crackers?|riso|farina|zucchero|sale)\b/i;
+  || (text.match(/[^.!?\n]+\?/g) ?? []).some((q) => !SAYS_HAVE.test(q) && [...q.matchAll(ANY_FOOD)].length === 1)
+  // "... Chicken for dinner" after the list says what they feel like.
+  || text.split(/[.!?\n]+/).slice(1).some((q) => /\b(?:for|per) (?:dinner|lunch|tonight|cena|pranzo)\b/i.test(q) && !SAYS_HAVE.test(q) && [...q.matchAll(ANY_FOOD)].length > 0);
+// Is this food in the sentence cooked, left over or opened? The AI that sorts typed foods says so for each
+// food (free-text.ts); these are the clear cases, read in code, so a miss there can't give old food a new
+// date. A part without a food of its own ("open since Monday") belongs to the one before it.
+const CLEAR_COOKED = new RegExp("(?<!\\p{L})(?:" + ["left[- ]?overs?", "avanz\\p{L}*", "homemade", "home-made", "defrost\\p{L}*", "thaw\\p{L}*", "scongelat\\p{L}*", "(?:i|we|i've|we've) (?:made|cooked|boiled|roasted|baked)",
+  "(?:cooked|made|boiled) (?:it |them )?(?:yesterday|today|last|on|earlier|this|a|two|three|\\d+)", "(?:cooked|boiled) (?:rice|pasta|beans|lentils|potato(?:es)?|chicken|beef|pork|mince|fish|salmon|vegetables|veg)",
+  "from (?:last night|yesterday|dinner|lunch|the takeaway)", "(?:riso|pasta|pollo|carne|pesce|verdure|patate) (?:gi[aà] )?cott[oaie]", "(?:fatt|cott|cucinat)[oaie] (?:ieri|stamattina|domenica|luned.|marted.|mercoled.|gioved.|venerd.|sabato)", "di ieri"].join("|") + ")(?!\\p{L})", "iu");
+const PACK = "(?:tin|can|jar|carton|pot|tub|pack|packet|bottle|bag|box|scatol\\p{L}*|barattolo|confezione|pacco|bottiglia|vasetto)";
+const CLEAR_OPENED = new RegExp("(?<!\\p{L})(?:" + ["opened", "started", "an? (?:already )?open", "open (?:since|for)", `open ${PACK}`, "(?:the )?rest of", `half (?:of )?(?:an? |the )?(?:\\p{L}+ )?${PACK}`,
+  `mezz[oa] ${PACK}`, "apert[oaie]", "iniziat[oaie]"].join("|") + ")(?!\\p{L})|,\\s*(?:already )?open\\s*$", "iu");
+const DRY = /(?:^|\s)(rice|pasta|spaghetti|penne|fusilli|flour|sugar|salt|oats?|lentils?|cereals?|granola|noodles?|couscous|quinoa|bulgur|spices?|tea|coffee|crackers?|nuts?|riso|farina|zucchero|sale)$/i;
+// Dry food keeps as well in an open bag as in a closed one.
+export const staysDry = (name: string): boolean => DRY.test(name.trim()) && !/\bfresh|fresc/i.test(name);
 export function notFresh(said: string, name: string): "cooked" | "opened" | null {
   const text = clean(said).replace(PRODUCTS, " ");
-  if (!COOKED.test(text) && !OPENED.test(text)) return null;
+  if (!CLEAR_COOKED.test(text) && !CLEAR_OPENED.test(text)) return null;
   const parts: string[] = [];
+  let lead = ""; // "leftovers: rice and beans" is about all of them
   for (const x of text.split(SPLIT).map((y) => y.trim()).filter(Boolean)) {
-    if (parts.length && ![...x.matchAll(ANY_FOOD)].length) parts[parts.length - 1] += ` ${x}`; else parts.push(x);
+    if ([...x.matchAll(ANY_FOOD)].length) parts.push(`${lead} ${x}`);
+    else if (parts.length) parts[parts.length - 1] += `, ${x}`;
+    else lead = x;
   }
   const words = name.toLowerCase().split(/[^\p{L}]+/u).filter((w) => w.length > 2 && !DESCRIBES.has(w)).map((w) => w.replace(/(es|s)$/, ""));
   const mine = parts.filter((x) => words.some((w) => x.toLowerCase().includes(w)));
   const about = (mine.length ? mine : [text]).join(" ");
-  if (COOKED.test(about)) return "cooked";
-  return OPENED.test(about) && (!DRY.test(name) || /\b(tin|can|jar|carton|scatol\w*|barattolo)\b/i.test(about)) ? "opened" : null;
+  if (CLEAR_COOKED.test(about)) return "cooked";
+  return CLEAR_OPENED.test(about) && !(staysDry(name) && !/\b(tin|can|jar|carton|scatol\w*|barattolo)\b/i.test(about)) ? "opened" : null;
 }
 export function typedNames(said: string): string[] | null {
   // "for dinner tonight" says when, not what.
   const text = clean(said).replace(/\s+(?:for|per) (?:dinner|lunch|tonight|today|cena|pranzo|stasera)(?: (?:tonight|today|stasera))?(?=\s*(?:$|[,;.!?\n]))/gi, "");
-  if (DATE.test(text) || asksForOne(text)) return null;
+  if (DATE.test(text) || asksForOne(clean(said))) return null;
   // A dash in front of one line only can mean "without".
   if (/^\s*[-\u2022*]\s/m.test(text) || UNSURE.test(text) || SIGNS.test(text) || NOT_FRESH.test(text.replace(PRODUCTS, " "))) return null;
   const out: string[] = [];
@@ -142,7 +155,7 @@ export function typedNames(said: string): string[] | null {
   const beside = (s: string): string[] | null => {
     const keep: string[] = [];
     for (const w of s.split(/\s+/).map((x) => x.toLowerCase().replace(/^[^\p{L}\d]+|[^\p{L}\d]+$/gu, "")).filter(Boolean)) {
-      if (/^\d+(g|kg|ml|l|x)?$/.test(w) || FILLER.has(w) || around.has(w)) continue;
+      if (/^\d+(-\d+)?(g|kg|ml|l|x)?$/.test(w) || FILLER.has(w) || around.has(w)) continue;
       if (!DESCRIBES.has(w)) return null;
       keep.push(w);
     }
@@ -182,6 +195,10 @@ export const saysOld = (text: string): boolean =>
 
 // Old enough that a food from the fridge can't be trusted (yesterday's shopping is fine), or leftovers.
 export const tooOld = (text: string): boolean => saysOld(text.replace(/\b(yesterday|ieri)\b/gi, " "));
+// "Cooked on Monday", said on a Sunday: six days. More than two days ago is too long for open or cooked food.
+const WEEK = [["sunday", "domenica"], ["monday", "luned"], ["tuesday", "marted"], ["wednesday", "mercoled"], ["thursday", "gioved"], ["friday", "venerd"], ["saturday", "sabato"]];
+export const daysPast = (said: string, today: number): boolean => WEEK.some((names, d) =>
+  names.some((n) => flat(said).toLowerCase().includes(n)) && (((today - d + 7) % 7) || 7) > 2);
 export const LEFTOVER = /\b(left[- ]?overs?|avanz\w*|(?:cooked|boiled|roasted) (?!ham\b)\p{L}+|\p{L}+ (?:cooked|boiled|roasted|left from)|(?:riso|pasta|pollo|carne|pesce) cott[oa])\b/iu;
 
 const NEEDS_COOKING = /\b(eggs?|uova|chicken|pollo|turkey|tacchino|beef|manzo|mince\w*|macinat\w*|pork|maiale|lamb|agnello|veal|vitello|rabbit|sausages?|salsicc\w*|burgers?|steaks?|meat|carne|fish|pesce|salmon\w*|tuna|tonno|cod|merluzzo|prawns?|shrimps?|gamber\w*|squid|calamar\w*|mussels?|cozze|clams?|vongole)\b/i;

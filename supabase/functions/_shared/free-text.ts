@@ -18,7 +18,7 @@ import { logEvent } from "./events.ts";
 import { clearAskKeyboard, confirmHave, missingKeyboard, quickCheck, repairKeyboard } from "./belief.ts";
 import { cutText, T } from "./texts.ts";
 import { dinnerFromTyped, listIsEmpty } from "./typed-dinner.ts";
-import { countFoods, hasWish, LEFTOVER, namesFoods, namesLimit, notFresh, saysDate, saysOld, saysTheyHave, tooOld, typedNames } from "./typed-foods.ts";
+import { countFoods, daysPast, hasWish, LEFTOVER, namesFoods, namesLimit, notFresh, saysDate, saysPackDate, staysDry, saysOld, saysTheyHave, tooOld, typedNames } from "./typed-foods.ts";
 import { openOneTap, applyOneTap, processReceipt } from "./receipt-flow.ts";
 import { moveOpenedToFridge } from "./opened.ts";
 import { binnedFoods, isOpened, openedFoods } from "./verbs.ts";
@@ -797,8 +797,9 @@ const ADD_SCHEMA = {
           name: { type: "string" },
           food_group: { type: "string", enum: FOOD_GROUPS },
           storage: { type: "string", enum: ["fridge", "freezer", "pantry", "counter"] },
+          state: { type: "string", enum: ["new", "cooked", "opened"] },
         },
-        required: ["name", "food_group", "storage"],
+        required: ["name", "food_group", "storage", "state"],
         additionalProperties: false,
       },
     },
@@ -828,10 +829,14 @@ async function addFoods(p: Participant, foods: { name: string; count?: number; d
   foods = foods.filter((f) => !had.includes(f)).slice(0, 15);
   if (!foods.length) return lines;
   const { small } = await models();
-  const sorted = await askJson<{ foods: { name: string; food_group: string; storage: string }[] }>({
+  const sorted = await askJson<{ foods: { name: string; food_group: string; storage: string; state?: string }[] }>({
     purpose: "classify", model: small,
-    system: "For each food, give a short plain English name (at most 4 words), its food group and where it is kept. If in doubt, the fridge. Fresh pasta, meat, dairy and anything chilled go in the fridge.",
-    user: foods.map((f) => f.name).join("\n"), schema: ADD_SCHEMA, effort: "low", maxTokens: 1500, participantId: p.id,
+    system: "For each food, give a short plain English name (at most 4 words), its food group and where it is kept. If in doubt, the fridge. Fresh pasta, meat, dairy and anything chilled go in the fridge. " +
+      "state is what their message says about that food. cooked: already cooked, made at home, left over from a meal or a takeaway, or defrosted (\"rice I made yesterday\", \"rice from last night\", \"rice and beans cooked on Monday\": both). " +
+      "opened: its pack, tin, jar or bottle is open, started or partly used (\"half a tin of tuna\", \"the rest of the passata\"). new: everything else. " +
+      "A product as sold in a shop is new, also when its name has such a word: cooked ham, prosciutto cotto, baked beans, roasted nuts, panna cotta. So is an amount bought: half a dozen eggs, half a kilo of tomatoes. " +
+      "Give exactly one answer for each food, in the same order.",
+    user: `${said ? `Their message: ${said.slice(0, 600)}\n\nFoods:\n` : ""}${foods.map((f) => f.name).join("\n")}`, schema: ADD_SCHEMA, effort: "low", maxTokens: 1500, participantId: p.id,
   }).catch(() => null);
   const added: { name: string; by: string }[] = [], raw: string[] = [];
   for (const [n, f] of (sorted?.foods ?? []).slice(0, foods.length).entries()) {
@@ -842,22 +847,29 @@ async function addFoods(p: Participant, foods: { name: string; count?: number; d
     // Cooked, opened or half used changes any food, also one from the cupboard: rice cooked last week is no
     // dry rice, half a tin of tuna no closed tin (second independent check, 27 Dec).
     const typedAs = foods[n]?.name ?? f.name;
-    const state = f.storage === "freezer" ? null : notFresh(said, typedAs) ?? notFresh(typedAs, typedAs);
+    // The sorting step says so for each food; the clear cases are read in code as well.
+    const byAi = f.state === "cooked" || (f.state === "opened" && !staysDry(typedAs)) ? f.state : null;
+    const state = f.storage === "freezer" ? null : notFresh(said, typedAs) ?? notFresh(typedAs, typedAs) ?? byAi;
     if (state && ["pantry", "drink"].includes(f.food_group)) {
       f.food_group = "chilled_ready"; f.storage = "fridge";
       if (state === "cooked" && !/\b(cooked|leftover)/i.test(f.name)) f.name = `Cooked ${f.name.toLowerCase()}`;
     }
     const pack = /^\d{4}-\d{2}-\d{2}$/.test(foods[n]?.date ?? "") && Math.abs(new Date(`${foods[n].date}T12:00:00Z`).getTime() - Date.now()) < 400 * 86400000 ? foods[n].date! : null;
     const keeps = ["pantry", "drink"].includes(f.food_group) || f.storage === "freezer";
-    const old = !keeps && (f.food_group === "raw_meat" ? saysOld(said) : tooOld(said));
-    const unknown = !keeps && !pack && (old || state !== null || saysDate(said) || (f.food_group === "raw_meat" && !r) || LEFTOVER.test(`${f.name} ${foods[n]?.name ?? ""}`) || (f.food_group === "chilled_ready" && LEFTOVER.test(said)));
-    const days = unknown ? (old ? -1 : 0) : SHELF_DAYS[f.food_group] ?? 3;
-    if (unknown) raw.push(f.name.toLowerCase());
+    const old = !keeps && ((f.food_group === "raw_meat" ? saysOld(said) : tooOld(said))
+      || (state !== null && daysPast(said, new Date(new Date().toLocaleString("en-US", { timeZone: p.time_zone ?? "Europe/Rome" })).getDay())));
+    const unknown = !keeps && (old || state !== null || saysDate(said) || (f.food_group === "raw_meat" && !r) || LEFTOVER.test(`${f.name} ${foods[n]?.name ?? ""}`) || (f.food_group === "chilled_ready" && LEFTOVER.test(said)));
+    const usual = unknown ? (old ? -1 : 0) : SHELF_DAYS[f.food_group] ?? 3;
+    // A date they read from the pack counts, unless it's open or cooked. Any other date can only make it shorter.
+    const left = pack ? Math.round((Date.parse(pack) - Date.parse(new Date().toISOString().slice(0, 10))) / 86400000) : null;
+    const packed = left !== null && saysPackDate(said) && state === null && !LEFTOVER.test(said);
+    const days = left === null ? usual : packed ? left : Math.min(left, usual);
+    if (unknown && !packed) raw.push(f.name.toLowerCase());
     const [it] = await sql`
       insert into items (receipt_id, participant_id, name, food_group, storage, est_use_by, shelf_life_source, status,
         pack_count, stock_basis)
       values (${r?.id ?? null}, ${p.id}, ${f.name.slice(0, 60)}, ${f.food_group}, ${storageFor(f.food_group, f.storage, 1)},
-        coalesce(${pack}::date, current_date + ${days}::int), ${pack ? "pack_date" : "category_default"}, 'full', ${count}, 'known')
+        current_date + ${days}::int, ${packed ? "pack_date" : "category_default"}, 'full', ${count}, 'known')
       returning id, est_use_by`;
     await rememberItems(p.id, [it.id], {}, "added");
     added.push({ name: f.name, by: byWhen(it.est_use_by, p.time_zone ?? "Europe/Rome") });

@@ -11,7 +11,7 @@ const WORDS = new RegExp("(?<!\\p{L})(?:" + [
   "(?:don|doesn|won|didn)'?t (?:eat|like|have|want|use|tolerate|add|put|include|do)", "hates?", "dislikes?", "without", "leave out", "leave \\p{L}+ out", "leave the \\p{L}+ out",
   "keep(?:s|ing)? (?:the |my |any )?\\p{L}+ (?:out|away|off)", "keep(?:s|ing)? (?:away|off|clear)", "stay(?:s|ing)? away", "off limits", "off-limits", "skip", "except", "minus", "remove", "swap out", "instead of", "rather than",
   "dangerous", "harmful", "bad for", "kills?", "rash", "hives", "swell\\p{L}*", "(?!feel |am |be |is |are )\\p{L}+[- ]free", "free (?:of|from)",
-  "senza", "niente", "tranne", "eccetto", "pericolos\\p{L}*", "(?:fa|fanno) male", "non (?:pu[oò]|posso|possono|mangi\\p{L}*|toller\\p{L}*|voglio|vuole|usare|mettere)", "togli\\p{L}*",
+  "tolerate", "sin", "al[eé]rgic\\p{L}*", "senza", "niente", "tranne", "eccetto", "pericolos\\p{L}*", "(?:fa|fanno) male", "non (?:pu[oò]|posso|possono|mangi\\p{L}*|toller\\p{L}*|voglio|vuole|usare|mettere)", "togli\\p{L}*",
 ].join("|") + ")(?!\\p{L})", "iu");
 export const namesLimit = (said: string): boolean => SIGNS.test(said) || WORDS.test(flat(said));
 // "Vegetarian please" in Tweak: a wish, but one that must also hold for the next ideas.

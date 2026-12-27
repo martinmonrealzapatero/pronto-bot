@@ -1,7 +1,7 @@
 // The third independent check (27 Dec): typed lists that used to go wrong.
 import { assertEquals } from "jsr:@std/assert@1.0.13";
 import { mustStay } from "../_shared/limits.ts";
-import { LEFTOVER, notFresh, saysTheyHave, tooOld, typedNames } from "../_shared/typed-foods.ts";
+import { daysPast, LEFTOVER, notFresh, saysDate, saysPackDate, saysTheyHave, tooOld, typedNames } from "../_shared/typed-foods.ts";
 const list = (s: string) => (saysTheyHave(s) ? typedNames(s) : null)?.map((x) => x.toLowerCase()) ?? null;
 Deno.test("food that isn't fresh never fills the list, wherever the word stands", () => {
   for (const s of ["rice cooked last week, eggs, peas", "I have eggs and rice cooked yesterday", "pasta cooked yesterday, ham, peas", "beans cooked 3 days ago, rice", "I've rice left from yesterday, eggs", "half a tin of tuna, rice",
@@ -35,4 +35,16 @@ Deno.test("second check: dates, wishes and changed foods never pass as fresh foo
   for (const [s, n] of [["I have eggs and rice for dinner tonight", 2], ["Ive got eggs n rice", 2], ["ho solo pasta e uova", 2], ["in frigo ho uova, prosciutto e mozzarella", 3], ["eggs, rice, garlic, chilli", 4],
     ["ho uova, zucchine e pasta, cosa cucino?", 3], ["eggs, potatoes, onions - ideas?", 3], ["sweet potatoes, chickpeas, spinach, coconut milk", 4]] as const) assertEquals(typedNames(s)?.length, n as number, s);
   assertEquals([mustStay("vegetarian please"), mustStay("walnuts make my guest itchy"), mustStay("my son can't do dairy"), mustStay("something quicker"), mustStay("more spicy")], [true, true, true, false, false]);
+});
+
+Deno.test("third check: clear cases of cooked and opened food in code, and everyday products left alone", () => {
+  for (const [s, food] of [["I also have rice I made yesterday", "rice"], ["also rice from last night", "rice"], ["leftovers: rice and beans", "beans"], ["anche riso fatto ieri", "riso"], ["ho anche del riso cotto", "riso"], ["also defrosted mince", "mince"]] as const) assertEquals(notFresh(s, food), "cooked", s);
+  for (const [s, food] of [["I also have opened oat milk", "oat milk"], ["also opened pasta sauce", "pasta sauce"], ["also the rest of a tin of tuna", "tuna"], ["also an open jar of pesto", "pesto"], ["also half a tin of coconut milk", "coconut milk"]] as const) assertEquals(notFresh(s, food), "opened", s);
+  for (const [s, food] of [["also got prosciutto cotto", "prosciutto cotto"], ["also got baked beans", "baked beans"], ["also got panna cotta", "panna cotta"], ["also half a dozen eggs", "eggs"], ["also got roast chicken crisps", "roast chicken crisps"],
+    ["also got half a kilo of tomatoes", "tomatoes"], ["mezzo litro di latte", "latte"], ["also bought milk, the shop was still open", "milk"], ["also got crispy fried onions", "fried onions"], ["an opened bag of rice", "rice"]] as const) assertEquals([notFresh(s, food), saysDate(s), tooOld(s)], [null, false, false], s);
+  for (const s of ["also got 2-3 courgettes", "also got 1.5 kg potatoes", "1 margarine", "milk and bread on saturday"]) assertEquals(saysDate(s), false, s);
+  assertEquals([daysPast("rice cooked on Monday", 0), daysPast("rice cooked on Friday", 0), daysPast("riso cotto venerd\u00ec", 3), daysPast("rice I made yesterday", 0)], [true, false, true, false]);
+  assertEquals([saysPackDate("ham, use by 10 jan"), saysPackDate("chicken for friday"), saysDate("ham 20/12")], [true, false, true]);
+  for (const s of ["I have tomatoes, potatoes - soup?", "chicken, rice, eggs, veggie only", "I have rice and eggs. chicken for dinner", "chicken cube, rice, eggs", "eggs, rice, prawns from friday"]) assertEquals(typedNames(s), null, s);
+  for (const [s, n] of [["half a dozen eggs, rice", 2], ["prosciutto cotto, uova, pane", 3], ["baked beans, eggs, bread", 3], ["2-3 carrots, eggs, rice", 3]] as const) assertEquals(typedNames(s)?.length, n as number, s);
 });
