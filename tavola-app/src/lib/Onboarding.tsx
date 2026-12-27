@@ -529,7 +529,7 @@ function Assessment({ onChef, onClose }: { onChef: (c: { key: string; name: stri
 
         <View style={{ flexGrow: 1, minHeight: 12 }} />
         {!!error && <Text style={s.error}>{error}</Text>}
-        {step === 7 && allergyOpen && !redo && <Text accessibilityLiveRegion="polite" style={[s.sub, { textAlign: "center", marginBottom: 8 }]}>{a.allergic ? "Tick your allergy, or type the food above." : "Tap No or Yes for allergies to go on."}</Text>}
+        {step === 7 && allergyOpen && !redo && <Text accessibilityLiveRegion="polite" style={{ color: C.ink, fontFamily: font.bodyBold, fontSize: 14, textAlign: "center" }}>{a.allergic ? "Tick your allergy, or type the food above." : "Tap No or Yes for allergies to go on."}</Text>}
         <Btn label={busy ? "Saving…" : step === LAST ? "See what kind of chef you are" : "Next"} disabled={busy || blocked} onPress={next} style={{ marginBottom: 24 }} />
       </View>
     </ScrollView>
