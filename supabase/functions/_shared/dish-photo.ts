@@ -248,6 +248,13 @@ export function read(i: PhotoIdea): Read {
 // The colour of the sauce, where the name says it.
 const IN_RED = /tomato sauce|in tomato|passata|cacciator|pizzaiola|puttanesca|arrabbiata|livornese|marinara/i, IN_WHITE = /cream|white sauce|alfredo|stroganoff/i;
 const MASH = /\bmash(?:ed potato(?:es)?)?\b|pure di patate|colcannon|\bchamp\b/i;
+// Short pasta, looked at one by one (28 Dec): twists (fusilli) or tubes (penne, rigatoni). A dish that names its
+// shape goes to a photo of that shape first; the others stay possible, as before.
+const TWISTS = new Set("need_pasta_short_egg_eggs_pasta need_pasta_short_green_chicken_pasta_pesto need_pasta_short_plain_artichoke_bacon_pasta need_pasta_short_plain_artichoke_eggs_pasta need_pasta_short_plain_artichoke_mince_pasta need_pasta_short_plain_artichoke_pasta_prawns need_pasta_short_plain_bacon_broccoli_pasta need_pasta_short_plain_beef_steak_pasta_tomato need_pasta_short_plain_bell_pepper_pasta need_pasta_short_plain_broccoli_chicken_pasta need_pasta_short_plain_broccoli_pasta need_pasta_short_plain_broccoli_pasta_sausage need_pasta_short_plain_courgette_pasta need_pasta_short_plain_greens_mince_pasta need_pasta_short_plain_leek_pasta need_pasta_short_plain_lentils_pasta need_pasta_short_plain_melted_pasta_tomato need_pasta_short_plain_mushroom_pasta need_pasta_short_plain_pasta need_pasta_short_plain_salad_chicken_leaves_pasta_tomato need_pasta_short_plain_salad_chickpeas_crumbled_leaves_pasta need_pasta_short_plain_salad_leaves_melted_pasta_tomato need_pasta_short_plain_salad_leaves_pasta_tomato_tuna_tin need_pasta_short_plain_salad_leaves_pasta_tuna_tin need_pasta_short_red_chicken_pasta_prawns need_pasta_short_red_lentils_pasta need_pasta_short_red_pasta_tuna_tin need_pasta_short_white_chicken_mushroom_pasta".split(" "));
+const TUBES = new Set("anchovies_pasta_courgette hummus_spinach_pasta pasta_alla_norma pasta_aubergine_lentil_ragu pasta_ceci_rosmarino_spinaci pasta_fredda_green_beans_mozzarella pasta_gorgonzola_walnuts pasta_lentils_tomato pasta_mortadella_pistachio pasta_peppers_tuna_olives pasta_turkey_ragu_carrot pesce_spada_style_tuna_pasta plain_pasta_fish_courgette plain_pasta_pumpkin_turkey radicchio_scamorza_pasta surimi_pasta_courgette_lemon swordfish_aubergine_pasta tofu_tomato_basil_pasta turkey_courgette_pasta_plain need_pasta_short_green_pasta_pesto need_pasta_short_green_pasta_pesto_prawns need_pasta_short_green_salad_leaves_pasta_pesto need_pasta_short_plain_artichoke_pasta need_pasta_short_plain_bacon_eggs_pasta need_pasta_short_plain_bacon_pasta need_pasta_short_plain_cheese_pasta need_pasta_short_plain_chickpeas_pasta need_pasta_short_plain_courgette_pasta_prawns need_pasta_short_plain_mushroom_pasta_sausage need_pasta_short_plain_pasta_peas need_pasta_short_plain_pasta_prawns_tomato need_pasta_short_plain_pasta_pumpkin need_pasta_short_plain_pasta_radicchio need_pasta_short_plain_pasta_salmon need_pasta_short_plain_pasta_tuna_tin need_pasta_short_plain_salad_courgette_leaves_pasta_prawns need_pasta_short_red_beans_pasta need_pasta_short_red_chicken_pasta need_pasta_short_red_pasta_sausage need_pasta_short_white_ham_pasta_peas need_pasta_short_white_mushroom_pasta need_pasta_short_white_pasta_smoked_salmon".split(" "));
+const shapeOf = (key: string) => TWISTS.has(key) ? "twist" : TUBES.has(key) ? "tube" : "";
+const named = (say: string) => /fusilli|casarecc|trofie|gemelli|strozzapreti|cavatappi/i.test(say) ? "twist" : /penne|rigaton|zit[oi]|mezze man|tortiglion|maccheron|macaroni|paccheri|sedani/i.test(say) ? "tube" : "";
+const shapeScore = (say: string, key: string) => { const n = named(say), k = shapeOf(key); return !n || !k ? 0 : n === k ? 12 : -12; };
 // How well a photo fits an idea. null: it would show something that isn't so.
 export function fit(i: PhotoIdea, x: Read, r: PhotoRecipe, p: Seen): number | null {
   if (norm(i.title) === norm(r.title)) return 1000;
@@ -321,7 +328,7 @@ export function fit(i: PhotoIdea, x: Read, r: PhotoRecipe, p: Seen): number | nu
   }
   if (x.type === "soup" && p.smooth !== undefined && !(top.length === 1 && /(?:^|; )(?:tomato|pumpkin|carrot|pea|leek|broccoli) soup/i.test(say)) && !/cream|vellut|velout|smooth|blend|puree/i.test(say)) return null;
   if (x.type === "soup" && /cream|vellut|velout|smooth|blend|puree/i.test(say) && !p.smooth) return null;
-  return Math.round(100 * fits) + shown.length * 14 + common.length * 4 - missing.length * 9 - x.odd * 5 - extra.length * 3 + shared * 3 - (PASTAS.has(x.type) && IN_WHITE.test(say) && p.sauce !== "white" ? 12 : 0);
+  return shapeScore(say, r.photo_key) + Math.round(100 * fits) + shown.length * 14 + common.length * 4 - missing.length * 9 - x.odd * 5 - extra.length * 3 + shared * 3 - (PASTAS.has(x.type) && IN_WHITE.test(say) && p.sauce !== "white" ? 12 : 0);
 }
 
 const MAIN = new Set(["tofu", "seitan", "tempeh", "halloumi", "paneer"]); // the meat of a meatless dish
@@ -414,3 +421,5 @@ export function needSeen(n: PhotoNeed): Seen {
     ...(n.sauce === "smooth" ? { smooth: true } : n.sauce ? { sauce: n.sauce } : {}),
   };
 }
+// A photo that is right except for the pasta: penne where the name says fusilli. Used to list what is still worth making.
+export const otherShape = (i: PhotoIdea, key: string): boolean => shapeScore(`${i.title} ; ${i.english ?? ""}`, key) < 0;

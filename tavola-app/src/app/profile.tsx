@@ -5,12 +5,13 @@
 // switch and going away are done directly.
 import { clearDraft } from "../lib/signup-draft";
 import { track } from "../lib/track";
-import { useEffect, useRef, useState } from "react";
-import { Animated, Easing, Image, Linking, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { useEffect, useState } from "react";
+import { Image, Linking, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { router } from "expo-router";
 import { call, devMode, supabase } from "../lib/api";
 import { useFeed } from "../lib/feed";
 import { chefArt, chefInfo } from "../lib/chef-art";
+import { ChefCharacter } from "../lib/ChefCharacter";
 import { startChefQuiz } from "../lib/Onboarding";
 import { ICONS } from "../lib/icons";
 import type { DayState, Week } from "../lib/api";
@@ -205,7 +206,7 @@ function ChefAvatar({ chefKey, onPress }: { chefKey: string | null; onPress: () 
       style={({ focused }: any) => [s.avatar, ringRound(focused)]}>
       {info
         // A plain <img>: the web Image component doesn't show an SVG drawing.
-        ? <img src={chefArt(chefKey)} width={64} height={70} alt="" style={{ display: "block" }} />
+        ? <img src={chefArt(chefKey, { still: true })} width={64} height={70} alt="" style={{ display: "block" }} />
         : <Image source={require("../../assets/pronto-face.png")} style={{ width: 52, height: 52 }} importantForAccessibility="no" />}
     </Pressable>
   );
@@ -214,21 +215,6 @@ function ChefAvatar({ chefKey, onPress }: { chefKey: string | null; onPress: () 
 function ChefSheet({ chefKey, open, onClose }: { chefKey: string | null; open: boolean; onClose: () => void }) {
   const info = chefInfo(chefKey);
   const [shared, setShared] = useState("");
-  // Walks in and bobs, like the poster after the questions (reduced motion: still).
-  const x = useRef(new Animated.Value(-160)).current;
-  const bob = useRef(new Animated.Value(0)).current;
-  useEffect(() => {
-    if (!open) return;
-    const reduce = typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-    if (reduce) { x.setValue(0); return; }
-    x.setValue(-160);
-    const loop = Animated.loop(Animated.sequence([
-      Animated.timing(bob, { toValue: -6, duration: 800, easing: Easing.inOut(Easing.ease), useNativeDriver: false }),
-      Animated.timing(bob, { toValue: 0, duration: 800, easing: Easing.inOut(Easing.ease), useNativeDriver: false }),
-    ]));
-    Animated.timing(x, { toValue: 0, duration: 1100, easing: Easing.bezier(0.2, 0.8, 0.2, 1), useNativeDriver: false }).start(() => loop.start());
-    return () => loop.stop();
-  }, [open]);
   if (!info) return null;
   async function share() {
     const text = `I'm ${info!.name} on Tavola. Which one are you?`;
@@ -244,7 +230,7 @@ function ChefSheet({ chefKey, open, onClose }: { chefKey: string | null; open: b
       <Pressable style={s.scrim} onPress={onClose} accessibilityLabel="Close" />
       <View style={[s.sheet, glow.panel, { alignItems: "center" }]} accessibilityViewIsModal>
         <Pressable accessibilityRole="button" onPress={onClose} hitSlop={10} style={{ alignSelf: "flex-end" }}><Text style={s.link}>Done</Text></Pressable>
-        <View style={s.chefGlow}><Animated.View style={{ transform: [{ translateX: x }, { translateY: bob }] }}><img src={chefArt(chefKey)} width={190} height={207} alt={info.name} style={{ display: "block" }} /></Animated.View></View>
+        <View style={s.chefGlow}>{open && <ChefCharacter chefKey={chefKey} name={info.name} width={190} height={207} from={220} />}</View>
         <Text style={[s.kicker, { color: color.mint, marginTop: space(4) }]}>YOUR CHEF TYPE</Text>
         <Text accessibilityRole="header" style={s.chefName}>{info.name}</Text>
         <T style={{ textAlign: "center", marginTop: space(2), color: color.muted }}>{info.line}</T>
