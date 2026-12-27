@@ -10,6 +10,7 @@ import { useFeed } from "./feed";
 import { chefArt } from "./chef-art";
 import { currentState, enablePush, IphoneSteps, State } from "./push";
 import { font } from "./theme";
+import { ChefCharacter } from "./ChefCharacter";
 
 const NOTICE = "https://docs.google.com/document/d/1Jg6wtO-D-xuG0njaSMWndX9wRJY1cxWzh8o3rlbUszY/edit?usp=sharing";
 const BASE = `${process.env.EXPO_PUBLIC_SUPABASE_URL ?? ""}/storage/v1/object/public/photos`;
@@ -530,26 +531,8 @@ function Option({ label, on, onPress }: { label: string; on: boolean; onPress: (
 
 // ---------------------------------------------------------------- chef type (A8 v2)
 function ChefPoster({ chef, approved, onDone }: { chef: { key: string; name: string }; approved: boolean; onDone: () => void }) {
-  const x = useRef(new Animated.Value(380)).current;
-  const bob = useRef(new Animated.Value(0)).current;
-  const pose = useRef(new Animated.Value(0)).current;
   const words = chef.name.replace(/ Chef$/, "").replace(/^The /, "").split(" ");
   const lines = ["The", ...words.flatMap((w) => (w === "Globetrotting" ? ["Globe‑", "trotting"] : w === "All-rounder" ? ["All‑", "rounder"] : [w]))];
-  useEffect(() => {
-    const reduce = typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-    if (reduce) { x.setValue(0); return; }
-    Animated.parallel([
-      Animated.timing(x, { toValue: 0, duration: 1600, easing: Easing.bezier(0.22, 0.8, 0.3, 1), useNativeDriver: false }),
-      Animated.sequence([...Array(4)].map(() => Animated.sequence([
-        Animated.timing(bob, { toValue: -6, duration: 200, useNativeDriver: false }),
-        Animated.timing(bob, { toValue: 0, duration: 200, useNativeDriver: false }),
-      ]))),
-    ]).start(() => Animated.sequence([...Array(3)].map(() => Animated.sequence([
-      Animated.timing(pose, { toValue: 1, duration: 250, useNativeDriver: false }),
-      Animated.timing(pose, { toValue: 0, duration: 250, useNativeDriver: false }),
-    ]))).start());
-  }, []);
-  const tilt = pose.interpolate({ inputRange: [0, 1], outputRange: ["0deg", "-5deg"] });
   async function share() {
     const text = `I'm ${chef.name} on Tavola. Which one are you?`;
     try { if ((navigator as any).share) await (navigator as any).share({ text }); else await navigator.clipboard?.writeText(text); } catch { /* */ }
@@ -563,10 +546,7 @@ function ChefPoster({ chef, approved, onDone }: { chef: { key: string; name: str
           <Text style={[s.posterLine, { color: C.green }]}>CHEF</Text>
         </View>
         <View style={{ flex: 1 }} />
-        <Animated.View style={{ alignSelf: "flex-end", transform: [{ translateX: x }, { translateY: bob }, { rotate: tilt }] }}>
-          {/* A plain <img>: the web Image component doesn't show an SVG drawing. */}
-          <img src={chefArt(chef.key)} width={220} height={240} alt="Your chef character" style={{ display: "block" }} />
-        </Animated.View>
+        <View style={{ alignSelf: "flex-end" }}><ChefCharacter chefKey={chef.key} name="Your chef character" width={220} height={240} from={400} /></View>
         <View style={{ flexDirection: "row", gap: 10, marginVertical: 24 }}>
           <Pressable accessibilityRole="button" accessibilityLabel="Share with friends" onPress={share} style={s.shareBtn}><Text style={{ fontSize: 20, color: C.forest }}>⇪</Text></Pressable>
           <Btn label={approved ? "Let's fill your kitchen" : "Done"} onPress={onDone} style={{ flex: 1 }} />
@@ -627,12 +607,13 @@ function FillKitchen({ onDone }: { onDone: () => void }) {
   const [ask, setAsk] = useState(true);
   const [st, setSt] = useState<State>("hidden");
   useEffect(() => { currentState().then(setSt).catch(() => {}); }, []);
-  if (ask && st === "offer") {
+  // iPhone: notifications need Tavola on the Home Screen, so the steps come here (27 Dec: only people waiting saw them).
+  if (ask && (st === "offer" || st === "iphone")) {
     return (
       <Screen>
         <View style={{ gap: 14, paddingTop: 56 }}>
-          <Text style={s.h1dark}>One tap so nothing goes off</Text>
-          <Text style={s.lead}>Without notifications Tavola can't warn you in time. Turn them on and Pronto has your back:</Text>
+          <Text style={s.h1dark}>{st === "iphone" ? "Put Tavola on your Home Screen" : "One tap so nothing goes off"}</Text>
+          <Text style={s.lead}>{st === "iphone" ? "It opens like an app, and Pronto can warn you before food goes off:" : "Without notifications Tavola can't warn you in time. Turn them on and Pronto has your back:"}</Text>
           <NotifyAsk onDone={() => setAsk(false)} doneLabel="Next" />
         </View>
       </Screen>
