@@ -839,6 +839,7 @@ async function addFoods(p: Participant, foods: { name: string; count?: number; d
     user: `${said ? `Their message: ${said.slice(0, 600)}\n\nFoods:\n` : ""}${foods.map((f) => f.name).join("\n")}`, schema: ADD_SCHEMA, effort: "low", maxTokens: 1500, participantId: p.id,
   }).catch(() => null);
   const added: { name: string; by: string }[] = [], raw: string[] = [];
+  let past = false;
   for (const [n, f] of (sorted?.foods ?? []).slice(0, foods.length).entries()) {
     const count = Math.max(1, Math.min(20, Math.round(foods[n]?.count || 1)));
     // Raw meat and fish they typed: nobody knows when it was bought, so its date is today, or
@@ -865,6 +866,7 @@ async function addFoods(p: Participant, foods: { name: string; count?: number; d
     const left = pack ? Math.round((Date.parse(pack) - Date.parse(new Date().toISOString().slice(0, 10))) / 86400000) : null;
     const packed = left !== null && saysPackDate(part) && state === null && !LEFTOVER.test(part);
     const days = left === null ? usual : packed ? left : Math.min(left, usual);
+    if (days < 0) past = true;
     if (unknown && !packed) raw.push(f.name.toLowerCase());
     const [it] = await sql`
       insert into items (receipt_id, participant_id, name, food_group, storage, est_use_by, shelf_life_source, status,
@@ -877,7 +879,7 @@ async function addFoods(p: Participant, foods: { name: string; count?: number; d
   }
   if (added.length > 2) lines.push(T.foodsAdded(added.map((a) => a.name.toLowerCase()).join(", ")));
   else lines.push(...added.map((a) => T.foodAdded(a.name, a.by)));
-  if (raw.length) lines.push(T.typedRaw([...new Set(raw)].join(" and the "), saysOld(said)));
+  if (raw.length) lines.push(T.typedRaw([...new Set(raw)].join(" and the "), past));
   await logEvent(p.id, "food_added_by_message", { items: added.length, receipt: !!r });
   return lines;
 }

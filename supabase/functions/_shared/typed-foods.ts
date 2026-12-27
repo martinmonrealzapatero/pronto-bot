@@ -152,7 +152,10 @@ export function partAbout(said: string, name: string): string {
 // Something in the sentence makes someone ill ("my guest is allergic to nuts", "my son can't have milk",
 // "vegetarian please"): what the dinner must not hold, on top of their own avoid list. The AI is told too,
 // but like every allergy and diet this is also kept in code (independent check, 28 Dec).
-const HARM = /(?<!\p{L})(?:all?[eé]rg\p{L}*|anaphyla\p{L}*|anafila\p{L}*|intoll?eran\p{L}*|(?:can|could)(?:'|no)?(?:n't|t| not| no longer) (?:have|eat|do|tolerate|touch|stand)|non (?:pu[oò]|possono|posso) (?:mangiare|avere)|sick|ill|reacts?|reaction|rash|hives|swell\p{L}*|itch\p{L}*|poison\p{L}*|kills?|dies?|hospital|upsets?|bloat\p{L}*|hurts?|bad for|dangerous|harmful|pericolos\p{L}*|(?:fa|fanno) male|\p{L}+[- ]free|co?eliac\p{L}*|celiac\p{L}*|celiach\p{L}*)(?!\p{L})/iu;
+const HARM = /(?<!\p{L})(?:all?[eé]rg\p{L}*|anaphyla\p{L}*|anafila\p{L}*|intoll?eran\p{L}*|(?:can|could)(?:'|no)?(?:n't|t| not| no longer) (?:have|eat|do|tolerate|touch|stand)|non (?:pu[oò]|possono|posso) (?:mangiare|avere)|reacts?|reaction|rash|hives|swell\p{L}*|itch\p{L}*|poison\p{L}*|kills?|dies?|hospital|bad for|dangerous|harmful|pericolos\p{L}*|(?:fa|fanno) male|\p{L}+[- ]free|co?eliac\p{L}*|celiac\p{L}*|celiach\p{L}*)(?!\p{L})/iu;
+// "Milk makes me sick" blocks milk; "upset stomach, something with rice" asks for rice (28 Dec).
+const FEELS = /(?<!\p{L})(?:makes?\s.*(?:sick|ill|unwell|bloated)|upsets?|hurts?|bloats?)(?!\p{L})/iu;
+const causes = (part: string): boolean => { const v = part.search(FEELS); return v > 0 && [...part.slice(0, v).matchAll(ANY_FOOD), ...allergensIn(part.slice(0, v))].length > 0; };
 const NO_HARM = /(?<!\p{L})(?:(?:not|isn't|aren't|no longer|nobody|no one|non [eè]|nessuno) (?:is |are )?(?:all?[eé]rg\p{L}*|intoll?eran\p{L}*|co?eliac)|no all?[eé]rg\p{L}*)/iu;
 const DIET_SAID: [RegExp, string][] = [[/(?<!\p{L})vegan\p{L}*/iu, "vegan"], [/(?<!\p{L})(?:vegetarian\p{L}*|veggie(?!s))(?!\p{L})/iu, "vegetarian"], [/(?<!\p{L})pescatarian\p{L}*/iu, "pescatarian"], [/(?<!\p{L})(?:halal|muslim)/iu, "halal"], [/(?<!\p{L})kosher/iu, "kosher"]];
 export function saidLimits(said: string): Blocklist {
@@ -165,6 +168,8 @@ export function saidLimits(said: string): Blocklist {
   };
   parts.forEach((part, i) => {
     for (const [re, diet] of DIET_SAID) if (re.test(part) && !/\b(?:not|nothing|isn't|aren't|non)\b/i.test(part)) words.push(...dietWords(diet));
+    if (/(?:doesn't|don't|does not|do not|never|can't|non) (?:eats?|mangi\p{L}*) (?:any )?(?:meat|carne)/iu.test(part)) words.push(...dietWords("pescatarian"));
+    if (causes(part)) words.push(...named(part.slice(0, part.search(FEELS))));
     if (!HARM.test(part) || NO_HARM.test(part)) return;
     const to = part.match(/(?:all?[eé]rgic\p{L}*|all?[eé]rgy|intoll?eran\p{L}*) (?:to|a|al|ai|alle|alla|agli) (.+)/iu)?.[1];
     const here = [...named(part), ...(to ? dislikeWords(to) : [])];
