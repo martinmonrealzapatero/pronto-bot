@@ -9,6 +9,7 @@ import { router, useLocalSearchParams } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { canTellCooked, thanksFor } from "../lib/cooked";
 import { useDishes } from "../lib/dishes";
+import { stepSummary } from "../lib/step-times";
 import { DishPicture } from "../lib/DishPicture";
 import { StillHave } from "../lib/StillHave";
 import { ICONS } from "../lib/icons";
@@ -111,16 +112,16 @@ export default function DishPage() {
           {recipe && (
             <>
               <Text style={s.h2}>How it goes</Text>
+              {/* Only the outline here (Martin, 28 Dec): the full steps are in Cook with me. */}
               <View style={{ gap: space(3) }}>
                 {recipe.steps.slice(0, 8).map((st, i) => (
                   <View key={i} style={s.step}>
                     <Text style={s.stepN}>{i + 1}</Text>
-                    <T style={{ flex: 1 }}>{st}</T>
+                    <Text style={s.stepName}>{stepSummary(st, recipe.cards?.[i]?.title)}</Text>
                   </View>
                 ))}
               </View>
-              {!!recipe.doneness && <T kind="small" style={{ marginTop: space(2) }}>{`✓ ${recipe.doneness}`}</T>}
-              <T kind="small" style={{ marginTop: space(2) }}>Times are estimates: check the packet, and the food itself.</T>
+              <T kind="small">Tap Start cooking and Pronto takes you through each step.</T>
             </>
           )}
           {!!d.error && <T style={{ color: color.danger }}>{d.error}</T>}
@@ -187,7 +188,8 @@ const s = StyleSheet.create({
   food: { width: "25%", alignItems: "center", gap: 4, paddingHorizontal: 2 },
   foodName: { fontFamily: font.bodyBold, fontSize: size.xs, color: color.text, textAlign: "center" },
   foodAmount: { fontFamily: font.body, fontSize: 12, color: color.muted, textAlign: "center" },
-  step: { flexDirection: "row", gap: space(3), alignItems: "flex-start" },
+  step: { flexDirection: "row", gap: space(3), alignItems: "center" },
+  stepName: { flex: 1, fontFamily: font.body, fontSize: size.m, lineHeight: 23, color: color.text },
   stepN: { width: 28, height: 28, borderRadius: 14, backgroundColor: color.leaf, color: "#0B4A30", textAlign: "center", lineHeight: 28, fontFamily: font.bodyBold, fontSize: size.s, overflow: "hidden" },
   back: { position: "absolute", left: space(4) },
   round: { width: 44, height: 44, borderRadius: 12, backgroundColor: "rgba(18,32,26,0.55)", alignItems: "center", justifyContent: "center" },

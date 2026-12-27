@@ -225,25 +225,19 @@ export const INGREDIENTS = P.veg;
 export const NO_FOOD = require("../../assets/dishes/no-food.jpg");
 export const MOOD = { any: P.bowl, quick: P.eggs, light: P.salad };
 
-// A recipe step's minutes, for the timer in Cook with me ("about 8 minutes",
-// "8–10 min"). The lower number, so the person checks early. null: no timer.
-export function stepMinutes(step: string): number | null {
-  const m = step.match(/(\d+)\s*(?:[–-]\s*\d+\s*)?(?:min|minute)/i);
-  if (!m) return null;
-  const n = Number(m[1]);
-  return n >= 1 && n <= 180 ? n : null;
-}
-
 // Cook with me keeps going when you leave it (Martin, 22 Nov): which dish and
 // step you're on and the timer, kept for the day on this phone. The timer
 // runs on the clock (endsAt), so it keeps counting while you're elsewhere,
 // and the alarm (CookBar in the layout) rings wherever you are in the app.
-export type CookTimer = { total: number; endsAt: number | null; left: number };
-export type CookSession = { sid: string; n: number; title: string; step: number; steps: number; timer: (CookTimer & { step: number; note: string }) | null; rang: boolean };
+// Several can run at once (28 Dec: the rice keeps counting while you fry the
+// garlic). key: "step.chain"; phase: which of that chain's times it is.
+export type CookTimer = { key: string; step: number; phase: number; label: string; total: number; endsAt: number | null; left: number; rang?: boolean };
+// at: how far each chain of times has got ("1.0": 2 = its third time is next).
+export type CookSession = { sid: string; n: number; title: string; step: number; steps: number; timers: CookTimer[]; at: Record<string, number> };
 let cook: CookSession | null = (() => {
   try {
     const v = JSON.parse(globalThis.localStorage?.getItem("tavola_cook") ?? "null");
-    return v && v.day === new Date().toDateString() ? v.s : null;
+    return v && v.day === new Date().toDateString() && v.s ? { ...v.s, timers: v.s.timers ?? [], at: v.s.at ?? {} } : null;
   } catch { return null; }
 })();
 const cookListeners = new Set<() => void>();
@@ -259,31 +253,39 @@ export const cookSession = {
   // Pilot measurement (18 Dec): a run is this dish today; steps and timers by number only.
   start: (sid: string, n: number, title: string, steps: number) => {
     if (cook && cook.sid === sid && cook.n === n) return;
-    saveCook({ sid, n, title, step: 0, steps, timer: null, rang: false });
+    saveCook({ sid, n, title, step: 0, steps, timers: [], at: {} });
     track("cook_started", { run: runId(), steps });
   },
   step: (step: number) => {
     if (!cook) return;
     const before = cook.step;
-    saveCook({ ...cook, step });
+    // A timer that already rang on the step you leave is dealt with.
+    saveCook({ ...cook, step, timers: step === before ? cook.timers : cook.timers.filter((t) => t.step !== before || !timerDone(t)) });
     if (step !== before) track("cook_step_viewed", { run: runId(), step: step + 1, direction: step > before ? "next" : "back" });
   },
-  setTimer: (t: CookSession["timer"]) => {
+  setTimer: (t: CookTimer) => {
     if (!cook) return;
-    const was = cook.timer;
-    saveCook({ ...cook, timer: t, rang: false });
-    if (t?.endsAt && !was?.endsAt && t.left === t.total) track("timer_started", { run: runId(), step: t.step + 1, duration_s: t.total });
-    else if (!t && was) track("timer_stopped", { run: runId(), step: was.step + 1, mode: "reset" });
+    const was = cook.timers.find((x) => x.key === t.key);
+    saveCook({ ...cook, timers: [...cook.timers.filter((x) => x.key !== t.key), { ...t, rang: false }], at: { ...cook.at, [t.key]: t.phase } });
+    if (t.endsAt && t.left === t.total && !(was?.endsAt && was.phase === t.phase)) track("timer_started", { run: runId(), step: t.step + 1, duration_s: t.total });
   },
-  rang: () => {
+  // Stops a chain's timer and moves it to a phase (its first, the next, or past the last).
+  setPhase: (key: string, phase: number) => {
     if (!cook) return;
-    saveCook({ ...cook, rang: true });
-    if (cook.timer) track("timer_finished", { run: runId(), step: cook.timer.step + 1 });
+    const was = cook.timers.find((x) => x.key === key);
+    saveCook({ ...cook, timers: cook.timers.filter((x) => x.key !== key), at: { ...cook.at, [key]: phase } });
+    if (was && !timerDone(was)) track("timer_stopped", { run: runId(), step: was.step + 1, mode: "reset" });
+  },
+  rang: (key: string) => {
+    const t = cook?.timers.find((x) => x.key === key);
+    if (!cook || !t) return;
+    saveCook({ ...cook, timers: cook.timers.map((x) => (x === t ? { ...x, rang: true } : x)) });
+    track("timer_finished", { run: runId(), step: t.step + 1 });
   },
   end: () => saveCook(null),
 };
-export function timeLeft(t: CookTimer | null): number {
-  if (!t) return 0;
+export const timerDone = (t: CookTimer) => !!t.endsAt && timeLeft(t) === 0;
+export function timeLeft(t: Pick<CookTimer, "endsAt" | "left">): number {
   return t.endsAt ? Math.max(0, Math.round((t.endsAt - Date.now()) / 1000)) : t.left;
 }
 export function useCook() {

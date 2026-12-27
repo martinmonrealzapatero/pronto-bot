@@ -8,7 +8,7 @@
 import { useEffect, useRef } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { router, usePathname } from "expo-router";
-import { cookSession, timeLeft, useCook } from "./dishes";
+import { cookSession, timeLeft, timerDone, useCook } from "./dishes";
 import { ring } from "./ui";
 import { color, font, radius, size, space } from "./theme";
 
@@ -46,36 +46,38 @@ export function stopSound() {
 export function CookBar() {
   const s = useCook();
   const path = usePathname();
-  const t = s?.timer ?? null;
-  const left = timeLeft(t);
-  const running = !!t?.endsAt;
-  const done = !!t && running && left === 0;
-  const fired = useRef(false);
+  // One that's up comes first, then the next to ring. Its own step shows it already.
+  const here = path.startsWith("/cook") ? s?.step : -1;
+  const shown = (s?.timers ?? []).filter((x) => x.endsAt && x.step !== here).sort((a, b) => timeLeft(a) - timeLeft(b));
+  const t = shown[0];
+  const done = !!t && timerDone(t);
+  const due = (s?.timers ?? []).filter((x) => timerDone(x) && !x.rang).map((x) => x.key).join(" ");
+  const fired = useRef("");
 
   useEffect(() => {
-    if (!done || s?.rang) { fired.current = false; return; }
-    if (fired.current) return;
-    fired.current = true;
-    cookSession.rang();
+    if (!due || fired.current === due) { if (!due) fired.current = ""; return; }
+    fired.current = due;
+    const up = s!.timers.filter((x) => due.split(" ").includes(x.key));
+    up.forEach((x) => cookSession.rang(x.key));
     beepFor(10);
     try { (globalThis.navigator as any)?.vibrate?.([500, 200, 500, 200, 500]); } catch { /* fine */ }
     try {
       if ((globalThis as any).Notification?.permission === "granted") {
-        navigator.serviceWorker?.ready.then((r) => r.showNotification("Time's up", { body: `${s!.title}: step ${t!.step + 1}. Check it now.`, tag: "tavola-timer" }));
+        navigator.serviceWorker?.ready.then((r) => r.showNotification(`Time's up: ${up[0].label}`, { body: `${s!.title}: step ${up[0].step + 1}. Check it now.`, tag: "tavola-timer" }));
       }
     } catch { /* fine */ }
-  }, [done]);
+  }, [due]);
 
-  if (!s || !t || (!running && !done)) return null;
-  if (path.startsWith("/cook") && !done) return null;
+  if (!s || !t) return null;
+  const left = timeLeft(t);
   const mm = Math.floor(left / 60), ss = left % 60;
   return (
     <View style={st.wrap}>
       <Pressable accessibilityRole="button" accessibilityLabel={done ? "Time's up. Back to cooking" : `Timer ${mm} minutes ${ss} seconds. Back to cooking`}
-        onPress={() => { stopSound(); router.navigate({ pathname: "/cook", params: { n: String(s.n) } }); }}
+        onPress={() => { if (done) stopSound(); cookSession.step(t.step); router.navigate({ pathname: "/cook", params: { n: String(s.n) } }); }}
         style={({ focused }: any) => [st.bar, done && { backgroundColor: "#B9500B" }, ring(focused)]}>
         <Text style={st.time}>{done ? "Time's up" : `${mm}:${ss < 10 ? "0" : ""}${ss}`}</Text>
-        <Text style={st.what} numberOfLines={1}>{`Step ${t.step + 1} · ${s.title}`}</Text>
+        <Text style={st.what} numberOfLines={1}>{`${t.label}${shown.length > 1 ? `  (+${shown.length - 1} more)` : ""}`}</Text>
         <Text style={st.go}>{done ? "Check it ›" : "Back ›"}</Text>
       </Pressable>
     </View>
