@@ -18,7 +18,7 @@ ok(R.every((r) => PHOTO_SEEN[r.photo_key]), "every photo is described (new recip
 // Martin's screenshot, 26 Dec 18:14: it showed meatball spaghetti, a raspberry cake and radishes.
 const shot = dishPhotos([{ title: "Penne cacio e pepe with Grana Padano", kind: "pasta", base: "pasta-cacio-e-pepe", words: "Mezze penne ; Grated Grana Padano" },
   { title: "Crispy fusilli cake with tuna and Grana", kind: "other", words: "Fusilli ; Tuna in water ; Grated Grana Padano" }, { title: "Popcorn-crusted tuna cakes with Grana", kind: "fritters", words: "Microwave popcorn ; Tuna in water ; Grated Grana Padano" }], R);
-ok(shot.join() === ",,", `penne never look like spaghetti, and the two cakes have no photo in the gallery: ${shot.map(String)}`);
+ok(shot.join() === "need_pasta_short_plain_pasta,,", `penne look like short pasta, never spaghetti, and the two cakes have no photo in the gallery: ${shot.map(String)}`);
 
 // The right photo, by eye.
 for (const [t, k, w, want] of [
@@ -51,7 +51,8 @@ ok(one("Toast with ricotta and pear", "toast", "Bread ; Ricotta ; Pear") !== "to
 // Rather none than a wrong one.
 for (const [t, k, w, why] of [
   ["Tuna fusilli in bianco", "pasta", "Fusilli ; Tuna in water", "no plain short pasta in the gallery, and never a red or a long one"],
-  ["Chicken and avocado salad", "salad", "Chicken breast ; Avocado ; Lettuce", "no photo shows both"], ["Tuna and taralli bites", "salad", "Tuna ; Taralli", "nothing like it"], ["Chicken and broccoli stir-fry", "stir_fry", "Chicken breast ; Broccoli", "broccoli alone isn't it"],
+  ["Sedani with scrambled eggs", "pasta", "Sedani ; Eggs", "eggs without the pasta"], ["Wrap with falafel", "wrap", "Piadina ; Falafel", "loose chickpeas aren't falafel"], ["Grilled chicken breast with salad", "meat_plate", "Chicken breast ; Salad", "roast thighs without a leaf"], ["Beef and vegetable soup", "soup", "Beef ; Vegetable stock", "only beef"],
+  ["Tuna and taralli bites", "salad", "Tuna ; Taralli", "nothing like it"], ["Chicken and broccoli stir-fry", "stir_fry", "Chicken breast ; Broccoli", "broccoli alone isn't it"],
 ]) { const p = one(t, k, w); ok(p === null || t.startsWith("Chicken and broccoli") && sees(p).some((f) => f.startsWith("chicken")), `${t}: ${p} (${why})`); }
 
 // Never a meat, fish or egg that isn't in the dish: every recipe without them, with another name, against the whole gallery.
@@ -75,7 +76,7 @@ for (const [t, k, w, not] of [
 // 2. What the name says and the eye checks first: shape, sauce, mash, the kind of dish.
 for (const [t, k, w, good] of [
   ["Penne al pomodoro", "pasta", "Penne ; Passata", (p: any) => p?.shape === "short" && p.sauce === "red"], ["Spaghetti al pomodoro", "pasta", "Spaghetti ; Passata", (p: any) => p?.shape === "long" && p.sauce === "red"],
-  ["Sausages with mash and peas", "meat_plate", "Sausages ; Potatoes ; Peas", (p: any) => p?.see.includes("mashed_potato")], ["Chicken cutlet with salad", "cutlet", "Chicken cutlet ; Lettuce", (p: any) => p?.form === "cutlet"],
+  ["Sausages with mash and peas", "meat_plate", "Sausages ; Potatoes ; Peas", (p: any) => p?.see.includes("mashed_potato")], ["Chicken cutlet with lemon", "cutlet", "Chicken cutlet ; Lemon", (p: any) => p?.form === "cutlet"], ["Rigatoni with passata and parmesan", "pasta", "Passata ; Rigatoni ; Parmesan", (p: any) => p?.sauce === "red" && !p.see.includes("mozzarella")],
   ["Omelette sandwich", "sandwich", "Eggs ; Bread", (p: any) => p?.form === "sandwich" || p?.form === "toast"], ["Chicken cacciatore", "stew", "Chicken thighs ; Chopped tomatoes ; Olives", (p: any) => p?.sauce === "red"],
   ["Fusilli with salmon and broccoli", "pasta", "Fusilli ; Salmon ; Broccoli", (p: any) => p === null || p.see.includes("salmon")], ["Pancakes with blueberries", "pancakes", "Flour ; Eggs ; Blueberries", (p: any) => p === null || !/raspberr/.test(p.only ?? "")],
   ["Margherita pizza", "pizza", "Pizza dough ; Mozzarella ; Passata", (p: any) => p === null || !p.see.some((f: string) => /mushroom|ham|speck|tuna/.test(f))],
