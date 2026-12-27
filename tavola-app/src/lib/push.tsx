@@ -25,6 +25,9 @@ function standalone() {
   return web && (window.matchMedia?.("(display-mode: standalone)").matches || (navigator as any).standalone === true);
 }
 
+// iPhone in the browser: the first run asks to put Tavola on the Home Screen first.
+export const needsHomeScreen = () => isIOS && !standalone();
+
 // Android/Chrome: the browser's own "Install app" prompt, kept for a button.
 let installPrompt: any = null;
 if (web) window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); installPrompt = e; });
