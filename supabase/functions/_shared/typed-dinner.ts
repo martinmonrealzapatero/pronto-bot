@@ -10,7 +10,7 @@ import { sendMessage } from "./telegram.ts";
 import { logEvent } from "./events.ts";
 import { type Blocklist, blocklist } from "./safety.ts";
 import { verdictOf } from "./open-reply.ts";
-import { needsCooking, withoutAvoided } from "./typed-foods.ts";
+import { LEFTOVER, needsCooking, tooOld, withoutAvoided } from "./typed-foods.ts";
 import { T } from "./texts.ts";
 
 export type TypedDinner = { title: string; foods: string[]; how: string };
@@ -66,6 +66,11 @@ export async function dinnerFromTyped(p: { id: string }, chatId: number, text: s
     await logEvent(p.id, "typed_foods", { outcome: "all_avoided" });
     return sendMessage(chatId, T.typedAllAvoided);
   }
+  // Something old in it ("ham that expired last week"): no dinner until they checked the packs (independent check, 27 Dec).
+  if (tooOld(text)) {
+    await logEvent(p.id, "typed_foods", { outcome: "old" });
+    return sendMessage(chatId, T.typedOld);
+  }
   const { main } = await models();
   const answer = await askJson<{ meals: TypedDinner[] }>({
     purpose: "free_text", model: main, system: SYSTEM, schema: SCHEMA,
@@ -74,5 +79,5 @@ export async function dinnerFromTyped(p: { id: string }, chatId: number, text: s
   }).catch(() => null);
   const meals = safeDinners(answer?.meals ?? [], avoid);
   await logEvent(p.id, "typed_foods", { outcome: meals.length ? "ok" : "none", returned: answer?.meals?.length ?? 0, shown: meals.length });
-  return sendMessage(chatId, typedReply(meals, typed.leftOut));
+  return sendMessage(chatId, [typedReply(meals, typed.leftOut), meals.length && LEFTOVER.test(text) ? T.leftovers : ""].filter(Boolean).join("\n\n"));
 }

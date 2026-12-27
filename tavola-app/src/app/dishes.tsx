@@ -155,7 +155,7 @@ export default function Dishes() {
               </View>
 
               {/* One question at a time, about the first dish that has one. */}
-              {!d.dishes?.chosen && (() => { const q = [hero, ...rest].find((o) => o.ask); return q ? <StillHave key={q.ask!.id} dish={q} named /> : null; })()}
+              {!d.dishes?.chosen && !starter && (() => { const q = [hero, ...rest].find((o) => o.ask); return q ? <StillHave key={q.ask!.id} dish={q} named /> : null; })()}
 
               {starter && (
                 <View style={s.pair} accessibilityLiveRegion="polite">

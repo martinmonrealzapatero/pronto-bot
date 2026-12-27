@@ -1,7 +1,7 @@
 // Martin's ideas of 26 Dec: how many eat tonight, typed foods for the list, frozen ready food.
 import { assertEquals } from "jsr:@std/assert@1.0.13";
 import { servingsAsked } from "../_shared/servings-asked.ts";
-import { hasWish, LEFTOVER, saysOld, saysTheyHave, tooOld, typedNames } from "../_shared/typed-foods.ts";
+import { hasWish, LEFTOVER, namesLimit, saysOld, saysTheyHave, tooOld, typedNames } from "../_shared/typed-foods.ts";
 import { cooksFromFrozen, frozenRecipe } from "../_shared/frozen-ready.ts";
 
 Deno.test("how many eat, in their own words", () => {
@@ -32,6 +32,10 @@ Deno.test("typed foods for the list: only when every part is sure", () => {
     assertEquals(typedNames(s), null, s);
   for (const [s, n] of [["I\u2019ve got 6 eggs and 200g rice", 2], ["I have smoked salmon, basmati rice and eggs for 4 people, something quick", 3], ["eggs, rice, frozen peas", 3], ["ho uova e riso", 2], ["I have chicken stock, basmati rice and chicken", 3], ["okra, plantain, quinoa", 3]] as const)
     assertEquals(typedNames(s)?.length, n as number, s);
+  for (const s of ["I have eggs, rice, \u{1F6AB} nuts", "eggs, rice, nuts = \u2620\uFE0F"]) { assertEquals(typedNames(s), null, s); assertEquals([hasWish(s), namesLimit(s)], [true, true], s); }
+  assertEquals(["eggs, ham 2 weeks, rice", "I have ham from 10 days and eggs", "uova, prosciutto scaduto ieri", "I have ham that expired last week and eggs", "eggs from the weekend"].map(tooOld), [true, true, true, true, true]);
+  assertEquals([LEFTOVER.test("boiled rice"), LEFTOVER.test("cooked salmon"), LEFTOVER.test("cooked ham")], [true, true, false]);
+  assertEquals([namesLimit("I also got milk, my son can\u2019t have it, ideas?"), namesLimit("I froze the mince, ideas?")], [true, false]);
   assertEquals([hasWish("I have eggs, rice and spinach"), hasWish("eggs and rice, something warm"), hasWish("I have eggs and rice for 4"), hasWish("eggs, rice, my son is small")], [false, true, true, true]);
   assertEquals([tooOld("eggs from last week"), tooOld("I shopped yesterday: eggs"), LEFTOVER.test("leftover lasagne"), LEFTOVER.test("lasagne")], [true, false, true, false]);
   assertEquals([saysOld("I have raw salmon from last week"), saysOld("I have salmon and rice")], [true, false]);

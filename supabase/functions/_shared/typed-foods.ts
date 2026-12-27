@@ -57,6 +57,11 @@ const SAYS_HAVE = /\b(i(?:'ve| have) got|i(?: only| just| still| also)? have|we(
 const UNSURE = /\b(allerg\w*|anaphyla\w*|anafila\w*|intoll?eran\w*|co?eliac\w*|celiac\w*|celiach\w*|vegan\w*|vegetarian\w*|halal|kosher|avoid\w*|evit\w*|sick|ill|react\w*|can(?:'|no)?t|can not|don'?t|do not|doesn'?t|didn'?t|won'?t|isn'?t|aren'?t|haven'?t|no|not|never|without|free|finished|finish|gone|ate|eaten|ran|run|used|threw|thrown|binned|except|but|used to|senza|non|niente|finit\w*|buy|bought|need|want)\b/i;
 const TALK = /\b(what|which|how|can|could|would|should|make|cook|dinner|lunch|tonight|today|ideas?|suggest|recipe|help|please|thanks|thank you|hi|hello|hey|ciao|cosa|cucin\w*|stasera|something|anything|feel|fancy|craving|qualcosa|with|con)\b/i;
 export const saysTheyHave = (said: string): boolean => { const text = flat(said); return !UNSURE.test(text) && (SAYS_HAVE.test(text) || ([...text.matchAll(ANY_FOOD)].length >= 2 && !TALK.test(text))); };
+// Signs that carry a meaning of their own ("🚫 nuts", "nuts = ☠️"): never read as a plain list.
+const SIGNS = /[^\p{L}\p{M}\p{N}\s,;:.!?&+/'"()%€-]/u;
+// Something someone can't or won't eat, named in the sentence: it always goes along with the wish.
+export const namesLimit = (said: string): boolean => SIGNS.test(said) ||
+  /\b(allerg\w*|anaphyla\w*|anafila\w*|intoll?eran\w*|co?eliac\w*|celiac\w*|celiach\w*|vegan\w*|vegetarian\w*|halal|kosher|pregnan\w*|incinta|avoid\w*|sick|can(?:'|no)?t (?:have|eat|stand)|(?:don|doesn|won)'?t (?:eat|like|have)|hates?|dislikes?|without|senza|non (?:pu[oò]|posso|mangia\w*))/i.test(flat(said));
 const set = (s: string) => new Set(s.split(" "));
 // Words that belong to a food's name or say how it is.
 const DESCRIBES = set("fresh frozen smoked whole wholewheat wholemeal white brown red green yellow black baby mixed plain natural greek skimmed semi-skimmed semi full-fat low-fat sliced " +
@@ -74,7 +79,7 @@ const AROUND = set("what which how could should would you suggest ideas idea rec
   "min mins minutes minute under about less than eat we're i'm cooking also too and or plus still lot lots bunch loaf piece pieces slices slice g kg ml l grams last week month weekend yesterday ago days day weeks ieri scorsa settimana");
 export function typedNames(said: string): string[] | null {
   const text = flat(said);
-  if (UNSURE.test(text)) return null;
+  if (UNSURE.test(text) || SIGNS.test(text)) return null;
   const out: string[] = [];
   // The words beside a food: what describes it, or null when one of them isn't known.
   const beside = (s: string): string[] | null => {
@@ -103,15 +108,15 @@ export function typedNames(said: string): string[] | null {
   return names.length && names.length <= 15 ? names : null;
 }
 // More than a bare list of foods: a wish, how many eat, how quick. Then the ideas get the whole sentence too.
-export const hasWish = (said: string): boolean => flat(said).toLowerCase().replace(ANY_FOOD, " ").split(/[^\p{L}'-]+/u)
+export const hasWish = (said: string): boolean => SIGNS.test(said) || flat(said).toLowerCase().replace(ANY_FOOD, " ").split(/[^\p{L}'-]+/u)
   .some((w) => w && !FILLER.has(w) && !DESCRIBES.has(w) && !/^(and|or|plus|also|too|still|e|con|anche)$/.test(w));
 // "The salmon from last week": older than a food bought today, so its date can't be guessed.
 export const saysOld = (text: string): boolean =>
-  /\b(last (?:week|month|weekend|monday|tuesday|wednesday|thursday|friday|saturday|sunday)|days? ago|weeks? ago|yesterday|old|a while|for (?:days|a week)|expired|since|ieri|settimana scorsa|giorni fa|vecchi[oaie])\b/i.test(text);
+  /\b(last (?:week|month|weekend|monday|tuesday|wednesday|thursday|friday|saturday|sunday)|(?:days?|weeks?|months?|weekend)(?: ago)?|yesterday|old|a while|expired|out of date|past (?:its|the|their)|since|ieri|settiman[ae]|mes[ei]|giorn[oi]|vecchi[oaie]|scadut[oaie])\b/i.test(text);
 
 // Old enough that a food from the fridge can't be trusted (yesterday's shopping is fine), or leftovers.
 export const tooOld = (text: string): boolean => saysOld(text.replace(/\b(yesterday|ieri)\b/gi, " "));
-export const LEFTOVER = /\b(left[- ]?overs?|avanz\w*|cooked (?:rice|pasta|chicken|meat|fish))\b/i;
+export const LEFTOVER = /\b(left[- ]?overs?|avanz\w*|(?:cooked|boiled|roasted) (?!ham\b)\p{L}+|(?:riso|pasta|pollo|carne|pesce) cott[oa])\b/iu;
 
 const NEEDS_COOKING = /\b(eggs?|uova|chicken|pollo|turkey|tacchino|beef|manzo|mince\w*|macinat\w*|pork|maiale|lamb|agnello|veal|vitello|rabbit|sausages?|salsicc\w*|burgers?|steaks?|meat|carne|fish|pesce|salmon\w*|tuna|tonno|cod|merluzzo|prawns?|shrimps?|gamber\w*|squid|calamar\w*|mussels?|cozze|clams?|vongole)\b/i;
 export const needsCooking = (text: string): boolean => NEEDS_COOKING.test(text);

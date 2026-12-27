@@ -17,7 +17,7 @@ import { logEvent } from "./events.ts";
 import { clearAskKeyboard, confirmHave, missingKeyboard, quickCheck, repairKeyboard } from "./belief.ts";
 import { cutText, T } from "./texts.ts";
 import { dinnerFromTyped, listIsEmpty } from "./typed-dinner.ts";
-import { countFoods, hasWish, LEFTOVER, namesFoods, saysOld, saysTheyHave, tooOld, typedNames } from "./typed-foods.ts";
+import { countFoods, hasWish, LEFTOVER, namesFoods, namesLimit, saysOld, saysTheyHave, tooOld, typedNames } from "./typed-foods.ts";
 import { openOneTap, applyOneTap, processReceipt } from "./receipt-flow.ts";
 import { moveOpenedToFridge } from "./opened.ts";
 import { binnedFoods, isOpened, openedFoods } from "./verbs.ts";
@@ -261,7 +261,7 @@ export async function handleFreeText(p: Participant, chatId: number, text: strin
   // Foods they typed with an empty list already got a dinner (fridgeUpdate).
   if (category === "fridge_update" && foods.some((f) => f.change === "add") && wasEmpty) return;
   if (routed?.wants_ideas && !["meal_request", "more_ideas", "recipe_request", "health_concern", "leave_or_stop", "filter_override"].includes(category)) {
-    await sendIdeas(p as any, slotFor(p, routed?.meal), {});
+    await sendIdeas(p as any, slotFor(p, routed?.meal), namesLimit(text) ? { request: text } : {});
   }
 }
 
