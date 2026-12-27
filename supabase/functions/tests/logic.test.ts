@@ -2,6 +2,7 @@
 // Run from supabase/functions:
 //   ANTHROPIC_API_KEY=test deno test --allow-env --allow-read tests/
 // Test data is made up; no real receipts or personal data.
+import { namesLimit } from "../_shared/limits.ts";
 import { assert, assertEquals } from "jsr:@std/assert@1.0.13";
 import {
   changedFields, decodeRefs, dictionaryKey, encodeRefs, Line, mask, printedSize, reconcile, validDate,
@@ -894,6 +895,15 @@ Deno.test("typed request: foods asked for and cooking time (request-match check,
   assert(asksFor("ideas with rocket", "Rocket"));
   assert(asksFor("What I want: something with eggs and rice", "Basmati rice") && asksFor("What I want: use up the last courgettes", "Courgettes"));
   assert(!asksFor("What I want: leave out the milk, my son gets a rash", "Whole milk") && !asksFor("What I want: Peanuts are dangerous for my guest", "Peanuts"));
+  assert(asksFor("What I want: salmon for dinner tonight", "Salmon fillet") && asksFor("ideas for the salmon", "Salmon"));
+  // A food someone can't have is never one they ask for, however it is said (27 Dec).
+  for (const s of ["no nuts, my guest is allergic", "my son can\u2019t have milk", "nut-free please", "make it milk free", "I want to keep peanuts out of dinner", "cook something, peanuts are bad for my guest",
+    "what can I cook for my guest, peanuts could kill him", "peanuts make my friend ill", "leave out the milk, my son gets a rash", "with peanuts my guest gets unwell", "we shouldn\u2019t use the milk", "my guest mustn't eat eggs",
+    "use anything free from gluten", "senza latte per mio figlio", "mia figlia non tollera il latte", "le noci fanno male a mio figlio", "\u{1F6AB} nuts", "don't use the peanuts", "keep away from shellfish"])
+    assert(namesLimit(s), s);
+  for (const s of ["something with the rocket", "prawns tonight \u{1F364}", "no time tonight, something with the shrimp", "use the bacon rashers", "salmon for dinner tonight", "chicken and rice for dinner", "pasta con zucchine",
+    "use up the courgettes", "finish the courgettes before they go off", "something warm for 4", "free-range eggs tonight", "salmone per cena stasera", "a quick recipe with the shrimp", "chicken, not too spicy", "not sure what to do with the chicken", "not too heavy, with the salmon", "something vegetarian with the courgettes", "I feel free tonight, cook the salmon"])
+    assert(!namesLimit(s), s);
   assert(!asksFor("What I want: Thai green curry", "Prawn curry onigiri"));
   assert(!asksFor("What I want: Asian", "Basil lemon pesto"));
   assertEquals(minutesAsked("ready in 10 minutes"), 10);

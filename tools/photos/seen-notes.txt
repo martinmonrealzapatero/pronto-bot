@@ -22,7 +22,7 @@ pasta_ceci_rosmarino_spinaci | short red
 pasta_gorgonzola_walnuts | short white see=dry_pasta,mushroom,gorgonzola
 pasta_lentils_tomato | short red see=dry_pasta,passata
 pasta_mascarpone_spinach | short white
-pasta_mortadella_pistachio | short white
+pasta_mortadella_pistachio | short white see=dry_pasta,mortadella,ricotta,parmesan,nuts form=pasta
 pasta_pomodoro | long red see=dry_pasta,passata
 pasta_prawns_peas_lemon | long plain see=dry_pasta,prawns
 pasta_prosciutto_peas | long plain see=dry_pasta,prosciutto
@@ -49,20 +49,20 @@ tagliatelle_speck_courgette | long white see=fresh_pasta,speck
 tofu_tomato_basil_pasta | short red
 trofie_pesto | long green see=dry_pasta,pesto,cherry_tomato
 turkey_courgette_pasta_plain | short plain
-gnocchi_gorgonzola | white see=gnocchi,gorgonzola
+gnocchi_gorgonzola | white see=gnocchi,gorgonzola,nuts form=gnocchi
 gnocchi_green_beans_pesto | green
 gnocchi_mushroom_chicken | plain
 gnocchi_sorrentina | red
 gnocchi_speck_mascarpone | white
 gnocchi_tomato_spinach_beans | red
 sausage_broccoli_gnocchi | plain
-baked_tortellini_tomato | red bake
-filled_pasta_courgette_lemon | plain see=filled_pasta
-filled_pasta_mushroom_peas | white
-filled_pasta_spinach_tomato | red see=filled_pasta,passata
-ravioli_burro_salvia | plain only=ravioli|mezzelune
-tortellini_in_brodo | broth form=soup
-tortellini_panna | white see=filled_pasta,ham
+baked_tortellini_tomato | red bake tortellini
+filled_pasta_courgette_lemon | plain tortellini see=filled_pasta
+filled_pasta_mushroom_peas | white ravioli
+filled_pasta_spinach_tomato | red ravioli see=filled_pasta,passata
+ravioli_burro_salvia | plain ravioli only=ravioli|mezzelune
+tortellini_in_brodo | broth tortellini form=soup
+tortellini_panna | white tortellini see=filled_pasta,ham
 filipino_pancit | plain see=noodle,chicken_breast,carrot,cabbage
 japanese_soba_veg_broth | broth form=soup see=noodle only=soba|noodle
 japchae | plain see=noodle,carrot
@@ -70,7 +70,7 @@ tofu_mushroom_leek_noodles | plain see=noodle,tofu,mushroom,leek
 vietnamese_beef_noodle_salad | form=salad see=noodle,beef_steak,salad_leaves
 yaki_udon | plain see=noodle,prawns
 festive_mushroom_chestnut_risotto | see=rice,mushroom
-risotto_milanese | see=rice
+risotto_milanese | see=rice form=risotto only=milanese|saffron|zafferano|turmeric|yellow
 risotto_zucca | see=rice,pumpkin
 risotto_zucchine_gamberi | see=rice,prawns
 caribbean_rice_and_peas | see=rice,beans
@@ -87,7 +87,7 @@ spicy_cabbage_fried_rice | see=rice red
 tuna_mayo_onigiri | only=onigir
 vegetable_pulao | see=rice,cauliflower,peas,carrot
 avgolemono | see=chicken_breast smooth
-black_bean_soup | see=beans
+black_bean_soup | see=beans form=soup only=black bean|feijoada|frijoles
 broccoli_cheese_soup | smooth see=broccoli
 canederli_in_brodo | only=canederli|dumpling
 carrot_pumpkin_soup_toast | only=^$
@@ -132,7 +132,7 @@ beef_carrots_french | form=stew see=beef_steak
 brazilian_moqueca | only=moqueca
 caponata_chickpeas | red see=aubergine,chopped_tomatoes,celery
 chard_chickpea_stew | red
-chicken_adobo | see=chicken_thighs
+chicken_adobo | see=chicken_thighs form=stew only=adobo|soy|braised|sticky
 chicken_chilindron | see=chicken_thighs,bell_pepper
 chicken_paprikash_yogurt | only=paprik
 chicken_tagine | see=chicken_thighs
@@ -147,8 +147,8 @@ georgian_ajapsandali | red
 georgian_chakhokhbili | red see=chicken_thighs,potato,chopped_tomatoes
 goulash | red see=beef_steak,chopped_tomatoes
 irish_stew | see=beef_steak,carrot,potato
-japanese_nikujaga | see=beef_steak
-korean_braised_chicken | red see=chicken_thighs,carrot
+japanese_nikujaga | see=beef_steak,carrot form=stew
+korean_braised_chicken | plain see=chicken_thighs,carrot
 korean_doenjang_stew | see=tofu
 lamb_chickpea_apricot_tagine | red
 lentejas | see=lentils,potato
@@ -173,7 +173,7 @@ thit_kho | only=thit|caramel|belly
 tofu_kale_lentil_stew | red
 veal_pea_tomato_stew | red
 vietnamese_beef_tomato_stew | red
-west_african_chicken_peanut_stew | see=chicken_thighs,potato
+west_african_chicken_peanut_stew | see=chicken_thighs,potato form=stew only=peanut|maafe|satay
 west_african_fish_tomato_stew | red
 whole_chicken_pieces_olives | red
 aloo_gobi | form=stir_fry see=potato
@@ -185,8 +185,8 @@ egg_curry | red
 goan_fish_curry | only=goan|fish curry
 indian_saag_chicken | see=chicken_thighs,spinach
 japanese_curry_vegetables | see=carrot,broccoli
-keema_matar | see=minced_beef
-thai_green_curry | see=chicken_breast
+keema_matar | see=minced_beef only=keema|kheema|minced?\b|ground
+thai_green_curry | form=curry see=chicken_breast only=green|thai
 thai_massaman_chicken | red see=chicken_thighs,potato
 thai_red_curry_pumpkin | see=pumpkin,courgette
 tofu_chickpea_spinach_curry | red
@@ -194,14 +194,14 @@ burger_mushroom_bean_pan | red form=stir_fry
 chickpeas_courgette_cinnamon_couscous | see=carrot,courgette,chickpeas
 chickpeas_tomato_feta_baked | red
 cuttlefish_chickpea_spinach | red
-dal_tadka | smooth see=lentils
-ghanaian_red_red | red
+dal_tadka | smooth see=lentils only=\bdal\b|daal|dhal|tadka|curry|indian|misir
+ghanaian_red_red | red see=beans,chopped_tomatoes,banana form=legumes only=red red|plantain|ghana
 gigantes | see=beans
 indian_sambar_veg_lentils | only=sambar
 jacket_potato_lentil_tomato | form=jacket only=jacket|baked potato|stuffed potato
 lobio | see=beans
 mujadara | form=rice
-polenta_peperonata_chickpeas | red
+polenta_peperonata_chickpeas | red see=polenta,bell_pepper,chickpeas,passata
 umbrian_lentils_poached_egg | red
 white_beans_spinach_paprika | red
 baked_potato_steamed_egg_spinach | form=jacket only=jacket|baked potato|stuffed potato
@@ -233,9 +233,9 @@ turkish_breakfast_plate | form=fried_egg
 vietnamese_steamed_egg_mushroom | only=steamed
 chard_ricotta_frittata | form=frittata
 frittata_broccoli_ricotta | form=frittata see=eggs,salad_leaves,tomato
-frittata_mortadella_potatoes | form=frittata see=eggs
+frittata_mortadella_potatoes | form=frittata see=eggs only=mortadella
 frittata_peppers_potatoes_oven | form=frittata see=eggs,asparagus,cherry_tomato
-frittata_salami_peas | form=frittata see=eggs,salami
+frittata_salami_peas | form=frittata see=eggs,salami,peas
 frittata_zucchine | form=frittata see=eggs,courgette,bell_pepper
 gyeran_mari | only=roll|gyeran|tamago see=eggs,rocket
 khai_jiao | see=eggs
@@ -253,13 +253,13 @@ chicken_pesto_salad_bowl | only=^$
 chicken_thigh_avocado_salad | see=chicken_breast,salad_leaves,carrot,radish
 couscous_chickpea_orange_carrot | see=couscous,chickpeas,carrot
 fattoush | see=salad_leaves,tomato,carrot,radish
-filled_pasta_salad_olives_rocket | short green salad see=dry_pasta,cherry_tomato,pesto
-georgian_aubergine_bean_salad | see=aubergine
+filled_pasta_salad_olives_rocket | green short salad form=pasta see=dry_pasta,cherry_tomato,pesto
+georgian_aubergine_bean_salad | see=aubergine,pomegranate form=salad
 japanese_hiyashi_noodle_salad | only=hiyashi|noodle
-nicoise_pasta_salad | short salad
-panzanella | see=tomato,olives,salad_leaves
+nicoise_pasta_salad | short plain salad form=pasta see=dry_pasta,tuna_tin,green_beans,eggs,cherry_tomato,olives
+panzanella | see=tomato,olives,salad_leaves,bread form=salad
 papa_a_la_huancaina | only=huancain|peruvian
-pasta_fredda_green_beans_mozzarella | short salad
+pasta_fredda_green_beans_mozzarella | short plain salad form=pasta see=dry_pasta,green_beans,cherry_tomato,mozzarella,olives
 prawn_kiwi_avocado_salad | see=prawns,avocado
 salade_nicoise | see=tuna_tin,eggs,potato,green_beans,tomato
 spinach_strawberry_feta_salad | only=strawberr
@@ -268,11 +268,11 @@ tuna_bean_salad | see=tuna_tin,eggs,green_beans,onion
 vietnamese_chicken_cabbage_salad | see=cabbage,carrot
 bean_avocado_rice_bowl | see=beans,avocado
 bibimbap | only=bibimbap
-bresaola_bean_lunch_bowl | see=beans,salad_leaves,avocado
+bresaola_bean_lunch_bowl | see=beans,salad_leaves,avocado,cherry_tomato form=bowl
 burger_bowl_wedges | form=burger see=burger,bread,potato
 gyudon | see=beef_steak,onion
 hummus_bowl_cauliflower | only=hummus
-japanese_chicken_soboro_bowl | see=rice,minced_beef
+japanese_chicken_soboro_bowl | see=rice,minced_beef only=soboro|minced?\b|ground
 olive_chickpea_tomato_couscous | see=couscous,cherry_tomato,olives
 plain_couscous_soft_veg | see=couscous,cherry_tomato,pumpkin
 salmon_egg_potato_lunch_box | form=plate
@@ -283,11 +283,11 @@ filipino_chop_suey_chicken | see=chicken_breast,broccoli,carrot,rice
 garlic_broccoli | see=broccoli
 kung_pao_chicken | see=chicken_breast,bell_pepper
 leek_egg_stir_fry_rice | form=rice
-lomo_saltado | see=beef_steak,tomato,potato
+lomo_saltado | see=beef_steak,tomato,mashed_potato
 mince_cabbage_stir_fry | see=minced_beef,cabbage,carrot
 pad_kra_pao | see=minced_beef,rice,spinach
 thai_chicken_aubergine_basil | see=chicken_breast,bell_pepper
-turkey_broccoli_pepper_stir_fry | see=rice,turkey,bell_pepper
+turkey_broccoli_pepper_stir_fry | see=rice,turkey,bell_pepper,broccoli form=stir_fry
 vietnamese_lemongrass_tofu | see=tofu,broccoli
 yu_xiang_aubergine | red
 argentinian_chicken_chimichurri_veg | see=chicken_breast,bell_pepper
@@ -296,18 +296,18 @@ bresaola_rolls_soft_cheese | only=roll|involtini
 chicken_peperonata | red
 chicken_shawarma | only=shawarma
 chicken_tarragon_leeks | see=chicken_breast,potato,leek
-chicken_teriyaki | see=chicken_thighs
-german_chicken_cabbage_potato | see=chicken_thighs,potato,cabbage
+chicken_teriyaki | see=chicken_thighs,cabbage form=plate only=teriyaki|sticky|glazed|honey|soy|bulgogi|barbecue|bbq
+german_chicken_cabbage_potato | see=chicken_thighs,potato,cabbage,apple form=plate
 hummus_chicken_cucumber_plate | only=hummus
 japanese_tofu_steak_mushroom | see=tofu
 olive_lemon_chicken_pan | see=chicken_breast,olives,courgette
 plain_chicken_potato_green_beans | see=chicken_thighs,potato
 polenta_mushroom_sausage | red only=polenta
-pork_chops_apples | see=pork_loin,kale
-poulet_basquaise_rice | red
-poulet_moutarde | see=chicken_breast,cream form=stew
+pork_chops_apples | see=pork_loin,kale,apple form=plate
+poulet_basquaise_rice | red see=bell_pepper,chopped_tomatoes,rice form=plate only=basquaise
+poulet_moutarde | white see=chicken_breast form=stew
 saltimbocca | only=saltimbocca
-savoy_cabbage_sausage | see=sausage,cabbage
+savoy_cabbage_sausage | see=sausage,cabbage,mashed_potato form=plate
 smoky_pork_paprika_potatoes | see=pork_loin,potato,carrot,peas,cabbage
 speck_potatoes_onion | form=hash
 steak_chimichurri | see=beef_steak,potato
@@ -318,27 +318,27 @@ schnitzel | form=cutlet see=pork_loin,potato
 chicken_katsu_curry | form=cutlet
 scamorza_grilled_aubergine | form=plate see=aubergine,tomato,bread
 brussels_pancetta_chestnut_style | form=hash
-chicken_orange_fennel | see=chicken_thighs
-chkmeruli | see=chicken_thighs
+chicken_orange_fennel | see=chicken_thighs,fennel,potato form=plate
+chkmeruli | white see=chicken_thighs form=plate
 cottage_cheese_potato_radish | form=jacket only=jacket|baked potato|stuffed potato
 festive_baked_fish_tomato_herb | see=white_fish,potato,asparagus,cherry_tomato
 festive_beef_roast_veg_mustard | see=beef_steak,carrot,broccoli
-festive_chicken_red_cabbage_apple | see=chicken_thighs,potato
-festive_stuffed_pumpkin | only=stuffed pumpkin
+festive_chicken_red_cabbage_apple | see=whole_chicken,potato,cabbage,apple form=plate
+festive_stuffed_pumpkin | form=stuffed see=pumpkin
 festive_turkey_roast_veg | see=turkey,carrot,green_beans
-imam_bayildi | only=imam|stuffed aubergine
+imam_bayildi | form=stuffed see=aubergine,tomato
 jacket_potato | form=jacket see=potato only=jacket|baked potato|stuffed potato
 pork_apples_mustard | see=pork_loin
 pork_cabbage_apple_roast | see=pork_loin,potato
 anchovies_potato_tray | only=anchov
 bbq_chicken_tray | form=grill see=chicken_breast
 chicken_fajita_tray | see=chicken_breast,bell_pepper
-enchiladas | only=enchilada
+enchiladas | form=enchiladas see=chicken_breast,flatbread,passata,hard_cheese
 greek_lemon_chicken | see=chicken_thighs,lemon
 gratin_provencal_tian | red
 smoky_chickpea_sweet_pepper_tray | red
-stuffed_courgettes_ricotta_peas | only=stuffed courgette|courgette boats|stuffed zucchini
-stuffed_peppers_rice_turkey | only=stuffed pepper
+stuffed_courgettes_ricotta_peas | form=stuffed see=courgette,cherry_tomato
+stuffed_peppers_rice_turkey | form=stuffed see=bell_pepper
 chicken_tikka | see=chicken_breast
 souvlaki | see=chicken_breast,courgette
 turkey_pepper_skewers_yogurt | see=chicken_breast,bell_pepper
@@ -352,8 +352,8 @@ festive_salmon_orange_fennel | see=salmon,lemon
 fish_livornese_beans | red
 fish_orange_fennel_olives | see=white_fish,tomato,fennel
 gambas_ajillo | red
-irish_colcannon_salmon | see=salmon,potato,spinach
-irish_salmon_champ | see=salmon,spinach
+irish_colcannon_salmon | see=salmon,mashed_potato,spinach
+irish_salmon_champ | see=salmon,spinach,pancetta form=plate
 japanese_miso_salmon_greens | see=salmon,cabbage,bell_pepper
 mexican_fish_tomato_olive_veracruz | see=white_fish,bell_pepper
 mussels_tomato_garlic_bread | red
@@ -362,7 +362,7 @@ pesto_salmon_green_beans | see=salmon,potato,asparagus
 poached_fish_potato_carrot | see=white_fish,potato,carrot
 prawn_saganaki | red see=prawns,tomato
 salmon_cubes_peas_couscous | see=salmon,carrot,peas
-salmon_dill_potatoes | see=salmon,salad_leaves,tomato
+salmon_dill_potatoes | see=salmon,salad_leaves,tomato,avocado form=plate
 salmon_teriyaki | see=salmon
 salmone_al_forno | see=salmon,asparagus,tomato,potato
 salmone_patate_limone | see=white_fish
@@ -400,11 +400,11 @@ chicken_tinga_tacos | see=flatbread,chicken_breast,tomato
 fish_tacos_cabbage_yogurt | see=flatbread,cabbage
 turkey_sweetcorn_pepper_tacos | see=flatbread,chicken_breast
 chicken_pepper_quesadilla | see=flatbread,chicken_breast
-spinach_mushroom_quesadilla | see=flatbread,spinach
+spinach_mushroom_quesadilla | see=flatbread,spinach,cherry_tomato form=quesadilla
 tuna_sweetcorn_quesadilla | see=flatbread,tomato
 bean_quesadilla | see=flatbread,beans,bell_pepper
 banh_mi | see=bread,salad_leaves only=banh
-chicken_avocado_tomato_sandwich | see=sliced_bread,salad_leaves,tomato
+chicken_avocado_tomato_sandwich | see=sliced_bread,salad_leaves,tomato,potato form=sandwich
 croque_monsieur | see=sliced_bread,ham
 fish_finger_sandwich | only=fish finger|fish burger
 panino_salame | see=bread,salami,rocket
@@ -417,7 +417,7 @@ flatbread_avocado_tomato | form=wrap
 flatbread_hummus_peppers_carrot | form=wrap
 flatbread_smoked_salmon_yogurt | form=flatbread see=flatbread,smoked_salmon
 pain_perdu | only=french toast|pain perdu
-ricotta_apple_honey_toast | see=bread,apple
+ricotta_apple_honey_toast | see=bread,apple,berries form=toast
 smorrebrod | only=smorrebrod|prawn
 toast_egg_salad_leaves | form=sandwich see=sliced_bread,eggs
 toast_ham_soft_cheese_cucumber | see=bread,ham,hard_cheese
@@ -433,7 +433,7 @@ pierogi | only=pierogi|dumpling
 ricotta_spinach_gnudi | only=gnudi|dumpling
 apple_cinnamon_oat_pancakes | see=flour,honey
 banana_oat_pancakes | see=flour,banana
-banana_pancakes | see=flour
+banana_pancakes | see=flour,banana form=pancakes
 courgette_oat_pancakes | form=patties see=courgette
 crepes_ham_cheese | only=cr[eê]pe|galette
 indian_chickpea_flour_pancakes_spinach | only=^$
@@ -442,30 +442,30 @@ okonomiyaki | only=okonomiyaki|japanese
 pancakes_jam_yogurt | see=flour
 pea_feta_pancakes | form=patties
 potato_carrot_rosti_egg | form=patties see=potato
-ricotta_pancakes_berries | see=flour,strawberries
+ricotta_pancakes_berries | see=flour,berries form=pancakes only=\bberries|\bberry|raspberr
 savoury_pancakes_mushroom_spinach_egg | only=cr[eê]pe|savoury pancake
 spinach_pancakes_ricotta_tomato | only=cr[eê]pe|savoury pancake|spinach pancake
 yogurt_pancakes_orange | see=flour
-apple_porridge | see=oats,apple,banana
-orange_oat_porridge_walnut | see=oats,banana
+apple_porridge | see=oats,apple,banana,berries form=porridge
+orange_oat_porridge_walnut | see=oats,banana,nuts form=porridge
 overnight_oats_banana_kiwi | see=oats,banana
-pumpkin_cinnamon_porridge | see=oats
+pumpkin_cinnamon_porridge | see=oats,pumpkin form=porridge only=pumpkin
 rice_porridge_egg_courgette | form=soup
-ricotta_orange_honey_bowl | form=yogurt
+ricotta_orange_honey_bowl | form=yogurt see=ricotta,orange,nuts
 savoury_yogurt_cucumber_bowl | only=raita|savoury yogurt|cucumber yogurt
-strawberry_kiwi_oat_yogurt_jar | form=yogurt see=greek_yogurt,strawberries,oats
+strawberry_kiwi_oat_yogurt_jar | form=yogurt see=greek_yogurt,strawberries,berries,oats
 sweet_couscous_apple_yogurt_breakfast | form=porridge
 warm_milk_couscous_banana | form=porridge
 yogurt_apple_walnut_bowl | form=yogurt
-yogurt_fruit_bowl | form=yogurt see=greek_yogurt,oats,strawberries
+yogurt_fruit_bowl | form=yogurt see=greek_yogurt,oats,strawberries,berries
 yogurt_kiwi_banana_bowl | form=yogurt
-yogurt_kiwi_oat_crunch | form=yogurt
-yogurt_orange_almond_bowl | form=yogurt see=yogurt,oats
+yogurt_kiwi_oat_crunch | form=yogurt see=yogurt,kiwi,orange,oats,berries
+yogurt_orange_almond_bowl | form=yogurt see=yogurt,oats,orange
 baked_apples_oats_yogurt | form=dessert see=apple
 fragole_mascarpone | form=dessert see=strawberries,mascarpone
 pastry_apple_thin_tart | form=dessert see=pastry,apple
 warm_orange_strawberry_ricotta | form=yogurt
-yogurt_honey_walnut | form=yogurt
+yogurt_honey_walnut | form=yogurt see=greek_yogurt,kiwi,nuts
 baba_ganoush | only=baba|dip|cream
 baked_brie_honey | only=baked brie|baked cheese
 hummus_egg_veg_plate | only=hummus
@@ -474,10 +474,24 @@ persian_aubergine_yogurt_dip | only=aubergine
 pasta_peppers_tuna_olives | short red see=dry_pasta,cherry_tomato,olives only=olive
 chili_con_carne | red see=minced_beef,beans,chopped_tomatoes
 meatballs_tomato_peas | red see=meatballs,peas,passata
-swedish_meatballs | see=meatballs,potato
+swedish_meatballs | plain see=meatballs,potato form=meatballs
 ricotta_strawberry_toast | see=bread,ricotta,strawberries only=strawberr
 zuppa_lenticchie_zucca | smooth see=pumpkin
 asparagus_egg_parmesan | form=fried_egg see=asparagus,eggs
+# Second look at all 823 (27 Dec 2026)
+palak_paneer | see=spinach,paneer form=curry
+chicken_mascarpone_mushrooms | white see=chicken_breast,mushroom form=plate
+carrot_cake_porridge | see=oats,carrot,nuts form=porridge
+halloumi_couscous_salad | see=couscous,halloumi,cucumber,tomato form=salad
+gado_gado | see=potato,green_beans,cabbage,eggs,cucumber,nuts form=salad
+thai_cucumber_salad | see=cucumber,cherry_tomato,nuts form=salad
+indonesian_chicken_satay | see=chicken_breast form=skewers
+aji_de_gallina | white see=chicken_breast,rice form=stew
+blanquette_turkey_yogurt | white see=turkey,carrot,leek,mushroom,rice form=stew
+toast_avocado_feta | see=sliced_bread,avocado form=toast
+pizza_mortadella_ricotta | see=pizza_dough,mortadella,ricotta,nuts form=pizza
+salad_gorgonzola_apple_walnut | see=salad_leaves,apple,gorgonzola,nuts form=salad
+toast_gorgonzola_apple | see=bread,gorgonzola,apple,nuts form=toast
 # --- Photos made for dishes that had none (photo_gaps, daily photo run). Usable by any dish they fit.
 need_salad_eggs_leaves_tuna_tin | form=salad see=tuna_tin,eggs,cherry_tomato,salad_leaves,olives
 need_gnocchi_plain_gnocchi | plain form=gnocchi see=gnocchi
@@ -543,3 +557,298 @@ need_crumble_apple | form=crumble see=apple
 need_dip_avocado_flatbread | form=dip see=avocado,flatbread
 need_dip_cucumber_yogurt | form=dip see=cucumber,yogurt
 need_dip_beans | form=dip see=beans
+larb_gai | only=larb|laab|minced?\b|ground
+bangers_mash | see=sausage,mashed_potato,peas
+plain_chicken_spinach_mash | see=chicken_breast,mashed_potato,spinach
+mashed_potato_pumpkin_turkey | see=mashed_potato,pumpkin,turkey
+borlotti_cabbage_potato_mash | see=beans,mashed_potato,cabbage,pecorino
+need_bowl_chicken_rice | form=bowl see=chicken_breast,rice,salad_leaves
+need_curry_beef_steak | form=curry see=beef_steak
+need_curry_chicken | form=curry see=chicken_thighs
+need_curry_chickpeas | form=curry see=chickpeas
+need_dessert_banana_oats_yogurt | form=dessert see=yogurt,oats,banana,strawberries
+need_dessert_berries_yogurt | form=dessert see=yogurt,berries only=\bberries|\bberry|raspberr
+need_pancakes_berries | form=pancakes see=berries only=\bberries|\bberry|blueberr
+need_pancakes_chocolate | form=pancakes see=chocolate
+need_pancakes_strawberries | form=pancakes see=strawberries,banana
+need_pasta_long_plain_greens_pasta | long plain form=pasta see=dry_pasta,spinach
+need_pasta_long_plain_mushroom_pasta | long plain form=pasta see=dry_pasta,mushroom
+need_pasta_long_red_mince_pasta | long red form=pasta see=dry_pasta,minced_beef
+need_pasta_long_white_mushroom_pasta | long white form=pasta see=dry_pasta,mushroom
+need_pasta_short_red_melted_pasta_tomato | short red form=pasta see=dry_pasta,mozzarella,cherry_tomato
+need_pasta_short_plain_pasta_prawns | short plain form=pasta see=dry_pasta,prawns
+need_pie_pastry_pumpkin | form=pie see=pumpkin,pastry only=pumpkin pie
+need_pizza_ham_mushroom_pizza_dough | form=pizza see=pizza_dough,ham,mushroom,bell_pepper,olives
+need_plate_beef_steak_courgette | form=plate see=beef_steak,courgette,bell_pepper
+need_plate_chicken_rice | form=plate see=chicken_breast,rice,salad_leaves
+need_plate_mashed_pork_loin_potato | form=plate see=pork_loin,mashed_potato,cauliflower
+need_plate_pork_loin_rice | form=plate see=pork_loin,rice
+need_plate_red_chicken_tomato | red form=plate see=chicken_thighs,cherry_tomato
+need_porridge_berries_oats | form=porridge see=oats,berries only=\bberries|\bberry|blueberr
+need_quesadilla_cheese | form=quesadilla see=hard_cheese
+need_salad_cured_leaves_melon | form=salad see=prosciutto,melon
+need_sandwich_avocado_bread_chicken | form=sandwich see=bread,chicken_breast,avocado,salad_leaves
+need_stir_fry_chicken_nuts | form=stir_fry see=chicken_breast,nuts,rice
+need_toast_bread_jam | form=toast see=bread,jam
+need_filled_tortellini_plain_filled_pasta_tomato | tortellini plain form=filled see=filled_pasta,tomato,parmesan
+need_omelette_eggs_greens | form=omelette see=eggs,spinach,mozzarella
+need_pasta_short_plain_bacon_pasta | short plain form=pasta see=dry_pasta,pancetta,parmesan
+need_plate_chicken_greens_tomato | form=plate see=chicken_breast,spinach,cherry_tomato
+need_patties_tuna_tin | form=patties see=tuna_tin
+need_hash_eggs_potato | form=hash see=potato,eggs
+need_fried_egg_bacon_eggs | form=fried_egg see=eggs,speck only=speck|prosciutto|jamon|crudo
+need_curry_broccoli_chicken_lentils | form=curry see=chicken_breast,broccoli,lentils
+need_hash_broccoli_potato | form=hash see=potato,broccoli
+need_curry_lentils_potato | form=curry see=potato,lentils
+need_dessert_banana_kiwi | form=dessert see=banana,kiwi
+need_soup_eggs_greens | form=soup see=spinach,eggs
+need_nachos_bacon_tomato | form=nachos see=speck,cherry_tomato
+need_scramble_eggs_tuna_tin | form=scramble see=tuna_tin,eggs
+need_soup_pasta_tuna_tin | form=soup see=tuna_tin,dry_pasta
+need_dessert_yogurt | form=dessert see=yogurt
+need_toast_bread_eggs | form=toast see=eggs,bread
+need_wrap_flatbread_hummus | form=wrap see=flatbread,hummus
+need_wrap_chickpeas_flatbread | form=wrap see=flatbread,chickpeas
+need_salad_avocado_chicken_leaves | form=salad see=chicken_breast,avocado,salad_leaves
+need_toast_bread_tomato | form=toast see=cherry_tomato,bread
+need_toast_bread_crumbled | form=toast see=ricotta,bread
+need_salad_avocado_leaves_rice_salmon | form=salad see=rice,salad_leaves,salmon,avocado
+need_salad_leaves_rice_tuna_tin | form=salad see=rice,salad_leaves,tuna_tin
+need_curry_tofu | form=curry see=tofu
+need_scramble_cheese_eggs | form=scramble see=eggs,hard_cheese
+need_fried_egg_cheese_eggs | form=fried_egg see=eggs,hard_cheese
+need_wrap_cheese_flatbread_ham | form=wrap see=flatbread,ham,hard_cheese
+need_wrap_creamy_flatbread_leaves | form=wrap see=flatbread,soft_cheese,salad_leaves
+need_wrap_flatbread_tuna_tin | form=wrap see=flatbread,tuna_tin
+need_wrap_beans_flatbread | form=wrap see=flatbread,beans
+need_wrap_flatbread_sausage | form=wrap see=flatbread,sausage
+need_wrap_cheese_courgette_flatbread | form=wrap see=flatbread,courgette,hard_cheese
+need_wrap_bacon_flatbread_melted | form=wrap see=flatbread,speck,brie
+need_burger_chicken | form=burger see=chicken_breast
+need_dessert_banana_yogurt | form=dessert see=yogurt,banana
+need_hash_potato | form=hash see=potato
+need_curry_chickpeas_greens | form=curry see=chickpeas,spinach
+need_bowl_cucumber_rice_salmon | form=bowl see=salmon,rice,cucumber
+need_salad_eggs_leaves_rice_tuna_tin | form=salad see=rice,salad_leaves,tuna_tin,eggs
+need_salad_leaves_melted_rice_tomato | form=salad see=rice,salad_leaves,cherry_tomato,mozzarella
+need_soup_smooth_cauliflower | smooth form=soup see=cauliflower
+need_soup_smooth_mushroom | smooth form=soup see=mushroom
+need_soup_smooth_chickpeas | smooth form=soup see=chickpeas
+need_soup_smooth_beans | smooth form=soup see=beans
+need_soup_carrot_lentils | form=soup see=lentils,carrot
+need_soup_chickpeas_greens | form=soup see=chickpeas,spinach
+need_soup_beans_greens | form=soup see=beans,kale
+need_soup_cabbage_potato | form=soup see=cabbage,potato
+need_soup_white_fish | form=soup see=white_fish
+need_soup_beef_steak | form=soup see=beef_steak
+need_soup_chickpeas_pasta | form=soup see=dry_pasta,chickpeas
+need_soup_leek_potato | form=soup see=potato,leek
+need_soup_broccoli_pasta | form=soup see=broccoli,dry_pasta
+need_soup_chickpeas_pumpkin | form=soup see=pumpkin,chickpeas
+need_soup_greens_rice | form=soup see=rice,spinach
+need_salad_leaves_tomato_tuna_tin | form=salad see=tuna_tin,cherry_tomato,salad_leaves
+need_salad_leaves_sweetcorn_tuna_tin | form=salad see=tuna_tin,sweetcorn,salad_leaves
+need_salad_avocado_leaves_tuna_tin | form=salad see=tuna_tin,avocado,salad_leaves
+need_salad_apple_chicken_leaves | form=salad see=chicken_breast,apple,salad_leaves
+need_salad_eggs_green_beans_leaves | form=salad see=eggs,green_beans,salad_leaves
+need_salad_chickpeas_crumbled_leaves | form=salad see=chickpeas,feta,salad_leaves
+need_salad_chickpeas_leaves_tuna_tin | form=salad see=chickpeas,tuna_tin,salad_leaves
+need_salad_leaves_lentils | form=salad see=lentils,salad_leaves
+need_salad_carrot_leaves_lentils | form=salad see=lentils,carrot,salad_leaves
+need_salad_beans_leaves_sweetcorn | form=salad see=beans,sweetcorn,salad_leaves
+need_salad_beetroot_crumbled_leaves | form=salad see=beetroot,feta,salad_leaves
+need_salad_gorgonzola_leaves | form=salad see=gorgonzola,salad_leaves
+need_salad_cheese_leaves | form=salad see=salad_leaves,hard_cheese
+need_salad_cucumber_leaves_yogurt | form=salad see=cucumber,yogurt,salad_leaves
+need_salad_leaves_salmon | form=salad see=salmon,salad_leaves
+need_salad_avocado_leaves_smoked_salmon | form=salad see=smoked_salmon,avocado,salad_leaves
+need_salad_green_beans_leaves_potato | form=salad see=potato,green_beans,salad_leaves
+need_salad_cauliflower_leaves | form=salad see=cauliflower,salad_leaves
+need_salad_broccoli_chicken_leaves | form=salad see=broccoli,chicken_breast,salad_leaves
+need_salad_avocado_leaves_tomato | form=salad see=avocado,cherry_tomato,salad_leaves
+need_salad_leaves_mushroom | form=salad see=mushroom,salad_leaves
+need_salad_courgette_crumbled_leaves | form=salad see=courgette,feta,salad_leaves
+need_salad_couscous_leaves_tuna_tin | form=salad see=couscous,tuna_tin,salad_leaves
+need_bowl_avocado_prawns_rice | form=bowl see=prawns,rice,avocado
+need_bowl_avocado_eggs_rice | form=bowl see=eggs,rice,avocado
+need_bowl_cucumber_rice_smoked_salmon | form=bowl see=smoked_salmon,rice,cucumber
+need_bowl_eggs_mince_rice | form=bowl see=minced_beef,rice,eggs
+need_bowl_lentils_rice | form=bowl see=lentils,rice
+need_curry_chicken_chickpeas | form=curry see=chicken_breast,chickpeas
+need_curry_chickpeas_potato | form=curry see=chickpeas,potato
+need_curry_greens_lentils | form=curry see=lentils,spinach
+need_curry_white_fish | form=curry see=white_fish
+need_curry_cauliflower | form=curry see=cauliflower
+need_curry_cauliflower_chickpeas | form=curry see=cauliflower,chickpeas
+need_curry_eggs | form=curry see=eggs
+need_curry_aubergine | form=curry see=aubergine
+need_curry_pumpkin | form=curry see=pumpkin
+need_curry_chickpeas_pumpkin | form=curry see=pumpkin,chickpeas
+need_tray_cauliflower_chickpeas | form=tray see=chickpeas,cauliflower
+need_tray_courgette_crumbled | form=tray see=courgette,feta
+need_tray_chickpeas_pumpkin | form=tray see=pumpkin,chickpeas
+need_scramble_eggs_greens | form=scramble see=eggs,spinach
+need_fried_egg_eggs_greens | form=fried_egg see=eggs,spinach
+need_scramble_eggs_mushroom | form=scramble see=eggs,mushroom
+need_fried_egg_eggs_mushroom | form=fried_egg see=eggs,mushroom
+need_scramble_eggs_smoked_salmon | form=scramble see=eggs,smoked_salmon
+need_fried_egg_eggs_smoked_salmon | form=fried_egg see=eggs,smoked_salmon
+need_fried_egg_eggs_ham | form=fried_egg see=eggs,ham
+need_scramble_avocado_eggs | form=scramble see=eggs,avocado
+need_fried_egg_avocado_eggs | form=fried_egg see=eggs,avocado
+need_toast_bread_smoked_salmon | form=toast see=bread,smoked_salmon
+need_toast_bread_tuna_tin | form=toast see=bread,tuna_tin
+need_toast_banana_bread | form=toast see=bread,banana
+need_toast_bread_hummus | form=toast see=bread,hummus
+need_toast_bread_cucumber_hummus | form=toast see=bread,hummus,cucumber
+need_toast_bread_creamy_cucumber | form=toast see=bread,soft_cheese,cucumber
+need_toast_bread_gorgonzola | form=toast see=bread,gorgonzola
+need_toast_beans_bread | form=toast see=bread,beans
+need_sandwich_bread_hummus | form=sandwich see=hummus,sliced_bread
+need_sandwich_bread_cured_leaves | form=sandwich see=bresaola,salad_leaves,sliced_bread
+need_sandwich_bread_courgette | form=sandwich see=sliced_bread,courgette
+need_sandwich_bacon_bread_melted | form=sandwich see=speck,brie,sliced_bread
+need_tacos_beans | form=tacos see=beans
+need_tacos_white_fish | form=tacos see=white_fish
+need_quesadilla_ham | form=quesadilla see=ham
+need_quesadilla_mushroom | form=quesadilla see=mushroom
+need_quesadilla_tuna_tin | form=quesadilla see=tuna_tin
+need_pizza_pizza_dough_sausage | form=pizza see=pizza_dough,sausage
+need_pizza_melted_pizza_dough_potato | form=pizza see=pizza_dough,potato,mozzarella
+need_pizza_pesto_pizza_dough | form=pizza see=pizza_dough,pesto
+need_pizza_crumbled_greens_pizza_dough | form=pizza see=pizza_dough,spinach,ricotta
+need_meatballs_plain_lentils | plain form=meatballs see=lentils
+need_patties_salmon | form=patties see=salmon
+need_patties_white_fish | form=patties see=white_fish
+need_patties_lentils | form=patties see=lentils
+need_patties_chickpeas | form=patties see=chickpeas
+need_patties_greens | form=patties see=spinach
+need_patties_broccoli | form=patties see=broccoli
+need_patties_sweetcorn | form=patties see=sweetcorn
+need_patties_crumbled_greens | form=patties see=ricotta,spinach
+need_burger_beans | form=burger see=beans
+need_burger_salmon | form=burger see=salmon
+need_burger_lentils | form=burger see=lentils
+need_burger_chickpeas | form=burger see=chickpeas
+need_burger_mushroom | form=burger see=mushroom
+need_stew_lentils_sausage | form=stew see=lentils,sausage
+need_stew_beans_sausage | form=stew see=sausage,beans
+need_stew_white_fish | form=stew see=white_fish
+need_stew_potato_tomato | form=stew see=potato,cherry_tomato
+need_stew_chicken_chickpeas | form=stew see=chicken_breast,chickpeas
+need_stew_beans_pumpkin | form=stew see=pumpkin,beans
+need_stew_beef_steak_mushroom | form=stew see=beef_steak,mushroom
+need_skewers_prawns | form=skewers see=prawns
+need_skewers_courgette | form=skewers see=courgette
+need_skewers_salmon | form=skewers see=salmon
+need_cutlet_chicken_potato | form=cutlet see=chicken_breast,potato
+need_cutlet_bread_peas_white_fish | form=cutlet see=white_fish,peas
+need_cutlet_aubergine_bread | form=cutlet see=aubergine
+need_cutlet_chicken_tomato | form=cutlet see=turkey,cherry_tomato
+need_cutlet_bread_courgette | form=cutlet see=courgette
+need_gratin_broccoli | form=gratin see=broccoli,hard_cheese
+need_gratin_leek | form=gratin see=leek,hard_cheese
+need_gratin_ham_potato | form=gratin see=potato,ham,hard_cheese
+need_gratin_greens | form=gratin see=spinach,hard_cheese
+need_pie_courgette_pastry | form=pie see=courgette,pastry
+need_dessert_orange_yogurt | form=dessert see=yogurt,orange
+need_hash_potato_sausage | form=hash see=potato,sausage
+need_hash_bell_pepper_potato | form=hash see=potato,bell_pepper
+need_nachos_beans_cheese | form=nachos see=beans,hard_cheese
+need_nachos_mince | form=nachos see=minced_beef
+need_dip_carrot_hummus | form=dip see=hummus,carrot
+need_dip_cucumber | form=dip see=cucumber,yogurt
+need_flatbread_ham_pizza_dough | form=flatbread see=pizza_dough,mortadella
+need_flatbread_pizza_dough_tomato | form=flatbread see=pizza_dough,cherry_tomato
+need_meatballs_plain_aubergine | plain form=meatballs see=aubergine
+need_pasta_short_plain_pasta | short plain form=pasta see=dry_pasta
+need_plate_white_chicken | white form=plate see=chicken_breast
+need_pasta_short_red_pasta_sausage | short red form=pasta see=dry_pasta,sausage
+need_pasta_short_plain_melted_pasta_tomato | short plain form=pasta see=dry_pasta,cherry_tomato,mozzarella
+need_pasta_short_plain_pasta_prawns_tomato | short plain form=pasta see=dry_pasta,prawns,cherry_tomato
+need_pasta_short_plain_broccoli_pasta_sausage | short plain form=pasta see=dry_pasta,broccoli,sausage
+need_pasta_short_plain_mushroom_pasta_sausage | short plain form=pasta see=dry_pasta,mushroom,sausage
+need_pasta_short_white_chicken_mushroom_pasta | short white form=pasta see=dry_pasta,chicken_breast,mushroom
+need_pasta_short_red_chicken_pasta | short red form=pasta see=dry_pasta,chicken_breast
+need_pasta_short_plain_leek_pasta | short plain form=pasta see=dry_pasta,leek
+need_pasta_short_plain_pasta_radicchio | short plain form=pasta see=dry_pasta,radicchio
+need_pasta_short_red_lentils_pasta | short red form=pasta see=dry_pasta,lentils
+need_pasta_short_red_beans_pasta | short red form=pasta see=dry_pasta,beans
+need_pasta_short_green_chicken_pasta_pesto | short green form=pasta see=dry_pasta,pesto,chicken_breast
+need_pasta_short_plain_courgette_pasta_prawns | short plain form=pasta see=dry_pasta,courgette,prawns
+need_pasta_short_plain_broccoli_chicken_pasta | short plain form=pasta see=dry_pasta,chicken_breast,broccoli
+need_pasta_long_plain_courgette_pasta_prawns | long plain form=pasta see=dry_pasta,courgette,prawns
+need_pasta_long_red_aubergine_pasta | long red form=pasta see=dry_pasta,aubergine
+need_pasta_long_plain_pasta_peas | long plain form=pasta see=dry_pasta,peas
+need_pasta_long_plain_melted_pasta_tomato | long plain form=pasta see=dry_pasta,cherry_tomato,mozzarella
+need_pasta_long_red_chicken_pasta | long red form=pasta see=dry_pasta,chicken_breast
+need_pasta_long_red_pasta_sausage | long red form=pasta see=dry_pasta,sausage
+need_risotto_courgette_prawns_rice | form=risotto see=rice,courgette,prawns
+need_risotto_greens_rice | form=risotto see=rice,spinach
+need_risotto_mushroom_rice_sausage | form=risotto see=rice,mushroom,sausage
+need_risotto_leek_rice | form=risotto see=rice,leek
+need_risotto_radicchio_rice | form=risotto see=rice,radicchio
+need_risotto_rice_tomato | form=risotto see=rice,cherry_tomato
+need_risotto_chicken_rice | form=risotto see=rice,chicken_breast
+need_risotto_broccoli_rice | form=risotto see=rice,broccoli
+need_risotto_beetroot_rice | form=risotto see=rice,beetroot
+need_risotto_cheese_rice | form=risotto see=rice,hard_cheese
+need_risotto_gorgonzola_rice | form=risotto see=rice,gorgonzola
+need_rice_cabbage_eggs_rice | form=rice see=rice,cabbage,eggs
+need_gnocchi_white_gnocchi_gorgonzola | white form=gnocchi see=gnocchi,gorgonzola
+need_gnocchi_plain_gnocchi_pumpkin | plain form=gnocchi see=gnocchi,pumpkin
+need_gnocchi_plain_gnocchi_mushroom | plain form=gnocchi see=gnocchi,mushroom
+need_gnocchi_plain_gnocchi_greens | plain form=gnocchi see=gnocchi,spinach
+need_gnocchi_red_gnocchi_mince | red form=gnocchi see=gnocchi,minced_beef
+need_gnocchi_plain_gnocchi_tomato | plain form=gnocchi see=gnocchi,cherry_tomato
+need_filled_plain_filled_pasta_mushroom | plain form=filled see=filled_pasta,mushroom
+need_filled_plain_filled_pasta_greens | plain form=filled see=filled_pasta,spinach
+need_soup_chicken_noodle_pasta | form=soup see=chicken_breast,dry_pasta,noodle
+need_soup_lentils_sausage | form=soup see=lentils,sausage
+need_salad_avocado_eggs_leaves | form=salad see=eggs,avocado
+need_salad_gorgonzola_leaves_pear | form=salad see=pear,gorgonzola
+need_salad_cucumber_leaves_tomato | form=salad see=cherry_tomato,cucumber
+need_salad_leaves_tomato | form=salad see=cherry_tomato,salad_leaves
+need_salad_chicken_leaves | form=salad see=chicken_breast,salad_leaves
+need_salad_grains_leaves_tomato | form=salad see=grains,cherry_tomato
+need_bowl_avocado_chicken_rice | form=bowl see=chicken_breast,avocado,rice
+need_bowl_rice_sweetcorn_tuna_tin | form=bowl see=tuna_tin,rice,sweetcorn
+need_bowl_broccoli_chicken_rice | form=bowl see=chicken_breast,rice,broccoli
+need_curry_salmon | form=curry see=salmon
+need_noodles_broccoli_chicken_noodle | form=noodles see=chicken_breast,broccoli,noodle
+need_plate_greens_salmon | form=plate see=salmon,spinach
+need_plate_mashed_potato_white_fish | form=plate see=white_fish,mashed_potato
+need_plate_pork_loin_tomato | form=plate see=pork_loin,cherry_tomato
+need_plate_mushroom_white_fish | form=plate see=white_fish,mushroom
+need_plate_carrot_white_fish | form=plate see=white_fish,carrot
+need_plate_greens_sausage | form=plate see=sausage,spinach
+need_plate_sausage_tomato | form=plate see=sausage,cherry_tomato
+need_plate_red_mussels_tomato | red form=plate see=mussels,cherry_tomato
+need_tray_chicken | form=tray see=chicken_breast only=^(?!.*(?:breast|turkey|tacchino|pepper|potato|salad|vegetab)).*(?:chicken|pollo)
+need_omelette_cheese_eggs_ham | form=omelette see=ham,hard_cheese,eggs
+need_frittata_eggs_ham | form=frittata see=eggs,ham
+need_omelette_bacon_eggs | form=omelette see=eggs,pancetta
+need_frittata_eggs_sausage | form=frittata see=eggs,sausage
+need_scramble_bell_pepper_eggs | form=scramble see=eggs,bell_pepper
+need_fried_egg_courgette_eggs | form=fried_egg see=eggs,courgette
+need_eggs_sauce_eggs_greens_tomato | form=eggs_sauce see=eggs,cherry_tomato,spinach
+need_eggs_sauce_chickpeas_eggs_tomato | form=eggs_sauce see=eggs,cherry_tomato,chickpeas
+need_toast_avocado_bread_tomato | form=toast see=bread,avocado,cherry_tomato
+need_toast_bread_eggs_mushroom | form=toast see=bread,mushroom,eggs
+need_toast_bread_sardines | form=toast see=bread,sardines
+need_toast_bread_cured_fig | form=toast see=bread,prosciutto,fig
+need_sandwich_bread_tomato_tuna_tin | form=sandwich see=tuna_tin,cherry_tomato,sliced_bread
+need_sandwich_bacon_bread_eggs | form=sandwich see=eggs,pancetta,sliced_bread
+need_wrap_avocado_chicken_flatbread | form=wrap see=flatbread,chicken_breast,avocado
+need_patties_eggs_potato | form=patties see=potato,eggs
+need_patties_potato_tuna_tin | form=patties see=potato,tuna_tin
+need_patties_beans | form=patties see=beans
+need_burger_burger_eggs | form=burger see=eggs,burger
+need_stew_lentils | form=stew see=lentils
+need_cutlet_courgette | form=cutlet see=courgette
+need_cutlet_aubergine | form=cutlet see=aubergine
+need_pie_crumbled_greens_pastry | form=pie see=spinach,ricotta,pastry
+need_pie_cheese_ham_pastry | form=pie see=ham,hard_cheese,pastry
+need_porridge_oats | form=porridge see=oats
+need_dessert_nuts_yogurt | form=dessert see=yogurt,nuts
+need_pancakes_cheese_ham | form=pancakes see=ham,hard_cheese

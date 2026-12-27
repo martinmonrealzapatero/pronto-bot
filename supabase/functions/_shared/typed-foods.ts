@@ -3,6 +3,7 @@
 // Everything here is code, no AI: what the person avoids (allergies, diet, dislikes) is taken
 // out of their words BEFORE they go to the AI, and typed-dinner.ts checks what comes back.
 // Pure: tested in tests/typed-foods.test.ts. Nothing typed is stored.
+import { namesLimit as anyLimit } from "./limits.ts";
 import { FOOD_KEYS } from "./food-keys.ts";
 import { type Blocklist, isBlocked } from "./safety.ts";
 
@@ -60,7 +61,8 @@ export const saysTheyHave = (said: string): boolean => { const text = flat(said)
 // Signs that carry a meaning of their own ("🚫 nuts", "nuts = ☠️"): never read as a plain list.
 const SIGNS = /[^\p{L}\p{M}\p{N}\s,;:.!?&+/'"()%€–-]|(?:^|\s)!\s*\p{L}|[:;]-?[(/]|(?:^|\s)-\p{L}/u;
 // Something someone can't or won't eat, named in the sentence: it always goes along with the wish.
-export const namesLimit = (said: string): boolean => SIGNS.test(flat(said)) ||
+// Everything limits.ts knows counts here too; a typed list is read more strictly on top.
+export const namesLimit = (said: string): boolean => anyLimit(said) || SIGNS.test(flat(said)) ||
   /\b(allerg\w*|anaphyla\w*|anafila\w*|intoll?eran\w*|co?eliac\w*|celiac\w*|celiach\w*|vegan\w*|vegetarian\w*|halal|kosher|pregnan\w*|incinta|avoid\w*|evit\w*|sick|ill|react\w*|never|not|no (?!more\b|idea)\p{L}+|can(?:'|no)?t (?:have|eat|stand)|(?:don|doesn|won)'?t (?:eat|like|have)|hates?|dislikes?|without|senza|leave out|skip|except|minus|dangerous|harmful|rash|hives|swell\w*|pericolos\w*|niente|\p{L}+-free|non (?:pu[oò]|posso|mangia\w*))/iu.test(flat(said));
 const set = (s: string) => new Set(s.split(" "));
 // Words that belong to a food's name or say how it is.

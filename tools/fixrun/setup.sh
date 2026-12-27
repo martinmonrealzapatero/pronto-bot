@@ -14,4 +14,9 @@ echo "--- server type check"
 deno check --import-map="$MAP" app/index.ts telegram/handler.ts jobs/index.ts
 echo "--- server tests"
 ANTHROPIC_API_KEY=test deno test --allow-env --allow-read --import-map="$MAP" tests/
+cd ../..
+echo "--- scoring, notification and photo tests"
+for t in tools/scoring/*.test.ts tools/recipes/*.test.ts; do
+  out=$(node --experimental-strip-types "$t" 2>&1) && ! grep -q "^FAIL" <<< "$out" || { echo "FAILED: $t"; tail -15 <<< "$out"; exit 1; }
+done
 echo "OK: ready"

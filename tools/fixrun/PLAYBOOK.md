@@ -38,9 +38,14 @@ one on Telegram and decides himself.
 
 ```bash
 cd pronto-bot   # clone martinmonrealzapatero/pronto-bot if it's missing
-git checkout principles-and-app && git pull
+git fetch origin deploy/test-run && git checkout -q --detach FETCH_HEAD
+bash tools/fixrun/live.sh start   # always the version that is live now; prints "LIVE <commit>"
 bash tools/fixrun/setup.sh        # Deno, type check, tests: must end with "OK: ready"
 ```
+
+Never start from another branch (principles-and-app is old), and never from
+a version named in a document: only what `live.sh` gives. If it says STOP,
+fix nothing and tell Martin the line it printed.
 
 If setup fails, don't fix anything: mark nothing, and say so in the run's
 final message (Martin gets it as a notification).
@@ -75,14 +80,19 @@ or AI call needed) that fails now. Read the code the report points at
   is Martin's call).
 
 **Fix it** (only simple, non-critical, reproduced bugs):
-1. Branch `fixrun/<yyyy-mm-dd>` from `principles-and-app`.
+1. Branch `fixrun/<yyyy-mm-dd>` from the live version (step 2).
 2. Smallest change that makes the new test pass. Plain comments, like the
    rest of the code.
 3. All must pass: `bash tools/fixrun/setup.sh`; if the app changed, also
    `cd tavola-app && npm ci && npx tsc --noEmit`.
-4. Merge into `principles-and-app`, push, and deploy the server:
-   `gh workflow run deploy.yml --ref principles-and-app -R martinmonrealzapatero/pronto-bot`
-   then `gh run watch <id> --exit-status`. Never pass `push_keys`.
+4. Add the entry to `docs/fixrun-log.md` (step 4 below) in the same commit. Then:
+   - `bash tools/fixrun/live.sh check`. STOP means a newer version went live
+     while you worked: run `live.sh start` again, redo the fix on it and repeat
+     step 3. Second STOP: publish nothing, mark the report `needs_martin`.
+   - Backup: `git push origin origin/deploy/test-run:refs/heads/backup/<date>-<time>-before-fixrun`.
+   - Publish: `git push origin HEAD:deploy/test-run`. This starts the deploy.
+     Never force. If the push is refused, a newer version came in: go back to `live.sh check`.
+   - `gh run watch <id> --exit-status` on that deploy run.
 5. If the app changed, publish it (clone martinmonrealzapatero/tavola next to
    pronto-bot first if it's missing):
    ```bash
@@ -90,9 +100,9 @@ or AI call needed) that fails now. Read the code the report points at
    PUBLISH_MESSAGE="Fix run <date>: <neutral summary>" bash scripts/publish-web.sh ../../tavola
    ```
 6. Check after going live: the deploy run succeeded, and the function logs
-   (Supabase connector, get_logs for edge functions) show no new errors in
-   the minutes after. If anything is wrong: `git revert` the merge, push,
-   redeploy (and republish the app), and mark the report `needs_martin`.
+   (Supabase connector, query_logs for edge functions) show no new errors in
+   the minutes after. If anything is wrong: `git revert` your commits, push
+   to deploy/test-run again (and republish the app), and mark the report `needs_martin`.
 
 ## 4. Record the outcome
 
@@ -110,8 +120,9 @@ For `needs_martin`, write for Martin: the cause and the fix you propose.
 
 Only mark `fixed` when the fix is live and the new test passes.
 
-Append a short entry to `docs/fixrun-log.md` (date, report ids, status, what
-changed, commit), commit and push it.
+The entry in `docs/fixrun-log.md` has the date, report ids, status and what
+changed. It goes out with the fix. No fix tonight: no log entry, because every
+push to deploy/test-run is a publish. The database has the statuses.
 
 The jobs function then sends, from 10:30 in the morning: each person
 their line ("Thanks to your report, we fixed it..."), and Martin one summary.

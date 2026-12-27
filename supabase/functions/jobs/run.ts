@@ -138,10 +138,12 @@ export async function runJobs(only: string | null = null) {
       if (await each("receipt retry", () => processReceipt(s, s.receipt_id, { lastTry: true }))) done.retried++;
     }
 
-    // A planned meal with no [Cooked] or [Back] after 12 hours counts as cooked.
+    // A planned meal with no [Cooked] or [Back] after 12 hours counts as cooked, once the day it was
+    // for is over: a dish picked tonight for tomorrow isn't eaten by the morning (27 Dec).
     const planned = await sql`
       select id, participant_id from suggestions
       where outcome = 'planned' and tapped_at < now() - interval '12 hours'
+        and (meal_on is null or meal_on < (select (now() at time zone coalesce(p.time_zone, 'Europe/Rome'))::date from participants p where p.id = participant_id))
         and (${only}::uuid is null or participant_id = ${only})`;
     for (const m of planned) {
       if (await each("assume cooked", () => confirmCooked(m.participant_id, m.id, true))) done.assumedCooked++;

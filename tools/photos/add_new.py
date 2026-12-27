@@ -31,7 +31,8 @@ for a in ok:
         except Exception: pass
     if a.get("crop"):
         q = min(im.size); ox, oy = (im.width - q) / 2, (im.height - q) / 2; c = a["crop"]
-        im = im.crop(tuple(round(v) for v in (ox + c[0] * q, oy + c[1] * q, ox + c[2] * q, oy + c[3] * q)))
+        # Never past the edge of the picture: that leaves a black strip (27 Dec).
+        im = im.crop((max(0, round(ox + c[0] * q)), max(0, round(oy + c[1] * q)), min(im.width, round(ox + c[2] * q)), min(im.height, round(oy + c[3] * q))))
         if min(im.size) < 600: print("small after cropping:", k, im.size)
     os.makedirs(f"{out}/dishes/{k}", exist_ok=True)
     for s, w in (("l", 1200), ("m", 600), ("s", 160)):

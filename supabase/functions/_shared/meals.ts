@@ -19,7 +19,7 @@ import { allergenWords, blocklist, isBlocked, littleHeat } from "./safety.ts";
 import { HOT_POINTS, isHot } from "./dislikes.ts";
 import { FOOD_STYLES, foodWord, mealPush, SHOP_STYLES, type PushDish } from "./meal-push.ts";
 import { closest, pairOf, plainFood, tierOf } from "./starter-pick.ts";
-import { namesLimit } from "./typed-foods.ts";
+import { namesLimit } from "./limits.ts";
 import { quickTastePoints, withTastes, type Tastes } from "./quick-taste.ts";
 import { decrypt } from "./crypto.ts";
 import { portionsLeft, recipeUses, stockQuestion, useUp } from "./stock.ts";
@@ -49,7 +49,7 @@ type Item = {
   id: string; name: string; raw_text: string | null; food_group: string; storage: string;
   est_use_by: Date | null; is_staple: boolean;
 };
-type Option = {
+export type Option = {
   title: string; emoji: string; minutes: number; reason: string; item_ids: string[];
   uses_urgent: boolean; may_have: string[]; note?: string; hedge?: string;
   to_buy?: { item: string; why: string }[];
@@ -238,8 +238,7 @@ export async function sendIdeas(
   // A food the person names ("what can I cook with the rocket?") is always
   // offered, hedged if Pronto is unsure (UI round 4: rocket was left out).
   // Not when the sentence names something someone can't have ("my guest is allergic to peanuts"):
-  // the food named there could be the one to keep out (independent check, 27 Dec). The AI still
-  // gets the whole sentence as the wish.
+  // that food could be the one to keep out (27 Dec). The AI still gets the whole sentence.
   const asked = opts.noFrozen || namesLimit(opts.request ?? "") ? "" : (opts.request ?? "").toLowerCase();
   const askedFor = asked ? known.filter((i) => asksFor(asked, i.name)) : opts.foods?.length ? known.filter((i) => opts.foods!.includes(i.id)) : [];
   // A frozen food they ask for ("a quick recipe with the shrimp") is used too,
@@ -899,8 +898,8 @@ async function sendOptions(
     ? await sql`update suggestions set options = jsonb_build_array(options->0) || ${sql.json(chosen)}
         where id = ${more.into} and participant_id = ${p.id} returning id, options`
     : await sql`
-    insert into suggestions (participant_id, slot, servings, options)
-    values (${p.id}, ${slot}, ${servings}, ${sql.json(chosen)})
+    insert into suggestions (participant_id, slot, servings, options, meal_on)
+    values (${p.id}, ${slot}, ${servings}, ${sql.json(chosen)}, (now() at time zone ${tz})::date + ${tomorrow ? 1 : 0}::int)
     returning id`;
   if (!s) return false;
   if (more.spares?.length) await sql`update suggestions set spares = ${sql.json(more.spares as any)} where id = ${s.id}`;
@@ -1084,14 +1083,25 @@ export async function confirmCooked(pid: string, suggestionId: string, assumed: 
     returning servings, options, tapped_option`;
   if (!s) return null;
   const o: Option = s.options[s.tapped_option - 1];
-  await sql`
+  // A guess can turn out wrong: what the foods were is kept, so "No, I didn't cook it" puts them back (cook-ask.ts).
+  const foods = () => sql`select id, est_left::float as est_left, confidence::float as confidence, status, opened_at, used_at, storage, food_group, est_use_by::text as est_use_by, shelf_life_source
+    from items where id = any(${o.item_ids}::uuid[]) and participant_id = ${pid}`;
+  const before = assumed ? await foods() : [];
+  const [meal] = await sql`
     insert into meal_log (participant_id, dish_name, servings, ingredients_deducted, assumed)
-    values (${pid}, ${o.title}, ${s.servings}, ${sql.json(o.item_ids)}, ${assumed})`;
+    values (${pid}, ${o.title}, ${s.servings}, ${sql.json(o.item_ids)}, ${assumed}) returning id`;
   // How much each pack lost: the recipe's amounts against the pack size (or
   // standard portions). Less sure when the meal was only assumed.
   const recipe = (o as Option & { recipe?: { ingredients: { name: string; amount: string }[] } }).recipe;
   await useUp(pid, await recipeUses(o.item_ids, recipe, s.servings), assumed ? 0.5 : 0.9);
   await moveOpenedToFridge(o.item_ids);
+  if (assumed) {
+    const after = new Map((await foods()).map((f) => [f.id, f]));
+    await sql`update meal_log set foods_before = ${sql.json(before.map((f) => {
+      const a = after.get(f.id);
+      return { ...f, after_left: a?.est_left ?? null, after_status: a?.status, after_storage: a?.storage ?? null, after_use_by: a?.est_use_by ?? null };
+    }) as any)} where id = ${meal.id}`;
+  }
   await logEvent(pid, assumed ? "cooked_assumed" : "cooked_confirmed");
   return o.title;
 }

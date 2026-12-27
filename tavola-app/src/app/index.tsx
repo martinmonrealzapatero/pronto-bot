@@ -11,7 +11,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { call, SignedOut, supabase } from "../lib/api";
 import { quickStart, useFeed } from "../lib/feed";
 import { canTellCooked, thanksFor } from "../lib/cooked";
-import { Ask, HERO, lastAskFor, MOOD, nothingNew, tallPhotoFor, useCook, useDishes } from "../lib/dishes";
+import { Ask, cookSession, HERO, lastAskFor, MOOD, nothingNew, useCook, useDishes } from "../lib/dishes";
 import { FoodPic } from "../lib/kitchen";
 import { lateNight, nextMeals } from "../lib/next-meals";
 import { Avatar, Busy, T, ring, ringRound } from "../lib/ui";
@@ -82,9 +82,10 @@ export default function Home() {
   const top = ready ? d.dishes!.options.find((o) => o.n === d.dishes!.chosen) ?? d.dishes!.options[0] : null;
   // The same photo as on the ideas screen (Martin, 26 Dec), in the clear top part of the screen: those
   // photos are square, so filling the whole screen would blow them up.
-  const [ownFailed, setOwnFailed] = useState<string | null>(null);
-  const own = top && ownFailed !== top.title ? dishImages(top, d.dishes!.options.map((x) => x.title))[0] ?? null : null;
-  const hero = own ?? (top ? tallPhotoFor(top.title, d.dishes!.options.map((x) => x.title)) : HERO);
+  const [ownFailed, setOwnFailed] = useState<{ title: string; n: number } | null>(null);
+  const tries = top ? dishImages(top, d.dishes!.options.map((x) => x.title)) : [];
+  const own = top ? tries[Math.min(ownFailed?.title === top.title ? ownFailed.n : 0, tries.length - 1)] : null;
+  const hero = own ?? HERO;
   const cooking = !!session && session.sid === d.dishes?.id && d.dishes?.outcome !== "cooked";
   const busy = !!d.busy;
   const custom = mood === "custom";
@@ -152,7 +153,7 @@ export default function Home() {
     // only on a phone too small to fit it (Martin, 24 Nov: no scrolling into a
     // blown-up photo).
     <View style={{ flex: 1, backgroundColor: color.night, overflow: "hidden" }}>
-      <Image source={hero} onError={own ? () => setOwnFailed(top!.title) : undefined} style={[s.photo, own ? { height: "58%" } : null]} resizeMode="cover" accessibilityLabel={top ? `A photo of ${top.title.toLowerCase()}` : "A photo of fresh food"} />
+      <Image source={hero} onError={own ? () => setOwnFailed((f) => ({ title: top!.title, n: (f?.title === top!.title ? f.n : 0) + 1 })) : undefined} style={[s.photo, own ? { height: "58%" } : null]} resizeMode="cover" accessibilityLabel={top ? `A photo of ${top.title.toLowerCase()}` : "A photo of fresh food"} />
       <View style={[s.shade, web({ backgroundImage: "linear-gradient(180deg, rgba(5,28,17,0.50) 0%, rgba(5,28,17,0.05) 18%, rgba(5,28,17,0.10) 38%, rgba(5,28,17,0.80) 55%, rgba(5,28,17,0.92) 100%)" })]} />
       <ScrollView style={{ flex: 1 }} contentContainerStyle={{ flexGrow: 1 }} keyboardShouldPersistTaps="handled" bounces={false}>
         <View style={[s.top, { paddingTop: insets.top + space(4) }]}>
@@ -264,7 +265,8 @@ export default function Home() {
         </View>
       </ScrollView>
       {/* How was your last meal? Never on top of the tour, loading dishes or a meal being cooked. */}
-      <RateMeal ready={feed.status === "approved" && !feed.tour && !busy && !wait && !cooking} />
+      <RateMeal ready={feed.status === "approved" && !feed.tour && !busy && !wait && !(cooking && session?.timer?.endsAt)} cooking={cooking}
+        onAnswer={() => { cookSession.end(); d.load().catch(() => {}); feed.loadKitchen().catch(() => {}); }} />
       <Modal visible={!!wait} animationType="slide" onRequestClose={closeWait}>
         {wait && <WaitDates foods={wait.foods} ready={wait.ready} error={wait.error}
           onSeeDishes={() => { closeWait(); router.navigate("/dishes"); }} onClose={closeWait} />}

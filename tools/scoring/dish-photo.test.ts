@@ -2,7 +2,7 @@
 // A dish gets one of Martin's own photos when one honestly fits (26 Dec), against the real cookbook.
 import { readFileSync, readdirSync } from "node:fs";
 import { PHOTO_SEEN } from "../../supabase/functions/_shared/photo-seen.ts";
-import { dishPhotos, needSeen, photoNeed } from "../../supabase/functions/_shared/dish-photo.ts";
+import { dishPhotos, read, needSeen, photoNeed } from "../../supabase/functions/_shared/dish-photo.ts";
 import { gapsOf } from "../../supabase/functions/_shared/photo-gaps.ts";
 const dir = new URL("../../supabase/recipes/batches/", import.meta.url);
 const R: any[] = readdirSync(dir).filter((f) => f.endsWith(".json")).flatMap((f) => JSON.parse(readFileSync(new URL(f, dir), "utf8")).recipes);
@@ -18,14 +18,14 @@ ok(R.every((r) => PHOTO_SEEN[r.photo_key]), "every photo is described (new recip
 // Martin's screenshot, 26 Dec 18:14: it showed meatball spaghetti, a raspberry cake and radishes.
 const shot = dishPhotos([{ title: "Penne cacio e pepe with Grana Padano", kind: "pasta", base: "pasta-cacio-e-pepe", words: "Mezze penne ; Grated Grana Padano" },
   { title: "Crispy fusilli cake with tuna and Grana", kind: "other", words: "Fusilli ; Tuna in water ; Grated Grana Padano" }, { title: "Popcorn-crusted tuna cakes with Grana", kind: "fritters", words: "Microwave popcorn ; Tuna in water ; Grated Grana Padano" }], R);
-ok(shot.join() === "cacio_e_pepe,,", `cacio e pepe gets its own photo; the two cakes have none in the gallery: ${shot.map(String)}`);
+ok(shot.join() === "need_pasta_short_plain_pasta,,", `penne look like short pasta, never spaghetti, and the two cakes have no photo in the gallery: ${shot.map(String)}`);
 
 // The right photo, by eye.
 for (const [t, k, w, want] of [
-  ["Fusilli cacio e pepe with tuna", "pasta", "Fusilli ; Tuna in water", "cacio_e_pepe"], ["Penne aglio e olio", "pasta", "Penne", "spaghetti_aglio_olio"],
-  ["Fusilli and tuna salad", "salad", "Fusilli ; Tuna in water", "pesce_spada_style_tuna_pasta"], ["Chilli con carne", "stew", "Minced beef ; Kidney beans ; Chopped tomatoes", "chili_con_carne"],
-  ["Mushroom omelette", "omelette", "Eggs ; Mushrooms", "omelette_champignons_salade"], ["Spinach omelette", "omelette", "Eggs ; Spinach", "omelette_spinach_mozzarella"], ["Potato and onion tortilla", "omelette", "Eggs ; Potatoes ; Onion", "tortilla_espanola"],
-  ["Tuna rice bowl with avocado", "bowl", "Tuna ; Rice ; Avocado ; Carrots", "korean_tuna_rice_bowl"], ["Prawn tacos", "tacos", "Tortillas ; Prawns ; Cabbage", "prawn_tacos"], ["Mushroom risotto", "risotto", "Rice ; Mushrooms", "risotto_funghi"],
+  ["Spaghetti cacio e pepe with Grana", "pasta", "Spaghetti ; Grana Padano", "cacio_e_pepe"], ["Linguine aglio e olio", "pasta", "Linguine", "spaghetti_aglio_olio"],
+  ["Fusilli, tuna, tomato and olive salad", "salad", "Fusilli ; Tuna in water ; Cherry tomatoes ; Olives", "pesce_spada_style_tuna_pasta"], ["Chilli con carne", "stew", "Minced beef ; Kidney beans ; Chopped tomatoes", "chili_con_carne"],
+  ["Mushroom omelette", "omelette", "Eggs ; Mushrooms", "omelette_champignons_salade"], ["Cheesy spinach omelette", "omelette", "Eggs ; Spinach ; Cheese", "omelette_spinach_mozzarella"], ["Potato and onion tortilla", "omelette", "Eggs ; Potatoes ; Onion", "tortilla_espanola"],
+  ["Tuna rice bowl", "bowl", "Tuna ; Rice ; Avocado ; Cucumber ; Carrots", "korean_tuna_rice_bowl"], ["Prawn tacos", "tacos", "Tortillas ; Prawns ; Cabbage ; Yogurt", "prawn_tacos"], ["Mushroom risotto", "risotto", "Rice ; Mushrooms", "risotto_funghi"],
 ]) ok(one(t, k, w) === want, `${t} → ${one(t, k, w)}`);
 
 // Words that used to be misread (26 Dec evening).
@@ -51,7 +51,8 @@ ok(one("Toast with ricotta and pear", "toast", "Bread ; Ricotta ; Pear") !== "to
 // Rather none than a wrong one.
 for (const [t, k, w, why] of [
   ["Tuna fusilli in bianco", "pasta", "Fusilli ; Tuna in water", "no plain short pasta in the gallery, and never a red or a long one"],
-  ["Chicken and avocado salad", "salad", "Chicken breast ; Avocado ; Lettuce", "no photo shows both"], ["Tuna and taralli bites", "salad", "Tuna ; Taralli", "nothing like it"], ["Chicken and broccoli stir-fry", "stir_fry", "Chicken breast ; Broccoli", "broccoli alone isn't it"],
+  ["Sedani with scrambled eggs", "pasta", "Sedani ; Eggs", "eggs without the pasta"], ["Wrap with falafel", "wrap", "Piadina ; Falafel", "loose chickpeas aren't falafel"], ["Grilled chicken breast with salad", "meat_plate", "Chicken breast ; Salad", "roast thighs without a leaf"], ["Beef and vegetable soup", "soup", "Beef ; Vegetable stock", "only beef"],
+  ["Tuna and taralli bites", "salad", "Tuna ; Taralli", "nothing like it"], ["Chicken and broccoli stir-fry", "stir_fry", "Chicken breast ; Broccoli", "broccoli alone isn't it"],
 ]) { const p = one(t, k, w); ok(p === null || t.startsWith("Chicken and broccoli") && sees(p).some((f) => f.startsWith("chicken")), `${t}: ${p} (${why})`); }
 
 // Never a meat, fish or egg that isn't in the dish: every recipe without them, with another name, against the whole gallery.
@@ -63,6 +64,68 @@ for (const r of R.filter((r) => !r.foods.some((f: string) => ANIMAL.test(f)))) {
   tried++; if (p) got++; if (sees(p).some((f) => ANIMAL.test(f)) && !/omelette|eggs|shakshuka/.test(r.kind)) { wrong++; if (wrong < 5) console.log("      ", r.title, "→", p, sees(p).join()); }
 }
 ok(!wrong, `meat-free dishes never show meat, fish or egg: ${tried} tried, ${got} with a photo, ${wrong} wrong`);
-const three = dishPhotos([{ title: "Spinach omelette", kind: "omelette", words: "Eggs ; Spinach" }, { title: "Omelette with spinach", kind: "omelette", words: "Eggs ; Spinach" }, { title: "Cheesy spinach omelette", kind: "omelette", words: "Eggs ; Spinach ; Cheese" }], R);
-ok(new Set(three).size === 3, `three alike dishes never share a photo: ${three}`);
+const three = dishPhotos([{ title: "Omelette", kind: "omelette", words: "Eggs" }, { title: "Plain omelette", kind: "omelette", words: "Eggs" }, { title: "Fluffy omelette", kind: "omelette", words: "Eggs" }], R);
+ok(three.some(Boolean) && new Set(three.filter(Boolean)).size === three.filter(Boolean).length, `three alike dishes never share a photo: ${three}`);
+
+// ---- Stress test, 27 Dec (Martin: "make sure it's bulletproof") ----
+// 1. Words that name a food that isn't on the plate.
+for (const [t, k, w, not] of [
+  ["Rice with fish sauce", "rice", "Rice ; Fish sauce", /fish|salmon|tuna|prawn/], ["Courgette ribbons salad", "salad", "Courgette", /ribs/], ["Vegan sausage pasta", "pasta", "Penne ; Vegan sausages ; Passata", /sausage/],
+  ["Risotto in chicken stock", "risotto", "Risotto rice ; Chicken stock", /chicken/], ["Pasta without tuna", "pasta", "Fusilli ; passata", /tuna/], ["Oyster mushroom stir-fry", "stir_fry", "Oyster mushrooms", /oyster|clam|mussel/],
+] as [string, string, string, RegExp][]) { const p = one(t, k, w); ok(!sees(p).some((f) => not.test(f)), `${t}: ${p}`); }
+// 2. What the name says and the eye checks first: shape, sauce, mash, the kind of dish.
+for (const [t, k, w, good] of [
+  ["Penne al pomodoro", "pasta", "Penne ; Passata", (p: any) => p?.shape === "short" && p.sauce === "red"], ["Spaghetti al pomodoro", "pasta", "Spaghetti ; Passata", (p: any) => p?.shape === "long" && p.sauce === "red"],
+  ["Sausages with mash and peas", "meat_plate", "Sausages ; Potatoes ; Peas", (p: any) => p?.see.includes("mashed_potato")], ["Chicken cutlet with lemon", "cutlet", "Chicken cutlet ; Lemon", (p: any) => p?.form === "cutlet"], ["Rigatoni with passata and parmesan", "pasta", "Passata ; Rigatoni ; Parmesan", (p: any) => p?.sauce === "red" && !p.see.includes("mozzarella")],
+  ["Omelette sandwich", "sandwich", "Eggs ; Bread", (p: any) => p?.form === "sandwich" || p?.form === "toast"], ["Chicken cacciatore", "stew", "Chicken thighs ; Chopped tomatoes ; Olives", (p: any) => p?.sauce === "red"],
+  ["Fusilli with salmon and broccoli", "pasta", "Fusilli ; Salmon ; Broccoli", (p: any) => p === null || p.see.includes("salmon")], ["Pancakes with blueberries", "pancakes", "Flour ; Eggs ; Blueberries", (p: any) => p === null || !/raspberr/.test(p.only ?? "")],
+  ["Margherita pizza", "pizza", "Pizza dough ; Mozzarella ; Passata", (p: any) => p === null || !p.see.some((f: string) => /mushroom|ham|speck|tuna/.test(f))],
+] as [string, string, string, (p: any) => boolean][]) { const k2 = one(t, k, w); ok(good(k2 ? PHOTO_SEEN[k2] : null), `${t}: ${k2}`); }
+// 3. A dish named in another language is read by its English name.
+ok(sees(dishPhotos([{ title: "Frittata di patate", english: "Potato omelette", kind: "omelette", words: "Eggs ; Potatoes" }], R)[0]).includes("potato"), "Italian names are read by their English one");
+// 4. 4,000 made-up dishes: a meat, fish, nut or strong cheese in the picture is always in the dish, a named one is always in the picture.
+{
+  const M: Record<string, RegExp> = { "chicken breast": /chicken|turkey|cutlet/, "salmon fillet": /salmon/, "prawns": /prawn/, "sausages": /sausage|frankfurter/, "beef steak": /beef|burger|meatballs/, "cod": /fish|swordfish/, "tuna in water": /tuna/, "eggs": /eggs/, "ham": /ham|mortadella|prosciutto|speck|bresaola/, "tofu": /tofu/ };
+  const V = ["broccoli", "spinach", "courgette", "cherry tomatoes", "mushrooms", "peppers", "peas", "aubergine", "chickpeas", "lentils", "carrots", "cauliflower", "asparagus"], C = ["feta", "mozzarella", "ricotta", "parmesan", ""];
+  const K: [string, string, string][] = [["fusilli", "pasta", "Fusilli"], ["spaghetti", "pasta", "Spaghetti"], ["risotto", "risotto", "Risotto rice"], ["salad", "salad", "Lettuce"], ["stir-fry", "stir_fry", ""], ["omelette", "omelette", "Eggs"], ["soup", "soup", "Stock"], ["bowl", "bowl", "Rice"], ["tray bake", "tray_bake", ""], ["curry", "curry", "Coconut milk"], ["wrap", "wrap", "Tortilla wraps"], ["toast", "toast", "Bread"], ["gnocchi", "gnocchi", "Gnocchi"], ["stew", "stew", "Passata"], ["plate", "meat_plate", ""]];
+  const HARD = /chicken|turkey|pork|veal|beef|burger|meatballs|lamb|rabbit|sausage|frankfurter|duck|ham$|mortadella|prosciutto|speck|pancetta|bresaola|salami|chorizo|fish|salmon|trout|mackerel|sardines|tuna|prawn|surimi|squid|cuttlefish|octopus|mussels|clams|crab|anchovies|tofu|seitan|nuts|gorgonzola|halloumi|paneer|chocolate/;
+  let seed = 7; const rnd = (n: number) => (seed = (seed * 48271) % 2147483647) % n, pick = <T>(l: T[]) => l[rnd(l.length)];
+  let shown = 0; const bad: string[] = [], hidden: string[] = [];
+  for (let n = 0; n < 4000; n++) {
+    const [word, kind, base] = pick(K), meat = rnd(3) ? pick(Object.keys(M)) : "", veg = pick(V), cheese = pick(C), named = [meat, veg].filter(Boolean);
+    const p = one(`${named.join(" and ")} ${word}`, kind, [base, meat, veg, cheese].filter(Boolean).join(" ; ")); if (!p) continue; shown++;
+    const see = sees(p), mine = (f: string) => !!meat && M[meat].test(f);
+    if (see.some((f) => HARD.test(f) && !mine(f))) bad.push(`${named.join(" and ")} ${word} → ${p} (${see})`);
+    if (meat && !see.some(mine) && !(meat === "eggs" && kind === "omelette")) hidden.push(`${named.join(" and ")} ${word} → ${p} (${see})`);
+    const V2: Record<string, RegExp> = { "cherry tomatoes": /tomato|passata/, peppers: /pepper/, mushrooms: /mushroom/, carrots: /carrot/, spinach: /spinach|chard|kale|greens/ };
+    if (!see.some((f) => (V2[veg] ?? new RegExp(veg)).test(f)) && !(PHOTO_SEEN[p].sauce === "red" && /tomato/.test(veg))) hidden.push(`${veg}: ${named.join(" and ")} ${word} → ${p} (${see})`);
+    const GREENERY = /broccoli|spinach|courgette|tomato|mushroom|pepper|peas|aubergine|chickpeas|lentils|carrot|cauliflower|asparagus|cabbage|leek|pumpkin|beetroot|olives|sweetcorn|beans/;
+    const strange = see.filter((f) => GREENERY.test(f) && !(V2[veg] ?? new RegExp(veg)).test(f) && !(/tomato|passata/.test(f) && (base === "Passata" || kind === "pizza")));
+    if (strange.length) bad.push(`${strange}: ${named.join(" and ")} ${word} → ${p}`);
+  }
+  ok(!bad.length, `4,000 made-up dishes, ${shown} with a photo: ${bad.length} show a food that isn't there ${[...new Set(bad)].slice(0, 6).join(" | ")}`);
+  ok(!hidden.length, `and ${hidden.length} hide a food in their name ${[...new Set(hidden)].slice(0, 6).join(" | ")}`);
+}
+// 5. A food the person avoids is never in the picture, not even grated on top.
+{
+  const dairy = (f: string) => /parmesan|pecorino|mozzarella|feta|ricotta|cheese|burrata|yogurt|mascarpone|gorgonzola|cream|scamorza|provola/.test(f); let n = 0, wrong2 = 0;
+  for (const r of R.filter((r) => !r.foods.some((f: string) => dairy(f)))) { const p = dishPhotos([{ title: r.title.replace(/,.*/, " tonight"), kind: r.kind, words: r.foods.join(" ; ").replace(/_/g, " ") }], R, dairy)[0]; if (p) { n++; if (sees(p).some(dairy)) wrong2++; } }
+  ok(!wrong2 && n > 100, `no dairy in any of ${n} photos for someone who avoids it`);
+}
+// 6. A wrong or strange request never breaks the screen, and a long list still gets photos.
+for (const t of ["", "🍝", "(((", "a".repeat(5000), "Pasta ; ; ; \\ [", "汤面", "null"]) { let fine = true; try { dishPhotos([{ title: t, words: t }], R); photoNeed({ title: t, words: "", kind: "constructor" }); } catch (e) { fine = false; console.log(e); } ok(fine, `strange name is harmless: ${t.slice(0, 12)}`); }
+ok(dishPhotos(R.slice(0, 9).map((r) => ({ title: r.title, kind: r.kind, base: r.id, words: r.foods.join(" ; ") })), R).filter(Boolean).length === 9, "nine dishes at once all get theirs");
+// 7. Mistakes seen on real dishes, 27 Dec: extra peas, a potato omelette without potato, tuna or egg that isn't visible,
+// a pasta frittata without pasta, ravioli for tortellini. No photo rather than a wrong one, and the right one is asked for.
+for (const [t, k, w, need] of [
+  ["Penne with egg", "pasta", "Penne ; Eggs", ["eggs"]], ["Tuna fusilli", "pasta", "Fusilli ; Tuna in water", ["tuna_tin"]], ["Pasta frittata", "omelette", "Spaghetti ; Eggs", ["dry_pasta", "eggs"]],
+  ["Potato omelette", "omelette", "Eggs ; Potatoes", ["potato"]], ["Spanish potato tortilla", "omelette", "Eggs ; Potatoes", ["potato"]], ["Tortellini with speck", "filled_pasta", "Tortellini ; Speck", ["filled_pasta", "speck"]],
+  ["Scrambled eggs with taralli", "eggs", "Eggs ; Taralli", ["taralli"]], ["Spaghetti-style egg pasta", "pasta", "Dry pasta ; Organic eggs", ["eggs"]],
+] as [string, string, string, string[]][]) {
+  const idea = { title: t, kind: k, words: w }, got2 = dishPhotos([idea], R), see = sees(got2[0]), gap = gapsOf([idea], got2, R)[0];
+  ok(got2[0] ? need.every((f) => see.includes(f)) && !see.includes("peas") : !!gap && need.every((f) => gap.see.includes(f) || f === "speck" && gap.see.includes("pancetta")), `${t}: ${got2[0] ?? `no photo, asks for ${gap?.key}`}`);
+}
+ok(PHOTO_SEEN[one("Tortellini with tomato sauce", "filled_pasta", "Tortellini ; Passata") ?? ""]?.shape !== "ravioli", "tortellini never look like ravioli");
+ok(photoNeed({ title: "Beef burger patty with cherry tomatoes", kind: "meat_plate", words: "Minced beef ; Cherry tomatoes" })?.see.join() === "burger,cherry_tomato", "a burger patty is one meat, not two");
+ok(!read({ title: "Mushroom ravioli with peas", words: "Mushroom ravioli ; Peas" }).star.includes("mushroom"), "a filling is inside, not asked for in the picture");
 if (failed) process.exit(1);

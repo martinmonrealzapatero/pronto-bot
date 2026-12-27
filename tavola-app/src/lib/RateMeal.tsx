@@ -3,18 +3,21 @@
 // cooked, a sheet asks (never a notification) how it was: 1 to 5 stars, then what they liked or what went wrong
 // (optional). The server hands out each meal once, so skipping or closing means it is
 // never asked again; cooking the same dish again is a new meal and a new question.
+// A dish they picked but never confirmed comes on the same sheet (Martin, 27 Dec): "Did you cook
+// it?" first. Yes turns the sheet into the stars, No puts the foods back.
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Image, Modal, Pressable, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import { useFocusEffect } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { call } from "./api";
-import { ownPhoto, photoFor } from "./dishes";
+import type { Dish } from "./dishes";
+import { dishImages } from "./DishPicture";
 import { track } from "./track";
 import { ring, ringRound } from "./ui";
 import { color, font, size, space, web } from "./theme";
 
 type Taste = { key: string; question: string; options: { v: string; label: string }[]; meal: Meal; thanks: string };
-type Meal = { id: string; dish: string; when: string; photo: string | null };
+type Meal = { id: string; dish: string; when: string; photo: string | null; uses?: Dish["uses"]; cook?: string };
 
 const WORDS = ["", "Not for me", "Not great", "It was okay", "Really good", "Loved it"];
 const AFTER = ["", "Thanks. Pronto won't suggest this one again.", "Thanks. You'll see this one less often.", "Thanks. Pronto will keep that in mind.",
@@ -35,7 +38,8 @@ let sheetUp = false;
 export const rateIsOpen = () => sheetUp || !!waiting;
 
 // ready: Home is showing and nothing else is (no loading, no tour, no other sheet).
-export function RateMeal({ ready }: { ready: boolean }) {
+// cooking: a dish was opened in Cook with me and never finished; then only "Did you cook it?" may come.
+export function RateMeal({ ready, cooking = false, onAnswer }: { ready: boolean; cooking?: boolean; onAnswer?: (cooked: boolean) => void }) {
   const [meal, setMeal] = useState<Meal | null>(null);
   const [stars, setStars] = useState(0);
   const [tags, setTags] = useState<string[]>([]);
@@ -48,12 +52,13 @@ export function RateMeal({ ready }: { ready: boolean }) {
   const insets = useSafeAreaInsets();
   const { height } = useWindowDimensions();
   const readyRef = useRef(ready); readyRef.current = ready;
+  const cookingRef = useRef(cooking); cookingRef.current = cooking;
 
   // Each time Home opens, and when the app comes back to the front on Home.
   const check = useCallback(() => {
     if (!readyRef.current || waiting || Date.now() - checkedAt < 60_000) return;
     checkedAt = Date.now();
-    call<{ meal: Meal | null }>("rate_ask").then((r) => { if (r.meal) { waiting = r.meal; setTick((t) => t + 1); } }).catch(() => {});
+    call<{ meal: Meal | null }>("rate_ask", { cook: true, cooking: cookingRef.current }).then((r) => { if (r.meal) { waiting = r.meal; setTick((t) => t + 1); } }).catch(() => {});
   }, []);
   useFocusEffect(useCallback(() => {
     check();
@@ -74,7 +79,19 @@ export function RateMeal({ ready }: { ready: boolean }) {
     return () => clearTimeout(t);
   }, [thanks]);
 
-  const skip = () => { track("feature_used", { feature: "meal_rating", result: "skipped" }); setMeal(null); };
+  const skip = () => { if (saving) return; track("feature_used", { feature: meal?.cook ? "did_you_cook" : "meal_rating", result: "skipped" }); setMeal(null); };
+  const cooked = async (yes: boolean) => {
+    if (!meal?.cook || saving) return;
+    setSaving(true); setError("");
+    try {
+      const out = await call<{ meal: string | null; back: boolean }>("cook_answer", { id: meal.cook, cooked: yes });
+      track("feature_used", { feature: "did_you_cook", result: yes ? "yes" : "no" });
+      onAnswer?.(yes);
+      if (yes && out.meal) setMeal({ ...meal, id: out.meal, cook: undefined });
+      else { setThanks({ text: yes ? "Great. Pronto wrote it down." : out.back ? "Okay. Those foods are back in your kitchen." : "Okay. The foods stay in your kitchen.", meal }); setMeal(null); }
+    } catch (e: any) { setError(e?.message || "That didn't save. Try again."); }
+    setSaving(false);
+  };
   const pick = (n: number) => { if ((n >= 4) !== (stars >= 4)) setTags([]); setStars(n); };
   const done = async () => {
     if (!meal || !stars || saving) return;
@@ -128,7 +145,20 @@ export function RateMeal({ ready }: { ready: boolean }) {
             </View>
             <Pressable accessibilityRole="button" onPress={skip} style={({ focused }: any) => [s.skip, ringRound(focused)]}><Text style={s.skipText}>Skip</Text></Pressable>
             <Text style={s.when}>{meal.when}</Text>
-            <Text style={[s.title, web({ textWrap: "balance" })]} accessibilityRole="header">How was your {meal.dish}?</Text>
+            <Text style={[s.title, web({ textWrap: "balance" })]} accessibilityRole="header">{meal.cook ? `Did you cook the ${meal.dish}?` : `How was your ${meal.dish}?`}</Text>
+            {meal.cook ? (
+              <>
+                <Text style={s.hint}>Then Pronto knows what's left in your kitchen.</Text>
+                {!!error && <Text accessibilityLiveRegion="polite" style={[s.error, { marginTop: 0 }]}>{error}</Text>}
+                <Pressable accessibilityRole="button" disabled={saving} onPress={() => cooked(true)} style={({ pressed, focused }: any) => [s.done, { marginTop: space(2) }, (pressed || saving) && { opacity: 0.8 }, ring(focused)]}>
+                  <Text style={s.doneText}>{saving ? "Saving…" : "Yes, I cooked it"}</Text>
+                </Pressable>
+                <Pressable accessibilityRole="button" disabled={saving} onPress={() => cooked(false)} style={({ pressed, focused }: any) => [s.no, (pressed || saving) && { opacity: 0.8 }, ring(focused)]}>
+                  <Text style={s.noText}>No, I didn't</Text>
+                </Pressable>
+              </>
+            ) : (
+            <>
             <View style={s.stars} accessibilityRole="radiogroup" accessibilityLabel="Stars">
               {[1, 2, 3, 4, 5].map((n) => (
                 <Pressable key={n} accessibilityRole="radio" accessibilityState={{ selected: stars === n }} accessibilityLabel={`${n} ${n === 1 ? "star" : "stars"}: ${WORDS[n]}`}
@@ -159,6 +189,8 @@ export function RateMeal({ ready }: { ready: boolean }) {
                 </Pressable>
               </>
             )}
+            </>
+            )}
           </View>
         )}
       </Modal>
@@ -167,8 +199,10 @@ export function RateMeal({ ready }: { ready: boolean }) {
 }
 
 function Photo({ meal, px }: { meal: Meal; px: number }) {
-  const [failed, setFailed] = useState(false);
-  return <Image source={(!failed && ownPhoto(meal.photo, "m")) || photoFor(meal.dish)} onError={() => setFailed(true)} resizeMode="cover"
+  // The same picture as on the ideas screen (27 Dec), never a general one that shows another dish.
+  const [failed, setFailed] = useState(0);
+  const tries = dishImages({ title: meal.dish, photo: meal.photo, uses: meal.uses ?? [] }, undefined, "m");
+  return <Image source={tries[Math.min(failed, tries.length - 1)]} onError={() => setFailed((n) => n + 1)} resizeMode="cover"
     accessibilityIgnoresInvertColors style={{ width: px, height: px, borderRadius: px / 2 }} />;
 }
 
@@ -194,6 +228,8 @@ const s = StyleSheet.create({
   error: { fontFamily: font.body, fontSize: size.s, color: color.danger, marginTop: space(3), textAlign: "center" },
   done: { alignSelf: "stretch", minHeight: 54, borderRadius: 999, backgroundColor: color.mint, alignItems: "center", justifyContent: "center", marginTop: space(5) },
   doneText: { fontFamily: font.bodyBold, fontSize: size.m, color: color.onMint },
+  no: { alignSelf: "stretch", minHeight: 54, borderRadius: 999, borderWidth: 1.5, borderColor: color.edgeStrong, backgroundColor: "#FFFFFF", alignItems: "center", justifyContent: "center", marginTop: space(2.5) },
+  noText: { fontFamily: font.bodyBold, fontSize: size.m, color: DARK },
   tasteOpt: { alignSelf: "stretch", minHeight: 54, borderRadius: 16, borderWidth: 1.5, borderColor: color.edgeStrong, alignItems: "center", justifyContent: "center", marginTop: space(2.5), paddingHorizontal: space(3) },
   tasteText: { fontFamily: font.bodyBold, fontSize: size.s, color: "#0F2A1D" },
   thanks: { position: "absolute", left: space(4), right: space(4), maxWidth: 588, marginHorizontal: "auto", flexDirection: "row", alignItems: "center", gap: space(3), backgroundColor: "#FFFFFF", borderRadius: 18, padding: space(3) },

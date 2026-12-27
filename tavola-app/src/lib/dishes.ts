@@ -165,19 +165,6 @@ const P = {
   peppers: require("../../assets/dishes/peppers.jpg"), greens: require("../../assets/dishes/greens.jpg"),
 };
 
-// The tall Home photo for a dish (Martin, 24 Nov: the photo should be what
-// you could cook tonight, labelled with the dish and its time).
-const TALL: Record<string, number> = {
-  pasta: require("../../assets/dishes/hero-pasta.jpg"), eggs: require("../../assets/dishes/hero-eggs.jpg"),
-  bowl: require("../../assets/dishes/hero-bowl.jpg"), salad: require("../../assets/dishes/hero-salad.jpg"),
-  pizza: require("../../assets/dishes/hero-pizza.jpg"), toast: require("../../assets/dishes/hero-toast.jpg"),
-  greens: require("../../assets/dishes/hero-spinach.jpg"), veg: require("../../assets/dishes/hero-veg.jpg"),
-};
-// The photo for a dish; with the other ideas shown alongside (others), each
-// idea gets a different photo (dish-kind.ts).
-export function tallPhotoFor(title: string, others: string[] = [title]): number {
-  return TALL[kindFor(title, others)] ?? TALL.veg;
-}
 // A matched dish's own photo (21 Dec), from the public "photos" bucket. l: 1200 px wide.
 const DISH_BASE = `${process.env.EXPO_PUBLIC_SUPABASE_URL ?? ""}/storage/v1/object/public/photos/dishes`;
 export function ownPhoto(key: string | null | undefined, size: "l" | "m" = "l"): { uri: string } | null {
@@ -211,6 +198,8 @@ const pick = (() => {
 })();
 export const HERO = HEROES[pick];
 export const INGREDIENTS = P.veg;
+// For a dish no photo is right for: a set table, no food (27 Dec).
+export const NO_FOOD = require("../../assets/dishes/no-food.jpg");
 export const MOOD = { any: P.bowl, quick: P.eggs, light: P.salad };
 
 // A recipe step's minutes, for the timer in Cook with me ("about 8 minutes",
