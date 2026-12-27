@@ -1077,7 +1077,7 @@ export async function confirmCooked(pid: string, suggestionId: string, assumed: 
   const [s] = await sql`
     update suggestions set outcome = 'cooked'
     where id = ${suggestionId} and participant_id = ${pid} and outcome = 'planned'
-    returning servings, options, tapped_option, meal_on::text as meal_on`;
+    returning slot, servings, options, tapped_option, meal_on::text as meal_on`;
   if (!s) return null;
   const o: Option = s.options[s.tapped_option - 1];
   // A guess can turn out wrong: what the foods were is kept, so "No, I didn't cook it" puts them back (cook-ask.ts).
@@ -1085,8 +1085,8 @@ export async function confirmCooked(pid: string, suggestionId: string, assumed: 
     from items where id = any(${o.item_ids}::uuid[]) and participant_id = ${pid}`;
   const before = assumed ? await foods() : [];
   const [meal] = await sql`
-    insert into meal_log (participant_id, dish_name, servings, ingredients_deducted, assumed)
-    values (${pid}, ${o.title}, ${s.servings}, ${sql.json(o.item_ids)}, ${assumed}) returning id`;
+    insert into meal_log (participant_id, dish_name, servings, ingredients_deducted, assumed, slot)
+    values (${pid}, ${o.title}, ${s.servings}, ${sql.json(o.item_ids)}, ${assumed}, ${s.slot}) returning id`;
   // How much each pack lost: the recipe's amounts against the pack size (or
   // standard portions). Less sure when the meal was only assumed.
   const recipe = (o as Option & { recipe?: { ingredients: { name: string; amount: string }[] } }).recipe;

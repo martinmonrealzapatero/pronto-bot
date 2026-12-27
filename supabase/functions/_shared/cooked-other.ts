@@ -156,19 +156,22 @@ async function tellWhatWasTaken(chatId: number, mealId: string, used: Deduction[
 // The answer to "What did you make?".
 export async function cookedOtherAnswer(pid: string, chatId: number, text: string, servings: number) {
   await logEvent(pid, "cooked_other_text"); // a yes/no flag, never the words
+  // Only which meal it was, read in code.
+  const slot = /\b(breakfast|colazione)\b/i.test(text) ? "breakfast" : /\b(lunch|pranzo)\b/i.test(text) ? "lunch"
+    : /\b(dinner|supper|cena|tonight|last night|stasera|ieri sera)\b/i.test(text) ? "dinner" : null;
   const est = await estimate(pid, text);
   const { used, picks } = est ? sortAnswer(est.answer, est.items, true) : { used: [], picks: [] };
   if (!used.length && !picks.length) {
     await sql`
-      insert into meal_log (participant_id, dish_name, servings, ingredients_deducted, assumed, confirmed)
-      values (${pid}, ${est?.dish ?? null}, ${servings}, '[]', true, 'not_asked')`;
+      insert into meal_log (participant_id, dish_name, servings, ingredients_deducted, assumed, confirmed, foods_before, slot)
+      values (${pid}, ${est?.dish ?? null}, ${servings}, '[]', true, 'not_asked', null, ${slot})`;
     return sendMessage(chatId, T.cookedOtherNoMatch);
   }
   await apply(pid, used, servings);
   const entries: Entry[] = [...used, ...picks];
   const [m] = await sql`
-    insert into meal_log (participant_id, dish_name, servings, ingredients_deducted, assumed, confirmed)
-    values (${pid}, ${est!.dish}, ${servings}, ${sql.json(entries)}, true, 'not_asked')
+    insert into meal_log (participant_id, dish_name, servings, ingredients_deducted, assumed, confirmed, foods_before, slot)
+    values (${pid}, ${est!.dish}, ${servings}, ${sql.json(entries)}, true, 'not_asked', null, ${slot})
     returning id`;
   if (picks.length) {
     await logEvent(pid, "cooked_other_pick_asked", { foods: picks.length });

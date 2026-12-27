@@ -25,7 +25,7 @@ import { sql } from "../_shared/db.ts";
 import { logError } from "../_shared/log.ts";
 import { handleUpdate, nextSetupStep } from "../telegram/handler.ts";
 import { awayChange, fromTyped } from "../_shared/free-text.ts";
-import { namesLimit } from "../_shared/limits.ts";
+import { mustStay } from "../_shared/limits.ts";
 import { APP_CHAT_BASE, feed, inAppRequest, processAuthDeletions, quiet, saveUpload, withPush } from "../_shared/app-channel.ts";
 import { decrypt, encrypt } from "../_shared/crypto.ts";
 import { cleanEvent, type Tracked } from "../_shared/track.ts";
@@ -658,7 +658,7 @@ Deno.serve(async (req) => {
           // Something to leave out was named for these ideas, and the words are gone (the app was closed):
           // new ideas without it could hold just that food. Nothing typed is stored, so ask again (27 Dec).
           const before = more ? await latestSuggestionToday(pid, tz) : null;
-          if (before && !namesLimit(ownWords)) {
+          if (before && !mustStay(ownWords)) {
             const [b] = await sql`select limited from suggestions where id = ${before}`;
             if (b?.limited) return json({ error: "Earlier you named a food to leave out. Tap Tweak and type it again, so it stays out of the new ideas." }, 409);
           }
@@ -679,7 +679,7 @@ Deno.serve(async (req) => {
               when === "lunch" || when === "tomorrow" ? { tomorrow: true } : {}) : {}),
           }));
           newIds = out.newIds;
-          if (namesLimit(ownWords)) await sql`update suggestions set limited = true where id = ${await latestSuggestionToday(pid, tz)}`;
+          if (mustStay(ownWords)) await sql`update suggestions set limited = true where id = ${await latestSuggestionToday(pid, tz)}`;
         }
         const sid = await latestSuggestionToday(pid, tz);
         // Waiting to be opened from its notification: the ideas screen says which foods it is about.

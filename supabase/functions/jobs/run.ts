@@ -5,6 +5,7 @@
 // - Codes unused after 7 days: the participant row is deleted.
 // - Receipt photo references are deleted after 48 hours; a failed reading is retried once.
 // - Technical rows are purged.
+import { toldAbout } from "../_shared/cook-ask.ts";
 import { appCleanup, processAuthDeletions } from "../_shared/app-channel.ts";
 import { sql } from "../_shared/db.ts";
 import { sendMessage } from "../_shared/telegram.ts";
@@ -141,15 +142,19 @@ export async function runJobs(only: string | null = null) {
     // A planned meal with no [Cooked] or [Back] after 12 hours counts as cooked, once the day it was
     // for is over: a dish picked tonight for tomorrow isn't eaten by the morning (27 Dec).
     const planned = await sql`
-      select id, participant_id from suggestions
+      select id, participant_id, slot, options, tapped_option, tapped_at,
+        coalesce((select time_zone from participants p where p.id = participant_id), 'Europe/Rome') as tz,
+        coalesce(meal_on, (tapped_at at time zone coalesce((select time_zone from participants p where p.id = participant_id), 'Europe/Rome'))::date)::text as day
+      from suggestions
       where outcome = 'planned' and tapped_at < now() - interval '12 hours'
         and (meal_on is null or meal_on < (select (now() at time zone coalesce(p.time_zone, 'Europe/Rome'))::date from participants p where p.id = participant_id))
         and (${only}::uuid is null or participant_id = ${only})`;
     for (const m of planned) {
       // They already said in the chat what they made that day: no guess on top of it.
-      const [told] = await sql`update suggestions s set outcome = 'other' where id = ${m.id} and outcome = 'planned' and exists (select 1 from meal_log l
-        where l.participant_id = s.participant_id and l.logged_at > s.tapped_at and l.logged_at < s.tapped_at + interval '12 hours' and not (l.assumed and l.foods_before is not null)) returning id`;
-      if (told) continue;
+      if (await toldAbout(m.participant_id, m.tz, m as any).catch(() => false)) {
+        await sql`update suggestions set outcome = 'other' where id = ${m.id} and outcome = 'planned'`;
+        continue;
+      }
       if (await each("assume cooked", () => confirmCooked(m.participant_id, m.id, true))) done.assumedCooked++;
     }
 

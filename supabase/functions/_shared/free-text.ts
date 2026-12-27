@@ -3,6 +3,7 @@
 // Only the category is logged, never the words. Anything that might be a
 // request to leave is checked again by the main model before acting.
 import { sql } from "./db.ts";
+import { servingsAsked } from "./servings-asked.ts";
 import { askJson, models } from "./claude.ts";
 import { openReply } from "./open-reply.ts";
 import { PRINCIPLES } from "./principles.ts";
@@ -17,7 +18,7 @@ import { logEvent } from "./events.ts";
 import { clearAskKeyboard, confirmHave, missingKeyboard, quickCheck, repairKeyboard } from "./belief.ts";
 import { cutText, T } from "./texts.ts";
 import { dinnerFromTyped, listIsEmpty } from "./typed-dinner.ts";
-import { countFoods, hasWish, LEFTOVER, namesFoods, namesLimit, saysOld, saysTheyHave, tooOld, typedNames } from "./typed-foods.ts";
+import { countFoods, hasWish, LEFTOVER, namesFoods, namesLimit, notFresh, saysDate, saysOld, saysTheyHave, tooOld, typedNames } from "./typed-foods.ts";
 import { openOneTap, applyOneTap, processReceipt } from "./receipt-flow.ts";
 import { moveOpenedToFridge } from "./opened.ts";
 import { binnedFoods, isOpened, openedFoods } from "./verbs.ts";
@@ -305,7 +306,8 @@ async function dinnerFromList(p: Participant, chatId: number, text: string, food
   if (can.length < named.length) lines.push(T.typedLeftOut);
   await sendMessage(chatId, lines.join("\n"));
   // Only their foods, no wish ("eggs, rice, spinach"): the plain ideas, as from Home. Anything more: the whole sentence.
-  await sendIdeas(p as any, slot, { ...asked, ...(hasWish(text) ? { request: text } : {}) });
+  const eat = asked.servings ?? servingsAsked(text, (p as any).default_servings ?? 1); // "eggs, rice for 4"
+  await sendIdeas(p as any, slot, { ...asked, ...(eat ? { servings: eat } : {}), ...(hasWish(text) ? { request: text } : {}) });
   return true;
 }
 
@@ -812,7 +814,7 @@ async function receiptForAdding(pid: string) {
   return r;
 }
 
-async function addFoods(p: Participant, foods: { name: string; count?: number }[], said = ""): Promise<string[]> {
+async function addFoods(p: Participant, foods: { name: string; count?: number; date?: string }[], said = ""): Promise<string[]> {
   if (!foods.length) return [];
   const r = await receiptForAdding(p.id);
   // Never twice: one already on the list only counts as "still there".
@@ -837,16 +839,25 @@ async function addFoods(p: Participant, foods: { name: string; count?: number }[
     // Raw meat and fish they typed: nobody knows when it was bought, so its date is today, or
     // already past when they say it is old. Past food is never suggested; the pack's date fixes it.
     // The same for any fresh food they call old, and for leftovers: a new date would be a guess (independent check, 27 Dec).
+    // Cooked, opened or half used changes any food, also one from the cupboard: rice cooked last week is no
+    // dry rice, half a tin of tuna no closed tin (second independent check, 27 Dec).
+    const typedAs = foods[n]?.name ?? f.name;
+    const state = f.storage === "freezer" ? null : notFresh(said, typedAs) ?? notFresh(typedAs, typedAs);
+    if (state && ["pantry", "drink"].includes(f.food_group)) {
+      f.food_group = "chilled_ready"; f.storage = "fridge";
+      if (state === "cooked" && !/\b(cooked|leftover)/i.test(f.name)) f.name = `Cooked ${f.name.toLowerCase()}`;
+    }
+    const pack = /^\d{4}-\d{2}-\d{2}$/.test(foods[n]?.date ?? "") && Math.abs(new Date(`${foods[n].date}T12:00:00Z`).getTime() - Date.now()) < 400 * 86400000 ? foods[n].date! : null;
     const keeps = ["pantry", "drink"].includes(f.food_group) || f.storage === "freezer";
     const old = !keeps && (f.food_group === "raw_meat" ? saysOld(said) : tooOld(said));
-    const unknown = !keeps && (old || (f.food_group === "raw_meat" && !r) || LEFTOVER.test(`${f.name} ${foods[n]?.name ?? ""}`) || (f.food_group === "chilled_ready" && LEFTOVER.test(said)));
+    const unknown = !keeps && !pack && (old || state !== null || saysDate(said) || (f.food_group === "raw_meat" && !r) || LEFTOVER.test(`${f.name} ${foods[n]?.name ?? ""}`) || (f.food_group === "chilled_ready" && LEFTOVER.test(said)));
     const days = unknown ? (old ? -1 : 0) : SHELF_DAYS[f.food_group] ?? 3;
     if (unknown) raw.push(f.name.toLowerCase());
     const [it] = await sql`
       insert into items (receipt_id, participant_id, name, food_group, storage, est_use_by, shelf_life_source, status,
         pack_count, stock_basis)
       values (${r?.id ?? null}, ${p.id}, ${f.name.slice(0, 60)}, ${f.food_group}, ${storageFor(f.food_group, f.storage, 1)},
-        current_date + ${days}::int, 'category_default', 'full', ${count}, 'known')
+        coalesce(${pack}::date, current_date + ${days}::int), ${pack ? "pack_date" : "category_default"}, 'full', ${count}, 'known')
       returning id, est_use_by`;
     await rememberItems(p.id, [it.id], {}, "added");
     added.push({ name: f.name, by: byWhen(it.est_use_by, p.time_zone ?? "Europe/Rome") });
