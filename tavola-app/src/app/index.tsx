@@ -269,7 +269,7 @@ export default function Home() {
         onAnswer={() => { cookSession.end(); d.load().catch(() => {}); feed.loadKitchen().catch(() => {}); }} />
       <Modal visible={!!wait} animationType="slide" onRequestClose={closeWait}>
         {wait && <WaitDates foods={wait.foods} ready={wait.ready} error={wait.error}
-          onSeeDishes={() => { closeWait(); router.navigate("/dishes"); }} onClose={closeWait} />}
+          onSeeDishes={() => { track("feature_used", { feature: "wait_screen", result: "dishes" }); closeWait(); router.navigate("/dishes"); }} onClose={closeWait} />}
       </Modal>
     </View>
   );
