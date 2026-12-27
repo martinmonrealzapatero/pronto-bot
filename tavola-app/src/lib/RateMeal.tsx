@@ -8,12 +8,13 @@ import { Image, Modal, Pressable, StyleSheet, Text, useWindowDimensions, View } 
 import { useFocusEffect } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { call } from "./api";
-import { ownPhoto, photoFor } from "./dishes";
+import type { Dish } from "./dishes";
+import { dishImages } from "./DishPicture";
 import { track } from "./track";
 import { ring, ringRound } from "./ui";
 import { color, font, size, space, web } from "./theme";
 
-type Meal = { id: string; dish: string; when: string; photo: string | null };
+type Meal = { id: string; dish: string; when: string; photo: string | null; uses?: Dish["uses"] };
 
 const WORDS = ["", "Not for me", "Not great", "It was okay", "Really good", "Loved it"];
 const AFTER = ["", "Thanks. Pronto won't suggest this one again.", "Thanks. You'll see this one less often.", "Thanks. Pronto will keep that in mind.",
@@ -138,8 +139,10 @@ export function RateMeal({ ready }: { ready: boolean }) {
 }
 
 function Photo({ meal, px }: { meal: Meal; px: number }) {
-  const [failed, setFailed] = useState(false);
-  return <Image source={(!failed && ownPhoto(meal.photo, "m")) || photoFor(meal.dish)} onError={() => setFailed(true)} resizeMode="cover"
+  // The same picture as on the ideas screen (27 Dec), never a general one that shows another dish.
+  const [failed, setFailed] = useState(0);
+  const tries = dishImages({ title: meal.dish, photo: meal.photo, uses: meal.uses ?? [] }, undefined, "m");
+  return <Image source={tries[Math.min(failed, tries.length - 1)]} onError={() => setFailed((n) => n + 1)} resizeMode="cover"
     accessibilityIgnoresInvertColors style={{ width: px, height: px, borderRadius: px / 2 }} />;
 }
 
