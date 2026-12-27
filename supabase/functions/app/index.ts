@@ -24,6 +24,7 @@ import "../_shared/edge-runtime.ts";
 import { sql } from "../_shared/db.ts";
 import { logError } from "../_shared/log.ts";
 import { handleUpdate, nextSetupStep } from "../telegram/handler.ts";
+import { longDate, openDateAsks } from "../_shared/date-ask.ts";
 import { awayChange, fromTyped } from "../_shared/free-text.ts";
 import { mustStay } from "../_shared/limits.ts";
 import { APP_CHAT_BASE, feed, inAppRequest, processAuthDeletions, quiet, saveUpload, withPush } from "../_shared/app-channel.ts";
@@ -246,7 +247,7 @@ async function dateCandidates(pid: string) {
         and e.props->>'id' = i.id::text and e.at > now() - make_interval(days => case when i.food_group in ('raw_meat', 'chilled_ready') then 1 else ${LEAVE_ALONE_DAYS} end)) as asked_today
     from items i
     where i.participant_id = ${pid} and i.status <> 'gone' and i.storage <> 'freezer'
-      and i.est_use_by is not null and coalesce(i.shelf_life_source, '') not in ('pack_date', 'person')
+      and i.est_use_by is not null and coalesce(i.shelf_life_source, '') not in ('pack_date', 'person', 'date_asked')
       and i.food_group not in ('pantry', 'drink')
       and i.est_use_by > current_date - 3 and i.est_use_by < current_date + 60
     order by i.est_use_by limit 60`;
@@ -684,7 +685,11 @@ Deno.serve(async (req) => {
         const sid = await latestSuggestionToday(pid, tz);
         // Waiting to be opened from its notification: the ideas screen says which foods it is about.
         const waiting = ask ? null : (await pendingNudge(pid, tz).catch(() => null))?.foods.map((f) => f.name) ?? null;
-        if (!sid) return json({ dishes: null, nudge: waiting, feed: newIds.length ? await feed(pid, newIds) : [] });
+        // "Expiry date or purchase date?" still open: asked above the dishes too, with the chat's own buttons.
+        const dateAsks = await openDateAsks(pid);
+        const askMsgs = dateAsks.length ? await feed(pid, (await sql`select id from app_messages where participant_id = ${pid} order by id desc limit 40`).map((r) => Number(r.id))) : [];
+        const date_asks = dateAsks.map((a) => ({ id: a.id, name: a.name, date: longDate(a.iso), msg: askMsgs.filter((m) => m.buttons.flat().some((b) => b.data === `dq:${a.id}:e`)).map((m) => m.id).pop() ?? null })).filter((a) => a.msg !== null);
+        if (!sid) return json({ dishes: null, date_asks, nudge: waiting, feed: newIds.length ? await feed(pid, newIds) : [] });
         const [s] = await sql`select id, slot, servings, options, tapped_option, outcome, sent_at, limited from suggestions where id = ${sid}`;
         const opts = (s.options ?? []) as any[];
         const ids = [...new Set(opts.flatMap((o) => o.item_ids ?? []))];
@@ -723,7 +728,7 @@ Deno.serve(async (req) => {
         return json({
           feed: newIds.length ? await feed(pid, newIds) : [],
           // Shown once above the dishes, never stored (feeling.ts).
-          nudge: waiting,
+          nudge: waiting, date_asks,
           tip: ask && needOf(String(ask.mood) === "custom" ? String(ask.text ?? "") : "") ? T.gentleLead : null,
           dishes: {
             // Only the notification's dish so far: the ideas screen asks for two more when it opens.

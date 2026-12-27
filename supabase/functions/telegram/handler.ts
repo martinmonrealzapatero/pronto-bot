@@ -3,6 +3,7 @@
 // (index.ts) and by the test simulator (simulate/index.ts).
 // Message text is never stored or logged: typed answers are read in memory,
 // turned into a category or setting, and dropped.
+import { dateAnswer } from "../_shared/date-ask.ts";
 import { lockSql, sql } from "../_shared/db.ts";
 import { isAppChat, withPush } from "../_shared/app-channel.ts";
 import { lunchCheckTap } from "../_shared/lunch-check.ts";
@@ -597,6 +598,11 @@ async function handleCallback(cb: any) {
   if (data.startsWith("fu:")) {
     await editKeyboard(chatId, messageId, []);
     return fridgeTap(p, chatId, data);
+  }
+  // [Expiry date] / [Purchase date] under a typed date (date-ask.ts).
+  if (data.startsWith("dq:")) {
+    await editKeyboard(chatId, messageId, []);
+    return dateAnswer(p, chatId, data);
   }
   // A tap under "Which chicken did you freeze / take out?".
   if (data.startsWith("fz:")) {

@@ -8,6 +8,7 @@ import { router, useFocusEffect } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Dish, lastAskFor, wordsKept, useDishes } from "../lib/dishes";
 import { useFeed } from "../lib/feed";
+import { DateWhichCard } from "../lib/DateWhichCard";
 import { takeArrival } from "../lib/arrival";
 import { DateAsk, waitAsks, WaitDates } from "../lib/WaitDates";
 import { DishPicture } from "../lib/DishPicture";
@@ -106,7 +107,8 @@ export default function Dishes() {
           {!!d.busy && <View style={s.note}><Busy label={d.busy} on="cream" /></View>}
           {!!d.error && <View style={[s.note, { gap: space(4) }]}><T style={{ color: color.danger }}>{d.error}</T>{retry && !d.busy && <Action kind="strong" label="Try again" onPress={() => fromFoods()} />}</View>}
           {!!d.tip && !d.busy && <View style={s.note}><T kind="small">{d.tip}</T></View>}
-          {d.loaded && fresh && !list.length && !d.busy && !retry && (
+          {d.loaded && !d.busy && !!d.dateAsks.length && <View style={{ marginBottom: space(3) }}><DateWhichCard /></View>}
+          {d.loaded && fresh && !list.length && !d.busy && !retry && !d.dateAsks.length && (
             <View style={[s.note, { gap: space(4), alignItems: "center" }]}>
               {d.emptyWhy || !feed.kitchen?.length ? (
                 <>

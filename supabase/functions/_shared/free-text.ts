@@ -3,6 +3,8 @@
 // Only the category is logged, never the words. Anything that might be a
 // request to leave is checked again by the main model before acting.
 import { sql } from "./db.ts";
+import { applyDate, type DateAsk, sendDateAsks, todayIn } from "./date-ask.ts";
+import { dateOf, takeDates } from "./typed-dates.ts";
 import { servingsAsked } from "./servings-asked.ts";
 import { askJson, models } from "./claude.ts";
 import { openReply } from "./open-reply.ts";
@@ -295,16 +297,24 @@ export const fromTyped = (p: Participant, chatId: number, text: string, meal?: s
 // Typed foods on an empty list, then the usual ideas from it, for the same sentence (how many eat,
 // what they feel like). False: not sure enough to add them, so the caller answers their words as a
 // whole. An allergy in the sentence always goes that way: it must never be cut off from the foods.
-async function dinnerFromList(p: Participant, chatId: number, text: string, foods: { name: string; count?: number }[] | null, slot: ReturnType<typeof slotFor>, asked: AskedDinner = {}): Promise<boolean> {
+async function dinnerFromList(p: Participant, chatId: number, typed: string, foods: { name: string; count?: number }[] | null, slot: ReturnType<typeof slotFor>, asked: AskedDinner = {}): Promise<boolean> {
+  // Dates go with their food ("ham 20/12"); the wish is read without them.
+  const { text } = takeDates(typed, todayIn(p));
   if (!foods?.length || !saysTheyHave(text) || !typedNames(text) || !await listIsEmpty(p.id)) return false;
   const avoid = await blocklist(p.id);
   // Their own words, read in code: how the AI split the foods can be wrong ("chicken rice", 27 Dec).
   const named = typedNames(text)!.map((name) => ({ name, count: foods.find((f) => f.name.toLowerCase() === name.toLowerCase())?.count }));
   const can = named.filter((f) => !isBlocked(f.name, avoid));
-  const lines = can.length ? await addFoods(p, can, text) : [];
+  const asks: DateAsk[] = [];
+  const lines = can.length ? await addFoods(p, can, typed, asks) : [];
   if (!lines.length) return false;
   if (can.length < named.length) lines.push(T.typedLeftOut);
   await sendMessage(chatId, lines.join("\n"));
+  await sendDateAsks(p, chatId, asks);
+  // Nothing left to cook with until they answer, or everything is past its date.
+  const [usable] = await sql`select 1 from items where participant_id = ${p.id} and status <> 'gone' and shelf_life_source is distinct from 'date_asked'
+    and (est_use_by >= ${todayIn(p)}::date or (food_group in ('pantry', 'drink') and shelf_life_source is distinct from 'pack_date')) limit 1`;
+  if (!usable) return true;
   // Only their foods, no wish ("eggs, rice, spinach"): the plain ideas, as from Home. Anything more: the whole sentence.
   const eat = asked.servings ?? servingsAsked(text, (p as any).default_servings ?? 1); // "eggs, rice for 4"
   await sendIdeas(p as any, slot, { ...asked, ...(eat ? { servings: eat } : {}), ...(hasWish(text) ? { request: text } : {}) });
@@ -702,12 +712,13 @@ async function fridgeUpdate(p: Participant, chatId: number, foods: { name: strin
   lines.push(...await setPieces(p, chatId, foods.filter((f) => f.change === "count" && (f.count ?? -1) >= 0 && f.unit !== "packs")));
   // "I also have eggs and rice" with an empty list: they go on it, and a dinner from them follows.
   const adds = foods.filter((f) => f.change === "add");
+  const asks: DateAsk[] = [];
   const cooked = adds.length > 0 && await listIsEmpty(p.id);
   if (cooked) {
     // Not sure enough, or an allergy in the sentence: a dinner from all their words, nothing added.
     if (!await dinnerFromList(p, chatId, said, adds, slotFor(p, undefined))) await dinnerFromTyped(p, chatId, said || adds.map((f) => f.name).join(", "), slotFor(p, undefined));
-  } else lines.push(...await addFoods(p, adds, said));
-  lines.push(...await setDates(p, foods.filter((f) => f.change === "set_date")));
+  } else lines.push(...await addFoods(p, adds, said, asks));
+  lines.push(...await setDates(p, foods.filter((f) => f.change === "set_date"), said, asks));
   if (back.length) lines.push(T.fridgeBack(back.join(", ")));
   lines.push(...unfrozen);
   if (gone.length) lines.push(T.fridgeMarked(gone.join(", ")));
@@ -718,7 +729,8 @@ async function fridgeUpdate(p: Participant, chatId: number, foods: { name: strin
   await logEvent(p.id, "fridge_updated", { gone: gone.length, low: low.length, missing: missing.length, asked: questions.length });
   if (lines.length) await sendMessage(chatId, lines.join("\n"));
   for (const [q, k] of questions.slice(0, 2)) await sendMessage(chatId, q, k);
-  if (!lines.length && !questions.length && !cooked) await sendMessage(chatId, T.unrelated);
+  await sendDateAsks(p, chatId, asks);
+  if (!lines.length && !questions.length && !asks.length && !cooked) await sendMessage(chatId, T.unrelated);
 }
 
 // Something Pronto can't do: say so, and offer to pass the idea to Martin.
@@ -759,8 +771,9 @@ async function offerGone(p: Participant, chatId: number, foods: string[]) {
 // "The chicken is 5 Nov": a date they read on the pack themselves. Saved as
 // from the label; a date that can't be a use-by (over a year away, or long
 // past) is not used.
-async function setDates(p: Participant, foods: { name: string; date?: string }[]): Promise<string[]> {
+async function setDates(p: Participant, foods: { name: string; date?: string }[], said = "", asks: DateAsk[] = []): Promise<string[]> {
   const lines: string[] = [];
+  const { dates } = takeDates(said, todayIn(p));
   for (const f of foods.slice(0, 5)) {
     const day = /^\d{4}-\d{2}-\d{2}$/.test(f.date ?? "") ? f.date! : null;
     const away = day ? (new Date(`${day}T12:00:00Z`).getTime() - Date.now()) / 86400000 : NaN;
@@ -772,6 +785,13 @@ async function setDates(p: Participant, foods: { name: string; date?: string }[]
     const same = rows.filter((r) => shortName(r.name).toLowerCase() === shortName(rows[0]?.name ?? "").toLowerCase());
     if (!same.length) {
       lines.push(T.fridgeNotFound(f.name.toLowerCase()));
+      continue;
+    }
+    // "Ham 20/12", and that day has passed: the expiry date, or the day they bought it?
+    const typed = dateOf(f.name, dates) ?? (dates.length === 1 && foods.length === 1 ? dates[0] : null);
+    if (typed && typed.iso <= todayIn(p) && typed.kind !== "expiry") {
+      const line = await applyDate(p, same[0] as any, typed, asks);
+      if (line) lines.push(line);
       continue;
     }
     await sql`update items set est_use_by = ${day}, shelf_life_source = 'pack_date'
@@ -815,8 +835,9 @@ async function receiptForAdding(pid: string) {
   return r;
 }
 
-async function addFoods(p: Participant, foods: { name: string; count?: number; date?: string }[], said = ""): Promise<string[]> {
+async function addFoods(p: Participant, foods: { name: string; count?: number; date?: string }[], typed = "", asks: DateAsk[] = []): Promise<string[]> {
   if (!foods.length) return [];
+  const { text: said, dates } = takeDates(typed, todayIn(p));
   const r = await receiptForAdding(p.id);
   // Never twice: one already on the list only counts as "still there".
   const listed = await sql`select id, name from items where participant_id = ${p.id} and status <> 'gone' and storage <> 'freezer'`;
@@ -824,8 +845,15 @@ async function addFoods(p: Participant, foods: { name: string; count?: number; d
   const lines: string[] = [];
   // With a number ("another 2 yoghurts") it is a new pack, as before.
   const had = foods.filter((f) => !f.count && same(f));
-  for (const f of had) await confirmHave(p.id, same(f)!.id);
+  const dated: string[] = [];
+  for (const f of had) {
+    await confirmHave(p.id, same(f)!.id);
+    const d = dateOf(f.name, dates);
+    const line = d && await applyDate(p, same(f) as any, d, asks);
+    if (line) dated.push(line);
+  }
   if (had.length) lines.push(T.alreadyListed([...new Set(had.map((f) => f.name.trim().toLowerCase()))].join(", ")));
+  lines.push(...dated);
   foods = foods.filter((f) => !had.includes(f)).slice(0, 15);
   if (!foods.length) return lines;
   const { small } = await models();
@@ -855,17 +883,19 @@ async function addFoods(p: Participant, foods: { name: string; count?: number; d
       f.food_group = "chilled_ready"; f.storage = "fridge";
       if (state === "cooked" && !/\b(cooked|leftover)/i.test(f.name)) f.name = `Cooked ${f.name.toLowerCase()}`;
     }
-    const pack = /^\d{4}-\d{2}-\d{2}$/.test(foods[n]?.date ?? "") && Math.abs(new Date(`${foods[n].date}T12:00:00Z`).getTime() - Date.now()) < 400 * 86400000 ? foods[n].date! : null;
+    // A date they typed for this food, unless it's open or cooked: then it says how old it is, not how long it keeps.
+    const own = dateOf(typedAs, dates);
+    const pack = own ? own.iso : /^\d{4}-\d{2}-\d{2}$/.test(foods[n]?.date ?? "") && Math.abs(new Date(`${foods[n].date}T12:00:00Z`).getTime() - Date.now()) < 400 * 86400000 ? foods[n].date! : null;
     const keeps = ["pantry", "drink"].includes(f.food_group) || f.storage === "freezer";
     const part = partAbout(said, typedAs);
     const old = !keeps && ((f.food_group === "raw_meat" ? saysOld(part) : tooOld(part))
       || (state !== null && daysPast(part, new Date(new Date().toLocaleString("en-US", { timeZone: p.time_zone ?? "Europe/Rome" })).getDay())));
-    const unknown = !keeps && (old || state !== null || saysDate(part) || (f.food_group === "raw_meat" && !r) || LEFTOVER.test(`${f.name} ; ${foods[n]?.name ?? ""}`) || (f.food_group === "chilled_ready" && LEFTOVER.test(part)));
+    const unknown = !keeps && !(own && !state) && (old || state !== null || saysDate(part) || (f.food_group === "raw_meat" && !r) || LEFTOVER.test(`${f.name} ; ${foods[n]?.name ?? ""}`) || (f.food_group === "chilled_ready" && LEFTOVER.test(part)));
     const usual = unknown ? (old ? -1 : 0) : SHELF_DAYS[f.food_group] ?? 3;
     // A date they read from the pack counts, unless it's open or cooked. Any other date can only make it shorter.
-    const left = pack ? Math.round((Date.parse(pack) - Date.parse(new Date().toISOString().slice(0, 10))) / 86400000) : null;
+    const left = pack ? Math.round((Date.parse(pack) - Date.parse(todayIn(p))) / 86400000) : null;
     const packed = left !== null && saysPackDate(part) && state === null && !LEFTOVER.test(part);
-    const days = left === null ? usual : packed ? left : Math.min(left, usual);
+    const days = left === null || (own && !state) ? usual : packed ? left : Math.min(left, usual);
     if (days < 0) past = true;
     if (unknown && !packed) raw.push(f.name.toLowerCase());
     const [it] = await sql`
@@ -875,10 +905,17 @@ async function addFoods(p: Participant, foods: { name: string; count?: number; d
         current_date + ${days}::int, ${packed ? "pack_date" : "category_default"}, 'full', ${count}, 'known')
       returning id, est_use_by`;
     await rememberItems(p.id, [it.id], {}, "added");
+    if (own && !state) {
+      const line = await applyDate(p, { id: it.id, name: f.name }, own, asks);
+      added.push({ name: f.name, by: "" });
+      if (line) dated.push(line);
+      continue;
+    }
     added.push({ name: f.name, by: days < 0 ? "" : byWhen(it.est_use_by, p.time_zone ?? "Europe/Rome") });
   }
   if (added.length > 2) lines.push(T.foodsAdded(added.map((a) => a.name.toLowerCase()).join(", ")));
   else lines.push(...added.map((a) => T.foodAdded(a.name, a.by)));
+  lines.push(...dated.filter((x) => !lines.includes(x)));
   if (raw.length) lines.push(T.typedRaw([...new Set(raw)].join(" and the "), past));
   await logEvent(p.id, "food_added_by_message", { items: added.length, receipt: !!r });
   return lines;

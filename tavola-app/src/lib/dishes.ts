@@ -50,6 +50,9 @@ export const lastAskFor = () => lastAsk;
 // The words sent with the ideas on screen. If they named something to leave out (the server says so:
 // limited), they go along with every new round. Kept in memory only, never on the phone.
 let sentWords = "";
+// Typed dates that have passed: expiry date, or the day they bought it? (27 Dec)
+export type DateWhich = { id: string; name: string; date: string; msg: number };
+let dateAsks: DateWhich[] = [];
 export const wordsKept = () => (current?.limited ? sentWords : "");
 // Set when the last ask brought no new dishes: the reason, shown on the ideas screen. Not kept.
 let emptyWhy: string | null = null;
@@ -78,11 +81,12 @@ export function useDishes() {
     setBusy(ask?.nudge && nudge?.length ? `Pronto is finding dishes with your ${nudge.join(" and ")}… about 20 seconds.`
       : ask ? "Pronto is choosing dishes from your kitchen… about 20 seconds." : "");
     try {
-      const out = await call<{ dishes: Dishes; feed?: FeedItem[]; tip?: string | null; nudge?: string[] | null }>("dishes", ask ? { ask } : {});
+      const out = await call<{ dishes: Dishes; feed?: FeedItem[]; tip?: string | null; nudge?: string[] | null; date_asks?: DateWhich[] }>("dishes", ask ? { ask } : {});
       if (ask) emptyWhy = whyEmpty(current, out.dishes, out.feed);
       current = out.dishes;
       if (words !== null) sentWords = words;
       nudge = out.nudge ?? null;
+      dateAsks = out.date_asks ?? [];
       if (ask) tip = out.tip ?? null;
       loaded = true;
       emit();
@@ -114,6 +118,18 @@ export function useDishes() {
     load,
     ask: (a: Ask) => load(a),
     // From its notification: dishes with the foods it named, or whatever is already there.
+    dateAsks,
+    // The same buttons as in the chat; what Pronto answers shows above the dishes.
+    answerDate: async (a: DateWhich, expiry: boolean) => {
+      setBusy("One moment…"); setError("");
+      try {
+        await tap(a.msg, `dq:${a.id}:${expiry ? "e" : "b"}`);
+        track("feature_used", { feature: "date_meaning", result: expiry ? "expiry" : "purchase" });
+        const said = expiry ? `Okay, ${a.date} is the expiry date of the ${a.name}.` : `Okay, Pronto counts from the day you bought the ${a.name}.`;
+        if (current?.options.length) tip = said; else emptyWhy = said;
+        emit(); feed.loadKitchen().catch(() => {});
+      } catch (e: any) { setError(e?.message ?? "Something went wrong. Try again."); } finally { setBusy(""); }
+    },
     nudgeFoods: () => nudge,
     openNudge: () => load({ when: "tonight", mood: "any", nudge: true }),
     completing: !!completing,

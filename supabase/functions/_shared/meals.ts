@@ -206,8 +206,10 @@ export async function sendIdeas(
     left join receipts r on r.id = i.receipt_id
     where i.participant_id = ${p.id} and i.status <> 'gone' and i.storage <> 'freezer'
       and r.status is distinct from 'needs_review'
+      -- Waiting for "expiry date or purchase date?" (date-ask.ts), or past the date they read from the pack: never.
+      and i.shelf_life_source is distinct from 'date_asked'
       and (i.est_use_by is null or i.est_use_by >= (now() at time zone ${tz})::date
-           or i.food_group in ('pantry', 'drink'))
+           or (i.food_group in ('pantry', 'drink') and i.shelf_life_source is distinct from 'pack_date'))
     order by i.est_use_by nulls last`;
   // Their own avoid list, and what someone at the table can't have according to this request.
   const blocked = [...await blocklist(p.id), ...saidLimits(opts.request ?? "")];
@@ -703,7 +705,7 @@ async function sendFrozen(p: P, slot: Slot, servings: number, tz: string, blocke
   // A date read from the pack counts in the freezer too.
   const rows = await sql`select i.id, i.name, i.raw_text, i.food_group, i.frozen_at from items i left join receipts r on r.id = i.receipt_id
     where i.participant_id = ${p.id} and i.status <> 'gone' and i.storage = 'freezer' and r.status is distinct from 'needs_review'
-      and not (i.shelf_life_source is not distinct from 'pack_date' and i.est_use_by < (now() at time zone ${tz})::date) order by i.created_at`;
+      and i.shelf_life_source is distinct from 'date_asked' and not (i.shelf_life_source is not distinct from 'pack_date' and i.est_use_by < (now() at time zone ${tz})::date) order by i.created_at`;
   const seen = new Set<string>();
   const foods = rows.filter((i) => cooksFromFrozen(i as unknown as Frozen) && !isBlocked(`${i.name} ; ${i.raw_text ?? ""}`, blocked)
     && isMainDish("other", [i as any]) && !seen.has(shortName(i.name)) && seen.add(shortName(i.name))).slice(0, 3);
