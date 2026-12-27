@@ -21,7 +21,7 @@ Deno.test("never a meat, fish or egg that isn't in the idea", () => {
 });
 
 Deno.test("broth shows: pan-fried tortellini don't get the soup photo", () => {
-  assertEquals(dishPhotos([idea("Tortellini with speck", "filled_pasta", "Tortellini ; Speck")], book), [null]);
+  assertEquals(PHOTO_SEEN[dishPhotos([idea("Tortellini with speck", "filled_pasta", "Tortellini ; Speck")], book)[0] ?? ""]?.form, "filled");
   assertEquals(dishPhotos([idea("Tortellini in broth", "filled_pasta", "Tortellini")], book), ["tortellini_in_brodo"]);
 });
 
