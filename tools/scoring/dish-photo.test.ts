@@ -125,5 +125,6 @@ for (const [t, k, w, need] of [
   ok(got2[0] ? need.every((f) => see.includes(f)) && !see.includes("peas") : !!gap && need.every((f) => gap.see.includes(f) || f === "speck" && gap.see.includes("pancetta")), `${t}: ${got2[0] ?? `no photo, asks for ${gap?.key}`}`);
 }
 ok(PHOTO_SEEN[one("Tortellini with tomato sauce", "filled_pasta", "Tortellini ; Passata") ?? ""]?.shape !== "ravioli", "tortellini never look like ravioli");
+ok(photoNeed({ title: "Beef burger patty with cherry tomatoes", kind: "meat_plate", words: "Minced beef ; Cherry tomatoes" })?.see.join() === "burger,cherry_tomato", "a burger patty is one meat, not two");
 ok(!read({ title: "Mushroom ravioli with peas", words: "Mushroom ravioli ; Peas" }).star.includes("mushroom"), "a filling is inside, not asked for in the picture");
 if (failed) process.exit(1);

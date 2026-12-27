@@ -229,7 +229,8 @@ export function read(i: PhotoIdea): Read {
   const known = title.replace(ANY, (m) => "#".repeat(m.length)), inFoods = new Set(tidy(i.words).split(";").filter((w) => w.search(ANY) < 0).join(" ").split(/[^a-z]+/).map(stem));
   const odd = [...known.matchAll(/[a-z]{4,}/g)].filter((m) => inFoods.has(stem(m[0])) && !PLAIN.test(m[0])).map((m) => m.index);
   if (title.includes(" plant ")) odd.push(title.indexOf(" plant ")); // "Vegan sausages": nothing here shows them for sure
-  if (type !== "burger" && star.includes("burger") && star.includes("beef_steak")) star.splice(star.indexOf("beef_steak"), 1); // "beef burger in piadina"
+  // "Beef burger in piadina", or on a plate: the patty is the beef, not a second meat.
+  if (type !== "burger" && star.includes("burger")) for (const f of ["beef_steak", "mince"]) if (star.includes(f)) star.splice(star.indexOf(f), 1);
   // Cherry tomatoes can cook down to a sauce or stay whole; passata is always a sauce.
   const whole = /cherry|datterin|ciliegin|pachino|fresh tomato/.test(text) && !/passata|pomodoro|ragu|sugo|arrabbiata|marinara|amatriciana|tomato sauce|chopped tomato/.test(text);
   return { type, odd: odd.length, mustRed: !whole && /tomato|passata|pomodoro|ragu|arrabbiata|amatriciana|sugo|marinara/.test(text), all, star, anyBeef, red: /tomato|passata|pomodoro|ragu|arrabbiata|amatriciana|sugo|marinara/.test(text), white: /cream|panna|mascarpone|ricotta|gorgonzola|philadelphia|stracchino|bechamel|alfredo|cheese sauce/.test(text),
