@@ -281,7 +281,10 @@ function Assessment({ onChef, onClose }: { onChef: (c: { key: string; name: stri
   const m = META[step - 1];
   const redo = again && (!a.diet || !allergySaid);
   const healthSet = (!!a.diet && a.diet !== "everything") || (a.allergic && a.allergies.length > 0);
-  const blocked = step === 7 && (redo || (healthSet && !a.health_consent));
+  // Allergies are never assumed: nothing is ticked beforehand, Skip isn't offered on this step,
+  // and "Yes" needs an allergy ticked or a food typed.
+  const allergyOpen = !allergySaid || (a.allergic && !a.allergies.length && !a.typed.length);
+  const blocked = step === 7 && (redo || allergyOpen || (healthSet && !a.health_consent));
 
   async function finish() {
     setBusy(true); setError("");
@@ -295,7 +298,7 @@ function Assessment({ onChef, onClose }: { onChef: (c: { key: string; name: stri
     } catch (e: any) { setError(e?.message ?? "That didn't save. Try again."); }
     setBusy(false);
   }
-  const next = () => { if (step === 7 && redo) return; setBack(false); if (step < LAST) setStep(step + 1); else finish(); };
+  const next = () => { if (blocked) return; setBack(false); if (step < LAST) setStep(step + 1); else finish(); };
   const addTyped = () => { const v = draft.trim(); if (v && !a.typed.includes(v)) set({ typed: [...a.typed, v] }); setDraft(""); };
 
   return (
@@ -307,7 +310,7 @@ function Assessment({ onChef, onClose }: { onChef: (c: { key: string; name: stri
             <Text style={{ color: C.mint, fontSize: 22, fontFamily: font.bodyBold }}>‹</Text>
           </Pressable>
           <View style={s.track}><View style={[s.trackFill, { width: `${Math.round((step / LAST) * 100)}%` as any }]} /></View>
-          <Pressable accessibilityRole="button" onPress={next} style={{ minWidth: TAP, minHeight: TAP, alignItems: "flex-end", justifyContent: "center" }}><Text style={{ color: C.mint, fontFamily: font.bodyBold, fontSize: 14 }}>Skip</Text></Pressable>
+          {step === 7 ? <View style={{ minWidth: TAP }} /> : <Pressable accessibilityRole="button" onPress={next} style={{ minWidth: TAP, minHeight: TAP, alignItems: "flex-end", justifyContent: "center" }}><Text style={{ color: C.mint, fontFamily: font.bodyBold, fontSize: 14 }}>Skip</Text></Pressable>}
         </View>
         <View style={{ gap: 6 }}>
           <Text style={s.eyebrow}>{step} of {LAST} · {m[0]}</Text>
@@ -488,7 +491,7 @@ function Assessment({ onChef, onClose }: { onChef: (c: { key: string; name: stri
             <Text style={s.label}>Any allergies or intolerances?</Text>
             <View style={s.segment}>
               {["No", "Yes"].map((l, i) => {
-                const on = (i === 1) === a.allergic && !(again && !allergySaid);
+                const on = allergySaid && (i === 1) === a.allergic;
                 return <Pressable key={l} accessibilityRole="radio" accessibilityState={{ checked: on }} aria-checked={on} onPress={() => { setAllergySaid(true); set({ allergic: i === 1 }); }} style={[s.segItem, on && { backgroundColor: C.forest }]}><Text style={[s.segText, on && { color: C.white }]}>{l}</Text></Pressable>;
               })}
             </View>
@@ -526,6 +529,7 @@ function Assessment({ onChef, onClose }: { onChef: (c: { key: string; name: stri
 
         <View style={{ flexGrow: 1, minHeight: 12 }} />
         {!!error && <Text style={s.error}>{error}</Text>}
+        {step === 7 && allergyOpen && !redo && <Text accessibilityLiveRegion="polite" style={[s.sub, { textAlign: "center", marginBottom: 8 }]}>{a.allergic ? "Tick your allergy, or type the food above." : "Tap No or Yes for allergies to go on."}</Text>}
         <Btn label={busy ? "Saving…" : step === LAST ? "See what kind of chef you are" : "Next"} disabled={busy || blocked} onPress={next} style={{ marginBottom: 24 }} />
       </View>
     </ScrollView>
