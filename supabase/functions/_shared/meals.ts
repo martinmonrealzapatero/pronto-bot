@@ -636,11 +636,8 @@ export function minutesAsked(text: string): number | undefined {
 // for the prawn curry onigiri (request-match check, Martin 2 Dec).
 export function asksFor(request: string, name: string): boolean {
   const asked = request.toLowerCase().replace(/^what i want:\s*/, "").trim();
-  // Only after a word that asks for it ("with the rocket", "use up the milk and cream"), or when the
-  // food is the whole wish ("salmon tonight"). "Leave out the milk" doesn't ask for milk (27 Dec).
-  const short = asked.split(/\s+/).length <= 3;
   return name.toLowerCase().split(/[^\p{L}]+/u).some((w) => w.length > 3 &&
-    new RegExp(`(?:${short ? "^|" : ""}\\b(?:with|use|using|cook|make|want|fancy|craving|con|usare)\\s+(?:[\\p{L}'-]+,?\\s+){0,5}?)${w}`, "u").test(asked));
+    new RegExp(`(?:^|\\b(?:with|use|using|the|my|some|up|of|and|cook|con)\\s+(?:[\\p{L}-]+\\s+)?)${w}`, "u").test(asked));
 }
 
 // "Garlic-free Prawn Pesto Trofie" → "Prawn Pesto Trofie": a dish name says
