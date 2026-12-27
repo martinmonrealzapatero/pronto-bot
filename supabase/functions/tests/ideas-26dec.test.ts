@@ -37,6 +37,9 @@ Deno.test("typed foods for the list: only when every part is sure", () => {
   assertEquals(["I have eggs, ham and rice, dinner for the weekend", "eggs, ham, ideas for this week", "eggs and ham for 2 days", "uova e prosciutto, idee per la settimana"].map(tooOld), [false, false, false, false]);
   assertEquals(["eggs, ham from Monday", "prosciutto di luned\u00EC scorso", "ham 3 wks"].map(tooOld), [true, true, true]);
   assertEquals(["got milk, no nuts for my son", "milk, nuts make my son ill", "milk, my guest reacts to nuts", "latte, mia figlia evita le noci"].map(namesLimit), [true, true, true, true]);
+  assertEquals(["eggs and ham, in the fridge for two weeks", "ham open for 5 days", "ham, been there for 6 days", "eggs, dinner per il weekend", "uova, cena per i prossimi giorni"].map(tooOld), [true, true, true, false, false]);
+  assertEquals(["nut-free please", "niente noci per mio figlio", "skip nuts for my guest", "peanuts are dangerous for me"].map(hasWish), [true, true, true, true]);
+  assertEquals(namesLimit("I\u2019ve frozen the mince, out of milk, ideas?"), false);
   for (const s of ["eggs, rice, nuts :(", "eggs, rice, !nuts"]) assertEquals(typedNames(s), null, s);
   assertEquals([LEFTOVER.test("boiled rice"), LEFTOVER.test("cooked salmon"), LEFTOVER.test("cooked ham")], [true, true, false]);
   assertEquals([namesLimit("I also got milk, my son can\u2019t have it, ideas?"), namesLimit("I froze the mince, ideas?")], [true, false]);

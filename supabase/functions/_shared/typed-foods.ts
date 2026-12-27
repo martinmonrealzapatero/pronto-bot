@@ -58,9 +58,9 @@ const UNSURE = /\b(allerg\w*|anaphyla\w*|anafila\w*|intoll?eran\w*|co?eliac\w*|c
 const TALK = /\b(what|which|how|can|could|would|should|make|cook|dinner|lunch|tonight|today|ideas?|suggest|recipe|help|please|thanks|thank you|hi|hello|hey|ciao|cosa|cucin\w*|stasera|something|anything|feel|fancy|craving|qualcosa|with|con)\b/i;
 export const saysTheyHave = (said: string): boolean => { const text = flat(said); return !UNSURE.test(text) && (SAYS_HAVE.test(text) || ([...text.matchAll(ANY_FOOD)].length >= 2 && !TALK.test(text))); };
 // Signs that carry a meaning of their own ("🚫 nuts", "nuts = ☠️"): never read as a plain list.
-const SIGNS = /[^\p{L}\p{M}\p{N}\s,;:.!?&+/'"()%€–-]|(?:^|\s)!\s*\p{L}|[:;]-?[(/]/u;
+const SIGNS = /[^\p{L}\p{M}\p{N}\s,;:.!?&+/'"()%€–-]|(?:^|\s)!\s*\p{L}|[:;]-?[(/]|(?:^|\s)-\p{L}/u;
 // Something someone can't or won't eat, named in the sentence: it always goes along with the wish.
-export const namesLimit = (said: string): boolean => SIGNS.test(said) ||
+export const namesLimit = (said: string): boolean => SIGNS.test(flat(said)) ||
   /\b(allerg\w*|anaphyla\w*|anafila\w*|intoll?eran\w*|co?eliac\w*|celiac\w*|celiach\w*|vegan\w*|vegetarian\w*|halal|kosher|pregnan\w*|incinta|avoid\w*|evit\w*|sick|ill|react\w*|never|not|no (?!more\b|idea)\p{L}+|can(?:'|no)?t (?:have|eat|stand)|(?:don|doesn|won)'?t (?:eat|like|have)|hates?|dislikes?|without|senza|non (?:pu[oò]|posso|mangia\w*))/iu.test(flat(said));
 const set = (s: string) => new Set(s.split(" "));
 // Words that belong to a food's name or say how it is.
@@ -108,13 +108,15 @@ export function typedNames(said: string): string[] | null {
   return names.length && names.length <= 15 ? names : null;
 }
 // More than a bare list of foods: a wish, how many eat, how quick. Then the ideas get the whole sentence too.
-export const hasWish = (said: string): boolean => SIGNS.test(said) || flat(said).toLowerCase().replace(ANY_FOOD, " ").split(/[^\p{L}'-]+/u)
+export const hasWish = (said: string): boolean => SIGNS.test(flat(said)) || flat(said).toLowerCase().replace(ANY_FOOD, " ").split(/[^\p{L}'-]+/u)
   .some((w) => w && !FILLER.has(w) && !DESCRIBES.has(w) && !/^(and|or|plus|also|too|still|e|con|anche)$/.test(w));
 // "The salmon from last week": older than a food bought today, so its date can't be guessed.
 // Planning ahead isn't old food ("dinner for the weekend", "ideas for this week", "per la settimana").
-const AHEAD = /\b(?:for|this|next|coming|per|questa|prossima)\s+(?:(?:the|a|an|this|next|coming|whole|la|questa|prossima|few|two|three|four|five|\d+)\s+)*(?:days?|weeks?|weekend|months?|settiman[ae]|giorn[oi]|mes[ei])\b/gi;
+const AHEAD = /\b(?:for|this|next|coming|per|questa|prossima)\s+(?:(?:the|a|an|this|next|coming|whole|la|il|i|le|questa|questo|prossima|prossimo|prossimi|prossime|few|two|three|four|five|\d+)\s+)*(?:days?|weeks?|weekend|months?|settiman[ae]|giorn[oi]|mes[ei])\b/gi;
+// But "open for 5 days", "in the fridge for two weeks" is.
+const BEEN = /\b(been|open|opened|apert[oaie]|sitting|sat|there for|in the fridge|in frigo|kept|had (?:it|them)|da (?:\d+|due|tre|una?))\b/i;
 export const saysOld = (text: string): boolean =>
-  /\b(last (?:week|month|weekend|monday|tuesday|wednesday|thursday|friday|saturday|sunday)|(?:days?|weeks?|months?|weekend)(?: ago)?|yesterday|old|a while|expired|out of date|past (?:its|the|their)|since|ieri|settiman[ae]|mes[ei]|giorn[oi]|vecchi[oaie]|scadut[oaie]|wks?|from (?:mon|tues|wednes|thurs|fri|satur|sun)day|(?:luned|marted|mercoled|gioved|venerd)[iì] scorso|sabato scorso|domenica scorsa)(?!\p{L})/iu.test(text.replace(AHEAD, " "));
+  /\b(last (?:week|month|weekend|monday|tuesday|wednesday|thursday|friday|saturday|sunday)|(?:days?|weeks?|months?|weekend)(?: ago)?|yesterday|old|a while|expired|out of date|past (?:its|the|their)|since|ieri|settiman[ae]|mes[ei]|giorn[oi]|vecchi[oaie]|scadut[oaie]|wks?|from (?:mon|tues|wednes|thurs|fri|satur|sun)day|(?:luned|marted|mercoled|gioved|venerd)[iì] scorso|sabato scorso|domenica scorsa)(?!\p{L})/iu.test(BEEN.test(text) ? text : text.replace(AHEAD, " "));
 
 // Old enough that a food from the fridge can't be trusted (yesterday's shopping is fine), or leftovers.
 export const tooOld = (text: string): boolean => saysOld(text.replace(/\b(yesterday|ieri)\b/gi, " "));

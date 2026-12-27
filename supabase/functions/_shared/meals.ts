@@ -182,6 +182,8 @@ export async function sendIdeas(
     onEmpty?: () => Promise<unknown>;
     // One new dish in the place of idea `index` of this suggestion, with no message (26 Dec).
     replace?: { id: string; index: number };
+    // The sentence was about changes too ("I froze the mince, ideas?"): frozen food in it isn't a wish.
+    noFrozen?: boolean;
     // The foods a notification named (26 Dec): dishes with those, made when it is opened.
     foods?: string[];
   } = {},
@@ -240,7 +242,7 @@ export async function sendIdeas(
   // as if defrosted, and the message asks if it is (Martin, 17 Nov). Same
   // allergy and diet filter in code as every other food.
   const frozenAsked: Item[] = [];
-  if (asked && !askedFor.length) {
+  if (asked && !askedFor.length && !opts.noFrozen) {
     const frozen: Item[] = await sql`
       select id, name, raw_text, food_group, storage, est_use_by, is_staple, pack_size, pack_count, est_left
       from items where participant_id = ${p.id} and status <> 'gone' and storage = 'freezer'`;
