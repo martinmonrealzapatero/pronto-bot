@@ -19,6 +19,7 @@ import { allergenWords, blocklist, isBlocked, littleHeat } from "./safety.ts";
 import { HOT_POINTS, isHot } from "./dislikes.ts";
 import { FOOD_STYLES, foodWord, mealPush, SHOP_STYLES, type PushDish } from "./meal-push.ts";
 import { closest, pairOf, plainFood, tierOf } from "./starter-pick.ts";
+import { namesLimit } from "./typed-foods.ts";
 import { quickTastePoints, withTastes, type Tastes } from "./quick-taste.ts";
 import { decrypt } from "./crypto.ts";
 import { portionsLeft, recipeUses, stockQuestion, useUp } from "./stock.ts";
@@ -236,7 +237,10 @@ export async function sendIdeas(
   let safe = firmFresh.length >= 4 ? firm : known;
   // A food the person names ("what can I cook with the rocket?") is always
   // offered, hedged if Pronto is unsure (UI round 4: rocket was left out).
-  const asked = (opts.request ?? "").toLowerCase();
+  // Not when the sentence names something someone can't have ("my guest is allergic to peanuts"):
+  // the food named there could be the one to keep out (independent check, 27 Dec). The AI still
+  // gets the whole sentence as the wish.
+  const asked = opts.noFrozen || namesLimit(opts.request ?? "") ? "" : (opts.request ?? "").toLowerCase();
   const askedFor = asked ? known.filter((i) => asksFor(asked, i.name)) : opts.foods?.length ? known.filter((i) => opts.foods!.includes(i.id)) : [];
   // A frozen food they ask for ("a quick recipe with the shrimp") is used too,
   // as if defrosted, and the message asks if it is (Martin, 17 Nov). Same
