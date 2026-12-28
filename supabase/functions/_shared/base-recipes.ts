@@ -15,6 +15,7 @@ import { type Need, skeletonFits, standInFits } from "./feeling.ts";
 export type BaseRecipe = {
   id: string; title: string; cuisine: string; kind: string; minutes: number;
   moods: string[]; foods: string[]; extras: string[]; allergens: string[]; steps: string[];
+  needs?: string[][] | null; // what it takes to cook it (equipment.ts)
   difficulty?: string; veg?: number; protein?: string; carb?: string; fried?: boolean; rich?: boolean;
 };
 export type KitchenFood = { name: string; food_group: string; days: number | null; staple: boolean };
@@ -28,7 +29,7 @@ export type BaseAsk = {
   isOut: (text: string) => boolean; // blocklist and refusals, in code
   allergenWord: (tag: string) => string; // a word the blocklist uses for this allergen
   day: string; // YYYY-MM-DD, so ties rotate from day to day
-  skip?: (r: BaseRecipe) => boolean; // dishes they gave 1 star (taste.ts)
+  skip?: (r: BaseRecipe) => boolean; // dishes they gave 1 star (taste.ts), or can't cook in their kitchen (equipment.ts)
   boost?: (r: BaseRecipe) => number; // how they rated it and dishes like it (taste.ts)
   exact?: boolean; // only dishes they have the real foods for: no stand-ins, nothing missing
   wide?: boolean; // no cap per cuisine or kind: the notification picks one dish, and a pasta-only cupboard has only pasta

@@ -60,13 +60,13 @@ export function Page({ children, washed = true }: { children: ReactNode; washed?
 }
 
 // ---------------------------------------------------------------- the last steps
-// "": not started; receipt: adding food, the Kitchen reveal comes when there is some;
+// "": not started; receipt: adding food; kitchen: the real Kitchen, "What can I cook tonight?" under it;
 // dishes: first dishes asked for, "Meet Pronto" opens over them; report: how to tell us; 1: done.
 // Kept on this phone only.
-export type Win = "" | "receipt" | "dishes" | "report" | "1";
+export type Win = "" | "receipt" | "kitchen" | "dishes" | "report" | "1";
 const KEY = "tavola-first-win";
 let after = "/dishes"; // where "Got it, let's cook" leads
-const read = (): Win => { try { const v = localStorage.getItem(KEY) ?? ""; return (["receipt", "dishes", "report", "1"].includes(v) ? v : "") as Win; } catch { return "1"; } };
+const read = (): Win => { try { const v = localStorage.getItem(KEY) ?? ""; return (["receipt", "kitchen", "dishes", "report", "1"].includes(v) ? v : "") as Win; } catch { return "1"; } };
 const listeners = new Set<() => void>();
 export const firstWin = read;
 export function setFirstWin(v: Win, next?: string) {

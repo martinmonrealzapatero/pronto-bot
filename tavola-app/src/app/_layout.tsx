@@ -16,7 +16,8 @@ import { hasLeft, useFeed } from "../lib/feed";
 import { markBeenHere, startOver } from "../lib/reset";
 import { Avatar, T, styles, ringRound } from "../lib/ui";
 import { Tour } from "../lib/Tour";
-import { FirstFoodsWatch, MeetPronto, Onboarding, captureInvite, useChefQuiz, useOnboarding } from "../lib/Onboarding";
+import { KitchenAsks } from "../lib/KitchenAsks";
+import { FirstFoodsWatch, FirstKitchenBar, MeetPronto, Onboarding, captureInvite, useChefQuiz, useOnboarding } from "../lib/Onboarding";
 import { useFirstWin } from "../lib/first-run";
 import { noteScreen } from "../lib/back";
 import { StreakBar, StreakCelebration } from "../lib/Streak";
@@ -126,6 +127,8 @@ export default function Root() {
             <View style={{ flex: 1 }}><Slot /></View>
             <ReadNote />
             <ReceiptAsks />
+            <KitchenAsks />
+            <FirstKitchenBar />
             <CookBar />
             <StreakBarGate />
             <TabBar />
@@ -191,7 +194,8 @@ function ReceiptAsks() {
   const state = feed.reading?.state;
   const [foods, setFoods] = useState<DateAsk[] | null>(null);
   useEffect(() => {
-    if (state !== "reading" || feed.tour) return;
+    // Their first receipt: the three kitchen questions instead (KitchenAsks.tsx).
+    if (state !== "reading" || feed.tour || (feed.asks?.left.length && !feed.asks.later)) return;
     let here = true;
     call<{ foods: DateAsk[] }>("receipt_asks").then((r) => { if (here && r.foods?.length) setFoods(r.foods); }).catch(() => {});
     return () => { here = false; };

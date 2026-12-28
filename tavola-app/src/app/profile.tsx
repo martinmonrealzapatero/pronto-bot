@@ -13,6 +13,7 @@ import { useFeed } from "../lib/feed";
 import { chefArt, chefInfo } from "../lib/chef-art";
 import { ChefCharacter } from "../lib/ChefCharacter";
 import { startChefQuiz } from "../lib/Onboarding";
+import { openKitchenAsks, pendingText } from "../lib/KitchenAsks";
 import { closeLayer, forgetLayers, openLayer } from "../lib/back";
 import { ICONS } from "../lib/icons";
 import type { DayState, Week } from "../lib/api";
@@ -339,6 +340,7 @@ export default function Profile() {
                 <Choice options={COOK} value={st.cook_minutes} disabled={busy} onPick={(v) => save({ cook_minutes: v })} />
               </Open>
               {saved && <Text style={{ color: color.mint, marginVertical: space(2) }} accessibilityLiveRegion="polite">✓ Saved</Text>}
+              {!!feed.asks && <Line title="Your kitchen, basics and days" hint="Change what you cook with" onPress={() => openKitchenAsks([])} />}
               <Line title="Allergies and diet" hint="Opens the chat with Pronto" onPress={() => ask("which allergies or diet do you have saved for me?")} />
               <Open title="Away mode" value={feed.awayUntil ? `Until ${niceDay(feed.awayUntil)}` : "Off"}>
                 {feed.awayUntil ? (
@@ -493,6 +495,13 @@ export default function Profile() {
           </Pressable>
         </View>
       </View>
+      {approved && !!feed.asks?.left.length && (
+        <Pressable accessibilityRole="button" onPress={() => openKitchenAsks(feed.asks!.left)} style={({ pressed, focused }: any) => [s.pending, pressed && { opacity: 0.85 }, ringRound(focused)]}>
+          <View style={s.pendingDot} />
+          <Text style={s.pendingText}>{pendingText(feed.asks.left.length)}</Text>
+          <Text style={[s.pendingText, { flex: 0, fontSize: 20 }]} importantForAccessibility="no">›</Text>
+        </Pressable>
+      )}
       {busy ? <Busy label={feed.busy} /> : null}
       {!!feed.error && <T style={{ color: color.danger, marginTop: space(3) }}>{feed.error}</T>}
 
@@ -621,6 +630,9 @@ function IdeaBox() {
 }
 
 const s = StyleSheet.create({
+  pending: { marginTop: space(5), minHeight: 60, borderRadius: 18, borderWidth: 1.5, borderColor: "#F28C38", backgroundColor: "#FFF4EA", paddingVertical: 10, paddingHorizontal: 16, flexDirection: "row", alignItems: "center", gap: 12 },
+  pendingDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: "#F28C38" },
+  pendingText: { flex: 1, fontFamily: font.bodyBold, fontSize: 16, color: "#6B3206" },
   avatar: { width: 76, height: 76, borderRadius: 38, alignItems: "center", justifyContent: "center", overflow: "hidden", backgroundColor: color.mint, ...({ backgroundImage: "radial-gradient(circle at 50% 38%, #1E8A50, #13703F 62%, #0E5A32)", boxShadow: "0 0 0 3px #FFFFFF, 0 6px 16px rgba(19,112,63,0.35)" } as any) },
   pill: { alignSelf: "flex-start", marginTop: space(2), paddingHorizontal: 10, paddingVertical: 5, borderRadius: 999, backgroundColor: color.leaf, maxWidth: "100%" },
   pillText: { fontFamily: font.bodyBold, fontSize: 13, color: color.mint },

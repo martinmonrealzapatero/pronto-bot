@@ -18,6 +18,8 @@
 //   push    { subscription } where to send "something new is waiting"
 //   read_date { id, media_type, base64 }   the date on a pack, read from a photo (not saved; the person checks it)
 //   dishes  { ask? }         today's ideas as data (Home and dish screens); ask makes new ones first
+import { stored } from "../_shared/stored.ts";
+import { toolsOf } from "../_shared/equipment.ts";
 import { isFaded } from "../_shared/faded.ts";
 import { cleanTags } from "../_shared/taste.ts";
 import "../_shared/edge-runtime.ts";
@@ -48,7 +50,7 @@ import { QUESTIONS, validTaste } from "../_shared/quick-taste.ts";
 import { RANDOM_EVERY_DAYS, randomFood, receiptAsks } from "../_shared/receipt-asks.ts";
 import { newCode } from "../_shared/participants.ts";
 import { cookAnswer, cookQuestion } from "../_shared/cook-ask.ts";
-import { decide, isOwnerPid, joinPilot, nameOf, newInvite, people, saveAssessment } from "../_shared/signup-app.ts";
+import { decide, isOwnerPid, joinPilot, nameOf, newInvite, people, asksOf, saveAssessment, saveKitchen } from "../_shared/signup-app.ts";
 import { beliefs, chanceOf, clearAskKeyboard, confirmGone, confirmHave, quickCheck } from "../_shared/belief.ts";
 import { checkRounds, MAX_CHECK_ROUNDS } from "../_shared/check-rounds.ts";
 import { revive } from "../_shared/history.ts";
@@ -367,6 +369,9 @@ async function photoBook(): Promise<PhotoRecipe[]> {
   return book.rows;
 }
 
+// No stovetop: far fewer dishes, so the ideas screen says so (Martin, 28 Dec).
+const smallKitchen = (p: any) => { const t = toolsOf(stored(p?.assessment)); return !!t && !t.includes("hob"); };
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: cors });
   if (req.method !== "POST") return json({ error: "not found" }, 404);
@@ -414,7 +419,7 @@ Deno.serve(async (req) => {
         const [p] = await sql`select status, code, case when away_until >= current_date then to_char(away_until, 'YYYY-MM-DD') end as away_until,
           case when away_until >= current_date and away_from > current_date then to_char(away_from, 'YYYY-MM-DD') end as away_from,
           default_servings, weekday_cook_minutes, meal_slots, push_details, analytics_consent, tour_done_at is not null as tour_done,
-          assessed_at is not null as assessed, chef_type from participants where id = ${pid}`;
+          assessed_at is not null as assessed, assessment, chef_type from participants where id = ${pid}`;
         // Everything at once (17 Dec: Home waited about 8 seconds for these one after another).
         const ok = p?.status === "approved";
         const [setupOk, items, receipt, wk, off, mail] = await Promise.all([
@@ -434,6 +439,8 @@ Deno.serve(async (req) => {
           name: who.name,
           assessed: !!p?.assessed,
           chef: p?.chef_type ?? null,
+          // The three questions asked while the first receipt is read (28 Dec): which are open.
+          asks: ok ? asksOf(p?.assessment, !!p?.assessed) : null,
           owner,
           // The first-use tour runs once per person (saved on the account).
           tour: ok && !p?.tour_done,
@@ -472,6 +479,13 @@ Deno.serve(async (req) => {
         const [me] = await sql`select status from participants where id = ${pid}`;
         if (me?.status === "approved" && !(await setupDone(pid))) await inAppRequest(() => nextSetupStep(pid, chat)).catch((e) => logError("setup after assess", e));
         return json({ chef: out.chef, status: me?.status ?? "left" });
+      }
+      case "kitchen_asks": {
+        // Days at home, kitchen tools, basics (28 Dec): each saved as it is answered.
+        const out = await saveKitchen(pid, body);
+        if ("error" in out) return json({ error: out.error }, 400);
+        const [q] = await sql`select default_servings, weekday_cook_minutes, meal_slots from participants where id = ${pid}`;
+        return json({ asks: out, settings: { servings: q.default_servings ?? 1, cook_minutes: q.weekday_cook_minutes ?? 30, meals: q.meal_slots ?? "dinner_only" } });
       }
       case "example_kitchen": {
         // No receipt at hand: everyday foods to try Tavola with, or take them away again.
@@ -744,7 +758,7 @@ Deno.serve(async (req) => {
           feed: newIds.length ? await feed(pid, newIds) : [],
           // Shown once above the dishes, never stored (feeling.ts).
           nudge: waiting, date_asks,
-          tip: ask && needOf(String(ask.mood) === "custom" ? String(ask.text ?? "") : "") ? T.gentleLead : null,
+          tip: ask && needOf(String(ask.mood) === "custom" ? String(ask.text ?? "") : "") ? T.gentleLead : ask && smallKitchen(p) ? T.smallKitchen : null,
           dishes: {
             // Only the notification's dish so far: the ideas screen asks for two more when it opens.
             starter: opts.length === 1 && opts[0].starter === true && !s.tapped_option,

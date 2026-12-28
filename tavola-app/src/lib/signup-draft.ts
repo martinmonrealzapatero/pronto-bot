@@ -5,11 +5,12 @@ import { supabase } from "./api";
 
 export const PRIVATE = ["diet", "typed", "dislikes", "spicy", "allergic", "allergies", "health_consent"];
 const DAYS = 14;
+// signup5: the five questions of 28 Dec (a draft of the older eight would open on the wrong one).
 type Saved = { step: number; a: Record<string, unknown>; at: number };
 
 async function key() {
   const id = await supabase.auth.getSession().then((s) => s.data.session?.user.id).catch(() => null);
-  return `tavola_signup_${id ?? "me"}`;
+  return `tavola_signup5_${id ?? "me"}`;
 }
 export function withoutPrivate(a: Record<string, unknown>) {
   return Object.fromEntries(Object.entries(a).filter(([k]) => !PRIVATE.includes(k)));

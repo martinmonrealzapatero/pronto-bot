@@ -11,6 +11,7 @@ import { call, Change, Item } from "../lib/api";
 import { useFeed } from "../lib/feed";
 import { amount, Spot, spot, SPOTS } from "../lib/food";
 import { AllGrid, CheckCard, CheckDoneBar, due, FoodPic, GoneFood, Header, ORDER, ProbablyGone, RecentlyGone, SECTION, Sections, Switch, Timeline, View3 } from "../lib/kitchen";
+import { useFirstWin } from "../lib/first-run";
 import { streakWaits } from "../lib/Streak";
 import { SwipeCheck, swipeCandidates } from "../lib/SwipeCheck";
 import { FoodSheet } from "../lib/FoodSheet";
@@ -232,7 +233,9 @@ export default function Fridge() {
   // Example foods (28 Dec, Martin: it must be plain that this isn't their food): said in the title
   // and on top, with a clear button; no "still have it?" about food nobody has.
   const demo = all.some((i) => i.example);
-  const checking = demo ? null : !checkHidden && checkList !== null && checkStep < checkList.length ? checkList[checkStep] : null;
+  // Nor in the first run: their food was bought just now (28 Dec).
+  const noCheck = useFirstWin() === "kitchen" || demo;
+  const checking = noCheck ? null : !checkHidden && checkList !== null && checkStep < checkList.length ? checkList[checkStep] : null;
   const soonN = soon.length;
   const answerCheck = (have: boolean) => {
     const it = checking; if (!it) return;
@@ -245,7 +248,7 @@ export default function Fridge() {
   };
   const checkBack = () => { setCheckStep((n) => Math.max(0, n - 1)); setCheckHidden(false); };
   const checkFwd = () => { if (checking && checkAnswers[checking.id] !== undefined) setCheckStep((n) => n + 1); };
-  const checkedAll = !demo && !checkHidden && checkList !== null && checkList.length > 0 && checkStep >= checkList.length && !barClosed;
+  const checkedAll = !noCheck && !checkHidden && checkList !== null && checkList.length > 0 && checkStep >= checkList.length && !barClosed;
   const goneNames = (checkList ?? []).filter((i) => checkAnswers[i.id] === false).map((i) => i.name.toLowerCase());
   const checkSummary = goneNames.length === 0 ? "all still here" : goneNames.length === 1 ? `${goneNames[0]} gone` : `${goneNames.length} gone`;
 
@@ -339,7 +342,7 @@ export default function Fridge() {
 
           {all.length > 0 && (
             <View style={{ marginTop: checking || checkedAll ? 0 : space(5), gap: space(4) }}>
-              {!demo && !checking && !checkedAll && !!checkList && checkStep < checkList.length && (
+              {!noCheck && !checking && !checkedAll && !!checkList && checkStep < checkList.length && (
                 <Pressable accessibilityRole="button" accessibilityHint="Opens a quick check, one food at a time" onPress={() => { setCheckHidden(false); scroller.current?.scrollTo({ y: 0, animated: true }); }}
                   style={({ pressed, focused }: any) => [s.checkLine, pressed && { opacity: 0.8 }, ring(focused)]}>
                   <Text style={s.checkLineText}>{`Pronto isn't sure about ${checkList.length - checkStep === 1 ? "1 food" : `${checkList.length - checkStep} foods`}`}</Text>
