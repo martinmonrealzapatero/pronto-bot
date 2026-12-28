@@ -2,12 +2,14 @@
 // A dish gets one of Martin's own photos when one honestly fits (26 Dec), against the real cookbook.
 import { readFileSync, readdirSync } from "node:fs";
 import { PHOTO_SEEN } from "../../supabase/functions/_shared/photo-seen.ts";
-import { dishPhotos, read, needSeen, photoNeed } from "../../supabase/functions/_shared/dish-photo.ts";
+import { dishPhotos as anyPhotos, read, needSeen, photoNeed } from "../../supabase/functions/_shared/dish-photo.ts";
 import { gapsOf } from "../../supabase/functions/_shared/photo-gaps.ts";
 const dir = new URL("../../supabase/recipes/batches/", import.meta.url);
 const R: any[] = readdirSync(dir).filter((f) => f.endsWith(".json")).flatMap((f) => JSON.parse(readFileSync(new URL(f, dir), "utf8")).recipes);
 let failed = 0;
 const ok = (c: boolean, what: string) => { console.log(`${c ? "PASS" : "FAIL"}  ${what}`); if (!c) failed++; };
+// The exact rules (strict): what chooses dishes and notes missing photos. The closest dish is tested at the end.
+const dishPhotos = (i: any[], book: any[], avoid?: (f: string) => boolean) => anyPhotos(i, book, avoid, true);
 const one = (title: string, kind: string, words: string, book = R) => dishPhotos([{ title, kind, words }], book)[0];
 const sees = (k: string | null) => k ? PHOTO_SEEN[k].see : [];
 
@@ -128,4 +130,37 @@ for (const [t, k, w, need] of [
 ok(PHOTO_SEEN[one("Tortellini with tomato sauce", "filled_pasta", "Tortellini ; Passata") ?? ""]?.shape !== "ravioli", "tortellini never look like ravioli");
 ok(photoNeed({ title: "Beef burger patty with cherry tomatoes", kind: "meat_plate", words: "Minced beef ; Cherry tomatoes" })?.see.join() === "burger,cherry_tomato", "a burger patty is one meat, not two");
 ok(!read({ title: "Mushroom ravioli with peas", words: "Mushroom ravioli ; Peas" }).star.includes("mushroom"), "a filling is inside, not asked for in the picture");
+// ---- The closest honest dish, 28 Dec (Martin: raw peppers and courgettes as dishes "look really crap") ----
+{
+  // His screenshot of 28 Dec, 01:48: a pile of peppers, and the same courgettes twice.
+  const set = anyPhotos([{ title: "Warm Chicken with Pepper and Tomato Salad", kind: "meat_plate", base: "hummus-chicken-cucumber-plate", words: "Chicken breast ; Cherry tomatoes ; Bell peppers ; Lemons ; Garlic" },
+    { title: "Quick Chicken Curry with Courgette and Rice", kind: "curry", base: "banana-curry-chicken-quick", words: "Chicken breast ; Courgettes ; Greek yogurt ; Onions ; Garlic ; Rice" },
+    { title: "Lemon Chicken with Courgette and Rice", kind: "meat_plate", base: "chicken-strips-courgette-couscous", words: "Chicken breast ; Courgettes ; Lemons ; Garlic ; Rice" }], R);
+  ok(set.every((p) => sees(p).some((f) => /chicken|turkey/.test(f))) && new Set(set).size === 3 && PHOTO_SEEN[set[1]!].form === "curry", `three chicken dishes, three different chicken photos: ${set}`);
+  for (const [t, k, w, good] of [
+    ["Salmon mezzelune with broccoli", "filled_pasta", "Steam broccoli ; Salmon mezzelune", (f: string[]) => f.includes("filled_pasta")], ["Tortellini in Crispy Potato Hash Bowl", "other", "Potatoes ; Tortellini ; Eggs", (f: string[]) => f.includes("filled_pasta")],
+    ["Chicken with tomato passata", "other", "Tomato passata ; Chicken pieces", (f: string[]) => f.some((x) => /chicken|turkey/.test(x))],
+  ] as [string, string, string, (f: string[]) => boolean][]) { const p = anyPhotos([{ title: t, kind: k, words: w }], R)[0]; ok(p === null || good(sees(p)), `${t}: ${p}`); }
+  // 4,000 made-up dishes: a side may be missing; nothing false is ever shown, and the meat or fish of the name always is.
+  const M: Record<string, RegExp> = { "chicken breast": /chicken|turkey/, "salmon fillet": /salmon/, prawns: /prawn/, sausages: /sausage|frankfurter/, "beef steak": /beef|burger|meatballs/, cod: /fish/, "tuna in water": /tuna/, tofu: /tofu/ };
+  const V: Record<string, RegExp> = { broccoli: /broccoli/, spinach: /spinach|chard|kale/, courgettes: /courgette/, "cherry tomatoes": /tomato|passata/, mushrooms: /mushroom/, "bell peppers": /pepper/, peas: /peas/, aubergine: /aubergine/, chickpeas: /chickpeas|hummus/, carrots: /carrot/ };
+  const K: [string, string, string, RegExp][] = [["fusilli", "pasta", "Fusilli", /pasta/], ["with rice", "meat_plate", "Rice", /rice/], ["curry with rice", "curry", "Rice", /rice/], ["salad", "salad", "Lettuce", /leaves|rocket/], ["stir-fry", "stir_fry", "", /^$/], ["skillet", "other", "", /^$/], ["bowl", "bowl", "Rice", /rice/], ["tray bake", "tray_bake", "Potatoes", /potato/], ["wrap", "wrap", "Tortilla wraps", /flatbread|bread/]];
+  const FINE = /salad_leaves|rocket|parmesan|pecorino|hard_cheese|soft_cheese|mascarpone|cream|garlic|onion|lemon|parsley|basil|endive/;
+  let seed = 11, shown = 0, more = 0; const rnd = (n: number) => (seed = (seed * 48271) % 2147483647) % n, pick = <T>(l: T[]) => l[rnd(l.length)], bad: string[] = [], gone: string[] = [];
+  for (let n = 0; n < 4000; n++) {
+    const [word, kind, base, isBase] = pick(K), meat = rnd(4) ? pick(Object.keys(M)) : "", a = pick(Object.keys(V)), b = pick(Object.keys(V));
+    const p = anyPhotos([{ title: `${[meat, a, b].filter(Boolean).join(" and ")} ${word}`, kind, words: [base, meat, a, b].filter(Boolean).join(" ; ") }], R)[0]; if (!p) continue; shown++;
+    const see = sees(p), wrongs = see.filter((f) => !(meat && M[meat].test(f)) && !V[a].test(f) && !V[b].test(f) && !isBase.test(f) && !FINE.test(f));
+    const oneMore = wrongs.length === 1 && /pepper|courgette|tomato|passata|carrot|peas|broccoli|spinach|chard|kale|mushroom|green_beans|celery|cucumber/.test(wrongs[0]);
+    if (oneMore) more++; else if (wrongs.length) bad.push(`${meat}, ${a}, ${b} ${word} → ${p} (${wrongs})`);
+    if (meat && !see.some((f) => M[meat].test(f))) gone.push(`${meat}, ${a}, ${b} ${word} → ${p}`);
+  }
+  ok(!bad.length, `closest dish: ${shown} of 4,000 have a photo, ${more} with one ordinary vegetable more, ${bad.length} show anything else that isn't there ${[...new Set(bad)].slice(0, 8).join(" | ")}`);
+  ok(!gone.length, `and ${gone.length} lack the meat or fish of their name ${gone.slice(0, 5).join(" | ")}`);
+  const dairy = (f: string) => /parmesan|pecorino|mozzarella|feta|ricotta|cheese|yogurt|mascarpone|gorgonzola|cream|scamorza|brie/.test(f);
+  const plain = R.filter((r) => !r.foods.some(dairy)).map((r) => anyPhotos([{ title: r.title.replace(/,.*/, " tonight"), kind: r.kind, words: r.foods.join(" ; ").replace(/_/g, " ") }], R, dairy)[0]);
+  ok(!plain.some((p) => sees(p).some(dairy)), "the closest dish never shows a food the person avoids");
+  const idea = { title: "Lemon Chicken with Courgette and Rice", kind: "meat_plate", words: "Chicken breast ; Courgettes ; Rice" };
+  const got = anyPhotos([idea], R); ok(anyPhotos([idea], R, undefined, true)[0] !== null || gapsOf([idea], got, R).length === 1, "with only the closest photo, the right one is still asked for");
+}
 if (failed) process.exit(1);

@@ -493,7 +493,7 @@ export async function sendIdeas(
     const no = await avoidedDishes(blocked);
     const pics = dishPhotos(cands.map((o) => ({ title: String(o.title ?? ""), kind: o.kind, base: o.base, ...(o.english ? { english: String(o.english) } : {}),
       words: [...o.item_ids.map((id) => safe.find((i) => i.id === id)?.name ?? ""), ...(o.to_buy ?? []).map((b: any) => String(b.item ?? ""))].join(" ; ") })),
-      (await sql`select id, title, kind, foods, photo_key from recipes` as unknown as PhotoRecipe[]).filter((r) => !no.has(r.id)), (f) => isBlocked(f, blocked));
+      (await sql`select id, title, kind, foods, photo_key from recipes` as unknown as PhotoRecipe[]).filter((r) => !no.has(r.id)), (f) => isBlocked(f, blocked), true);
     cands.forEach((o, i) => { o.pictured = !!pics[i]; });
   } catch (e) { logError("photo first", e); }
   // If scoring ever fails, the ideas still go out in the model's order (within the time limit).

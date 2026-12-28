@@ -201,7 +201,7 @@ export function RateMeal({ ready, cooking = false, onAnswer }: { ready: boolean;
 function Photo({ meal, px }: { meal: Meal; px: number }) {
   // The same picture as on the ideas screen (27 Dec), never a general one that shows another dish.
   const [failed, setFailed] = useState(0);
-  const tries = dishImages({ title: meal.dish, photo: meal.photo, uses: meal.uses ?? [] }, undefined, "m");
+  const tries = dishImages(meal, "m");
   return <Image source={tries[Math.min(failed, tries.length - 1)]} onError={() => setFailed((n) => n + 1)} resizeMode="cover"
     accessibilityIgnoresInvertColors style={{ width: px, height: px, borderRadius: px / 2 }} />;
 }

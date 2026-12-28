@@ -167,7 +167,7 @@ export default function Cook() {
   if (done) {
     return (
       <ScrollView style={s.page} contentContainerStyle={{ paddingBottom: space(10) }}>
-        <DishPicture dish={dish} height={380} others={d.dishes?.options.map((x) => x.title)} />
+        <DishPicture dish={dish} height={380} />
         <View style={s.finish}>
           <Text style={s.h1} accessibilityRole="header">Enjoy your meal!</Text>
           {done === "asking" && (
@@ -203,7 +203,7 @@ export default function Cook() {
     <View style={s.page}>
       <ScrollView contentContainerStyle={{ paddingBottom: space(6) }}>
         <View style={{ height: 270 }}>
-          <DishPicture dish={dish} height={270} others={d.dishes?.options.map((x) => x.title)} />
+          <DishPicture dish={dish} height={270} />
           <View style={s.shade} pointerEvents="none" />
           <View style={[s.head, { paddingTop: insets.top + space(3) }]}>
             <View style={s.headRow}>

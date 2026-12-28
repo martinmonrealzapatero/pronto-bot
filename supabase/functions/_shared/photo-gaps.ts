@@ -8,7 +8,8 @@ export function gapsOf(ideas: PhotoIdea[], photos: (string | null)[], book: Phot
   if (!book.length) return [];
   const out = new Map<string, PhotoNeed>();
   ideas.forEach((idea, i) => {
-    const got = photos[i] ?? dishPhotos([idea], book)[0];
+    if (photos[i] && exact(idea, photos[i]!)) return;
+    const got = dishPhotos([idea], book, undefined, true)[0]; // not the closest one (near): that is only shown until the right one exists
     if (got && exact(idea, got)) return; // an honest but plainer photo is shown, and a better one still asked for
     const need = photoNeed(idea);
     if (need) out.set(need.key, need);
