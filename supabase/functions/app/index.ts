@@ -510,8 +510,8 @@ Deno.serve(async (req) => {
       case "say": {
         const text = String(body.text ?? "").trim().slice(0, 2000);
         if (!text) return json({ feed: [] });
-        // A notification only if they've left the Pronto chat by the time the answer comes (17 Dec).
-        const { newIds } = await withPush({ kind: "answer" }, () => run({ message: { message_id: 0, date: 0, from, chat: chatRef, text } }));
+        // A notification only if they've left the chat (or the Kitchen, when they asked there) by the time the answer comes (17 Dec).
+        const { newIds } = await withPush({ kind: "answer", ...(body.where === "fridge" ? { seenOn: "fridge" } : {}) }, () => run({ message: { message_id: 0, date: 0, from, chat: chatRef, text } }));
         return reply(newIds);
       }
 
@@ -606,11 +606,12 @@ Deno.serve(async (req) => {
         const tz = p.time_zone ?? "Europe/Rome";
         const ask = body.ask && typeof body.ask === "object" ? body.ask as Record<string, unknown> : null;
         let newIds: number[] = [];
+        let foodTip: string | null = null;
         // The dish of a notification (24 Dec): opening the ideas adds two more to it. Asking
         // Home for anything for the same meal does too, so the dish they came for is there.
         const latest = ask ? await latestSuggestionToday(pid, tz) : null;
         const meal = ask && ["lunch_today", "tonight"].includes(String(ask.when)) ? (ask.when === "lunch_today" ? "lunch" : "dinner") : null;
-        const wantsMore = !!ask && ask.nudge !== true && !!latest && (ask.complete === true || (ask.more !== true && String(ask.mood) === "any" && !!meal));
+        const wantsMore = !!ask && ask.nudge !== true && !ask.food && !!latest && (ask.complete === true || (ask.more !== true && String(ask.mood) === "any" && !!meal));
         const [starter] = wantsMore ? await sql`update suggestions set options = jsonb_set(options, '{0,starter}', 'false')
           where id = ${latest} and options->0->>'starter' = 'true' and jsonb_array_length(options) = 1 and tapped_at is null
             and (${ask!.complete === true} or slot = ${meal ?? "dinner"}) returning id, slot, servings, options` : [];
@@ -633,7 +634,7 @@ Deno.serve(async (req) => {
           const nudge = await pendingNudge(pid, tz);
           if (nudge) {
             const [{ n }] = await sql`select count(*)::int as n from events where participant_id = ${pid} and event = 'app_dishes_asked' and at > now() - interval '1 day'`;
-            if (n >= 10) return json({ error: "That's a lot of ideas for one day. Try again tomorrow, or ask Pronto in the chat." }, 429);
+            if (n >= 10) return json({ error: "That's a lot of ideas for one day. Try again tomorrow." }, 429);
             const [mine] = await sql`update events set props = props || '{"opened": true}'::jsonb where id = ${nudge.id} and not props ? 'opened' returning id`;
             if (mine) {
               const undo = () => sql`update events set props = props - 'opened' where id = ${nudge.id}`;
@@ -645,10 +646,33 @@ Deno.serve(async (req) => {
               } catch (e) { await undo(); throw e; }
             }
           }
+        } else if (ask?.food !== undefined && ask?.food !== null) {
+          // "Cook with this" on a food in the Kitchen (Martin, 28 Dec): dishes with it, on the ideas
+          // screen instead of in the chat. Same allergy and diet filter as every idea.
+          const id = String(ask.food);
+          if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) return json({ error: "food not found" }, 400);
+          const [it] = await sql`select id, name, raw_text, storage from items where id = ${id} and participant_id = ${pid} and status <> 'gone'`;
+          if (!it) return json({ error: "That food isn't in your kitchen any more." }, 404);
+          const word = shortName(it.name).toLowerCase();
+          if (isBlocked(`${it.name} ; ${it.raw_text ?? ""}`, await blocklist(pid))) return json({ error: `You leave out ${word}, so Pronto doesn't cook with it.` }, 422);
+          const [{ n }] = await sql`select count(*)::int as n from events where participant_id = ${pid} and event = 'app_dishes_asked' and at > now() - interval '1 day'`;
+          if (n >= 10) return json({ error: "That's a lot of ideas for one day. Try again tomorrow." }, 429);
+          const when = ["lunch_today", "tonight", "lunch", "tomorrow"].includes(String(ask.when)) ? String(ask.when) : "tonight";
+          await logEvent(pid, "app_dishes_asked", { when, mood: "any", food: true });
+          const out = await inAppRequest(() => sendIdeas(p as any, when === "lunch" || when === "lunch_today" ? "lunch" : "dinner", {
+            // Frozen food is only used when someone asks for it by name, and is then told to defrost first.
+            ...(it.storage === "freezer" ? { request: `What can I cook with the ${word}?` } : { mood: "anything" as const, foods: [id] }),
+            ...(when === "lunch" || when === "tomorrow" ? { tomorrow: true } : {}),
+          }));
+          newIds = out.newIds;
+          if (!out.result) return json({ error: `Pronto couldn't find a dish with the ${word} right now. Try again in a moment.` }, 503);
+          const [made] = await sql`select options from suggestions where id = ${await latestSuggestionToday(pid, tz)}`;
+          if (!((made?.options ?? []) as any[]).some((o) => (o.item_ids ?? []).includes(id))) foodTip = `The ${word} didn't fit these, so here is what else you can cook.`;
+          else if (it.storage === "freezer") foodTip = `The ${word} ${/s$/.test(word) ? "are" : "is"} in your freezer. Not defrosted yet? Put the sealed bag in cold water for about 30 minutes, then cook straight away.`;
         } else if (ask && ask.complete !== true) {
           const [{ n }] = await sql`select count(*)::int as n from events where participant_id = ${pid} and event = 'app_dishes_asked' and at > now() - interval '1 day'`;
           // Cost limit (Martin, 21 Dec): 10 requests a day, new rounds included.
-          if (n >= 10) return json({ error: "That's a lot of ideas for one day. Try again tomorrow, or ask Pronto in the chat." }, 429);
+          if (n >= 10) return json({ error: "That's a lot of ideas for one day. Try again tomorrow." }, 429);
           // lunch_today (Martin, 25 Nov): lunch today; lunch = lunch tomorrow; tomorrow = dinner tomorrow.
           const when = ["lunch_today", "tonight", "lunch", "tomorrow"].includes(String(ask.when)) ? String(ask.when) : "tonight";
           // "3 new ideas" and "Tweak" on the ideas screen (Martin, 21 Dec): more = a new round
@@ -669,7 +693,7 @@ Deno.serve(async (req) => {
           const [{ r }] = more ? await sql`select count(*)::int as r from events where participant_id = ${pid} and event = 'app_dishes_asked'
             and props->>'more' = 'true' and props->>'when' = ${when} and at > now() - interval '12 hours'` : [{ r: -1 }];
           // At most 3 new rounds for one meal (Martin, 21 Dec).
-          if (r >= 3) return json({ error: "That's 3 new rounds for this meal. Pick one of these, or ask Pronto in the chat." }, 429);
+          if (r >= 3) return json({ error: "That's 3 new rounds for this meal. Pick one of these, or ask for another meal on Home." }, 429);
           // Something to leave out was named for these ideas, and the words are gone (the app was closed):
           // new ideas without it could hold just that food. Nothing typed is stored, so ask again (27 Dec).
           const before = more ? await latestSuggestionToday(pid, tz) : null;
@@ -744,7 +768,7 @@ Deno.serve(async (req) => {
           feed: newIds.length ? await feed(pid, newIds) : [],
           // Shown once above the dishes, never stored (feeling.ts).
           nudge: waiting, date_asks,
-          tip: ask && needOf(String(ask.mood) === "custom" ? String(ask.text ?? "") : "") ? T.gentleLead : null,
+          tip: ask && needOf(String(ask.mood) === "custom" ? String(ask.text ?? "") : "") ? T.gentleLead : foodTip,
           dishes: {
             // Only the notification's dish so far: the ideas screen asks for two more when it opens.
             starter: opts.length === 1 && opts[0].starter === true && !s.tapped_option,

@@ -11,11 +11,11 @@ import { useFeed } from "./feed";
 import { Action, T } from "./ui";
 import { color, font, glow, radius, size, space } from "./theme";
 
-// tab: which tab the arrow points at (0 Home, 1 Kitchen, 2 Pronto, 3 Profile).
+// tab: which tab the arrow points at (0 Home, 1 Kitchen, 2 Profile, 3 Report).
 const STEPS = [
   { tab: 1, go: "/fridge", title: "1 · Add a receipt", text: "In Kitchen, tap this button at the top right and take a photo of your supermarket receipt. Pronto fills your kitchen for you.", pill: true },
   { tab: 0, go: "/", title: "2 · What to eat", text: "On Home, say when and how you feel. Pronto shows dishes from your food, with the recipe and a step-by-step mode." },
-  { tab: 2, go: "/pronto", title: "3 · Talk to Pronto", text: "Type or say what you ate, opened or threw away, or ask anything about your food." },
+  { tab: 0, go: "/", title: "3 · Stuck? Ask Pronto", text: "Tap his face at the top right of Home whenever you have a question about your food or the app." },
 ];
 const TAB_BAR = 84; // the floating bar and its margin
 
@@ -50,7 +50,7 @@ export function Tour() {
               setN(n + 1);
             }} />
         </View>
-        <View style={[s.arrow, { left: `${(step.tab + 0.5) * 20}%` }]} />
+        <View style={[s.arrow, { left: `${(step.tab + 0.5) * 25}%` }]} />
       </View>
     </View>
   );

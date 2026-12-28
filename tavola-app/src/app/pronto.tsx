@@ -1,16 +1,17 @@
-// The chat with Pronto (its own tab since the redesign, 21 Nov; Home is now
-// the dishes). Pronto's face is his mascot, a smiling fridge in a chef's hat.
+// The chat with Pronto: help when you're stuck, not the way to do things (Martin,
+// 28 Dec). It has no tab; the app's own screens do the work and this one points
+// to them. Reached from his face on Home and from Profile, Help and feedback.
+// Pronto's face is his mascot, a smiling fridge in a chef's hat.
 // As in the mockup (22 Nov): Pronto at the top, the conversation on light
 // green (Pronto in white, you in green), and any one thing to do next as a
-// card in it. At the bottom: + for a receipt, a box to type, and Send.
-import { newId, track } from "../lib/track";
+// card in it. At the bottom: a box to type, and Send.
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Image, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, ScrollViewInstance, StyleSheet, Text, TextInput, TextInputInstance, View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { FeedItem, SignedOut, supabase } from "../lib/api";
 import { useFeed } from "../lib/feed";
-import { pickPdf, pickPhoto } from "../lib/receipt";
-import { Action, Avatar, Busy, Card, Message, Mine, T, prontoFull, styles, ring, ringRound } from "../lib/ui";
+import { cameFrom } from "../lib/back";
+import { Action, Avatar, Card, Message, Mine, T, Typing, prontoFull, styles, ring, ringRound } from "../lib/ui";
 import { color, font, glow, radius, size, space, urgency } from "../lib/theme";
 import PushPrompt from "../lib/push";
 
@@ -22,13 +23,8 @@ const WAITING: Record<string, string> = {
   declined: "Martin couldn't take you into the pilot this time.",
 };
 
-// Ways to start, from what's in the kitchen (Martin, 29 Nov).
-const ADD = "Add a receipt";
-function startersFor(kitchen: { name: string; days_left: number | null; storage: string; avoid?: boolean }[] | null): string[] {
-  const soon = (kitchen ?? []).filter((i) => !i.avoid && i.storage !== "freezer" && i.days_left !== null && i.days_left >= 0 && i.days_left <= 2)
-    .sort((a, b) => (a.days_left ?? 9) - (b.days_left ?? 9))[0];
-  return ["What can I cook tonight?", ...(soon ? [`Use my ${soon.name.toLowerCase()}`] : []), ADD, "What's in my fridge?"];
-}
+// What people usually come for has its own screen: these go there (Martin, 28 Dec).
+const PLACES: [string, string][] = [["See dish ideas", "/"], ["Open my kitchen", "/fridge"], ["Add a receipt", "/receipt"]];
 
 // Every visit starts with an empty chat (Martin, 29 Nov: old messages
 // overwhelm). The one exception, so nothing gets lost: back within 5 minutes,
@@ -62,7 +58,7 @@ export default function Chat() {
   const chatItems = feed.items.filter((m) => !m.quiet && m.at >= since);
   const older = feed.items.filter((m) => !m.quiet && m.at < since);
   const [text, setText] = useState("");
-  const [adding, setAdding] = useState(false);
+  const [from] = useState(() => cameFrom(["/pronto"]));
   // From a food's details ("Ask Pronto about this"): the message starts with
   // that food, so Pronto knows what it's about; they finish it and tap Send.
   const { about } = useLocalSearchParams<{ about?: string }>();
@@ -98,7 +94,7 @@ export default function Chat() {
       else scroll.current?.scrollToEnd({ animated: true });
       if (chatItems.length) lastSeen.current = chatItems[chatItems.length - 1].id;
     }, 120);
-  }, [count, feed.busy]);
+  }, [count, feed.typing]);
 
   const approved = feed.status === "approved";
   const paused = feed.status === "paused";
@@ -112,7 +108,8 @@ export default function Chat() {
   const setupAsked = started || justNow || chatItems.slice(-3).some((m) => m.buttons.flat().some((b) => /^(tz:|m:|c:|b:|bd:)/.test(b.data ?? "")));
   const firstReceipt = approved && !setup && feed.kitchen !== null && (feed.kitchen ?? []).length === 0;
   const busy = !!feed.busy;
-  const starters = startersFor(feed.kitchen);
+  // Three dots only while Pronto writes an answer, not while the app looks for news.
+  const typing = feed.typing;
 
   function send(t = text) {
     const v = t.trim();
@@ -121,20 +118,6 @@ export default function Chat() {
     touch();
     feed.say(v).then(() => feed.loadKitchen()).catch(() => setText(v));
   }
-  async function add(how: "camera" | "photo" | "pdf") {
-    // Open the picker first, inside the tap: some browsers block a picker
-    // opened after the sheet has closed (UI round 1: "nothing happened").
-    const picking = how === "pdf" ? pickPdf() : pickPhoto(how === "camera");
-    setAdding(false);
-    const file = await picking;
-    if (file) {
-      const job = newId(); const t0 = Date.now();
-      track("receipt_submitted", { job, attempt: "first" });
-      await feed.upload(file.type, file.base64).then((read) => { track("receipt_result_viewed", { job, elapsed_ms: Date.now() - t0, outcome: read ? "ready" : "error" }); return feed.loadKitchen(); })
-        .catch(() => track("receipt_result_viewed", { job, elapsed_ms: Date.now() - t0, outcome: "error" }));
-    }
-  }
-
   // The conversation: Pronto's messages, with what you typed this visit in between.
   const recent = chatItems.slice(-30);
   const thread: ({ kind: "pronto"; m: FeedItem } | { kind: "mine"; text: string; key: number })[] = [];
@@ -152,10 +135,14 @@ export default function Chat() {
         {/* Who you're talking to (mockup, Martin 22 Nov: no number chips here). */}
         <View style={s.header}>
           <View style={[styles.column, s.headerRow]}>
-            <Avatar size={52} />
+            <Pressable accessibilityRole="button" accessibilityLabel="Back" onPress={() => router.navigate(from as any)} hitSlop={6}
+              style={({ pressed, focused }: any) => [s.back, pressed && { opacity: 0.7 }, ringRound(focused)]}>
+              <Text style={s.backText}>←</Text>
+            </Pressable>
+            <Avatar size={46} />
             <View style={{ flex: 1 }}>
               <Text style={s.name}>Pronto</Text>
-              <T kind="small">Your kitchen helper</T>
+              <T kind="small">Here to help</T>
             </View>
             {older.length > 0 && (
               <Pressable accessibilityRole="button" accessibilityLabel="History" accessibilityHint="Earlier conversations with Pronto"
@@ -169,13 +156,13 @@ export default function Chat() {
         </View>
 
         <ScrollView ref={scroll} style={{ flex: 1 }} onScroll={touch} scrollEventThrottle={2000} contentContainerStyle={[styles.column, { paddingTop: space(2), paddingBottom: space(6) }]}>
-          {chatItems.length === 0 && !busy && (
+          {chatItems.length === 0 && !typing && (
             <View style={s.hello}>
               <Image source={prontoFull} style={s.mascot} accessibilityLabel="Pronto, a smiling fridge in a chef's hat" />
               <T kind="title" style={{ textAlign: "center" }}>{older.length > 0 ? "Hi again!" : "Hi, I'm Pronto."}</T>
               <T style={{ textAlign: "center", color: color.muted }}>{older.length > 0
-                ? "Ask what to cook, tell me what you ate or opened, or add a receipt with +."
-                : "I read your supermarket receipts, keep your fridge list, and suggest what to cook from what you already have."}</T>
+                ? "What can I help you with?"
+                : "Stuck, or have a question about your food? Ask me."}</T>
             </View>
           )}
 
@@ -212,28 +199,28 @@ export default function Chat() {
           {firstReceipt && (
             <Card style={{ marginTop: space(6) }}>
               <T kind="heading">Add your first receipt</T>
-              <T>A photo of your latest supermarket receipt, or the PDF. I'll fill your fridge from it and suggest what to cook.</T>
+              <T>A photo or the PDF. It fills your kitchen, and your dish ideas come from it.</T>
               <View style={{ alignItems: "flex-start", marginTop: space(2) }}>
-                <Action kind="strong" label="Add a receipt" onPress={() => setAdding(true)} />
+                <Action kind="strong" label="Add a receipt" onPress={() => router.navigate("/receipt")} />
               </View>
             </Card>
           )}
 
-          {busy && (
+          {typing && (
             <View style={[s.typing]}>
               <Avatar size={28} />
-              <View style={[s.typingBubble, glow.cream]}><Busy label={feed.busy} on="cream" /></View>
+              <View style={[s.typingBubble, glow.cream]}><Typing /></View>
             </View>
           )}
           {!!feed.error && <T style={{ color: color.danger, marginTop: space(3) }}>{feed.error}</T>}
 
-          {/* Ways to start, only before you've said anything this visit: once
+          {/* The screens people may be looking for, only before you've said anything this visit: once
               you're talking they'd push Pronto's answers off the screen. */}
           {approved && !busy && !setup && feed.mine.length === 0 && (
             <View style={s.starters}>
-              {starters.map((q) => (
-                <Pressable key={q} accessibilityRole="button" onPress={() => q === ADD ? setAdding(true) : send(q)} style={({ pressed, focused }: any) => [s.starter, pressed && { backgroundColor: color.leaf }, ring(focused)]}>
-                  <Text style={s.starterText}>{q}</Text>
+              {PLACES.filter(([, to]) => !(firstReceipt && to === "/receipt")).map(([label, to]) => (
+                <Pressable key={to} accessibilityRole="button" onPress={() => router.navigate(to as any)} style={({ pressed, focused }: any) => [s.starter, pressed && { backgroundColor: color.leaf }, ring(focused)]}>
+                  <Text style={s.starterText}>{label}  ›</Text>
                 </Pressable>
               ))}
             </View>
@@ -243,12 +230,8 @@ export default function Chat() {
 
         <View style={s.compose}>
           <View style={[s.pill, glow.cream]}>
-            <Pressable accessibilityRole="button" accessibilityLabel="Add a receipt" disabled={busy}
-              onPress={() => setAdding(true)} style={({ pressed, focused }: any) => [s.round, pressed && { opacity: 0.7 }, ring(focused)]}>
-              <Text style={s.plus}>+</Text>
-            </Pressable>
             <TextInput
-              ref={input} style={s.input} value={text} onChangeText={setText} placeholder="Message Pronto"
+              ref={input} style={s.input} value={text} onChangeText={setText} placeholder="Ask Pronto"
               placeholderTextColor={color.faint} onSubmitEditing={() => send()} returnKeyType="send"
               accessibilityLabel="Message to Pronto" maxLength={2000}
             />
@@ -279,20 +262,6 @@ export default function Chat() {
           </ScrollView>
         </View>
       </Modal>
-
-      <Modal visible={adding} transparent animationType="slide" onRequestClose={() => setAdding(false)}>
-        <Pressable style={s.scrim} onPress={() => setAdding(false)} accessibilityLabel="Close" />
-        <View style={[s.sheet, glow.panel]} accessibilityViewIsModal>
-          <T kind="heading">Add a receipt</T>
-          <T kind="small">The whole receipt, flat and close up, or the PDF from the supermarket's app. Card digits and loyalty numbers are removed from what's kept.</T>
-          <View style={{ gap: space(3), marginTop: space(4) }}>
-            <Action kind="strong" label="Take a photo" onPress={() => add("camera")} />
-            <Action label="Choose a photo" onPress={() => add("photo")} />
-            <Action label="Choose a PDF" onPress={() => add("pdf")} />
-            <Action kind="quiet" label="Cancel" onPress={() => setAdding(false)} />
-          </View>
-        </View>
-      </Modal>
     </KeyboardAvoidingView>
   );
 }
@@ -311,6 +280,8 @@ function byDay(ms: FeedItem[]): [string, FeedItem[]][] {
 }
 
 const s = StyleSheet.create({
+  back: { width: 44, height: 44, marginLeft: -space(2), borderRadius: 22, alignItems: "center", justifyContent: "center" },
+  backText: { fontFamily: font.bodyBold, fontSize: 24, lineHeight: 28, color: color.text },
   historyBtn: { flexDirection: "row", alignItems: "center", gap: 6, minHeight: 44, paddingHorizontal: space(3), borderRadius: 22, backgroundColor: "#F1F6F3" },
   historyIcon: { fontSize: 17, color: color.text },
   historyText: { fontFamily: font.bodyBold, fontSize: size.xs, color: color.text },
@@ -339,7 +310,7 @@ const s = StyleSheet.create({
   plus: { fontFamily: font.bodyBold, fontSize: 22, lineHeight: 24, color: color.text },
   input: {
     flex: 1, fontFamily: font.body, fontSize: size.m, color: color.text, minHeight: 44,
-    paddingHorizontal: space(2), backgroundColor: "transparent", minWidth: 0,
+    paddingHorizontal: space(4), backgroundColor: "transparent", minWidth: 0,
   },
   note: { paddingBottom: 0, marginTop: space(1.5), fontSize: size.xs, color: color.faint, textAlign: "center" },
   scrim: { flex: 1, backgroundColor: "rgba(18,32,26,0.45)" },

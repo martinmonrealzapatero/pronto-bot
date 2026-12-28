@@ -6,7 +6,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { router, useFocusEffect } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Dish, lastAskFor, wordsKept, useDishes } from "../lib/dishes";
+import { Dish, lastAskFor, wordsKept, useDishes, takeCookWith } from "../lib/dishes";
 import { useFeed } from "../lib/feed";
 import { DateWhichCard } from "../lib/DateWhichCard";
 import { takeArrival } from "../lib/arrival";
@@ -63,7 +63,7 @@ export default function Dishes() {
     // The app builds this screen twice while it starts: only the one on show may ask.
     let here = true;
     if (!feed.kitchen) feed.loadKitchen().catch(() => {});
-    d.load().then(() => { if (here && takeArrival() === "ideas" && d.nudgeFoods()?.length) return fromFoods(true); })
+    d.load().then(() => { if (here && (takeCookWith() || (takeArrival() === "ideas" && d.nudgeFoods()?.length))) return fromFoods(true); })
       .catch(() => {}).finally(() => { if (here) setFresh(true); });
     return () => { here = false; setFresh(false); };
   }, []));

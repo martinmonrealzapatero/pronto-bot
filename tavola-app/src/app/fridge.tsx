@@ -14,6 +14,7 @@ import { AllGrid, CheckCard, CheckDoneBar, due, FoodPic, GoneFood, Header, ORDER
 import { streakWaits } from "../lib/Streak";
 import { SwipeCheck, swipeCandidates } from "../lib/SwipeCheck";
 import { FoodSheet } from "../lib/FoodSheet";
+import { cookWith } from "../lib/dishes";
 import { Action, Busy, Message, T, styles, ring, ringRound } from "../lib/ui";
 import { pickDatePhoto } from "../lib/receipt";
 import { color, font, glow, radius, size, space, urgency } from "../lib/theme";
@@ -146,6 +147,7 @@ export default function Fridge() {
     await feed.change(item, what).catch(() => {});
   }
 
+  const lastMsg = () => (feed.items.length ? feed.items[feed.items.length - 1].id : 0);
   const answer = since === null ? undefined : feed.items.filter((m) => m.id > since).slice(-1)[0];
   // Food well past its date is folded under "Probably gone" (26 Dec); the search still finds it.
   const faded = (items ?? []).filter((i) => i.faded);
@@ -302,8 +304,8 @@ export default function Fridge() {
               {results.length === 0 ? (
                 <View style={{ padding: space(4), gap: space(3) }}>
                   <T kind="small">{`No "${query.trim()}" in your kitchen right now.`}</T>
-                  <Action kind="plain" label={`I have ${query.trim().toLowerCase()}: add it`} hint="Tells Pronto in the chat"
-                    onPress={() => { const q = query.trim(); clear(); feed.say(`I also have ${q}`).catch(() => {}); router.navigate("/pronto"); }} />
+                  <Action kind="plain" label={`I have ${query.trim().toLowerCase()}: add it`} hint="Adds it to your kitchen"
+                    onPress={() => { const q = query.trim(); clear(); setSince(lastMsg()); feed.say(`I also have ${q}`, false, "fridge").then(load).catch(() => {}); }} />
                 </View>
               ) : results.map((i, n) => {
                 const c = due(i);
@@ -325,7 +327,7 @@ export default function Fridge() {
             </View>
           )}
 
-          {feed.busy ? <Busy label={feed.busy} /> : null}
+          {feed.busy ? <View style={{ marginTop: checking || checkedAll ? 0 : space(3) }}><Busy label={feed.busy} /></View> : null}
           {!!feed.error && <T style={{ color: color.danger }}>{feed.error}</T>}
 
           {items !== null && all.length === 0 && (
@@ -396,7 +398,7 @@ export default function Fridge() {
             onDate={(d) => { const it = open; feed.setDate(it, d).then(load).catch(() => {}); }}
             onChange={(what) => change(open, what)}
             onCount={(n) => { const it = open; feed.setCount(it, n).then(() => { if (n === 0) setOpen(null); }).catch(() => {}); }}
-            onCook={() => { const n = open.name; setOpen(null); feed.say(`What can I cook with the ${n.toLowerCase()}?`).catch(() => {}); router.navigate("/pronto"); }} />
+            onCook={() => { cookWith(open.id, open.name); setOpen(null); router.navigate("/dishes"); }} />
         )}
       </Modal>
     </View>

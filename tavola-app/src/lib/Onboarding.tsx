@@ -855,7 +855,7 @@ function WhileCooking({ ready, error, onRetry }: { ready: boolean; error: string
         {at === 0 && (
           <View style={[s.card, { gap: 10 }]}>
             <Image source={require("../../assets/pronto-face.png")} style={{ width: 64, height: 64, borderRadius: 18, backgroundColor: C.leaf }} accessibilityIgnoresInvertColors />
-            {["I ate the chicken, the rice is half gone", "Something quick with eggs?", "I'm away this weekend"].map((q) => <View key={q} style={s.saying}><Text style={{ fontFamily: font.body, fontSize: 15, lineHeight: 21, color: "#0B4A30" }}>“{q}”</Text></View>)}
+            {["Can I freeze this soup?", "Is the rice still good?", "What goes well with salmon?"].map((q) => <View key={q} style={s.saying}><Text style={{ fontFamily: font.body, fontSize: 15, lineHeight: 21, color: "#0B4A30" }}>“{q}”</Text></View>)}
           </View>
         )}
         {at === 1 && (
@@ -911,10 +911,10 @@ export function MeetPronto() {
         <View style={{ alignSelf: "center", width: 40, height: 5, borderRadius: 3, backgroundColor: "#E3EAE6" }} />
         <View style={{ flexDirection: "row", gap: 12, alignItems: "center" }}>
           <Image source={require("../../assets/pronto-face.png")} style={{ width: 56, height: 56, borderRadius: 16, backgroundColor: C.leaf }} />
-          <View style={{ flex: 1, gap: 2 }}><Text style={s.cardTitle}>Meet Pronto</Text><Text style={[s.muted, { fontSize: 13.5 }]}>Talk to him like a friend.</Text></View>
+          <View style={{ flex: 1, gap: 2 }}><Text style={s.cardTitle}>Meet Pronto</Text><Text style={[s.muted, { fontSize: 13.5 }]}>Stuck or have a question? Tap his face on Home.</Text></View>
         </View>
         <View style={{ gap: 6 }}>
-          {["I ate the chicken, the rice is half gone", "Something quick with eggs?", "I'm away this weekend"].map((t) => <View key={t} style={s.saying}><Text style={{ fontFamily: font.body, fontSize: 14, color: "#0B4A30" }}>“{t}”</Text></View>)}
+          {["Can I freeze this soup?", "Is the rice still good?", "What goes well with salmon?"].map((t) => <View key={t} style={s.saying}><Text style={{ fontFamily: font.body, fontSize: 14, color: "#0B4A30" }}>“{t}”</Text></View>)}
         </View>
         <View style={{ flexDirection: "row", gap: 10 }}>
           <Pressable accessibilityRole="button" onPress={() => setFirstWin("report", "/dishes")} style={{ flex: 1, height: 52, borderRadius: 999, borderWidth: 1.5, borderColor: "#CBD6D0", alignItems: "center", justifyContent: "center" }}><Text style={{ fontFamily: font.bodyBold, fontSize: 15, color: C.text }}>Got it</Text></Pressable>

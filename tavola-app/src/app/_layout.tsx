@@ -29,11 +29,12 @@ import { DateAsk, WaitDates } from "../lib/WaitDates";
 // dishes; Kitchen holds the food (and Add a receipt); Pronto is the chat;
 // Profile has the streak and settings. Martin, 22 Nov: the bar as in the
 // mockup, a floating white pill with line icons, no emoji. Report is the
-// fifth tab again (Martin, 22 Nov: important for the pilot).
+// tab again (Martin, 22 Nov: important for the pilot). Pronto has no tab since
+// 28 Dec (Martin): he is help, not the way in. He opens from his face on Home
+// and from Profile, Help and feedback.
 const TABS = [
   { href: "/", label: "Home", say: "Home: what to eat", icon: require("../../assets/tabs/home.png") },
   { href: "/fridge", label: "Kitchen", say: "Your kitchen", icon: require("../../assets/tabs/kitchen.png") },
-  { href: "/pronto", label: "Pronto", say: "Chat with Pronto", icon: require("../../assets/tabs/pronto.png") },
   { href: "/profile", label: "Profile", say: "Your profile", icon: require("../../assets/tabs/profile.png") },
   { href: "/report", label: "Report", say: "Report a problem (during the pilot)", icon: require("../../assets/tabs/alert.png") },
 ] as const;

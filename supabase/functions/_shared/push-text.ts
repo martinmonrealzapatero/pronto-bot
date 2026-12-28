@@ -8,6 +8,7 @@ export type Push = {
   body?: string;
   style?: string; // which wording it used (meal-push.ts), to see which ones people open
   url?: string; // the screen it opens, e.g. "/dishes"
+  seenOn?: string; // the screen that shows an answer asked for outside the chat
 };
 // receipt and answer react to something the person just did; the rest are scheduled.
 // signup: a sign-up waiting for Martin (his phone only); joined: Martin let someone in.

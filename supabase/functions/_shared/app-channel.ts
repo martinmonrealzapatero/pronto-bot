@@ -159,7 +159,7 @@ async function notify(pid: string, text: string, p: Push) {
     last_screen_at > now() - interval '2 minutes' as screen_fresh from participants where id = ${pid}`;
   if (!me || inQuietHours(me.tz)) return;
   const screen = REACTIVE_SCREEN[p.kind];
-  if (screen && screen.includes(me.last_screen) && me.screen_fresh) return;
+  if (screen && (screen.includes(me.last_screen) || p.seenOn === me.last_screen) && me.screen_fresh) return;
   const today: any[] = await sql`select props->>'kind' as kind from events where participant_id = ${pid} and event = 'push_sent'
     and (at at time zone ${me.tz})::date = (now() at time zone ${me.tz})::date`;
   if (today.length >= MAX_PUSHES_PER_DAY) return;

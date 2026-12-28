@@ -5,7 +5,8 @@
 import { track } from "./track";
 import { useEffect, useState } from "react";
 import { call, FeedItem } from "./api";
-import { useFeed } from "./feed";
+import { quickStart, useFeed } from "./feed";
+import { nextMeals } from "./next-meals";
 import { Kind, kindsFor } from "./dish-kind";
 import { whyEmpty } from "./why-empty";
 
@@ -31,10 +32,17 @@ export type Dishes = {
   order?: number[]; // dish numbers in screen order, the big photo first
 } | null;
 export type Ask = { when: "lunch_today" | "tonight" | "lunch" | "tomorrow"; mood: "any" | "quick" | "light" | "custom"; text?: string;
-  more?: boolean; chips?: string[]; nudge?: boolean }; // more: "3 new ideas" or "Tweak" on the ideas screen
+  more?: boolean; chips?: string[]; nudge?: boolean; food?: string }; // more: "3 new ideas" or "Tweak" on the ideas screen
 
 // The foods of a notification not opened yet ("Fusilli + tuna"): opening it makes dishes with them.
 let nudge: string[] | null = null;
+// "Cook with this" on a food (Martin, 28 Dec: dishes, not the chat): the ideas screen, once open,
+// makes dishes with that food, on the same path and waiting screen as the notification's foods.
+let cookFood: { id: string; name: string } | null = null;
+let foodWaiting = false;
+export function cookWith(id: string, name: string) { cookFood = { id, name: name.toLowerCase() }; foodWaiting = true; }
+// True once, for the ideas screen, right after "Cook with this".
+export function takeCookWith(): boolean { const w = foodWaiting; foodWaiting = false; return w; }
 let current: Dishes = null;
 let loaded = false;
 const listeners = new Set<() => void>();
@@ -107,11 +115,13 @@ export function useDishes() {
   }, []);
 
   const load = async (ask?: Ask) => {
-    if (ask && !ask.more && !ask.nudge) lastAsk = { ...ask };
+    if (ask && !ask.more && !ask.nudge && !ask.food) lastAsk = { ...ask };
     const words = ask ? String((ask as { text?: string }).text ?? "") : null;
     if (ask) emptyWhy = null;
+    if (!ask && !foodWaiting) cookFood = null; // looking at the dishes again: that request is over
     setError("");
-    setBusy(ask?.nudge && nudge?.length ? `Pronto is finding dishes with your ${nudge.join(" and ")}… about 20 seconds.`
+    setBusy(ask?.food && cookFood ? `Pronto is finding dishes with your ${cookFood.name}… about 20 seconds.`
+      : ask?.nudge && nudge?.length ? `Pronto is finding dishes with your ${nudge.join(" and ")}… about 20 seconds.`
       : ask ? "Pronto is choosing dishes from your kitchen… about 20 seconds." : "");
     try {
       const out = await call<{ dishes: Dishes; feed?: FeedItem[]; tip?: string | null; nudge?: string[] | null; date_asks?: DateWhich[] }>("dishes", ask ? { ask } : {});
@@ -119,6 +129,7 @@ export function useDishes() {
       current = keepPick(out.dishes);
       if (words !== null) sentWords = words;
       nudge = out.nudge ?? null;
+      if (ask?.food) cookFood = null;
       dateAsks = out.date_asks ?? [];
       if (ask) tip = out.tip ?? null;
       loaded = true;
@@ -163,8 +174,10 @@ export function useDishes() {
         emit(); feed.loadKitchen().catch(() => {});
       } catch (e: any) { setError(e?.message ?? "Something went wrong. Try again."); } finally { setBusy(""); }
     },
-    nudgeFoods: () => nudge,
-    openNudge: () => load({ when: "tonight", mood: "any", nudge: true }),
+    nudgeFoods: () => (cookFood ? [cookFood.name] : nudge),
+    openNudge: () => load(cookFood
+      ? { when: nextMeals(feed.settings?.meals ?? quickStart?.meals)[0][0], mood: "any", food: cookFood.id }
+      : { when: "tonight", mood: "any", nudge: true }),
     completing: !!completing,
     completeError,
     complete: () => {
