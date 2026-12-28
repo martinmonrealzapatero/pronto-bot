@@ -772,9 +772,10 @@ function Reveal() {
   return (
     <Screen>
       <Steps at={2} />
+      {items.some((i) => i.example) && <View style={s.demoPill}><Text style={{ fontFamily: font.bodyBold, fontSize: 14, color: "#6B3206" }}>Example kitchen, not your food</Text></View>}
       <View style={{ flexDirection: "row", alignItems: "flex-end", gap: 12, marginTop: 6 }}>
         <Text style={{ fontFamily: font.display, fontSize: 64, lineHeight: 60, color: C.green }}>{items.length}</Text>
-        <Text accessibilityRole="header" style={[s.h1dark, { flex: 1, fontSize: 26, lineHeight: 28 }]}>{items.some((i) => i.example) ? (items.length === 1 ? "example food is" : "example foods are") : items.length === 1 ? "food is" : "foods are"} now in your kitchen</Text>
+        <Text accessibilityRole="header" style={[s.h1dark, { flex: 1, fontSize: 26, lineHeight: 28 }]}>{items.some((i) => i.example) ? "foods to try Tavola with" : `${items.length === 1 ? "food is" : "foods are"} now in your kitchen`}</Text>
       </View>
       <View style={{ flexDirection: "row", gap: 6 }}>
         {strip.slice(0, fits).map((i) => <View key={i.id} style={s.stripPic}><FoodPic item={i} px={48} r={12} /></View>)}
@@ -793,7 +794,7 @@ function Reveal() {
           ))}
         </View>
       )}
-      <Text style={[s.muted, { fontSize: 13, paddingHorizontal: 4 }]}>Dates are estimates. Tap a food to set the real one.</Text>
+      {!items.some((i) => i.example) && <Text style={[s.muted, { fontSize: 13, paddingHorizontal: 4 }]}>Dates are estimates. Tap a food to set the real one.</Text>}
       <View style={{ flexGrow: 1 }} />
       <View accessibilityLiveRegion="polite">{!!(d.busy || d.error) && <Text style={d.busy ? s.todo : [s.error, { textAlign: "center" }]}>{d.busy || d.error}</Text>}</View>
       <Btn kind="green" label={d.busy ? "Finding dishes…" : "What can I cook tonight?"} disabled={!!d.busy} onPress={cook} />
@@ -895,6 +896,7 @@ const s = StyleSheet.create({
   scaleDot: { width: 32, height: 32, borderRadius: 16, borderWidth: 2, borderColor: "#B9C9BF", backgroundColor: C.white, alignItems: "center", justifyContent: "center" },
   scaleText: { fontFamily: font.body, fontSize: 14, color: C.muted },
   helpCard: { backgroundColor: C.forest, borderRadius: 20, padding: 18, gap: 8 },
+  demoPill: { alignSelf: "flex-start", borderRadius: 999, borderWidth: 1.5, borderColor: "#F28C38", backgroundColor: "#FFF4EA", paddingHorizontal: 12, paddingVertical: 6 },
   tryPill: { alignSelf: "center", flexDirection: "row", alignItems: "center", gap: 8, height: 44, paddingHorizontal: 18, borderRadius: 999, borderWidth: 1.5, borderColor: "#CBD6D0", backgroundColor: C.white },
   stripPic: { borderRadius: 14, borderWidth: 2, borderColor: C.white, backgroundColor: C.white, shadowColor: "#0B4A30", shadowOpacity: 0.1, shadowRadius: 8, shadowOffset: { width: 0, height: 2 } },
   soonRow: { flexDirection: "row", alignItems: "center", gap: 10, minHeight: 62, borderTopWidth: 1, borderTopColor: "#EEF3F0", paddingVertical: 6 },

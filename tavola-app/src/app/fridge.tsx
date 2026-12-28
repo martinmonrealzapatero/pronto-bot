@@ -229,7 +229,10 @@ export default function Fridge() {
 
   // Sections with food in them, in kitchen order (every food in its section, past ones too).
   const secGroups = ORDER.map((k) => ({ sec: SECTION[k], items: all.filter((i) => spot(i) === k) })).filter((g) => g.items.length > 0);
-  const checking = !checkHidden && checkList !== null && checkStep < checkList.length ? checkList[checkStep] : null;
+  // Example foods (28 Dec, Martin: it must be plain that this isn't their food): said in the title
+  // and on top, with a clear button; no "still have it?" about food nobody has.
+  const demo = all.some((i) => i.example);
+  const checking = demo ? null : !checkHidden && checkList !== null && checkStep < checkList.length ? checkList[checkStep] : null;
   const soonN = soon.length;
   const answerCheck = (have: boolean) => {
     const it = checking; if (!it) return;
@@ -242,7 +245,7 @@ export default function Fridge() {
   };
   const checkBack = () => { setCheckStep((n) => Math.max(0, n - 1)); setCheckHidden(false); };
   const checkFwd = () => { if (checking && checkAnswers[checking.id] !== undefined) setCheckStep((n) => n + 1); };
-  const checkedAll = !checkHidden && checkList !== null && checkList.length > 0 && checkStep >= checkList.length && !barClosed;
+  const checkedAll = !demo && !checkHidden && checkList !== null && checkList.length > 0 && checkStep >= checkList.length && !barClosed;
   const goneNames = (checkList ?? []).filter((i) => checkAnswers[i.id] === false).map((i) => i.name.toLowerCase());
   const checkSummary = goneNames.length === 0 ? "all still here" : goneNames.length === 1 ? `${goneNames[0]} gone` : `${goneNames.length} gone`;
 
@@ -253,7 +256,7 @@ export default function Fridge() {
         refreshControl={<RefreshControl refreshing={false} onRefresh={load} tintColor={color.mint} />}>
         {/* The Kitchen Martin chose (1 Dec): a photo header with + Receipt and
             search, the quick check over it, then Sections / Use soon / All. */}
-        <Header total={all.length} soonN={soonN} onReceipt={() => router.navigate("/receipt")}>
+        <Header title={demo ? "Example kitchen" : undefined} total={all.length} soonN={soonN} onReceipt={() => router.navigate("/receipt")}>
           <View style={[s.searchBar, { marginBottom: checking || checkedAll ? 64 : space(5) }]}>
             <Text style={s.searchIcon} importantForAccessibility="no">⌕</Text>
             <TextInput value={query} onChangeText={search} placeholder="Search a food" placeholderTextColor="rgba(255,255,255,0.92)"
@@ -280,6 +283,17 @@ export default function Fridge() {
           {checkedAll && (
             <View style={{ marginTop: -50 }}>
               <CheckDoneBar summary={checkSummary} onBack={checkBack} onClose={() => setBarClosed(true)} />
+            </View>
+          )}
+
+          {demo && (
+            <View style={[s.example, glow.panel]}>
+              <Text style={s.exampleTitle}>This isn't your food</Text>
+              <T kind="small" style={{ color: "#6B3206" }}>It's an example to try Tavola with.</T>
+              <Pressable accessibilityRole="button" disabled={!!feed.busy} onPress={() => { feed.exampleKitchen(true).catch(() => {}); }}
+                style={({ pressed, focused }: any) => [s.exampleClear, (pressed || !!feed.busy) && { opacity: 0.8 }, ringRound(focused)]}>
+                <Text style={s.exampleClearText}>Clear example kitchen</Text>
+              </Pressable>
             </View>
           )}
 
@@ -325,13 +339,7 @@ export default function Fridge() {
 
           {all.length > 0 && (
             <View style={{ marginTop: checking || checkedAll ? 0 : space(5), gap: space(4) }}>
-              {all.some((i) => i.example) && (
-                <View style={s.example}>
-                  <T kind="small" style={{ flex: 1, color: "#0B4A30" }}>These are example foods. Your own foods replace them.</T>
-                  <Action kind="plain" label="Clear them" disabled={!!feed.busy} onPress={() => { feed.exampleKitchen(true).catch(() => {}); }} />
-                </View>
-              )}
-              {!checking && !checkedAll && !!checkList && checkStep < checkList.length && (
+              {!demo && !checking && !checkedAll && !!checkList && checkStep < checkList.length && (
                 <Pressable accessibilityRole="button" accessibilityHint="Opens a quick check, one food at a time" onPress={() => { setCheckHidden(false); scroller.current?.scrollTo({ y: 0, animated: true }); }}
                   style={({ pressed, focused }: any) => [s.checkLine, pressed && { opacity: 0.8 }, ring(focused)]}>
                   <Text style={s.checkLineText}>{`Pronto isn't sure about ${checkList.length - checkStep === 1 ? "1 food" : `${checkList.length - checkStep} foods`}`}</Text>
@@ -449,7 +457,10 @@ const s = StyleSheet.create({
   searchBar: { minHeight: 48, borderRadius: 24, paddingLeft: space(4), paddingRight: space(1), flexDirection: "row", alignItems: "center", backgroundColor: "rgba(255,255,255,0.22)" },
   searchIcon: { fontSize: 22, color: "#FFFFFF", marginRight: space(2), marginTop: -2 },
   searchInput: { flex: 1, minHeight: 48, color: "#FFFFFF", fontFamily: font.body, fontSize: size.m, outlineStyle: "none" } as any,
-  example: { flexDirection: "row", alignItems: "center", gap: space(2), backgroundColor: color.leaf, borderRadius: radius.m, paddingVertical: space(2), paddingHorizontal: space(3) },
+  example: { marginTop: space(4), gap: space(1), backgroundColor: color.flameTint, borderRadius: radius.l, borderWidth: 1.5, borderColor: color.flame, padding: space(4) },
+  exampleTitle: { fontFamily: font.bodyBold, fontSize: size.m, color: "#6B3206" },
+  exampleClear: { marginTop: space(2), minHeight: 50, borderRadius: 999, backgroundColor: color.flameText, alignItems: "center", justifyContent: "center", paddingHorizontal: space(4) },
+  exampleClearText: { fontFamily: font.bodyBold, fontSize: 16, color: "#FFFFFF" },
   empty: { alignItems: "center", gap: space(4), paddingVertical: space(10), paddingHorizontal: space(4), borderRadius: radius.xl, backgroundColor: "#F4F8F5" },
   searchClear: { width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center", backgroundColor: "#DDE7E1" },
   searchClearText: { fontFamily: font.bodyBold, fontSize: 15, color: color.text },

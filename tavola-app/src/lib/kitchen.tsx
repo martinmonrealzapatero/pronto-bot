@@ -241,7 +241,7 @@ export function FoodRow({ item, onOpen, sub, line = "rgba(18,32,26,0.08)" }: { i
 }
 
 // ---------- header ----------
-export function Header({ total, soonN, onReceipt, children }: { total: number; soonN: number; onReceipt: () => void; children: React.ReactNode }) {
+export function Header({ title = "My kitchen", total, soonN, onReceipt, children }: { title?: string; total: number; soonN: number; onReceipt: () => void; children: React.ReactNode }) {
   return (
     <View style={s.header}>
       <Image source={HEADER} style={s.fill} resizeMode="cover" accessibilityIgnoresInvertColors />
@@ -249,7 +249,7 @@ export function Header({ total, soonN, onReceipt, children }: { total: number; s
       <View style={s.headerInner}>
         <View style={s.headerTop}>
           <View style={{ flex: 1 }}>
-            <Text style={s.title} accessibilityRole="header">My kitchen</Text>
+            <Text style={s.title} accessibilityRole="header">{title}</Text>
             <Text style={s.titleSub}>{total ? `${foods(total)}${soonN ? ` · ${soonN} to use soon` : ""}` : "Nothing yet"}</Text>
           </View>
           <Pressable accessibilityRole="button" accessibilityLabel="Add a receipt" onPress={onReceipt}
