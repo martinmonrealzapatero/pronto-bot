@@ -837,6 +837,9 @@ export async function blocklist(participantId: string): Promise<Blocklist> {
   const dislikes = (await decrypt(s.dislikes)) ?? "";
   // Typed words count with and without their accents ("jalapeño", "jalapeno").
   words.push(...typed, ...typed.map(plain));
+  // Foods told to Pronto in the chat get their other names too, as typed dislikes do: "red bell
+  // peppers" also means a "Pepper Skillet" (Martin, 28 Dec). This only ever adds words.
+  words.push(...typed.flatMap((w) => dislikeWords(w)));
   // Types of food (type:fish) and typed foods with their other names (dislikes.ts, 24 Dec).
   words.push(...dislikeWords(withoutAllergyWords(dislikes)));
   for (const k of typedAllergies(dislikes)) words.push(...(ALLERGENS[k] ?? []));

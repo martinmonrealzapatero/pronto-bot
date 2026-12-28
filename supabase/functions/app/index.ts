@@ -45,7 +45,7 @@ import { T } from "../_shared/texts.ts";
 import { needOf, needsCare } from "../_shared/feeling.ts";
 import { exportData } from "../_shared/owner.ts";
 import { QUESTIONS, validTaste } from "../_shared/quick-taste.ts";
-import { RANDOM_EVERY_DAYS, randomFood, receiptAsks } from "../_shared/receipt-asks.ts";
+import { fillers, MAX_HAVE, RANDOM_EVERY_DAYS, randomFood, receiptAsks } from "../_shared/receipt-asks.ts";
 import { newCode } from "../_shared/participants.ts";
 import { cookAnswer, cookQuestion } from "../_shared/cook-ask.ts";
 import { decide, isOwnerPid, joinPilot, nameOf, newInvite, people, saveAssessment } from "../_shared/signup-app.ts";
@@ -920,6 +920,10 @@ Deno.serve(async (req) => {
         const random = lately ? null : randomFood(listed, today);
         // Three at most in all, also here.
         const { have, date } = receiptAsks(listed, dates.map((x) => ({ id: String(x.r.id), x })).filter((x) => !today.has(x.id)), today, random);
+        if (forDishes && !have.length && !date.length) {
+          const checked = await sql`select id from items where participant_id = ${pid} and checked_at > now() - make_interval(days => ${LEAVE_ALONE_DAYS})`;
+          have.push(...fillers(listed, new Set([...today, ...checked.map((r) => String(r.id))]), MAX_HAVE));
+        }
         for (const i of have) await logEvent(pid, "have_asked", { id: i.id, ...(i.id === random?.id ? { random: true, of: listed.length, ...await chanceOf(pid, i.id).catch(() => ({})) } : {}) });
         for (const d of date) await logEvent(pid, "date_asked", { id: d.x.r.id, look: d.x.look });
         const foods: Record<string, unknown>[] = [

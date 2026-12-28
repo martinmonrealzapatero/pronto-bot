@@ -67,6 +67,10 @@ export class SignedOut extends Error {}
 // The person left the pilot: everything is deleted and the account is closed.
 export class Left extends Error {}
 
+// The request never got an answer: no connection, or the phone paused the app. Safari's own words
+// for it ("Load failed") used to reach the screen (Martin, 28 Dec).
+export class Offline extends Error {}
+
 export async function call<T>(action: string, body: Record<string, unknown> = {}): Promise<T> {
   const headers: Record<string, string> = { "content-type": "application/json" };
   if (DEV_USER) headers["x-dev-user"] = DEV_USER;
@@ -76,7 +80,8 @@ export async function call<T>(action: string, body: Record<string, unknown> = {}
     headers.authorization = `Bearer ${data.session.access_token}`;
     headers.apikey = KEY;
   }
-  const res = await fetch(APP_URL, { method: "POST", headers, body: JSON.stringify({ action, ...body }) });
+  const res = await fetch(APP_URL, { method: "POST", headers, body: JSON.stringify({ action, ...body }) })
+    .catch(() => { throw new Offline("The connection dropped. Check it and try again."); });
   if (res.status === 401) throw new SignedOut();
   if (res.status === 410) throw new Left();
   const out = await res.json().catch(() => ({}));

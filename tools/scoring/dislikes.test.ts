@@ -31,6 +31,8 @@ none("funghi", "typed funghi", key("mushroom"));
 none("blue cheese", "typed blue cheese", key("gorgonzola"));
 none("seafood", "typed seafood", key("prawns", "salmon", "squid"));
 none("peppers", "typed peppers", key("bell_pepper"));
+for (const t of ["red bell peppers", "red bell pepper", "I don't eat red bell peppers", "red and green peppers", "capsicum", "peperoni rossi", "peperone rosso", "pimientos"]) none(t, `typed ${t}`, key("bell_pepper"));
+none("button mushrooms", "typed button mushrooms", key("mushroom"));
 none("onions", "typed onions", key("onion"));
 none("olives", "typed olives", key("olives"));
 none("I hate mushrooms", "typed I hate mushrooms", key("mushroom"));
@@ -44,6 +46,11 @@ ok(out("olive oil", "Fry in olive oil"), "olive oil, when they named it, is bloc
 ok(!out("type:pulses", "Green beans with egg"), "pulses don't block green beans");
 ok(out("green beans", "Green beans with egg"), "green beans, when named, are blocked");
 ok(!out("peppers", "Season with salt and pepper, ground black pepper"), "peppers don't block black pepper");
+const bell = "red bell peppers";
+for (const t of ["Mexican-Style Chickpea and Pepper Skillet with Melted Mozzarella", "Tomato, Pepper and Egg Stir-Fry", "Peperoni", "Red peppers", "Uses your pepper and chickpeas", "Add the diced pepper and fry"]) ok(out(bell, t), `red bell peppers block "${t}"`);
+for (const t of ["Pepper", "Salt and pepper", "Season with pepper.", "Finish with lemon, oil and pepper", "Beef with black pepper", "Spaghetti aglio, olio e peperoncino", "A pinch of pepper", "Pepperoni pizza", "Red onion salad", "Pasta with pecorino and pepper", "Red pepper flakes", "Stir in the parmesan and plenty of pepper. Serve."]) ok(!out(bell, t), `red bell peppers don't block "${t}"`);
+{ const lost = R.filter((r) => !r.foods.includes("bell_pepper") && out(bell, text(r)) && !/bell pepper|peppers|red pepper|capsicum|peperonat|ajvar|romesco/i.test(text(r))); ok(!lost.length, `no cookbook dish without peppers is lost ${lost.map((r) => r.title).join(" | ")}`); }
+ok(!out("red and green peppers", "Red onion salad"), "a colour alone blocks nothing");
 ok(!out("eggs", "Roast eggplant"), "eggs don't block eggplant");
 ok(!out("type:seafood", "Oyster mushrooms on toast"), "seafood doesn't block oyster mushrooms");
 ok(!out("butter", "Butternut soup with peanut butter"), "butter doesn't block butternut or peanut butter");

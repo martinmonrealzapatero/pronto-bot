@@ -782,7 +782,7 @@ function Reveal() {
     setCooking(true); setReady(false);
     try { await d.ask({ when: "tonight", mood: "any" }); setReady(true); } catch { /* the reason shows above the button */ }
   }
-  if (cooking) return <WhileCooking ready={ready} error={d.busy ? "" : d.error} onRetry={cook} />;
+  if (cooking) return <WhileCooking ready={ready} error={d.busy || d.asking ? "" : d.error || d.askError} onRetry={cook} />;
   return (
     <Screen>
       <Steps at={2} />

@@ -33,7 +33,9 @@ const goesOff = (o: Dish) =>
 const line = (o: Dish) => [o.english, `${o.minutes} min`].filter(Boolean).join(" · ");
 
 export default function Dishes() {
-  const d = useDishes();
+  const own = useDishes();
+  // Choosing dishes goes on wherever you are in the app, so this screen shows it too.
+  const d = { ...own, busy: own.busy || own.asking, error: own.error || (own.asking ? "" : own.askError) };
   const feed = useFeed();
   // Nothing to cook from: say so, with the two ways to fill the kitchen.
   const bare = feed.kitchen !== null && feed.kitchen.length === 0;

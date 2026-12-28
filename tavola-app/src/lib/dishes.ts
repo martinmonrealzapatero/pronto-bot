@@ -4,7 +4,7 @@
 // records it exactly as before (planned, cooked, ingredients used).
 import { track } from "./track";
 import { useEffect, useState } from "react";
-import { call, FeedItem } from "./api";
+import { call, FeedItem, Offline } from "./api";
 import { useFeed } from "./feed";
 import { Kind, kindsFor } from "./dish-kind";
 import { whyEmpty } from "./why-empty";
@@ -36,6 +36,12 @@ export type Ask = { when: "lunch_today" | "tonight" | "lunch" | "tomorrow"; mood
 // The foods of a notification not opened yet ("Fusilli + tuna"): opening it makes dishes with them.
 let nudge: string[] | null = null;
 let current: Dishes = null;
+// Pronto choosing dishes belongs to the whole app, not to the screen that asked (Martin, 28 Dec):
+// people can look around meanwhile, and a banner at the top says when the dishes are there.
+let asking: { label: string; job: Promise<Dishes> } | null = null;
+let askError = "";
+export type DishNews = "ready" | "none" | "failed" | null;
+let news: DishNews = null;
 let loaded = false;
 const listeners = new Set<() => void>();
 const emit = () => listeners.forEach((l) => l());
@@ -95,6 +101,33 @@ function openRecipe(x: Dish): Promise<Recipe | null> {
   return job;
 }
 
+type Answer = { dishes: Dishes; feed?: FeedItem[]; tip?: string | null; nudge?: string[] | null; date_asks?: DateWhich[] };
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+// Pronto keeps working when the connection drops (a locked phone, another app, a lift), so the new
+// dishes are looked for a while before anyone is told it failed.
+async function askDishes(ask: Ask): Promise<Answer> {
+  const known = loaded, was = current;
+  try { return await call<Answer>("dishes", { ask }); } catch (e) {
+    if (!(e instanceof Offline) || !known) throw e;
+    for (let i = 0; i < 15; i++) {
+      await sleep(4000);
+      const out = await call<Answer>("dishes").catch((x) => { if (x instanceof Offline) return null; throw x; });
+      if (out?.dishes && (out.dishes.id !== was?.id || out.dishes.options.length !== was?.options.length)) return out;
+    }
+    throw e;
+  }
+}
+
+export function useDishNews(): [DishNews, () => void] {
+  const [, setTick] = useState(0);
+  useEffect(() => {
+    const l = () => setTick((t) => t + 1);
+    listeners.add(l);
+    return () => void listeners.delete(l);
+  }, []);
+  return [news, () => { if (news) { news = null; emit(); } }];
+}
+
 export function useDishes() {
   const feed = useFeed();
   const [, setTick] = useState(0);
@@ -106,16 +139,29 @@ export function useDishes() {
     return () => void listeners.delete(l);
   }, []);
 
-  const load = async (ask?: Ask) => {
+  const load = async (ask?: Ask): Promise<Dishes> => {
+    if (!ask) return fetchDishes();
+    if (asking) return asking.job;
+    const label = ask.nudge && nudge?.length ? `Pronto is finding dishes with your ${nudge.join(" and ")}. Look around, you'll hear when they're ready.`
+      : "Pronto is choosing your dishes. Look around, you'll hear when they're ready.";
+    askError = ""; news = null;
+    const job = fetchDishes(ask).then((x) => { news = emptyWhy === null ? "ready" : "none"; return x; },
+      (e: any) => { askError = e?.message ?? "Something went wrong. Try again."; news = "failed"; throw e; })
+      .finally(() => { asking = null; emit(); });
+    asking = { label, job };
+    emit();
+    return job;
+  };
+  const fetchDishes = async (ask?: Ask) => {
     if (ask && !ask.more && !ask.nudge) lastAsk = { ...ask };
     const words = ask ? String((ask as { text?: string }).text ?? "") : null;
     if (ask) emptyWhy = null;
     setError("");
-    setBusy(ask?.nudge && nudge?.length ? `Pronto is finding dishes with your ${nudge.join(" and ")}… about 20 seconds.`
-      : ask ? "Pronto is choosing dishes from your kitchen… about 20 seconds." : "");
+    if (!ask) setBusy("");
     try {
-      const out = await call<{ dishes: Dishes; feed?: FeedItem[]; tip?: string | null; nudge?: string[] | null; date_asks?: DateWhich[] }>("dishes", ask ? { ask } : {});
-      if (ask) emptyWhy = whyEmpty(current, out.dishes, out.feed);
+      const was = current; // what was there when they asked: looking around may reload it meanwhile
+      const out = ask ? await askDishes(ask) : await call<Answer>("dishes");
+      if (ask) emptyWhy = whyEmpty(was, out.dishes, out.feed);
       current = keepPick(out.dishes);
       if (words !== null) sentWords = words;
       nudge = out.nudge ?? null;
@@ -126,10 +172,10 @@ export function useDishes() {
       if (ask) feed.refresh().catch(() => {});
       return out.dishes;
     } catch (e: any) {
-      setError(e?.message ?? "Something went wrong. Try again.");
+      if (!ask) setError(e?.message ?? "Something went wrong. Try again.");
       throw e;
     } finally {
-      setBusy("");
+      if (!ask) setBusy("");
     }
   };
 
@@ -148,6 +194,9 @@ export function useDishes() {
     loaded,
     busy: busy || "",
     error,
+    // Shared by every screen: Pronto choosing dishes, and why that last failed.
+    asking: asking?.label ?? "",
+    askError,
     load,
     ask: (a: Ask) => load(a),
     // From its notification: dishes with the foods it named, or whatever is already there.

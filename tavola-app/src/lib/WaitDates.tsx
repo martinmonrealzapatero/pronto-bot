@@ -28,7 +28,9 @@ export type DateAsk = { id: string; name: string; group: string; icon: string | 
 export async function waitAsks(): Promise<DateAsk[]> {
   const dates = await call<{ foods: DateAsk[] }>("date_asks").catch(() => ({ foods: [] as DateAsk[] }));
   if (dates.foods?.length) return dates.foods;
-  return (await call<{ foods: DateAsk[] }>("receipt_asks", { wait: "dishes" })).foods ?? [];
+  const rest = () => call<{ foods: DateAsk[] }>("receipt_asks", { wait: "dishes" });
+  // One more try after a hiccup: without questions the wait is wasted (Martin, 28 Dec).
+  return (await rest().catch(() => new Promise((r) => setTimeout(r, 2000)).then(rest))).foods ?? [];
 }
 const TAG = { date: "▦  Expiry dates", look: "◉  How it looks", have: "◉  Still there?", taste: "♥  Your taste" };
 const HAVE: LookOption[] = [{ v: "have", label: "Yes, I still have it" }, { v: "finished", label: "No, it's finished" }, { v: "binned", label: "No, I threw it away" }];
@@ -48,7 +50,6 @@ export function WaitDates({ job = "dishes", about, foods, ready, error, note, on
   const [picked, setPicked] = useState<string | null>(null);
   const [look, setLook] = useState<string | null>(null);
   const [saved, setSaved] = useState(0);
-  const [skipped, setSkipped] = useState(false);
   const receipt = job === "receipt";
   const channel = receipt ? "receipt_wait" : "wait_screen";
   const expected = receipt ? 60_000 : 20_000;
@@ -59,7 +60,7 @@ export function WaitDates({ job = "dishes", about, foods, ready, error, note, on
     const id = setInterval(() => setPct(Math.min(95, Math.round(((Date.now() - t0.current) / expected) * 100))), 500);
     return () => clearInterval(id);
   }, []);
-  const done = skipped || i >= foods.length;
+  const done = i >= foods.length;
   const cur = foods[Math.min(i, foods.length - 1)];
   // Pilot measurement: each date question seen, and Skip all.
   useEffect(() => { if (!done && cur) track("kitchen_prompt_viewed", { channel, topic: cur.kind ?? "date", item: cur.id }); }, [cur?.id, done]);
@@ -108,8 +109,8 @@ export function WaitDates({ job = "dishes", about, foods, ready, error, note, on
             <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
               <Text style={[s.loadText, { flexShrink: 1 }]}>{`${receipt ? "Pronto is reading your receipt" : about?.length ? `Pronto is finding dishes with your ${about.join(" and ")}` : "Pronto is cooking up ideas"} · ${pct}%`}</Text>
               {!done && (
-                <Pressable accessibilityRole="button" onPress={() => { foods.slice(i).forEach((f) => track("kitchen_prompt_skipped", { channel, topic: f.kind ?? "date", item: f.id, mode: "skip_all" })); if (receipt) onClose(); else setSkipped(true); }} style={({ focused }: any) => [{ minHeight: 44, justifyContent: "center" }, ring(focused)]}>
-                  <Text style={s.skip}>Just wait</Text>
+                <Pressable accessibilityRole="button" onPress={() => { foods.slice(i).forEach((f) => track("kitchen_prompt_skipped", { channel, topic: f.kind ?? "date", item: f.id, mode: "skip_all" })); onClose(); }} style={({ focused }: any) => [{ minHeight: 44, justifyContent: "center" }, ring(focused)]}>
+                  <Text style={s.skip}>Skip</Text>
                 </Pressable>
               )}
             </View>
@@ -191,9 +192,9 @@ export function WaitDates({ job = "dishes", about, foods, ready, error, note, on
             <View style={s.doneTick}><Text style={s.doneTickText}>✓</Text></View>
             <Text style={s.doneTitle}>{saved === 0 ? "No problem" : allTaste ? "Got it, thanks" : anyLook ? (saved === 1 ? "1 food checked" : `${saved} foods checked`) : saved === 1 ? "1 date saved" : `${saved} dates saved`}</Text>
             <Text style={s.doneLine}>{saved === 0 ? (allTaste ? "Pronto learns your taste as you cook." : "Pronto keeps its guesses for now.") : allTaste ? "Your next dishes will follow your taste." : anyLook ? "Pronto plans with what you told it from now on. It counts for your streak." : "Pronto plans with the real dates from now on. It counts for your streak."}</Text>
-            {receipt && !ready && !error && !note && (
+            {!ready && !error && !note && (
               <Pressable accessibilityRole="button" onPress={onClose} style={({ focused }: any) => [{ minHeight: 44, justifyContent: "center" }, ring(focused)]}>
-                <Text style={s.link}>Back to the app while it reads</Text>
+                <Text style={s.link}>{receipt ? "Back to the app while it reads" : "Look around until they're ready"}</Text>
               </Pressable>
             )}
           </View>

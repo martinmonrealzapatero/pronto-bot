@@ -21,7 +21,7 @@ import { useFirstWin } from "../lib/first-run";
 import { noteScreen } from "../lib/back";
 import { StreakBar, StreakCelebration } from "../lib/Streak";
 import { rateIsOpen } from "../lib/RateMeal";
-import { useCook, timeLeft } from "../lib/dishes";
+import { useCook, useDishNews, timeLeft } from "../lib/dishes";
 import { showReadNote } from "../lib/reading";
 import { DateAsk, WaitDates } from "../lib/WaitDates";
 
@@ -124,6 +124,7 @@ export default function Root() {
         ) : signedIn ? (
           <>
             <View style={{ flex: 1 }}><Slot /></View>
+            <DishNote />
             <ReadNote />
             <ReceiptAsks />
             <CookBar />
@@ -157,8 +158,47 @@ const s = StyleSheet.create({
     flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: space(2), backgroundColor: color.leaf,
     borderRadius: 24, minHeight: 48, paddingHorizontal: space(4), width: "100%", maxWidth: 520, alignSelf: "center",
   },
+  top: { position: "absolute", left: 0, right: 0, zIndex: 50, paddingHorizontal: space(3) },
+  topCard: { flexDirection: "row", alignItems: "center", backgroundColor: color.mint, borderRadius: 28, minHeight: 56, width: "100%", maxWidth: 520, alignSelf: "center" },
+  topMain: { flex: 1, minHeight: 56, flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: space(2), paddingLeft: space(5), borderRadius: 28 },
+  topText: { fontFamily: font.bodyBold, fontSize: 16, color: "#FFFFFF", flexShrink: 1 },
+  topGo: { fontFamily: font.bodyBold, fontSize: 15, color: "#FFFFFF" },
+  topClose: { width: 48, minHeight: 56, alignItems: "center", justifyContent: "center", borderRadius: 28 },
+  topX: { fontFamily: font.body, fontSize: 24, lineHeight: 28, color: "#FFFFFF" },
   noteText: { fontFamily: font.body, fontSize: 15, color: "#0B4A30" },
 });
+
+// "Your dishes are ready", at the top of whatever screen they went to meanwhile (Martin, 28 Dec).
+// Tapping it opens the dishes; seeing the dishes any other way clears it too.
+const DISH_NOTE = {
+  ready: ["Your dishes are ready", "See them  →"], none: ["No new dishes this time", "See why  →"], failed: ["Your dishes didn't come through", "Try again  →"],
+} as const;
+function DishNote() {
+  const feed = useFeed();
+  const path = usePathname();
+  const insets = useSafeAreaInsets();
+  const [news, seen] = useDishNews();
+  // Home says itself what went wrong; the ideas screen shows the dishes.
+  const shown = path === "/dishes" || (path === "/" && news === "failed");
+  useEffect(() => { if (news && shown) seen(); }, [news, shown]);
+  if (!news || shown || feed.tour) return null;
+  const [text, go] = DISH_NOTE[news];
+  return (
+    <View style={[s.top, { top: insets.top + space(2) }]} pointerEvents="box-none" accessibilityLiveRegion="polite">
+      <View style={[s.topCard, glow.tabBar]}>
+        <Pressable accessibilityRole="button" accessibilityLabel={`${text}. ${go.replace(/\W+$/, "")}`}
+          onPress={() => { track("feature_used", { feature: "dishes_banner", result: news }); seen(); router.navigate(news === "failed" ? "/" : "/dishes"); }}
+          style={({ focused }: any) => [s.topMain, ringRound(focused)]}>
+          <Text style={s.topText} numberOfLines={1}>{text}</Text>
+          <Text style={s.topGo}>{go}</Text>
+        </Pressable>
+        <Pressable accessibilityRole="button" accessibilityLabel="Close" onPress={seen} style={({ focused }: any) => [s.topClose, ringRound(focused)]}>
+          <Text style={s.topX}>×</Text>
+        </Pressable>
+      </View>
+    </View>
+  );
+}
 
 // "Your receipt is read": shown on any tab once Pronto has read a receipt the
 // person sent and then left (fix run 29 Nov). Tapping it shows the answer.

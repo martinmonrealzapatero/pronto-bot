@@ -25,6 +25,10 @@ export const TYPES: Record<string, string[]> = {
 };
 export const TICKS = ["spicy", "fish", "seafood", "strong_cheese", "mushrooms", "pulses"];
 
+// "Pepper" alone in a dish name is the vegetable ("Chickpea and Pepper Skillet"), in a method it is
+// usually the spice ("season with salt and pepper"): see namesBellPepper.
+const BELL = "pepper (vegetable)";
+
 // A type typed in words instead of ticked, in English, Italian or Spanish.
 const TYPED: [RegExp, string[]][] = [
   [/^(spicy|hot|piccante|picante)( food| things| dishes)?$/, HOT],
@@ -37,8 +41,11 @@ const TYPED: [RegExp, string[]][] = [
   [/^(cheese|formaggio|queso)s?$/, ["cheese", "formaggi", "mozzarella", "parmigiano", "parmesan", "grana", "ricotta", "mascarpone", "burrat", "stracchino", "scamorz", "provol", "fontina", "asiago", "cheddar",
     "emment", "gouda", "brie", "crescenza", "robiola", "halloumi", ...STRONG_CHEESE]],
   [/^(offal|organs?|organ meats?|frattaglie|liver|fegato)$/, ["liver", "fegat", "kidney pie", "rognon", "tripe", "trippa", "offal", "frattagli", "animell", "sweetbread", "pâté", "paté"]],
-  // Bell peppers, never black pepper.
-  [/^((bell|red|green|yellow|sweet) )?peppers?$|^peperon[ei]$/, ["bell pepper", "peppers", "peperon", "peperonat", "red pepper", "yellow pepper", "roasted pepper", "stuffed pepper"]],
+  // Bell peppers in any colour or language, never black pepper (Martin, 28 Dec: "red bell peppers" blocked nothing).
+  [/^(?:(?:bell|red|green|yellow|orange|sweet|mixed|fresh|raw|cooked|roast(?:ed)?|grilled|big|long) )*peppers?$|^capsicums?$|^peperon[ei](?: \p{L}+)?$|^pimientos?(?: \p{L}+)?$/u,
+    ["bell pepper", "peppers", "peperon", "red pepper", "yellow pepper", "green pepper", "orange pepper", "sweet pepper", "capsicum", "pimiento", "piquillo", "friggitell", "ajvar", "romesco", BELL]],
+  // A dish only says "mushrooms" or "prawns", so naming one sort means the food.
+  [/^(?:button|white|brown|chestnut|cremini|portobello|cup|closed cup) mushrooms?$/, MUSHROOMS],
 ];
 // Names the shop or the cookbook uses that food-keys.ts doesn't list.
 const ALSO: string[][] = [
@@ -54,12 +61,29 @@ const ALSO: string[][] = [
 const NOT_THAT: [string, RegExp][] = [
   ["olive oil", /olive[- ]oil|olio (?:extra ?vergine )?(?:d['’]|di )oliva/g], ["green bean", /(?:green|runner|string|french) beans?/g], ["coffee bean", /(?:coffee|vanilla|cocoa) beans?/g],
   ["bean sprout", /bean ?sprouts?/g], ["butternut", /butternut/g], ["peanut butter", /(?:peanut|almond|nut) butter/g], ["butter bean", /butter ?beans?/g], ["eggplant", /eggplants?/g],
-  ["oyster mushroom", /oyster mushrooms?/g], ["nutmeg", /nutmeg/g], ["coconut milk", /coconut (?:milk|cream)/g], ["ice cream", /ice[- ]cream/g], ["pineapple", /pineapples?/g], ["pepper", /(?:black|white|ground) pepper\b/g],
+  ["oyster mushroom", /oyster mushrooms?/g], ["nutmeg", /nutmeg/g], ["coconut milk", /coconut (?:milk|cream)/g], ["ice cream", /ice[- ]cream/g], ["peperoncin", /pepp?eroncin\w*/g], ["red pepper flakes", /(?:crushed )?red pepper (?:flakes|powder)|crushed red pepper/g], ["pineapple", /pineapples?/g], ["pepper", /(?:black|white|ground) pepper\b/g],
 ];
+
+const SPICE = [
+  /(?:black|white|pink|ground|cracked|cayenne|lemon|sichuan|szechuan|jamaica|aleppo|chill?i|hot|milled) pepper\b/g,
+  /salt(?:,| and| &| \+|\/)? ?(?:freshly |some |a little )*pepper\b/g,
+  /(?:pinch|grind|grinding|twist|crack|plenty|lots|touch|bit|dash|sprinkle|teaspoon|tsp) of pepper\b/g,
+  /\bpepper[- ](?:flakes|powder|jack|mill|to taste|sauce|crust(?:ed)?|gravy)\b/g,
+  /(?:oil|lemon|juice|parmesan|pecorino|grana|butter|vinegar|bay|oregano|thyme|paprika|cumin|nutmeg|herbs),?(?: and| &)? pepper(?=\s*(?:$|,))/g,
+];
+const METHOD = /^(?:then |and )?(?:season|add|finish|serve|taste|toss|stir|mix|sprinkle|top|drizzle|dress|grind|cook|fry|boil|simmer|whisk|beat|rub|pat|heat|put|bring|roast|bake|mash|blend|loosen|check|adjust)\b/;
+export function namesBellPepper(text: string): boolean {
+  return text.toLowerCase().split(/[;\n:|]|[.!?](?:\s|$)/).some((part) => {
+    const t = SPICE.reduce((x, re) => x.replace(re, " "), part).trim();
+    if (!/\bpepper\b/.test(t) || t === "pepper") return false;
+    if (/\bpepper (?:strips?|pieces?|slices?|halves|half|cubes?|rings?)\b|\b(?:sliced|diced|chopped|roasted|grilled|stuffed) pepper\b/.test(t)) return true;
+    return !METHOD.test(t) && t.split(/\s+/).length <= 12;
+  });
+}
 
 const singular = (w: string) => w.length > 4 && /ies$/.test(w) ? w.replace(/ies$/, "y") : /oes$/.test(w) ? w.slice(0, -2)
   : /(sh|ch|x|ss)es$/.test(w) ? w.slice(0, -2) : /[^su]s$/.test(w) && w.length > 3 ? w.slice(0, -1) : w;
-const tidy = (w: string) => w.trim().replace(/^(?:i\s+)?(?:really\s+)?(?:hate|dislike|don['’]?t (?:like|eat)|can['’]?t stand|no|not|any|all|odio|niente)\s+/i, "").replace(/[.!]+$/, "").trim();
+const tidy = (w: string) => w.trim().replace(/^(?:i\s+)?(?:really\s+)?(?:hate|dislike|(?:don['’]?t|do not|won['’]?t|never) (?:like|eat|want)|can['’]?t stand|no|not|any|all|odio|niente)\s+/i, "").replace(/[.!]+$/, "").trim();
 
 // Every word one typed food should block: its singular, and its other names.
 export function wordsFor(typed: string): string[] {
@@ -78,11 +102,13 @@ export function wordsFor(typed: string): string[] {
   return [...out];
 }
 
+const COLOUR = /^(?:red|green|yellow|orange|white|black|brown|purple)$/;
 // The saved text as words for the blocklist, each marked "~" (see blockedByDislike).
 export function dislikeWords(saved: string): string[] {
   const parts = saved.toLowerCase().split(/,|;|\n|\band\b|\be\b/).map((w) => w.trim()).filter(Boolean);
   const out = new Set<string>();
   for (const p of parts) {
+    if (COLOUR.test(p)) continue; // "red and green peppers" was split at "and"
     const m = p.match(/^type:([a-z_]+)$/);
     for (const w of m ? TYPES[m[1]] ?? [] : wordsFor(p)) out.add(`~${w}`);
   }
@@ -92,6 +118,7 @@ export function dislikeWords(saved: string): string[] {
 // Is this text about a food they dislike? Short words match whole, longer ones anywhere.
 export function blockedByDislike(text: string, word: string): boolean {
   const w = word.replace(/^~/, "");
+  if (w === BELL) return namesBellPepper(text);
   let t = ` ${text.toLowerCase()} `;
   for (const [name, re] of NOT_THAT) if (!w.includes(name)) t = t.replace(re, " ");
   if (w.length <= 4) return new RegExp(`[^a-zà-ù]${w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}s?[^a-zà-ù]`).test(t);

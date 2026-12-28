@@ -90,13 +90,17 @@ export default function Home() {
   const own = top ? tries[Math.min(ownFailed?.title === top.title ? ownFailed.n : 0, tries.length - 1)] : null;
   const hero = own ?? HERO;
   const cooking = !!session && session.sid === d.dishes?.id && d.dishes?.outcome !== "cooked";
-  const busy = !!d.busy;
+  const settled = cooking || (ready && !!d.dishes!.chosen);
+  const busy = !!(d.busy || d.asking);
   const custom = mood === "custom";
 
   // While the dishes load, a few pack dates (Martin, 16 Dec): shown only when
   // Pronto has foods whose date is still its guess. Never holds up the dishes.
   const [wait, setWait] = useState<{ foods: DateAsk[]; ready: boolean; error: string } | null>(null);
   const waitOpen = useRef(false);
+  // Gone to another tab before the dishes came: they aren't pulled away, a banner tells them.
+  const here = useRef(true);
+  useEffect(() => { here.current = true; return () => { here.current = false; }; }, []);
   const go = async () => {
     if (busy) return;
     // An empty kitchen has no dishes: straight to the screen that says how to fill it.
@@ -108,11 +112,12 @@ export default function Home() {
     track("dishes_requested", { job, attempt: "first" });
     let over = false; // questions that arrive after the dishes stay away
     waitAsks().then((foods) => {
-      if (!over && foods.length && !waitOpen.current) { waitOpen.current = true; setWait({ foods, ready: false, error: "" }); }
+      if (!over && here.current && foods.length && !waitOpen.current) { waitOpen.current = true; setWait({ foods, ready: false, error: "" }); }
     }).catch(() => {});
     try {
       await d.ask({ when, mood, ...(custom && text.trim() ? { text: text.trim() } : {}) }).finally(() => { over = true; });
       track("dishes_results_viewed", { job, elapsed_ms: Date.now() - t0, outcome: "ready" });
+      if (!here.current) return;
       // No new dishes: straight to the ideas screen, which says why. Never "Your dishes are ready".
       if (nothingNew()) { closeWait(); router.navigate("/dishes"); }
       else if (waitOpen.current) setWait((w) => (w ? { ...w, ready: true } : w));
@@ -173,7 +178,9 @@ export default function Home() {
               style={({ focused }: any) => [ringRound(focused)]}><Avatar size={44} /></Pressable>
           </View>
         </View>
-        {soon.length > 0 && (
+        {/* One thing at a time up here (Martin, 28 Dec): the idea in the photo, or, with no ideas yet,
+            what to use first. Once a dish is chosen its own card below says it all. */}
+        {!top && soon.length > 0 && (
           <Pressable accessibilityRole="button" accessibilityLabel={`Use first: ${soon.map((i) => i.name).join(", ")}. Opens your kitchen.`}
             onPress={() => router.navigate("/fridge")} style={({ focused }: any) => [s.useFirst, ringRound(focused)]}>
             {soon.map((i) => <FoodPic key={i.id} item={i} px={26} r={8} />)}
@@ -181,12 +188,12 @@ export default function Home() {
           </Pressable>
         )}
 
-        {top && (
+        {top && !settled && (
           <Pressable accessibilityRole="button" accessibilityLabel={`${d.dishes?.slot === "lunch" ? "Idea for lunch" : "Tonight's idea"}: ${top.title}, ${top.minutes} minutes. Opens the dishes.`}
             onPress={() => router.navigate("/dishes")} style={({ focused }: any) => [s.dishLabel, ringRound(focused)]}>
             <Text style={s.labelKind}>{d.dishes?.slot === "lunch" ? "IDEA FOR LUNCH" : "TONIGHT'S IDEA"}</Text>
             <Text style={s.labelTitle} numberOfLines={1}>{top.title}</Text>
-            <Text style={s.labelTime}>◷ {top.minutes} min</Text>
+            <Text style={s.labelTime}>◷ {top.minutes} min{d.dishes!.options.length > 1 ? `  ·  See all ${d.dishes!.options.length} ideas  ›` : ""}</Text>
           </Pressable>
         )}
 
@@ -194,12 +201,12 @@ export default function Home() {
           <Text style={s.hello}>{greeting()}{feed.name ? `, ${feed.name}` : ""}</Text>
           <Text style={s.question} accessibilityRole="header">{(lateNight() && LATE_QUESTION[when]) || QUESTION[when]}</Text>
 
-          {ready && !busy && (
+          {settled && !busy && (
             <Pressable accessibilityRole="button" onPress={() => (cooking ? router.navigate({ pathname: "/cook", params: { n: String(session!.n) } }) : router.navigate("/dishes"))}
               style={({ focused }: any) => [s.readyCard, ring(focused)]}>
               <View style={{ flex: 1 }}>
-                <Text style={s.readyTitle}>{cooking ? `Back to cooking · step ${session!.step + 1} of ${session!.steps}` : d.dishes!.chosen ? "Your dish for today" : `${d.dishes!.options.length} ideas ready from your kitchen`}</Text>
-                <Text style={s.readySub} numberOfLines={1}>{d.dishes!.chosen ? d.dishes!.options.find((o) => o.n === d.dishes!.chosen)?.title : d.dishes!.options.map((o) => o.title).join(" · ")}</Text>
+                <Text style={s.readyTitle}>{cooking ? `Back to cooking · step ${session!.step + 1} of ${session!.steps}` : "Your dish for today"}</Text>
+                <Text style={s.readySub} numberOfLines={1}>{cooking ? session!.title : d.dishes!.options.find((o) => o.n === d.dishes!.chosen)?.title}</Text>
               </View>
               <Text style={s.readyArrow}>›</Text>
             </Pressable>
@@ -254,13 +261,13 @@ export default function Home() {
               </View>
             )}
 
-            {busy ? <Busy label={d.busy} on="cream" /> : (
+            {busy ? <Busy label={d.busy || d.asking} on="cream" /> : (
               <Pressable accessibilityRole="button" disabled={custom && !text.trim()} onPress={go}
                 style={({ pressed, focused }: any) => [s.go, (custom && !text.trim()) && { opacity: 0.45 }, pressed && { opacity: 0.85 }, ring(focused)]}>
                 <Text style={s.goText}>{custom ? "Make me a dish" : ready ? "Show me new dishes" : "Show me dishes"}  →</Text>
               </Pressable>
             )}
-            {!!d.error && <T kind="small" style={{ color: color.danger }}>{d.error}</T>}
+            {!busy && !!(d.error || d.askError) && <T kind="small" style={{ color: color.danger }}>{d.error || d.askError}</T>}
             {items.length === 0 && feed.kitchen !== null && (
               <Pressable accessibilityRole="button" accessibilityLabel="Your kitchen is empty. Add your first receipt" onPress={() => router.navigate("/receipt")}
                 style={({ pressed, focused }: any) => [s.emptyLine, pressed && { opacity: 0.8 }, ring(focused)]}>
