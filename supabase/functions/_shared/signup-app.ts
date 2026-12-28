@@ -136,8 +136,11 @@ export async function saveAssessment(pid: string, b: Record<string, any>): Promi
   if (!p || !["approved", "form_received", "waitlisted"].includes(p.status)) return { error: "Join the pilot first." };
   const people = num(b.people, 1, 6, 1);
   const minutes = [15, 30, 45].includes(Number(b.minutes)) ? Number(b.minutes) : 30;
-  const evenings = Array.isArray(b.evenings) ? [...new Set(b.evenings.map(Number).filter((d: number) => d >= 0 && d <= 6))] : [];
-  const lunch = ["home", "take", "out"].includes(b.lunch) ? b.lunch : "out";
+  // Days at home, Monday = 0 (Martin, 28 Dec: lunch by day too; the privacy notice says so).
+  const days = (v: unknown) => (Array.isArray(v) ? [...new Set(v.map(Number).filter((d) => Number.isInteger(d) && d >= 0 && d <= 6))].sort() : []);
+  const evenings = days(b.evenings);
+  const lunches = days(b.lunches);
+  const lunch = lunches.length ? "home" : ["home", "take", "out"].includes(b.lunch) ? b.lunch : "out";
   const cuisines = pick(b.cuisines, CUISINES);
   const diet = DIETS.includes(b.diet) ? b.diet : "everything";
   const allergies = pick(b.allergies, Object.keys(ALLERGENS));
@@ -148,7 +151,7 @@ export async function saveAssessment(pid: string, b: Record<string, any>): Promi
   if ((diet !== "everything" || allergies.length) && !consent) return { error: "Tick the box so Pronto can keep your diet and allergies." };
   const chef = chefType(minutes, cuisines.length);
   const assessment = {
-    people, share: num(b.share, 0, 2, 0), evenings, lunch, feel: num(b.feel, 0, 2, 1),
+    people, share: num(b.share, 0, 2, 0), evenings, lunches, lunch, feel: num(b.feel, 0, 2, 1),
     tools: pick(b.tools, TOOLS), basics: pick(b.basics, BASICS), cuisines, goals: pick(b.goals, GOALS).slice(0, 2),
   };
   const tz = typeof b.tz === "string" && zoneOk(b.tz) ? b.tz : (p.time_zone ?? "Europe/Rome");
@@ -164,7 +167,7 @@ export async function saveAssessment(pid: string, b: Record<string, any>): Promi
     dislikes = ${await encrypt(dislikes || null)}
     where participant_id = ${pid}`;
   await logEvent(pid, "assessment_done", {
-    people, minutes, evenings: evenings.length, lunch, cuisines: cuisines.length, diet_set: diet !== "everything",
+    people, minutes, evenings: evenings.length, lunches: lunches.length, lunch, cuisines: cuisines.length, diet_set: diet !== "everything",
     allergies: allergies.length, dislikes: ticked.length + typed.length, chef: chef.key,
   });
   return { chef };
