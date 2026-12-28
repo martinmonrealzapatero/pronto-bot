@@ -14,6 +14,7 @@ import { DateAsk, waitAsks, WaitDates } from "../lib/WaitDates";
 import { DishPicture } from "../lib/DishPicture";
 import { StillHave } from "../lib/StillHave";
 import { track } from "../lib/track";
+import { cameFrom } from "../lib/back";
 import { Action, Busy, T, ring } from "../lib/ui";
 import { color, font, size, space, web } from "../lib/theme";
 
@@ -97,7 +98,7 @@ export default function Dishes() {
         <View style={[s.band, { height: insets.top + 300 }]} />
         <View style={[s.column, { paddingTop: insets.top + space(3) }]}>
           <View style={s.top}>
-            <Pressable accessibilityRole="button" accessibilityLabel="Back" onPress={() => router.navigate("/")} style={({ focused }: any) => [s.back, ring(focused)]}>
+            <Pressable accessibilityRole="button" accessibilityLabel="Back" onPress={() => router.navigate(cameFrom(["/dishes", "/dish", "/cook", "/receipt"]) as any)} style={({ focused }: any) => [s.back, ring(focused)]}>
               <Text style={s.backText}>←</Text>
             </Pressable>
             <View style={{ flex: 1 }}>

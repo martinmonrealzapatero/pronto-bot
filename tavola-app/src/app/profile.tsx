@@ -13,6 +13,7 @@ import { useFeed } from "../lib/feed";
 import { chefArt, chefInfo } from "../lib/chef-art";
 import { ChefCharacter } from "../lib/ChefCharacter";
 import { startChefQuiz } from "../lib/Onboarding";
+import { closeLayer, forgetLayers, openLayer } from "../lib/back";
 import { ICONS } from "../lib/icons";
 import type { DayState, Week } from "../lib/api";
 import PushPrompt from "../lib/push";
@@ -250,6 +251,9 @@ export default function Profile() {
   const feed = useFeed();
   useEffect(() => { feed.refresh().catch(() => {}); }, []);
   const [section, setSection] = useState<Section | null>(null);
+  // A section is a step of its own: Back, on screen or by swiping, returns to the profile.
+  const openSection = (k: Section) => { setSection(k); openLayer(() => setSection(null)); };
+  useEffect(() => forgetLayers, []);
   const [readMore, setReadMore] = useState(false);
   // Meals cooked and favourites (Martin, 18 November).
   const [meals, setMeals] = useState<{ id: string; dish: string; day: string; favourite: boolean }[]>([]);
@@ -295,7 +299,7 @@ export default function Profile() {
   const st = feed.settings;
   const n = week?.streak ?? 0;
   const days = week?.last_days ?? [];
-  const signOut = () => { clearDraft(); try { localStorage.removeItem("tavola-quickstart"); } catch { /* */ } supabase.auth.signOut().then(() => router.navigate("/pronto")); };
+  const signOut = () => { clearDraft(); try { localStorage.removeItem("tavola-quickstart"); } catch { /* */ } supabase.auth.signOut().catch(() => {}); };
 
   const summary: Record<Section, string> = {
     cooking: st ? `${st.servings} ${st.servings === 1 ? "person" : "people"} · ${st.meals === "dinner_only" ? "dinner" : "lunch and dinner"}${feed.awayUntil ? " · away" : ""}` : "Servings, meals, allergies, away",
@@ -311,7 +315,7 @@ export default function Profile() {
     const title = SECTIONS.find((x) => x.key === section)!.title;
     return (
       <ScrollView style={styles.page} contentContainerStyle={[styles.column, { paddingTop: space(10), paddingBottom: space(10) }]}>
-        <Pressable accessibilityRole="button" accessibilityLabel="Back to your profile" onPress={() => setSection(null)} hitSlop={10}
+        <Pressable accessibilityRole="button" accessibilityLabel="Back to your profile" onPress={closeLayer} hitSlop={10}
           style={({ focused }: any) => [{ alignSelf: "flex-start", paddingVertical: space(1) }, ringRound(focused)]}>
           <Text style={s.back}>‹ Profile</Text>
         </Pressable>
@@ -508,7 +512,7 @@ export default function Profile() {
       <View style={{ marginTop: space(5) }}>
         {feed.owner && <Line title="Pilot people" sub="Requests and invite links · only you see this" onPress={() => router.navigate("/people")} />}
         {SECTIONS.filter((x) => approved || x.key === "account" || x.key === "help").map((x) => (
-          <Line key={x.key} icon={x.icon} title={x.title} sub={summary[x.key]} onPress={() => { track("feature_used", { feature: `${x.key}_opened` }); setSection(x.key); }} />
+          <Line key={x.key} icon={x.icon} title={x.title} sub={summary[x.key]} onPress={() => { track("feature_used", { feature: `${x.key}_opened` }); openSection(x.key); }} />
         ))}
       </View>
 

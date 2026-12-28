@@ -12,6 +12,8 @@ import { currentState, enablePush, needsHomeScreen, State } from "./push";
 import { web } from "./theme";
 import { Btn, C, Ic, IcBox, PATH, Page, Steps, afterFirstRun, firstWin, font, setFirstWin, useFirstWin } from "./first-run";
 import { readAllergies } from "./allergy-words";
+import { closeLayer, openLayer } from "./back";
+import { markBeenHere } from "./reset";
 import { useDishes } from "./dishes";
 import { FoodPic } from "./kitchen";
 import { FoodSheet } from "./FoodSheet";
@@ -81,7 +83,9 @@ let chefNow: Chef | null = null;
 let filling = false;
 const setChef = (c: Chef | null) => { chefNow = c; quizListeners.forEach((f) => f()); };
 const setKitchen = (v: boolean) => { filling = v; quizListeners.forEach((f) => f()); };
-export const startChefQuiz = () => setQuiz(true);
+// It opens over the profile, which stays where it was (Martin, 28 Dec: closing it led to Home).
+export const startChefQuiz = () => { setQuiz(true); openLayer(() => { chefNow = null; setQuiz(false); }); };
+export const useChefQuiz = () => useQuiz();
 function useQuiz() {
   const [, tick] = useState(0);
   useEffect(() => { const f = () => tick((n) => n + 1); quizListeners.add(f); return () => { quizListeners.delete(f); }; }, []);
@@ -97,8 +101,8 @@ export function Onboarding() {
   if (stage === "join") return <Join />;
   if (stage === "assess") {
     return chef
-      ? <ChefPoster chef={chef} approved={feed.status === "approved" && !quiz} onDone={() => { setChef(null); if (quiz) setQuiz(false); else if (feed.status === "approved") { setKitchen(true); feed.refresh().catch(() => {}); } }} />
-      : <Assessment onChef={(c) => setChef(c)} onClose={quiz ? () => setQuiz(false) : undefined} />;
+      ? <ChefPoster chef={chef} approved={feed.status === "approved" && !quiz} onDone={() => { if (quiz) return closeLayer(); setChef(null); if (feed.status === "approved") { setKitchen(true); feed.refresh().catch(() => {}); } }} />
+      : <Assessment onChef={(c) => setChef(c)} onClose={quiz ? closeLayer : undefined} />;
   }
   if (stage === "waiting") return <Waiting />;
   if (stage === "kitchen") return <FillKitchen onDone={() => { setFirstWin("receipt"); setKitchen(false); }} />;
@@ -174,6 +178,7 @@ function Join() {
       const out = await call<{ status: string }>("join", {
         name: name.trim(), country: who.country, invite, consent, measurement: help === true, pain_waste: waste || null, pain_deciding: deciding || null,
       });
+      markBeenHere();
       try { localStorage.removeItem(JOINING); localStorage.removeItem(INVITE); } catch { /* */ }
       // setup: true = the questions are still to do (the server says the same on the next look).
       await feed.patch({ status: out.status, assessed: false, setup: out.status === "approved", name: name.trim(), measurement: help === true });

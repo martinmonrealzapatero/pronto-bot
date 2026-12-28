@@ -398,6 +398,8 @@ Deno.serve(async (req) => {
     // now ("left" once their data is deleted, so the app can say so and stop).
     const reply = async (ids: number[]) => {
       const [now] = await sql`select status from participants where id = ${pid}`;
+      // Just left: their sign-in goes now, so the same email can join again as someone new.
+      if (!now) await processAuthDeletions().catch((e) => logError("auth deletion after leaving", e));
       return json({ status: now?.status ?? "left", feed: now ? await feed(pid, ids) : [], left: now ? undefined : T.leaveDone });
     };
 

@@ -46,6 +46,7 @@ let measurement: boolean | null = null;
 let items: Item[] | null = null;
 // Set when the person has left: Pronto's last words, shown once on a plain page.
 let left = "";
+export const hasLeft = () => !!left;
 // A receipt being read (reading.ts): kept here so leaving the screen loses nothing.
 let reading: Reading = null;
 const listeners = new Set<() => void>();

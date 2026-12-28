@@ -8,6 +8,7 @@ import { router } from "expo-router";
 import { call, uploadReportFile } from "../lib/api";
 import { Attachment, pickMedia } from "../lib/receipt";
 import { Action, Busy, Card, T, styles } from "../lib/ui";
+import { cameFrom, placeName } from "../lib/back";
 import { color, font, radius, size, space } from "../lib/theme";
 
 // The screen they were on before opening this tab (set by the tab bar).
@@ -106,7 +107,7 @@ export default function Report() {
         <T style={{ marginTop: space(3) }}>We have your report. We work on reports overnight, and if it's fixed, Pronto will tell you the next morning.</T>
         {!!note && <T kind="small" style={{ marginTop: space(2), color: color.soon }}>{note}</T>}
         <View style={{ marginTop: space(6), gap: space(3) }}>
-          <Action kind="strong" label="Back to Pronto" onPress={() => { clear(); setState("idle"); router.navigate("/pronto"); }} />
+          <Action kind="strong" label={placeName(cameFrom(["/report"]))} onPress={() => { clear(); setState("idle"); router.navigate(cameFrom(["/report"]) as any); }} />
           <Action kind="quiet" label="Report something else" onPress={() => { clear(); setState("idle"); }} />
         </View>
       </ScrollView>

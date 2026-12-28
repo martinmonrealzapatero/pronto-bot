@@ -12,11 +12,13 @@ import { AtkinsonHyperlegible_400Regular, AtkinsonHyperlegible_700Bold } from "@
 import { call, devMode, supabase } from "../lib/api";
 import { color, font, glow, size, space } from "../lib/theme";
 import SignIn from "../lib/sign-in";
-import { useFeed } from "../lib/feed";
+import { hasLeft, useFeed } from "../lib/feed";
+import { markBeenHere, startOver } from "../lib/reset";
 import { Avatar, T, styles, ringRound } from "../lib/ui";
 import { Tour } from "../lib/Tour";
-import { FirstFoodsWatch, MeetPronto, Onboarding, captureInvite, useOnboarding } from "../lib/Onboarding";
+import { FirstFoodsWatch, MeetPronto, Onboarding, captureInvite, useChefQuiz, useOnboarding } from "../lib/Onboarding";
 import { useFirstWin } from "../lib/first-run";
+import { noteScreen } from "../lib/back";
 import { StreakBar, StreakCelebration } from "../lib/Streak";
 import { rateIsOpen } from "../lib/RateMeal";
 import { useCook, timeLeft } from "../lib/dishes";
@@ -64,12 +66,21 @@ function TabBar() {
 // After "Leave and delete my data": Pronto's confirmation, on a page with
 // nothing else. The sign-in on this device is closed straight away.
 function Goodbye({ text }: { text: string }) {
-  useEffect(() => { if (!devMode) supabase.auth.signOut({ scope: "local" }).catch(() => {}); }, []);
+  useEffect(() => {
+    if (!devMode) supabase.auth.signOut({ scope: "local" }).catch(() => {});
+    // Opened again later (an iPhone keeps the app where it was): the start, as for anyone new.
+    let away = false;
+    const seen = () => { if (document.visibilityState === "hidden") away = true; else if (away) startOver(true); };
+    document.addEventListener("visibilitychange", seen);
+    return () => document.removeEventListener("visibilitychange", seen);
+  }, []);
   return (
     <ScrollView style={styles.page} contentContainerStyle={[styles.column, { paddingTop: space(20) }]}>
       <T kind="hero">Goodbye</T>
       <T style={{ marginTop: space(4) }}>{text}</T>
-      <T kind="small" style={{ marginTop: space(6) }}>You can close this page.</T>
+      <Pressable accessibilityRole="button" onPress={() => startOver(true)} style={({ focused }: any) => [{ marginTop: space(8), alignSelf: "flex-start", minHeight: 48, borderRadius: 999, backgroundColor: color.mint, justifyContent: "center", paddingHorizontal: space(6) }, ringRound(focused)]}>
+        <Text style={{ fontFamily: font.bodyBold, fontSize: 16, color: "#FFFFFF" }}>Join again</Text>
+      </Pressable>
     </ScrollView>
   );
 }
@@ -80,14 +91,25 @@ export default function Root() {
   const [signedIn, setSignedIn] = useState<boolean | null>(devMode ? true : null);
   // First run (23 Dec): join, assessment, chef type, fill your kitchen, or waiting for Martin.
   const onboarding = useOnboarding();
+  // The chef questions opened from the profile lie over the app instead of replacing it.
+  const quiz = useChefQuiz();
   // The last steps of the first run (Meet Pronto, Report) take the place of the old tour.
   const win = useFirstWin();
   useEffect(() => { captureInvite(); }, []);
+  useEffect(() => { if (feed.status === "approved") markBeenHere(); }, [feed.status]);
 
   useEffect(() => {
     if (devMode) return;
     supabase.auth.getSession().then(({ data }) => setSignedIn(!!data.session));
-    const { data } = supabase.auth.onAuthStateChange((_e, session) => setSignedIn(!!session));
+    // Signed out, or another account on this page: start from a clean page, so nothing of the
+    // previous person stays on screen or in memory. After leaving, the goodbye page comes first.
+    let who: string | null = null;
+    const { data } = supabase.auth.onAuthStateChange((_e, session) => {
+      const now = session?.user.id ?? null;
+      if (who && now !== who && !hasLeft()) return startOver(false);
+      who = now ?? who;
+      setSignedIn(!!session);
+    });
     return () => data.subscription.unsubscribe();
   }, []);
 
@@ -97,7 +119,7 @@ export default function Root() {
       <View style={{ flex: 1, backgroundColor: color.night }}>
         {feed.left ? (
           <Goodbye text={feed.left} />
-        ) : signedIn && onboarding ? (
+        ) : signedIn && onboarding && !quiz ? (
           <Onboarding />
         ) : signedIn ? (
           <>
@@ -112,6 +134,7 @@ export default function Root() {
             <MeetPronto />
             <StreakCelebrationGate />
             <Presence />
+            {quiz && <View style={[StyleSheet.absoluteFill, { zIndex: 100, backgroundColor: color.night }]}><Onboarding /></View>}
           </>
         ) : (
           <SignIn />
@@ -215,6 +238,7 @@ function clearNotifications() {
 }
 function Presence() {
   const path = usePathname();
+  useEffect(() => { noteScreen(path); }, [path]);
   useEffect(() => {
     if (typeof document === "undefined") return;
     screenView(screenName(path));

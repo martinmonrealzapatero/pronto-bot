@@ -2,7 +2,8 @@
 // A photo or a PDF: Pronto reads it and asks you to check the list. The file
 // is kept encrypted for at most 48 hours, then deleted.
 import { newId, track } from "../lib/track";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
+import { cameFrom, placeName } from "../lib/back";
 import { ScrollView, View } from "react-native";
 import { router } from "expo-router";
 import { useFeed } from "../lib/feed";
@@ -12,6 +13,7 @@ import { color, space } from "../lib/theme";
 
 export default function Receipt() {
   const feed = useFeed();
+  const [from] = useState(() => cameFrom(["/receipt", "/dish", "/cook"]));
   // The reading is shared by the whole app (reading.ts), so coming back here
   // shows it still going, or its answer.
   const reading = feed.reading;
@@ -49,7 +51,7 @@ export default function Receipt() {
       </View>
       {answers.length > 0 && (
         <View style={{ marginTop: space(6), alignItems: "flex-start" }}>
-          <Action kind="quiet" label="Back to the chat" onPress={() => router.navigate("/pronto")} />
+          <Action kind="quiet" label={placeName(from)} onPress={() => router.navigate(from as any)} />
         </View>
       )}
     </ScrollView>

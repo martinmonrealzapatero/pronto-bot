@@ -7,14 +7,13 @@ import { web } from "./theme";
 import { Btn, C, Ic, IcBox, PATH, font } from "./first-run";
 import { inviteCode, inviteInAddress, rememberJoining } from "./Onboarding";
 import { needsHomeScreen, onHomeScreen } from "./push";
+import { beenHere } from "./reset";
 
 // Where people are from (Martin, 23 Dec: some dishes from home).
 const COUNTRIES = ["Afghanistan", "Albania", "Algeria", "Andorra", "Angola", "Argentina", "Armenia", "Australia", "Austria", "Azerbaijan", "Bahrain", "Bangladesh", "Belarus", "Belgium", "Bolivia", "Bosnia and Herzegovina", "Brazil", "Bulgaria", "Cambodia", "Cameroon", "Canada", "Chile", "China", "Colombia", "Costa Rica", "Croatia", "Cuba", "Cyprus", "Czechia", "Denmark", "Dominican Republic", "Ecuador", "Egypt", "El Salvador", "Estonia", "Ethiopia", "Finland", "France", "Georgia", "Germany", "Ghana", "Greece", "Guatemala", "Honduras", "Hong Kong", "Hungary", "Iceland", "India", "Indonesia", "Iran", "Iraq", "Ireland", "Israel", "Italy", "Ivory Coast", "Jamaica", "Japan", "Jordan", "Kazakhstan", "Kenya", "Kosovo", "Kuwait", "Latvia", "Lebanon", "Libya", "Lithuania", "Luxembourg", "Malaysia", "Malta", "Mexico", "Moldova", "Monaco", "Mongolia", "Montenegro", "Morocco", "Nepal", "Netherlands", "New Zealand", "Nicaragua", "Nigeria", "North Macedonia", "Norway", "Oman", "Pakistan", "Palestine", "Panama", "Paraguay", "Peru", "Philippines", "Poland", "Portugal", "Qatar", "Romania", "Russia", "San Marino", "Saudi Arabia", "Senegal", "Serbia", "Singapore", "Slovakia", "Slovenia", "South Africa", "South Korea", "Spain", "Sri Lanka", "Sweden", "Switzerland", "Syria", "Taiwan", "Thailand", "Tunisia", "Turkey", "Ukraine", "United Arab Emirates", "United Kingdom", "United States", "Uruguay", "Uzbekistan", "Venezuela", "Vietnam", "Yemen"];
 
-// Someone who has signed in on this phone before goes straight to "Welcome back"; opened from the
+// Someone who has joined on this phone before goes straight to "Welcome back"; opened from the
 // Home Screen icon, they have already seen Welcome, so the next step is signing in.
-const BEEN = "tavola-been-here";
-const beenHere = () => { try { return localStorage.getItem(BEEN) === "1"; } catch { return false; } };
 
 export default function SignIn() {
   const [step, setStep] = useState<"welcome" | "install" | "email">(beenHere() || onHomeScreen() ? "email" : "welcome");
@@ -138,19 +137,9 @@ function Email() {
     setBusy(true); setError("");
     const { error } = await supabase.auth.verifyOtp({ email: email.trim(), token, type: "email" });
     setBusy(false);
-    if (error) { setCode(""); return setError("That code didn't match or has expired. Check the latest email."); }
-    try { localStorage.setItem(BEEN, "1"); } catch { /* */ }
+    if (error) { setCode(""); setError("That code didn't match or has expired. Check the latest email."); }
   }
   const type = (v: string) => { const c = v.replace(/\D/g, "").slice(0, DIGITS); setCode(c); if (c.length === DIGITS) checkCode(c); };
-  // An email can't copy anything by itself, so the app takes the copied code in one tap (Martin, 28 Dec).
-  const canPaste = typeof navigator !== "undefined" && !!navigator.clipboard?.readText;
-  async function paste() {
-    let c = "";
-    try { c = (await navigator.clipboard.readText()).replace(/\D/g, ""); } catch { box.current?.focus(); return; }
-    if (c.length < SHORTEST || c.length > DIGITS) return setError("Copy the code from the email first.");
-    setError(""); setCode(c); checkCode(c);
-  }
-
   return (
     <ScrollView style={{ flex: 1, backgroundColor: C.page }} contentContainerStyle={{ flexGrow: 1 }} keyboardShouldPersistTaps="handled">
       <View style={{ position: "absolute", left: 0, right: 0, top: 0, height: sent ? 220 : 200, backgroundColor: C.forest, borderBottomLeftRadius: 36, borderBottomRightRadius: 36 }} />
@@ -183,8 +172,7 @@ function Email() {
                 <TextInput ref={box} autoFocus value={code} onChangeText={type} inputMode="numeric" autoComplete="one-time-code" maxLength={12} accessibilityLabel="Sign-in code"
                   style={[StyleSheet.absoluteFill, { opacity: 0.011, fontSize: 16 } as any]} />
               </View>
-              {busy || code.length >= SHORTEST ? <Btn label={busy ? "Checking…" : "Sign in"} disabled={busy} onPress={() => checkCode(code)} />
-                : canPaste && <Btn kind="green" label="Paste code" onPress={paste} />}
+              {(busy || code.length >= SHORTEST) && <Btn label={busy ? "Checking…" : "Sign in"} disabled={busy} onPress={() => checkCode(code)} />}
               <Btn kind="quiet" label="Send a new code" disabled={busy} onPress={() => { setCode(""); sendCode(); }} style={{ height: 34, backgroundColor: "transparent" }} />
               <Btn kind="quiet" label="Use a different email" onPress={() => { setSent(false); setCode(""); setError(""); }} style={{ height: 34 }} />
             </>
