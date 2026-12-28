@@ -1083,3 +1083,16 @@ need_wrap_chicken_flatbread_greens | form=wrap see=spinach,chicken_breast,flatbr
 need_pasta_short_red_chicken_pasta_prawns | short red form=pasta see=dry_pasta,prawns,chicken_breast
 need_wrap_chicken_flatbread_prawns | form=wrap see=prawns,chicken_breast,flatbread
 need_soup_chicken | form=soup see=chicken_breast
+need_wrap_burger_flatbread_tomato | form=wrap see=flatbread,burger,cherry_tomato
+need_pasta_short_plain_pasta_potato_tuna_tin | short plain form=pasta see=dry_pasta,tuna_tin,potato
+need_pasta_short_red_leaves_mince_pasta | short red form=pasta see=dry_pasta,minced_beef,salad_leaves
+need_eggs_sauce_eggs_tomato | form=eggs_sauce see=cherry_tomato,eggs
+need_filled_ravioli_green_filled_pasta_pesto | ravioli green form=filled see=filled_pasta,pesto
+need_plate_chicken_greens_potato | form=plate see=chicken_breast,spinach,potato
+need_tray_bell_pepper_chicken_potato | form=tray see=chicken_breast,potato,bell_pepper
+need_tray_chicken_courgette_tomato | form=tray see=chicken_breast,courgette,cherry_tomato
+need_bowl_bell_pepper_chicken | form=bowl see=chicken_breast,bell_pepper
+need_wrap_bell_pepper_chicken_rice | form=wrap see=chicken_breast,bell_pepper,rice
+need_bowl_chicken_rice_tomato | form=bowl see=chicken_breast,rice,cherry_tomato
+need_bowl_chicken_greens_rice | form=bowl see=chicken_breast,spinach,rice
+need_plate_chicken_melted_tomato | form=plate see=cherry_tomato,mozzarella,chicken_breast
