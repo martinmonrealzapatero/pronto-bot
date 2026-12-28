@@ -2,7 +2,7 @@
 // sign-in.tsx): Join the pilot (4C) → 8 questions (style A) → chef type (A8 v2) → without an
 // invite, waiting for Martin → receipt → kitchen → first dishes and "Meet Pronto" → Report.
 import { ReactNode, useEffect, useRef, useState } from "react";
-import { Image, Linking, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { Animated, Image, Linking, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { router, usePathname } from "expo-router";
 import { call, Item, supabase } from "./api";
 import { useFeed } from "./feed";
@@ -770,6 +770,8 @@ function Reveal() {
   const feed = useFeed();
   const d = useDishes();
   const [openId, setOpenId] = useState<string | null>(null);
+  const [cooking, setCooking] = useState(false); // asked for dishes: something to learn meanwhile
+  const [ready, setReady] = useState(false);
   const items: Item[] = feed.kitchen ?? [];
   const soon = items.filter((i) => i.storage !== "freezer" && i.days_left !== null && i.days_left >= 0).sort((x, y) => x.days_left! - y.days_left!);
   const strip = [...soon, ...items.filter((i) => !soon.includes(i))];
@@ -777,8 +779,10 @@ function Reveal() {
   const open = items.find((i) => i.id === openId) ?? null;
   const place = (i: Item) => [i.storage === "fridge" ? "Fridge" : i.storage === "counter" ? "Counter" : i.storage === "pantry" ? "Cupboard" : "", i.units != null ? `${i.units} left` : i.packs > 1 ? `${i.packs} packs` : ""].filter(Boolean).join(" · ");
   async function cook() {
-    try { await d.ask({ when: "tonight", mood: "any" }); setFirstWin("dishes"); router.navigate("/dishes"); } catch { /* the reason shows above the button */ }
+    setCooking(true); setReady(false);
+    try { await d.ask({ when: "tonight", mood: "any" }); setReady(true); } catch { /* the reason shows above the button */ }
   }
+  if (cooking) return <WhileCooking ready={ready} error={d.busy ? "" : d.error} onRetry={cook} />;
   return (
     <Screen>
       <Steps at={2} />
@@ -806,9 +810,7 @@ function Reveal() {
       )}
       {!items.some((i) => i.example) && <Text style={[s.muted, { fontSize: 13, paddingHorizontal: 4 }]}>Dates are estimates. Tap a food to set the real one.</Text>}
       <View style={{ flexGrow: 1 }} />
-      <View accessibilityLiveRegion="polite">{!!(d.busy || d.error) && <Text style={d.busy ? s.todo : [s.error, { textAlign: "center" }]}>{d.busy || d.error}</Text>}</View>
-      <Btn kind="green" label={d.busy ? "Finding dishes…" : "What can I cook tonight?"} disabled={!!d.busy} onPress={cook} />
-      {!!d.error && !d.busy && <Btn kind="quiet" label="Go to my kitchen" onPress={() => { setFirstWin("report", "/fridge"); }} />}
+      <Btn kind="green" label="What can I cook tonight?" onPress={cook} />
       <Modal visible={!!open} transparent animationType="slide" onRequestClose={() => setOpenId(null)}>
         <Pressable style={{ flex: 1, backgroundColor: "rgba(0,0,0,0.4)" }} accessibilityLabel="Close" onPress={() => setOpenId(null)} />
         {open && <FoodSheet key={open.id} item={open} busy={!!feed.busy} onClose={() => setOpenId(null)}
@@ -818,6 +820,83 @@ function Reveal() {
           onCook={() => { setOpenId(null); cook(); }} />}
       </Modal>
     </Screen>
+  );
+}
+
+// ---------------------------------------------------------------- 16b. While Pronto picks the first dishes (about 20 s)
+// Three things to learn, at the person's own pace (Martin, 28 Dec). Nothing jumps: when the dishes
+// are there, a notification drops in and the button lights up. It teaches what "Meet Pronto" and
+// Report did, so those don't come again afterwards.
+const calm = () => typeof window !== "undefined" && !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+function WhileCooking({ ready, error, onRetry }: { ready: boolean; error: string; onRetry: () => void }) {
+  const feed = useFeed();
+  const [at, setAt] = useState(0);
+  const bar = useRef(new Animated.Value(0)).current;
+  const drop = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    if (error) return bar.setValue(0);
+    // Usually about 20 seconds; the bar waits near the end if it takes longer.
+    const a = Animated.timing(bar, { toValue: ready ? 1 : 0.92, duration: ready ? 300 : 22_000, useNativeDriver: false });
+    a.start();
+    if (ready) Animated.timing(drop, { toValue: 1, duration: calm() ? 0 : 420, useNativeDriver: false }).start();
+    return () => a.stop();
+  }, [ready, !!error]);
+  const see = () => { feed.tourDone(3).catch(() => {}); setFirstWin("1"); setTimeout(() => router.navigate("/dishes"), 50); };
+  const last = at === 2;
+  return (
+    <View style={{ flex: 1 }}>
+      <Screen>
+        <Steps at={3} />
+        <View style={{ gap: 8, marginTop: 6 }} accessibilityLiveRegion="polite">
+          <Text style={{ fontFamily: font.bodyBold, fontSize: 14, color: C.green }}>{error ? "No dishes yet" : ready ? "Your dishes are ready" : "Pronto is choosing your dishes…"}</Text>
+          <View style={{ height: 6, borderRadius: 3, backgroundColor: "#D5E3DA", overflow: "hidden" }}><Animated.View style={{ height: 6, borderRadius: 3, backgroundColor: C.green, width: bar.interpolate({ inputRange: [0, 1], outputRange: ["0%", "100%"] }) }} /></View>
+        </View>
+        <Text accessibilityRole="header" style={[s.h1dark, { marginTop: 10 }]}>{["Talk to Pronto like a friend", "Cook one step at a time", "Something off? Tell us"][at]}</Text>
+        {at === 0 && (
+          <View style={[s.card, { gap: 10 }]}>
+            <Image source={require("../../assets/pronto-face.png")} style={{ width: 64, height: 64, borderRadius: 18, backgroundColor: C.leaf }} accessibilityIgnoresInvertColors />
+            {["I ate the chicken, the rice is half gone", "Something quick with eggs?", "I'm away this weekend"].map((q) => <View key={q} style={s.saying}><Text style={{ fontFamily: font.body, fontSize: 15, lineHeight: 21, color: "#0B4A30" }}>“{q}”</Text></View>)}
+          </View>
+        )}
+        {at === 1 && (
+          <View style={[s.card, { padding: 0, gap: 0, overflow: "hidden" }]}>
+            <Image source={dish("risotto_milanese")} style={{ width: "100%", height: 170 }} resizeMode="cover" accessibilityIgnoresInvertColors />
+            <View style={{ padding: 16, gap: 10 }}>
+              <Text style={{ fontFamily: font.bodyBold, fontSize: 13, color: C.muted }}>In the pan · low heat</Text>
+              <Text style={s.cardTitle}>Toast the rice</Text>
+              <View style={{ flexDirection: "row", alignItems: "center", gap: 8, alignSelf: "flex-start", borderRadius: 999, backgroundColor: C.forest, paddingVertical: 9, paddingHorizontal: 14 }}><Ic d={PATH.clock} px={18} tone={C.mint} /><Text style={{ fontFamily: font.bodyBold, fontSize: 15, color: C.white }}>2:00</Text></View>
+            </View>
+          </View>
+        )}
+        {at === 2 && (
+          <>
+            <View style={[s.card, { paddingVertical: 6, paddingHorizontal: 16, gap: 0 }]}>
+              {CASES.map(([d, l], i) => <View key={l} style={[s.soonRow, !i && { borderTopWidth: 0 }]}><IcBox d={d} /><Text style={{ flex: 1, fontFamily: font.bodyBold, fontSize: 15, color: C.text }}>{l}</Text></View>)}
+            </View>
+            <Text style={s.lead}>Find <Text style={{ fontFamily: font.bodyBold }}>Report</Text> in the menu. We usually fix it overnight.</Text>
+          </>
+        )}
+        <View style={{ flexGrow: 1 }} />
+        <View style={{ flexDirection: "row", justifyContent: "center" }}>
+          {[0, 1, 2].map((i) => <Pressable key={i} accessibilityRole="button" accessibilityLabel={`Tip ${i + 1} of 3`} accessibilityState={{ selected: at === i }} onPress={() => setAt(i)} style={{ width: 32, height: 32, alignItems: "center", justifyContent: "center" }}><View style={{ width: at === i ? 20 : 8, height: 8, borderRadius: 4, backgroundColor: at === i ? C.green : "#CBD6D0" }} /></Pressable>)}
+        </View>
+        {!!error && <Text style={[s.error, { textAlign: "center" }]}>{error}</Text>}
+        {error ? <><Btn kind="green" label="Try again" onPress={onRetry} /><Btn kind="quiet" label="Go to my kitchen" onPress={() => setFirstWin("report", "/fridge")} /></>
+          : ready ? <Btn kind="green" label="See my dishes" onPress={see} />
+          : <Btn kind="green" label={last ? "Almost ready…" : "Next"} disabled={last} onPress={() => setAt(at + 1)} />}
+      </Screen>
+      {ready && (
+        <Animated.View style={{ position: "absolute", top: 10, left: 12, right: 12, alignItems: "center", opacity: drop, transform: [{ translateY: drop.interpolate({ inputRange: [0, 1], outputRange: [-90, 0] }) }] }}>
+          <Pressable accessibilityRole="button" accessibilityLabel="Your dishes are ready. Tap to see them" onPress={see} style={s.arrived}>
+            <Image source={require("../../assets/pronto-face.png")} style={{ width: 42, height: 42, borderRadius: 11, backgroundColor: C.leaf }} accessibilityIgnoresInvertColors />
+            <View style={{ flex: 1, gap: 2 }}>
+              <View style={{ flexDirection: "row", justifyContent: "space-between" }}><Text style={{ fontFamily: font.bodyBold, fontSize: 15, color: C.text }}>Your dishes are ready</Text><Text style={{ fontFamily: font.body, fontSize: 12, color: C.muted }}>now</Text></View>
+              <Text style={[s.muted, { fontSize: 13.5 }]}>Tap to see them</Text>
+            </View>
+          </Pressable>
+        </Animated.View>
+      )}
+    </View>
   );
 }
 
@@ -912,6 +991,7 @@ const s = StyleSheet.create({
   stripPic: { borderRadius: 14, borderWidth: 2, borderColor: C.white, backgroundColor: C.white, shadowColor: "#0B4A30", shadowOpacity: 0.1, shadowRadius: 8, shadowOffset: { width: 0, height: 2 } },
   soonRow: { flexDirection: "row", alignItems: "center", gap: 10, minHeight: 62, borderTopWidth: 1, borderTopColor: "#EEF3F0", paddingVertical: 6 },
   sheet: { position: "absolute", left: 0, right: 0, bottom: 0, zIndex: 60, backgroundColor: C.white, borderTopLeftRadius: 28, borderTopRightRadius: 28, paddingTop: 10, paddingHorizontal: 20, paddingBottom: 24, shadowColor: "#0B4A30", shadowOpacity: 0.18, shadowRadius: 30, shadowOffset: { width: 0, height: -10 } },
+  arrived: { width: "100%", maxWidth: 496, flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: C.white, borderRadius: 20, paddingVertical: 12, paddingHorizontal: 14, shadowColor: "#0B4A30", shadowOpacity: 0.28, shadowRadius: 24, shadowOffset: { width: 0, height: 8 } },
   saying: { alignSelf: "flex-start", maxWidth: "92%", borderRadius: 16, borderBottomLeftRadius: 4, backgroundColor: C.leaf, paddingVertical: 8, paddingHorizontal: 12 },
   helpPick: { minHeight: 50, borderRadius: 14, borderWidth: 1.5, borderColor: "#4B6B59", flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 14 },
   helpDot: { width: 24, height: 24, borderRadius: 12, borderWidth: 2, borderColor: C.mint, alignItems: "center", justifyContent: "center" },
