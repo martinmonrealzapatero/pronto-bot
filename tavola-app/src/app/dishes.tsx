@@ -71,7 +71,6 @@ export default function Dishes() {
   const list = d.dishes?.options ?? [];
   const order = (d.dishes?.order ?? list.map((o) => o.n)).map((n) => list.find((o) => o.n === n)).filter(Boolean) as Dish[];
   const [hero, ...rest] = order.length ? order : list;
-  const titles = list.map((x) => x.title);
   const day = new Intl.DateTimeFormat("en-GB", { weekday: "long" }).format(new Date());
   const when = d.dishes?.slot === "lunch" ? "Lunch" : "Dinner";
   const open = (o: Dish) => router.navigate({ pathname: "/dish", params: { n: String(o.n) } });
@@ -138,7 +137,7 @@ export default function Dishes() {
             <View style={{ gap: space(3) }}>
               <Pressable accessibilityRole="button" accessibilityLabel={`${badge(hero) ? `${badge(hero)}. ` : ""}${hero.title}, ${line(hero)}. ${goesOff(hero) ?? ""} Opens the dish.`}
                 onPress={() => open(hero)} style={({ focused }: any) => [s.big, web({ boxShadow: "0 16px 36px rgba(11,74,48,0.28)" }), ring(focused)]}>
-                <DishPicture dish={hero} height={330} others={titles} />
+                <DishPicture dish={hero} height={330} />
                 <View style={[StyleSheet.absoluteFill, web({ backgroundImage: SHADE })]} />
                 {d.dishes?.chosen === hero.n ? <Tag text="Your pick" strong /> : badge(hero) && <Tag text={badge(hero)!} dot={hero.role === "use"} />}
                 <View style={s.words}>
@@ -152,7 +151,7 @@ export default function Dishes() {
                 {rest.map((o) => (
                   <Pressable key={o.n} accessibilityRole="button" accessibilityLabel={`${badge(o) ? `${badge(o)}. ` : ""}${o.title}, ${line(o)}. Opens the dish.`}
                     onPress={() => open(o)} style={({ focused }: any) => [s.small, web({ boxShadow: "0 6px 22px rgba(11,74,48,0.12)" }), ring(focused)]}>
-                    <DishPicture dish={o} height={236} others={titles} />
+                    <DishPicture dish={o} height={236} />
                     <View style={[StyleSheet.absoluteFill, web({ backgroundImage: SHADE })]} />
                     {d.dishes?.chosen === o.n ? <Tag text="Your pick" strong small /> : badge(o) && <Tag text={badge(o)!} small leaf={o.role === "new"} />}
                     <View style={[s.words, { left: space(3), right: space(3), bottom: space(3) }]}>

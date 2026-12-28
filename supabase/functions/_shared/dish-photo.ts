@@ -6,7 +6,8 @@
 //  2. otherwise a photo of the same type of dish, on the same base (pasta, rice, bread), the same
 //     pasta shape when the name says one, the same colour of sauce, showing the foods in the name,
 //     and never a meat, fish, egg or base that isn't in the dish. One extra vegetable at most;
-//  3. otherwise null, and the app shows a food that is really in the dish (DishPicture.tsx).
+//  3. otherwise the closest honest dish (near, 28 Dec): the same main food, cooked, with nothing false in it;
+//  4. otherwise null, and the app shows a set table. Never a pile of raw ingredients.
 // The three ideas are matched together, so the best photos go where they fit best.
 // Code only, no model call. Tests: tools/scoring/dish-photo.test.ts.
 import { PHOTO_SEEN, type Seen } from "./photo-seen.ts";
@@ -155,7 +156,7 @@ function typeOf(i: PhotoIdea): string {
   for (const [re, t] of TYPE) if (re.test(i.title)) return t;
   // "Larb gai": the plain English name says what it is.
   if (i.english && !PASTA.test(i.title)) return typeOf({ ...i, title: i.english, english: undefined });
-  if (/tortellini|ravioli|cappelletti|agnolotti/i.test(i.title)) return "filled";
+  if (/tortellini|tortelloni|ravioli|cappelletti|agnolotti|mezzelune/i.test(i.title)) return "filled";
   if (/gnocchi/i.test(i.title)) return "gnocchi";
   if (/noodle|udon|soba/i.test(i.title)) return "noodles";
   if (PASTA.test(i.title)) return "pasta";
@@ -250,7 +251,7 @@ const IN_RED = /tomato sauce|in tomato|passata|cacciator|pizzaiola|puttanesca|ar
 const MASH = /\bmash(?:ed potato(?:es)?)?\b|pure di patate|colcannon|\bchamp\b/i;
 // Short pasta, looked at one by one (28 Dec): twists (fusilli) or tubes (penne, rigatoni). A dish that names its
 // shape goes to a photo of that shape first; the others stay possible, as before.
-const TWISTS = new Set("need_pasta_short_egg_eggs_pasta need_pasta_short_green_chicken_pasta_pesto need_pasta_short_plain_artichoke_bacon_pasta need_pasta_short_plain_artichoke_eggs_pasta need_pasta_short_plain_artichoke_mince_pasta need_pasta_short_plain_artichoke_pasta_prawns need_pasta_short_plain_bacon_broccoli_pasta need_pasta_short_plain_beef_steak_pasta_tomato need_pasta_short_plain_bell_pepper_pasta need_pasta_short_plain_broccoli_chicken_pasta need_pasta_short_plain_broccoli_pasta need_pasta_short_plain_broccoli_pasta_sausage need_pasta_short_plain_courgette_pasta need_pasta_short_plain_greens_mince_pasta need_pasta_short_plain_leek_pasta need_pasta_short_plain_lentils_pasta need_pasta_short_plain_melted_pasta_tomato need_pasta_short_plain_mushroom_pasta need_pasta_short_plain_pasta need_pasta_short_plain_salad_chicken_leaves_pasta_tomato need_pasta_short_plain_salad_chickpeas_crumbled_leaves_pasta need_pasta_short_plain_salad_leaves_melted_pasta_tomato need_pasta_short_plain_salad_leaves_pasta_tomato_tuna_tin need_pasta_short_plain_salad_leaves_pasta_tuna_tin need_pasta_short_red_chicken_pasta_prawns need_pasta_short_red_lentils_pasta need_pasta_short_red_pasta_tuna_tin need_pasta_short_white_chicken_mushroom_pasta".split(" "));
+const TWISTS = new Set("need_pasta_short_egg_eggs_pasta need_pasta_short_green_chicken_pasta_pesto need_pasta_short_plain_artichoke_bacon_pasta need_pasta_short_plain_artichoke_eggs_pasta need_pasta_short_plain_artichoke_mince_pasta need_pasta_short_plain_artichoke_pasta_prawns need_pasta_short_plain_bacon_broccoli_pasta need_pasta_short_plain_beef_steak_pasta_tomato need_pasta_short_plain_bell_pepper_pasta need_pasta_short_plain_broccoli_chicken_pasta need_pasta_short_plain_broccoli_pasta need_pasta_short_plain_broccoli_pasta_sausage need_pasta_short_plain_courgette_pasta need_pasta_short_plain_greens_mince_pasta need_pasta_short_plain_leek_pasta need_pasta_short_plain_lentils_pasta need_pasta_short_plain_melted_pasta_tomato need_pasta_short_plain_mushroom_pasta need_pasta_short_plain_pasta need_pasta_short_plain_salad_chicken_leaves_pasta_tomato need_pasta_short_plain_salad_chickpeas_crumbled_leaves_pasta need_pasta_short_plain_salad_leaves_melted_pasta_tomato need_pasta_short_plain_salad_leaves_pasta_tomato_tuna_tin need_pasta_short_plain_salad_leaves_pasta_tuna_tin need_pasta_short_red_chicken_pasta_prawns need_pasta_short_red_lentils_pasta need_pasta_short_red_pasta_tuna_tin need_pasta_short_white_chicken_mushroom_pasta need_pasta_short_plain_pasta_potato_tuna_tin need_pasta_short_red_leaves_mince_pasta".split(" "));
 const TUBES = new Set("anchovies_pasta_courgette hummus_spinach_pasta pasta_alla_norma pasta_aubergine_lentil_ragu pasta_ceci_rosmarino_spinaci pasta_fredda_green_beans_mozzarella pasta_gorgonzola_walnuts pasta_lentils_tomato pasta_mortadella_pistachio pasta_peppers_tuna_olives pasta_turkey_ragu_carrot pesce_spada_style_tuna_pasta plain_pasta_fish_courgette plain_pasta_pumpkin_turkey radicchio_scamorza_pasta surimi_pasta_courgette_lemon swordfish_aubergine_pasta tofu_tomato_basil_pasta turkey_courgette_pasta_plain need_pasta_short_green_pasta_pesto need_pasta_short_green_pasta_pesto_prawns need_pasta_short_green_salad_leaves_pasta_pesto need_pasta_short_plain_artichoke_pasta need_pasta_short_plain_bacon_eggs_pasta need_pasta_short_plain_bacon_pasta need_pasta_short_plain_cheese_pasta need_pasta_short_plain_chickpeas_pasta need_pasta_short_plain_courgette_pasta_prawns need_pasta_short_plain_mushroom_pasta_sausage need_pasta_short_plain_pasta_peas need_pasta_short_plain_pasta_prawns_tomato need_pasta_short_plain_pasta_pumpkin need_pasta_short_plain_pasta_radicchio need_pasta_short_plain_pasta_salmon need_pasta_short_plain_pasta_tuna_tin need_pasta_short_plain_salad_courgette_leaves_pasta_prawns need_pasta_short_red_beans_pasta need_pasta_short_red_chicken_pasta need_pasta_short_red_pasta_sausage need_pasta_short_white_ham_pasta_peas need_pasta_short_white_mushroom_pasta need_pasta_short_white_pasta_smoked_salmon".split(" "));
 const shapeOf = (key: string) => TWISTS.has(key) ? "twist" : TUBES.has(key) ? "tube" : "";
 const named = (say: string) => /fusilli|casarecc|trofie|gemelli|strozzapreti|cavatappi/i.test(say) ? "twist" : /penne|rigaton|zit[oi]|mezze man|tortiglion|maccheron|macaroni|paccheri|sedani/i.test(say) ? "tube" : "";
@@ -340,22 +341,71 @@ export function exact(i: PhotoIdea, key: string): boolean {
   return x.star.every((f) => see.has(f) || LIGHT.has(f) || (OWN_BASE[x.type] ?? []).includes(f) || f === "sauce" || f === "stock" || f === "tomato" && p.sauce === "red" || f === "crumbled" && p.sauce === "white");
 }
 
+// ---- The closest honest dish (Martin, 28 Dec: raw peppers and courgettes as dish photos "look really crap") ----
+// When no photo passes every rule above, a cooked dish that is the same idea, with the same main food, is shown
+// instead of a raw ingredient. It may leave out a side or a vegetable, and as a last step show one ordinary vegetable more; it may never show a meat, fish, egg, pulse,
+// base or nut that isn't in the dish, a sauce of another colour, or another shape of pasta.
+// Always ranked below an exact photo, and the exact one is still asked for (photo-gaps.ts).
+const NEAR: Record<string, Record<string, number>> = {
+  plate: { plate: 1, tray: 0.9, stir_fry: 0.85 }, tray: { tray: 1, plate: 0.85, stir_fry: 0.7 }, stir_fry: { stir_fry: 1, plate: 0.75, tray: 0.7 }, skewers: { skewers: 1, plate: 0.6, tray: 0.55 }, cutlet: { cutlet: 1, plate: 0.6 },
+  bowl: { bowl: 1, salad: 0.85, plate: 0.8, rice: 0.7, stir_fry: 0.7 }, salad: { salad: 1, bowl: 0.75, plate: 0.5 }, rice: { rice: 1, bowl: 0.6, stir_fry: 0.6 }, hash: { hash: 1, tray: 0.7, plate: 0.6, fried_egg: 0.5 },
+  curry: { curry: 1, legumes: 0.7 }, stew: { stew: 1, legumes: 0.9, eggs_sauce: 0.7 }, legumes: { legumes: 1, stew: 0.9 }, soup: { soup: 1, stew: 0.5 },
+  omelette: { omelette: 1, frittata: 0.9 }, frittata: { frittata: 1, omelette: 0.9 }, rolled: { omelette: 1 }, scramble: { scramble: 1, omelette: 0.5 }, fried_egg: { fried_egg: 1 }, eggs_sauce: { eggs_sauce: 1 },
+  pasta: { pasta: 1 }, filled: { filled: 1 }, gnocchi: { gnocchi: 1 }, noodles: { noodles: 1 }, pasta_bake: { pasta_bake: 1 }, risotto: { risotto: 1 }, pasta_cake: { pasta_cake: 1 },
+  patties: { patties: 1 }, meatballs: { meatballs: 1, patties: 0.5 }, burger: { burger: 1 }, pizza: { pizza: 1 }, flatbread: { flatbread: 1, wrap: 0.8 }, wrap: { wrap: 1, flatbread: 0.8, tacos: 0.7 }, tacos: { tacos: 1, wrap: 0.7 }, quesadilla: { quesadilla: 1 },
+  sandwich: { sandwich: 1, toast: 0.5 }, toast: { toast: 1, sandwich: 0.4 }, pancakes: { pancakes: 1 }, porridge: { porridge: 1 }, gratin: { gratin: 1, tray: 0.6 }, pie: { pie: 1 }, stuffed: { stuffed: 1 }, enchiladas: { enchiladas: 1 }, lettuce_wrap: { lettuce_wrap: 1, salad: 0.5 },
+};
+const SHOWS = new Set(["pasta", "filled_pasta", "gnocchi", "noodle", "pizza_dough", "flatbread", "couscous"]);
+const COMMON_VEG = new Set(["bell_pepper", "courgette", "tomato", "carrot", "peas", "broccoli", "greens", "mushroom", "green_beans", "celery", "cucumber"]);
+export function near(i: PhotoIdea, x: Read, p: Seen): number | null {
+  const say = `${i.title} ; ${i.english ?? ""}`;
+  // "Chicken and cherry tomato skillet" is no type of its own: food from a pan, on a plate.
+  const fits = NEAR[["none", "other"].includes(x.type) && !/crumble|\bmix\b|\bbites?\b/i.test(say) ? "plate" : x.type]?.[p.form];
+  if (!fits || p.only && !new RegExp(p.only, "i").test(say)) return null;
+  const see = [...new Set(p.see.map(fam))].filter((f) => f !== "sauce").map((f) => f === "mince" && x.anyBeef ? "beef_steak" : f);
+  const extra = see.filter((f) => !x.all.has(f));
+  if (extra.some((f) => ANIMAL.has(f) || MAIN.has(f) || BASE.has(f) || PULSE.has(f) || NEVER.has(f) || f === "pesto")) return null;
+  const heavy = extra.filter((f) => !LIGHT.has(f) && !(f === "melted" && HOT.has(p.form) && (x.all.has("cheese") || x.all.has("grated"))));
+  // One ordinary vegetable too many ("fried rice with eggs" with some peas in it): only when nothing cleaner exists.
+  if (heavy.length > 1 || heavy.length && !COMMON_VEG.has(heavy[0]) || extra.length > 2) return null;
+  // What the eye sees first: the colour of the sauce, the shape of the pasta, mash or pieces, hot or cold.
+  if (p.sauce === "red" && !x.red || p.sauce === "white" && !x.white || p.sauce === "green" && !x.green || p.sauce === "egg" && !x.all.has("eggs")) return null;
+  if (IN_RED.test(say) && p.sauce !== "red" && !p.see.some((f) => fam(f) === "sauce") && !(["stew", "stir_fry"].includes(p.form) && see.includes("tomato")) || /carbonara/i.test(say) && p.sauce !== "egg" || /pesto/i.test(say) !== see.includes("pesto")) return null;
+  if (x.shape && p.shape && x.shape !== p.shape) return null;
+  if (x.type === "pasta" && /salad|insalata|\bcold\b/i.test(say) !== !!p.cold) return null;
+  if (p.see.includes("mashed_potato") !== (MASH.test(say) && see.includes("potato"))) return null;
+  if (p.form === "fried_egg" && /boil|poach|bak(?:ed|ing)/i.test(say) || /lasagn/i.test(say) || /fish ?(?:finger|stick)/i.test(say)) return null;
+  if (x.type === "soup" && !!p.smooth !== /cream|vellut|velout|smooth|blend|puree/i.test(say)) return null;
+  // The base in the name is most of the picture: no pasta dish without pasta, no salmon parcels as plain broccoli.
+  if ([...x.star].some((f) => SHOWS.has(f) && !see.includes(f)) && !(OWN_BASE[x.type] ?? []).some((f) => see.includes(f))) return null;
+  // The main food is always there: the meat, fish, egg or tofu of the name; without one, at least half the foods it names.
+  const top = x.star.filter((f) => !LIGHT.has(f) && f !== "sauce" && f !== "stock" && !(f === "tomato" && p.sauce === "red") && !(OWN_BASE[x.type] ?? []).includes(f));
+  const strong = top.filter((f) => ANIMAL.has(f) || MAIN.has(f)), missing = top.filter((f) => !see.includes(f));
+  if (x.odd || (strong.length ? !see.includes(strong[0]) : top.length ? missing.length * 2 > top.length : !see.some((f) => x.all.has(f) && !LIGHT.has(f)))) return null;
+  const score = 50 * fits + 10 * (top.length - missing.length) + 2 * see.filter((f) => x.all.has(f)).length - 6 * missing.length - 12 * missing.filter((f) => ANIMAL.has(f) || PULSE.has(f) || BASE.has(f) || f === top[0]).length - 3 * extra.length;
+  return heavy.length ? Math.max(0.1, Math.min(1, score / 100)) : Math.max(2, Math.min(60, score / 2));
+}
+
 // A photo for each idea shown together, no photo twice, the best total of the set.
 // Photos without a recipe (seen-notes.txt) count too, when they show nothing that isn't in the dish.
 const EXTRA: PhotoRecipe[] = Object.entries(PHOTO_SEEN).filter(([, p]) => p.extra).map(([k, p]) => ({ id: `photo:${k}`, title: "", kind: p.form, foods: p.see, photo_key: k }));
 // avoid: does this person avoid that food? Then a photo showing it is out, even as a sprinkle on top
 // (parmesan on a dish made without it). A food that is itself in the dish was already checked by the meal rules.
-export function dishPhotos(ideas: PhotoIdea[], book: PhotoRecipe[], avoid?: (food: string) => boolean): (string | null)[] {
+// strict: only photos that show everything the name promises (used to choose dishes and to note missing photos).
+export function dishPhotos(ideas: PhotoIdea[], book: PhotoRecipe[], avoid?: (food: string) => boolean, strict = false): (string | null)[] {
   const all = [...book, ...EXTRA], no = new Set(avoid ? [...new Set(all.flatMap((r) => PHOTO_SEEN[r.photo_key]?.see ?? []))].filter((f) => avoid(f.replace(/_/g, " "))) : []);
   const best = ideas.map((i) => {
-    const x = read(i), seen = new Map<string, number>();
+    const x = read(i), seen = new Map<string, number>(), close = new Map<string, number>();
     for (const r of all) {
       const p = PHOTO_SEEN[r.photo_key];
       if (p?.see.some((f) => no.has(f) && (ANIMAL.has(fam(f)) || !x.all.has(fam(f))))) continue;
       const s = p ? fit(i, x, r, p) : null;
       if (s !== null && s > (seen.get(r.photo_key) ?? 0)) seen.set(r.photo_key, s);
+      const n = p && s === null && !strict ? near(i, x, p) : null;
+      if (n !== null) close.set(r.photo_key, n);
     }
-    return [...seen].sort((a, b) => b[1] - a[1]).slice(0, 5);
+    const first = [...seen].sort((a, b) => b[1] - a[1]).slice(0, 5);
+    return [...first, ...[...close].filter(([k]) => !seen.has(k)).sort((a, b) => b[1] - a[1]).slice(0, 6 - first.length)];
   });
   let top = -1, pick: (string | null)[] = ideas.map(() => null);
   const go = (n: number, used: string[], sum: number, now: (string | null)[]) => {

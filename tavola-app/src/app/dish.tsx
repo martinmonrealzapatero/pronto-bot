@@ -90,7 +90,7 @@ export default function DishPage() {
     <View style={s.page}>
       <ScrollView contentContainerStyle={{ paddingBottom: space(canTell || told ? 52 : 36) }}>
         <View>
-          <DishPicture dish={dish} height={360} others={d.dishes?.options.map((x) => x.title)} />
+          <DishPicture dish={dish} height={360} />
           <View style={[StyleSheet.absoluteFill, web({ backgroundImage: "linear-gradient(180deg, rgba(5,28,17,0.4) 0%, rgba(5,28,17,0) 28%, rgba(5,28,17,0) 50%, rgba(5,28,17,0.75) 100%)" })]} />
           <View style={s.heroText}>
             {/* The cuisine on top (Martin, 21 Dec: "what cuisine you're cooking"), the English line under a foreign name. */}

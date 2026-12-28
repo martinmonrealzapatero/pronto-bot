@@ -88,7 +88,7 @@ export default function Home() {
   // The same photo as on the ideas screen (Martin, 26 Dec), in the clear top part of the screen: those
   // photos are square, so filling the whole screen would blow them up.
   const [ownFailed, setOwnFailed] = useState<{ title: string; n: number } | null>(null);
-  const tries = top ? dishImages(top, d.dishes!.options.map((x) => x.title)) : [];
+  const tries = top ? dishImages(top) : [];
   const own = top ? tries[Math.min(ownFailed?.title === top.title ? ownFailed.n : 0, tries.length - 1)] : null;
   const hero = own ?? HERO;
   const cooking = !!session && session.sid === d.dishes?.id && d.dishes?.outcome !== "cooked";
