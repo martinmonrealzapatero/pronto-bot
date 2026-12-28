@@ -346,9 +346,7 @@ function Assessment({ onChef, onClose }: { onChef: (c: { key: string; name: stri
       // Each typed allergy is saved with the word "allergy", so the server blocks it as one; the
       // ones among the 14 EU allergens are sent as those too.
       const typed = [...allergy.words.map((x) => `${x} allergy`), ...a.typed];
-      // The server keeps where they have lunch, not yet which days (that needs the privacy notice first).
-      const { lunches, ...rest } = a;
-      const answers = { ...rest, lunch: lunches.length ? "home" : "out", share: a.share ?? 0, minutes: a.minutes ?? 30, feel: a.feel ?? 1, typed, allergies: allergy.keys, tz };
+      const answers = { ...a, lunch: a.lunches.length ? "home" : "out", share: a.share ?? 0, minutes: a.minutes ?? 30, feel: a.feel ?? 1, typed, allergies: allergy.keys, tz };
       const out = await call<{ chef: { key: string; name: string }; status: string }>("assess", { answers });
       clearDraft();
       onChef(out.chef);
