@@ -35,6 +35,7 @@ import { logError } from "./log.ts";
 import { planFor, planLine, today } from "./plan.ts";
 import { daysUntil, type Plan } from "./plan-core.ts";
 import { freezeButtons } from "./freezer.ts";
+import { canCook, dishFits, kitchenLine, stepsFit, stepsLine, toolsOf } from "./equipment.ts";
 import { baseLines, cuisinesAsked, pickBase, recipeText, skeletonLines, foodLabel, type BaseAsk, type BasePick, type BaseRecipe } from "./base-recipes.ts";
 import { dishPhotos, type PhotoRecipe } from "./dish-photo.ts";
 import { BRIEF, fitsNeed, namesFeeling, needOf, quietReason } from "./feeling.ts";
@@ -305,6 +306,8 @@ export async function sendIdeas(
   // The onboarding answers (24 Dec): cuisines they love, how they feel about cooking, and their goals.
   const answers: Answers & { basics?: string[] } = stored((await sql`select assessment from participants where id = ${p.id}`.catch(() => [] as any[]))[0]?.assessment) ?? {};
   const loved = lovedCuisines(answers.cuisines);
+  // What they cook with (Martin, 28 Dec): a hard rule, like the time. null = they haven't said.
+  const tools = toolsOf(answers);
   // The quick taste answers and "a little spice is fine" (24 Dec): used here in code, never sent to the AI.
   const tastesNow: Tastes = await tastesOf(p.id);
   const mild = await littleHeat(p.id).catch(() => false);
@@ -351,7 +354,7 @@ export async function sendIdeas(
     avoidTitles: [...recent.map((r) => String(r.dish_name)), ...shown, ...(opts.avoid ?? []),
       // A dish they liked may come back after a week; other cooked dishes stay out as before.
       ...week.cooked.filter((t) => !comesBack(taste, { title: t }))],
-    skip: (r) => tasteOut(taste, { title: r.title, base: r.id }),
+    skip: (r) => !canCook(r.needs, tools, servings) || tasteOut(taste, { title: r.title, base: r.id }),
     boost: (r) => (!specific && loved.includes(r.cuisine) ? 2 : 0) + tastePoints(taste, { title: r.title, base: r.id, kind: r.kind, cuisine: r.cuisine, minutes: r.minutes, difficulty: r.difficulty,
       tags: recipeTags(r) }, minutes, lately) / 4 + extraPoints({ title: r.title, kind: r.kind, cuisine: r.cuisine, tags: recipeTags(r) }, r.moods) / 4,
     isOut: (t) => isBlocked(t, blocked) || (refused.length > 0 && mentionsRefused(t, refused)),
@@ -399,6 +402,7 @@ export async function sendIdeas(
       : urgent && !feltNeed ? `Most urgent food: ${safe.indexOf(urgent)}.` : "",
     recent.length ? `Recent dishes: ${recent.map((r) => r.dish_name).join(", ")}.` : "",
     shown.length ? `Ideas already shown recently: ${[...new Set(shown)].join(", ")}.` : "",
+    kitchenLine(tools, servings),
     tastes,
     tasteLines(taste, !specific),
     favourites.length ? `Their favourite dishes: ${favourites.join(", ")}. When their food allows one that isn't a recent dish, make it one of the ideas (at most one per message).` : "",
@@ -445,6 +449,11 @@ export async function sendIdeas(
   const wanted = (os: Option[]) => os.filter((o) => anyDish || isMainDish(o.kind ?? "", safe.filter((i) => o.item_ids.includes(i.id))))
     .filter((o) => !refused.length || !mentionsRefused(o.title, refused))
     .filter((o) => !tasteOut(taste, o))
+    .filter((o) => {
+      const used = safe.filter((i) => o.item_ids.includes(i.id)), base = o.base ? basePicks.find((b) => b.recipe.id === o.base) : undefined;
+      // Built on a cookbook dish they can cook (pickBase): fine as it is, unless its name says oven.
+      return base ? dishFits({ title: "", reason: `${o.title} ; ${o.reason}` }, tools && [...tools, "hob"], servings) : dishFits(o, tools, servings, used.some((i) => i.food_group === "raw_meat"));
+    })
     .filter((o) => !feltNeed || (!namesFeeling(o.title) && fitsNeed(feltNeed, o as any, safe.filter((i) => o.item_ids.includes(i.id)).map((i) => shortName(i.name)))))
     .map((o) => feltNeed ? { ...o, reason: quietReason(o.reason) } : o);
   let options = wanted(checkOptions(first, safe, blocked, urgent, !!opts.allowBuying));
@@ -1212,7 +1221,7 @@ const RECIPE_SCHEMA = {
             items: {
               type: "object",
               properties: {
-                place: { type: "string", enum: ["pan", "pot", "oven", "tray", "bowl", "board", "grill", "blender", "plate", "none"] },
+                place: { type: "string", enum: ["pan", "pot", "oven", "air_fryer", "microwave", "tray", "bowl", "board", "grill", "blender", "plate", "none"] },
                 heat: { type: "string", enum: ["off", "low", "medium", "high", "oven"] },
                 text: { type: "string" },
               },
@@ -1242,6 +1251,8 @@ export async function writeRecipe(
     where id = any(${o.item_ids}::uuid[])`;
   if (!items.length || await holdsAvoided(p.id, [o])) return "blocked";
   const { main } = await models();
+  const tools = toolsOf(stored((await sql`select assessment from participants where id = ${p.id}`.catch(() => [] as any[]))[0]?.assessment));
+  const gear = stepsLine(tools, servings);
   // "Number 1, but my guest can't have eggs": that counts for this recipe too.
   const blocked = [...await blocklist(p.id), ...saidLimits(tweak ?? "")];
   const [asked] = await sql`select limited from suggestions where id = ${suggestionId}`;
@@ -1260,7 +1271,7 @@ export async function writeRecipe(
       purpose: "daily_ideas",
       model: main,
       system: RECIPE_SYSTEM,
-      user: `Dish: ${o.title}\nServings: ${servings}\nCooking time: about ${o.minutes} minutes\nFoods:\n${foods}${tweak ? `\nThe person asked for this change: ${tweak.slice(0, 200)}. Make it if the food they name is in their kitchen (${kitchenNames.slice(0, 40).join(", ")}) or a basic like salt, oil or water; otherwise keep the dish and say in the first step that it isn't on their list.` : ""}${extra}`,
+      user: `Dish: ${o.title}\nServings: ${servings}\nCooking time: about ${o.minutes} minutes\nFoods:\n${foods}${tweak ? `\nThe person asked for this change: ${tweak.slice(0, 200)}. Make it if the food they name is in their kitchen (${kitchenNames.slice(0, 40).join(", ")}) or a basic like salt, oil or water; otherwise keep the dish and say in the first step that it isn't on their list.` : ""}${extra}${gear}`,
       schema: RECIPE_SCHEMA,
       effort: "low",
       maxTokens: 4000,
@@ -1278,6 +1289,7 @@ export async function writeRecipe(
     const shown = [...r.ingredients.flatMap((i) => [i.name, i.amount ?? ""]), ...(r.cards ?? []).map((c) => c.title), ...r.steps, r.doneness];
     if (isBlocked(shown.join(" ; "), blocked)) return false;
     if (NOT_FULLY_COOKED.test(text)) return false;
+    if (!stepsFit(r, tools, servings)) return false; // a tool they don't have
     // Someone at the table can't have something: only the dish's own foods (and what the change asked for).
     if (only && extraFood(r, o.title, [...items.map((i) => shortName(i.name)), ...toBuy.map((b) => String(b.item)), ...foodsNamed(tweak ?? "").filter((f) => !isBlocked(f, blocked))])) return false;
     return !(items.some((i) => i.food_group === "raw_meat") && SERVED_RAW.test(text));
@@ -1384,7 +1396,7 @@ let cookbook: { at: number; rows: BaseRecipe[] } | null = null;
 export async function loadCookbook(): Promise<BaseRecipe[]> {
   if (cookbook && Date.now() - cookbook.at < 10 * 60_000) return cookbook.rows;
   try {
-    const rows = await sql`select id, title, cuisine, kind, minutes, moods, foods, extras, allergens, steps, difficulty, veg, protein, carb, fried, rich from recipes`;
+    const rows = await sql`select id, title, cuisine, kind, minutes, moods, foods, extras, allergens, steps, needs, difficulty, veg, protein, carb, fried, rich from recipes`;
     cookbook = { at: Date.now(), rows: rows as unknown as BaseRecipe[] };
   } catch (e) {
     logError("cookbook", e);

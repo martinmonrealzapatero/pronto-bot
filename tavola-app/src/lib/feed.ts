@@ -34,11 +34,15 @@ let awayFrom: string | null = null;
 export type Settings = { servings: number; cook_minutes: number; meals: string };
 let settings: Settings | null = null;
 let tour = false;
+let tourOver = false; // finished in this visit: an answer sent before that was saved must not bring it back
 // In-app sign-up (23 Dec): first name, assessment done, chef type, Martin's own account.
 let name: string | null = null;
 let assessed = true;
 let chef: string | null = null;
 let owner = false;
+// The three questions asked while the first receipt is read (28 Dec, KitchenAsks.tsx).
+export type Asks = { left: string[]; later: string | null; answers: { evenings: number[]; lunches: number[]; tools: string[]; basics: string[] } } | null;
+let asks: Asks = null;
 // Notifications, "Show details" (17 Dec).
 let pushDetails: boolean | null = null;
 // Pilot measurement (18 Dec): true, false or null (not asked yet).
@@ -60,7 +64,7 @@ function merge(feed: FeedItem[]) {
   shared = [...byId.values()].sort((a, b) => a.id - b.id);
 }
 
-type Reply = { name?: string | null; assessed?: boolean; chef?: string | null; owner?: boolean; measurement?: boolean | null; push_details?: boolean; tour?: boolean; feed?: FeedItem[]; status?: string; left?: string; items?: Item[]; week?: Week; week_on?: boolean; email?: EmailPref; setup?: boolean; away_until?: string | null; away_from?: string | null; settings?: Settings };
+type Reply = { asks?: Asks; name?: string | null; assessed?: boolean; chef?: string | null; owner?: boolean; measurement?: boolean | null; push_details?: boolean; tour?: boolean; feed?: FeedItem[]; status?: string; left?: string; items?: Item[]; week?: Week; week_on?: boolean; email?: EmailPref; setup?: boolean; away_until?: string | null; away_from?: string | null; settings?: Settings };
 
 export function useFeed() {
   const [, setTick] = useState(0);
@@ -88,10 +92,11 @@ export function useFeed() {
       if (out.away_until !== undefined) awayFrom = out.away_from ?? null;
       if (out.settings) settings = out.settings;
       if (out.status) remember(out.status, out.settings?.meals ?? settings?.meals);
-      if (typeof out.tour === "boolean") tour = out.tour;
+      if (typeof out.tour === "boolean") tour = out.tour && !tourOver;
       if (out.name !== undefined) name = out.name;
       if (typeof out.assessed === "boolean") assessed = out.assessed;
       if (out.chef !== undefined) chef = out.chef;
+      if (out.asks !== undefined) asks = out.asks;
       if (typeof out.owner === "boolean") owner = out.owner;
       if (typeof out.push_details === "boolean") pushDetails = out.push_details;
       if (out.measurement !== undefined) { measurement = out.measurement; setMeasurement(measurement); }
@@ -126,6 +131,7 @@ export function useFeed() {
     assessed,
     chef,
     owner,
+    asks,
     pushDetails,
     measurement,
     kitchen: items,
@@ -170,6 +176,8 @@ export function useFeed() {
     },
     // The person has seen the answer (or sends a new receipt): the note goes.
     readingSeen: () => { if (reading && reading.state !== "reading") { reading = null; emit(); } },
+    // One of the three kitchen questions answered, or the reminder shown.
+    kitchenAsks: (body: Record<string, unknown>) => run("", () => call<Reply>("kitchen_asks", body)),
     // A Kitchen change by tap: done at once, no waiting for an answer to be written.
     change: (item: Item, change: Change) => run("Updating your kitchen…", () => call("item", { id: item.id, change })),
     resume: () => run("Starting again…", () => call("resume")),
@@ -186,8 +194,8 @@ export function useFeed() {
     setEmail: (mode: "auto" | "on" | "off") => run("Saving…", () => call("prefs", { email: mode })),
     // Servings, cooking time, which meals: saved straight away, no chat.
     // The first-use tour: finished or skipped (step reached), or shown again.
-    tourDone: (step: number) => run("", () => call("tour", { step })),
-    tourAgain: () => run("", () => call("tour", { again: true })),
+    tourDone: (step: number) => { tourOver = true; tour = false; emit(); return run("", () => call("tour", { step })); },
+    tourAgain: () => { tourOver = false; return run("", () => call("tour", { again: true })); },
     setSettings: (change: Partial<Settings>) => run("Saving…", () => call("settings", change)),
     // The Fridge card: a quick check, or marking old fresh food as gone. The
     // question arrives in the chat, where it is answered.

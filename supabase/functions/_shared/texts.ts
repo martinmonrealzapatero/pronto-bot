@@ -407,6 +407,7 @@ export const T = {
   steps: "Steps:",
   outcomeNoted: "Thanks, noted.",
   // Scripts 5c, without its buttons until Release 2.
+  smallKitchen: "Without a stovetop, Pronto has fewer dishes for you, so some will come back.",
   noIdeas: "I couldn't find a good meal in your list this time. Did you shop since your last receipt? Add it, or tell me what you feel like.",
   resend: "I can't open that receipt any more. Could you send it again?",
   ownerTotalMismatch: (code: string, lines: string, discounts: string, total: string) =>

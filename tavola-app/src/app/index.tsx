@@ -19,6 +19,7 @@ import { Avatar, Busy, T, ring, ringRound } from "../lib/ui";
 import { dishImages } from "../lib/DishPicture";
 import { DateAsk, waitAsks, WaitDates } from "../lib/WaitDates";
 import { RateMeal } from "../lib/RateMeal";
+import { useKitchenAsksUp } from "../lib/KitchenAsks";
 import { color, font, radius, size, space, web } from "../lib/theme";
 
 const QUESTION: Record<Ask["when"], string> = {
@@ -42,6 +43,7 @@ function greeting() {
 export default function Home() {
   const feed = useFeed();
   const d = useDishes();
+  const asksUp = useKitchenAsksUp();
   const insets = useSafeAreaInsets();
   const { hero: HERO, opens } = useOpening();
   const WHEN = nextMeals(feed.settings?.meals ?? quickStart?.meals);
@@ -278,7 +280,7 @@ export default function Home() {
         </View>
       </ScrollView>
       {/* How was your last meal? Never on top of the tour, loading dishes or a meal being cooked. */}
-      <RateMeal ready={feed.status === "approved" && !feed.tour && !busy && !wait && !(cooking && session?.timers.some((t) => t.endsAt))} cooking={cooking}
+      <RateMeal ready={feed.status === "approved" && !feed.tour && !asksUp && !busy && !wait && !(cooking && session?.timers.some((t) => t.endsAt))} cooking={cooking}
         onAnswer={() => { cookSession.end(); d.load().catch(() => {}); feed.loadKitchen().catch(() => {}); }} />
       <Modal visible={!!wait} animationType="slide" onRequestClose={closeWait}>
         {wait && <WaitDates foods={wait.foods} ready={wait.ready} error={wait.error}

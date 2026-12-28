@@ -89,7 +89,7 @@ function Timer({ step, id, chain, place, numbered }: { step: number; id: number;
 
 // Where a part of a step happens, said plainly (A3 · 2, Martin 21 Dec).
 const PLACE: Record<string, string> = {
-  pan: "In the pan", pot: "In a pot", oven: "In the oven", tray: "On the tray", bowl: "In a bowl",
+  pan: "In the pan", pot: "In a pot", oven: "In the oven", air_fryer: "In the air fryer", microwave: "In the microwave", tray: "On the tray", bowl: "In a bowl",
   board: "On the board", grill: "On the grill", blender: "In the blender", plate: "On the plate",
 };
 const HEAT: Record<string, string> = { low: "low heat", medium: "medium heat", high: "high heat" };

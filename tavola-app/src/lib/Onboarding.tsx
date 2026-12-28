@@ -1,10 +1,11 @@
 // The first run once signed in (canvas "Tavola first run", 4 to 17b; screens 1 to 3 are in
-// sign-in.tsx): Join the pilot (4C) → 8 questions (style A) → chef type (A8 v2) → without an
-// invite, waiting for Martin → receipt → kitchen → first dishes and "Meet Pronto" → Report.
+// sign-in.tsx): Join the pilot (4C) → 5 questions (style A) → chef type (A8 v2) → without an
+// invite, waiting for Martin → receipt, with 3 more questions while it is read (KitchenAsks.tsx) →
+// the real Kitchen (28 Dec) → first dishes, with tips while they load.
 import { ReactNode, useEffect, useRef, useState } from "react";
-import { Animated, Image, Linking, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { Animated, Image, Linking, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { router, usePathname } from "expo-router";
-import { call, Item, supabase } from "./api";
+import { call, supabase } from "./api";
 import { useFeed } from "./feed";
 import { ChefCharacter } from "./ChefCharacter";
 import { clearDraft, readDraft, saveDraft } from "./signup-draft";
@@ -15,14 +16,11 @@ import { readAllergies } from "./allergy-words";
 import { closeLayer, openLayer } from "./back";
 import { markBeenHere } from "./reset";
 import { useDishes } from "./dishes";
-import { FoodPic } from "./kitchen";
-import { FoodSheet } from "./FoodSheet";
+import { useKitchenAsksUp } from "./KitchenAsks";
 
 const NOTICE = "https://docs.google.com/document/d/1Jg6wtO-D-xuG0njaSMWndX9wRJY1cxWzh8o3rlbUszY/edit?usp=sharing";
 const BASE = `${process.env.EXPO_PUBLIC_SUPABASE_URL ?? ""}/storage/v1/object/public/photos`;
 const dish = (k: string) => ({ uri: `${BASE}/dishes/${k}/m.jpg` });
-const ing = (k: string) => ({ uri: `${BASE}/ingredients/${k}/t.jpg` });
-const food = (k: string) => ({ uri: `${BASE}/foods/${k}/m.jpg` });
 
 // ---------------------------------------------------------------- what's stored on this phone
 // Name and country typed on the sign-in screen, and an invite from the link,
@@ -56,7 +54,7 @@ export function captureInvite() {
 export const inviteCode = () => { try { return localStorage.getItem(INVITE) ?? ""; } catch { return ""; } };
 // ---------------------------------------------------------------- which screen
 type Feed = ReturnType<typeof useFeed>;
-export function onboardingStage(f: Feed, chefShown: boolean): null | "join" | "assess" | "waiting" | "kitchen" | "reveal" | "report" {
+export function onboardingStage(f: Feed, chefShown: boolean): null | "join" | "assess" | "waiting" | "kitchen" | "cooking" | "report" {
   if (f.status === "code_issued") return "join";
   if ((f.status === "form_received" || f.status === "waitlisted")) return f.assessed && !chefShown ? "waiting" : "assess";
   if (f.status === "approved" && ((!f.assessed && f.setup) || chefShown)) return "assess";
@@ -65,7 +63,6 @@ export function onboardingStage(f: Feed, chefShown: boolean): null | "join" | "a
     const some = !!f.kitchen?.length;
     // Only someone who hasn't done the first run on any phone (the server remembers) and has no food yet.
     if (w === "" && f.tour && f.kitchen !== null && !some) return "kitchen";
-    if (w === "receipt" && some) return "reveal";
     if (w === "report") return "report";
   }
   return null;
@@ -81,7 +78,9 @@ const setQuiz = (v: boolean) => { quizOpen = v; quizListeners.forEach((f) => f()
 type Chef = { key: string; name: string };
 let chefNow: Chef | null = null;
 let filling = false;
+let cooking = false; // the first dishes were asked for from the Kitchen
 const setChef = (c: Chef | null) => { chefNow = c; quizListeners.forEach((f) => f()); };
+const setCooking = (v: boolean) => { cooking = v; quizListeners.forEach((f) => f()); };
 const setKitchen = (v: boolean) => { filling = v; quizListeners.forEach((f) => f()); };
 // It opens over the profile, which stays where it was (Martin, 28 Dec: closing it led to Home).
 export const startChefQuiz = () => { setQuiz(true); openLayer(() => { chefNow = null; setQuiz(false); }); };
@@ -97,7 +96,7 @@ export function Onboarding() {
   const quiz = useQuiz();
   useFirstWin();
   const chef = chefNow;
-  const stage = filling ? "kitchen" : quiz || chef ? "assess" : onboardingStage(feed, !!chef);
+  const stage = cooking ? "cooking" : filling ? "kitchen" : quiz || chef ? "assess" : onboardingStage(feed, !!chef);
   if (stage === "join") return <Join />;
   if (stage === "assess") {
     return chef
@@ -106,7 +105,7 @@ export function Onboarding() {
   }
   if (stage === "waiting") return <Waiting />;
   if (stage === "kitchen") return <FillKitchen onDone={() => { setFirstWin("receipt"); setKitchen(false); }} />;
-  if (stage === "reveal") return <Reveal />;
+  if (stage === "cooking") return <CookFirst />;
   if (stage === "report") return <ReportIntro />;
   return null;
 }
@@ -115,7 +114,7 @@ export const useOnboarding = () => {
   const quiz = useQuiz();
   useFirstWin();
   const st = onboardingStage(feed, false);
-  return quiz || !!chefNow || filling || st !== null;
+  return quiz || !!chefNow || filling || cooking || st !== null;
 };
 
 // ---------------------------------------------------------------- shared pieces
@@ -237,16 +236,13 @@ function Join() {
 }
 
 // ---------------------------------------------------------------- the assessment
+// Five questions since 28 Dec (Martin: the sign-up was too long). When they eat at home, what they
+// cook with and their basics are asked while the first receipt is read (KitchenAsks.tsx).
 const TIMES = [
   { m: 15, label: "15 min", dishes: "Stir-fry · Aglio e olio · Gambas", pics: ["tomato_egg_stir_fry", "spaghetti_aglio_olio", "gambas_ajillo"] },
   { m: 30, label: "30 min", dishes: "Fajitas · Thai curry · Risotto", pics: ["fajitas", "thai_fish_green_beans_curry", "risotto_milanese"] },
   { m: 45, label: "45+ min", dishes: "Paella · Jerk chicken · Cottage pie", pics: ["paella", "jerk_chicken", "cottage_pie"] },
 ];
-const TOOL_ICON: Record<string, string> = {
-  hob: "M4 14h16v6H4zM7 14v-2a5 5 0 0 1 10 0v2M12 4v3", oven: "M3 4h18v16H3zM3 9h18M7 13h10v4H7z", microwave: "M2 5h20v14H2zM5 8h11v8H5zM19 9v1M19 13v1",
-  air_fryer: "M6 4h12l2 16H4zM9 9h6M10 14h4", blender: "M8 3h8l-1 11H9zM9 14h6v3H9zM8 17h8v4H8z", grill_pan: "M3 8h15v10H3zM18 13h4M7 8v10M11 8v10M15 8v10",
-  small_freezer: "M12 3v18M4.5 7.5l15 9M19.5 7.5l-15 9M9 4l3 3 3-3M9 20l3-3 3 3", big_freezer: "M5 3h14v18H5zM5 10h14M8 6v2M8 13v4",
-};
 const DIET_ICON: Record<string, string> = {
   everything: "M7 3v8a2 2 0 0 0 4 0V3M9 11v10M17 3c-2 0-3 3-3 6s1 4 3 4v8", vegetarian: "M5 19C5 10 11 5 20 4c-1 9-6 15-15 15zM5 19l8-8",
   vegan: "M12 21v-8M12 13C12 8 8 5 4 5c0 5 3 8 8 8zM12 11c0-4 3-7 8-7 0 5-3 7-8 7z", pescatarian: "M3 12c3-4 9-5 13-2l5-3-1 5 1 5-5-3c-4 3-10 2-13-2zM8 11h.01",
@@ -256,15 +252,7 @@ const GOAL_ICON: Record<string, string> = {
   saving: "M12 2v20M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6", less_waste: "M4 7h16M10 11v6M14 11v6M5 7l1 13h12l1-13M9 7V4h6v3",
 };
 // The dark band's height on each question, as approved.
-const BAND = [272, 272, 244, 262, 224, 204, 190, 290];
-const TOOLS: [string, string][] = [["hob", "Stovetop"], ["oven", "Oven"], ["microwave", "Microwave"], ["air_fryer", "Air fryer"], ["blender", "Blender"], ["grill_pan", "Grill pan"], ["small_freezer", "Small freezer"], ["big_freezer", "Big freezer"]];
-// Kitchen basics: the app's own food photos (foods/ and ingredients/ in storage).
-const BASICS: [string, string, { uri: string }][] = [
-  ["olive_oil", "Olive oil", ing("olive_oil")], ["salt_pepper", "Salt & pepper", ing("black_peppercorns")], ["garlic", "Garlic", ing("garlic")],
-  ["onions", "Onions", ing("onions")], ["rice", "Rice", ing("rice")], ["pasta", "Pasta", ing("spaghetti")],
-  ["lemons", "Lemons", ing("lemons")], ["eggs", "Eggs", ing("eggs")], ["flour", "Flour", ing("wheat_flour")],
-  ["passata", "Passata", food("passata")], ["spices", "Spices", ing("cumin_seeds")], ["chilli_flakes", "Chilli flakes", ing("dried_chilli_flakes")],
-];
+const BAND = [272, 244, 204, 190, 290];
 const CUISINES: [string, string, string][] = [
   ["italian", "Italian", "risotto_milanese"], ["asian", "Asian", "bibimbap"],
   ["mediterranean", "Mediterranean", "paella"], ["northern_us", "Northern Europe and the US", "cottage_pie"],
@@ -277,25 +265,23 @@ const GOALS: [string, string][] = [["less_thinking", "Less thinking"], ["healthi
 // Little text on purpose (Martin, 28 Dec): the title says it all; a line under it only when it adds something.
 const META = [
   ["Who's eating", "How many people do you usually cook for?", ""],
-  ["Your week", "When do you eat at home?", ""],
   ["Your time", "How long can you cook on a weeknight?", ""],
-  ["Your kitchen", "What do you have in your kitchen?", ""],
-  ["Your basics", "Which basics do you always have?", ""],
   ["Your tastes", "Which cuisines do you love?", ""],
   ["Your no-go list", "Foods you'd rather not see", ""],
   ["Last one", "What would make Tavola worth it for you?", "Pick up to two."],
 ];
 const LAST = META.length;
+const NOGO = 4; // the no-go list: never skipped, its answers never kept on the phone
 
 type A = {
-  people: number; share: number | null; lunches: number[]; evenings: number[]; minutes: number | null; feel: number | null; tools: string[]; basics: string[]; cuisines: string[];
+  people: number; share: number | null; minutes: number | null; feel: number | null; cuisines: string[];
   diet: string; typed: string[]; dislikes: string[]; spicy: "" | "never" | "little"; allergic: boolean; allergies: string[]; health_consent: boolean; goals: string[];
 };
 // Nothing is picked beforehand, except 1 person to cook for (Martin, 28 Dec): a default invites people to tap Next without
 // reading, or to forget to untick it. Next stays gray until they answer; Skip is always there
 // (not on allergies), and a skipped question gets the server's own fallback.
 const START: A = {
-  people: 1, share: null, lunches: [], evenings: [], minutes: null, feel: null, tools: [], basics: [], cuisines: [],
+  people: 1, share: null, minutes: null, feel: null, cuisines: [],
   diet: "", typed: [], dislikes: [], spicy: "", allergic: false, allergies: [], health_consent: false, goals: [],
 };
 const toggle = (list: string[] | number[], v: any, max = 99) => (list as any[]).includes(v) ? (list as any[]).filter((x) => x !== v) : [...(list as any[]), v].slice(-max);
@@ -310,14 +296,14 @@ function Assessment({ onChef, onClose }: { onChef: (c: { key: string; name: stri
   const [draft, setDraft] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  // Back after leaving halfway (signup-draft.ts): the same step, except that the no-go list (step 7)
+  // Back after leaving halfway (signup-draft.ts): the same step, except that the no-go list
   // is never skipped, because its answers aren't kept on the phone.
   const [back, setBack] = useState(false);
   const restored = useRef(false);
   useEffect(() => {
     let here = true;
     readDraft().then((d) => {
-      if (here && d && d.step > 1) { setA((x) => ({ ...x, ...d.a })); setStep(Math.min(d.step, 7)); setBack(true); }
+      if (here && d && d.step > 1) { setA((x) => ({ ...x, ...d.a })); setStep(Math.min(d.step, NOGO)); setBack(true); }
     }).finally(() => { restored.current = true; });
     return () => { here = false; };
   }, []);
@@ -333,12 +319,9 @@ function Assessment({ onChef, onClose }: { onChef: (c: { key: string; name: stri
   const allergyOpen = !allergySaid || (a.allergic && (!allergy.labels.length || allergy.tooMany));
   // What's still to answer on this page ("" = nothing): shown above the gray Next.
   const todo = step === 1 ? (a.share === null ? "Pick who else eats your food." : "")
-    : step === 2 ? (!a.lunches.length && !a.evenings.length ? "Tap the days you eat at home, or Skip." : "")
-    : step === 3 ? (!a.minutes ? "Pick how long you can cook." : a.feel === null ? "Pick how you feel about cooking." : "")
-    : step === 4 ? (!a.tools.length ? "Tap everything you have." : "")
-    : step === 5 ? (!a.basics.length ? "Tap the basics you always have, or Skip." : "")
-    : step === 6 ? (!a.cuisines.length ? "Pick at least one, or Skip." : "")
-    : step === 7 ? (!a.diet ? "Pick your diet." : a.dislikes.includes("spicy") && !a.spicy ? "Pick how spicy is too spicy."
+    : step === 2 ? (!a.minutes ? "Pick how long you can cook." : a.feel === null ? "Pick how you feel about cooking." : "")
+    : step === 3 ? (!a.cuisines.length ? "Pick at least one, or Skip." : "")
+    : step === NOGO ? (!a.diet ? "Pick your diet." : a.dislikes.includes("spicy") && !a.spicy ? "Pick how spicy is too spicy."
       : allergyOpen ? (a.allergic ? allergy.tooMany ? "That's more than 20 foods. Shorten the list, or write to us." : "Type what you're allergic to." : "Tap No or Yes for allergies.")
       : healthSet && !a.health_consent ? "Tick the box so Pronto can keep this." : "")
     : !a.goals.length ? "Pick one or two, or Skip." : "";
@@ -351,7 +334,7 @@ function Assessment({ onChef, onClose }: { onChef: (c: { key: string; name: stri
       // Each typed allergy is saved with the word "allergy", so the server blocks it as one; the
       // ones among the 14 EU allergens are sent as those too.
       const typed = [...allergy.words.map((x) => `${x} allergy`), ...a.typed];
-      const answers = { ...a, lunch: a.lunches.length ? "home" : "out", share: a.share ?? 0, minutes: a.minutes ?? 30, feel: a.feel ?? 1, typed, allergies: allergy.keys, tz };
+      const answers = { ...a, share: a.share ?? 0, minutes: a.minutes ?? 30, feel: a.feel ?? 1, typed, allergies: allergy.keys, tz };
       const out = await call<{ chef: { key: string; name: string }; status: string }>("assess", { answers });
       clearDraft();
       onChef(out.chef);
@@ -360,7 +343,7 @@ function Assessment({ onChef, onClose }: { onChef: (c: { key: string; name: stri
     setBusy(false);
   }
   const next = () => { if (blocked) return; go(); };
-  const go = () => { if (busy) return; setBack(false); if (step === 7) addTyped(); if (step < LAST) setStep(step + 1); else finish(); };
+  const go = () => { if (busy) return; setBack(false); if (step === NOGO) addTyped(); if (step < LAST) setStep(step + 1); else finish(); };
   const addTyped = () => { const v = draft.trim(); if (v && !a.typed.includes(v)) set({ typed: [...a.typed, v] }); setDraft(""); };
 
   return (
@@ -372,13 +355,13 @@ function Assessment({ onChef, onClose }: { onChef: (c: { key: string; name: stri
             <Ic d={PATH.back} px={22} tone={C.mint} w={2.2} />
           </Pressable>
           <View style={s.track}><View style={[s.trackFill, { width: `${Math.round((step / LAST) * 100)}%` as any }]} /></View>
-          {step === 7 ? <View style={{ minWidth: 28 }} /> : <Pressable accessibilityRole="button" onPress={go} style={TAP}><Text style={{ color: C.mint, fontFamily: font.bodyBold, fontSize: 14 }}>Skip</Text></Pressable>}
+          {step === NOGO ? <View style={{ minWidth: 28 }} /> : <Pressable accessibilityRole="button" onPress={go} style={TAP}><Text style={{ color: C.mint, fontFamily: font.bodyBold, fontSize: 14 }}>Skip</Text></Pressable>}
         </View>
         <View style={{ gap: 6 }}>
           <Text style={s.eyebrow}>{step} of {LAST} · {m[0]}</Text>
           <Text style={s.h1}>{m[1]}</Text>
           {!!m[2] && <Text style={s.sub}>{m[2]}</Text>}
-          {back && <Text accessibilityLiveRegion="polite" style={[s.sub, { color: C.mint, fontFamily: font.bodyBold }]}>{step === 7 ? "Welcome back. Please answer these again." : "Welcome back. Your answers are still here."}</Text>}
+          {back && <Text accessibilityLiveRegion="polite" style={[s.sub, { color: C.mint, fontFamily: font.bodyBold }]}>{step === NOGO ? "Welcome back. Please answer these again." : "Welcome back. Your answers are still here."}</Text>}
         </View>
 
         {step === 1 && (
@@ -400,14 +383,6 @@ function Assessment({ onChef, onClose }: { onChef: (c: { key: string; name: stri
         )}
 
         {step === 2 && (
-          <View style={s.card}>
-            <Days title="Lunch, at home or packed" days={a.lunches} set={(d) => set({ lunches: d })} />
-            <View style={s.divider} />
-            <Days title="Dinner" days={a.evenings} set={(d) => set({ evenings: d })} />
-          </View>
-        )}
-
-        {step === 3 && (
           <View style={{ gap: 10 }}>
             {TIMES.map((t) => {
               const on = a.minutes === t.m;
@@ -436,44 +411,7 @@ function Assessment({ onChef, onClose }: { onChef: (c: { key: string; name: stri
           </View>
         )}
 
-        {step === 4 && (
-          <View style={s.grid2}>
-            {TOOLS.map(([k, l]) => {
-              const on = a.tools.includes(k);
-              return (
-                <Pressable key={k} accessibilityRole="checkbox" accessibilityState={{ checked: on }} onPress={() => set({ tools: toggle(a.tools, k) as string[] })}
-                  style={[s.tool, { borderColor: on ? C.green : C.white }]}>
-                  <Ic d={TOOL_ICON[k]} px={26} w={1.8} />
-                  <Text style={s.toolText}>{l}</Text>
-                  {on && <View style={s.badgeTick}><Text style={s.tick}>✓</Text></View>}
-                </Pressable>
-              );
-            })}
-          </View>
-        )}
-
-        {step === 5 && (
-          <View style={[s.card, { padding: 12 }]}>
-            <View style={s.grid3}>
-              {BASICS.map(([k, l, src]) => {
-                const on = a.basics.includes(k);
-                return (
-                  <Pressable key={k} accessibilityRole="checkbox" accessibilityState={{ checked: on }} accessibilityLabel={l} onPress={() => set({ basics: toggle(a.basics, k) as string[] })}
-                    style={[s.basic, { borderColor: on ? C.green : "#E3EAE6" }]}>
-                    <Image source={src} style={{ width: "100%", height: 56 }} resizeMode="cover" />
-                    <Text numberOfLines={1} style={[s.basicText, { backgroundColor: on ? C.soft : C.white }]}>{l}</Text>
-                    {on && <View style={[s.badgeTick, { top: 5, right: 5, borderWidth: 2, borderColor: C.white }]}><Text style={s.tick}>✓</Text></View>}
-                  </Pressable>
-                );
-              })}
-            </View>
-            <View style={{ flexDirection: "row", justifyContent: "flex-end", alignItems: "center", paddingHorizontal: 4, marginTop: 8 }}>
-              <Pressable accessibilityRole="button" onPress={() => set({ basics: BASICS.map((b) => b[0]) })} style={TAP}><Text style={s.linkText}>I have all of these</Text></Pressable>
-            </View>
-          </View>
-        )}
-
-        {step === 6 && (
+        {step === 3 && (
           <View style={s.grid2}>
             {CUISINES.map(([k, l, pic]) => {
               const on = a.cuisines.includes(k);
@@ -492,7 +430,7 @@ function Assessment({ onChef, onClose }: { onChef: (c: { key: string; name: stri
           </View>
         )}
 
-        {step === 7 && (
+        {step === NOGO && (
           <View style={[s.card, { gap: 10 }]}>
             <Text style={s.label}>Your diet</Text>
             <View style={s.grid2}>
@@ -554,7 +492,7 @@ function Assessment({ onChef, onClose }: { onChef: (c: { key: string; name: stri
           </View>
         )}
 
-        {step === 8 && (
+        {step === 5 && (
           <View style={{ gap: 10 }}>
             {GOALS.map(([k, l]) => {
               const on = a.goals.includes(k);
@@ -580,31 +518,6 @@ function Assessment({ onChef, onClose }: { onChef: (c: { key: string; name: stri
 
 // Small words are easy to miss: 44 high to tap, without moving anything on the screen.
 const TAP = { minWidth: 44, minHeight: 44, marginVertical: -13, alignItems: "flex-end", justifyContent: "center" } as const;
-
-// One meal, its seven days: all empty until tapped.
-const WEEK = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
-function Days({ title, days, set }: { title: string; days: number[]; set: (d: number[]) => void }) {
-  const all = days.length === 7;
-  return (
-    <View style={{ gap: 10 }}>
-      <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
-        <Text style={s.q}>{title}</Text>
-        <Pressable accessibilityRole="button" accessibilityLabel={`${title}: ${all ? "clear" : "every day"}`} hitSlop={10} onPress={() => set(all ? [] : [0, 1, 2, 3, 4, 5, 6])}><Text style={s.linkText}>{all ? "Clear" : "Every day"}</Text></Pressable>
-      </View>
-      <View style={{ flexDirection: "row", gap: 6, justifyContent: "space-between" }}>
-        {WEEK.map((d, i) => {
-          const on = days.includes(i);
-          return (
-            <Pressable key={d} accessibilityRole="checkbox" accessibilityState={{ checked: on }} aria-checked={on} accessibilityLabel={`${title}, ${d}`}
-              onPress={() => set(toggle(days, i) as number[])} style={[s.day, on ? { backgroundColor: C.forest, borderColor: C.forest } : null]}>
-              <Text style={[s.dayText, on && { color: C.white }]}>{d[0]}</Text>
-            </Pressable>
-          );
-        })}
-      </View>
-    </View>
-  );
-}
 
 function Option({ label, on, onPress }: { label: string; on: boolean; onPress: () => void }) {
   return (
@@ -755,72 +668,42 @@ function FillKitchen({ onDone }: { onDone: () => void }) {
   );
 }
 
-// While the first receipt is read and checked, look for the foods it adds: they open the Kitchen reveal.
+// ---------------------------------------------------------------- 16. Your kitchen
+// The real Kitchen, tabs and all, not a page that looks different (Martin, 28 Dec: sign-up is where
+// people get used to the app). Once there is food, it opens by itself with one button under it.
 export function FirstFoodsWatch() {
   const feed = useFeed();
   const w = useFirstWin();
+  const path = usePathname();
+  const some = !!feed.kitchen?.length;
+  const asking = useKitchenAsksUp(); // never pulled out of a question
+  // While the first receipt is read and checked, look for the foods it adds.
   useEffect(() => { if (w === "receipt") feed.loadKitchen().catch(() => {}); }, [w, feed.items.length]);
+  useEffect(() => { if (w === "receipt" && some && !asking) { setFirstWin("kitchen"); setTimeout(() => router.navigate("/fridge"), 50); } }, [w, some, asking]);
+  // They found the dishes on their own: the first run is over.
+  useEffect(() => { if (w === "kitchen" && path === "/dishes") { feed.tourDone(3).catch(() => {}); setFirstWin("1"); } }, [w, path]);
   return null;
 }
-
-// ---------------------------------------------------------------- 16. Your kitchen
-const whenText = (d: number) => (d <= 0 ? "Today" : d === 1 ? "Tomorrow" : `In ${d} days`);
-const whenTone = (d: number) => (d <= 1 ? "#B42318" : d <= 3 ? "#8A5300" : C.green);
-function Reveal() {
+export function FirstKitchenBar() {
   const feed = useFeed();
+  const w = useFirstWin();
+  const path = usePathname();
+  if (w !== "kitchen" || path !== "/fridge" || !feed.kitchen?.length) return null;
+  return (
+    <View style={{ backgroundColor: C.white, borderTopWidth: 1, borderTopColor: "#E3EAE6", paddingHorizontal: 16, paddingTop: 12, paddingBottom: 4 }}>
+      <Btn kind="green" label="What can I cook tonight?" onPress={() => setCooking(true)} style={{ width: "100%", maxWidth: 520, alignSelf: "center" }} />
+    </View>
+  );
+}
+function CookFirst() {
   const d = useDishes();
-  const [openId, setOpenId] = useState<string | null>(null);
-  const [cooking, setCooking] = useState(false); // asked for dishes: something to learn meanwhile
   const [ready, setReady] = useState(false);
-  const items: Item[] = feed.kitchen ?? [];
-  const soon = items.filter((i) => i.storage !== "freezer" && i.days_left !== null && i.days_left >= 0).sort((x, y) => x.days_left! - y.days_left!);
-  const strip = [...soon, ...items.filter((i) => !soon.includes(i))];
-  const fits = strip.length > 6 ? 5 : 6;
-  const open = items.find((i) => i.id === openId) ?? null;
-  const place = (i: Item) => [i.storage === "fridge" ? "Fridge" : i.storage === "counter" ? "Counter" : i.storage === "pantry" ? "Cupboard" : "", i.units != null ? `${i.units} left` : i.packs > 1 ? `${i.packs} packs` : ""].filter(Boolean).join(" · ");
   async function cook() {
-    setCooking(true); setReady(false);
+    setReady(false);
     try { await d.ask({ when: "tonight", mood: "any" }); setReady(true); } catch { /* the reason shows above the button */ }
   }
-  if (cooking) return <WhileCooking ready={ready} error={d.busy || d.asking ? "" : d.error || d.askError} onRetry={cook} />;
-  return (
-    <Screen>
-      <Steps at={2} />
-      {items.some((i) => i.example) && <View style={s.demoPill}><Text style={{ fontFamily: font.bodyBold, fontSize: 14, color: "#6B3206" }}>Example kitchen, not your food</Text></View>}
-      <View style={{ flexDirection: "row", alignItems: "flex-end", gap: 12, marginTop: 6 }}>
-        <Text style={{ fontFamily: font.display, fontSize: 64, lineHeight: 60, color: C.green }}>{items.length}</Text>
-        <Text accessibilityRole="header" style={[s.h1dark, { flex: 1, fontSize: 26, lineHeight: 28 }]}>{items.some((i) => i.example) ? "foods to try Tavola with" : `${items.length === 1 ? "food is" : "foods are"} now in your kitchen`}</Text>
-      </View>
-      <View style={{ flexDirection: "row", gap: 6 }}>
-        {strip.slice(0, fits).map((i) => <View key={i.id} style={s.stripPic}><FoodPic item={i} px={48} r={12} /></View>)}
-        {strip.length > fits && <View style={[s.stripPic, { width: 52, height: 52, alignItems: "center", justifyContent: "center" }]}><Text style={{ fontFamily: font.bodyBold, fontSize: 14, color: C.green }}>+{strip.length - fits}</Text></View>}
-      </View>
-      {soon.length > 0 && (
-        <View style={[s.card, { paddingVertical: 6, paddingHorizontal: 16, gap: 0 }]}>
-          <Text style={{ fontFamily: font.bodyBold, fontSize: 13, color: C.muted, paddingTop: 10, paddingBottom: 6 }}>Use soon</Text>
-          {soon.slice(0, 4).map((i) => (
-            <Pressable key={i.id} accessibilityRole="button" accessibilityLabel={`${i.name}, ${whenText(i.days_left!)}. Set its date`} onPress={() => setOpenId(i.id)} style={s.soonRow}>
-              <FoodPic item={i} px={44} r={12} />
-              <View style={{ flex: 1, gap: 2 }}><Text numberOfLines={1} style={{ fontFamily: font.bodyBold, fontSize: 16, color: C.text }}>{i.name}</Text>{!!place(i) && <Text style={[s.muted, { fontSize: 13 }]}>{place(i)}</Text>}</View>
-              <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: whenTone(i.days_left!) }} />
-              <Text style={{ fontFamily: font.bodyBold, fontSize: 13, color: whenTone(i.days_left!) }}>{whenText(i.days_left!)}</Text>
-            </Pressable>
-          ))}
-        </View>
-      )}
-      {!items.some((i) => i.example) && <Text style={[s.muted, { fontSize: 13, paddingHorizontal: 4 }]}>Dates are estimates. Tap a food to set the real one.</Text>}
-      <View style={{ flexGrow: 1 }} />
-      <Btn kind="green" label="What can I cook tonight?" onPress={cook} />
-      <Modal visible={!!open} transparent animationType="slide" onRequestClose={() => setOpenId(null)}>
-        <Pressable style={{ flex: 1, backgroundColor: "rgba(0,0,0,0.4)" }} accessibilityLabel="Close" onPress={() => setOpenId(null)} />
-        {open && <FoodSheet key={open.id} item={open} busy={!!feed.busy} onClose={() => setOpenId(null)}
-          onDate={(day) => { feed.setDate(open, day).then(() => feed.loadKitchen()).catch(() => {}); }}
-          onChange={(what) => { setOpenId(null); feed.change(open, what).then(() => feed.loadKitchen()).catch(() => {}); }}
-          onCount={(n) => { feed.setCount(open, n).then(() => { if (n === 0) setOpenId(null); return feed.loadKitchen(); }).catch(() => {}); }}
-          onCook={() => { setOpenId(null); cook(); }} />}
-      </Modal>
-    </Screen>
-  );
+  useEffect(() => { cook(); }, []);
+  return <WhileCooking ready={ready} error={d.busy || d.asking ? "" : d.error || d.askError} onRetry={cook} />;
 }
 
 // ---------------------------------------------------------------- 16b. While Pronto picks the first dishes (about 20 s)
@@ -841,7 +724,7 @@ function WhileCooking({ ready, error, onRetry }: { ready: boolean; error: string
     if (ready) Animated.timing(drop, { toValue: 1, duration: calm() ? 0 : 420, useNativeDriver: false }).start();
     return () => a.stop();
   }, [ready, !!error]);
-  const see = () => { feed.tourDone(3).catch(() => {}); setFirstWin("1"); setTimeout(() => router.navigate("/dishes"), 50); };
+  const see = () => { feed.tourDone(3).catch(() => {}); setFirstWin("1"); setCooking(false); setTimeout(() => router.navigate("/dishes"), 50); };
   const last = at === 2;
   return (
     <View style={{ flex: 1 }}>
@@ -881,7 +764,7 @@ function WhileCooking({ ready, error, onRetry }: { ready: boolean; error: string
           {[0, 1, 2].map((i) => <Pressable key={i} accessibilityRole="button" accessibilityLabel={`Tip ${i + 1} of 3`} accessibilityState={{ selected: at === i }} onPress={() => setAt(i)} style={{ width: 32, height: 32, alignItems: "center", justifyContent: "center" }}><View style={{ width: at === i ? 20 : 8, height: 8, borderRadius: 4, backgroundColor: at === i ? C.green : "#CBD6D0" }} /></Pressable>)}
         </View>
         {!!error && <Text style={[s.error, { textAlign: "center" }]}>{error}</Text>}
-        {error ? <><Btn kind="green" label="Try again" onPress={onRetry} /><Btn kind="quiet" label="Go to my kitchen" onPress={() => setFirstWin("report", "/fridge")} /></>
+        {error ? <><Btn kind="green" label="Try again" onPress={onRetry} /><Btn kind="quiet" label="Go to my kitchen" onPress={() => { setFirstWin("report", "/fridge"); setCooking(false); }} /></>
           : ready ? <Btn kind="green" label="See my dishes" onPress={see} />
           : <Btn kind="green" label={last ? "Almost ready…" : "Next"} disabled={last} onPress={() => setAt(at + 1)} />}
       </Screen>

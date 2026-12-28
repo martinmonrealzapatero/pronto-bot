@@ -1,0 +1,3977 @@
+{
+"thai-basil-chicken": [
+[
+"hob"
+]
+],
+"thai-prawn-fried-rice": [
+[
+"hob"
+]
+],
+"thai-green-curry-chicken": [
+[
+"hob"
+]
+],
+"thai-red-curry-pumpkin": [
+[
+"hob"
+]
+],
+"thai-cucumber-salad": [],
+"thai-larb-chicken": [
+[
+"hob"
+]
+],
+"thai-omelette-khai-jiao": [
+[
+"hob"
+]
+],
+"tom-kha-chicken": [
+[
+"hob"
+]
+],
+"chinese-tomato-egg": [
+[
+"hob"
+]
+],
+"chinese-yu-xiang-aubergine": [
+[
+"hob"
+]
+],
+"chinese-kung-pao-chicken": [
+[
+"hob"
+]
+],
+"chinese-broccoli-garlic": [
+[
+"hob"
+]
+],
+"chinese-beef-pepper": [
+[
+"hob"
+]
+],
+"chinese-hot-sour-soup": [
+[
+"hob"
+]
+],
+"chinese-pork-dumplings-pan": [
+[
+"hob"
+]
+],
+"japanese-chicken-teriyaki": [
+[
+"hob"
+]
+],
+"japanese-salmon-teriyaki": [
+[
+"hob"
+]
+],
+"japanese-oyakodon": [
+[
+"hob"
+]
+],
+"japanese-katsu-curry": [
+[
+"hob"
+]
+],
+"japanese-yaki-udon": [
+[
+"hob"
+]
+],
+"japanese-miso-soup-tofu": [
+[
+"hob"
+]
+],
+"japanese-tamagoyaki-bento": [
+[
+"hob"
+]
+],
+"japanese-okonomiyaki": [
+[
+"hob"
+]
+],
+"japanese-gyudon": [
+[
+"hob"
+]
+],
+"korean-bibimbap": [
+[
+"hob"
+]
+],
+"korean-kimchi-style-fried-rice": [
+[
+"hob"
+]
+],
+"korean-bulgogi-chicken": [
+[
+"hob"
+]
+],
+"korean-japchae": [
+[
+"hob"
+]
+],
+"korean-egg-roll-gyeran-mari": [
+[
+"hob"
+]
+],
+"korean-tofu-stew": [
+[
+"hob"
+]
+],
+"indian-chana-masala": [
+[
+"hob"
+]
+],
+"indian-dal-tadka": [
+[
+"hob"
+]
+],
+"indian-butter-chicken": [
+[
+"hob"
+]
+],
+"indian-aloo-gobi": [
+[
+"hob"
+]
+],
+"indian-palak-paneer-style": [
+[
+"hob"
+]
+],
+"indian-egg-curry": [
+[
+"hob"
+]
+],
+"indian-keema-peas": [
+[
+"hob"
+]
+],
+"indian-raita-chicken-tikka": [
+[
+"oven",
+"air_fryer",
+"hob"
+]
+],
+"indian-vegetable-pulao": [
+[
+"hob"
+]
+],
+"indian-fish-curry": [
+[
+"hob"
+]
+],
+"indian-masala-omelette": [
+[
+"hob"
+]
+],
+"vietnamese-pho-chicken": [
+[
+"hob"
+]
+],
+"vietnamese-banh-mi": [
+[
+"hob"
+]
+],
+"vietnamese-prawn-noodle-salad": [
+[
+"hob"
+]
+],
+"vietnamese-caramel-pork": [
+[
+"hob"
+]
+],
+"indonesian-nasi-goreng": [
+[
+"hob"
+]
+],
+"indonesian-gado-gado": [
+[
+"hob"
+]
+],
+"filipino-chicken-adobo": [
+[
+"hob"
+]
+],
+"chinese-steamed-fish-ginger": [
+[
+"hob"
+]
+],
+"japanese-tuna-mayo-onigiri": [
+[
+"hob",
+"microwave"
+]
+],
+"mexican-chicken-tacos": [
+[
+"hob"
+]
+],
+"mexican-beef-chili": [
+[
+"hob"
+]
+],
+"mexican-huevos-rancheros": [
+[
+"hob"
+]
+],
+"mexican-bean-quesadilla": [
+[
+"hob"
+]
+],
+"mexican-guacamole-bowl": [
+[
+"hob",
+"microwave"
+]
+],
+"mexican-prawn-tacos": [
+[
+"hob"
+]
+],
+"mexican-sopa-de-tortilla": [
+[
+"hob"
+]
+],
+"mexican-fajitas-beef": [
+[
+"hob"
+]
+],
+"mexican-elote-salad": [
+[
+"hob"
+]
+],
+"mexican-chicken-enchiladas": [
+[
+"oven",
+"air_fryer"
+],
+[
+"hob"
+]
+],
+"peruvian-lomo-saltado": [
+[
+"hob"
+]
+],
+"caribbean-jerk-chicken": [
+[
+"oven",
+"air_fryer"
+],
+[
+"hob"
+]
+],
+"brazilian-feijoada-light": [
+[
+"hob"
+]
+],
+"argentinian-steak-chimichurri": [
+[
+"oven",
+"air_fryer",
+"hob"
+]
+],
+"mexican-black-bean-soup": [
+[
+"hob"
+]
+],
+"north-african-shakshuka": [
+[
+"hob"
+]
+],
+"moroccan-chicken-tagine": [
+[
+"hob"
+]
+],
+"moroccan-vegetable-couscous": [
+[
+"hob"
+]
+],
+"levantine-falafel-wrap": [
+[
+"hob"
+]
+],
+"levantine-chicken-shawarma": [
+[
+"oven",
+"air_fryer",
+"hob"
+]
+],
+"levantine-hummus-plate-beef": [
+[
+"hob"
+]
+],
+"lebanese-fattoush": [
+[
+"hob",
+"oven",
+"air_fryer"
+]
+],
+"lebanese-mujadara": [
+[
+"hob"
+]
+],
+"turkish-menemen": [
+[
+"hob"
+]
+],
+"turkish-cilbir": [
+[
+"hob"
+]
+],
+"turkish-kofte": [
+[
+"oven",
+"air_fryer",
+"hob"
+]
+],
+"turkish-red-lentil-soup": [
+[
+"hob"
+]
+],
+"turkish-imam-bayildi": [
+[
+"hob"
+]
+],
+"greek-souvlaki": [
+[
+"oven",
+"air_fryer",
+"hob"
+]
+],
+"greek-horiatiki": [],
+"greek-spanakopita-tart": [
+[
+"oven"
+],
+[
+"hob"
+]
+],
+"greek-gigantes": [
+[
+"oven",
+"air_fryer",
+"hob"
+]
+],
+"greek-prawn-saganaki": [
+[
+"hob"
+]
+],
+"greek-lemon-chicken-potatoes": [
+[
+"oven"
+]
+],
+"greek-avgolemono": [
+[
+"hob"
+]
+],
+"persian-kuku-sabzi": [
+[
+"hob"
+]
+],
+"persian-chicken-rice-saffron": [
+[
+"hob"
+]
+],
+"north-african-harira": [
+[
+"hob"
+]
+],
+"north-african-fish-chermoula": [
+[
+"oven",
+"air_fryer"
+]
+],
+"middle-eastern-halloumi-salad": [
+[
+"hob"
+]
+],
+"middle-eastern-baba-ganoush-plate": [
+[
+"oven",
+"air_fryer",
+"hob"
+]
+],
+"turkish-pide-cheese-egg": [
+[
+"oven"
+]
+],
+"ethiopian-misir-wot": [
+[
+"hob"
+]
+],
+"west-african-jollof": [
+[
+"hob"
+]
+],
+"spanish-style-chickpea-spinach": [
+[
+"hob"
+]
+],
+"greek-pastitsio-quick": [
+[
+"oven",
+"air_fryer"
+],
+[
+"hob"
+]
+],
+"turkish-gozleme-spinach": [
+[
+"hob"
+]
+],
+"mexican-pozole-style": [
+[
+"hob"
+]
+],
+"peruvian-aji-de-gallina": [
+[
+"hob"
+],
+[
+"blender"
+]
+],
+"georgian-chkmeruli": [
+[
+"hob"
+]
+],
+"spaghetti-aglio-olio": [
+[
+"hob"
+]
+],
+"pasta-cacio-e-pepe": [
+[
+"hob"
+]
+],
+"pasta-carbonara": [
+[
+"hob"
+]
+],
+"pasta-amatriciana": [
+[
+"hob"
+]
+],
+"pasta-al-pomodoro": [
+[
+"hob"
+]
+],
+"pasta-alla-norma": [
+[
+"hob"
+]
+],
+"trofie-al-pesto": [
+[
+"hob"
+]
+],
+"tagliatelle-ragu": [
+[
+"hob"
+]
+],
+"tortellini-in-brodo": [
+[
+"hob"
+]
+],
+"ravioli-burro-salvia": [
+[
+"hob"
+]
+],
+"panino-salame-pecorino": [],
+"tortellini-panna-prosciutto": [
+[
+"hob"
+]
+],
+"gnocchi-sorrentina": [
+[
+"hob"
+]
+],
+"gnocchi-gorgonzola": [
+[
+"hob"
+]
+],
+"risotto-funghi": [
+[
+"hob"
+]
+],
+"risotto-zucca": [
+[
+"hob"
+]
+],
+"risotto-milanese": [
+[
+"hob"
+]
+],
+"pasta-e-ceci": [
+[
+"hob"
+]
+],
+"minestrone": [
+[
+"hob"
+]
+],
+"pappa-al-pomodoro": [
+[
+"hob"
+]
+],
+"ribollita": [
+[
+"hob"
+]
+],
+"frittata-zucchine": [
+[
+"hob"
+]
+],
+"caprese-salad": [],
+"panzanella": [],
+"bresaola-rucola": [],
+"piadina-crudo-squacquerone": [
+[
+"hob"
+]
+],
+"insalata-di-riso": [
+[
+"hob"
+]
+],
+"pizza-margherita": [
+[
+"oven"
+]
+],
+"pizza-speck-funghi": [
+[
+"oven"
+]
+],
+"torta-salata-spinaci": [
+[
+"oven"
+],
+[
+"hob"
+]
+],
+"pollo-cacciatora": [
+[
+"hob"
+]
+],
+"saltimbocca": [
+[
+"hob"
+]
+],
+"cotoletta-milanese": [
+[
+"hob"
+]
+],
+"polpette-al-sugo": [
+[
+"hob"
+]
+],
+"salsiccia-e-friarielli": [
+[
+"hob"
+]
+],
+"salmone-al-forno": [
+[
+"oven",
+"air_fryer"
+]
+],
+"pesce-all-acqua-pazza": [
+[
+"hob"
+]
+],
+"spaghetti-al-tonno": [
+[
+"hob"
+]
+],
+"linguine-gamberi": [
+[
+"hob"
+]
+],
+"smoked-salmon-pasta": [
+[
+"hob"
+]
+],
+"parmigiana-melanzane": [
+[
+"oven",
+"air_fryer"
+],
+[
+"hob"
+]
+],
+"cavolfiore-gratinato": [
+[
+"oven",
+"air_fryer"
+],
+[
+"hob"
+]
+],
+"porri-e-patate-zuppa": [
+[
+"hob"
+]
+],
+"insalata-finocchi-arance": [],
+"bruschetta-pomodoro": [
+[
+"oven",
+"air_fryer",
+"hob"
+]
+],
+"crostini-mortadella-ricotta": [
+[
+"oven",
+"air_fryer",
+"hob"
+]
+],
+"piselli-e-uova": [
+[
+"hob"
+]
+],
+"yogurt-fruit-bowl": [],
+"porridge-mele-cannella": [
+[
+"hob",
+"microwave"
+]
+],
+"fragole-mascarpone": [],
+"tortilla-espanola": [
+[
+"hob"
+]
+],
+"gambas-al-ajillo": [
+[
+"hob"
+]
+],
+"patatas-bravas-eggs": [
+[
+"hob"
+]
+],
+"paella-chicken-prawn": [
+[
+"hob"
+]
+],
+"gazpacho": [
+[
+"blender"
+]
+],
+"sopa-de-ajo": [
+[
+"hob"
+]
+],
+"lentejas-chorizo": [
+[
+"hob"
+]
+],
+"portuguese-caldo-verde": [
+[
+"hob"
+]
+],
+"bacalhau-style-fish-potato": [
+[
+"oven",
+"air_fryer"
+],
+[
+"hob"
+]
+],
+"croque-monsieur": [
+[
+"oven",
+"air_fryer",
+"hob"
+]
+],
+"quiche-lorraine": [
+[
+"oven"
+],
+[
+"hob"
+]
+],
+"ratatouille": [
+[
+"hob"
+]
+],
+"soupe-a-l-oignon": [
+[
+"hob"
+]
+],
+"poulet-moutarde": [
+[
+"hob"
+]
+],
+"salade-nicoise": [
+[
+"hob"
+]
+],
+"moules-style-white-wine-fish": [
+[
+"hob"
+]
+],
+"brie-apple-tartine": [
+[
+"oven",
+"air_fryer",
+"hob"
+]
+],
+"crepes-ham-cheese": [
+[
+"hob"
+]
+],
+"pain-perdu-strawberries": [
+[
+"hob"
+]
+],
+"shepherds-pie": [
+[
+"oven",
+"air_fryer"
+],
+[
+"hob"
+]
+],
+"fish-finger-sandwich": [
+[
+"hob"
+]
+],
+"jacket-potato-tuna": [
+[
+"oven",
+"air_fryer",
+"microwave"
+]
+],
+"sausage-mash-onion-gravy": [
+[
+"hob"
+]
+],
+"welsh-rarebit": [
+[
+"hob"
+]
+],
+"irish-stew": [
+[
+"hob"
+]
+],
+"smoked-salmon-scrambled-eggs": [
+[
+"hob"
+]
+],
+"british-pea-mint-soup": [
+[
+"hob"
+]
+],
+"german-schnitzel-potato-salad": [
+[
+"hob"
+]
+],
+"german-kartoffelpuffer": [
+[
+"hob"
+]
+],
+"german-sausage-sauerkraut-style": [
+[
+"hob"
+]
+],
+"hungarian-goulash": [
+[
+"hob"
+]
+],
+"polish-pierogi-style-dumplings": [
+[
+"hob"
+]
+],
+"swedish-meatballs": [
+[
+"hob"
+]
+],
+"scandi-salmon-potato": [
+[
+"hob"
+]
+],
+"smorrebrod-egg-prawn": [
+[
+"hob"
+]
+],
+"georgian-lobio": [
+[
+"hob"
+]
+],
+"greek-yogurt-honey-walnut": [],
+"overnight-oats-kiwi": [],
+"american-burger-classic": [
+[
+"oven",
+"air_fryer",
+"hob"
+]
+],
+"american-turkey-club": [
+[
+"hob"
+]
+],
+"american-banana-pancakes": [
+[
+"hob"
+]
+],
+"american-mac-and-cheese": [
+[
+"hob"
+]
+],
+"american-bbq-chicken-tray": [
+[
+"oven",
+"air_fryer"
+]
+],
+"american-mustard-pork-chops": [
+[
+"hob"
+]
+],
+"hummus-veg-wrap": [
+[
+"oven",
+"air_fryer",
+"hob"
+]
+],
+"leek-gratin-ham": [
+[
+"oven",
+"air_fryer"
+],
+[
+"hob"
+]
+],
+"broccoli-cheddar-soup": [
+[
+"hob"
+]
+],
+"cauliflower-cheese": [
+[
+"oven",
+"air_fryer"
+],
+[
+"hob"
+]
+],
+"fresh-pasta-lemon-cream": [
+[
+"hob"
+]
+],
+"orange-salad-chicken-festive": [
+[
+"oven",
+"air_fryer"
+]
+],
+"speck-potatoes-onion": [
+[
+"hob"
+]
+],
+"frittata-salami-peas": [
+[
+"hob"
+]
+],
+"panino-prosciutto-mozzarella": [],
+"brie-apple-toast": [
+[
+"oven",
+"air_fryer",
+"hob"
+]
+],
+"overnight-oats-banana-kiwi": [],
+"banana-oat-pancakes": [
+[
+"hob"
+]
+],
+"ricotta-strawberry-toast": [
+[
+"hob",
+"oven",
+"air_fryer"
+]
+],
+"smoked-salmon-cream-cheese-toast": [
+[
+"hob",
+"oven",
+"air_fryer"
+]
+],
+"burger-bowl-wedges": [
+[
+"oven",
+"air_fryer"
+],
+[
+"hob"
+]
+],
+"turkey-pesto-wrap": [
+[
+"hob"
+]
+],
+"steamed-fish-ginger-cabbage": [
+[
+"hob"
+]
+],
+"tomato-egg-stir-fry": [
+[
+"hob"
+]
+],
+"chicken-mushroom-green-beans": [
+[
+"hob"
+]
+],
+"cauliflower-soy-garlic": [
+[
+"hob"
+]
+],
+"vietnamese-caramel-salmon": [
+[
+"hob"
+]
+],
+"tagliatelle-courgette-ricotta": [
+[
+"hob"
+]
+],
+"pesto-chicken-tray-bake": [
+[
+"oven",
+"air_fryer",
+"hob"
+]
+],
+"gnocchi-sausage-peppers": [
+[
+"oven",
+"air_fryer",
+"hob"
+]
+],
+"hummus-bowl-cauliflower": [
+[
+"oven",
+"air_fryer"
+]
+],
+"baked-fennel-parmesan": [
+[
+"oven",
+"air_fryer"
+],
+[
+"hob"
+]
+],
+"savoy-cabbage-sausage": [
+[
+"hob"
+]
+],
+"couscous-roast-veg-feta": [
+[
+"oven",
+"air_fryer",
+"hob"
+],
+[
+"hob",
+"microwave"
+]
+],
+"spinach-strawberry-feta-salad": [],
+"salmon-en-croute": [
+[
+"oven",
+"air_fryer"
+],
+[
+"hob"
+]
+],
+"baked-brie-honey": [
+[
+"oven",
+"air_fryer"
+]
+],
+"pork-apples-mustard": [
+[
+"oven",
+"air_fryer"
+],
+[
+"hob"
+]
+],
+"tomato-ricotta-puff-tart": [
+[
+"oven"
+]
+],
+"vietnamese-chicken-cabbage-salad": [
+[
+"hob"
+]
+],
+"vietnamese-lemongrass-tofu": [
+[
+"hob"
+]
+],
+"vietnamese-prawn-summer-rolls": [
+[
+"hob"
+]
+],
+"vietnamese-beef-noodle-salad": [
+[
+"hob"
+]
+],
+"finnish-salmon-leek-soup": [
+[
+"hob"
+]
+],
+"scandi-smoked-salmon-potato-salad": [
+[
+"hob"
+]
+],
+"swedish-turkey-meatballs-jam": [
+[
+"hob"
+]
+],
+"pasta-gorgonzola-walnuts": [
+[
+"hob"
+]
+],
+"salad-gorgonzola-apple-walnut": [],
+"potato-leek-gorgonzola-bake": [
+[
+"oven"
+]
+],
+"pasta-mascarpone-spinach": [
+[
+"hob"
+]
+],
+"chicken-mascarpone-mushrooms": [
+[
+"hob"
+]
+],
+"gnocchi-speck-mascarpone": [
+[
+"hob"
+]
+],
+"pizza-mortadella-ricotta": [
+[
+"oven"
+]
+],
+"frittata-mortadella-potatoes": [
+[
+"hob"
+]
+],
+"pasta-mortadella-pistachio": [
+[
+"hob"
+]
+],
+"bresaola-rolls-soft-cheese": [],
+"bresaola-fennel-orange-salad": [],
+"piadina-bresaola-grana": [
+[
+"hob"
+]
+],
+"tagliatelle-speck-courgette": [
+[
+"hob"
+]
+],
+"speck-brie-toast": [
+[
+"oven",
+"air_fryer",
+"hob"
+]
+],
+"pasta-salami-tomato": [
+[
+"hob"
+]
+],
+"torta-salata-salame-cheese": [
+[
+"oven"
+]
+],
+"pasta-prosciutto-peas": [
+[
+"hob"
+]
+],
+"burger-pitta-tzatziki": [
+[
+"hob"
+]
+],
+"burger-pizzaiola": [
+[
+"hob"
+]
+],
+"turkey-broccoli-pepper-stir-fry": [
+[
+"hob"
+]
+],
+"turkey-lemon-spinach": [
+[
+"hob"
+]
+],
+"prawn-kiwi-avocado-salad": [
+[
+"hob"
+]
+],
+"fish-orange-fennel-olives": [
+[
+"oven",
+"air_fryer"
+],
+[
+"hob",
+"microwave"
+]
+],
+"pancakes-jam-yogurt": [
+[
+"hob"
+]
+],
+"hummus-chicken-flatbread": [
+[
+"hob"
+]
+],
+"baked-tortellini-tomato": [
+[
+"hob"
+]
+],
+"pesto-salmon-green-beans": [
+[
+"oven",
+"air_fryer"
+],
+[
+"hob"
+]
+],
+"pasta-lentils-tomato": [
+[
+"hob"
+]
+],
+"pisto-with-eggs": [
+[
+"hob"
+]
+],
+"chicken-chilindron": [
+[
+"hob"
+]
+],
+"white-beans-spinach-paprika": [
+[
+"hob"
+]
+],
+"portuguese-fish-stew": [
+[
+"hob"
+]
+],
+"portuguese-chicken-rice": [
+[
+"hob"
+]
+],
+"german-lentil-stew": [
+[
+"hob"
+]
+],
+"pork-cabbage-apple-roast": [
+[
+"oven"
+],
+[
+"hob"
+]
+],
+"irish-colcannon-salmon": [
+[
+"hob"
+]
+],
+"irish-barley-vegetable-soup": [
+[
+"hob"
+]
+],
+"cabbage-mushroom-stew": [
+[
+"hob"
+]
+],
+"chicken-paprikash-yogurt": [
+[
+"hob"
+]
+],
+"czech-potato-mushroom-soup": [
+[
+"hob"
+]
+],
+"indonesian-chicken-satay": [
+[
+"hob"
+]
+],
+"indonesian-soto-ayam": [
+[
+"hob"
+]
+],
+"filipino-chicken-tinola": [
+[
+"hob"
+]
+],
+"filipino-pancit": [
+[
+"hob"
+]
+],
+"peruvian-arroz-con-pollo": [
+[
+"hob"
+]
+],
+"papa-a-la-huancaina": [
+[
+"hob"
+]
+],
+"brazilian-moqueca": [
+[
+"hob"
+]
+],
+"brazilian-black-beans-rice": [
+[
+"hob"
+]
+],
+"argentinian-beef-empanadas": [
+[
+"oven",
+"air_fryer"
+],
+[
+"hob"
+]
+],
+"pumpkin-bean-stew": [
+[
+"hob"
+]
+],
+"caribbean-rice-and-peas": [
+[
+"hob"
+]
+],
+"caribbean-fish-pumpkin-curry": [
+[
+"hob"
+]
+],
+"west-african-chicken-peanut-stew": [
+[
+"hob"
+]
+],
+"ghanaian-red-red": [
+[
+"hob"
+]
+],
+"persian-herb-bean-stew": [
+[
+"hob"
+]
+],
+"persian-aubergine-yogurt-dip": [
+[
+"hob"
+]
+],
+"georgian-ajapsandali": [
+[
+"hob"
+]
+],
+"korean-doenjang-stew": [
+[
+"hob"
+]
+],
+"korean-braised-chicken": [
+[
+"hob"
+]
+],
+"japanese-nikujaga": [
+[
+"hob"
+]
+],
+"indian-saag-chicken": [
+[
+"hob"
+]
+],
+"thai-massaman-chicken": [
+[
+"hob"
+]
+],
+"roast-chicken-root-veg": [
+[
+"oven",
+"air_fryer"
+]
+],
+"smoky-salmon-chickpeas": [
+[
+"hob"
+]
+],
+"pizzoccheri-light": [
+[
+"hob"
+]
+],
+"cassoeula-light": [
+[
+"hob"
+]
+],
+"risotto-zucchine-gamberi": [
+[
+"hob"
+]
+],
+"orecchiette-broccoli": [
+[
+"hob"
+]
+],
+"pasta-fagioli-veneta": [
+[
+"hob"
+]
+],
+"caponata-chickpeas": [
+[
+"hob"
+]
+],
+"pesce-spada-style-tuna-pasta": [
+[
+"hob"
+]
+],
+"polenta-mushroom-sausage": [
+[
+"hob"
+]
+],
+"chicken-peperonata": [
+[
+"hob"
+]
+],
+"fregola-clams-style-prawns": [
+[
+"hob"
+]
+],
+"salmone-patate-limone": [
+[
+"oven",
+"air_fryer"
+]
+],
+"canederli-in-brodo": [
+[
+"hob"
+]
+],
+"scrambled-eggs-spinach-toast": [
+[
+"hob"
+]
+],
+"avocado-egg-toast": [
+[
+"hob"
+]
+],
+"tuna-bean-salad": [],
+"chicken-couscous-salad": [
+[
+"hob"
+]
+],
+"prawn-broccoli-stir-fry": [
+[
+"hob"
+]
+],
+"turkey-meatballs-tomato": [
+[
+"hob"
+]
+],
+"salmon-rice-bowl-veg": [
+[
+"hob"
+]
+],
+"chicken-fajita-tray": [
+[
+"oven",
+"air_fryer",
+"hob"
+]
+],
+"egg-fried-rice-veg": [
+[
+"hob"
+]
+],
+"smoky-bean-chilli": [
+[
+"hob"
+]
+],
+"smoky-pork-paprika-potatoes": [
+[
+"oven",
+"air_fryer"
+],
+[
+"hob"
+]
+],
+"festive-turkey-roast-veg": [
+[
+"oven"
+]
+],
+"german-chicken-cabbage-potato": [
+[
+"hob"
+]
+],
+"persian-chicken-rice-herbs": [
+[
+"hob"
+]
+],
+"persian-lentil-rice": [
+[
+"hob"
+]
+],
+"peruvian-lomo-saltado-chicken": [
+[
+"hob"
+]
+],
+"pasta-zucca-salsiccia": [
+[
+"hob"
+]
+],
+"farro-style-rice-salad-veg": [
+[
+"hob"
+]
+],
+"trout-style-fish-leeks": [
+[
+"oven",
+"air_fryer"
+]
+],
+"frittata-broccoli-ricotta": [
+[
+"hob"
+]
+],
+"yogurt-kiwi-oat-crunch": [
+[
+"hob",
+"microwave"
+]
+],
+"ricotta-pancakes-berries": [
+[
+"hob"
+]
+],
+"bresaola-bean-lunch-bowl": [],
+"cauliflower-chickpea-tray": [
+[
+"oven",
+"air_fryer"
+],
+[
+"hob",
+"microwave"
+]
+],
+"ratatouille-lentils": [
+[
+"hob"
+]
+],
+"poulet-basquaise-rice": [
+[
+"hob"
+]
+],
+"salmon-lentils-dijon": [
+[
+"hob"
+]
+],
+"soupe-au-pistou": [
+[
+"hob"
+]
+],
+"chicken-tarragon-leeks": [
+[
+"hob"
+]
+],
+"nicoise-pasta-salad": [
+[
+"hob"
+]
+],
+"white-fish-provencal": [
+[
+"oven",
+"air_fryer",
+"hob"
+],
+[
+"hob",
+"microwave"
+]
+],
+"pork-lentils-auvergne": [
+[
+"hob"
+]
+],
+"pasta-ceci-rosmarino-spinaci": [
+[
+"hob"
+]
+],
+"pollo-finocchio-arancia": [
+[
+"oven",
+"air_fryer"
+],
+[
+"hob",
+"microwave"
+]
+],
+"zuppa-lenticchie-zucca": [
+[
+"hob"
+]
+],
+"brown-rice-peas-courgette": [
+[
+"hob"
+]
+],
+"salmon-panzanella": [
+[
+"hob"
+]
+],
+"pasta-broccoli-salmone": [
+[
+"hob"
+]
+],
+"savoury-oats-egg-spinach": [
+[
+"hob",
+"microwave"
+]
+],
+"ricotta-apple-honey-toast": [
+[
+"hob",
+"oven",
+"air_fryer"
+]
+],
+"hummus-egg-veg-plate": [
+[
+"hob"
+]
+],
+"bean-avocado-rice-bowl": [
+[
+"hob"
+]
+],
+"chicken-pesto-salad-bowl": [
+[
+"hob"
+]
+],
+"smoked-salmon-rye-cucumber": [],
+"lentil-feta-salad": [
+[
+"hob"
+]
+],
+"festive-salmon-orange-fennel": [
+[
+"oven",
+"air_fryer"
+]
+],
+"festive-chicken-red-cabbage-apple": [
+[
+"oven",
+"air_fryer"
+],
+[
+"hob"
+]
+],
+"smoky-chickpea-sweet-pepper-tray": [
+[
+"oven",
+"air_fryer"
+]
+],
+"smoky-turkey-pumpkin-stew": [
+[
+"hob"
+]
+],
+"festive-stuffed-pumpkin": [
+[
+"oven",
+"air_fryer"
+],
+[
+"hob"
+]
+],
+"ethiopian-gomen-lentils": [
+[
+"hob"
+]
+],
+"ethiopian-doro-style-chicken": [
+[
+"hob"
+]
+],
+"ethiopian-atkilt": [
+[
+"hob"
+]
+],
+"filipino-chicken-sinigang-style": [
+[
+"hob"
+]
+],
+"caribbean-fish-peppers-eggs": [
+[
+"hob"
+]
+],
+"brazilian-chicken-rice-beans": [
+[
+"hob"
+]
+],
+"irish-salmon-champ": [
+[
+"hob"
+]
+],
+"georgian-chicken-walnut-beans": [
+[
+"hob"
+]
+],
+"eastern-european-beetroot-style-soup": [
+[
+"hob"
+]
+],
+"west-african-fish-tomato-stew": [
+[
+"hob"
+]
+],
+"argentinian-chicken-chimichurri-veg": [
+[
+"oven",
+"air_fryer"
+],
+[
+"hob"
+]
+],
+"ethiopian-shiro-style-chickpeas": [
+[
+"hob"
+]
+],
+"argentinian-carbonada-style": [
+[
+"hob"
+]
+],
+"argentinian-guiso-lentejas": [
+[
+"hob"
+]
+],
+"brazilian-galinhada": [
+[
+"hob"
+]
+],
+"caribbean-channa-spinach": [
+[
+"hob"
+]
+],
+"caribbean-jerk-salmon-slaw": [
+[
+"hob"
+]
+],
+"filipino-chop-suey-chicken": [
+[
+"hob"
+]
+],
+"georgian-aubergine-bean-salad": [
+[
+"hob"
+]
+],
+"georgian-chakhokhbili": [
+[
+"hob"
+]
+],
+"orecchiette-cauliflower-chickpeas": [
+[
+"hob"
+]
+],
+"pasta-turkey-ragu-carrot": [
+[
+"hob"
+]
+],
+"pasta-peppers-tuna-olives": [
+[
+"hob"
+]
+],
+"pasta-prawns-peas-lemon": [
+[
+"hob"
+]
+],
+"pasta-aubergine-lentil-ragu": [
+[
+"hob"
+]
+],
+"pasta-e-patate-peas": [
+[
+"hob"
+]
+],
+"spaghetti-courgette-egg-light": [
+[
+"hob"
+]
+],
+"pasta-fredda-green-beans-mozzarella": [
+[
+"hob"
+]
+],
+"gnocchi-tomato-spinach-beans": [
+[
+"hob"
+]
+],
+"gnocchi-mushroom-chicken": [
+[
+"hob"
+]
+],
+"risotto-fennel-salmon": [
+[
+"hob"
+]
+],
+"risotto-spinach-lentils": [
+[
+"hob"
+]
+],
+"baked-fish-potato-crust-tomato": [
+[
+"oven"
+]
+],
+"fish-livornese-beans": [
+[
+"hob"
+]
+],
+"chicken-caponata": [
+[
+"hob"
+]
+],
+"turkey-rolls-spinach-carrot": [
+[
+"hob"
+]
+],
+"pork-fennel-apple-pan": [
+[
+"hob"
+]
+],
+"beef-rocket-beans-tagliata": [
+[
+"hob"
+]
+],
+"stuffed-peppers-rice-turkey": [
+[
+"oven",
+"air_fryer"
+],
+[
+"hob"
+]
+],
+"stuffed-courgettes-ricotta-peas": [
+[
+"oven",
+"air_fryer"
+]
+],
+"polenta-peperonata-chickpeas": [
+[
+"hob"
+]
+],
+"umbrian-lentils-poached-egg": [
+[
+"hob"
+]
+],
+"zuppa-verde-beans-courgette": [
+[
+"hob"
+]
+],
+"minestra-fish-fennel-tomato": [
+[
+"hob"
+]
+],
+"frittata-peppers-potatoes-oven": [
+[
+"hob"
+]
+],
+"insalata-chicken-fennel-apple": [
+[
+"hob"
+]
+],
+"poulet-provencal-beans": [
+[
+"hob"
+]
+],
+"blanquette-turkey-yogurt": [
+[
+"hob"
+]
+],
+"salade-lyonnaise-style-lentils": [
+[
+"hob"
+]
+],
+"papillote-salmon-leek-carrot": [
+[
+"hob"
+]
+],
+"gratin-provencal-tian": [
+[
+"oven"
+]
+],
+"beef-carrots-french": [
+[
+"hob"
+]
+],
+"omelette-champignons-salade": [
+[
+"hob"
+]
+],
+"pea-lettuce-chicken-braise": [
+[
+"hob"
+]
+],
+"baked-oats-carrot-orange": [
+[
+"oven",
+"air_fryer"
+]
+],
+"strawberry-kiwi-oat-yogurt-jar": [
+[
+"hob",
+"microwave"
+]
+],
+"orange-oat-porridge-walnut": [
+[
+"hob",
+"microwave"
+]
+],
+"mushroom-tomato-egg-toast": [
+[
+"hob"
+]
+],
+"egg-bites-courgette-feta": [
+[
+"oven",
+"air_fryer"
+]
+],
+"apple-cinnamon-oat-pancakes": [
+[
+"hob"
+]
+],
+"bean-breakfast-toast-tomato": [
+[
+"hob"
+]
+],
+"carrot-hummus-feta-sandwich": [],
+"tuna-celery-apple-sandwich": [],
+"chicken-avocado-tomato-sandwich": [
+[
+"hob"
+]
+],
+"roast-veg-mozzarella-ciabatta": [
+[
+"oven",
+"air_fryer",
+"hob"
+]
+],
+"salmon-egg-potato-lunch-box": [
+[
+"hob"
+]
+],
+"couscous-chickpea-orange-carrot": [
+[
+"hob",
+"microwave"
+]
+],
+"rice-salad-eggs-peas-cucumber": [
+[
+"hob"
+]
+],
+"broccoli-chickpea-crunch-salad": [
+[
+"hob"
+]
+],
+"leek-potato-white-fish-chowder": [
+[
+"hob"
+]
+],
+"japanese-chicken-soboro-bowl": [
+[
+"hob"
+]
+],
+"japanese-soba-veg-broth": [
+[
+"hob"
+]
+],
+"japanese-miso-salmon-greens": [
+[
+"hob"
+]
+],
+"japanese-curry-vegetables": [
+[
+"hob"
+]
+],
+"japanese-tofu-steak-mushroom": [
+[
+"hob"
+]
+],
+"japanese-hiyashi-noodle-salad": [
+[
+"hob"
+]
+],
+"japanese-pork-ginger": [
+[
+"hob"
+]
+],
+"korean-spicy-tofu-cabbage-soup": [
+[
+"hob"
+]
+],
+"korean-beef-lettuce-wraps": [
+[
+"hob"
+]
+],
+"korean-courgette-pancakes": [
+[
+"hob"
+]
+],
+"korean-tuna-rice-bowl": [
+[
+"hob",
+"microwave"
+]
+],
+"korean-potato-soy-braise": [
+[
+"hob"
+]
+],
+"thai-fish-green-beans-curry": [
+[
+"hob"
+]
+],
+"thai-pork-meatball-cabbage-soup": [
+[
+"hob"
+]
+],
+"thai-style-apple-prawn-salad": [
+[
+"hob"
+]
+],
+"thai-chicken-aubergine-basil": [
+[
+"hob"
+]
+],
+"thai-tofu-skewers-peanut": [
+[
+"oven",
+"air_fryer",
+"hob"
+]
+],
+"vietnamese-fish-dill-tomato-soup": [
+[
+"hob"
+]
+],
+"vietnamese-turkey-noodle-bowl": [
+[
+"hob"
+]
+],
+"vietnamese-steamed-egg-mushroom": [
+[
+"hob"
+]
+],
+"vietnamese-beef-tomato-stew": [
+[
+"hob"
+]
+],
+"chinese-chicken-celery-walnut": [
+[
+"hob"
+]
+],
+"chinese-sweetcorn-egg-drop-soup": [
+[
+"hob"
+]
+],
+"chinese-tofu-mince-mapo": [
+[
+"hob"
+]
+],
+"chinese-braised-aubergine-potato-pepper": [
+[
+"hob"
+]
+],
+"chinese-cabbage-turkey-dumplings": [
+[
+"hob"
+]
+],
+"chinese-smashed-cucumber-chicken": [
+[
+"hob"
+]
+],
+"indian-chickpea-flour-pancakes-spinach": [
+[
+"hob"
+]
+],
+"indian-cauliflower-pea-keema": [
+[
+"hob"
+]
+],
+"indian-sambar-veg-lentils": [
+[
+"hob"
+]
+],
+"indian-tandoori-fish-tray": [
+[
+"oven",
+"air_fryer",
+"hob"
+]
+],
+"indonesian-tempeh-green-bean-sambal": [
+[
+"hob"
+]
+],
+"filipino-ginger-fish-greens": [
+[
+"hob"
+]
+],
+"chicken-rice-carrot-broth": [
+[
+"hob"
+]
+],
+"rice-porridge-egg-courgette": [
+[
+"hob",
+"microwave"
+]
+],
+"poached-fish-potato-carrot": [
+[
+"hob"
+]
+],
+"riso-in-bianco-chicken": [
+[
+"hob"
+]
+],
+"mashed-potato-pumpkin-turkey": [
+[
+"hob"
+]
+],
+"pastina-carrot-egg": [
+[
+"hob"
+]
+],
+"baked-potato-steamed-egg-spinach": [
+[
+"oven",
+"air_fryer",
+"microwave"
+],
+[
+"hob"
+]
+],
+"banana-oat-water-porridge": [
+[
+"hob",
+"microwave"
+]
+],
+"turkey-courgette-pasta-plain": [
+[
+"hob"
+]
+],
+"carrot-pumpkin-soup-toast": [
+[
+"hob"
+]
+],
+"fish-tacos-cabbage-yogurt": [
+[
+"oven",
+"air_fryer",
+"hob"
+]
+],
+"mushroom-bean-tacos-avocado": [
+[
+"hob"
+]
+],
+"turkey-sweetcorn-pepper-tacos": [
+[
+"hob"
+]
+],
+"cauliflower-tacos-roast": [
+[
+"oven",
+"air_fryer"
+]
+],
+"spinach-mushroom-quesadilla": [
+[
+"hob"
+]
+],
+"chicken-pepper-quesadilla": [
+[
+"hob"
+]
+],
+"tuna-sweetcorn-quesadilla": [
+[
+"hob"
+]
+],
+"burrito-bowl-turkey-rice": [
+[
+"hob"
+]
+],
+"mexican-fish-tomato-olive-veracruz": [
+[
+"hob"
+]
+],
+"salmon-courgette-skewers": [
+[
+"oven",
+"air_fryer",
+"hob"
+]
+],
+"turkey-pepper-skewers-yogurt": [
+[
+"oven",
+"air_fryer",
+"hob"
+]
+],
+"pork-apple-skewers": [
+[
+"oven",
+"air_fryer",
+"hob"
+]
+],
+"prawn-mushroom-skewers-rice": [
+[
+"hob"
+]
+],
+"jacket-potato-lentil-tomato": [
+[
+"oven",
+"air_fryer",
+"microwave"
+],
+[
+"hob"
+]
+],
+"chickpeas-tomato-feta-baked": [
+[
+"oven",
+"air_fryer",
+"hob"
+]
+],
+"white-beans-leeks-mustard": [
+[
+"hob"
+]
+],
+"lentils-roast-fennel-orange": [
+[
+"oven",
+"air_fryer"
+],
+[
+"hob"
+]
+],
+"chickpeas-courgette-cinnamon-couscous": [
+[
+"hob"
+]
+],
+"borlotti-cabbage-potato-mash": [
+[
+"hob"
+]
+],
+"flatbread-chickpea-spinach-yogurt": [
+[
+"hob"
+]
+],
+"flatbread-courgette-ricotta-lemon": [
+[
+"oven",
+"air_fryer",
+"hob"
+]
+],
+"lahmacun-style-beef-flatbread": [
+[
+"oven",
+"air_fryer",
+"hob"
+]
+],
+"pizza-tuna-onion-peppers": [
+[
+"oven"
+]
+],
+"white-pizza-potato-broccoli": [
+[
+"oven"
+],
+[
+"hob"
+]
+],
+"tuna-fennel-orange-toast": [
+[
+"hob",
+"oven",
+"air_fryer"
+]
+],
+"ricotta-spinach-gnudi": [
+[
+"hob"
+]
+],
+"bread-dumplings-mushroom-yogurt": [
+[
+"hob"
+]
+],
+"spinach-pancakes-ricotta-tomato": [
+[
+"hob"
+]
+],
+"savoury-pancakes-mushroom-spinach-egg": [
+[
+"hob"
+]
+],
+"smoky-aubergine-lentil-stew": [
+[
+"hob"
+]
+],
+"smoky-fish-potato-pepper-stew": [
+[
+"hob"
+]
+],
+"smoky-corn-chicken-chowder": [
+[
+"hob"
+]
+],
+"festive-beef-roast-veg-mustard": [
+[
+"oven"
+],
+[
+"hob"
+]
+],
+"festive-baked-fish-tomato-herb": [
+[
+"oven"
+]
+],
+"festive-mushroom-chestnut-risotto": [
+[
+"hob"
+]
+],
+"crunchy-cabbage-apple-chicken-slaw": [
+[
+"hob"
+]
+],
+"cold-cucumber-yogurt-soup-chickpeas": [
+[
+"oven",
+"air_fryer",
+"hob"
+]
+],
+"cold-lentil-tomato-cucumber-tuna": [
+[
+"hob"
+]
+],
+"baked-apples-oats-yogurt": [
+[
+"oven",
+"air_fryer",
+"microwave"
+]
+],
+"warm-orange-strawberry-ricotta": [
+[
+"hob"
+]
+],
+"sweet-couscous-apple-yogurt-breakfast": [
+[
+"hob",
+"microwave"
+]
+],
+"chicken-strips-courgette-couscous": [
+[
+"hob"
+]
+],
+"turkey-green-beans-mustard-pan": [
+[
+"hob"
+]
+],
+"beef-strips-peppers-flatbread": [
+[
+"hob"
+]
+],
+"mince-cabbage-stir-fry": [
+[
+"hob"
+]
+],
+"burger-patty-salad-plate": [
+[
+"hob"
+]
+],
+"burger-mushroom-bean-pan": [
+[
+"hob"
+]
+],
+"sausage-peas-tomato-pan": [
+[
+"hob"
+]
+],
+"sausage-broccoli-gnocchi": [
+[
+"hob"
+]
+],
+"pork-strips-green-beans-soy": [
+[
+"hob"
+]
+],
+"chicken-thigh-avocado-salad": [
+[
+"hob"
+]
+],
+"salmon-cubes-peas-couscous": [
+[
+"hob"
+]
+],
+"white-fish-cabbage-steam": [
+[
+"hob"
+]
+],
+"white-fish-potato-cubes-tomato": [
+[
+"hob"
+]
+],
+"smoked-salmon-couscous-cucumber": [
+[
+"hob",
+"microwave"
+]
+],
+"smoked-salmon-potato-hash": [
+[
+"hob"
+]
+],
+"tuna-potato-olive-warm-salad": [
+[
+"hob"
+]
+],
+"pancetta-peas-cabbage-pan": [
+[
+"hob"
+]
+],
+"pancetta-mushroom-couscous": [
+[
+"hob"
+]
+],
+"ham-potato-hash-egg": [
+[
+"hob"
+]
+],
+"filled-pasta-courgette-lemon": [
+[
+"hob"
+]
+],
+"filled-pasta-spinach-tomato": [
+[
+"hob"
+]
+],
+"filled-pasta-mushroom-peas": [
+[
+"hob"
+]
+],
+"filled-pasta-salad-olives-rocket": [
+[
+"hob"
+]
+],
+"fresh-pasta-peas-ham": [
+[
+"hob"
+]
+],
+"fresh-pasta-pumpkin-ricotta": [
+[
+"hob"
+]
+],
+"fresh-pasta-chicken-broccoli": [
+[
+"hob"
+]
+],
+"gnocchi-green-beans-pesto": [
+[
+"hob"
+]
+],
+"hummus-chicken-cucumber-plate": [
+[
+"hob"
+]
+],
+"hummus-spinach-pasta": [
+[
+"hob"
+]
+],
+"hummus-carrot-soup": [
+[
+"hob"
+]
+],
+"olive-chickpea-tomato-couscous": [
+[
+"hob",
+"microwave"
+]
+],
+"olive-lemon-chicken-pan": [
+[
+"hob"
+]
+],
+"aubergine-cubes-yogurt-flatbread": [
+[
+"hob"
+]
+],
+"cauliflower-couscous-egg": [
+[
+"hob"
+]
+],
+"strawberry-mozzarella-rocket-salad": [
+[
+"hob",
+"oven",
+"air_fryer"
+]
+],
+"orange-chicken-rocket-salad": [
+[
+"hob"
+]
+],
+"kiwi-cucumber-prawn-rice-bowl": [
+[
+"hob"
+]
+],
+"banana-curry-chicken-quick": [
+[
+"hob"
+]
+],
+"leek-egg-stir-fry-rice": [
+[
+"hob"
+]
+],
+"pastry-mushroom-leek-tart": [
+[
+"oven"
+],
+[
+"hob"
+]
+],
+"pastry-salmon-spinach-parcels": [
+[
+"oven",
+"air_fryer"
+],
+[
+"hob"
+]
+],
+"pastry-turkey-apple-rolls": [
+[
+"oven",
+"air_fryer"
+]
+],
+"pastry-apple-thin-tart": [
+[
+"oven"
+]
+],
+"toast-ham-cheese-tomato": [
+[
+"oven",
+"air_fryer",
+"hob"
+]
+],
+"toast-hummus-cucumber-egg": [
+[
+"hob"
+]
+],
+"toast-ricotta-kiwi-honey": [
+[
+"hob",
+"oven",
+"air_fryer"
+]
+],
+"toast-banana-yogurt-cinnamon": [
+[
+"hob",
+"oven",
+"air_fryer"
+]
+],
+"toast-smoked-salmon-avocado": [
+[
+"hob",
+"oven",
+"air_fryer"
+]
+],
+"toast-mushroom-cheese": [
+[
+"hob"
+]
+],
+"toast-mortadella-egg": [
+[
+"hob"
+]
+],
+"toast-brie-strawberry": [
+[
+"oven",
+"air_fryer",
+"hob"
+]
+],
+"toast-peas-feta": [
+[
+"hob"
+]
+],
+"toast-turkey-tomato": [
+[
+"hob"
+]
+],
+"yogurt-apple-walnut-bowl": [],
+"milk-oats-strawberry-porridge": [
+[
+"hob",
+"microwave"
+]
+],
+"savoury-oats-mushroom-cheese": [
+[
+"hob",
+"microwave"
+]
+],
+"omelette-ham-courgette": [
+[
+"hob"
+]
+],
+"omelette-tomato-feta": [
+[
+"hob"
+]
+],
+"omelette-peppers-cheese": [
+[
+"hob"
+]
+],
+"omelette-smoked-salmon-leek": [
+[
+"hob"
+]
+],
+"scrambled-eggs-tomato-flatbread": [
+[
+"hob"
+]
+],
+"eggs-speck-cabbage-pan": [
+[
+"hob"
+]
+],
+"potato-carrot-rosti-egg": [
+[
+"hob"
+]
+],
+"plain-chicken-potato-soup": [
+[
+"hob"
+]
+],
+"plain-rice-egg-spinach": [
+[
+"hob"
+]
+],
+"plain-fish-rice-courgette": [
+[
+"hob"
+]
+],
+"plain-turkey-carrot-couscous": [
+[
+"hob"
+]
+],
+"plain-pasta-peas-egg": [
+[
+"hob"
+]
+],
+"plain-pumpkin-rice": [
+[
+"hob"
+]
+],
+"plain-oats-apple-water": [
+[
+"hob",
+"microwave"
+]
+],
+"flatbread-avocado-tomato": [
+[
+"hob"
+]
+],
+"toast-avocado-feta": [
+[
+"hob",
+"oven",
+"air_fryer"
+]
+],
+"toast-turkey-avocado": [
+[
+"hob"
+]
+],
+"toast-prosciutto-tomato-rocket": [
+[
+"hob",
+"oven",
+"air_fryer"
+]
+],
+"toast-ham-soft-cheese-cucumber": [
+[
+"hob",
+"oven",
+"air_fryer"
+]
+],
+"toast-bresaola-ricotta-rocket": [
+[
+"hob",
+"oven",
+"air_fryer"
+]
+],
+"toast-salami-mozzarella-tomato": [
+[
+"oven",
+"air_fryer",
+"hob"
+]
+],
+"toast-mozzarella-basil-tomato": [
+[
+"hob"
+]
+],
+"toast-hummus-tomato-olives": [
+[
+"hob",
+"oven",
+"air_fryer"
+]
+],
+"flatbread-hummus-peppers-carrot": [
+[
+"hob"
+]
+],
+"toast-gorgonzola-apple": [
+[
+"oven",
+"air_fryer",
+"hob"
+]
+],
+"toast-mascarpone-orange": [
+[
+"hob",
+"oven",
+"air_fryer"
+]
+],
+"toast-tuna-cucumber-yogurt": [
+[
+"hob",
+"oven",
+"air_fryer"
+]
+],
+"toast-leek-cheese": [
+[
+"hob"
+]
+],
+"toast-egg-salad-leaves": [
+[
+"hob"
+]
+],
+"flatbread-smoked-salmon-yogurt": [
+[
+"hob"
+]
+],
+"toast-courgette-ricotta-mint": [
+[
+"hob"
+]
+],
+"eggs-avocado-flatbread": [
+[
+"hob"
+]
+],
+"eggs-hummus-tomato-plate": [
+[
+"hob"
+]
+],
+"turkish-breakfast-plate": [
+[
+"hob"
+]
+],
+"eggs-pancetta-tomato-pan": [
+[
+"hob"
+]
+],
+"eggs-sausage-mushroom-pan": [
+[
+"hob"
+]
+],
+"eggs-burger-potato-hash": [
+[
+"hob"
+]
+],
+"eggs-aubergine-tomato-scramble": [
+[
+"hob"
+]
+],
+"eggs-cabbage-carrot-scramble": [
+[
+"hob"
+]
+],
+"eggs-celery-tomato-scramble": [
+[
+"hob"
+]
+],
+"omelette-prosciutto-rocket": [
+[
+"hob"
+]
+],
+"omelette-spinach-mozzarella": [
+[
+"hob"
+]
+],
+"omelette-broccoli-cheese": [
+[
+"hob"
+]
+],
+"omelette-peas-soft-cheese": [
+[
+"hob"
+]
+],
+"omelette-fennel-parmesan": [
+[
+"hob"
+]
+],
+"omelette-cauliflower-turmeric": [
+[
+"hob"
+]
+],
+"omelette-green-beans-pecorino": [
+[
+"hob"
+]
+],
+"pumpkin-cinnamon-porridge": [
+[
+"hob",
+"microwave"
+]
+],
+"carrot-cake-porridge": [
+[
+"hob",
+"microwave"
+]
+],
+"yogurt-orange-almond-bowl": [
+[
+"hob"
+]
+],
+"yogurt-kiwi-banana-bowl": [],
+"ricotta-orange-honey-bowl": [],
+"savoury-yogurt-cucumber-bowl": [],
+"savoury-oats-tomato-pecorino": [
+[
+"hob",
+"microwave"
+]
+],
+"warm-milk-couscous-banana": [
+[
+"hob",
+"microwave"
+]
+],
+"courgette-oat-pancakes": [
+[
+"hob"
+]
+],
+"pea-feta-pancakes": [
+[
+"hob"
+]
+],
+"yogurt-pancakes-orange": [
+[
+"hob"
+]
+],
+"plain-potato-carrot-celery-soup": [
+[
+"hob"
+]
+],
+"plain-courgette-rice-soup": [
+[
+"hob"
+]
+],
+"plain-turkey-rice-soup": [
+[
+"hob"
+]
+],
+"plain-chicken-congee-spinach": [
+[
+"hob"
+]
+],
+"plain-fish-potato-soup": [
+[
+"hob"
+]
+],
+"plain-pasta-pea-broth": [
+[
+"hob"
+]
+],
+"plain-pumpkin-turkey-soup": [
+[
+"hob"
+]
+],
+"plain-rice-peas-turkey": [
+[
+"hob"
+]
+],
+"plain-chicken-thigh-rice-carrot": [
+[
+"hob"
+]
+],
+"plain-fish-pea-rice": [
+[
+"hob"
+]
+],
+"plain-rice-egg-green-beans": [
+[
+"hob"
+]
+],
+"plain-pasta-fish-courgette": [
+[
+"hob"
+]
+],
+"plain-pasta-pumpkin-turkey": [
+[
+"hob"
+]
+],
+"plain-pasta-chicken-carrot": [
+[
+"hob"
+]
+],
+"plain-couscous-chicken-peas": [
+[
+"hob"
+]
+],
+"plain-couscous-soft-veg": [
+[
+"hob"
+]
+],
+"plain-chicken-potato-green-beans": [
+[
+"hob"
+]
+],
+"plain-chicken-spinach-mash": [
+[
+"hob"
+]
+],
+"plain-baked-fish-potato-spinach": [
+[
+"hob"
+]
+],
+"plain-fish-pumpkin-couscous": [
+[
+"hob"
+]
+],
+"plain-steamed-egg-pumpkin-rice": [
+[
+"hob"
+]
+],
+"plain-egg-potato-green-beans": [
+[
+"hob"
+]
+],
+"plain-turkey-meatballs-potato-carrot": [
+[
+"hob"
+]
+],
+"plain-chicken-thigh-veg-stew": [
+[
+"hob"
+]
+],
+"tofu-crispy-garlic-broccoli": [
+[
+"hob"
+]
+],
+"tofu-tomato-basil-pasta": [
+[
+"hob"
+]
+],
+"tofu-scramble-peppers-toast": [
+[
+"hob"
+]
+],
+"tofu-chickpea-spinach-curry": [
+[
+"hob"
+]
+],
+"tofu-coconut-pumpkin-curry": [
+[
+"hob"
+]
+],
+"tofu-sticky-ginger-carrot-bowl": [
+[
+"hob"
+]
+],
+"tofu-mushroom-leek-noodles": [
+[
+"hob"
+]
+],
+"tofu-peanut-noodle-salad": [
+[
+"hob"
+]
+],
+"tofu-tray-peppers-courgette": [
+[
+"oven",
+"air_fryer"
+]
+],
+"tofu-black-bean-tacos": [
+[
+"hob"
+]
+],
+"tofu-green-pea-soup": [
+[
+"hob"
+]
+],
+"tofu-kale-lentil-stew": [
+[
+"hob"
+]
+],
+"tofu-cabbage-corn-fried-rice": [
+[
+"hob"
+]
+],
+"tofu-caprese-style-salad": [],
+"tofu-aubergine-miso-bowl": [
+[
+"hob"
+]
+],
+"tofu-asparagus-lemon-rice": [
+[
+"hob"
+]
+],
+"tofu-hummus-wrap": [
+[
+"hob"
+]
+],
+"tempeh-broccoli-peanut-rice": [
+[
+"hob"
+]
+],
+"tempeh-tomato-pepper-wrap": [
+[
+"hob"
+]
+],
+"tempeh-cabbage-apple-bowl": [
+[
+"hob"
+]
+],
+"seitan-peppers-onion-stew": [
+[
+"hob"
+]
+],
+"seitan-mushroom-potato-pan": [
+[
+"oven",
+"air_fryer"
+]
+],
+"seitan-soy-green-bean-stirfry": [
+[
+"hob"
+]
+],
+"asparagus-egg-parmesan": [
+[
+"hob"
+]
+],
+"asparagus-pea-risotto": [
+[
+"hob"
+]
+],
+"asparagus-salmon-tray": [
+[
+"oven",
+"air_fryer"
+]
+],
+"artichoke-potato-pan": [
+[
+"hob"
+]
+],
+"artichoke-chickpea-salad": [],
+"artichoke-chicken-lemon": [
+[
+"hob"
+]
+],
+"radicchio-scamorza-pasta": [
+[
+"hob"
+]
+],
+"radicchio-bean-warm-salad": [
+[
+"hob"
+]
+],
+"radicchio-sausage-risotto": [
+[
+"hob"
+]
+],
+"chard-chickpea-stew": [
+[
+"hob"
+]
+],
+"chard-ricotta-frittata": [
+[
+"hob"
+]
+],
+"chard-white-bean-pasta-soup": [
+[
+"hob"
+]
+],
+"brussels-pancetta-chestnut-style": [
+[
+"oven",
+"air_fryer"
+]
+],
+"brussels-lemon-parmesan-pasta": [
+[
+"hob"
+]
+],
+"brussels-chicken-mustard-pan": [
+[
+"hob"
+]
+],
+"beetroot-feta-lentil-salad": [],
+"beetroot-soup-potato": [
+[
+"hob"
+]
+],
+"beetroot-orange-smoked-fish": [],
+"sweetcorn-black-bean-salad": [],
+"sweetcorn-courgette-fritters": [
+[
+"hob"
+]
+],
+"endive-olive-raisin-pan": [
+[
+"hob"
+]
+],
+"endive-ham-gratin": [
+[
+"oven",
+"air_fryer"
+],
+[
+"hob"
+]
+],
+"endive-apple-walnut-salad": [],
+"kale-sausage-bean-soup": [
+[
+"hob"
+]
+],
+"kale-egg-garlic-toast": [
+[
+"hob"
+]
+],
+"kale-pesto-orecchiette": [
+[
+"hob"
+]
+],
+"radish-cucumber-yogurt-salad": [
+[
+"hob"
+]
+],
+"radish-butter-roast-chicken": [
+[
+"hob"
+]
+],
+"mussels-tomato-garlic-bread": [
+[
+"hob"
+]
+],
+"mussels-potato-saffron-style": [
+[
+"hob"
+]
+],
+"clams-spaghetti-parsley": [
+[
+"hob"
+]
+],
+"clams-white-beans": [
+[
+"hob"
+]
+],
+"squid-peas-tomato": [
+[
+"hob"
+]
+],
+"squid-pan-lemon-salad": [
+[
+"hob"
+]
+],
+"squid-chilli-rice": [
+[
+"hob"
+]
+],
+"octopus-potato-salad": [
+[
+"hob"
+]
+],
+"octopus-tomato-stew": [
+[
+"hob"
+]
+],
+"cuttlefish-peas-polenta-style": [
+[
+"hob"
+]
+],
+"cuttlefish-chickpea-spinach": [
+[
+"hob"
+]
+],
+"swordfish-tomato-caper-olive": [
+[
+"hob"
+]
+],
+"swordfish-aubergine-pasta": [
+[
+"hob"
+]
+],
+"tuna-steak-bean-onion": [
+[
+"hob"
+]
+],
+"tuna-steak-sesame-rice-bowl": [
+[
+"hob"
+]
+],
+"anchovies-baked-breadcrumbs": [
+[
+"oven",
+"air_fryer"
+]
+],
+"anchovies-potato-tray": [
+[
+"oven"
+]
+],
+"surimi-avocado-rice-bowl": [
+[
+"hob"
+]
+],
+"surimi-sweetcorn-salad": [],
+"whole-chicken-roast-veg": [
+[
+"oven"
+]
+],
+"whole-chicken-broth-noodles": [
+[
+"hob"
+]
+],
+"veal-lemon-scaloppine": [
+[
+"hob"
+]
+],
+"veal-pea-tomato-stew": [
+[
+"hob"
+]
+],
+"veal-mushroom-rice": [
+[
+"hob"
+]
+],
+"lamb-chops-mint-peas": [
+[
+"hob"
+]
+],
+"lamb-chickpea-apricot-tagine": [
+[
+"hob"
+]
+],
+"lamb-flatbread-yogurt-cucumber": [
+[
+"hob"
+]
+],
+"rabbit-olive-ligurian": [
+[
+"hob"
+]
+],
+"rabbit-mustard-carrot": [
+[
+"hob"
+]
+],
+"pork-ribs-oven-honey-soy": [
+[
+"oven"
+]
+],
+"pork-ribs-tomato-beans": [
+[
+"hob"
+]
+],
+"meatballs-tomato-peas": [
+[
+"hob"
+]
+],
+"meatballs-couscous-courgette": [
+[
+"hob"
+]
+],
+"meat-skewers-tray-peppers": [
+[
+"oven",
+"air_fryer"
+]
+],
+"meat-skewers-flatbread-salad": [
+[
+"oven",
+"air_fryer",
+"hob"
+]
+],
+"frankfurter-lentil-stew": [
+[
+"hob"
+]
+],
+"frankfurter-cabbage-potato": [
+[
+"hob"
+]
+],
+"surimi-egg-omelette": [
+[
+"hob"
+]
+],
+"surimi-pasta-courgette-lemon": [
+[
+"hob"
+]
+],
+"surimi-pea-fried-rice": [
+[
+"hob"
+]
+],
+"meat-skewers-pan-courgette-rice": [
+[
+"hob"
+]
+],
+"meat-skewers-beans-tomato": [
+[
+"hob"
+]
+],
+"meat-skewers-couscous-peppers": [
+[
+"oven",
+"air_fryer",
+"hob"
+]
+],
+"anchovies-pan-tomato-bread": [
+[
+"hob"
+]
+],
+"anchovies-pasta-courgette": [
+[
+"hob"
+]
+],
+"mussels-white-wine-leek": [
+[
+"hob"
+]
+],
+"mussels-chickpea-pasta": [
+[
+"hob"
+]
+],
+"lamb-pepper-rice-pan": [
+[
+"hob"
+]
+],
+"lamb-chops-white-beans": [
+[
+"hob"
+]
+],
+"frankfurter-pepper-onion-pan": [
+[
+"hob"
+]
+],
+"whole-chicken-pieces-olives": [
+[
+"hob"
+]
+],
+"scamorza-grilled-aubergine": [
+[
+"oven",
+"air_fryer",
+"hob"
+]
+],
+"scamorza-mushroom-potato-bake": [
+[
+"oven"
+],
+[
+"hob"
+]
+],
+"cottage-cheese-tomato-egg-toast": [
+[
+"hob",
+"oven",
+"air_fryer"
+]
+],
+"cottage-cheese-potato-radish": [
+[
+"oven",
+"air_fryer",
+"microwave"
+]
+],
+"primo-sale-bean-tomato-salad": [],
+"primo-sale-pan-courgette": [
+[
+"hob"
+]
+]
+}
