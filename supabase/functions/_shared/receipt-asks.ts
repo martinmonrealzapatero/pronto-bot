@@ -26,18 +26,6 @@ export function randomFood<T extends AskItem>(items: T[], askedToday: Set<string
   return all[Math.floor(r * all.length)] ?? null;
 }
 
-// While dishes load there is always something worth asking (Martin, 28 Dec: the wait showed only a
-// spinner, because every doubtful food had been asked lately). Fresh food Pronto feels sure about,
-// soonest to go off first, then the cupboard. A food asked in the last days still stays out: being
-// asked the same thing again made people quit (simulation, 26 Dec).
-export function fillers<T extends AskItem>(items: T[], leaveAlone: Set<string>, n: number): T[] {
-  const cupboard = (i: T) => (["pantry", "drink"].includes(i.group) || i.storage === "pantry" ? 1 : 0);
-  const seen = new Set<string>();
-  return items.filter((i) => i.storage !== "freezer" && !leaveAlone.has(i.id))
-    .sort((a, b) => cupboard(a) - cupboard(b) || (a.days_left ?? 99) - (b.days_left ?? 99))
-    .filter((i) => { const k = i.name.toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, Math.max(0, n));
-}
-
 export function receiptAsks<T extends AskItem, D extends { id: string }>(items: T[], dates: D[], askedToday: Set<string>, random: T | null = null): { have: T[]; date: D[] } {
   const doubt = [...(random ? [random] : []), ...doubtful(items, askedToday).filter((i) => i.name.toLowerCase() !== random?.name.toLowerCase())];
   // Never two questions about one food: first whether it's still there.

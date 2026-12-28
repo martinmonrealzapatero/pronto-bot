@@ -22,17 +22,19 @@ import { color, font, space, web } from "./theme";
 // kitchen, and three questions about what they like. Same layout as the others.
 export type LookOption = { v: string; label: string };
 export type DateAsk = { id: string; name: string; group: string; icon: string | null; use_by: string | null;
-  kind?: "date" | "look" | "have" | "taste"; question?: string; options?: LookOption[] };
+  kind?: "date" | "look" | "have" | "taste" | "pair"; meals?: { id: string; title: string; photo: string }[]; question?: string; options?: LookOption[] };
+// kind "pair" (Martin, 28 Dec): with nothing left to ask about the kitchen, which of two meals
+// they'd rather eat. One tap answers; no meal is ever shown twice.
 // What to ask while dishes load, the same from Home and from a notification (Martin, 26 Dec):
 // pack dates first; with none to ask (a kitchen of cupboard foods), "still there?" or taste.
 export async function waitAsks(): Promise<DateAsk[]> {
   const dates = await call<{ foods: DateAsk[] }>("date_asks").catch(() => ({ foods: [] as DateAsk[] }));
   if (dates.foods?.length) return dates.foods;
-  const rest = () => call<{ foods: DateAsk[] }>("receipt_asks", { wait: "dishes" });
+  const rest = () => call<{ foods: DateAsk[] }>("receipt_asks", { wait: "dishes", pairs: true });
   // One more try after a hiccup: without questions the wait is wasted (Martin, 28 Dec).
   return (await rest().catch(() => new Promise((r) => setTimeout(r, 2000)).then(rest))).foods ?? [];
 }
-const TAG = { date: "▦  Expiry dates", look: "◉  How it looks", have: "◉  Still there?", taste: "♥  Your taste" };
+const TAG = { date: "▦  Expiry dates", look: "◉  How it looks", have: "◉  Still there?", taste: "♥  Your taste", pair: "♥  Your taste" };
 const HAVE: LookOption[] = [{ v: "have", label: "Yes, I still have it" }, { v: "finished", label: "No, it's finished" }, { v: "binned", label: "No, I threw it away" }];
 const HAVE_MANY: LookOption[] = [{ v: "have", label: "Yes, I still have them" }, { v: "finished", label: "No, they're finished" }, { v: "binned", label: "No, I threw them away" }];
 const many = (name: string) => /[^s]s$/i.test(name.trim());
@@ -65,14 +67,22 @@ export function WaitDates({ job = "dishes", about, foods, ready, error, note, on
   // Pilot measurement: each date question seen, and Skip all.
   useEffect(() => { if (!done && cur) track("kitchen_prompt_viewed", { channel, topic: cur.kind ?? "date", item: cur.id }); }, [cur?.id, done]);
   const asItem = { ...(cur as any), storage: "fridge", status: "full", packs: 1, units: null, days_left: null } as Item;
+  const pair = cur?.kind === "pair" && cur.meals?.length === 2 ? cur.meals : null;
   const taste = cur?.kind === "taste", have = cur?.kind === "have";
   const pic = !cur ? null : taste ? ownPhoto(TASTE_PHOTO[cur.id], "m") ?? MOOD.light : photoFor(asItem, "m") ?? SECTION[spot(asItem)]?.hero ?? null;
   const options = have ? (many(cur.name) ? HAVE_MANY : HAVE) : cur?.options ?? [];
   const question = have ? `Do you still have the ${lower(cur.name)}?` : cur?.question;
   const isLook = cur?.kind !== undefined && cur.kind !== "date" && options.length > 0; // answers to pick from, no calendar
   const anyLook = foods.some((f) => (f.kind ?? "date") !== "date");
-  const allTaste = foods.every((f) => f.kind === "taste");
+  const allTaste = foods.every((f) => f.kind === "taste" || f.kind === "pair");
   const next = () => { setPicked(null); setLook(null); setI((n) => n + 1); };
+  // The tapped meal shows its tick for a moment, then the next pair comes.
+  const choose = (n: number) => {
+    if (!pair || look) return;
+    setLook(pair[n].id);
+    call("pair_answer", { win: pair[n].id, lose: pair[1 - n].id }).catch(() => {});
+    setTimeout(() => { setSaved((x) => x + 1); next(); }, 350);
+  };
   const saveLook = () => {
     if (!look || !cur) return;
     if (taste) call("taste_answer", { key: cur.id, v: look }).catch(() => {});
@@ -139,7 +149,22 @@ export function WaitDates({ job = "dishes", about, foods, ready, error, note, on
                 {foods.map((f, n) => <View key={f.id} style={[s.dot, n === i && s.dotOn, n < i && s.dotDone]} />)}
               </View>
             </View>
-            <View style={s.card}>
+            {pair ? (
+              <>
+                <Text nativeID="pairq" style={s.question}>Which would you rather eat?</Text>
+                <View accessibilityRole="radiogroup" aria-labelledby="pairq" style={{ flexDirection: "row", gap: space(3) }}>
+                  {pair.map((m, n) => (
+                    <Pressable key={m.id} accessibilityRole="radio" accessibilityState={{ checked: look === m.id }} aria-checked={look === m.id} accessibilityLabel={m.title}
+                      onPress={() => choose(n)} style={({ pressed, focused }: any) => [s.meal, look === m.id && s.mealOn, pressed && { opacity: 0.9 }, ring(focused)]}>
+                      <Image source={ownPhoto(m.photo, "m") ?? MOOD.light} style={s.mealPic} resizeMode="cover" accessibilityIgnoresInvertColors />
+                      <Text style={s.mealText} numberOfLines={3}>{m.title}</Text>
+                      {look === m.id && <View style={s.mealTick}><Text style={s.mealTickText}>✓</Text></View>}
+                    </Pressable>
+                  ))}
+                </View>
+                <Pressable accessibilityRole="button" onPress={() => { if (!look) next(); }} style={({ focused }: any) => [s.small, { alignSelf: "center" }, ring(focused)]}><Text style={s.smallText}>Can't choose</Text></Pressable>
+              </>
+            ) : <><View style={s.card}>
               {pic && <Image source={pic} style={s.fillImg} resizeMode="cover" accessibilityIgnoresInvertColors />}
               <View style={[StyleSheet.absoluteFill, web({ backgroundImage: "linear-gradient(rgba(0,0,0,0) 25%, rgba(6,32,19,0.85))" }) as any]} />
               <Text style={s.count}>{`${i + 1} of ${foods.length}`}</Text>
@@ -185,7 +210,7 @@ export function WaitDates({ job = "dishes", about, foods, ready, error, note, on
                   <Pressable accessibilityRole="button" onPress={noDate} style={({ focused }: any) => [s.small, ring(focused)]}><Text style={s.smallText}>No date on it</Text></Pressable>
                 </View>
               </>
-            )}
+            )}</>}
           </>
         ) : (
           <View style={s.doneCard} accessibilityLiveRegion="polite">
@@ -238,6 +263,12 @@ const s = StyleSheet.create({
   radioOn: { borderColor: "#13703F" },
   radioDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: "#13703F" },
   optText: { flex: 1, fontFamily: font.bodyBold, fontSize: 15, color: color.text },
+  meal: { flex: 1, borderRadius: 24, overflow: "hidden", backgroundColor: "#FFFFFF", borderWidth: 2, borderColor: "#DCE4DF" },
+  mealOn: { borderColor: "#13703F", backgroundColor: "#E4F4EA" },
+  mealPic: { width: "100%", height: 190, backgroundColor: "#E4F4EA" },
+  mealText: { fontFamily: font.bodyBold, fontSize: 16, lineHeight: 21, color: color.text, padding: space(3), minHeight: 86 },
+  mealTick: { position: "absolute", top: 10, right: 10, width: 32, height: 32, borderRadius: 16, backgroundColor: "#13703F", alignItems: "center", justifyContent: "center" },
+  mealTickText: { color: "#FFFFFF", fontFamily: font.bodyBold, fontSize: 17 },
   small: { minHeight: 44, justifyContent: "center", paddingHorizontal: space(3) },
   smallText: { fontFamily: font.bodyBold, fontSize: 13, color: "#3E4B44" },
   doneCard: { borderRadius: 26, backgroundColor: "#E4F4EA", padding: space(5), alignItems: "center", gap: space(2) },

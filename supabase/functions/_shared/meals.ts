@@ -23,6 +23,7 @@ import { mustStay, namesLimit } from "./limits.ts";
 import { extraFood } from "./recipe-only.ts";
 import { foodsNamed, saidLimits } from "./typed-foods.ts";
 import { quickTastePoints, withTastes, type Tastes } from "./quick-taste.ts";
+import { pairPoints } from "./meal-pairs.ts";
 import { decrypt } from "./crypto.ts";
 import { portionsLeft, recipeUses, stockQuestion, useUp } from "./stock.ts";
 import { beliefs, confirmGone, confirmHave, ideasCheck, missingButton, questionBudget } from "./belief.ts";
@@ -307,8 +308,9 @@ export async function sendIdeas(
   // The quick taste answers and "a little spice is fine" (24 Dec): used here in code, never sent to the AI.
   const tastesNow: Tastes = await tastesOf(p.id);
   const mild = await littleHeat(p.id).catch(() => false);
-  const extraPoints = (x: { title: string; kind?: string; tags?: Tags }, moods?: string[]) =>
-    (mild && isHot(x.title, moods) ? HOT_POINTS : 0) + (specific ? 0 : quickTastePoints(tastesNow, x));
+  const bookNow = tastesNow.picks?.length ? new Map((await loadCookbook()).map((r) => [r.id, r])) : new Map<string, BaseRecipe>();
+  const extraPoints = (x: { title: string; kind?: string; cuisine?: string; minutes?: number; tags?: Tags }, moods?: string[]) =>
+    (mild && isHot(x.title, moods) ? HOT_POINTS : 0) + (specific ? 0 : quickTastePoints(tastesNow, x) + pairPoints(tastesNow.picks, bookNow, { ...x, minutes: x.minutes ?? 0 }));
   const base0 = withTastes(withGoals(scoringFrom((await sql`select scoring from settings limit 1`.catch(() => [] as any[]))[0]?.scoring), answers.goals), tastesNow);
   // Only two more are needed next to a dish already chosen, so fewer are asked for.
   const first0 = opts.complete?.first;
@@ -351,7 +353,7 @@ export async function sendIdeas(
       ...week.cooked.filter((t) => !comesBack(taste, { title: t }))],
     skip: (r) => tasteOut(taste, { title: r.title, base: r.id }),
     boost: (r) => (!specific && loved.includes(r.cuisine) ? 2 : 0) + tastePoints(taste, { title: r.title, base: r.id, kind: r.kind, cuisine: r.cuisine, minutes: r.minutes, difficulty: r.difficulty,
-      tags: recipeTags(r) }, minutes, lately) / 4 + extraPoints({ title: r.title, kind: r.kind, tags: recipeTags(r) }, r.moods) / 4,
+      tags: recipeTags(r) }, minutes, lately) / 4 + extraPoints({ title: r.title, kind: r.kind, cuisine: r.cuisine, tags: recipeTags(r) }, r.moods) / 4,
     isOut: (t) => isBlocked(t, blocked) || (refused.length > 0 && mentionsRefused(t, refused)),
     allergenWord: (tag) => allergenWords(tag)[0] ?? tag,
     day, need: feltNeed,
@@ -1379,7 +1381,7 @@ export function recipeButtons(suggestionId: string) {
 // The cookbook (recipes table), read once per server instance for 10 minutes.
 // It holds no personal data. If it can't be read, ideas go out without it.
 let cookbook: { at: number; rows: BaseRecipe[] } | null = null;
-async function loadCookbook(): Promise<BaseRecipe[]> {
+export async function loadCookbook(): Promise<BaseRecipe[]> {
   if (cookbook && Date.now() - cookbook.at < 10 * 60_000) return cookbook.rows;
   try {
     const rows = await sql`select id, title, cuisine, kind, minutes, moods, foods, extras, allergens, steps, difficulty, veg, protein, carb, fried, rich from recipes`;

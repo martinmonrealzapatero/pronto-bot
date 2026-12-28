@@ -2,10 +2,11 @@
 // (Martin, 26 Dec 2026; before, while a receipt was read). Each one changes which dishes come up, in
 // code only: the answers are kept encrypted (participants.tastes) and never sent to the AI.
 // Pure: tested in tools/scoring/dislikes.test.ts.
+import type { Pick } from "./meal-pairs.ts";
 import type { Scoring, Tags } from "./scoring.ts";
 
-export type Tastes = { repeat?: "same" | "mix" | "new"; weight?: "light" | "any" | "hearty"; meat?: "most" | "some" | "rarely" };
-export const QUESTIONS: { key: keyof Tastes; title: string; question: string; options: { v: string; label: string }[] }[] = [
+export type Tastes = { repeat?: "same" | "mix" | "new"; weight?: "light" | "any" | "hearty"; meat?: "most" | "some" | "rarely"; picks?: Pick[] }; // picks: meal-pairs.ts
+export const QUESTIONS: { key: "repeat" | "weight" | "meat"; title: string; question: string; options: { v: string; label: string }[] }[] = [
   { key: "repeat", title: "Old or new?", question: "Which dishes would you rather see?", options: [
     { v: "same", label: "Ones I already love" }, { v: "mix", label: "A mix of both" }, { v: "new", label: "Always something new" }] },
   { key: "weight", title: "Light or hearty?", question: "What sounds best after a long day?", options: [

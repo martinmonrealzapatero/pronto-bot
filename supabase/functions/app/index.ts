@@ -39,13 +39,14 @@ import { weekLines, weekOff, weekSummary, rhythmLine } from "../_shared/week.ts"
 import { EmailMode, emailOn, modeOf, setEmailMode } from "../_shared/weekly-email.ts";
 import { planFor } from "../_shared/plan.ts";
 import { blocklist, isBlocked } from "../_shared/safety.ts";
-import { avoidedDishes, avoidedNow, latestSuggestionToday, minutesAsked, pendingNudge, sendIdeas, servingsAsked, stillHave, tastesOf, ideasTap, recipeNotSent, sendRecipe, writeRecipe } from "../_shared/meals.ts";
+import { mealPairs, withPick } from "../_shared/meal-pairs.ts";
+import { avoidedDishes, avoidedNow, latestSuggestionToday, loadCookbook, minutesAsked, pendingNudge, sendIdeas, servingsAsked, stillHave, tastesOf, ideasTap, recipeNotSent, sendRecipe, writeRecipe } from "../_shared/meals.ts";
 import { quickMinutes } from "../_shared/scoring.ts";
 import { T } from "../_shared/texts.ts";
 import { needOf, needsCare } from "../_shared/feeling.ts";
 import { exportData } from "../_shared/owner.ts";
 import { QUESTIONS, validTaste } from "../_shared/quick-taste.ts";
-import { fillers, MAX_HAVE, RANDOM_EVERY_DAYS, randomFood, receiptAsks } from "../_shared/receipt-asks.ts";
+import { RANDOM_EVERY_DAYS, randomFood, receiptAsks } from "../_shared/receipt-asks.ts";
 import { newCode } from "../_shared/participants.ts";
 import { cookAnswer, cookQuestion } from "../_shared/cook-ask.ts";
 import { decide, isOwnerPid, joinPilot, nameOf, newInvite, people, saveAssessment } from "../_shared/signup-app.ts";
@@ -921,9 +922,16 @@ Deno.serve(async (req) => {
         const random = lately ? null : randomFood(listed, today);
         // Three at most in all, also here.
         const { have, date } = receiptAsks(listed, dates.map((x) => ({ id: String(x.r.id), x })).filter((x) => !today.has(x.id)), today, random);
-        if (forDishes && !have.length && !date.length) {
-          const checked = await sql`select id from items where participant_id = ${pid} and checked_at > now() - make_interval(days => ${LEAVE_ALONE_DAYS})`;
-          have.push(...fillers(listed, new Set([...today, ...checked.map((r) => String(r.id))]), MAX_HAVE));
+        // Nothing left to ask about the kitchen: which of two meals they'd rather eat (Martin, 28 Dec).
+        // Only the app that can show it asks for it. Every meal shown counts as asked, answered or not.
+        if (forDishes && body.pairs === true && !have.length && !date.length) {
+          const past = await sql`select props->>'a' as a, props->>'b' as b from events where participant_id = ${pid} and event = 'pair_asked'`;
+          const no = await avoidedDishes(await blocklist(pid));
+          const photo = new Map((await photoBook()).map((r) => [r.id, r.photo_key]));
+          const pairs = mealPairs(await loadCookbook(), new Set(past.flatMap((r) => [String(r.a), String(r.b)])), (r) => !no.has(r.id) && !!photo.get(r.id));
+          for (const [a, b] of pairs) await logEvent(pid, "pair_asked", { a: a.id, b: b.id });
+          return json({ foods: pairs.map((two) => ({ id: two.map((r) => r.id).join("~"), name: "", group: "", icon: null, use_by: null, kind: "pair",
+            meals: two.map((r) => ({ id: r.id, title: r.title, photo: photo.get(r.id) })) })) });
         }
         for (const i of have) await logEvent(pid, "have_asked", { id: i.id, ...(i.id === random?.id ? { random: true, of: listed.length, ...await chanceOf(pid, i.id).catch(() => ({})) } : {}) });
         for (const d of date) await logEvent(pid, "date_asked", { id: d.x.r.id, look: d.x.look });
@@ -1019,6 +1027,21 @@ Deno.serve(async (req) => {
         if (me?.status !== "approved") return json({ error: "not available" }, 403);
         await sql`update participants set tastes = ${await encrypt(JSON.stringify({ ...(await tastesOf(pid)), [key]: v }))} where id = ${pid}`;
         await logEvent(pid, "taste_answer", { key });
+        return json({ ok: true });
+      }
+
+      case "pair_answer": {
+        // The meal they'd rather eat, of two Pronto really showed them. Kept encrypted; the log
+        // says only that they answered.
+        const win = String(body.win ?? ""), lose = String(body.lose ?? "");
+        const [me] = await sql`select status from participants where id = ${pid}`;
+        if (me?.status !== "approved") return json({ error: "not available" }, 403);
+        const [asked] = await sql`select 1 from events where participant_id = ${pid} and event = 'pair_asked'
+          and ((props->>'a' = ${win} and props->>'b' = ${lose}) or (props->>'a' = ${lose} and props->>'b' = ${win})) limit 1`;
+        if (!asked) return json({ error: "bad choice" }, 400);
+        const t = await tastesOf(pid);
+        await sql`update participants set tastes = ${await encrypt(JSON.stringify({ ...t, picks: withPick(t.picks, { win, lose, at: new Date().toISOString().slice(0, 10) }) }))} where id = ${pid}`;
+        await logEvent(pid, "pair_answer");
         return json({ ok: true });
       }
 
