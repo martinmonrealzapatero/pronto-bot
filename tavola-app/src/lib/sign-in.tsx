@@ -103,6 +103,10 @@ function Head({ n }: { n: 1 | 2 }) {
 }
 
 // ---------------------------------------------------------------- 3. Name, country, email, code
+// The live project sends 8 digits (its dashboard setting; supabase/config.toml says 6 and isn't used there).
+// A shorter code can still be sent with "Sign in", in case that setting changes.
+const DIGITS = 8;
+const SHORTEST = 6;
 function Email() {
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
@@ -134,10 +138,18 @@ function Email() {
     setBusy(true); setError("");
     const { error } = await supabase.auth.verifyOtp({ email: email.trim(), token, type: "email" });
     setBusy(false);
-    if (error) { setCode(""); return setError("That code didn't match or has expired. Check the latest email, or send a new code."); }
+    if (error) { setCode(""); return setError("That code didn't match or has expired. Check the latest email."); }
     try { localStorage.setItem(BEEN, "1"); } catch { /* */ }
   }
-  const type = (v: string) => { const c = v.replace(/\D/g, "").slice(0, 6); setCode(c); if (c.length === 6) checkCode(c); };
+  const type = (v: string) => { const c = v.replace(/\D/g, "").slice(0, DIGITS); setCode(c); if (c.length === DIGITS) checkCode(c); };
+  // An email can't copy anything by itself, so the app takes the copied code in one tap (Martin, 28 Dec).
+  const canPaste = typeof navigator !== "undefined" && !!navigator.clipboard?.readText;
+  async function paste() {
+    let c = "";
+    try { c = (await navigator.clipboard.readText()).replace(/\D/g, ""); } catch { box.current?.focus(); return; }
+    if (c.length < SHORTEST || c.length > DIGITS) return setError("Copy the code from the email first.");
+    setError(""); setCode(c); checkCode(c);
+  }
 
   return (
     <ScrollView style={{ flex: 1, backgroundColor: C.page }} contentContainerStyle={{ flexGrow: 1 }} keyboardShouldPersistTaps="handled">
@@ -165,13 +177,15 @@ function Email() {
             <>
               {/* Six boxes on show, one real field over them, so the code can be pasted or filled in by the phone. */}
               <View>
-                <View style={{ flexDirection: "row", gap: 8 }}>
-                  {[0, 1, 2, 3, 4, 5].map((i) => <View key={i} style={[s.digit, i === code.length && { borderColor: C.forest }]}><Text style={{ fontFamily: font.display, fontSize: 24, color: C.text }}>{code[i] ?? ""}</Text></View>)}
+                <View style={{ flexDirection: "row", gap: 5 }}>
+                  {[...Array(DIGITS).keys()].map((i) => <View key={i} style={[s.digit, i === code.length && { borderColor: C.forest }]}><Text style={{ fontFamily: font.display, fontSize: 24, color: C.text }}>{code[i] ?? ""}</Text></View>)}
                 </View>
-                <TextInput ref={box} autoFocus value={code} onChangeText={type} inputMode="numeric" autoComplete="one-time-code" maxLength={12} accessibilityLabel="6-digit code"
+                <TextInput ref={box} autoFocus value={code} onChangeText={type} inputMode="numeric" autoComplete="one-time-code" maxLength={12} accessibilityLabel="Sign-in code"
                   style={[StyleSheet.absoluteFill, { opacity: 0.011, fontSize: 16 } as any]} />
               </View>
-              <Text accessibilityLiveRegion="polite" style={{ fontFamily: font.body, fontSize: 14, color: C.muted, textAlign: "center" }}>{busy ? "Checking…" : " "}</Text>
+              {busy || code.length >= SHORTEST ? <Btn label={busy ? "Checking…" : "Sign in"} disabled={busy} onPress={() => checkCode(code)} />
+                : canPaste && <Btn kind="green" label="Paste code" onPress={paste} />}
+              <Btn kind="quiet" label="Send a new code" disabled={busy} onPress={() => { setCode(""); sendCode(); }} style={{ height: 34, backgroundColor: "transparent" }} />
               <Btn kind="quiet" label="Use a different email" onPress={() => { setSent(false); setCode(""); setError(""); }} style={{ height: 34 }} />
             </>
           )}
