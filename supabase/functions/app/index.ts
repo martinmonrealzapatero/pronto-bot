@@ -723,7 +723,8 @@ Deno.serve(async (req) => {
         const hidden = (await avoidedNow(pid, opts, avoided)).map((h, i) => h || !!opts[i].out);
         const pictured = opts.map((o) => toPicture(o, full));
         const gallery = await photoBook();
-        const photos = dishPhotos(pictured, gallery.filter((r) => !noPhoto.has(r.id)), (f) => isBlocked(f, avoided));
+        const mayShow = gallery.filter((r) => !noPhoto.has(r.id)), avoids = (f: string) => isBlocked(f, avoided);
+        const photos = dishPhotos(pictured, mayShow, avoids), itself = dishPhotos(pictured, mayShow, avoids, true);
         // No photo that fits: noted without the dish's name or whose it was, so one gets made (photo-gaps.ts).
         await recordGaps(sql, gapsOf(pictured.filter((_, i) => !hidden[i]), photos.filter((_, i) => !hidden[i]), gallery)).catch((e) => logError("photo gaps", e));
         // Each idea's job on the screen (dish-roles.ts): use it up, fastest, something new.
@@ -731,7 +732,7 @@ Deno.serve(async (req) => {
           .catch(() => [] as any[])).map((r: any) => String(r.d)));
         const byId = new Map(rows.map((r: any) => [r.id, r]));
         const { roles, order } = dishRoles(opts.map((o, i) => ({
-          minutes: Number(o.minutes) || 0, pictured: !!photos[i],
+          minutes: Number(o.minutes) || 0, pictured: !!itself[i],
           cookedBefore: cooked.has(String(o.title ?? "").toLowerCase()),
           foods: (o.item_ids ?? []).map((id: string) => byId.get(id)).filter((r: any) => r && !r.is_staple)
             .map((r: any) => ({ name: shortName(r.name).toLowerCase(), days: r.days ?? null })),
