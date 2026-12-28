@@ -32,14 +32,14 @@ import { decrypt, encrypt } from "../_shared/crypto.ts";
 import { cleanEvent, type Tracked } from "../_shared/track.ts";
 import { shortName } from "../_shared/fridge-view.ts";
 import { logEvent } from "../_shared/events.ts";
-import { sendMessage } from "../_shared/telegram.ts";
+import { editKeyboard, sendMessage } from "../_shared/telegram.ts";
 import { changeAllowed, keepLowRisk } from "../_shared/kitchen.ts";
 import { MAX_FILES, appIdea, appReport, appReportFile } from "../_shared/report.ts";
 import { weekLines, weekOff, weekSummary, rhythmLine } from "../_shared/week.ts";
 import { EmailMode, emailOn, modeOf, setEmailMode } from "../_shared/weekly-email.ts";
 import { planFor } from "../_shared/plan.ts";
 import { blocklist, isBlocked } from "../_shared/safety.ts";
-import { avoidedDishes, avoidedNow, latestSuggestionToday, minutesAsked, pendingNudge, sendIdeas, servingsAsked, stillHave, tastesOf } from "../_shared/meals.ts";
+import { avoidedDishes, avoidedNow, latestSuggestionToday, minutesAsked, pendingNudge, sendIdeas, servingsAsked, stillHave, tastesOf, ideasTap, recipeNotSent, sendRecipe, writeRecipe } from "../_shared/meals.ts";
 import { quickMinutes } from "../_shared/scoring.ts";
 import { T } from "../_shared/texts.ts";
 import { needOf, needsCare } from "../_shared/feeling.ts";
@@ -61,6 +61,7 @@ import { gapsOf, recordGaps } from "../_shared/photo-gaps.ts";
 import { dishRoles } from "../_shared/dish-roles.ts";
 import { addExamples, clearExamples } from "../_shared/example-kitchen.ts";
 const EXPORTS_PER_DAY = 3;
+const RECIPES_PER_DAY = 40; // new recipes written by opening dishes
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL") ?? "";
 const ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY") ?? "";
@@ -952,6 +953,57 @@ Deno.serve(async (req) => {
         if (!how) return json({ error: "That dish has changed. Go back and look again." }, 404);
         await logEvent(pid, "dish_food_answer", { have: body.have === true, how, ...before });
         return json({ how, feed: await feed(pid, newIds) });
+      }
+
+      case "dish_open": {
+        // The dish page (Martin, 28 Dec): the recipe is written when a dish is opened, so its amounts
+        // and "How it goes" show before "Cook this". Nothing is chosen or kept back for it, and no
+        // chat message goes out. Written once per dish; the next time it is only read.
+        const sid = String(body.id ?? ""), n = Number(body.n);
+        if (!/^[0-9a-f-]{36}$/i.test(sid) || !Number.isInteger(n) || n < 1 || n > 3) return json({ error: "dish not found" }, 400);
+        const [p] = await sql`select id, status from participants where id = ${pid}`;
+        if (p?.status !== "approved") return json({ error: "not available" }, 403);
+        const [s] = await sql`select options, servings from suggestions where id = ${sid} and participant_id = ${pid}`;
+        const o = s?.options?.[n - 1];
+        if (!o || o.out) return json({ error: "That dish has changed. Go back and look again." }, 404);
+        if (!o.recipe) {
+          const [{ c }] = await sql`select count(*)::int as c from events where participant_id = ${pid} and event = 'recipe_opened' and at > now() - interval '1 day'`;
+          if (c >= RECIPES_PER_DAY) return json({ error: "That's the most new recipes for today. The ones you've opened are still here." }, 429);
+          await logEvent(pid, "recipe_opened", { n });
+        }
+        const recipe = await writeRecipe(p as any, o, s.servings ?? 1, sid);
+        if (recipe === "blocked") return json({ error: "Pronto couldn't write a safe recipe for this one. Try another dish." }, 409);
+        if (recipe === "unavailable") return json({ error: "Pronto couldn't write the steps just now." }, 503);
+        return json({ recipe });
+      }
+
+      case "dish_cook": {
+        // "Cook this": plans the dish and puts its recipe in the chat, as a tap under the ideas does,
+        // but it never needs that chat button: choosing one dish took the button away, so no other
+        // dish could be picked until "Not today" (Martin, 28 Dec). Picking another one switches to it.
+        const sid = String(body.id ?? ""), n = Number(body.n);
+        if (!/^[0-9a-f-]{36}$/i.test(sid) || !Number.isInteger(n) || n < 1 || n > 3) return json({ error: "dish not found" }, 400);
+        const [p] = await sql`select id, status, telegram_chat_id from participants where id = ${pid}`;
+        if (p?.status !== "approved") return json({ error: "not available" }, 403);
+        const [s] = await sql`select tapped_option, outcome from suggestions where id = ${sid} and participant_id = ${pid}`;
+        if (!s) return json({ error: "That dish has changed. Go back and look again." }, 404);
+        if (s.outcome === "planned" && s.tapped_option === n) return json({ ok: true });
+        const { result, newIds } = await inAppRequest(async () => {
+          const r = await ideasTap(pid, sid, String(n));
+          if (!r.ok || !r.option) return r;
+          // The buttons of the ideas and of a recipe picked before: they would speak for the wrong dish now.
+          const recent = await sql`select id from app_messages where participant_id = ${pid} order by id desc limit 40`;
+          for (const m of await feed(pid, recent.map((x) => Number(x.id)))) {
+            if (m.buttons.flat().some((b) => b.data?.startsWith(`s:${sid}:`) || b.data?.startsWith(`k:${sid}:`))) await editKeyboard(chat, m.id, []);
+          }
+          await sendMessage(chat, `✓ ${r.title}\n${T.mealNoted}`);
+          const sent = await sendRecipe(p as any, r.option, r.servings ?? 1, sid);
+          if (sent !== "sent") await recipeNotSent(pid, chat, sid, sent);
+          return r;
+        });
+        if (result.avoided) return json({ error: T.ideaAvoided }, 409);
+        if (!result.ok) return json({ error: "You've already had this meal. Ask for new ideas on Home." }, 409);
+        return json({ ok: true, feed: await feed(pid, newIds) });
       }
 
       case "taste_answer": {

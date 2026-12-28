@@ -1229,10 +1229,12 @@ const RECIPE_SCHEMA = {
   additionalProperties: false,
 };
 
-// Returns false if no recipe could be written safely.
-export async function sendRecipe(
-  p: { id: string; telegram_chat_id: number }, o: Option, servings: number, suggestionId: string, tweak?: string,
-): Promise<"sent" | "unavailable" | "blocked"> {
+type Written = NonNullable<Option["recipe"]>;
+// Writes the recipe and keeps it with the idea, or takes the one already kept. Nothing is chosen
+// and nothing is sent: the dish page shows it before "Cook this" (Martin, 28 Dec).
+export async function writeRecipe(
+  p: { id: string }, o: Option, servings: number, suggestionId: string, tweak?: string,
+): Promise<Written | "unavailable" | "blocked"> {
   const items: Item[] = await sql`
     select id, name, raw_text, food_group, storage, est_use_by, is_staple from items
     where id = any(${o.item_ids}::uuid[])`;
@@ -1306,11 +1308,22 @@ export async function sendRecipe(
     return "blocked";
   }
   if (!reuse && index >= 0) {
+    // Only on the same dish: another may have taken its place while this was being written (stillHave).
     await sql`
       update suggestions set options = jsonb_set(jsonb_set(options, ${[String(index), "recipe"]}::text[], ${sql.json(recipe)}),
         ${[String(index), "recipe_servings"]}::text[], ${sql.json(servings)})
-      where id = ${suggestionId}`;
+      where id = ${suggestionId} and options #>> ${[String(index), "title"]}::text[] = ${o.title}`;
   }
+  return recipe;
+}
+
+// The recipe as a chat message, with [Cooked] [Back]. Says why if none could be written safely.
+export async function sendRecipe(
+  p: { id: string; telegram_chat_id: number }, o: Option, servings: number, suggestionId: string, tweak?: string,
+): Promise<"sent" | "unavailable" | "blocked"> {
+  const recipe = await writeRecipe(p, o, servings, suggestionId, tweak);
+  if (typeof recipe === "string") return recipe;
+  const toBuy = o.to_buy ?? [];
 
   const KEYCAPS = ["1️⃣", "2️⃣", "3️⃣", "4️⃣", "5️⃣", "6️⃣", "7️⃣", "8️⃣"];
   const have = recipe.ingredients.map((i) => `▫️ ${escapeHtml(i.name)} · <i>${escapeHtml(i.amount)}</i>`).join("\n");

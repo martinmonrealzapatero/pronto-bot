@@ -1,14 +1,15 @@
 // One dish, like a hotel's page (redesign, 21 Nov): a big picture, why it's
-// suggested, the foods you have and what to buy, the recipe once chosen, and
-// "Start cooking" for the step-by-step mode. Choosing taps the same button
-// as in the chat, so Pronto plans it and writes the recipe as before.
+// suggested, the foods with their amounts, "How it goes", and "Cook this", which goes
+// straight to the steps (Martin, 28 Dec). The recipe is written as the page opens;
+// any dish can be opened and picked, whatever was picked before.
 import { track } from "../lib/track";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
-import { router, useLocalSearchParams } from "expo-router";
+import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { canTellCooked, thanksFor } from "../lib/cooked";
-import { useDishes } from "../lib/dishes";
+import { useCook, useDishes } from "../lib/dishes";
+import { unlockSound } from "../lib/CookBar";
 import { stepSummary } from "../lib/step-times";
 import { DishPicture } from "../lib/DishPicture";
 import { StillHave } from "../lib/StillHave";
@@ -39,13 +40,36 @@ export default function DishPage() {
   useEffect(() => { if (n) track("dish_opened", { dish: `n${String(n).replace(/\D/g, "").slice(0, 2)}`, source: "results" }); }, [n]);
   const dish = d.dishes?.options.find((o) => String(o.n) === String(n));
   const chosen = !!dish && d.dishes?.chosen === dish.n;
-  const recipe = chosen ? dish?.recipe : null;
+  const recipe = dish?.recipe;
+  const session = useCook();
+  const started = !!dish && !!session && session.sid === d.dishes?.id && session.n === dish.n && chosen;
+  // The amounts and "How it goes" before "Cook this" (Martin, 28 Dec).
+  const wanted = dish && !recipe ? `${d.dishes!.id}:${dish.n}:${dish.title}` : "";
+  useEffect(() => { if (wanted && dish) d.openRecipe(dish); }, [wanted]);
+  // Tapped before the steps were ready: they open as soon as they are, if this page is still on show.
+  const [waiting, setWaiting] = useState(false);
+  const onShow = useRef(false);
+  useFocusEffect(useCallback(() => { onShow.current = true; return () => { onShow.current = false; setWaiting(false); }; }, [n]));
+  const cook = async () => {
+    unlockSound(); // sound only works after a tap
+    if (!dish) return;
+    if (!recipe) {
+      setWaiting(true);
+      const r = await d.openRecipe(dish);
+      setWaiting(false);
+      if (!r || !onShow.current) return;
+    }
+    const other = d.dishes?.outcome === "cooked" && !chosen; // that meal is done: Pronto says so here
+    d.choose(dish).catch(() => {});
+    if (other) return;
+    router.navigate({ pathname: "/cook", params: { n: String(dish.n) } });
+  };
   const busy = !!d.busy;
   // Cooked without the step-by-step mode: they can say so here too (as at the end of cook.tsx).
   const [told, setTold] = useState("");
   useEffect(() => setTold(""), [n]);
   const canTell = !told && canTellCooked(d.dishes, Number(n));
-  const tell = (outcome: "cooked" | "later") => d.finish(outcome).then(() => setTold(thanksFor(outcome, dish!.uses.map((u) => u.name)))).catch(() => {});
+  const tell = (outcome: "cooked" | "later") => d.finish(outcome, dish).then(() => setTold(thanksFor(outcome, dish!.uses.map((u) => u.name)))).catch(() => {});
 
   if (!dish) {
     return (
@@ -107,11 +131,17 @@ export default function DishPage() {
               {dish.to_buy.map((b) => <T key={b.item}><Text style={{ fontFamily: font.bodyBold }}>{b.item}</Text>{b.why ? `: ${b.why}` : ""}</T>)}
             </View>
           ) : <T kind="small">Nothing to buy: it's all in your kitchen.</T>}
-          {!recipe && <T kind="small">Plus salt, pepper, oil and water. Amounts come with the recipe.</T>}
+          {!recipe && <T kind="small">Plus salt, pepper, oil and water.</T>}
 
+          <Text style={s.h2}>How it goes</Text>
+          {!recipe && (d.writeError(dish) ? (
+            <View style={{ gap: space(3) }} accessibilityLiveRegion="polite">
+              <T>{d.writeError(dish)}</T>
+              <Action label="Try again" onPress={() => { d.openRecipe(dish); }} />
+            </View>
+          ) : <Busy label="Writing the steps…" on="cream" />)}
           {recipe && (
             <>
-              <Text style={s.h2}>How it goes</Text>
               {/* Only the outline here (Martin, 28 Dec): the full steps are in Cook with me. */}
               <View style={{ gap: space(3) }}>
                 {recipe.steps.slice(0, 8).map((st, i) => (
@@ -121,10 +151,8 @@ export default function DishPage() {
                   </View>
                 ))}
               </View>
-              <T kind="small">Tap Start cooking and Pronto takes you through each step.</T>
             </>
           )}
-          {!!d.error && <T style={{ color: color.danger }}>{d.error}</T>}
         </View>
       </ScrollView>
 
@@ -140,6 +168,8 @@ export default function DishPage() {
             <Action kind="strong" label="Back to Home" onPress={() => router.navigate("/")} />
           </View>
         )}
+        {/* Here, not at the end of the page, where nobody saw it. */}
+        {!!d.error && !told && <Text style={[s.told, { color: color.danger, backgroundColor: "#FDECEA", width: "100%" }]} accessibilityLiveRegion="polite">{d.error}</Text>}
         {canTell && !busy && (
           <View style={s.tell}>
             <Action style={{ flex: 1 }} label="I cooked it" hint="Pronto marks these foods as used" onPress={() => tell("cooked")} />
@@ -150,16 +180,10 @@ export default function DishPage() {
           <Text style={s.barLabel}>READY IN</Text>
           <Text style={s.barValue}>{dish.minutes} min</Text>
         </View>}
-        {told ? null : busy ? <Busy label={d.busy} on="cream" /> : recipe ? (
-          <Pressable accessibilityRole="button" onPress={() => router.navigate({ pathname: "/cook", params: { n: String(dish.n) } })}
+        {told ? null : busy ? <Busy label={d.busy} on="cream" /> : waiting ? <Busy label="Writing the steps…" on="cream" /> : (
+          <Pressable accessibilityRole="button" accessibilityHint="Opens the steps" onPress={cook}
             style={({ pressed, focused }: any) => [s.cta, pressed && { opacity: 0.85 }, ring(focused)]}>
-            <Text style={s.ctaText}>▶  Start cooking</Text>
-          </Pressable>
-        ) : (
-          <Pressable accessibilityRole="button" accessibilityHint="Pronto writes the recipe and keeps these foods for it"
-            onPress={() => { d.choose(dish)?.catch(() => {}); }}
-            style={({ pressed, focused }: any) => [s.cta, pressed && { opacity: 0.85 }, ring(focused)]}>
-            <Text style={s.ctaText}>Cook this</Text>
+            <Text style={s.ctaText}>{started ? "Continue cooking" : "Cook this"}</Text>
           </Pressable>
         )}
       </View>

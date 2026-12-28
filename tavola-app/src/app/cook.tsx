@@ -151,7 +151,7 @@ export default function Cook() {
   if (!dish || !recipe) {
     return (
       <View style={[s.page, { paddingTop: insets.top + space(10), paddingHorizontal: space(5), gap: space(4) }]}>
-        {d.busy ? <Busy label={d.busy} on="cream" /> : <T>Choose a dish first, then start cooking.</T>}
+        {d.busy ? <Busy label={d.busy} on="cream" /> : <T>Choose a dish first.</T>}
         <Action kind="strong" label="Back to Home" onPress={() => router.navigate("/")} />
       </View>
     );
@@ -176,8 +176,8 @@ export default function Cook() {
               {d.busy ? <Busy label={d.busy} on="cream" /> : (
                 <>
                   <Action kind="strong" label="I cooked it" hint="Pronto marks these foods as used"
-                    onPress={() => d.finish("cooked").then(() => setDone("cooked")).catch(() => {})} />
-                  <Action label="Not today" hint="Keeps the foods in your kitchen" onPress={() => d.finish("later").then(() => setDone("later")).catch(() => {})} />
+                    onPress={() => d.finish("cooked", dish).then(() => setDone("cooked")).catch(() => {})} />
+                  <Action label="Not today" hint="Keeps the foods in your kitchen" onPress={() => d.finish("later", dish).then(() => setDone("later")).catch(() => {})} />
                 </>
               )}
               {!!d.error && <T style={{ color: color.danger }}>{d.error}</T>}

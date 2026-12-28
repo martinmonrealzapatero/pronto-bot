@@ -61,6 +61,39 @@ export const nothingNew = () => emptyWhy !== null;
 // is already on screen.
 let completing: Promise<void> | null = null;
 let completeError = "";
+// The recipe is written when a dish is opened, so "How it goes" shows before "Cook this" (Martin,
+// 28 Dec). One request per dish, shared by every screen; going back to look at another dish never
+// stops or blocks it. Kept by dish (its title too: a dish can be replaced under the same number).
+const keyOf = (sid: string, x: { n: number; title: string }) => `${sid}:${x.n}:${x.title}`;
+const writing = new Map<string, Promise<Recipe | null>>();
+const writeError = new Map<string, string>();
+// "Cook this" on its way to Pronto, while the steps are already on screen.
+let choosing: Promise<void> | null = null;
+// The server's copy can be a moment behind: a pick on its way and a recipe just written stay.
+function keepPick(next: Dishes): Dishes {
+  if (!next || !current || next.id !== current.id) return next;
+  const was = current;
+  return { ...next, ...(choosing ? { chosen: was.chosen, outcome: was.outcome, recipe_msg: null } : {}),
+    options: next.options.map((o) => (o.recipe ? o : { ...o, recipe: was.options.find((x) => keyOf(was.id, x) === keyOf(next.id, o))?.recipe ?? null })) };
+}
+function openRecipe(x: Dish): Promise<Recipe | null> {
+  if (!current) return Promise.resolve(null);
+  if (x.recipe) return Promise.resolve(x.recipe);
+  const sid = current.id, key = keyOf(sid, x);
+  const going = writing.get(key);
+  if (going) return going;
+  writeError.delete(key);
+  const job = call<{ recipe: Recipe }>("dish_open", { id: sid, n: x.n })
+    .then(({ recipe }) => {
+      if (current?.id === sid) current = { ...current, options: current.options.map((o) => (keyOf(sid, o) === key ? { ...o, recipe } : o)) };
+      return recipe;
+    })
+    .catch((e: any) => { writeError.set(key, e?.message ?? "Something went wrong. Try again."); return null; })
+    .finally(() => { writing.delete(key); emit(); });
+  writing.set(key, job);
+  emit();
+  return job;
+}
 
 export function useDishes() {
   const feed = useFeed();
@@ -83,7 +116,7 @@ export function useDishes() {
     try {
       const out = await call<{ dishes: Dishes; feed?: FeedItem[]; tip?: string | null; nudge?: string[] | null; date_asks?: DateWhich[] }>("dishes", ask ? { ask } : {});
       if (ask) emptyWhy = whyEmpty(current, out.dishes, out.feed);
-      current = out.dishes;
+      current = keepPick(out.dishes);
       if (words !== null) sentWords = words;
       nudge = out.nudge ?? null;
       dateAsks = out.date_asks ?? [];
@@ -138,7 +171,7 @@ export function useDishes() {
       if (completing || !current?.starter) return;
       completeError = "";
       completing = call<{ dishes: Dishes }>("dishes", { ask: { complete: true } })
-        .then((out) => { if (out.dishes) current = out.dishes; feed.refresh().catch(() => {}); })
+        .then((out) => { if (out.dishes) current = keepPick(out.dishes); feed.refresh().catch(() => {}); })
         .catch((e: any) => { completeError = e?.message ?? "Something went wrong. Try again."; })
         .finally(() => { completing = null; emit(); });
       emit();
@@ -158,19 +191,51 @@ export function useDishes() {
         if (!have) { feed.loadKitchen().catch(() => {}); feed.refresh().catch(() => {}); }
       } catch (e: any) { setError(e?.message ?? "Something went wrong. Try again."); throw e; } finally { setBusy(""); }
     },
-    // Choosing a dish: Pronto plans it and writes its recipe (kept with the idea).
-    choose: (d: Dish) => current && (current.chosen === d.n && d.recipe ? Promise.resolve() : (setBusy("Writing the recipe…"), tap(current.ideas_msg, `s:${current.id}:${d.n}`).finally(() => setBusy("")))),
+    // Opening a dish: its recipe, without choosing it.
+    openRecipe,
+    writeError: (x: Dish) => (current && writeError.get(keyOf(current.id, x))) || "",
+    // "Cook this": Pronto plans the dish and puts the recipe in the chat, while the steps are already
+    // on screen. Picking another dish later simply switches to it.
+    choose: (x: Dish): Promise<void> => {
+      if (!current || (current.chosen === x.n && ["planned", "cooked"].includes(current.outcome ?? ""))) return choosing ?? Promise.resolve();
+      const before = { chosen: current.chosen, outcome: current.outcome, recipe_msg: current.recipe_msg }, sid = current.id;
+      setError("");
+      current = { ...current, chosen: x.n, outcome: "planned", recipe_msg: null };
+      emit();
+      const job: Promise<void> = (choosing ?? Promise.resolve()).catch(() => {})
+        .then(() => call("dish_cook", { id: sid, n: x.n }))
+        .then(() => { if (choosing === job) choosing = null; return load(); })
+        .then(() => { feed.refresh().catch(() => {}); })
+        .catch((e: any) => {
+          // Not planned after all (no connection, say): the steps stay readable, and "I cooked it" tries again.
+          if (choosing === job) choosing = null;
+          if (current?.id === sid && current.chosen === x.n && !current.recipe_msg) { current = { ...current, ...before }; emit(); }
+          setError(e?.message ?? "Something went wrong. Try again.");
+          throw e;
+        });
+      choosing = job;
+      return job;
+    },
     // "I cooked it" or "Not today", the same from every screen: Pronto is told, the cooking session
     // (and its "Back to cooking" line) ends, and the kitchen is looked up again.
-    finish: async (outcome: "cooked" | "later") => {
+    // x: the dish on screen. If Pronto never heard it was chosen (no connection), that goes first.
+    finish: async (outcome: "cooked" | "later", x?: Dish) => {
       if (!current) return;
-      setBusy("Telling Pronto…");
+      setBusy("Telling Pronto…"); setError("");
       try {
+        await choosing?.catch(() => {});
+        if (x && current && (current.chosen !== x.n || !current.recipe_msg)) {
+          if (outcome === "later" && current.chosen !== x.n) { cookSession.end(); return; } // never planned: nothing to take back
+          await call("dish_cook", { id: current.id, n: x.n });
+          await load();
+        }
+        setBusy("Telling Pronto…");
+        if (!current?.recipe_msg) throw new Error("Those ideas have expired. Ask for new ones on Home.");
         await tap(current.recipe_msg, `k:${current.id}:${outcome === "cooked" ? "cooked" : "back"}`);
         track("cook_completed", { outcome });
         cookSession.end();
         feed.loadKitchen().catch(() => {});
-      } finally { setBusy(""); }
+      } catch (e: any) { setError(e?.message ?? "Something went wrong. Try again."); throw e; } finally { setBusy(""); }
     },
   };
 }
