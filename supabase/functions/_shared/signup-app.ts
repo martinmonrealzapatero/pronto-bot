@@ -207,8 +207,8 @@ export async function people() {
     where p.status in ('form_received', 'waitlisted') order by p.form_received_at nulls last`;
   const [{ n }] = await sql`select count(*)::int as n from participants where status in ('approved', 'paused')`;
   const [{ cap }] = await sql`select pilot_cap as cap from settings`;
-  const invites = await sql`select i.code, i.created_at, i.used_at, (select count(*)::int from participants w where w.invite_code = i.code and w.status in ('form_received', 'waitlisted')) as waiting
-    from invites i order by i.created_at desc limit 30`;
+  const invites = await sql`select i.code, i.created_at, i.used_by, u.first_name as used_name, (select count(*)::int from participants w where w.invite_code = i.code and w.status in ('form_received', 'waitlisted')) as waiting
+    from invites i left join participants u on u.id = i.used_by order by i.used_at desc nulls last, i.created_at desc, i.code limit 30`;
   const mask = (e: string | null) => {
     if (!e) return null;
     const [u, d] = e.split("@");
@@ -220,7 +220,8 @@ export async function people() {
       id: w.id, status: w.status, name: await decrypt(w.first_name), country: await decrypt(w.home_country), email: mask(w.email),
       invite: w.invite_code, since: w.created_at,
     }))),
-    invites: invites.map((i: any) => ({ code: i.code, used: !!i.used_at, waiting: i.waiting })),
+    // Used = by someone who is still here: when they leave, their link works again.
+    invites: await Promise.all(invites.map(async (i: any) => ({ code: i.code, used: !!i.used_by, by: await decrypt(i.used_name), waiting: i.waiting }))),
   };
 }
 

@@ -10,7 +10,7 @@ import { T, styles } from "../lib/ui";
 import { color, font, glow, radius, space } from "../lib/theme";
 
 type Person = { id: string; status: string; name: string | null; country: string | null; email: string | null; invite: string | null; since: string };
-type Data = { approved: number; cap: number; waiting: Person[]; invites: { code: string; used: boolean; waiting: number }[] };
+type Data = { approved: number; cap: number; waiting: Person[]; invites: { code: string; used: boolean; by?: string | null; waiting: number }[] };
 
 const linkFor = (code: string) => {
   const base = typeof location !== "undefined" ? `${location.origin}${process.env.EXPO_BASE_URL ?? ""}` : "";
@@ -83,7 +83,7 @@ export default function People() {
           <View key={i.code} style={[s.invite, n > 0 && { borderTopWidth: 1, borderTopColor: color.edge }]}>
             <View style={{ flex: 1 }}>
               <Text style={s.code}>{i.code}</Text>
-              <Text style={s.sub}>{i.used ? `Used${i.waiting ? ` · ${i.waiting} friend${i.waiting === 1 ? "" : "s"} waiting` : ""}` : "Not used yet"}</Text>
+              <Text style={s.sub}>{i.used ? `Used${i.by ? ` by ${i.by}` : ""}${i.waiting ? ` · ${i.waiting} friend${i.waiting === 1 ? "" : "s"} waiting` : ""}` : "Not used yet"}</Text>
             </View>
             {!i.used && (
               <Pressable accessibilityRole="button" accessibilityLabel={`Share the link for ${i.code}`} onPress={() => share(i.code)} style={s.share}>
