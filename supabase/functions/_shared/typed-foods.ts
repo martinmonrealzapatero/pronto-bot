@@ -20,6 +20,8 @@ const FILLER = new Set(("a an the my our some any few of i i've ive we we've hav
 
 const foodsIn = (text: string) => [...text.matchAll(FOOD)].map((m) => ({ at: m.index!, end: m.index! + m[0].length }));
 
+// Every food named in the text.
+export const foodsNamed = (text: string): string[] => [...text.matchAll(ANY_FOOD)].map((m) => m[0]);
 // How many foods Pronto knows are named in the text.
 export const countFoods = (text: string): number => foodsIn(text).length;
 
@@ -85,7 +87,7 @@ const DESCRIBES = set("fresh frozen smoked whole wholewheat wholemeal white brow
 // Everyday foods the cookbook's list doesn't name, or only as part of a longer name. Only for reading a typed list.
 const MORE = ("chicken beef pork veal duck fish meat mince noodle quinoa bulgur cheese oil herb okra plantain ginger lime nut almond pizza soup sauce stock broth caper gyoza dumpling kimchi miso " +
   "cracker cereal granola pear grape peach peache melon mango pineapple coconut lasagne pollo manzo pesce carne formaggio patate cipolla cipolle carota carote chilli chili peperoncino veg veggies wrap mayo mayonnaise corn sweetcorn insalata prosciutto noci").split(" ");
-const ANY_FOOD = new RegExp(`${FOOD.source}|(?<!\\p{L})(?:${MORE.join("|")})(?:e?s)?(?!\\p{L})`, "giu");
+export const ANY_FOOD = new RegExp(`${FOOD.source}|(?<!\\p{L})(?:${MORE.join("|")})(?:e?s)?(?!\\p{L})`, "giu");
 // "chicken stock", "basmati rice", "cheese pizza" are one food, not two.
 const HEAD = /^(stock|broth|soup|sauce|rice|pizza|pasta|salad|oil|butter|milk|cheese|bread|noodles?|burgers?|lasagne|wraps?|nuts?|dumplings?|cereal|crackers?|flour|cream|sausages?|juice)$/i;
 // Plain talk around a list: asking for a meal, how many eat, when, how quick. Nothing about a person's body or rules.
@@ -104,7 +106,7 @@ const NAMES_IT = /^(coconut|almonds?|nuts?|peanuts?|soya?|oats?|rice|goat|cheese
 const APART = /^(rice|pasta|bread|noodles?)$/i;
 // "basmati rice", "cheddar cheese", "penne pasta": the kind and then the food.
 const KINDS = /^(basmati|jasmine|arborio|carnaroli) rice$|^(coconut|oat|almond|soya?|rice) milk$|^(cheddar|mozzarella|parmesan|feta|goat|gouda|brie|emmental|ricotta|halloumi) cheese$|^(penne|spaghetti|fusilli|rigatoni|farfalle|linguine|tagliatelle) pasta$/i;
-const keyOf = (w: string) => FOOD_KEYS.findIndex((f) => f.terms.some((t) => t === w.toLowerCase()));
+export const keyOf = (w: string) => FOOD_KEYS.findIndex((f) => f.terms.some((t) => t === w.toLowerCase()));
 const sameFood = (a: string, b: string) => KINDS.test(`${a} ${b}`) || (HEAD.test(b) && keyOf(a) >= 0 && keyOf(a) === keyOf(b));
 // "ham 20/12", "milk 18.12", "ham 20 dec": a date Pronto would have to throw away. Then nothing is added.
 const DATE = /\b\d{1,2}\/\d{1,2}\b|\b\d{1,2}-\d{1,2}\b(?!\s*\p{L}|-)|\b(?:0?[1-9]|[12]\d|3[01])\.(?:0?[1-9]|1[0-2])\b(?!\s*(?:%|€|(?:kg|kilos?|l|lt|lit\p{L}*|ml|cl|dl|g|gr|chil\p{L}*|lbs?|oz|pounds?|euros?)\b))|\b\d{1,2}(?:st|nd|rd|th)?\s+(?:of\s+)?(?:jan|january|gennaio|feb|february|febbraio|mar|march|marzo|apr|april|aprile|may|maggio|june?|giugno|july?|luglio|aug|august|agosto|sept?|september|settembre|oct|october|ottobre|nov|november|novembre|dec|december|dicembre|gen|mag|giu|lug|ago|set|ott|dic)\b|\b(?:best before|use[- ]by|expir\p{L}*|going off|goes off|scad\p{L}*)\b/iu;

@@ -19,8 +19,9 @@ import { allergenWords, blocklist, isBlocked, littleHeat } from "./safety.ts";
 import { HOT_POINTS, isHot } from "./dislikes.ts";
 import { FOOD_STYLES, foodWord, mealPush, SHOP_STYLES, type PushDish } from "./meal-push.ts";
 import { closest, pairOf, plainFood, tierOf } from "./starter-pick.ts";
-import { namesLimit } from "./limits.ts";
-import { saidLimits } from "./typed-foods.ts";
+import { mustStay, namesLimit } from "./limits.ts";
+import { extraFood } from "./recipe-only.ts";
+import { foodsNamed, saidLimits } from "./typed-foods.ts";
 import { quickTastePoints, withTastes, type Tastes } from "./quick-taste.ts";
 import { decrypt } from "./crypto.ts";
 import { portionsLeft, recipeUses, stockQuestion, useUp } from "./stock.ts";
@@ -546,7 +547,7 @@ export async function sendIdeas(
   for (const o of chosen) withDoubts(o, safe, unsureIds, belief, answers.basics);
   if (opts.replace) return await putInPlace(p, opts.replace, chosen[0], "ai");
   const sent = await sendOptions(p, slot, servings, tz, chosen, urgent, !!opts.request, !!opts.scheduled, !!opts.tomorrow, opts.lead, plan,
-    { ...(keep && opts.complete ? { into: opts.complete.id, first: keep } : {}), spares });
+    { ...(keep && opts.complete ? { into: opts.complete.id, first: keep } : {}), spares, limited: mustStay(opts.request ?? "") });
   const usedFrozen = frozenAsked.filter((i) => chosen.some((o) => o.item_ids.includes(i.id)));
   if (usedFrozen.length) await sendMessage(p.telegram_chat_id, T.askedFrozen(usedFrozen.map((i) => shortName(i.name).toLowerCase()).join(" and ")));
   return sent;
@@ -892,7 +893,7 @@ async function sendOptions(
   p: P, slot: Slot, servings: number, tz: string, chosen: Option[], urgent: Item | null, onRequest: boolean,
   scheduled = false, tomorrow = false, lead?: string, plan: Plan | null = null,
   // starter: its notification, already written. into: add these to the dish of that suggestion.
-  more: { starter?: Push; into?: string; first?: Option; spares?: Option[] } = {},
+  more: { starter?: Push; into?: string; first?: Option; spares?: Option[]; limited?: boolean } = {},
 ): Promise<boolean> {
   const chatId = p.telegram_chat_id;
   chosen.forEach((o, n) => {
@@ -914,6 +915,8 @@ async function sendOptions(
     values (${p.id}, ${slot}, ${servings}, ${sql.json(chosen)}, (now() at time zone ${tz})::date + ${tomorrow ? 1 : 0}::int)
     returning id`;
   if (!s) return false;
+  // Something someone can't have was named (only that it was, never what): recipe-only.ts keeps to it.
+  if (more.limited) await sql`update suggestions set limited = true where id = ${s.id}`;
   if (more.spares?.length) await sql`update suggestions set spares = ${sql.json(more.spares as any)} where id = ${s.id}`;
   if (more.into) chosen = s.options as Option[];
   // Anything going off today or tomorrow, said plainly at the top.
@@ -1235,7 +1238,10 @@ export async function sendRecipe(
     where id = any(${o.item_ids}::uuid[])`;
   if (!items.length || await holdsAvoided(p.id, [o])) return "blocked";
   const { main } = await models();
-  const blocked = await blocklist(p.id);
+  // "Number 1, but my guest can't have eggs": that counts for this recipe too.
+  const blocked = [...await blocklist(p.id), ...saidLimits(tweak ?? "")];
+  const [asked] = await sql`select limited from suggestions where id = ${suggestionId}`;
+  const only = !!asked?.limited || mustStay(tweak ?? "");
   const kitchenNames = tweak ? (await sql`select name from items where participant_id = ${p.id} and status <> 'gone' and storage <> 'freezer'`).map((r) => shortName(r.name).toLowerCase()) : [];
   // Items to buy (only after "I'm open to buying a few things") are part of the recipe.
   const toBuy = o.to_buy ?? [];
@@ -1268,6 +1274,8 @@ export async function sendRecipe(
     const shown = [...r.ingredients.flatMap((i) => [i.name, i.amount ?? ""]), ...(r.cards ?? []).map((c) => c.title), ...r.steps, r.doneness];
     if (isBlocked(shown.join(" ; "), blocked)) return false;
     if (NOT_FULLY_COOKED.test(text)) return false;
+    // Someone at the table can't have something: only the dish's own foods (and what the change asked for).
+    if (only && extraFood(r, o.title, [...items.map((i) => shortName(i.name)), ...toBuy.map((b) => String(b.item)), ...foodsNamed(tweak ?? "").filter((f) => !isBlocked(f, blocked))])) return false;
     return !(items.some((i) => i.food_group === "raw_meat") && SERVED_RAW.test(text));
   };
 
@@ -1282,7 +1290,7 @@ export async function sendRecipe(
   const index = ((row?.options ?? []) as Option[]).findIndex((x) => x.title === o.title);
   const kept = index >= 0 ? (row.options[index] as Option & { recipe?: Recipe; recipe_servings?: number }) : null;
   const reuse = !tweak && kept?.recipe && kept.recipe_servings === servings && passes(kept.recipe) ? kept.recipe : null;
-  let recipe: Recipe | null = reuse ?? await write(shape);
+  let recipe: Recipe | null = reuse ?? await write(only ? `${shape}${STRICT}` : shape);
   if (!passes(recipe)) {
     await logEvent(p.id, "recipe_rewritten");
     recipe = await write(STRICT);
