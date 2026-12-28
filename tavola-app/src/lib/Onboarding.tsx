@@ -8,7 +8,7 @@ import { call, Item, supabase } from "./api";
 import { useFeed } from "./feed";
 import { ChefCharacter } from "./ChefCharacter";
 import { clearDraft, readDraft, saveDraft } from "./signup-draft";
-import { currentState, enablePush, needsHomeScreen, State } from "./push";
+import { currentState, needsHomeScreen, State, usePush } from "./push";
 import { web } from "./theme";
 import { Btn, C, Ic, IcBox, PATH, Page, Steps, afterFirstRun, firstWin, font, setFirstWin, useFirstWin } from "./first-run";
 import { readAllergies } from "./allergy-words";
@@ -238,8 +238,8 @@ function Join() {
 
 // ---------------------------------------------------------------- the assessment
 const TIMES = [
-  { m: 15, label: "15 min", dishes: "Tomato egg stir-fry · Aglio e olio · Gambas al ajillo", pics: ["tomato_egg_stir_fry", "spaghetti_aglio_olio", "gambas_ajillo"] },
-  { m: 30, label: "30 min", dishes: "Beef fajitas · Thai fish curry · Risotto alla milanese", pics: ["fajitas", "thai_fish_green_beans_curry", "risotto_milanese"] },
+  { m: 15, label: "15 min", dishes: "Stir-fry · Aglio e olio · Gambas", pics: ["tomato_egg_stir_fry", "spaghetti_aglio_olio", "gambas_ajillo"] },
+  { m: 30, label: "30 min", dishes: "Fajitas · Thai curry · Risotto", pics: ["fajitas", "thai_fish_green_beans_curry", "risotto_milanese"] },
   { m: 45, label: "45+ min", dishes: "Paella · Jerk chicken · Cottage pie", pics: ["paella", "jerk_chicken", "cottage_pie"] },
 ];
 const TOOL_ICON: Record<string, string> = {
@@ -658,9 +658,8 @@ function ChefPoster({ chef, approved, onDone }: { chef: { key: string; name: str
 // The whole page of design 14, used while waiting for Martin and once after joining with an invite.
 function NotifyAsk({ pill, title, notNow, onDone }: { pill?: string; title: string; notNow: string; onDone: () => void }) {
   const feed = useFeed();
-  const [st, setSt] = useState<State>("hidden");
+  const { state: st, turnOn, busy, failed, sheet } = usePush(feed.status);
   const [steps, setSteps] = useState(false);
-  useEffect(() => { currentState().then(setSt).catch(() => setSt("hidden")); }, [feed.status]);
   const reasons: [string, string][] = [[PATH.clock, "Know the day before food goes off"], [PATH.pot, "Dinner ideas from what you have"], [PATH.quiet, "At most 3 a day, never at night"]];
   return (
     <Screen>
@@ -682,11 +681,12 @@ function NotifyAsk({ pill, title, notNow, onDone }: { pill?: string; title: stri
         {reasons.map(([d, b]) => <View key={b} style={{ flexDirection: "row", alignItems: "center", gap: 12 }}><IcBox d={d} /><Text style={{ flex: 1, fontFamily: font.bodyBold, fontSize: 15, lineHeight: 20, color: C.text }}>{b}</Text></View>)}
       </View>
       {steps && <Text style={s.todo}>On iPhone, first add Tavola to your Home Screen: Share, then Add to Home Screen.</Text>}
-      {st === "blocked" && <Text style={s.muted}>Notifications are blocked. Allow them in your phone's settings.</Text>}
+      {failed && <Text style={s.error}>That didn't work. Try again.</Text>}
+      {sheet}
       {st === "unsupported" && <Text style={s.muted}>This browser can't show notifications. On Android, use Chrome.</Text>}
       <View style={{ flexGrow: 1 }} />
-      {st === "on" ? <Text style={[s.todo, { color: C.green }]}>✓ Notifications are on.</Text>
-        : (st === "offer" || (st === "iphone" && !steps)) && <Btn kind="green" label="Turn on notifications" onPress={() => (st === "iphone" ? setSteps(true) : enablePush().then(setSt).catch(() => setSt("blocked")))} />}
+      {st === "on" ? <View accessibilityRole="text" style={s.isOn}><Ic d={PATH.tick} px={18} w={2.6} /><Text style={{ fontFamily: font.bodyBold, fontSize: 16, color: C.green }}>Notifications are on</Text></View>
+        : (st === "offer" || st === "blocked" || (st === "iphone" && !steps)) && <Btn kind="green" disabled={busy} label={busy ? "Turning on…" : "Turn on notifications"} onPress={() => (st === "iphone" ? setSteps(true) : turnOn())} />}
       <Pressable accessibilityRole="button" onPress={onDone} style={{ height: 40, alignItems: "center", justifyContent: "center" }}><Text style={{ fontFamily: font.bodyBold, fontSize: 15, color: C.muted }}>{st === "on" ? "Got it" : notNow}</Text></Pressable>
     </Screen>
   );
@@ -696,6 +696,7 @@ function NotifyAsk({ pill, title, notNow, onDone }: { pill?: string; title: stri
 function Waiting() {
   const feed = useFeed();
   const [seen, setSeen] = useState(false);
+  const { state: st, turnOn, busy, failed, sheet } = usePush(`${feed.status}${seen}`);
   // Check every minute whether Martin let them in.
   useEffect(() => { const t = setInterval(() => feed.refresh().catch(() => {}), 60_000); return () => clearInterval(t); }, []);
   if (seen) return (
@@ -705,7 +706,10 @@ function Waiting() {
       <Text style={s.lead}>Keep your next supermarket receipt. You'll need it.</Text>
       <View style={{ flexGrow: 1 }} />
       <Btn kind="green" label={feed.busy ? "Checking…" : "Check now"} disabled={!!feed.busy} onPress={() => feed.refresh().catch(() => {})} />
-      <Btn kind="quiet" label="Turn on notifications" onPress={() => setSeen(false)} />
+      {sheet}
+      {failed && <Text style={[s.error, { textAlign: "center" }]}>That didn't work. Try again.</Text>}
+      {st === "on" ? <View accessibilityRole="text" style={s.isOn}><Ic d={PATH.tick} px={18} w={2.6} /><Text style={{ fontFamily: font.bodyBold, fontSize: 16, color: C.green }}>Notifications are on</Text></View>
+        : (st === "offer" || st === "blocked" || st === "iphone") && <Btn kind="quiet" disabled={busy} label={busy ? "Turning on…" : "Turn on notifications"} onPress={() => (st === "iphone" ? setSeen(false) : turnOn())} />}
     </Screen>
   );
   return <NotifyAsk pill="Waiting for Martin, usually a few hours" title="Don't miss the moment you're in" notNow="Not now, I'll check back" onDone={() => setSeen(true)} />;
@@ -894,6 +898,7 @@ const s = StyleSheet.create({
   link: { color: C.green, textDecorationLine: "underline", fontFamily: font.bodyBold },
   linkText: { fontFamily: font.bodyBold, fontSize: 14, color: C.green },
   error: { fontFamily: font.body, fontSize: 14, color: "#B42318" },
+  isOn: { minHeight: 44, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 },
   inviteRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", paddingVertical: 12, borderTopWidth: 1, borderBottomWidth: 1, borderColor: "#E3EAE6" },
   inviteCode: { fontFamily: font.bodyBold, fontSize: 16, letterSpacing: 3, color: C.text },
   scale: { flexDirection: "row", justifyContent: "space-between", position: "relative", paddingHorizontal: 4 },
