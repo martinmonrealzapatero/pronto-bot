@@ -238,9 +238,9 @@ function Join() {
 
 // ---------------------------------------------------------------- the assessment
 const TIMES = [
-  { m: 15, label: "15 min", pics: ["tomato_egg_stir_fry", "spaghetti_aglio_olio", "gambas_ajillo"] },
-  { m: 30, label: "30 min", pics: ["fajitas", "thai_fish_green_beans_curry", "risotto_milanese"] },
-  { m: 45, label: "45+ min", pics: ["paella", "jerk_chicken", "cottage_pie"] },
+  { m: 15, label: "15 min", dishes: "Tomato egg stir-fry · Aglio e olio · Gambas al ajillo", pics: ["tomato_egg_stir_fry", "spaghetti_aglio_olio", "gambas_ajillo"] },
+  { m: 30, label: "30 min", dishes: "Beef fajitas · Thai fish curry · Risotto alla milanese", pics: ["fajitas", "thai_fish_green_beans_curry", "risotto_milanese"] },
+  { m: 45, label: "45+ min", dishes: "Paella · Jerk chicken · Cottage pie", pics: ["paella", "jerk_chicken", "cottage_pie"] },
 ];
 const TOOL_ICON: Record<string, string> = {
   hob: "M4 14h16v6H4zM7 14v-2a5 5 0 0 1 10 0v2M12 4v3", oven: "M3 4h18v16H3zM3 9h18M7 13h10v4H7z", microwave: "M2 5h20v14H2zM5 8h11v8H5zM19 9v1M19 13v1",
@@ -420,6 +420,7 @@ function Assessment({ onChef, onClose }: { onChef: (c: { key: string; name: stri
                     </View>
                     <Dot on={on} />
                   </View>
+                  <Text style={[s.muted, { fontSize: 13.5, borderTopWidth: 1, borderTopColor: "#EEF3F0", paddingTop: 8 }]}>{t.dishes}</Text>
                 </Pressable>
               );
             })}
