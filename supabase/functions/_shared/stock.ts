@@ -80,7 +80,9 @@ export function packSize(group: string, packSize: string | null, packCount: numb
 // An amount written in a recipe ("250 g", "1.5 kg", "2 burgers",
 // "2 slices (about 70 g)"), in the pack's unit, or null if it can't be read.
 export function readAmount(text: string, unit: Size["unit"]): number | null {
-  const t = text.toLowerCase().replace(",", ".");
+  const t = text.toLowerCase().replace(",", ".")
+    // "1½ onions", "¼ cucumber": the saved recipes write quarters this way.
+    .replace(/(\d*)([¼½¾])/g, (_m, n, f) => String(Number(n || 0) + { "¼": 0.25, "½": 0.5, "¾": 0.75 }[f as "¼" | "½" | "¾"]));
   const g = t.match(/(\d+(?:\.\d+)?)\s*(kg|g|grams?)\b/);
   const ml = t.match(/(\d+(?:\.\d+)?)\s*(ml|l|litres?|liters?)\b/);
   const lead = t.match(/^\s*(\d+(?:\.\d+)?|½|a|an|one|two|three|four)\b/);

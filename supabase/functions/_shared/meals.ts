@@ -21,6 +21,7 @@ import { FOOD_STYLES, foodWord, mealPush, SHOP_STYLES, type PushDish } from "./m
 import { closest, pairOf, plainFood, tierOf } from "./starter-pick.ts";
 import { mustStay, namesLimit } from "./limits.ts";
 import { extraFood } from "./recipe-only.ts";
+import { readyRecipe } from "./ready-recipe.ts";
 import { foodsNamed, saidLimits } from "./typed-foods.ts";
 import { quickTastePoints, withTastes, type Tastes } from "./quick-taste.ts";
 import { pairPoints } from "./meal-pairs.ts";
@@ -1251,7 +1252,8 @@ export async function writeRecipe(
     where id = any(${o.item_ids}::uuid[])`;
   if (!items.length || await holdsAvoided(p.id, [o])) return "blocked";
   const { main } = await models();
-  const tools = toolsOf(stored((await sql`select assessment from participants where id = ${p.id}`.catch(() => [] as any[]))[0]?.assessment));
+  const answers = stored((await sql`select assessment from participants where id = ${p.id}`.catch(() => [] as any[]))[0]?.assessment);
+  const tools = toolsOf(answers);
   const gear = stepsLine(tools, servings);
   // "Number 1, but my guest can't have eggs": that counts for this recipe too.
   const blocked = [...await blocklist(p.id), ...saidLimits(tweak ?? "")];
@@ -1292,7 +1294,8 @@ export async function writeRecipe(
     if (!stepsFit(r, tools, servings)) return false; // a tool they don't have
     // Someone at the table can't have something: only the dish's own foods (and what the change asked for).
     if (only && extraFood(r, o.title, [...items.map((i) => shortName(i.name)), ...toBuy.map((b) => String(b.item)), ...foodsNamed(tweak ?? "").filter((f) => !isBlocked(f, blocked))])) return false;
-    return !(items.some((i) => i.food_group === "raw_meat") && SERVED_RAW.test(text));
+    // "Prosciutto crudo" is a cured ham, not raw meat: saltimbocca keeps its name.
+    return !(items.some((i) => i.food_group === "raw_meat") && SERVED_RAW.test(text.replace(/\bprosciutto crudo\b/gi, "prosciutto")));
   };
 
   // If the recipe fails, it almost always added something that isn't in the
@@ -1306,7 +1309,14 @@ export async function writeRecipe(
   const index = ((row?.options ?? []) as Option[]).findIndex((x) => x.title === o.title);
   const kept = index >= 0 ? (row.options[index] as Option & { recipe?: Recipe; recipe_servings?: number }) : null;
   const reuse = !tweak && kept?.recipe && kept.recipe_servings === servings && passes(kept.recipe) ? kept.recipe : null;
-  let recipe: Recipe | null = reuse ?? await write(only ? `${shape}${STRICT}` : shape);
+  // A cookbook dish made from their own foods opens with its saved steps (Martin, 30 Dec): no AI, no wait.
+  // Every check above still runs on it; if one fails, or it isn't quite that dish, the AI writes it as before.
+  const ready = !reuse && !tweak && base ? readyRecipe(base, (await sql`select full_steps from recipes where id = ${base.id}`.catch((e) => { logError("ready", e); return [] as any[]; }))[0]?.full_steps, {
+    title: o.title, items: items.map((i) => ({ name: i.name, food_group: i.food_group, short: shortName(i.name) })), buy: toBuy.map((b) => String(b.item)), tools, people: servings, basics: (answers as { basics?: string[] } | null)?.basics ?? [],
+  }) : null;
+  const saved = passes(ready) ? ready as Recipe : null;
+  if (saved) await logEvent(p.id, "recipe_ready");
+  let recipe: Recipe | null = reuse ?? saved ?? await write(only ? `${shape}${STRICT}` : shape);
   if (!passes(recipe)) {
     await logEvent(p.id, "recipe_rewritten");
     recipe = await write(STRICT);

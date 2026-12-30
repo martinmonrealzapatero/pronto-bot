@@ -35,5 +35,7 @@ alter table public.recipes add column if not exists rich boolean;
 alter table public.recipes add column if not exists balance int check (balance between 0 and 10);
 -- What it takes to cook it (supabase/recipes/equipment.py, Martin 28 Dec).
 alter table public.recipes add column if not exists needs jsonb;
+-- The full steps, amounts for one person and a version per set of kitchen tools (supabase/recipes/full, Martin 30 Dec).
+alter table public.recipes add column if not exists full_steps jsonb;
 -- Scoring weights and tables (meal-scoring design): empty = the defaults in _shared/scoring.ts.
 alter table public.settings add column if not exists scoring jsonb;
