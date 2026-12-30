@@ -408,6 +408,15 @@ export const T = {
   outcomeNoted: "Thanks, noted.",
   // Scripts 5c, without its buttons until Release 2.
   smallKitchen: "Without a stovetop, Pronto has fewer dishes for you, so some will come back.",
+  // Above the Quick dishes when some take longer than Quick; null when they all fit (Martin, 31 Dec).
+  // more: dishes that fast were on screen just now, so "nothing" would be untrue.
+  quickNote: (limit: number, minutes: number[], more = false): string | null => {
+    const slow = minutes.filter((m) => m > limit).sort((a, b) => a - b), fit = minutes.length - slow.length;
+    if (!slow.length) return null;
+    const time = slow[0] === slow[slow.length - 1] ? `${slow[0]} minutes` : `${slow[0]} to ${slow[slow.length - 1]} minutes`;
+    return fit ? `Only ${fit} ${more ? "more " : ""}${fit === 1 ? "dish fits" : "dishes fit"} ${limit} minutes with what you have. The next fastest ${slow.length === 1 ? "takes" : "take"} ${time}.`
+      : `${more ? "No more dishes" : "Nothing"} in ${limit} minutes with what you have. The ${more ? "next " : ""}fastest ${slow.length === 1 ? "takes" : "take"} ${time}.`;
+  },
   noIdeas: "I couldn't find a good meal in your list this time. Did you shop since your last receipt? Add it, or tell me what you feel like.",
   resend: "I can't open that receipt any more. Could you send it again?",
   ownerTotalMismatch: (code: string, lines: string, discounts: string, total: string) =>

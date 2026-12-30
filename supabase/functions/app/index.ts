@@ -630,7 +630,7 @@ Deno.serve(async (req) => {
         if (p?.status !== "approved") return json({ dishes: null });
         const tz = p.time_zone ?? "Europe/Rome";
         const ask = body.ask && typeof body.ask === "object" ? body.ask as Record<string, unknown> : null;
-        let newIds: number[] = [];
+        let newIds: number[] = [], quickNote: string | null = null;
         // The dish of a notification (24 Dec): opening the ideas adds two more to it. Asking
         // Home for anything for the same meal does too, so the dish they came for is there.
         const latest = ask ? await latestSuggestionToday(pid, tz) : null;
@@ -711,6 +711,8 @@ Deno.serve(async (req) => {
             // Quick is relative to their usual time (Martin, 2 Dec): scoring.ts quickMinutes.
             ...(mood === "quick" || chips.includes("quicker") ? { minutes: quickMinutes(p?.weekday_cook_minutes ?? 30) } : typed && minutesAsked(typed) ? { minutes: minutesAsked(typed) } : {}),
             mood: mood === "any" ? "anything" : mood as "quick" | "light" | "custom",
+            // Not enough dishes that fast: said above them, with the real times.
+            said: (line) => { quickNote = line; },
             ...(avoid.length ? { avoid } : {}),
             // "We're 4 tonight" in their own words (Martin, 26 Dec): for these dishes only.
             ...(typed && servingsAsked(ownWords, p?.default_servings ?? 1) ? { servings: servingsAsked(ownWords, p?.default_servings ?? 1) } : {}),
@@ -770,7 +772,7 @@ Deno.serve(async (req) => {
           feed: newIds.length ? await feed(pid, newIds) : [],
           // Shown once above the dishes, never stored (feeling.ts).
           nudge: waiting, date_asks,
-          tip: ask && needOf(String(ask.mood) === "custom" ? String(ask.text ?? "") : "") ? T.gentleLead : ask && smallKitchen(p) ? T.smallKitchen : null,
+          tip: ask && needOf(String(ask.mood) === "custom" ? String(ask.text ?? "") : "") ? T.gentleLead : quickNote ? quickNote : ask && smallKitchen(p) ? T.smallKitchen : null,
           dishes: {
             // Only the notification's dish so far: the ideas screen asks for two more when it opens.
             starter: opts.length === 1 && opts[0].starter === true && !s.tapped_option,

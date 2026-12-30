@@ -43,7 +43,7 @@ import { baseLines, cuisinesAsked, foodKeys, pickBase, recipeText, skeletonLines
 import { dishPhotos, type PhotoRecipe } from "./dish-photo.ts";
 import { BRIEF, fitsNeed, namesFeeling, needOf, quietReason } from "./feeling.ts";
 import { asksForDish, comesBack, isOut as tasteOut, learn, likes, ratingOf, sameDish, tasteLines, tastePoints, type Rated } from "./taste.ts";
-import { choose, lovedCuisines, needs as scoringNeeds, scoringFrom, withGoals, type Answers, type Candidate, type Context, type PastMeal, type Tags, balanceScore } from "./scoring.ts";
+import { choose, fastest, lovedCuisines, realMinutes, needs as scoringNeeds, scoringFrom, withGoals, type Answers, type Candidate, type Context, type PastMeal, type Tags, balanceScore } from "./scoring.ts";
 import { isMainDish, wantsSweetOrBreakfast } from "./main-dish.ts";
 import { cooksFromFrozen, frozenRecipe, roughMinutes, type Frozen } from "./frozen-ready.ts";
 import { servingsAsked } from "./servings-asked.ts";
@@ -202,6 +202,8 @@ export async function sendIdeas(
     noFrozen?: boolean;
     // The foods a notification named (26 Dec): dishes with those, made when it is opened.
     foods?: string[];
+    // Hears the line above the dishes, so the ideas screen can show it too (Quick, 31 Dec).
+    said?: (line: string) => void;
     // The night run (night.ts, 30 Dec): works out tomorrow's dishes and sends nothing.
     night?: (k: NightKitchen) => Promise<unknown>;
     // Night run only: 1 before midnight (it cooks tomorrow), 0 after it (that day has begun).
@@ -388,12 +390,12 @@ export async function sendIdeas(
   const limited = !!opts.request && (mustStay(opts.request) || namesLimit(opts.request));
   let wish: Wish | null | undefined;
   const mayBeReady = slot !== "breakfast" && !opts.allowBuying && !opts.longer && !frozenAsked.length && !(typed && (limited || feltNeed));
-  const readyFrom = async (list: Item[]): Promise<ReadyCand[]> => {
+  const readyFrom = async (list: Item[], within = minutes): Promise<ReadyCand[]> => {
     try {
       // The night run also sees the dishes that only wait for their photo, so it never has the same one written twice.
       const book = opts.night ? [...await loadCookbook(), ...await loadCookbook(true)] : await loadCookbook();
       const cooked = [...recent.map((r) => String(r.dish_name)), ...(opts.avoid ?? []), ...week.cooked.filter((t) => !comesBack(taste, { title: t }))];
-      const picks = await readyPicks(book, kitchenOf(list), list, basics, tools, servings, blocked, { ...baseAsk, request: typed ? opts.request! : "", avoidTitles: cooked }, async (all) => {
+      const picks = await readyPicks(book, kitchenOf(list), list, basics, tools, servings, blocked, { ...baseAsk, minutes: within, request: typed ? opts.request! : "", avoidTitles: cooked }, async (all) => {
         if (typed && all.length && wish === undefined) {
           const { small } = await models();
           const q = wishAsk([...new Set(book.map((r) => r.cuisine))].sort(), [...new Set(book.map((r) => r.kind))].sort());
@@ -457,6 +459,26 @@ export async function sendIdeas(
   // Enough finished dishes: nothing to write, no AI. With one or two, the AI only fills up to three.
   const wanted3 = keep ? 2 : 3;
   const got = readyCands.length ? await pickReady(wanted3, keep) : { picked: [] as Option[], rest: [] as Option[], how: "none" };
+  // The Quick button with too few dishes inside its limit (Martin, 31 Dec): the fastest ready ones after that,
+  // with their real time and a line that says so. The AI is only asked when nothing at all is ready.
+  if (mood === "quick" && mayBeReady && !keep && !opts.scheduled && got.picked.length < wanted3) {
+    const usual = p.weekday_cook_minutes ?? 30, has = new Set(got.picked.map((o) => o.base));
+    const free = (l: ReadyCand[]) => l.filter((c) => c.minutes > minutes && !has.has(c.base) && !justNow.has(c.title.toLowerCase()));
+    let slower = usual > minutes ? free(await readyFrom(safe, usual)) : [];
+    if (usual > minutes && got.picked.length + slower.length < wanted3 && known.length > safe.length) {
+      const sure = new Set(slower.map((c) => c.base));
+      slower = [...slower, ...free(await readyFrom(known, usual)).filter((c) => !sure.has(c.base))];
+    }
+    const best = (same: ReadyCand[], k: number) => choose(same, { ...ctx, limit: usual }, k, { ...scoring, balancedMin: 0 }).picked;
+    const next = fastest(slower, wanted3 - got.picked.length, usual, best) as ReturnType<typeof best>;
+    const all = [...got.picked, ...next.map((x) => withDoubts(fromCookbook(x, urgent), x.used, unsureIds, belief, basics))];
+    if (all.length) {
+      await logEvent(p.id, "ideas_ready", { mood, ready: readyCands.length, shown: all.length, how: "fastest", filled: false, slower: next.length });
+      const note = T.quickNote(minutes, all.map((o) => o.minutes), !!opts.avoid?.length || readyCands.some((c) => justNow.has(c.title.toLowerCase())));
+      if (note) opts.said?.(note);
+      return await sendOptions(p, slot, servings, tz, all, urgent, true, false, !!opts.tomorrow, note ?? opts.lead, plan, { spares: got.rest });
+    }
+  }
   if (mayBeReady) await logEvent(p.id, "ideas_ready", { mood, ready: readyCands.length, shown: got.picked.length, how: got.how, filled: got.picked.length < wanted3, ...(typed ? { understood: usable(wish ?? null) } : {}) });
   if (got.picked.length >= wanted3) {
     return await sendOptions(p, slot, servings, tz, got.picked, urgent, !!opts.request, false, !!opts.tomorrow, opts.lead, plan,
@@ -719,11 +741,15 @@ async function readyPicks(book: BaseRecipe[], kitchen: KitchenFood[], safe: Item
     .map((b) => ({ ...b, have: b.have.filter((h) => h.index < safe.length) })))).slice(0, 60);
   if (!picks.length) return [];
   const steps = new Map((await sql`select id, full_steps from recipes where id = any(${picks.map((b) => b.recipe.id)})`).map((r) => [String(r.id), r.full_steps as FullRecipe]));
-  return picks.filter((b) => {
+  return picks.flatMap((b) => {
     const used = [...new Set(b.have.map((h) => h.index))].map((n) => safe[n]);
-    if (!isMainDish(b.recipe.kind, used)) return false;
+    if (!isMainDish(b.recipe.kind, used)) return [];
     const r = readyRecipe(b.recipe, steps.get(b.recipe.id), { title: b.recipe.title, items: used.map((i) => ({ name: i.name, food_group: i.food_group, short: shortName(i.name) })), buy: [], tools, people: servings, basics });
-    return !!r && !isBlocked([...r.ingredients.flatMap((i) => [i.name, i.amount]), ...r.cards.map((c) => c.title), ...r.steps, r.doneness].join(" ; "), blocked) && stepsFit(r, tools, servings);
+    const ok = !!r && !isBlocked([...r.ingredients.flatMap((i) => [i.name, i.amount]), ...r.cards.map((c) => c.title), ...r.steps, r.doneness].join(" ; "), blocked) && stepsFit(r, tools, servings);
+    if (!ok) return [];
+    // The time they see is the real one (scoring.ts realMinutes); over their limit it is no longer a pick.
+    const minutes = realMinutes(b.recipe.minutes, r!.steps);
+    return minutes > ask.minutes ? [] : [{ ...b, recipe: { ...b.recipe, minutes } }];
   });
 }
 // The cookbook's picks as candidates for scoring, and one of them as an idea.

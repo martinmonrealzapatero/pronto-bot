@@ -85,6 +85,24 @@ export function quickMinutes(usual: number): number {
   return Math.min(usual, Math.max(10, Math.min(20, half)));
 }
 
+// Quick with too few dishes inside the limit (Martin, 31 Dec): the fastest ready ones, never slower than
+// their usual time. Shortest first; `best` picks among dishes that take equally long.
+export function fastest<T extends { minutes: number }>(cands: T[], n: number, usual: number, best: (same: T[], k: number) => T[]): T[] {
+  const out: T[] = [];
+  for (const m of [...new Set(cands.map((c) => c.minutes))].sort((a, b) => a - b)) {
+    if (m > usual || out.length >= n) break;
+    out.push(...best(cands.filter((c) => c.minutes === m), n - out.length).slice(0, n - out.length));
+  }
+  return out;
+}
+// A dish never says it takes less time than its longest step ("rice about 12 minutes" in a dish of 10): then that
+// step decides, rounded up to 5 minutes for the work around it.
+export function realMinutes(stated: number, steps: string[]): number {
+  const times = steps.flatMap((t) => [...t.matchAll(/(\d+)(?:\s*(?:-|–|to)\s*(\d+))? minutes?/g)].map((m) => Number(m[2] ?? m[1])));
+  const longest = Math.max(0, ...times);
+  return longest >= stated ? Math.ceil((longest + 1) / 5) * 5 : stated;
+}
+
 // The time limit, a hard rule: typed time, else Quick, else their usual time (default 30).
 export function timeLimit(o: { typed?: number; quick?: boolean; usual?: number | null }): number {
   const usual = o.usual ?? 30;
