@@ -5,7 +5,7 @@
 import { track } from "./track";
 import { useEffect, useState } from "react";
 import { call, FeedItem, Offline } from "./api";
-import { kitchenSaved, useFeed } from "./feed";
+import { inLine, kitchenSaved, useFeed } from "./feed";
 import { Kind, kindsFor } from "./dish-kind";
 import { whyEmpty } from "./why-empty";
 
@@ -73,6 +73,20 @@ let completeError = "";
 const keyOf = (sid: string, x: { n: number; title: string }) => `${sid}:${x.n}:${x.title}`;
 const writing = new Map<string, Promise<Recipe | null>>();
 const writeError = new Map<string, string>();
+// "I cooked it" or "Not today" on its way to Pronto: the screens already show it as done.
+type Telling = { sid: string; n: number | null; outcome: "cooked" | "later" } | null;
+let telling: Telling = null;
+// It didn't get through: said at the top of any screen, unless the screen itself says so.
+let untold: { outcome: "cooked" | "later"; n: number | null } | null = null;
+export const clearUntold = () => { untold = null; emit(); };
+let view: Dishes = null, viewOf: Dishes = null, viewFor: Telling = null;
+function onView(): Dishes {
+  if (current !== viewOf || telling !== viewFor) {
+    view = current && telling?.sid === current.id ? { ...current, ...(telling.outcome === "cooked" ? { chosen: telling.n, outcome: "cooked" } : { chosen: null, outcome: null }) } : current;
+    viewOf = current; viewFor = telling;
+  }
+  return view;
+}
 // "Cook this" on its way to Pronto, while the steps are already on screen.
 let choosing: Promise<void> | null = null;
 // The server's copy can be a moment behind: a pick on its way and a recipe just written stay.
@@ -117,6 +131,16 @@ async function askDishes(ask: Ask): Promise<Answer> {
     }
     throw e;
   }
+}
+
+export function useUntold() {
+  const [, setTick] = useState(0);
+  useEffect(() => {
+    const l = () => setTick((t) => t + 1);
+    listeners.add(l);
+    return () => void listeners.delete(l);
+  }, []);
+  return untold;
 }
 
 export function useDishNews(): [DishNews, () => void] {
@@ -189,7 +213,7 @@ export function useDishes() {
   };
 
   return {
-    dishes: current,
+    dishes: onView(),
     tip,
     emptyWhy,
     loaded,
@@ -266,26 +290,44 @@ export function useDishes() {
       choosing = job;
       return job;
     },
-    // "I cooked it" or "Not today", the same from every screen: Pronto is told, the cooking session
-    // (and its "Back to cooking" line) ends, and the kitchen is looked up again.
+    // "I cooked it" or "Not today", the same from every screen: shown at once, and Pronto is told
+    // behind it (30 Dec). The cooking session (and its "Back to cooking" line) ends, and the kitchen
+    // is looked up again; new dishes wait for it, so a food just used isn't in them.
     // x: the dish on screen. If Pronto never heard it was chosen (no connection), that goes first.
-    finish: async (outcome: "cooked" | "later", x?: Dish) => {
-      if (!current) return;
-      setBusy("Telling Pronto…"); setError("");
-      try {
+    finish: (outcome: "cooked" | "later", x?: Dish): Promise<void> => {
+      if (!current) return Promise.resolve();
+      const sid = current.id;
+      const kept = cookSession.end();
+      telling = { sid, n: x?.n ?? current.chosen, outcome }; untold = null;
+      setError("");
+      emit();
+      const job = async () => {
         await choosing?.catch(() => {});
         if (x && current && (current.chosen !== x.n || !current.recipe_msg)) {
-          if (outcome === "later" && current.chosen !== x.n) { cookSession.end(); return; } // never planned: nothing to take back
-          await call("dish_cook", { id: current.id, n: x.n });
+          if (outcome === "later" && current.chosen !== x.n) return; // never planned: nothing to take back
+          await call("dish_cook", { id: sid, n: x.n });
           await load();
         }
-        setBusy("Telling Pronto…");
-        if (!current?.recipe_msg) throw new Error("Those ideas have expired. Ask for new ones on Home.");
-        await tap(current.recipe_msg, `k:${current.id}:${outcome === "cooked" ? "cooked" : "back"}`);
+        if (current?.id !== sid || !current.recipe_msg) throw new Error("Those ideas have expired. Ask for new ones on Home.");
+        try { await tap(current.recipe_msg, `k:${sid}:${outcome === "cooked" ? "cooked" : "back"}`); }
+        catch (e) {
+          // Only the answer got lost? Then the dishes say it was done.
+          await load().catch(() => {});
+          if (current?.id !== sid || (outcome === "cooked" ? current.outcome !== "cooked" : current.chosen !== null)) throw e;
+        }
         track("cook_completed", { outcome });
-        cookSession.end();
-        feed.loadKitchen().catch(() => {});
-      } catch (e: any) { setError(e?.message ?? "Something went wrong. Try again."); throw e; } finally { setBusy(""); }
+      };
+      const told = job().then(() => { telling = null; emit(); }, (e: any) => {
+        telling = null;
+        untold = { outcome, n: x?.n ?? current?.chosen ?? null };
+        if (kept) cookSession.back(kept);
+        setError(e?.message ?? "Something went wrong. Try again.");
+        emit();
+        throw e;
+      });
+      // Kitchen changes and new dishes wait for it, but never longer than 20 seconds.
+      inLine(() => Promise.race([told.catch(() => {}), sleep(20_000)])).then(() => feed.loadKitchen()).catch(() => {});
+      return told;
     },
   };
 }
@@ -378,7 +420,8 @@ export const cookSession = {
     saveCook({ ...cook, timers: cook.timers.map((x) => (x === t ? { ...x, rang: true } : x)) });
     track("timer_finished", { run: runId(), step: t.step + 1 });
   },
-  end: () => saveCook(null),
+  end: () => { const was = cook; saveCook(null); return was; },
+  back: (was: NonNullable<typeof cook>) => { if (!cook) saveCook(was); }, // "I cooked it" didn't get through
 };
 export const timerDone = (t: CookTimer) => !!t.endsAt && timeLeft(t) === 0;
 export function timeLeft(t: Pick<CookTimer, "endsAt" | "left">): number {

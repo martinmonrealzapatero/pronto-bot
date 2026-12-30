@@ -59,7 +59,8 @@ export default function Home() {
   const [thanks, setThanks] = useState("");
   const cookedIt = () => {
     const foods = d.dishes?.options.find((o) => o.n === d.dishes?.chosen)?.uses.map((u) => u.name) ?? [];
-    d.finish("cooked").then(() => setThanks(thanksFor("cooked", foods))).catch(() => {});
+    setThanks(thanksFor("cooked", foods));
+    d.finish("cooked").catch(() => setThanks(""));
   };
 
   // Loading failed (no connection): the old welcome screen, not a spinner forever.

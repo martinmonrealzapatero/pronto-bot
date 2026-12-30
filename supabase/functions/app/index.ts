@@ -86,6 +86,7 @@ const cors = {
   "access-control-allow-origin": ORIGIN,
   "access-control-allow-headers": `authorization, content-type, apikey, x-client-info${DEV_AUTH ? ", x-dev-user" : ""}`,
   "access-control-allow-methods": "POST, OPTIONS",
+  "access-control-max-age": "7200", // the browser asks permission once, not before every tap
 };
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...cors, "content-type": "application/json" } });
@@ -375,8 +376,12 @@ const smallKitchen = (p: any) => { const t = toolsOf(stored(p?.assessment)); ret
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: cors });
+  // The app waking the server (api.ts): nothing is read or answered, only the database line opened.
+  if (req.method === "GET") { sql`select 1`.catch(() => {}); return new Response(null, { status: 204, headers: cors }); }
   if (req.method !== "POST") return json({ error: "not found" }, 404);
+  const came = Date.now();
   const authId = await signedInUser(req);
+  const signIn = Date.now() - came;
   if (!authId) return json({ error: "sign in" }, 401);
   // Report tab attachments (Martin, 29 Nov): screenshots and screen recordings
   // up to 50 MB each (Telegram's limit for bots), sent as the raw file rather
@@ -1457,7 +1462,7 @@ Deno.serve(async (req) => {
     }
     return json({ error: "unknown action" }, 400);
     } finally {
-      if (/^[a-z_]+$/.test(action)) console.log(`timing ${action} ${Date.now() - started}ms`);
+      if (/^[a-z_]+$/.test(action)) console.log(`timing ${action} ${Date.now() - started}ms, before it ${started - came}ms (sign-in ${signIn}ms)`);
     }
   } catch (e) {
     logError("app", e);

@@ -176,8 +176,8 @@ export default function Cook() {
               {d.busy ? <Busy label={d.busy} on="cream" /> : (
                 <>
                   <Action kind="strong" label="I cooked it" hint="Pronto marks these foods as used"
-                    onPress={() => d.finish("cooked", dish).then(() => setDone("cooked")).catch(() => {})} />
-                  <Action label="Not today" hint="Keeps the foods in your kitchen" onPress={() => d.finish("later", dish).then(() => setDone("later")).catch(() => {})} />
+                    onPress={() => { setDone("cooked"); d.finish("cooked", dish).catch(() => setDone("asking")); }} />
+                  <Action label="Not today" hint="Keeps the foods in your kitchen" onPress={() => { setDone("later"); d.finish("later", dish).catch(() => setDone("asking")); }} />
                 </>
               )}
               {!!d.error && <T style={{ color: color.danger }}>{d.error}</T>}

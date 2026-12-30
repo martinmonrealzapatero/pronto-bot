@@ -18,6 +18,8 @@ tags = ('<link rel="manifest" href="/manifest.json"/>'
         '<meta name="mobile-web-app-capable" content="yes"/>'
         '<meta name="apple-mobile-web-app-title" content="Tavola"/>'
         '<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>'
+        # Wake the server while the app is still loading (it sleeps after about a minute), only for people already in.
+        '<script>try{if(localStorage.getItem("tavola-quickstart"))fetch("https://icriegnfvpktzfllagnt.supabase.co/functions/v1/app",{mode:"no-cors",cache:"no-store"}).catch(function(){})}catch(x){}</script>'
         # If a script file fails to load (an old copy of the page after an update), reload once.
         '<script>addEventListener("error",function(e){var t=e.target;if(t&&t.tagName==="SCRIPT"){try{if(sessionStorage.getItem("tavola-reloaded"))return;sessionStorage.setItem("tavola-reloaded","1")}catch(x){}location.reload()}},true);'
         'addEventListener("load",function(){setTimeout(function(){try{sessionStorage.removeItem("tavola-reloaded")}catch(x){}},5000)})</script>')

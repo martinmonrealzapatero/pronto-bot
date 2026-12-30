@@ -22,7 +22,7 @@ import { useFirstWin } from "../lib/first-run";
 import { noteScreen } from "../lib/back";
 import { StreakBar, StreakCelebration } from "../lib/Streak";
 import { rateIsOpen } from "../lib/RateMeal";
-import { useCook, useDishNews, timeLeft } from "../lib/dishes";
+import { clearUntold, useCook, useDishes, useDishNews, useUntold, timeLeft } from "../lib/dishes";
 import { showReadNote } from "../lib/reading";
 import { DateAsk, WaitDates } from "../lib/WaitDates";
 
@@ -126,6 +126,7 @@ export default function Root() {
           <>
             <View style={{ flex: 1 }}><Slot /></View>
             <DishNote />
+            <CookedNote />
             <ReadNote />
             <ReceiptAsks />
             <KitchenAsks />
@@ -196,6 +197,31 @@ function DishNote() {
           <Text style={s.topGo}>{go}</Text>
         </Pressable>
         <Pressable accessibilityRole="button" accessibilityLabel="Close" onPress={seen} style={({ focused }: any) => [s.topClose, ringRound(focused)]}>
+          <Text style={s.topX}>×</Text>
+        </Pressable>
+      </View>
+    </View>
+  );
+}
+
+// "I cooked it" shows as done at once (30 Dec); if it then didn't get through, this says so on
+// whatever screen they are. The dish and cooking pages say it themselves, with the buttons back.
+function CookedNote() {
+  const path = usePathname();
+  const insets = useSafeAreaInsets();
+  const d = useDishes();
+  const untold = useUntold();
+  const itself = path === "/cook" || path === "/dish";
+  if (!untold || itself) return null;
+  const again = () => { d.finish(untold.outcome, d.dishes?.options.find((o) => o.n === untold.n)).catch(() => {}); };
+  return (
+    <View style={[s.top, { top: insets.top + space(2) }]} pointerEvents="box-none" accessibilityLiveRegion="polite">
+      <View style={[s.topCard, glow.tabBar]}>
+        <Pressable accessibilityRole="button" accessibilityLabel="Your meal wasn't saved. Try again" onPress={again} style={({ focused }: any) => [s.topMain, ringRound(focused)]}>
+          <Text style={s.topText} numberOfLines={1}>Your meal wasn't saved</Text>
+          <Text style={s.topGo}>Try again  →</Text>
+        </Pressable>
+        <Pressable accessibilityRole="button" accessibilityLabel="Close" onPress={clearUntold} style={({ focused }: any) => [s.topClose, ringRound(focused)]}>
           <Text style={s.topX}>×</Text>
         </Pressable>
       </View>

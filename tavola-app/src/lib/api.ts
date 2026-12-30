@@ -71,6 +71,19 @@ export class Left extends Error {}
 // for it ("Load failed") used to reach the screen (Martin, 28 Dec).
 export class Offline extends Error {}
 
+// The server sleeps after about a minute without requests and takes over a second to wake (30 Dec).
+// Opening the app wakes it from the page itself (publish-web.sh); after a pause, the first touch does,
+// so it is awake by the time something is asked. Carries nothing about the person.
+let asked = Date.now();
+if (typeof document !== "undefined") {
+  document.addEventListener("pointerdown", () => {
+    if (Date.now() - asked < 50_000 || !remembersMe()) return;
+    asked = Date.now();
+    fetch(APP_URL, { mode: "no-cors", cache: "no-store" }).catch(() => {});
+  }, { capture: true, passive: true });
+}
+function remembersMe() { try { return !!localStorage.getItem("tavola-quickstart"); } catch { return false; } }
+
 // quick: a small change to the kitchen. It is still sent if the app is closed right after the tap,
 // and given up after 15 seconds, so one lost request never holds up the next ones.
 export async function call<T>(action: string, body: Record<string, unknown> = {}, quick = false): Promise<T> {
@@ -82,6 +95,7 @@ export async function call<T>(action: string, body: Record<string, unknown> = {}
     headers.authorization = `Bearer ${data.session.access_token}`;
     headers.apikey = KEY;
   }
+  asked = Date.now();
   const stop = quick ? new AbortController() : null;
   const timer = stop ? setTimeout(() => stop.abort(), 15_000) : undefined;
   const res = await fetch(APP_URL, { method: "POST", headers, body: JSON.stringify({ action, ...body }), ...(stop ? { keepalive: true, signal: stop.signal } : {}) })

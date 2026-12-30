@@ -8,7 +8,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Image, Modal, Pressable, RefreshControl, ScrollView, ScrollViewInstance, StyleSheet, Text, TextInput, View, ViewInstance } from "react-native";
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { call, Change, Item } from "../lib/api";
-import { useFeed } from "../lib/feed";
+import { UPDATING, useFeed } from "../lib/feed";
 import { onePack } from "../lib/instant";
 import { amount, Spot, spot, SPOTS } from "../lib/food";
 import { AllGrid, CheckCard, CheckDoneBar, due, FoodPic, GoneFood, Header, ORDER, ProbablyGone, RecentlyGone, SECTION, Sections, Switch, Timeline, View3 } from "../lib/kitchen";
@@ -110,7 +110,7 @@ export default function Fridge() {
   const items = feed.kitchen;
   // The use-up plan (same as tonight's ideas), fetched again whenever the food changes.
   const [plan, setPlan] = useState<PlanView>(null);
-  useEffect(() => { call<{ plan: PlanView }>("plan").then((r) => setPlan(r.plan ?? null)).catch(() => {}); }, [feed.kitchenOnServer]);
+  useEffect(() => { if (feed.kitchenOnServer) call<{ plan: PlanView }>("plan").then((r) => setPlan(r.plan ?? null)).catch(() => {}); }, [feed.kitchenOnServer]);
   // Which group is open (null: the buttons). The plan starts folded (21 Nov: buttons first, details on tap).
   const [shown, setShown] = useState<Spot | null>(null);
   const [planOpen, setPlanOpen] = useState(false);
@@ -133,7 +133,7 @@ export default function Fridge() {
   const [gone, setGone] = useState<GoneFood[]>([]);
   // The open food follows the list: a saved date or count shows at once; gone closes it.
   useEffect(() => { if (!open || !items) return; const now = items.find((i) => i.id === open.id); if (!now) setOpen(null); else if (now !== open) setOpen(now); }, [items]);
-  useEffect(() => { call<{ gone: GoneFood[] }>("recent_gone").then((r) => setGone(r.gone ?? [])).catch(() => {}); }, [feed.kitchenOnServer]);
+  useEffect(() => { if (feed.kitchenOnServer) call<{ gone: GoneFood[] }>("recent_gone").then((r) => setGone(r.gone ?? [])).catch(() => {}); }, [feed.kitchenOnServer]);
   useEffect(() => { if (items && checkList === null) setCheckList(swipeCandidates(items.filter((i) => !i.faded)).slice(0, 5)); }, [items]);
 
   useFocusEffect(useCallback(() => { feed.loadKitchen().catch(() => {}); }, []));
@@ -153,6 +153,7 @@ export default function Fridge() {
     // open and its date changes in view. "Still have it" too, unless its date has passed.
     const stays = ["opened", "unopened", "froze", "unfroze", "took_out"].includes(what) || (what === "still_have" && (item.days_left ?? 0) >= 0);
     if (!stays) setOpen(null);
+    if (what === "still_have") return feed.haveNow(item).then(() => {});
     await feed.change(item, what).catch(() => {});
   }
 
@@ -253,7 +254,7 @@ export default function Fridge() {
     setCheckStep((n) => n + 1); setBarClosed(false);
     if (was === have) return; // same answer as before: nothing to change
     // A changed answer: first put the food back as it was, then record the new one.
-    (was === undefined ? Promise.resolve() : feed.swipeUndo(it)).then(() => feed.swipe(it, have)).then(load).catch(() => {});
+    (was === undefined ? Promise.resolve() : feed.swipeUndo(it)).then(() => feed.checkNow(it, have)).catch(() => {});
   };
   const checkBack = () => { setCheckStep((n) => Math.max(0, n - 1)); setCheckHidden(false); };
   const checkFwd = () => { if (checking && checkAnswers[checking.id] !== undefined) setCheckStep((n) => n + 1); };
@@ -337,7 +338,7 @@ export default function Fridge() {
             </View>
           )}
 
-          {feed.busy ? <Busy label={feed.busy} /> : null}
+          {feed.busy && feed.busy !== UPDATING ? <Busy label={feed.busy} /> : null}
           {!!feed.error && <T style={{ color: color.danger }}>{feed.error}</T>}
 
           {items !== null && all.length === 0 && (
@@ -379,8 +380,8 @@ export default function Fridge() {
               {view === "all" && <AllGrid groups={secGroups} onFood={open_} />}
             </View>
           )}
-          <ProbablyGone foods={faded} busy={!!feed.busy} onHave={(i) => feed.swipe(i, true).catch(() => {})} onAll={() => { streakWaits(); feed.clearFaded(faded.map((i) => i.id)).catch(() => {}); }} />
-          <RecentlyGone foods={gone} onBack={(f) => feed.bringBack(f.id).then(load).catch(() => {})} />
+          <ProbablyGone foods={faded} busy={!!feed.busy} onHave={(i) => feed.checkNow(i, true)} onAll={() => { streakWaits(); feed.allGoneNow(faded); }} />
+          <RecentlyGone foods={gone} onBack={(f) => { setSince(null); setGone((l) => l.filter((x) => x.id !== f.id)); feed.bringBackNow(f).then((ok) => { if (!ok) setGone((l) => (l.some((x) => x.id === f.id) ? l : [f, ...l])); }); }} />
         </View>
       </ScrollView>
 
@@ -403,16 +404,16 @@ export default function Fridge() {
       )}
 
       {swiping && swiping.length > 0 && (
-        <SwipeCheck foods={swiping} onAnswer={(i, have) => feed.swipe(i, have)} onClose={() => { setSwiping(null); load(); }} />
+        <SwipeCheck foods={swiping} onAnswer={(i, have) => feed.checkNow(i, have)} onClose={() => setSwiping(null)} />
       )}
       <Modal visible={!!open} transparent animationType="slide" onRequestClose={() => setOpen(null)}>
         <Pressable style={s.scrim} onPress={() => { setOpen(null); setEditing(false); setCounting(null); }} accessibilityLabel="Close" />
         {open && (
           <FoodSheet key={open.id} item={open} busy={!!feed.busy}
             onClose={() => setOpen(null)}
-            onDate={(d) => { const it = open; feed.setDate(it, d).then(load).catch(() => {}); }}
+            onDate={(d) => { feed.dateNow(open, d); }}
             onChange={(what) => change(open, what)}
-            onCount={(n) => { const it = open; feed.setCount(it, n).then(() => { if (n === 0) setOpen(null); }).catch(() => {}); }}
+            onCount={(n) => { if (n === 0) change(open, "finished"); else feed.countNow(open, n); }}
             onCook={() => { const n = open.name; setOpen(null); feed.say(`What can I cook with the ${n.toLowerCase()}?`).catch(() => {}); router.navigate("/pronto"); }} />
         )}
       </Modal>

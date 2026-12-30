@@ -69,7 +69,7 @@ export default function DishPage() {
   const [told, setTold] = useState("");
   useEffect(() => setTold(""), [n]);
   const canTell = !told && canTellCooked(d.dishes, Number(n));
-  const tell = (outcome: "cooked" | "later") => d.finish(outcome, dish).then(() => setTold(thanksFor(outcome, dish!.uses.map((u) => u.name)))).catch(() => {});
+  const tell = (outcome: "cooked" | "later") => { setTold(thanksFor(outcome, dish!.uses.map((u) => u.name))); d.finish(outcome, dish).catch(() => setTold("")); };
 
   if (!dish) {
     return (

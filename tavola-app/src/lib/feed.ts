@@ -3,7 +3,8 @@
 import { clearDraft } from "./signup-draft";
 import { useCallback, useEffect, useState } from "react";
 import { Button, call, Change, FeedItem, Item, Left, Offline, Week } from "./api";
-import { backText, doneText, failText, Gone, onePack, Op, shown, wasDone } from "./instant";
+import { backText, doneText, Failed, failText, Gone, isOp, onePack, Op, Patch, shown, Step, stillThere, wasDone, withCount, withDate } from "./instant";
+import { daysTo } from "./time-left";
 import { answerReading, finishReading, Reading, startReading } from "./reading";
 import { setMeasurement } from "./track";
 
@@ -65,12 +66,16 @@ function merge(feed: FeedItem[]) {
   shared = [...byId.values()].sort((a, b) => a.id - b.id);
 }
 
+// Pronto works these out (opened, froze…): the Kitchen doesn't show a loading line for them, which
+// pushed the whole list down and up again (30 Dec); the buttons rest until the answer is there.
+export const UPDATING = "Updating your kitchen…";
+
 // ---------- instant kitchen changes (instant.ts) ----------
 // Changes to the kitchen go to the server one at a time, in the order they were tapped, so each
 // answer's list already holds the ones before it.
 let line: Promise<unknown> = Promise.resolve();
 let waiting = 0, turns = 0;
-function inLine<T>(job: () => Promise<T>): Promise<T> {
+export function inLine<T>(job: () => Promise<T>): Promise<T> {
   waiting++; turns++;
   const p = line.then(job).finally(() => { waiting--; });
   line = p.catch(() => {});
@@ -79,14 +84,14 @@ function inLine<T>(job: () => Promise<T>): Promise<T> {
 // Anything that counts on the kitchen being right (dish ideas, a receipt, a message) waits for this.
 export const kitchenSaved = () => line;
 
-let ops: Op<Item>[] = [];
+let ops: Step<Item>[] = [];
 let opKey = 0;
 let note: { text: string; op: Op<Item> | null } | null = null; // op: it can still be undone
-let failed: { op: Op<Item>; offline: boolean }[] = [];
+let failed: (Failed<Item> & { again?: () => void })[] = [];
 // Kept between renders: the same list until something changes.
 let seen: Item[] | null = null, seenFrom: Item[] | null = null, seenOps = "";
 function onScreen(): Item[] | null {
-  const sig = ops.map((o) => `${o.key}${+o.sent}${+o.undone}${+o.held}`).join();
+  const sig = ops.map((o) => `${o.key}${+o.sent}${+o.undone}${+o.held}${isOp(o) ? "" : `r${o.rev}`}`).join();
   if (items !== seenFrom || sig !== seenOps) { seen = items && shown(items, ops); seenFrom = items; seenOps = sig; }
   return seen;
 }
@@ -142,7 +147,7 @@ function goneNow(food: Item, what: Gone, slide = 0) {
   if (op.held) setTimeout(() => { op.held = false; emit(); }, slide);
   ops = [...ops.filter((o) => !o.sent || o.undone), op];
   note = { text: doneText(op), op };
-  failed = failed.filter((f) => f.op.food.id !== food.id);
+  failed = failed.filter((f) => f.op?.food.id !== food.id);
   emit();
   inLine(() => sendGone(op));
 }
@@ -157,10 +162,81 @@ function undoNow() {
 }
 function tryAgain() {
   const again = failed; failed = [];
-  for (const { op } of again) {
-    if (op.undone) { ops = [...ops, op]; note = { text: backText(op), op: null }; emit(); inLine(() => takeBack(op)); }
+  for (const { op, again: redo } of again) {
+    if (!op) redo?.();
+    else if (op.undone) { ops = [...ops, op]; note = { text: backText(op), op: null }; emit(); inLine(() => takeBack(op)); }
     else goneNow(op.food, op.what);
   }
+}
+
+// Any other change the app can work out itself: shown now, sent in turn. When the answer comes, its
+// list takes over. landed: how a fresh list shows it was done after all, if only the answer got lost.
+async function soon(patch: Patch<Item>, send: () => Promise<Reply>, name: string, landed: (list: Item[]) => boolean, again: () => void): Promise<boolean> {
+  failed = failed.filter((f) => f.op || f.name !== name);
+  ops = [...ops, patch];
+  emit();
+  return inLine(async () => {
+    const drop = () => { ops = ops.filter((o) => o !== patch); };
+    try {
+      const out = await send();
+      drop(); take(out, null);
+      return true;
+    } catch (e) {
+      if (e instanceof Left) { drop(); left = left || GOODBYE; emit(); return false; }
+      const r = await call<Reply>("kitchen", {}, true).catch(() => null);
+      const ok = !!r?.items && landed(r.items);
+      drop();
+      if (!ok) failed = [...failed, { name, offline: e instanceof Offline, again }];
+      if (r) take(r, null); else emit();
+      return ok;
+    }
+  });
+}
+const patchOf = (ids: string[], change: Patch<Item>["change"]): Patch<Item> => ({ key: ++opKey, ids, change, rev: 0, sent: false, undone: false, held: false });
+const has = (id: string, test: (i: Item) => boolean = () => true) => (list: Item[]) => list.some((i) => i.id === id && test(i));
+
+function dateNow(item: Item, date: string) {
+  return soon(patchOf([item.id], (f) => withDate(f, date, daysTo(date))), () => call("set_date", { id: item.id, date }, true),
+    item.name, has(item.id, (i) => i.use_by === date), () => { dateNow(item, date); });
+}
+// − and +: every tap counts on screen; taps made while one is on its way go together in the next.
+let counting: { id: string; n: number; patch: Patch<Item> } | null = null;
+function countNow(item: Item, n: number): Promise<boolean> {
+  const change = (f: Item) => withCount(f, n);
+  if (counting?.id === item.id && ops[ops.length - 1] === counting.patch) {
+    counting.n = n; counting.patch.change = change; counting.patch.rev++; emit();
+    return Promise.resolve(true);
+  }
+  const mine = { id: item.id, n, patch: patchOf([item.id], change) };
+  counting = mine;
+  const pieces = item.units != null;
+  return soon(mine.patch, () => { if (counting === mine) counting = null; return call("set_count", { id: item.id, count: mine.n, unit: pieces ? "pieces" : "packs" }, true); },
+    item.name, has(item.id, (i) => (pieces ? i.units : i.packs) === mine.n), () => { countNow(item, mine.n); });
+}
+const wasSure = (i: Item) => (i.belief ?? "sure") === "sure"; // then a fresh list can't tell whether it was saved
+// "Still have it" on a food: Pronto's own words about it (its date may have passed) follow in the feed.
+function haveNow(item: Item) {
+  return soon(patchOf([item.id], stillThere), () => call("item", { id: item.id, change: "still_have" }, true),
+    item.name, wasSure(item) ? () => false : has(item.id, (i) => i.belief === "sure"), () => { haveNow(item); });
+}
+// The quick check, and "Probably gone": still here, or gone.
+function checkNow(item: Item, have: boolean) {
+  return soon(patchOf([item.id], have ? stillThere : null), () => call("swipe", { id: item.id, have }, true),
+    item.name, have ? (wasSure(item) ? () => false : has(item.id, (i) => i.belief === "sure")) : (list) => !has(item.id)(list), () => { checkNow(item, have); });
+}
+function allGoneNow(foods: Item[]) {
+  const ids = foods.map((f) => f.id);
+  return soon(patchOf(ids, null), () => call("clear_faded", { ids }, true),
+    foods.length > 1 ? `${foods.length} foods` : foods[0]?.name ?? "", (list) => !list.some((i) => ids.includes(i.id)), () => { allGoneNow(foods); });
+}
+// "Bring back": off Recently gone and said at once; the food joins the list with the answer, which
+// is the only one to know its date and place.
+async function bringBackNow(f: { id: string; name: string }): Promise<boolean> {
+  note = { text: `OK, the ${f.name.toLowerCase()} is back on your list.`, op: null };
+  const mine = note;
+  const ok = await soon(patchOf([], null), () => call("bring_back", { id: f.id }, true), f.name, has(f.id), () => { bringBackNow(f); });
+  if (!ok && note === mine) { note = null; emit(); }
+  return ok;
 }
 
 type Reply = { asks?: Asks; name?: string | null; assessed?: boolean; chef?: string | null; owner?: boolean; measurement?: boolean | null; push_details?: boolean; tour?: boolean; feed?: FeedItem[]; status?: string; left?: string; items?: Item[]; week?: Week; week_on?: boolean; email?: EmailPref; setup?: boolean; away_until?: string | null; away_from?: string | null; settings?: Settings };
@@ -260,6 +336,7 @@ export function useFeed() {
     // After joining or the assessment: the new status and chef type, without a full reload.
     patch: (r: Reply) => run("", async () => r),
     loadKitchen: () => run("", () => call<Reply>("kitchen")),
+    dateNow, countNow, haveNow, checkNow, allGoneNow, bringBackNow, // shown at once, saved behind (instant.ts)
     // Everyday foods to try Tavola with, without a receipt; clear = take them away again.
     exampleKitchen: (clear = false) => run(clear ? "" : "Filling your kitchen…", () => call<Reply>("example_kitchen", { clear })),
     say: (text: string, show = true) => {
@@ -291,7 +368,7 @@ export function useFeed() {
     // One of the three kitchen questions answered, or the reminder shown.
     kitchenAsks: (body: Record<string, unknown>) => run("", () => call<Reply>("kitchen_asks", body)),
     // A Kitchen change by tap: done at once, no waiting for an answer to be written.
-    change: (item: Item, change: Change) => run("Updating your kitchen…", () => call("item", { id: item.id, change }, true), true),
+    change: (item: Item, change: Change) => run(UPDATING, () => call("item", { id: item.id, change }, true), true),
     resume: () => run("Starting again…", () => call("resume")),
     continueSetup: () => run("One moment…", () => call("setup")),
     // Going away: the last day away (YYYY-MM-DD), or "back". Then the state again.
@@ -312,19 +389,11 @@ export function useFeed() {
     // The Fridge card: a quick check, or marking old fresh food as gone. The
     // question arrives in the chat, where it is answered.
     quickCheck: () => run("One moment…", () => call("check")),
-    clearFaded: (ids: string[]) => run("One moment…", () => call("clear_faded", { ids }, true), true),
     clearOld: () => run("One moment…", () => call("clear_old")),
-    // The quick swipe: one food still here or gone, straight to the list, no chat message.
-    // The person's own use-by date for one food (YYYY-MM-DD).
-    // How many are left (eggs one by one, other foods in packs). 0 = finished.
-    setCount: (item: Item, count: number) => run("Saving…", () => call("set_count", { id: item.id, count, unit: item.units != null ? "pieces" : "packs" }, true), true),
     // Keep a food on the counter or in the fridge; remembered for next time.
     move: (item: Item, to: "counter" | "fridge") => run("Moving…", () => call("move", { id: item.id, to }, true), true),
-    setDate: (item: Item, date: string) => run("Saving…", () => call("set_date", { id: item.id, date }, true), true),
-    swipe: (item: Item, have: boolean, where?: "wait") => run("", () => call("swipe", { id: item.id, have, where }, true), true),
     // Take back a quick-check answer (Martin, 15 Dec): the food goes back as it was.
     swipeUndo: (item: Item) => run("", () => call("swipe_undo", { id: item.id }, true), true),
-    bringBack: (id: string) => run("", () => call("bring_back", { id }, true), true),
   };
 }
 
