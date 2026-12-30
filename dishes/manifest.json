@@ -1,41 +1,179 @@
 [
  {
-  "key": "need_wrap_burger_flatbread_tomato"
+  "key": "need_omelette_bacon_eggs_leaves"
  },
  {
-  "key": "need_pasta_short_plain_pasta_potato_tuna_tin"
+  "key": "need_pasta_short_red_cheese_leaves_pasta"
  },
  {
-  "key": "need_pasta_short_red_leaves_mince_pasta"
+  "key": "need_stir_fry_bell_pepper_chicken_rice"
  },
  {
-  "key": "need_eggs_sauce_eggs_tomato"
+  "key": "need_stir_fry_chicken_greens"
  },
  {
-  "key": "need_filled_ravioli_green_filled_pasta_pesto"
+  "key": "need_bowl_chicken_chickpeas"
  },
  {
-  "key": "need_plate_chicken_greens_potato"
+  "key": "need_bowl_chickpeas_greens_rice"
  },
  {
-  "key": "need_tray_bell_pepper_chicken_potato"
+  "key": "need_bowl_bell_pepper_chickpeas_rice"
  },
  {
-  "key": "need_tray_chicken_courgette_tomato"
+  "key": "need_plate_chicken_greens_melted"
  },
  {
-  "key": "need_bowl_bell_pepper_chicken"
+  "key": "need_plate_chicken_rice_yogurt"
  },
  {
-  "key": "need_wrap_bell_pepper_chicken_rice"
+  "key": "need_plate_bell_pepper_chicken_tomato"
  },
  {
-  "key": "need_bowl_chicken_rice_tomato"
+  "key": "need_curry_chicken_rice"
  },
  {
-  "key": "need_bowl_chicken_greens_rice"
+  "key": "need_curry_greens_potato"
  },
  {
-  "key": "need_plate_chicken_melted_tomato"
+  "key": "need_curry_bell_pepper_chickpeas"
+ },
+ {
+  "key": "need_eggs_sauce_bell_pepper_eggs_tomato"
+ },
+ {
+  "key": "need_scramble_bell_pepper_eggs_tomato"
+ },
+ {
+  "key": "need_fried_egg_eggs_yogurt"
+ },
+ {
+  "key": "need_frittata_bell_pepper_eggs_potato"
+ },
+ {
+  "key": "need_frittata_courgette_eggs_melted"
+ },
+ {
+  "key": "need_frittata_bell_pepper_eggs_tomato"
+ },
+ {
+  "key": "need_hash_bell_pepper_eggs_potato"
+ },
+ {
+  "key": "need_hash_chicken_potato"
+ },
+ {
+  "key": "need_pasta_short_plain_courgette_melted_pasta"
+ },
+ {
+  "key": "need_pasta_short_plain_greens_pasta_tomato"
+ },
+ {
+  "key": "need_pasta_short_plain_bell_pepper_chicken_pasta"
+ },
+ {
+  "key": "need_pasta_short_white_chicken_greens_pasta"
+ },
+ {
+  "key": "need_pasta_short_plain_chickpeas_pasta_tomato"
+ },
+ {
+  "key": "need_pasta_bake_plain_melted_pasta_tomato"
+ },
+ {
+  "key": "need_pasta_short_plain_salad_bell_pepper_chickpeas_leaves_pasta"
+ },
+ {
+  "key": "need_risotto_courgette_rice"
+ },
+ {
+  "key": "need_risotto_melted_rice_tomato"
+ },
+ {
+  "key": "need_risotto_chicken_greens_rice"
+ },
+ {
+  "key": "need_rice_eggs_rice"
+ },
+ {
+  "key": "need_rice_bell_pepper_eggs_rice"
+ },
+ {
+  "key": "need_rice_bell_pepper_courgette_rice"
+ },
+ {
+  "key": "need_rice_greens_rice"
+ },
+ {
+  "key": "need_rice_chicken_rice_tomato"
+ },
+ {
+  "key": "need_stew_bell_pepper_chickpeas"
+ },
+ {
+  "key": "need_stew_chicken_potato"
+ },
+ {
+  "key": "need_stew_bell_pepper_courgette"
+ },
+ {
+  "key": "need_soup_courgette_potato"
+ },
+ {
+  "key": "need_soup_bell_pepper_tomato"
+ },
+ {
+  "key": "need_soup_greens_potato"
+ },
+ {
+  "key": "need_salad_bell_pepper_chickpeas_leaves"
+ },
+ {
+  "key": "need_salad_chickpeas_leaves_tomato"
+ },
+ {
+  "key": "need_salad_chickpeas_greens_leaves_melted"
+ },
+ {
+  "key": "need_salad_greens_leaves_melted_tomato"
+ },
+ {
+  "key": "need_salad_chicken_greens_leaves"
+ },
+ {
+  "key": "need_salad_eggs_leaves_potato_yogurt"
+ },
+ {
+  "key": "need_salad_courgette_leaves"
+ },
+ {
+  "key": "need_salad_bell_pepper_chickpeas_leaves_rice"
+ },
+ {
+  "key": "need_stuffed_courgette_rice_tomato"
+ },
+ {
+  "key": "need_stuffed_bell_pepper_melted_rice"
+ },
+ {
+  "key": "need_stuffed_bell_pepper_chicken_rice"
+ },
+ {
+  "key": "need_jacket_greens_melted_potato"
+ },
+ {
+  "key": "need_jacket_chickpeas_potato_yogurt"
+ },
+ {
+  "key": "need_gratin_courgette_melted"
+ },
+ {
+  "key": "need_patties_courgette_yogurt"
+ },
+ {
+  "key": "need_patties_chickpeas_yogurt"
+ },
+ {
+  "key": "need_patties_greens_potato"
  }
 ]
