@@ -27,6 +27,9 @@ import { PHOTO_SEEN } from "./photo-seen.ts";
 type Mood = "quick" | "light" | "anything";
 const WANT: [Mood, number][] = [["quick", 3], ["light", 3], ["anything", 4]];
 export const START = 22 * 60 + 30; // not before 22:00: people may still be cooking (Martin, 30 Dec)
+const END = 5 * 60;
+// Which day the lists are for, in someone's own time: tomorrow from 22:30, today after midnight, none in the day.
+export const nightAhead = (minutes: number): 0 | 1 | null => minutes >= START ? 1 : minutes < END ? 0 : null;
 const TICK: Record<string, string> = { onions: "onion", lemons: "lemon", pasta: "dry_pasta" };
 
 // The same dish, whatever it is called: same kind, same meat, fish, pulse or egg, and mostly the same other
@@ -57,21 +60,21 @@ export function freePhotos(keys: Set<string>, taken: Set<string>, soon: Set<stri
     .slice(0, 12).map(([key, p]) => ({ key, form: p.form, see: p.see, ...(p.shape ? { shape: p.shape } : {}), ...(p.sauce ? { sauce: p.sauce } : {}) }));
 }
 
-// Off until everyone has been told, as the privacy notice promises (settings.night_claude): the lists from the cookbook go on.
+// The switch for Claude's part (settings.night_claude), in the privacy notice since 31 Dec. Off: the lists from the cookbook go on.
 const claudeOn = async () => !!(await sql`select night_claude as on from settings limit 1`.catch(() => [] as any[]))[0]?.on;
 
-const look = (p: any, mood: Mood): Promise<NightKitchen | null> => {
+const look = (p: any, mood: Mood, ahead = 1): Promise<NightKitchen | null> => {
   let k: NightKitchen | null = null;
-  return sendIdeas(p, "dinner", { mood, ...(mood === "quick" ? { minutes: quickMinutes(p.weekday_cook_minutes ?? 30) } : {}), night: (x) => { k = x; return Promise.resolve(); } }).then(() => k);
+  return sendIdeas(p, "dinner", { mood, ...(mood === "quick" ? { minutes: quickMinutes(p.weekday_cook_minutes ?? 30) } : {}), ahead, night: (x) => { k = x; return Promise.resolve(); } }).then(() => k);
 };
 const keysOf = (k: NightKitchen) => new Set([...k.safe.flatMap((i) => foodKeys(i.name, i.food_group)), ...k.basics.map((b) => TICK[b] ?? b).filter((b) => !k.isOut(foodLabel(b)))]);
 
-export async function prepareOne(p: any, day: string): Promise<{ ready: number; ordered: number }> {
+export async function prepareOne(p: any, day: string, ahead = 1): Promise<{ ready: number; ordered: number }> {
   const taken = new Set<string>(), rows: { recipe_id: string; mood: Mood }[] = [], titles: string[] = [];
   const missing = { quick: 0, light: 0, anything: 0 };
   let k: NightKitchen | null = null;
   for (const [mood, n] of WANT) {
-    const x = await look(p, mood);
+    const x = await look(p, mood, ahead);
     if (!x) break; // nothing left that is good tomorrow
     k = x;
     const free = (l: NightKitchen["ready"]) => l.filter((c) => !taken.has(c.base));
@@ -107,27 +110,27 @@ export async function prepareOne(p: any, day: string): Promise<{ ready: number; 
       }
     }
   }
-  await logEvent(p.id, "night_list", { ready: rows.length, ordered });
+  await logEvent(p.id, "night_list", { ready: rows.length, ordered, day });
   return { ready: rows.length, ordered };
 }
 
-// Every 15 minutes from 22:30, a few people at a time, each once a night (jobs/run.ts).
+// Every 15 minutes from 22:30 to 5:00, a few people at a time, each once a night (jobs/run.ts).
 export async function prepareNight(only: string | null = null, max = 5): Promise<number> {
   const people: any[] = await sql`select * from participants where status = 'approved' and time_zone is not null and (${only}::uuid is null or id = ${only})`;
   let n = 0;
   for (const p of people) {
     if (n >= max) break;
     try {
-      const now = localMinutes(p.time_zone);
-      if (now < START) continue;
-      const [d] = await sql`select ((now() at time zone ${p.time_zone})::date + 1)::text as day,
-        exists(select 1 from events where participant_id = ${p.id} and event = 'night_list' and at > now() - interval '4 hours') as done`;
+      const ahead = nightAhead(localMinutes(p.time_zone));
+      if (ahead === null) continue;
+      const [d] = await sql`select t.day, exists(select 1 from events where participant_id = ${p.id} and event = 'night_list' and props->>'day' = t.day) as done
+        from (select ((now() at time zone ${p.time_zone})::date + ${ahead}::int)::text as day) t`;
       if (d.done || await quietState(p) !== "active" || !await hasFoodToCook(p.id, p.time_zone)) continue;
-      await prepareOne(p, d.day);
+      await prepareOne(p, d.day, ahead);
       n++;
     } catch (e) { logError("night list", e); }
   }
-  if (!only && people.some((p) => localMinutes(p.time_zone) >= START)) await collectDay().catch((e) => logError("night dishes", e));
+  if (!only && people.some((p) => nightAhead(localMinutes(p.time_zone)) !== null)) await collectDay().catch((e) => logError("night dishes", e));
   return n;
 }
 
@@ -192,7 +195,7 @@ export function ideaOk(x: Idea, keys: Set<string>, k: Pick<NightKitchen, "isOut"
     && dishFits({ title: x.title, kind: x.kind }, k.tools, k.servings);
 }
 export async function scoreIdeas(): Promise<{ orders: number; chosen: number }> {
-  const orders = await sql`select o.no, o.ask, o.ideas, o.for_day::text as for_day, row_to_json(p) as p from night_orders o join participants p on p.id = o.participant_id where o.ideas is not null and o.chosen is null`;
+  const orders = await sql`select o.no, o.ask, o.ideas, o.for_day::text as for_day, (o.for_day > (now() at time zone p.time_zone)::date)::int as ahead, row_to_json(p) as p from night_orders o join participants p on p.id = o.participant_id where o.ideas is not null and o.chosen is null`;
   const book = await sql`select id, title, kind, foods, extras, photo_key from recipes`;
   let total = 0;
   for (const o of orders) {
@@ -200,7 +203,7 @@ export async function scoreIdeas(): Promise<{ orders: number; chosen: number }> 
       const chosen: string[] = [], got: Idea[] = [];
       for (const [mood] of WANT) {
         const n = Number(o.ask.write?.[mood] ?? 0);
-        const k = n ? await look(o.p, mood) : null;
+        const k = n ? await look(o.p, mood, o.ahead) : null;
         if (!k) continue;
         const keys = keysOf(k), left = new Map(k.safe.flatMap((i) => foodKeys(i.name, i.food_group).map((f) => [f, i.is_staple ? null : k.left(i.est_use_by)] as const)));
         const ideas = (Array.isArray(o.ideas) ? o.ideas : String(o.ideas).split("\n")).map((x: string) => readIdea(String(x))).filter(Boolean) as Idea[];

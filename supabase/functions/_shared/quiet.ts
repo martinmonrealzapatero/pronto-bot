@@ -49,6 +49,12 @@ export function silence(
   return o.ideasSince ? "ask" : "resting";
 }
 
+// What counts as being here, for requests from the app (Martin, 31 Dec: he answered questions and opened dishes
+// but counted as silent, because only messages and chat buttons did). Everything does, except what the
+// app does by itself (loading, refreshing, measuring) and the note that it was closed.
+const BY_ITSELF = new Set(["", "me", "feed", "track"]);
+export const isHere = (action: string, screen = ""): boolean => !BY_ITSELF.has(action) && !(action === "screen" && screen === "away");
+
 type P = { id: string; code?: string; telegram_chat_id: number; last_seen_at: Date | null; approved_at: Date | null };
 
 export async function quietState(p: P): Promise<"active" | "ask" | "resting"> {

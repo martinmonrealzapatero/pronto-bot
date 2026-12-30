@@ -204,11 +204,13 @@ export async function sendIdeas(
     foods?: string[];
     // The night run (night.ts, 30 Dec): works out tomorrow's dishes and sends nothing.
     night?: (k: NightKitchen) => Promise<unknown>;
+    // Night run only: 1 before midnight (it cooks tomorrow), 0 after it (that day has begun).
+    ahead?: number;
   } = {},
 ): Promise<boolean> {
   const chatId = p.telegram_chat_id;
   const tz = p.time_zone ?? "Europe/Rome";
-  const ahead = opts.night ? 1 : 0; // the night run counts the days from tomorrow
+  const ahead = opts.night ? opts.ahead ?? 1 : 0; // the night run counts the days from tomorrow
   const daysLeft = (d: Date | null, zone: string) => { const n = daysFrom(d, zone); return n === null ? null : Math.max(0, n - ahead); };
   // A request ("cooking for 3", "only 15 minutes") overrides for this message.
   const servings = opts.servings ?? p.default_servings ?? 1;

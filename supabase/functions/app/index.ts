@@ -25,6 +25,7 @@ import { cleanTags } from "../_shared/taste.ts";
 import "../_shared/edge-runtime.ts";
 import { sql } from "../_shared/db.ts";
 import { logError } from "../_shared/log.ts";
+import { isHere } from "../_shared/quiet.ts";
 import { handleUpdate, nextSetupStep } from "../telegram/handler.ts";
 import { longDate, openDateAsks } from "../_shared/date-ask.ts";
 import { awayChange, fromTyped, ownFoodsNow } from "../_shared/free-text.ts";
@@ -419,6 +420,10 @@ Deno.serve(async (req) => {
     // name and milliseconds only, nothing about the person), to find slow screens.
     const started = Date.now();
     const action = String(body.action ?? "").slice(0, 20);
+    // Using the app counts as being here (quiet.ts), at most one note a minute.
+    if (isHere(action, String(body.name ?? ""))) {
+      sql`update participants set last_seen_at = now() where id = ${pid} and (last_seen_at is null or last_seen_at < now() - interval '1 minute')`.catch((e) => logError("last seen", e));
+    }
     try {
     switch (body.action) {
       case "me": {
