@@ -418,3 +418,149 @@ Serve > bread > plate: Serve with the bread.
 Bake covered > pork_ribs > oven 170/68: Rub the ribs with a pinch of salt, wrap them in foil and lay them on {tray}. Bake {t}, until tender.
 Make them sticky > honey, soy_sauce > oven 210/15: Open the foil and brush with the honey and soy sauce. Bake {t}, until sticky and the meat has no pink inside.
 Make the slaw > cabbage, carrot, yogurt > bowl: Shred the cabbage finely and grate the carrot. Mix with the yogurt and a pinch of salt.
+# pork-ribs-tomato-beans
+= beans 100g, carrot 0.5
+Brown the ribs > pork_ribs > pot medium: Cut the ribs apart. Brown in 1 tbsp oil about 8 minutes, turning.
+Add the base > onion, carrot > pot medium: Add the chopped onion and carrot for 5 minutes.
+Simmer > chopped_tomatoes > pot low: Add the tomatoes, a pinch of salt and 150 ml water per person. Cover and simmer gently about 62 minutes, until the meat comes off the bone with no pink inside.
+Add the beans > beans > pot low: Stir in the drained beans for 8 minutes.
+# meatballs-tomato-peas
+= bread 50g
+Brown the meatballs > meatballs, onion > pan medium: Brown the meatballs in 1 tbsp oil about 6 minutes, turning. Add the chopped onion for 4 minutes.
+Simmer > passata > pan low: Add the passata, a pinch of salt and 50 ml water per person. Cover and simmer about 10 minutes.
+Add the peas > peas, bread > pan low: Add the peas for 5 minutes, until the meatballs have no pink inside. Serve with the bread.
+# meatballs-couscous-courgette
+= courgette 0.75, yogurt 50g, lemon 0.25
+Make the couscous > couscous > ~couscous
+Fry the meatballs > meatballs > pan medium: Fry the meatballs in 1 tbsp oil about 14 minutes, turning, until browned with no pink inside. Put them on a plate.
+Fry the courgette > courgette > pan medium: Dice the courgette. Fry with a pinch of salt about 6 minutes, until soft, and stir it into the couscous.
+Serve > yogurt, lemon, mint > plate: Serve with the yogurt, lemon and mint.
+# meat-skewers-tray-peppers
+Start the vegetables > potato, bell_pepper, onion, oregano > oven 210/22: Cut everything into 2 cm chunks. Toss with the oregano, 1 tbsp oil and salt and spread on {tray}. Cook {t}.
+Add the skewers > meat_skewers > oven 210/20: Lay the skewers on top. Cook {t}, turning once, until the meat has no pink inside and the potatoes are soft.
+Finish > lemon > plate: Squeeze over the lemon.
+# meat-skewers-flatbread-salad
+= tomato 1, cucumber 0.5, yogurt 50g
+@H Cook the skewers > meat_skewers > grill medium: Cook the skewers in a hot, lightly oiled ridged or normal pan about 15 minutes, turning, until browned with no pink inside.
+@OA Cook the skewers > meat_skewers > oven 220/18: Lay the skewers on {tray} with 1 tsp oil. Cook {t}, turning once, until browned with no pink inside.
+Make the salad > cucumber, tomato > bowl: Dice the cucumber and tomato and mix with 1 tsp olive oil and a pinch of salt.
+Warm the bread > flatbread > ~flat
+Serve > yogurt > plate: Serve the skewers with the bread, salad and yogurt.
+# frankfurter-lentil-stew
+= mustard 2 tsp
+Fry the base > onion, carrot > pot medium: Dice the onion and carrot. Fry in 1 tbsp oil about 6 minutes.
+Simmer the lentils > lentils > pot low: Add the rinsed lentils and 350 ml water per person. Simmer about 22 minutes (check the packet, times vary), until tender.
+Add the frankfurters > frankfurter, mustard > pot low: Add the sliced frankfurters and simmer about 5 minutes, until steaming hot in the middle. Stir in the mustard and a pinch of salt.
+# frankfurter-cabbage-potato
+= cabbage 150g, mustard 2 tsp
+Boil the potatoes > potato > pot medium: Boil the potatoes in chunks in salted water about 15 minutes, until soft. Drain.
+Cook the cabbage > cabbage > pan medium: Shred the cabbage. Cook in 1 tbsp oil with 5 tbsp water and a pinch of salt in a covered pan about 7 minutes.
+Add the frankfurters > frankfurter > pan medium: Add the frankfurters, cover and cook about 6 minutes, until steaming hot in the middle.
+Serve > mustard > plate: Serve with the potatoes and mustard.
+# surimi-egg-omelette
+Cook the leek > leek > pan medium: Slice the leek thinly and wash it well. Cook in 1 tbsp oil about 7 minutes, until soft.
+Add the crab sticks > surimi > pan medium: Stir in the sliced crab sticks.
+Add the eggs > eggs > pan low: Pour in the beaten eggs with a pinch of salt, cover and cook about 5 minutes, until fully set.
+# surimi-pasta-courgette-lemon
+= lemon 0.25
+Cook the pasta > dry_pasta > ~pasta
+Fry the courgette > courgette > pan medium: Dice the courgette. Fry with a pinch of salt in 1 tbsp oil about 7 minutes, until golden.
+Toss > surimi, lemon > pan medium: Add the sliced crab sticks for 1 minute. Add the pasta, lemon juice and a splash of cooking water and toss.
+# surimi-pea-fried-rice
+= carrot 0.5
+Cook the rice > rice > ~rice Spread it on a plate to cool a little, so it fries better.
+Fry the vegetables > carrot, peas > pan medium: Cut the carrot into very small cubes. Fry with the peas in 1 tbsp oil about 6 minutes.
+Add the rice > surimi, soy_sauce > pan high: Add the rice, sliced crab sticks and soy sauce and toss about 3 minutes, until very hot.
+# meat-skewers-pan-courgette-rice
+= lemon 0.25
+Cook the rice > rice > ~rice
+Cook the skewers > meat_skewers > pan medium: Cook the skewers in 1 tsp oil about 15 minutes, turning, until browned with no pink inside. Put them on a plate.
+Fry the courgette > courgette, cumin > pan medium: Slice the courgette. Fry with the cumin and a pinch of salt in 1 tsp oil about 7 minutes.
+Serve > lemon > plate: Serve with the rice and lemon.
+# meat-skewers-beans-tomato
+= beans 140g
+Cook the skewers > meat_skewers > pan medium: Cook the skewers in 1 tsp oil about 15 minutes, turning, until browned with no pink inside. Put them on a warm plate.
+Fry the onion > onion > pan medium: Slice the onion and fry in 1 tsp oil about 5 minutes.
+Warm the beans > tomato, beans, rosemary > pan medium: Add the chopped tomato, drained beans, rosemary and a pinch of salt for 5 minutes. Serve with the skewers.
+# meat-skewers-couscous-peppers
+= chickpeas 70g, couscous 50g
+@H Cook skewers and pepper > meat_skewers, bell_pepper > grill medium: Cut the pepper into strips. Cook with the skewers in 1 tbsp oil in a hot ridged or normal pan about 15 minutes, turning, until the meat has no pink inside.
+@OA Cook skewers and pepper > meat_skewers, bell_pepper > oven 220/18: Cut the pepper into strips. Spread with the skewers and 1 tbsp oil on {tray}. Cook {t}, turning once, until the meat has no pink inside.
+Make the couscous > couscous, cumin > ~couscous Stir in the cumin.
+Mix > chickpeas > bowl: Stir the drained chickpeas and pepper into the couscous and serve with the skewers.
+# anchovies-pan-tomato-bread
+= garlic 2 cloves, parsley 2 tbsp, bread 60g
+Make the sauce > garlic, tomato > pan medium: Slice the garlic and warm in 1 tbsp oil for 1 minute. Add the chopped tomato and a pinch of salt and simmer about 5 minutes.
+Cook the anchovies > anchovies > pan medium: Lay in the cleaned, boned anchovies, cover and cook about 4 minutes, until the fish flakes easily.
+Serve > parsley, bread > plate: Add the parsley and serve with the bread.
+# anchovies-pasta-courgette
+= anchovies 100g, lemon 0.25
+Cook the pasta > dry_pasta > ~pasta
+Fry the courgette > courgette, garlic > pan medium: Slice the courgette thinly. Fry in 1 tbsp oil about 6 minutes, adding the chopped garlic at the end.
+Cook the anchovies > anchovies > pan medium: Add the cleaned, boned anchovies for 3 minutes, until the fish flakes easily.
+Toss > lemon > pan low: Add the pasta, lemon juice and a splash of cooking water.
+# mussels-white-wine-leek
+= carrot 0.5, bread 60g
+Clean the mussels > mussels > bowl: Scrub the mussels in cold water and pull off the beards. Throw away any that are broken or stay open when you tap them.
+Cook the vegetables > leek, carrot > pot medium: Cut the washed leek and the carrot into thin strips. Cook in 1 tbsp oil about 6 minutes.
+Cook the mussels > white_wine > pot high: Add the wine and mussels, cover and cook about 5 minutes, until all have opened. Throw away any that stay closed.
+Serve > bread > bowl: Serve in the broth with the bread, toasted if you like.
+# mussels-chickpea-pasta
+= mussels 300g, chickpeas 80g, dry_pasta 70g, parsley 2 tbsp
+Clean the mussels > mussels > bowl: Scrub the mussels in cold water and pull off the beards. Throw away any that are broken or stay open when you tap them.
+Steam the mussels > > pot high: Cook them in a covered pot with 3 tbsp water about 5 minutes, until all have opened. Throw away any that stay closed. Keep the juice and pour it through a fine sieve.
+Cook the pasta > dry_pasta > ~pasta
+Warm the chickpeas > garlic, chickpeas > pan medium: Warm the sliced garlic in 1 tbsp oil for 1 minute. Add the drained chickpeas and the mussel juice for 4 minutes.
+Toss > parsley > pan medium: Take the mussels out of their shells. Toss with the pasta and parsley for 1 minute.
+# lamb-pepper-rice-pan
+Cook the rice > rice > ~rice
+Fry the lamb > lamb > pan high: Cut the lamb off the bone into thin strips. Fry with a pinch of salt in 1 tbsp hot oil about 6 minutes, until cooked through with no pink. Put it on a plate.
+Fry the vegetables > bell_pepper, onion, cumin > pan medium: Slice the pepper and onion. Fry with the cumin about 9 minutes, until soft. Return the lamb and serve with the rice.
+# lamb-chops-white-beans
+= beans 140g
+Fry the lamb > lamb, rosemary > pan medium: Fry the lamb with the rosemary and a pinch of salt in 1 tsp oil about 6 minutes per side, until cooked through with no pink inside. Leave it on a plate.
+Cook the tomatoes > garlic, cherry_tomato > pan medium: Add the sliced garlic and halved tomatoes for 4 minutes.
+Warm the beans > beans > pan medium: Add the drained beans for 3 minutes and serve with the lamb.
+# frankfurter-pepper-onion-pan
+= passata 150ml
+Cook the rice > rice > ~rice
+Fry the vegetables > bell_pepper, onion > pan medium: Slice the pepper and onion. Fry in 1 tbsp oil about 8 minutes, until soft.
+Simmer > frankfurter, passata > pan low: Add the sliced frankfurters and passata and simmer about 8 minutes, until steaming hot in the middle. Serve over the rice.
+# whole-chicken-pieces-olives
+Cut the chicken > whole_chicken > board: Cut the chicken into 8 pieces with kitchen scissors and a big knife.
+Brown the chicken > > pan high: Brown the pieces with a pinch of salt in 1 tbsp oil about 8 minutes, turning. Put them on a plate.
+Start the sauce > onion, chopped_tomatoes, olives, potato > pan medium: Slice the onion and fry 3 minutes. Add the tomatoes, olives and the potatoes in 2 cm chunks.
+Simmer > > pan low: Return the chicken, cover and simmer about 32 minutes, until the potatoes are soft and the thickest part of the thigh has no pink.
+# scamorza-grilled-aubergine
+= bread 50g
+@H Cook the aubergine > aubergine > grill medium: Slice the aubergine 1 cm thick and brush with 1.5 tbsp oil. Cook in a hot ridged or normal pan about 5 minutes per side, until soft.
+@OA Cook the aubergine > aubergine > oven 220/22: Slice the aubergine 1 cm thick, brush with 1.5 tbsp oil and lay it on {tray}. Cook {t}, turning once, until soft.
+@H Melt the scamorza > scamorza > grill medium: Cook thick slices of scamorza about 1 minute per side, until they start to melt.
+@OA Melt the scamorza > scamorza > oven 220/4: Lay thick slices of scamorza on the aubergine. Cook {t}, until they start to melt.
+Layer > tomato, basil, bread > plate: Layer with the sliced tomato and basil and serve with the bread.
+# scamorza-mushroom-potato-bake
+Fry the mushrooms > mushroom, onion > pan medium: Slice the mushrooms and onion. Fry in 1 tbsp oil with a pinch of salt about 8 minutes, until golden.
+Layer > potato, scamorza, rosemary > tray: Slice the potatoes 3 mm thin. Layer them in {dish}, oiled, with the mushrooms, rosemary, sliced scamorza and a pinch of salt.
+Bake covered > > oven 200/35: Cover with foil. Bake {t}, until almost soft.
+Brown it > > oven 200/12: Take off the foil. Bake {t}, until golden and the potatoes are soft.
+# cottage-cheese-tomato-egg-toast
+= tomato 0.5, cucumber 0.25
+Toast the bread > bread > ~toast
+Top it > cottage_cheese, tomato, cucumber > plate: Spread thickly with the cottage cheese. Add the sliced tomato and cucumber, 1 tsp olive oil and a pinch of salt.
+# cottage-cheese-potato-radish
+= potato 300g, radish 4, cucumber 0.25
+@OA Bake the potatoes > potato > oven 200/58: Prick the whole potatoes with a fork, rub with 1 tsp oil and salt and lay them on {tray}. Bake {t}, until soft in the middle.
+@M Cook the potatoes > potato > microwave high: Prick the whole potatoes all over with a fork. Cook about 8 minutes for one person, turning them halfway, until soft in the middle. Add about 4 minutes for each extra person. Leave 2 minutes.
+Make the filling > cottage_cheese, radish, cucumber, dill > bowl: Dice the radishes and cucumber. Mix with the cottage cheese, dill and a pinch of salt.
+Fill > > plate: Split the potatoes and spoon it in.
+# primo-sale-bean-tomato-salad
+= olives 25g, rocket 30g
+Prepare > primo_sale, tomato > board: Cut the primo sale and tomato into cubes.
+Mix > beans, olives, oregano > bowl: Toss them with the drained beans, olives, oregano, 1 tbsp olive oil and a pinch of salt.
+Serve > rocket > plate: Serve on the rocket.
+# primo-sale-pan-courgette
+= lemon 0.25
+Make the couscous > couscous > ~couscous
+Fry the courgette > courgette > pan medium: Slice the courgette. Fry with a pinch of salt in 1 tbsp oil about 8 minutes, until golden. Put it on a plate.
+Fry the primo sale > primo_sale > pan medium: Dry the primo sale and cut it into thick slices. Fry about 1 minute per side, until golden.
+Serve > lemon, mint > plate: Serve over the couscous with the lemon and mint.
