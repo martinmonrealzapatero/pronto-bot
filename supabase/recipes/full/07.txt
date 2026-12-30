@@ -1,0 +1,189 @@
+# pisto-with-eggs
+= tomato 2
+Fry onion and pepper > onion, bell_pepper > pan medium: Chop the onion and pepper. Fry them in 2 tbsp oil about 8 minutes, until soft.
+Add the rest > courgette, tomato > pan medium: Add the courgette in small cubes, the chopped tomatoes and a pinch of salt. Cook about 12 minutes, until soft and saucy.
+Add the eggs > eggs > pan low: Make small hollows and crack in the eggs. Cover and cook about 8 minutes, until the whites and yolks are fully set.
+# chicken-chilindron
+= bell_pepper 1
+Brown the chicken > chicken_thighs > pot medium: Brown the chicken in 1 tbsp oil about 5 minutes per side. Put it on a plate.
+Fry the vegetables > onion, bell_pepper > pot medium: Slice the onion and pepper and fry them about 8 minutes, until soft.
+Add the sauce > smoked paprika, chopped_tomatoes > pot low: Stir in the paprika and the tomatoes.
+Simmer > potato > pot low: Add the chicken, the potato in cubes and 100 ml water per person. Cover and simmer about 30 minutes, until the potato is soft and no pink is left near the bone.
+# white-beans-spinach-paprika
+= beans 180g, garlic 2 cloves
+Warm the garlic > garlic, smoked paprika > pan low: Slice the garlic. Warm it in 2 tbsp olive oil about 2 minutes, then stir in the paprika.
+Add the tomato > tomato > pan medium: Add the chopped tomato and a pinch of salt and cook about 3 minutes.
+Finish > beans, spinach > pan medium: Stir in the drained beans and the spinach about 3 minutes, until the beans are hot and the leaves go soft.
+# portuguese-fish-stew
+Layer the pot > onion, potato, bell_pepper, chopped_tomatoes > pot off: Slice the onion, potato and pepper thinly. Layer them in a pot with the tomatoes, 1 tbsp oil, a pinch of salt and 80 ml water per person.
+Simmer > > pot low: Cover and simmer about 22 minutes, until the potatoes are almost tender.
+Add the fish > white_fish, parsley > pot low: Lay the fish on top, cover and cook about 8 minutes, until it flakes easily with a fork. Sprinkle with the parsley.
+# portuguese-chicken-rice
+= carrot 0.5, peas 50g
+Brown the chicken > chicken_thighs, onion > pot medium: Chop the onion. Brown the chicken with it in 1 tbsp oil about 10 minutes, turning once.
+Add the rice > rice, carrot, bay leaf > pot low: Add the rice, diced carrot, bay leaf, a pinch of salt and 250 ml water per person. Cover and simmer about 15 minutes.
+Add the peas > peas > pot low: Add the peas and cook about 6 minutes more, until the rice is soft (check the packet, times vary) and no pink is left near the bone.
+# german-lentil-stew
+= lentils 70g, potato 120g
+Fry the base > leek, carrot, celery > pot medium: Slice the leek, wash it well and dice the carrot and celery. Fry them in 1 tbsp oil about 6 minutes, until soft.
+Simmer > lentils, potato, bay leaf > pot low: Add the rinsed lentils, the potato in small cubes, the bay leaf and 400 ml water per person. Simmer about 30 minutes (check the packet, times vary), until the lentils are soft. Add salt and pepper.
+# pork-cabbage-apple-roast
+= cabbage 150g
+Brown the pork > pork_loin > pan high: Brown the pork in 1 tbsp oil about 2 minutes per side.
+Fill the tray > cabbage, apple, potato, caraway > tray: Cut the cabbage and apple into wedges and the potato into 2 cm chunks. Toss with 1 tbsp oil, the caraway and a pinch of salt in {dish}. Lay the pork on top.
+Roast > > oven 190/36: Roast {t}, until the potato is soft and the pork is cooked through with no pink.
+# irish-colcannon-salmon
+= cabbage 80g, milk 40ml, butter 15g, potato 250g
+Boil the potatoes > potato > pot medium: Boil the potatoes in chunks about 15 minutes, until soft. Drain.
+Fry the cabbage > cabbage > pan medium: Shred the cabbage and fry it in 1 tsp oil about 6 minutes, until soft.
+Fry the salmon > salmon > pan medium: In another pan, fry the salmon in 1 tsp oil about 4 minutes per side, until it flakes easily with a fork.
+Mash > milk, butter > pot off: Mash the potatoes with the milk, butter and a pinch of salt. Stir in the cabbage and serve with the salmon.
+# irish-barley-vegetable-soup
+= potato 100g, pearl barley 40g
+Fry the base > leek, carrot, celery > pot medium: Slice the leek, wash it well and dice the carrot and celery. Fry them in 1 tbsp oil about 6 minutes, until soft.
+Simmer > pearl barley, potato, thyme > pot low: Add the rinsed barley, the potato in small cubes, the thyme, a pinch of salt and 450 ml water per person. Simmer about 35 minutes (check the packet, times vary), until the barley is tender.
+# cabbage-mushroom-stew
+= cabbage 180g, mushroom 150g
+Fry the onion > onion, mushroom > pot medium: Slice the onion and mushrooms. Fry them in 1 tbsp oil about 8 minutes, until golden.
+Simmer > cabbage, tomato_paste, caraway > pot low: Add the shredded cabbage, tomato paste, caraway, a pinch of salt and 80 ml water per person. Cover and cook about 25 minutes, stirring now and then, until very soft.
+# chicken-paprikash-yogurt
+= bell_pepper 1
+Brown the chicken > chicken_thighs > pot medium: Brown the chicken in 1 tbsp oil about 5 minutes per side. Put it on a plate.
+Fry the vegetables > onion, bell_pepper, sweet paprika > pot medium: Slice the onion and pepper and fry them about 8 minutes, until soft. Stir in the paprika.
+Simmer > > pot low: Return the chicken with 100 ml water per person and a pinch of salt. Cover and simmer about 25 minutes, until no pink is left near the bone.
+Finish > greek_yogurt > pot off: Take it off the heat. Mix the yogurt with a spoon of the sauce, then stir it in.
+# czech-potato-mushroom-soup
+Fry the base > carrot, celery, mushroom > pot medium: Dice the carrot and celery and slice the mushrooms. Fry them in 1 tbsp oil about 7 minutes, until soft.
+Simmer > potato, caraway > pot low: Add the potato in small cubes, the caraway, a pinch of salt and 350 ml water per person. Simmer about 20 minutes, until a knife slides into the potato easily.
+Finish > marjoram > pot off: Stir in the marjoram. Mash a few pieces of potato to make it thicker.
+# indonesian-chicken-satay
+= carrot 0.5, cucumber 0.25
+Cook the rice > rice > ~rice
+Cook the skewers > chicken_breast > pan high: Cut the chicken into strips and thread them on short skewers. Cook in 1 tbsp oil about 10 minutes, turning, until golden with no pink inside.
+Make the sauce > peanut butter, soy_sauce, chilli > bowl: Stir the peanut butter, soy sauce and chilli with 2 tbsp hot water until smooth.
+Serve > cucumber, carrot > plate: Grate the carrot and slice the cucumber. Serve everything with the rice.
+# indonesian-soto-ayam
+= carrot 0.5, rice 60g, cabbage 70g
+Cook the chicken > chicken_breast, turmeric, lemongrass, ginger > pot low: Cook the chicken with the turmeric, crushed lemongrass, sliced ginger and a pinch of salt in 450 ml water per person about 18 minutes, until white all the way through. Lift it out and pull it apart.
+Cook the rice > rice > ~rice
+Add the vegetables > cabbage, carrot > pot low: Take out the lemongrass and ginger. Simmer the shredded cabbage and carrot in the broth about 5 minutes. Serve over the rice with the chicken.
+# filipino-chicken-tinola
+= cabbage 100g, spinach 50g
+Fry onion and ginger > onion, ginger > pot medium: Slice the onion and ginger. Fry them in 1 tbsp oil about 3 minutes.
+Simmer the chicken > chicken_thighs, fish sauce > pot low: Add the chicken, fish sauce and 400 ml water per person. Simmer about 27 minutes, until no pink is left near the bone.
+Add the greens > cabbage, spinach > pot low: Add the cabbage in pieces for 5 minutes and the spinach for the last minute.
+# filipino-pancit
+= carrot 0.5
+Soak the noodles > rice noodles > bowl: Cover the noodles with boiling water and leave about 6 minutes (check the packet, times vary), until bendy. Drain.
+Fry the chicken > chicken_breast > pan high: Cut the chicken into thin strips. Fry in 1 tbsp hot oil about 5 minutes, until no pink is left inside.
+Add the vegetables > cabbage, carrot > pan high: Add the shredded cabbage and carrot for 4 minutes, until just soft.
+Toss > soy_sauce > pan medium: Add the noodles, soy sauce and 3 tbsp water and toss about 2 minutes.
+# peruvian-arroz-con-pollo
+= coriander 3 tbsp, peas 50g
+Brown the chicken > chicken_thighs > pot medium: Brown the chicken in 1 tbsp oil about 5 minutes per side. Put it on a plate.
+Fry the pepper > bell_pepper, rice, coriander > pot medium: Dice the pepper and fry it about 4 minutes. Stir in the rice and the very finely chopped coriander.
+Cook covered > > pot low: Return the chicken with a pinch of salt and 220 ml water per person. Cover and simmer about 16 minutes.
+Add the peas > peas > pot low: Add the peas and cook about 5 minutes more, until the rice is soft (check the packet, times vary) and no pink is left near the bone.
+# papa-a-la-huancaina
+= eggs 1, milk 50ml, soft_cheese 70g, salad_leaves 30g, potato 250g
+Boil potatoes and egg > potato, eggs > pot medium: Boil the potatoes in chunks with the egg in its shell. Take the egg out after 10 minutes, when it is hard, and cook the potatoes about 5 minutes more, until soft. Cool both and peel the egg.
+Make the sauce > soft_cheese, milk, chilli > bowl: Mash the cheese with the milk, chilli and a pinch of salt until smooth.
+Serve > salad_leaves, olives > plate: Lay the potatoes on the leaves, pour over the sauce and add the egg in quarters and the olives.
+# brazilian-moqueca
+Cook the rice > rice > ~rice
+Fry the vegetables > onion, bell_pepper, tomato > pan medium: Slice the onion and pepper and fry them in 1 tbsp oil about 6 minutes. Add the chopped tomato for 4 minutes.
+Cook the prawns > coconut milk, prawns > pan low: Pour in the coconut milk and add the prawns and a pinch of salt. Cook gently about 5 minutes, until the prawns are pink and firm all the way through.
+Finish > lime > pan off: Squeeze over the lime and serve with the rice.
+# brazilian-black-beans-rice
+= beans 200g, garlic 2 cloves
+Cook the rice > rice > ~rice
+Fry the onion > onion, garlic > pot medium: Chop the onion and garlic. Fry them in 1 tbsp oil about 5 minutes, until soft.
+Simmer > beans, bay leaf > pot low: Add the beans with their liquid, the bay leaf and a pinch of salt. Simmer about 15 minutes, mashing a few beans to make it thick. Serve with the rice.
+# argentinian-beef-empanadas
+= pastry 120g, minced_beef 100g, eggs 0.5
+Boil the eggs > eggs > pot medium: Boil the eggs for 10 minutes, until hard. Cool, peel and chop them.
+Cook the filling > onion, minced_beef, cumin > pan medium: Chop the onion. Fry it with the mince and cumin in 1 tsp oil about 9 minutes, until the mince is brown with no pink. Add a pinch of salt.
+Fill the pastry > pastry, olives > board: Stir the egg and chopped olives into the filling. Cut circles of pastry, add a spoon of filling, fold and press the edges shut with a fork.
+Bake > > oven 200/20: Put them on {tray}. Bake {t}, until golden.
+# pumpkin-bean-stew
+= potato 100g
+Fry the onion > onion, smoked paprika > pot medium: Chop the onion. Fry it in 1 tbsp oil about 4 minutes and stir in the paprika.
+Simmer > pumpkin, potato > pot low: Add the pumpkin and potato in 2 cm cubes, a pinch of salt and 250 ml water per person. Simmer about 20 minutes, until almost soft.
+Add the beans > beans > pot low: Add the drained beans and simmer about 10 minutes, until thick.
+# caribbean-rice-and-peas
+= beans 130g
+Fry the onion > onion > pot medium: Chop the onion and fry it in 1 tbsp oil about 5 minutes, until soft.
+Add everything > rice, beans, coconut milk, thyme > pot low: Add the rice, drained beans, coconut milk, thyme, a pinch of salt and 100 ml water per person. Bring to the boil.
+Cook covered > > pot low: Cover and cook on low about 18 minutes (check the packet, times vary), until the rice is soft. Leave it covered 5 minutes.
+# caribbean-fish-pumpkin-curry
+= pumpkin 150g
+Cook the rice > rice > ~rice
+Fry the base > onion, bell_pepper, curry powder > pan medium: Slice the onion and pepper. Fry them with the curry powder in 1 tbsp oil about 5 minutes, until soft.
+Simmer the pumpkin > pumpkin, coconut milk > pan low: Add the pumpkin in 2 cm cubes, the coconut milk and 50 ml water per person. Simmer about 13 minutes, until soft.
+Add the fish > white_fish > pan low: Add the fish in big pieces and cook about 7 minutes, until it flakes easily with a fork. Serve with the rice.
+# west-african-chicken-peanut-stew
+= peanut butter 2 tbsp, potato 150g, spinach 50g
+Brown the chicken > chicken_thighs, onion, ginger > pot medium: Chop the onion and ginger. Brown the chicken with them in 1 tbsp oil about 8 minutes.
+Simmer > chopped_tomatoes, peanut butter, potato > pot low: Stir in the tomatoes and peanut butter. Add the potato in cubes, a pinch of salt and 120 ml water per person. Cover and simmer about 30 minutes, until no pink is left near the bone.
+Add the spinach > spinach > pot low: Stir in the spinach about 2 minutes, until it goes soft.
+# ghanaian-red-red
+= beans 180g, plantain 0.5
+Fry the onion > onion, chilli > pan medium: Chop the onion. Fry it with the chilli in 1 tbsp oil about 5 minutes, until soft.
+Simmer the sauce > chopped_tomatoes > pan low: Add the tomatoes and a pinch of salt and simmer about 10 minutes, until thick.
+Add the beans > beans > pan low: Add the drained beans and simmer about 10 minutes.
+Fry the plantain > plantain > pan medium: Peel and slice the plantain. Fry in 1 tbsp oil about 3 minutes per side, until golden and soft. Serve with the beans.
+# persian-herb-bean-stew
+= parsley 4 tbsp, beans 80g
+Brown the beef > beef_steak > pot high: Cut the beef into 3 cm cubes and brown it in 1 tbsp oil about 6 minutes.
+Fry the greens > spinach, leek, parsley > pan medium: Chop the spinach, leek and parsley finely. Fry them in 1 tbsp oil about 10 minutes, stirring, until dark green.
+Simmer > dried lime, fenugreek > pot low: Add the greens, dried lime, fenugreek, a pinch of salt and water to just cover the beef. Cover and simmer about 50 minutes.
+Add the beans > beans > pot low: Add the drained beans and simmer 10 minutes more, until the beef is tender with no pink inside.
+Cook the rice > rice > ~rice Serve it with the stew.
+# persian-aubergine-yogurt-dip
+= aubergine 1
+Fry the onion > onion > pan medium: Slice the onion and fry it in 2 tbsp oil about 10 minutes, until golden. Put half on a plate.
+Cook the aubergine > aubergine > pan low: Add the aubergine in small cubes with a pinch of salt and 3 tbsp water. Cover and cook about 15 minutes, until very soft, then mash it.
+Mix > yogurt > pan off: Stir in the yogurt off the heat.
+Serve > walnuts, mint, flatbread > plate: Top with the crisp onion, chopped walnuts and mint and serve with the bread.
+# georgian-ajapsandali
+= potato 150g
+Fry the aubergine > aubergine > pan medium: Cut the aubergine into 2 cm cubes. Fry in 2 tbsp oil about 8 minutes, until browned. Put it on a plate.
+Fry the base > onion, bell_pepper > pan medium: Slice the onion and pepper and fry them in 1 tsp oil about 6 minutes.
+Simmer > potato, tomato > pan low: Add the potato in small cubes, the chopped tomato, the aubergine, a pinch of salt and 80 ml water per person. Cover and cook about 25 minutes, until the potato is soft.
+Finish > coriander > pan off: Stir in the chopped coriander.
+# korean-doenjang-stew
+= potato 100g
+Make the broth > doenjang > pot medium: Dissolve the doenjang in 350 ml water per person and bring to a gentle boil.
+Cook the potato > potato, onion > pot low: Add the potato in small cubes and the sliced onion and simmer about 9 minutes.
+Add the rest > courgette, mushroom, tofu, chilli > pot low: Add the sliced courgette and mushrooms, the tofu in cubes and the chilli. Simmer about 8 minutes, until everything is tender.
+# korean-braised-chicken
+= soy_sauce 2 tbsp, potato 150g
+Simmer the chicken > chicken_thighs, soy_sauce, sugar, chilli > pot medium: Put the chicken in a pot with the soy sauce, sugar, chilli and 250 ml water per person. Cover and simmer about 15 minutes.
+Add the vegetables > potato, carrot > pot low: Add the potato and carrot in chunks and cook about 17 minutes, until they are tender and no pink is left near the bone.
+Add the noodles > glass noodles > pot low: Soak the noodles in hot water for 5 minutes, then add them for the last 4 minutes (check the packet, times vary).
+# japanese-nikujaga
+= soy_sauce 1.5 tbsp, peas 30g, beef_steak 110g
+Fry the beef > beef_steak, onion > pot medium: Slice the beef and onion thinly. Fry them in 1 tbsp oil about 4 minutes.
+Simmer > potato, carrot, soy_sauce, sugar, mirin > pot low: Add the potato and carrot in chunks, the soy sauce, sugar, mirin and 200 ml water per person. Cover and simmer about 20 minutes, until the vegetables are tender and the beef has no pink inside.
+Add the peas > peas > pot low: Add the peas for the last 3 minutes.
+# indian-saag-chicken
+= spinach 130g, chopped_tomatoes 120g, yogurt 50g
+Cook the rice > rice > ~rice
+Fry the onion > onion, ginger, garam masala > pan medium: Chop the onion and ginger. Fry them with the garam masala in 1 tbsp oil about 5 minutes.
+Cook the chicken > chicken_thighs, chopped_tomatoes > pan low: Take the meat off the bone, cut it into pieces and brown it 4 minutes. Add the tomatoes and a pinch of salt and simmer about 15 minutes, until no pink is left inside.
+Add the spinach > spinach > pan low: Stir in the chopped spinach about 2 minutes, until it goes soft.
+Finish > yogurt > pan off: Take it off the heat and stir in the yogurt. Serve with the rice.
+# thai-massaman-chicken
+= potato 130g
+Cook the rice > rice > ~rice
+Fry the paste > massaman paste, coconut milk > pot medium: Fry the paste in 2 tbsp of the coconut milk about 2 minutes, until it smells strong.
+Simmer > chicken_thighs, potato, onion > pot low: Add the rest of the coconut milk, the chicken, the potato and onion in chunks and 100 ml water per person. Cover and simmer about 27 minutes, until the potato is soft and no pink is left near the bone.
+Serve > peanuts > plate: Top with the peanuts and serve with the rice.
+# roast-chicken-root-veg
+= potato 250g
+Prepare > potato, carrot, onion, rosemary, chicken_thighs > tray: Cut the potato, carrot and onion into 3 cm chunks. Toss them on {tray} with the rosemary, 1 tbsp oil and salt. Lay the chicken on top, skin side up.
+Roast > > oven 200/42: Roast {t}, until golden, the vegetables are soft and no pink is left near the bone.
+# smoky-salmon-chickpeas
+Fry the salmon > salmon, smoked paprika > pan medium: Rub the salmon with the paprika and a pinch of salt. Fry in 1 tbsp oil about 4 minutes per side, until it flakes easily. Put it on a plate.
+Warm the chickpeas > garlic, chickpeas > pan medium: Fry the sliced garlic for 30 seconds. Add the drained chickpeas and 3 tbsp water for 3 minutes.
+Add the spinach > spinach > pan medium: Stir in the spinach about 2 minutes, until it goes soft. Serve with the salmon.
