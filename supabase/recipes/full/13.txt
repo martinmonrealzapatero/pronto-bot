@@ -1,0 +1,331 @@
+# chicken-strips-courgette-couscous
+= courgette 0.75
+Make the couscous > couscous, lemon > ~couscous Stir in the lemon juice.
+Fry the chicken > chicken_breast, cumin > pan high: Cut the chicken into thin strips. Fry them with the cumin in 1 tbsp oil about 6 minutes, until golden with no pink inside. Put them on a plate.
+Fry the courgette > courgette > pan high: Slice the courgette thinly and fry it in the same pan about 4 minutes. Serve everything together.
+# turkey-green-beans-mustard-pan
+= green_beans 150g, mustard 2 tsp
+Boil the beans > green_beans > pot high: Boil the beans in salted water about 6 minutes, until tender. Drain.
+Fry the turkey > turkey > pan medium: Fry the turkey in 1 tbsp oil about 3 minutes per side, until golden with no pink inside.
+Finish > mustard, bread > pan medium: Add the beans, mustard and 3 tbsp water and let it bubble 1 minute. Serve with the bread.
+# beef-strips-peppers-flatbread
+= yogurt 50g, bell_pepper 0.75
+Fry the pepper > bell_pepper > pan high: Slice the pepper thinly. Fry in 1 tbsp oil about 6 minutes, until soft and browned. Put it on a plate.
+Fry the beef > beef_steak, oregano > pan high: Cut the beef into thin strips. Fry them with the oregano about 4 minutes, until cooked through with no pink.
+Warm and fill > flatbread, yogurt > ~flat Fill it with the beef and pepper and spoon over the yogurt.
+# mince-cabbage-stir-fry
+= cabbage 180g
+Brown the mince > minced_beef > pan high: Break up the mince in 1 tsp oil and fry about 6 minutes, until brown with no pink.
+Add the vegetables > cabbage, carrot > pan high: Add the finely shredded cabbage and grated carrot and stir-fry about 5 minutes, until just soft.
+Season > soy_sauce > pan medium: Stir in the soy sauce for 1 minute.
+# burger-patty-salad-plate
+= salad_leaves 70g
+Fry the burger > burger > pan medium: Fry the burger in 1 tsp oil about 6 minutes per side, until brown all the way through with no pink.
+Make the salad > salad_leaves, tomato, cucumber, mustard > bowl: Mix the mustard with 1 tbsp olive oil and a pinch of salt. Toss with the leaves, sliced tomato and cucumber.
+Serve > > plate: Slice the burger and lay it on the salad.
+# burger-mushroom-bean-pan
+= beans 150g
+Brown the burger > burger > pan high: Break the burger into small pieces. Fry in 1 tsp oil about 6 minutes, until brown with no pink.
+Fry the mushrooms > mushroom > pan high: Add the sliced mushrooms and fry about 5 minutes, until golden.
+Finish > beans, tomato_paste > pan low: Stir in the drained beans, tomato paste and 60 ml water per person and simmer about 3 minutes.
+# sausage-peas-tomato-pan
+= peas 100g
+Fry the sausage > sausage > pan medium: Take the sausage out of its skin and crumble it. Fry about 7 minutes, until browned and no pink is left.
+Add the vegetables > cherry_tomato, peas > pan medium: Add the halved tomatoes for 3 minutes, then the peas for 3 minutes more.
+Serve > bread > plate: Serve with the bread.
+# sausage-broccoli-gnocchi
+= sausage 90g, gnocchi 180g
+Fry the sausage > sausage, chilli flakes > pan medium: Take the sausage out of its skin and crumble it. Fry it with the chilli about 7 minutes, until browned and no pink is left.
+Boil broccoli and gnocchi > broccoli, gnocchi > pot high: Boil the broccoli in small florets about 4 minutes. Add the gnocchi and cook until they float (check the packet, times vary). Keep a little of the water, then drain.
+Toss > > pan medium: Toss everything together with a splash of the water.
+# pork-strips-green-beans-soy
+= green_beans 150g
+Fry the pork > pork_loin > pan high: Cut the pork into thin strips. Fry in 1 tbsp hot oil about 5 minutes, until cooked through with no pink. Put it on a plate.
+Fry the beans > green_beans, garlic, ginger > pan high: Cut the beans into short pieces and chop the garlic and ginger. Stir-fry with 3 tbsp water about 6 minutes, until just tender.
+Finish > soy_sauce > pan medium: Return the pork with the soy sauce for 1 minute.
+# chicken-thigh-avocado-salad
+= salad_leaves 60g
+Fry the chicken > chicken_thighs, cumin > pan high: Take the meat off the bone and cut it into thin strips. Fry with the cumin in 1 tbsp oil about 8 minutes, until golden with no pink inside.
+Make the salad > salad_leaves, avocado, lemon > bowl: Toss the leaves and sliced avocado with the lemon juice, 1 tsp olive oil and a pinch of salt.
+Serve > > plate: Top with the hot chicken.
+# salmon-cubes-peas-couscous
+= parsley 2 tbsp
+Make the couscous > couscous, peas > bowl off: Put the couscous and peas in a bowl, pour over the same amount of boiling water, cover and leave about 5 minutes (check the packet, times vary). Loosen with a fork.
+Fry the salmon > salmon > pan medium: Cut the salmon into cubes. Fry in 1 tbsp oil about 5 minutes, turning, until it flakes easily.
+Mix > parsley > bowl: Toss everything with the parsley and a pinch of salt.
+# white-fish-cabbage-steam
+= cabbage 180g
+Cook the cabbage > cabbage > pan medium: Shred the cabbage finely. Cook it with 4 tbsp water and a pinch of salt in a covered pan about 6 minutes.
+Steam the fish > white_fish > pan medium: Lay the fish on top, cover and steam about 8 minutes, until it flakes easily with a fork.
+Serve > mustard > plate: Mix the mustard with 1 tbsp olive oil and spoon it over.
+# white-fish-potato-cubes-tomato
+= potato 180g
+Cook the potatoes > potato > pan medium: Cut the potatoes into 1 cm cubes. Cook in 1 tbsp oil in a covered pan about 10 minutes, shaking it now and then, until tender.
+Add the fish > white_fish, cherry_tomato, paprika > pan medium: Push the potatoes aside. Add the fish and halved tomatoes with the paprika and a pinch of salt. Cover and cook about 6 minutes, until the fish flakes easily with a fork.
+# smoked-salmon-couscous-cucumber
+= peas 60g, lemon 0.25
+Make the couscous > couscous, peas > bowl off: Put the couscous and peas in a bowl, pour over the same amount of boiling water, cover and leave about 5 minutes (check the packet, times vary). Loosen with a fork and cool a little.
+Mix > cucumber, lemon, dill > bowl: Stir in the diced cucumber, lemon juice, dill and 1 tbsp olive oil.
+Finish > smoked_salmon > bowl: Lay strips of the salmon on top.
+# smoked-salmon-potato-hash
+= yogurt 40g
+Cook the potatoes > potato > pan medium: Cut the potatoes into 1 cm cubes. Cook in 1 tbsp oil in a covered pan about 8 minutes, shaking it now and then.
+Add the leek > leek > pan medium: Add the washed, sliced leek and a pinch of salt and cook about 6 minutes, until both are tender.
+Serve > smoked_salmon, yogurt > plate: Top with the salmon and the yogurt.
+# tuna-potato-olive-warm-salad
+= onion 0.25
+Boil the potatoes > potato > pot high: Cut the potatoes into 1.5 cm cubes. Boil in salted water about 10 minutes, until tender. Drain.
+Soak the onion > onion, vinegar > bowl: Slice the onion thinly and leave it in the vinegar about 5 minutes.
+Mix > tuna_tin, olives > bowl: Toss the warm potatoes with the onion, drained tuna, olives and 1 tbsp olive oil.
+# pancetta-peas-cabbage-pan
+= cabbage 180g, bread 50g
+Fry the pancetta > pancetta > pan medium: Dice the pancetta. Fry in a dry pan about 5 minutes, until browned.
+Cook the cabbage > cabbage > pan medium: Add the shredded cabbage and 4 tbsp water, cover and cook about 7 minutes, until soft.
+Finish > peas, bread > pan medium: Stir in the peas for 2 minutes. Serve with the bread.
+# pancetta-mushroom-couscous
+= spinach 60g
+Make the couscous > couscous > ~couscous
+Fry pancetta and mushrooms > pancetta, mushroom > pan medium: Dice the pancetta and fry it about 5 minutes. Add the sliced mushrooms for 6 minutes, until golden.
+Finish > spinach > pan medium: Stir in the spinach until it goes soft, then the couscous.
+# ham-potato-hash-egg
+= onion 0.25
+Cook the potatoes > potato, onion > pan medium: Cut the potatoes into 1 cm cubes and chop the onion. Cook in 1 tbsp oil in a covered pan about 10 minutes, shaking it now and then, until tender.
+Add the ham > ham > pan medium: Stir in the ham in strips for 1 minute.
+Add the eggs > eggs > pan low: Make gaps and crack in the eggs. Cover and cook about 5 minutes, until the whites and yolks are fully set.
+# filled-pasta-courgette-lemon
+= courgette 0.75, lemon 0.25
+Fry the courgette > courgette > pan medium: Cut the courgette into thin ribbons. Fry in 1 tbsp oil about 4 minutes, until soft.
+Cook the pasta > filled_pasta > pot medium: Boil the pasta gently in salted water about 4 minutes (check the packet, times vary). Keep a little of the water, then drain.
+Toss > lemon, basil > pan low: Toss together with a little grated lemon zest, the basil and a splash of the water.
+# filled-pasta-spinach-tomato
+= cherry_tomato 150g
+Cook the tomatoes > cherry_tomato > pan medium: Halve the tomatoes. Cook in 1 tbsp oil with a pinch of salt about 5 minutes, until soft.
+Cook the pasta > filled_pasta, spinach > pot medium: Boil the pasta gently in salted water about 4 minutes (check the packet, times vary), adding the spinach for the last minute. Drain.
+Toss > > pan low: Turn the pasta gently in the tomatoes.
+# filled-pasta-mushroom-peas
+= mushroom 120g
+Fry the mushrooms > mushroom > pan medium: Slice the mushrooms. Fry in 1 tbsp oil about 7 minutes, until golden.
+Cook the pasta > filled_pasta, peas > pot medium: Boil the pasta gently in salted water about 4 minutes (check the packet, times vary), adding the peas for the last 3. Drain.
+Toss > parsley > pan low: Turn everything together with the parsley.
+# filled-pasta-salad-olives-rocket
+Cook the pasta > filled_pasta > pot medium: Boil the pasta gently in salted water about 4 minutes (check the packet, times vary). Drain and cool under cold water.
+Mix > cherry_tomato, olives, rocket > bowl: Toss with the halved tomatoes, olives, 1 tbsp olive oil and a pinch of salt. Stir in the rocket.
+# fresh-pasta-peas-ham
+Cook the pasta > fresh_pasta, peas > pot high: Boil the pasta and peas in salted water about 3 minutes (check the packet, times vary). Keep half a cup of the water, then drain.
+Warm the ham > ham > pan medium: Cut the ham into strips and warm it in 1 tbsp oil about 2 minutes.
+Toss > parmesan > pan low: Add the pasta, peas, parmesan and a splash of the water and toss about 1 minute.
+# fresh-pasta-pumpkin-ricotta
+= pumpkin 180g, ricotta 70g
+Cook the pumpkin > pumpkin, rosemary > pan medium: Grate the pumpkin coarsely. Cook it with the rosemary in 1 tbsp oil about 8 minutes, until soft.
+Cook the pasta > fresh_pasta > pot high: Boil the pasta in salted water about 3 minutes (check the packet, times vary). Keep half a cup of the water, then drain.
+Toss > ricotta > pan low: Stir the ricotta and a splash of the water into the pumpkin and toss in the pasta.
+# fresh-pasta-chicken-broccoli
+= chicken_breast 110g
+Fry the chicken > chicken_breast, garlic > pan medium: Cut the chicken into small pieces and slice the garlic. Fry in 1 tbsp oil about 6 minutes, until golden with no pink inside.
+Boil broccoli and pasta > broccoli, fresh_pasta > pot high: Boil the broccoli in small florets about 3 minutes. Add the pasta for about 3 minutes more (check the packet, times vary). Keep a little of the water, then drain.
+Toss > > pan medium: Toss everything with 1 tsp olive oil and a splash of the water.
+# gnocchi-green-beans-pesto
+= pesto 2 tbsp
+Boil beans and gnocchi > green_beans, gnocchi > pot high: Cut the beans into short pieces and boil in salted water about 6 minutes. Add the gnocchi and cook until they float (check the packet, times vary). Keep a little of the water, then drain.
+Toss > pesto, cherry_tomato > pot off: Off the heat, stir in the pesto, halved tomatoes and a splash of the water.
+# hummus-chicken-cucumber-plate
+= hummus 90g
+Fry the chicken > chicken_breast, za'atar > pan high: Cut the chicken into thin strips. Fry with the za'atar in 1 tbsp oil about 6 minutes, until golden with no pink inside.
+Make the salad > cucumber, tomato, lemon > bowl: Dice the cucumber and tomato. Toss with the lemon juice, 1 tsp olive oil and a pinch of salt.
+Serve > hummus > plate: Spread the hummus on a plate and top with the chicken and salad.
+# hummus-spinach-pasta
+= hummus 80g, lemon 0.25
+Cook pasta and spinach > dry_pasta, spinach > pot high: Boil the pasta in plenty of salted water (check the packet, times vary), adding the spinach for the last minute. Keep half a cup of the water, then drain.
+Make the sauce > hummus, lemon > bowl: Stir the hummus with the lemon juice and enough of the hot water to make a smooth sauce.
+Toss > > pot off: Toss the pasta in the sauce.
+# hummus-carrot-soup
+= carrot 3, potato 100g, hummus 50g
+Simmer > carrot, potato, cumin > pot medium: Cut the carrots and potato into small pieces. Simmer them with the cumin and a pinch of salt in 350 ml water per person about 15 minutes, until very soft.
+Blend > > pot off: Mash or blend until smooth.
+Finish > hummus > pot off: Stir in most of the hummus and put the rest on top.
+# olive-chickpea-tomato-couscous
+= parsley 2 tbsp
+Make the couscous > couscous > ~couscous
+Mix > chickpeas, olives, cherry_tomato, parsley, lemon > bowl: Stir in the drained chickpeas, chopped olives, halved tomatoes, parsley, lemon juice, 1 tbsp olive oil and a pinch of salt.
+# olive-lemon-chicken-pan
+= bread 50g
+Fry the chicken > chicken_breast > pan medium: Slice the chicken 1 cm thin. Fry in 1 tbsp oil about 4 minutes per side, until golden with no pink inside. Put it on a plate.
+Fry the courgette > courgette, oregano > pan medium: Slice the courgette thinly and fry it with the oregano about 4 minutes.
+Finish > olives, lemon, bread > pan medium: Return the chicken with the olives, lemon juice and 2 tbsp water and let it bubble 1 minute. Serve with the bread.
+# aubergine-cubes-yogurt-flatbread
+= aubergine 0.75
+Fry the aubergine > aubergine > pan high: Cut the aubergine into 1 cm cubes. Fry in 2 tbsp oil with a pinch of salt about 10 minutes, until soft and brown.
+Add the tomato > tomato > pan medium: Add the chopped tomato for 2 minutes.
+Warm the bread > flatbread > ~flat
+Top it > yogurt, mint > plate: Pile the aubergine on the bread with the yogurt and mint.
+# cauliflower-couscous-egg
+= peas 50g, couscous 60g
+Make the couscous > couscous, peas > bowl off: Put the couscous and peas in a bowl, pour over the same amount of boiling water, cover and leave about 5 minutes (check the packet, times vary). Loosen with a fork.
+Fry the cauliflower > cauliflower, curry powder > pan medium: Cut the cauliflower into tiny florets. Fry with the curry powder and a pinch of salt in 1 tbsp oil about 9 minutes, until tender.
+Add the eggs > eggs > pan medium: Push it aside, crack in the eggs and stir about 2 minutes, until fully set. Mix in the couscous.
+# strawberry-mozzarella-rocket-salad
+= strawberries 120g, bread 50g
+Toast the bread > bread > ~toast
+Mix > strawberries, mozzarella, rocket > bowl: Halve the strawberries and tear the mozzarella. Toss with the rocket, 1 tbsp olive oil and a pinch of salt. Serve with the toast.
+# orange-chicken-rocket-salad
+= rocket 50g
+Fry the chicken > chicken_breast > pan high: Cut the chicken into thin strips. Fry in 1 tbsp oil about 6 minutes, until golden with no pink inside.
+Mix > orange, rocket, olives > bowl: Peel the orange and cut it into pieces. Toss with the rocket, olives, 1 tsp olive oil and a pinch of salt. Top with the chicken.
+# kiwi-cucumber-prawn-rice-bowl
+Cook the rice > rice > ~rice
+Fry the prawns > prawns > pan high: Fry the prawns in 1 tsp oil about 4 minutes, until pink and firm all the way through.
+Make the salsa > kiwi, cucumber, lemon, chilli > bowl: Dice the kiwi and cucumber. Mix with the lemon juice, chilli and a pinch of salt.
+Serve > > bowl: Put the prawns and salsa on the rice.
+# banana-curry-chicken-quick
+= banana 0.5, yogurt 60g
+Cook the rice > rice > ~rice
+Fry the chicken > chicken_breast, curry powder > pan medium: Cut the chicken into small pieces. Fry with the curry powder in 1 tbsp oil about 7 minutes, until no pink is left inside.
+Add the rest > peas, banana > pan low: Add the peas, sliced banana and 60 ml water per person for 3 minutes.
+Finish > yogurt > pan off: Take it off the heat, stir in the yogurt and serve over the rice.
+# leek-egg-stir-fry-rice
+= leek 1
+Cook the rice > rice > ~rice
+Scramble the eggs > eggs > pan high: Scramble the eggs in 1 tsp oil about 2 minutes, until fully set. Put them on a plate.
+Fry the leek > leek > pan high: Slice the leek thinly and wash it well. Stir-fry in 1 tbsp oil about 5 minutes, until soft.
+Finish > soy_sauce > pan medium: Return the eggs with the soy sauce for 1 minute. Serve over the rice.
+# pastry-mushroom-leek-tart
+= pastry 90g
+Cook the vegetables > mushroom, leek, thyme > pan medium: Slice the mushrooms and the washed leek. Fry with the thyme in 1 tbsp oil about 9 minutes, until soft and dry.
+Prepare the pastry > pastry > board: Lay the pastry on baking paper and fold in the edges to make a border. Prick the middle with a fork and spread the vegetables on it.
+Bake > hard_cheese > oven 200/21: Sprinkle over the grated cheese. Bake {t}, until golden.
+# pastry-salmon-spinach-parcels
+= pastry 100g, salmon 110g, yogurt 50g
+Cook the spinach > spinach > pan medium: Cook the spinach with 1 tbsp water about 2 minutes. Cool it and squeeze out all the water.
+Fill the pastry > pastry, salmon > board: Cut the pastry into squares. Fill with the spinach, small pieces of salmon and a pinch of salt. Fold and press the edges shut.
+Bake > > oven 200/20: Put them on {tray}. Bake {t}, until golden and the salmon flakes easily inside.
+Serve > yogurt, dill > bowl: Mix the yogurt with the dill and a pinch of salt.
+# pastry-turkey-apple-rolls
+= pastry 100g, turkey 100g, apple 0.25, onion 0.25
+Make the filling > turkey, apple, onion, mustard > bowl: Chop the turkey very finely, almost like mince. Mix with the grated apple and onion, the mustard and a pinch of salt.
+Roll > pastry > board: Lay the filling along strips of pastry, roll them up and cut into short pieces.
+Bake > > oven 200/23: Put them on {tray}. Bake {t}, until golden and the turkey has no pink inside.
+# pastry-apple-thin-tart
+Prepare > pastry, apple > board: Lay the pastry on baking paper. Slice the apple very thinly and lay it on top in overlapping rows, leaving a small border.
+Bake > butter, honey > oven 200/22: Brush with the melted butter and the honey. Bake {t}, until the edges are golden.
+# toast-ham-cheese-tomato
+= tomato 0.5
+@H Toast and melt > bread, ham, tomato, hard_cheese > pan low: Toast the bread in a dry pan about 2 minutes. Turn it, add the ham, sliced tomato and cheese, cover and cook about 4 minutes, until the cheese melts.
+@OA Toast and melt > bread, ham, tomato, hard_cheese > oven 210/7: Lay the ham, sliced tomato and cheese on the bread and put it on {tray}. Cook {t}, until crisp and the cheese melts.
+# toast-hummus-cucumber-egg
+= cucumber 0.25, eggs 1
+Boil the eggs > eggs > pot medium: Boil the eggs for 10 minutes, until hard. Cool them in cold water, peel and slice.
+Toast the bread > bread > ~toast
+Top it > hummus, cucumber > plate: Spread with the hummus and add the thinly sliced cucumber and the egg.
+# toast-ricotta-kiwi-honey
+= ricotta 80g
+Toast the bread > bread > ~toast
+Top it > ricotta, kiwi, honey > plate: Spread with the ricotta, add the sliced kiwi and drizzle with the honey.
+# toast-banana-yogurt-cinnamon
+= greek_yogurt 60g
+Toast the bread > sliced_bread > ~toast
+Top it > greek_yogurt, banana, cinnamon > plate: Spread with the yogurt, add the sliced banana and dust with the cinnamon.
+# toast-smoked-salmon-avocado
+= lemon 0.25
+Toast the bread > bread > ~toast
+Top it > avocado, lemon, smoked_salmon > plate: Mash the avocado with the lemon juice, spread it on and lay the salmon on top.
+# toast-mushroom-cheese
+= mushroom 130g, soft_cheese 40g
+Fry the mushrooms > mushroom > pan high: Slice the mushrooms. Fry in 1 tbsp oil about 7 minutes, until golden.
+Make it creamy > soft_cheese, parsley > pan low: Stir in the soft cheese and parsley until it melts.
+Toast the bread > bread > ~toast Spoon the mushrooms on top.
+# toast-mortadella-egg
+= mortadella 40g, rocket 15g
+Toast the bread > bread > ~toast
+Scramble the eggs > eggs > pan low: Scramble the eggs in 1 tsp oil about 3 minutes, until fully set.
+Top it > mortadella, rocket > plate: Lay the mortadella on the toast and top with the eggs and rocket.
+# toast-brie-strawberry
+= strawberries 80g
+@H Toast and melt > bread, brie > pan low: Toast the bread in a dry pan about 2 minutes. Turn it, add slices of brie, cover and cook about 3 minutes, until soft.
+@OA Toast and melt > bread, brie > oven 200/6: Lay slices of brie on the bread and put it on {tray}. Cook {t}, until crisp and soft on top.
+Top it > strawberries > plate: Add the sliced strawberries.
+# toast-peas-feta
+= peas 120g, lemon 0.25
+Boil the peas > peas > pot high: Boil the peas about 3 minutes and drain.
+Crush > lemon, mint > bowl: Crush the peas with the lemon juice, mint, 1 tsp olive oil and a pinch of salt.
+Toast the bread > bread > ~toast
+Top it > feta > plate: Spread the peas on the toast and crumble over the feta.
+# toast-turkey-tomato
+= turkey 100g
+Fry the turkey > turkey > pan medium: Fry the turkey in 1 tsp oil about 3 minutes per side, until golden with no pink inside.
+Toast the bread > bread > ~toast
+Top it > mustard, tomato > plate: Spread the toast with the mustard and add the sliced tomato and turkey.
+# yogurt-apple-walnut-bowl
+= greek_yogurt 170g
+Mix > greek_yogurt, apple > bowl: Grate half the apple into the yogurt and stir. Dice the rest.
+Top it > walnuts, cinnamon > bowl: Add the diced apple, chopped walnuts and cinnamon.
+# milk-oats-strawberry-porridge
+= milk 220ml
+@H Cook the oats > oats, milk > pot low: Cook the oats in the milk about 5 minutes, stirring, until thick (check the packet, times vary).
+@M Cook the oats > oats, milk > microwave high: Mix the oats and milk in a deep bowl. Cook about 2 minutes 30, stirring halfway, until thick (check the packet, times vary). Watch that it doesn't boil over.
+Add the strawberries > strawberries > bowl: Mash in half the strawberries and slice the rest on top.
+# savoury-oats-mushroom-cheese
+= milk 220ml, parmesan 15g
+@H Fry the mushrooms > mushroom > pan medium: Slice the mushrooms. Fry in 1 tbsp oil about 6 minutes, until golden.
+@M Cook the mushrooms > mushroom > microwave high: Slice the mushrooms and mix with 1 tsp oil in a bowl. Cook about 3 minutes, stirring halfway, until soft. Drain.
+@H Cook the oats > oats, milk > pot low: Cook the oats in the milk with a pinch of salt about 5 minutes, stirring, until thick (check the packet, times vary).
+@M Cook the oats > oats, milk > microwave high: Mix the oats, milk and a pinch of salt in a deep bowl. Cook about 2 minutes 30, stirring halfway, until thick (check the packet, times vary).
+Finish > parmesan > bowl: Stir in the parmesan and top with the mushrooms.
+# omelette-ham-courgette
+Fry the courgette > courgette > pan medium: Slice the courgette thinly. Fry in 1 tbsp oil about 5 minutes, until soft.
+Add ham and eggs > ham, eggs > pan medium: Add the ham in strips. Pour in the beaten eggs with a pinch of salt and cook about 4 minutes, until set all the way through. Fold and serve.
+# omelette-tomato-feta
+Cook the tomato > tomato > pan medium: Chop the tomato. Cook in 1 tbsp oil about 3 minutes.
+Add the eggs > eggs, oregano, feta > pan medium: Beat the eggs with the oregano and pour them in. Crumble over the feta and cook about 4 minutes, until set all the way through. Fold and serve.
+# omelette-peppers-cheese
+= bell_pepper 0.75, hard_cheese 30g
+Fry the pepper > bell_pepper > pan medium: Cut the pepper into thin strips. Fry in 1 tbsp oil about 7 minutes, until soft.
+Add the eggs > eggs, hard_cheese > pan medium: Pour in the beaten eggs with a pinch of salt. Scatter over the grated cheese and cook about 4 minutes, until set all the way through. Fold and serve.
+# omelette-smoked-salmon-leek
+= smoked_salmon 50g
+Cook the leek > leek > pan medium: Slice the leek thinly and wash it well. Cook in 1 tbsp oil about 5 minutes, until soft.
+Add the eggs > eggs > pan medium: Pour in the beaten eggs and cook about 4 minutes, until set all the way through.
+Finish > smoked_salmon > pan off: Lay the salmon on top and fold.
+# scrambled-eggs-tomato-flatbread
+= onion 0.25
+Cook the vegetables > onion, tomato, chilli > pan medium: Chop the onion and tomato. Cook with the chilli in 1 tbsp oil about 5 minutes, until soft.
+Scramble the eggs > eggs > pan low: Add the beaten eggs and a pinch of salt and stir about 3 minutes, until fully set.
+Warm and fill > flatbread > ~flat Wrap it around the eggs.
+# eggs-speck-cabbage-pan
+Fry the speck > speck > pan medium: Cut the speck into strips and fry it about 3 minutes.
+Cook the cabbage > cabbage > pan medium: Add the finely shredded cabbage and 2 tbsp water and cook about 6 minutes, until soft.
+Add the eggs > eggs > pan low: Make gaps and crack in the eggs. Cover and cook about 5 minutes, until the whites and yolks are fully set.
+# potato-carrot-rosti-egg
+= carrot 0.5
+Grate > potato, carrot > bowl: Grate the potato and carrot. Mix with a pinch of salt and squeeze out as much water as you can.
+Fry the rösti > > pan medium: Press it into a thin pancake in 1 tbsp oil. Cook about 6 minutes per side, until golden and tender inside.
+Fry the eggs > eggs > pan medium: Fry the eggs in 1 tsp oil about 4 minutes with a lid on, until the whites and yolks are fully set. Serve on top.
+# plain-chicken-potato-soup
+= chicken_breast 130g
+Start the potato > potato > pot medium: Cut the potato into 1 cm cubes. Simmer in 450 ml salted water per person about 8 minutes.
+Add the rest > chicken_breast, courgette > pot low: Add the chicken in small pieces and the diced courgette. Simmer about 10 minutes, until the chicken is white all the way through and everything is soft.
+# plain-rice-egg-spinach
+Cook the rice > rice > ~rice
+Cook the spinach > spinach > pan medium: Cook the spinach with 1 tbsp water about 2 minutes, until soft. Chop it finely.
+Scramble the eggs > eggs > pan low: Scramble the eggs in 1 tsp oil about 3 minutes, until fully set. Serve everything on the rice.
+# plain-fish-rice-courgette
+= courgette 0.75
+Cook the rice > rice > ~rice
+Cook the courgette > courgette > pan medium: Slice the courgette thinly. Cook with 4 tbsp water in a covered pan about 5 minutes, until soft.
+Steam the fish > white_fish > pan low: Lay the fish on top, cover and steam about 7 minutes, until it flakes easily with a fork. Serve over the rice with a pinch of salt.
+# plain-turkey-carrot-couscous
+= carrot 1.5
+Cook the carrots > carrot > pan medium: Slice the carrots thinly. Cook them in 100 ml water per person in a covered pan about 8 minutes, until soft.
+Cook the turkey > turkey > pan low: Add the turkey in strips, cover and cook about 7 minutes, until no pink is left inside.
+Make the couscous > couscous > ~couscous Serve with the turkey, carrots and their juice.
+# plain-pasta-peas-egg
+= dry_pasta 80g, eggs 1
+Cook pasta and peas > dry_pasta, peas > pot medium: Boil small pasta in salted water until soft (check the packet, times vary), adding the peas for the last 4 minutes. Keep a little of the water, then drain.
+Add the egg > eggs > pot low: Put it back on low heat with the beaten egg and stir about 2 minutes, until fully set. Finish with 1 tsp olive oil.
+# plain-pumpkin-rice
+Cook the pumpkin > pumpkin, stock > pot low: Cut the pumpkin into 1 cm cubes. Simmer with the stock in 400 ml water per person about 8 minutes.
+Add the rice > rice > pot low: Add the rice and cook about 15 minutes (check the packet, times vary), stirring, until very soft. Mash a few pieces of pumpkin into it.
+# plain-oats-apple-water
+@H Cook the apple > apple > pot low: Peel the apple and cut it into small pieces. Cook in 3 tbsp water with a lid on about 5 minutes, until soft.
+@M Cook the apple > apple > microwave high: Peel the apple and cut it into small pieces. Cook with 2 tbsp water in a covered bowl about 2 minutes, until soft.
+@H Add the oats > oats > pot low: Add the oats and 230 ml water per person and simmer about 5 minutes, stirring, until soft (check the packet, times vary).
+@M Add the oats > oats > microwave high: Add the oats and 230 ml water per person. Cook about 2 minutes 30, stirring halfway, until soft (check the packet, times vary).
