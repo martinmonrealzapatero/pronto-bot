@@ -44,8 +44,9 @@ Nothing in any of the three: stop with "No photos to do today."
 1. pronto-bot: start from the newest `deploy/test-run`. Make the list of approved photos (see `add_new.py`).
    **Describe what each picture really shows**, not what was asked: add foods that are visible, remove those that aren't.
 2. `python3 tools/photos/add_new.py approved.json …/missing/needs.json <checkout of photos/dish-files>` then `python3 tools/photos/build_seen.py`.
-3. `for t in tools/scoring/*.test.ts; do node --experimental-strip-types $t; done`: no FAIL. If one fails and it isn't
-   just this photo's description, stop and tell Martin.
+3. `bash tools/fixrun/setup.sh`: the last line must be "OK: ready". It starts every test with the right program (two allergy tests
+   need Deno, not Node) and installs Deno in the temporary workspace if it's missing (Martin's yes, 30 Dec 2026). If one fails and it
+   isn't just this photo's description, stop and tell Martin.
 4. Push `photos/dish-files` first (uploads the pictures; the log must say 0 failed), wait for it to finish.
 5. Backup: push the current `deploy/test-run` as `backup/<date>-<time>-before-photos`. Then commit ONLY
    `seen-notes.txt`, `photo-descriptions.md` and `photo-seen.ts` (and `dish-photo.ts`, only for the two pasta lists below), push to `deploy/test-run` (never force) and wait for the
