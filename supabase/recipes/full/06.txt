@@ -1,0 +1,175 @@
+# vietnamese-chicken-cabbage-salad
+= carrot 0.5, cucumber 0.25
+Cook the chicken > chicken_breast > pot low: Cook the chicken in simmering salted water about 15 minutes, until white all the way through. Cool it a little and pull it apart.
+Cut the vegetables > cabbage, carrot, cucumber > board: Shred the cabbage finely, grate the carrot and cut the cucumber into thin sticks.
+Mix > lemon, fish sauce, mint, peanuts > bowl: Mix the lemon juice, fish sauce and 1 tbsp oil. Toss with the vegetables, chicken and mint and top with the crushed peanuts.
+# vietnamese-lemongrass-tofu
+= broccoli 120g
+Cook the rice > rice > ~rice
+Fry the tofu > tofu > pan medium: Dry the tofu and cut it into 2 cm cubes. Fry in 1 tbsp oil about 7 minutes, turning, until golden. Put it on a plate.
+Fry the vegetables > broccoli, bell_pepper, garlic, lemongrass, chilli > pan high: Cut the broccoli into small florets and slice the pepper. Stir-fry them with the chopped garlic, crushed lemongrass and chilli about 6 minutes, until just tender.
+Finish > soy_sauce > pan medium: Return the tofu with the soy sauce for 1 minute. Take out the lemongrass and serve on the rice.
+# vietnamese-prawn-summer-rolls
+= prawns 100g, cucumber 0.25, carrot 0.5, salad_leaves 30g
+Cook the prawns > prawns > pot medium: Boil the prawns in salted water about 3 minutes, until pink and firm all the way through. Cool and cut in half.
+Cut the vegetables > cucumber, carrot > board: Cut the cucumber and carrot into thin sticks.
+Roll > rice paper, salad_leaves, mint > board: Dip each rice paper in warm water for a few seconds, until bendy. Fill with leaves, vegetables, mint and prawns, fold in the sides and roll up tightly.
+# vietnamese-beef-noodle-salad
+= carrot 0.5, cucumber 0.25
+Cook the noodles > rice noodles > pot high: Cook the noodles about 4 minutes (check the packet, times vary). Drain and rinse with cold water.
+Fry the beef > beef_steak > pan high: Slice the beef into thin strips. Fry in 1 tbsp hot oil about 4 minutes, until cooked through with no pink.
+Make the dressing > lemon, fish sauce > bowl: Mix the lemon juice, fish sauce and 1 tbsp water.
+Serve > salad_leaves, carrot, cucumber, mint > bowl: Pile up the noodles, leaves, grated carrot and sliced cucumber. Top with the beef and mint and pour over the dressing.
+# finnish-salmon-leek-soup
+= potato 180g, carrot 0.5, milk 120ml, salmon 120g
+Cook the leek > leek > pot medium: Slice the leek and wash it well. Cook it in 1 tbsp oil about 4 minutes, until soft.
+Simmer the vegetables > potato, carrot > pot medium: Add the potato and carrot in small cubes and water to just cover. Simmer about 13 minutes, until a knife slides in easily.
+Add the salmon > milk, salmon > pot low: Add the milk and the salmon in cubes. Cook gently about 6 minutes, without boiling, until the fish flakes easily.
+Finish > dill > pot off: Add the dill, salt and pepper.
+# scandi-smoked-salmon-potato-salad
+= potato 220g, salad_leaves 40g, cucumber 0.25
+Boil the potatoes > potato > pot medium: Boil the potatoes in chunks in salted water about 15 minutes, until soft. Drain and cool.
+Make the dressing > greek_yogurt, lemon, dill > bowl: Mix the yogurt, lemon juice, dill and a pinch of salt.
+Mix > cucumber, salad_leaves, smoked_salmon > bowl: Toss the potatoes, sliced cucumber and leaves in the dressing. Top with strips of salmon.
+# swedish-turkey-meatballs-jam
+= eggs 0.5, potato 250g, cucumber 0.25
+Boil the potatoes > potato > pot medium: Boil the potatoes in chunks in salted water about 15 minutes, until soft. Drain.
+Make the meatballs > turkey, eggs, breadcrumbs > bowl: Chop the turkey very finely, almost like mince. Mix with the beaten egg, breadcrumbs and a pinch of salt and roll small balls about 3 cm wide.
+Fry > > pan medium: Fry in 1 tbsp oil about 11 minutes, turning, until golden and no pink is left inside.
+Serve > cucumber, jam > plate: Serve with the potatoes, sliced cucumber and jam.
+# pasta-gorgonzola-walnuts
+= milk 40ml, gorgonzola 50g
+Cook the pasta > dry_pasta > ~pasta
+Melt the cheese > gorgonzola, milk > pan low: Melt the gorgonzola in the milk about 3 minutes, stirring, until smooth.
+Toss > walnuts > pan low: Toss the pasta in the sauce with a splash of cooking water and top with the chopped walnuts.
+# salad-gorgonzola-apple-walnut
+= salad_leaves 70g, vinegar 1 tsp
+Make the dressing > vinegar, honey > bowl: Mix the vinegar, honey, 1 tbsp olive oil and a pinch of salt.
+Mix > salad_leaves, apple > bowl: Slice the apple thinly and toss it and the leaves in the dressing.
+Finish > gorgonzola, walnuts > bowl: Crumble over the gorgonzola and add the walnuts.
+# potato-leek-gorgonzola-bake
+= potato 250g, milk 80ml
+Slice > potato, leek > board: Slice the potatoes 3 mm thin and the leek into rings. Wash the leek well.
+Layer > gorgonzola, milk > tray: Layer them in {dish} with small pieces of gorgonzola and a pinch of salt. Pour over the milk and cover with foil.
+Bake covered > > oven 200/32: Bake {t}, until a knife slides in easily.
+Brown the top > > oven 200/10: Take off the foil and bake {t} more, until golden.
+# pasta-mascarpone-spinach
+Cook the pasta > dry_pasta > ~pasta
+Cook the spinach > spinach > pan medium: Cook the spinach with 1 tsp oil about 2 minutes, until it goes soft.
+Make it creamy > mascarpone, parmesan > pan low: Stir in the mascarpone and a splash of cooking water until smooth. Toss in the pasta and parmesan.
+# chicken-mascarpone-mushrooms
+= mushroom 130g
+Fry the chicken > chicken_breast > pan medium: Slice the chicken 1 cm thick. Fry in 1 tbsp oil about 4 minutes per side, until golden and white all the way through. Put it on a plate.
+Fry the mushrooms > mushroom, garlic, thyme > pan high: Slice the mushrooms and garlic. Fry them with the thyme about 6 minutes, until golden.
+Make the sauce > mascarpone > pan low: Stir in the mascarpone and 3 tbsp water until smooth. Return the chicken for 1 minute.
+# gnocchi-speck-mascarpone
+Fry the speck > speck > pan medium: Cut the speck into strips and fry it about 3 minutes, until crisp.
+Cook the gnocchi > gnocchi > pot high: Boil the gnocchi in salted water about 3 minutes, until they float (check the packet, times vary). Keep a little cooking water, then drain.
+Toss > mascarpone, parmesan > pan low: Stir the mascarpone and a splash of cooking water into the speck. Turn the gnocchi in it with the parmesan.
+# pizza-mortadella-ricotta
+= mortadella 60g, ricotta 80g
+Prepare the dough > pizza_dough > board: Let the dough come to room temperature. Stretch it into a thin round on baking paper, brush with 1 tbsp oil and add a pinch of salt.
+Bake > > oven 250/11: Slide it onto a hot tray. Bake {t}, until puffed and golden.
+Top it > ricotta, mortadella, pistachios > plate: Add spoonfuls of ricotta, the mortadella and the chopped pistachios.
+# frittata-mortadella-potatoes
+= potato 150g, mortadella 40g, parmesan 15g
+Boil the potatoes > potato > pot medium: Slice the potatoes thinly. Boil in salted water about 6 minutes, until just soft. Drain well.
+Fry > mortadella > pan medium: Dice the mortadella. Fry it with the potatoes in 1 tbsp oil about 4 minutes.
+Add the eggs > eggs, parmesan > pan low: Beat the eggs with the parmesan and pour them over. Cover and cook about 12 minutes, until fully set all the way through.
+# pasta-mortadella-pistachio
+= ricotta 70g, parmesan 15g
+Cook the pasta > dry_pasta > ~pasta
+Make the sauce > mortadella, ricotta > bowl: Chop half the mortadella as finely as you can. Mash it with the ricotta and a splash of cooking water until creamy. Cut the rest into strips.
+Toss > parmesan, pistachios > pot off: Toss the pasta with the sauce, the strips, the parmesan and the chopped pistachios.
+# bresaola-rolls-soft-cheese
+= bresaola 70g, rocket 20g, lemon 0.25
+Fill and roll > bresaola, soft_cheese, rocket > board: Spread each slice of bresaola with soft cheese, add a few rocket leaves and roll it up.
+Serve > lemon > plate: Squeeze over the lemon and add 1 tsp olive oil.
+# bresaola-fennel-orange-salad
+= bresaola 70g
+Prepare > fennel, orange > board: Slice the fennel as thinly as you can. Peel the orange and cut it into pieces, keeping the juice.
+Mix > rocket, bresaola > plate: Toss the fennel, orange and juice with the rocket, 1 tbsp olive oil and a pinch of salt. Lay the bresaola on top.
+# piadina-bresaola-grana
+= bresaola 60g, rocket 20g, parmesan 15g
+Warm the bread > flatbread > ~flat
+Fill > bresaola, rocket, parmesan > board: Fill it with the bresaola, rocket and thin shavings of parmesan, add 1 tsp olive oil and fold.
+# tagliatelle-speck-courgette
+= courgette 0.75
+Make the sauce > speck, courgette > pan medium: Cut the speck into strips and fry it 2 minutes. Add the grated courgette and fry about 5 minutes, until soft.
+Add the cream > cream > pan low: Stir in the cream and let it bubble gently about 2 minutes.
+Cook the pasta > fresh_pasta > pot high: Boil the pasta in salted water about 3 minutes (check the packet, times vary). Drain and toss it in the sauce.
+# speck-brie-toast
+= rocket 15g
+@OA Top and toast > sliced_bread, brie, speck > oven 200/7: Lay the brie and speck on the bread and put it on {tray}. Cook {t}, until the cheese melts.
+@H Top and toast > sliced_bread, brie, speck > pan low: Lay the brie and speck on the bread. Cook in a covered dry pan about 5 minutes, until the bread is crisp and the cheese melts.
+Finish > rocket > plate: Top with the rocket.
+# pasta-salami-tomato
+= passata 150ml, salami 30g
+Fry onion and salami > onion, salami > pan medium: Chop the onion and dice the salami. Fry them in 1 tsp oil about 5 minutes, until soft.
+Simmer > passata, chilli > pan low: Add the passata and chilli and simmer about 10 minutes.
+Cook the pasta > dry_pasta > ~pasta Toss it in the sauce.
+# torta-salata-salame-cheese
+= eggs 1.5, milk 60ml, salami 30g
+Mix the filling > eggs, milk, salami, hard_cheese > bowl: Beat the eggs with the milk. Stir in the diced salami and grated cheese.
+Fill the pastry > pastry > board: Line {dish} with the pastry, prick the base with a fork and pour in the filling.
+Bake > > oven 190/32: Bake {t}, until golden and the filling is fully set in the middle.
+# pasta-prosciutto-peas
+Cook pasta and peas > dry_pasta, peas > pot high: Boil the pasta in plenty of salted water (check the packet, times vary), adding the peas for the last 4 minutes. Keep half a cup of the cooking water, then drain.
+Crisp the prosciutto > prosciutto, butter > pan medium: Cut the prosciutto into strips. Fry in the butter about 3 minutes, until crisp.
+Toss > parmesan > pan low: Toss in the pasta and peas with the parmesan and a splash of cooking water.
+# burger-pitta-tzatziki
+= cucumber 0.25, tomato 0.5
+Fry the burger > burger, oregano > pan medium: Rub the burger with the oregano and salt. Fry in 1 tsp oil about 6 minutes per side, until brown all the way through with no pink.
+Make the sauce > cucumber, greek_yogurt > bowl: Grate the cucumber, squeeze out the water and mix it with the yogurt and a pinch of salt.
+Fill the bread > flatbread, tomato > ~flat Fill it with the sliced burger, tomato and sauce.
+# burger-pizzaiola
+= passata 150ml, mozzarella 60g
+Brown the burger > burger > pan medium: Fry the burger in 1 tsp oil about 3 minutes per side, until browned.
+Simmer > passata, oregano > pan low: Add the passata, oregano and a pinch of salt. Cover and simmer about 9 minutes, until the burger is brown all the way through with no pink.
+Melt the cheese > mozzarella > pan low: Lay the mozzarella on top, cover and leave about 2 minutes, until melted.
+# turkey-broccoli-pepper-stir-fry
+= broccoli 120g
+Cook the rice > rice > ~rice
+Fry the turkey > turkey > pan high: Cut the turkey into strips. Fry in 1 tbsp hot oil about 5 minutes, until no pink is left inside. Put it on a plate.
+Fry the vegetables > broccoli, bell_pepper, garlic, ginger > pan high: Cut the broccoli into small florets, slice the pepper and chop the garlic and ginger. Stir-fry about 6 minutes with 2 tbsp water, until just tender.
+Finish > soy_sauce > pan medium: Return the turkey with the soy sauce for 1 minute. Serve on the rice.
+# turkey-lemon-spinach
+= spinach 120g
+Coat the turkey > turkey, flour > board: Dust the turkey with the flour and a pinch of salt and shake off what doesn't stick.
+Fry > > pan medium: Fry in 1 tbsp oil about 3 minutes per side, until golden with no pink inside.
+Make the sauce > lemon > pan low: Add the lemon juice and 3 tbsp water and let it bubble 1 minute. Put the turkey and sauce on a plate.
+Cook the spinach > spinach > pan medium: Cook the spinach in the same pan about 2 minutes, until it goes soft. Serve together.
+# prawn-kiwi-avocado-salad
+Cook the prawns > prawns > pot medium: Boil the prawns in salted water about 3 minutes, until pink and firm all the way through. Drain and cool.
+Cut the fruit > kiwi, avocado > board: Peel the kiwi and avocado and cut them into chunks.
+Mix > salad_leaves, lemon > bowl: Toss the leaves, kiwi and avocado with the lemon juice, 1 tbsp olive oil and a pinch of salt. Put the prawns on top.
+# fish-orange-fennel-olives
+= orange 0.5
+Start the fennel > fennel > oven 200/12: Slice the fennel thinly, toss with 1 tbsp oil and salt and spread in {dish}. Cook {t}, until starting to soften.
+Add the fish > white_fish, orange, olives > oven 200/13: Lay the fish on top with slices of orange, a little juice and the olives. Cook {t}, until the fish flakes easily with a fork.
+Make the couscous > couscous > ~couscous Serve it with the fish.
+# pancakes-jam-yogurt
+= flour 50g, milk 100ml, eggs 1, yogurt 60g, jam 1.5 tbsp
+Make the batter > flour, milk, eggs > bowl: Whisk the flour, milk and egg with a pinch of salt until smooth.
+Cook > > pan medium: Fry thin pancakes in a lightly oiled pan about 2 minutes per side, until golden and the middle is set.
+Serve > jam, yogurt > plate: Spread with the jam and serve with the yogurt.
+# hummus-chicken-flatbread
+= cucumber 0.25, tomato 0.5
+Fry the chicken > chicken_breast, paprika > pan medium: Rub the chicken with the paprika and salt. Fry in 1 tbsp oil about 7 minutes per side, until golden and white all the way through. Slice it.
+Warm the bread > flatbread > ~flat
+Top it > hummus, cucumber, tomato > plate: Spread the bread with the hummus and top with the chicken, sliced cucumber and tomato.
+# baked-tortellini-tomato
+= passata 150ml, mozzarella 70g
+Cook the tortellini > filled_pasta > pot medium: Boil the tortellini in salted water 1 minute less than the packet says. Drain.
+Heat the sauce > passata > pan medium: Warm the passata with 1 tbsp oil and a pinch of salt about 5 minutes. Stir in the tortellini.
+Melt the cheese > mozzarella, basil > pan low: Tear over the mozzarella, cover and leave about 5 minutes, until melted. Add the basil.
+# pesto-salmon-green-beans
+= potato 180g
+Boil the potatoes > potato > pot medium: Cut the potatoes into 2 cm chunks. Boil in salted water about 9 minutes, until almost soft. Drain.
+Fill the tray > green_beans, salmon, pesto > tray: Put the potatoes and beans on {tray} and toss with 1 tsp oil. Lay the salmon on top and spread it with the pesto.
+Bake > > oven 200/15: Bake {t}, until the salmon flakes easily with a fork and the beans are tender.
+# pasta-lentils-tomato
+= dry_pasta 70g, lentils 100g, carrot 0.5
+Fry the base > onion, carrot > pot medium: Chop the onion and carrot small. Fry in 1 tbsp oil about 6 minutes, until soft.
+Simmer > tomato_paste, lentils, rosemary > pot low: Add the tomato paste, drained cooked lentils, rosemary and 150 ml water per person. Simmer about 10 minutes.
+Cook the pasta > dry_pasta > pot medium: Add the pasta, a pinch of salt and 150 ml more water per person. Cook about 11 minutes (check the packet, times vary), stirring often, until tender.

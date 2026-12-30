@@ -1,0 +1,125 @@
+# speck-potatoes-onion
+= potato 300g
+Boil the potatoes > potato > pot medium: Cut the potatoes into 2 cm cubes. Boil in salted water about 8 minutes, until almost soft. Drain well.
+Fry onion and speck > onion, speck, rosemary > pan medium: Slice the onion and cut the speck into strips. Fry them with the rosemary in 1 tbsp oil about 5 minutes. Put them on a plate.
+Crisp the potatoes > > pan medium: Fry the potatoes in 1 tbsp oil about 12 minutes, turning, until golden and crisp. Stir the onion and speck back in.
+# frittata-salami-peas
+= salami 30g, peas 70g, parmesan 15g
+Fry the salami > salami, peas > pan medium: Dice the salami and fry it about 2 minutes. Add the peas for 3 minutes.
+Add the eggs > eggs, parmesan > pan low: Beat the eggs with the parmesan and pour them over. Cover and cook about 10 minutes, until fully set all the way through.
+# panino-prosciutto-mozzarella
+= bread 100g, prosciutto 50g, mozzarella 60g, tomato 0.5
+Fill the bread > bread, mozzarella, tomato, prosciutto, basil > board: Cut the bread open. Fill it with sliced mozzarella and tomato, the prosciutto and basil. Add a pinch of salt and 1 tsp olive oil.
+# brie-apple-toast
+= apple 0.5
+@OA Top and toast > sliced_bread, apple, brie > oven 200/7: Lay thin slices of apple and brie on the bread and put it on {tray}. Cook {t}, until the cheese melts.
+@H Top and toast > sliced_bread, apple, brie > pan low: Lay thin slices of apple and brie on the bread. Cook in a covered dry pan about 5 minutes, until the bread is crisp and the cheese melts.
+Finish > honey > plate: Drizzle with the honey.
+# overnight-oats-banana-kiwi
+= milk 180ml, banana 0.5
+Mix > oats, milk > bowl: Stir the oats and milk together in a jar or bowl. Cover and leave in the fridge overnight, or for at least 4 hours.
+Top it > banana, kiwi > bowl: Add the sliced banana and kiwi.
+# banana-oat-pancakes
+= eggs 2, oats 40g
+Make the batter > banana, eggs, oats > bowl: Mash the banana with a fork. Mix in the eggs and oats and leave 3 minutes to thicken.
+Cook > > pan medium: Fry small spoonfuls in a lightly oiled pan about 2 to 3 minutes per side, until golden and the middle is set.
+Serve > cinnamon > plate: Dust with the cinnamon.
+# ricotta-strawberry-toast
+= ricotta 80g
+Toast the bread > sliced_bread > ~toast
+Top it > ricotta, strawberries, honey > plate: Spread thickly with the ricotta, add the sliced strawberries and drizzle with the honey.
+# smoked-salmon-cream-cheese-toast
+= soft_cheese 50g, cucumber 0.25, lemon 0.25
+Toast the bread > sliced_bread > ~toast
+Top it > soft_cheese, cucumber, smoked_salmon, lemon, dill > plate: Spread with the soft cheese. Add thin slices of cucumber, the salmon, a squeeze of lemon and the dill.
+# burger-bowl-wedges
+= potato 250g
+Roast the wedges > potato > oven 220/30: Cut the potatoes into wedges, toss with 1 tbsp oil and salt and spread on {tray}. Cook {t}, until golden and a knife slides in easily.
+Fry the burger > burger > pan medium: Fry the burger in 1 tsp oil about 6 minutes per side, until brown all the way through with no pink.
+Serve > salad_leaves, tomato > bowl: Slice the burger and serve it on the leaves with sliced tomato and the wedges.
+# turkey-pesto-wrap
+= rocket 20g, tomato 0.5, turkey 120g, pesto 1.5 tbsp
+Fry the turkey > turkey > pan medium: Fry the turkey in 1 tsp oil about 3 minutes per side, until no pink is left inside.
+Warm the bread > flatbread > ~flat
+Fill > pesto, rocket, tomato > board: Spread the bread with the pesto. Add the turkey in strips, the rocket and sliced tomato and roll it up.
+# steamed-fish-ginger-cabbage
+Cook the rice > rice > ~rice
+Steam the fish > cabbage, ginger, white_fish > pan medium: Shred the cabbage and put it in a wide pan with 100 ml water. Lay the fish on top with slices of ginger. Cover and steam about 10 minutes, until the fish flakes easily with a fork.
+Finish > soy_sauce, spring onion > plate: Put it on the rice with the soy sauce, sliced spring onion and 1 tsp oil.
+# tomato-egg-stir-fry
+= tomato 2, sugar 0.5 tsp
+Cook the rice > rice > ~rice
+Scramble the eggs > eggs > pan high: Beat the eggs with a pinch of salt. Scramble them in 1 tbsp hot oil about 2 minutes, until fully set. Put them on a plate.
+Cook the tomatoes > tomato, sugar > pan medium: Cut the tomatoes into wedges. Cook them with the sugar and a pinch of salt about 4 minutes, until saucy.
+Put it together > spring onion > pan medium: Stir the eggs back in with the sliced spring onion. Serve on the rice.
+# chicken-mushroom-green-beans
+Cook the rice > rice > ~rice
+Fry the chicken > chicken_breast > pan high: Slice the chicken into thin strips. Fry in 1 tbsp hot oil about 5 minutes, until golden with no pink inside. Put it on a plate.
+Fry the vegetables > green_beans, mushroom, garlic > pan high: Cut the beans into short pieces and slice the mushrooms and garlic. Stir-fry them with 2 tbsp water about 6 minutes, until just tender.
+Finish > soy_sauce > pan medium: Return the chicken with the soy sauce for 1 minute. Serve on the rice.
+# cauliflower-soy-garlic
+= cauliflower 250g, garlic 2 cloves
+Fry the cauliflower > cauliflower > pan high: Cut the cauliflower into very small florets. Stir-fry in 1 tbsp hot oil about 7 minutes, until browned at the edges and just tender.
+Add the rest > bell_pepper, garlic, chilli > pan medium: Add the sliced pepper, chopped garlic and chilli for 3 minutes.
+Season > soy_sauce > pan medium: Stir in the soy sauce for 1 minute.
+# vietnamese-caramel-salmon
+= sugar 1 tbsp
+Cook the rice > rice > ~rice
+Make the caramel > sugar > pan medium: Melt the sugar in a dry pan about 3 minutes, without stirring, until light gold. It is very hot, so don't touch it.
+Make the sauce > garlic, soy_sauce > pan low: Carefully add the chopped garlic, soy sauce and 4 tbsp water. It spits at first. Stir until smooth.
+Cook the salmon > salmon > pan low: Cut the salmon into big pieces. Cook them in the sauce about 8 minutes, turning once, until the fish flakes easily. Serve on the rice.
+# tagliatelle-courgette-ricotta
+= courgette 1, ricotta 80g
+Fry the courgette > courgette > pan medium: Grate the courgette. Fry it in 1 tbsp oil with a pinch of salt about 4 minutes, until soft.
+Cook the pasta > fresh_pasta > pot high: Boil the pasta in salted water about 3 minutes (check the packet, times vary). Keep half a cup of the cooking water, then drain.
+Toss > ricotta, lemon, parmesan > pan low: Toss the pasta with the courgette, ricotta, a little grated lemon zest, the parmesan and a splash of cooking water.
+# pesto-chicken-tray-bake
+= courgette 0.75, cherry_tomato 120g
+Mix > chicken_breast, cherry_tomato, courgette, pesto > bowl: Cut the chicken into 3 cm pieces and the courgette into thick slices. Toss them and the tomatoes with the pesto.
+@OA Roast > > oven 200/24: Spread everything on {tray}. Cook {t}, until the chicken is white all the way through.
+@H Cook > > pan medium: Cook everything in a wide pan about 12 minutes, turning, until the chicken is white all the way through.
+# gnocchi-sausage-peppers
+= sausage 100g, bell_pepper 0.75
+Prepare > gnocchi, sausage, bell_pepper, onion > board: Slice the sausage and cut the pepper and onion into chunks. Toss them and the uncooked gnocchi with 1 tbsp oil and a pinch of salt.
+@OA Roast > > oven 220/25: Spread everything on {tray}. Cook {t}, turning it once, until golden and the sausage has no pink inside.
+@H Cook > > pan medium: Fry everything in a wide pan about 16 minutes, turning often, until golden, the pepper is soft and the sausage has no pink inside.
+# hummus-bowl-cauliflower
+= cauliflower 200g, chickpeas 100g, hummus 90g
+Roast > cauliflower, chickpeas, cumin > oven 220/25: Cut the cauliflower into florets and dry the drained chickpeas. Toss with the cumin, 1 tbsp oil and salt and spread on {tray}. Cook {t}, until golden and tender.
+Warm the bread > flatbread > ~flat
+Serve > hummus > bowl: Spread the hummus in a bowl and put the cauliflower and chickpeas on top. Serve with the bread.
+# baked-fennel-parmesan
+= fennel 1, parmesan 30g
+Boil the fennel > fennel > pot medium: Cut the fennel into wedges. Boil in salted water about 7 minutes, until starting to soften. Drain well.
+Bake > butter, parmesan > oven 200/25: Lay the fennel in {dish} and add the butter in small pieces and the parmesan. Bake {t}, until golden.
+# savoy-cabbage-sausage
+= cabbage 200g, sausage 150g
+Brown the sausage > sausage, onion > pan medium: Cut the sausage into chunks and slice the onion. Fry them in 1 tsp oil about 7 minutes, until browned.
+Add the cabbage > cabbage > pan low: Add the shredded cabbage, a pinch of salt and 50 ml water per person. Cover and cook about 15 minutes, until the cabbage is soft and the sausage has no pink inside.
+# couscous-roast-veg-feta
+@OA Roast the vegetables > courgette, bell_pepper, cumin > oven 220/20: Cut the courgette and pepper into 2 cm chunks. Toss with the cumin, 1 tbsp oil and salt and spread on {tray}. Cook {t}, until soft and browned.
+@H Fry the vegetables > courgette, bell_pepper, cumin > pan medium: Cut the courgette and pepper into 2 cm chunks. Fry them with the cumin in 1 tbsp oil about 12 minutes, until soft and browned.
+Make the couscous > couscous > ~couscous
+Mix > feta > bowl: Stir in the vegetables and crumble the feta on top.
+# spinach-strawberry-feta-salad
+= vinegar 1 tsp
+Mix > spinach, strawberries, vinegar > bowl: Wash and dry the spinach. Toss it with the sliced strawberries, the vinegar and 1 tbsp olive oil.
+Finish > feta > bowl: Crumble the feta on top.
+# salmon-en-croute
+= pastry 100g, soft_cheese 40g
+Cook the spinach > spinach > pan medium: Cook the spinach with 1 tbsp water about 2 minutes, until it goes soft. Cool it and squeeze out all the water.
+Wrap the salmon > soft_cheese, pastry, salmon > board: Mix the spinach with the soft cheese. Lay the salmon on the pastry with a pinch of salt, spread the spinach on top, fold the pastry over and press the edges shut. Prick the top.
+Bake > > oven 200/28: Put it on {tray}. Bake {t}, until golden and the salmon flakes easily inside.
+# baked-brie-honey
+= brie 100g, bread 80g, honey 2 tsp
+Bake the brie > brie > oven 180/14: Cut a cross in the top of the brie and put it in {dish}. Bake {t}, until soft in the middle.
+Serve > honey, walnuts, bread > plate: Drizzle with the honey, add the chopped walnuts and serve with the bread to dip.
+# pork-apples-mustard
+= mustard 2 tsp
+Brown the pork > pork_loin > pan high: Brown the pork in 1 tbsp oil about 2 minutes per side.
+Fill the dish > mustard, apple, onion > tray: Spread the pork with the mustard. Lay it in {dish} with the apple and onion in wedges, 1 tsp oil and a pinch of salt.
+Roast > > oven 190/28: Roast {t}, until the apple is soft and the pork is cooked through with no pink.
+# tomato-ricotta-puff-tart
+= pastry 90g, cherry_tomato 120g
+Prepare the pastry > pastry, ricotta > board: Unroll the pastry on baking paper. Spread the ricotta over it, leaving a 2 cm border, and add a pinch of salt.
+Bake > cherry_tomato, basil > oven 200/22: Add the halved tomatoes, cut side up. Bake {t}, until the border is puffed and golden. Finish with the basil.
