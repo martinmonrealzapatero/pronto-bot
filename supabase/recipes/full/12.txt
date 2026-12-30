@@ -1,0 +1,289 @@
+# chicken-rice-carrot-broth
+= rice 60g, chicken_breast 130g
+Start the rice > rice, carrot > pot low: Dice the carrot small. Simmer it with the rice and a pinch of salt in 600 ml water per person about 12 minutes (check the packet, times vary).
+Add the chicken > chicken_breast > pot low: Cut the chicken into small pieces. Add them and simmer about 10 minutes, until white all the way through. Add a little hot water if it gets thick, and serve warm.
+# rice-porridge-egg-courgette
+= rice 50g, courgette 0.25, eggs 1
+@H Cook the rice > rice > pot low: Simmer the rice in 600 ml water per person about 30 minutes, stirring now and then, until it falls apart.
+@M Cook the rice > rice > microwave medium: Mix the rice with 500 ml hot water per person in a deep bowl. Cover loosely and cook about 22 minutes, stirring every 5 minutes, until it falls apart.
+@H Add courgette and egg > courgette, eggs > pot low: Stir in the finely grated courgette for 4 minutes. Pour in the beaten egg while stirring and cook about 2 minutes, until fully set. Add a little salt.
+@M Add courgette and egg > courgette, eggs > microwave medium: Stir in the finely grated courgette and beaten egg. Cook about 3 minutes, stirring halfway, until the egg is fully set. Add a little salt.
+# poached-fish-potato-carrot
+Boil the vegetables > potato, carrot > pot medium: Cut the potato and carrot into 2 cm chunks. Boil in salted water about 15 minutes, until soft.
+Cook the fish > white_fish > pot low: Turn the heat down, add the fish and cook gently about 7 minutes, until it flakes easily with a fork.
+Serve > > plate: Lift everything out of the water and add 1 tsp olive oil.
+# riso-in-bianco-chicken
+= courgette 0.5
+Cook the chicken > chicken_breast > pot low: Cook the chicken in plenty of simmering salted water about 15 minutes, until white all the way through. Lift it out and slice it.
+Cook rice and courgette > rice, courgette > pot medium: Boil the rice in the same water about 12 minutes (check the packet, times vary), adding the sliced courgette for the last 6 minutes. Drain.
+Serve > > plate: Serve with the chicken, a pinch of salt and 1 tsp olive oil.
+# mashed-potato-pumpkin-turkey
+= turkey 120g
+Boil the vegetables > potato, pumpkin > pot medium: Cut the potato and pumpkin into 2 cm chunks. Boil in salted water about 18 minutes, until very soft. Keep a little of the water, then drain.
+Cook the turkey > turkey > pan low: Cook the turkey with 3 tbsp water in a covered pan about 7 minutes, until no pink is left inside.
+Mash > > pot off: Mash the vegetables with 1 tbsp olive oil and a little of the water. Serve with the turkey.
+# pastina-carrot-egg
+= dry_pasta 60g, eggs 1, carrot 0.5
+Cook the carrot > carrot > pot medium: Grate the carrot finely. Simmer it in 500 ml salted water per person about 5 minutes.
+Add the pasta > dry_pasta > pot medium: Add small pasta and cook until soft, about 8 minutes (check the packet, times vary).
+Add the egg > eggs > pot low: Pour in the beaten egg while stirring and cook about 1 minute, until fully set.
+# baked-potato-steamed-egg-spinach
+= potato 300g
+@OA Bake the potato > potato > oven 200/50: Wash the potato, prick it all over with a fork and bake on {tray} {t}, until a knife slides in easily.
+@M Cook the potato > potato > microwave high: Wash the potato and prick it all over with a fork. Cook on full power about 9 minutes, turning it halfway, until a knife slides in easily. Leave it 2 minutes.
+Cook the spinach > spinach > pan medium: Cook the spinach with 1 tbsp water about 2 minutes, until it goes soft. Put it on a plate.
+Scramble the eggs > eggs > pan low: Scramble the eggs in 1 tsp oil about 3 minutes, until fully set.
+Fill > > plate: Cut the potato open and fill it with the spinach and eggs. Add a pinch of salt.
+# banana-oat-water-porridge
+@H Cook the oats > oats > pot low: Cook the oats in 230 ml water per person about 6 minutes, stirring, until soft (check the packet, times vary).
+@M Cook the oats > oats > microwave high: Mix the oats with 230 ml water per person in a deep bowl. Cook about 2 minutes 30, stirring halfway, until soft (check the packet, times vary).
+Add the banana > banana > bowl: Mash in half the banana, slice the rest on top and serve warm.
+# turkey-courgette-pasta-plain
+= courgette 0.75, turkey 120g, dry_pasta 80g
+Cook pasta and courgette > dry_pasta, courgette > pot high: Boil the pasta in salted water until soft (check the packet, times vary), adding the sliced courgette for the last 6 minutes. Keep a little of the water, then drain.
+Cook the turkey > turkey > pan medium: Cut the turkey into strips. Cook them with 3 tbsp water in a covered pan about 7 minutes, until no pink is left inside.
+Toss > > pan off: Toss everything with 1 tbsp olive oil and a little of the pasta water.
+# carrot-pumpkin-soup-toast
+= potato 100g, carrot 2, bread 50g
+Simmer > carrot, pumpkin, potato > pot medium: Cut the vegetables into chunks. Simmer them in 400 ml salted water per person about 20 minutes, until very soft.
+Blend > > pot off: Mash or blend until smooth, adding hot water until it is as thin as you like.
+Toast the bread > bread > ~toast Serve it with the soup.
+# fish-tacos-cabbage-yogurt
+= flatbread 2, yogurt 60g, cabbage 80g, carrot 0.5
+@OA Cook the fish > white_fish, smoked paprika > oven 210/13: Rub the fish with the paprika, 1 tbsp oil and salt and lay it on {tray}. Cook {t}, until it flakes easily with a fork.
+@H Cook the fish > white_fish, smoked paprika > pan medium: Rub the fish with the paprika and salt. Fry in 1 tbsp oil about 4 minutes per side, until it flakes easily with a fork.
+Make slaw and sauce > cabbage, carrot, lemon, yogurt > bowl: Toss the finely shredded cabbage and grated carrot with half the lemon juice. Stir the rest into the yogurt with a pinch of salt.
+Warm and fill > flatbread > ~flat Fill it with the fish, slaw and yogurt.
+# mushroom-bean-tacos-avocado
+= flatbread 2, mushroom 130g, beans 100g
+Fry the mushrooms > mushroom, onion > pan high: Slice the mushrooms and onion. Fry them in 1 tbsp oil about 8 minutes, until brown.
+Add the beans > beans, chipotle > pan medium: Add the drained beans and chipotle for 3 minutes.
+Mash the avocado > avocado, lemon > bowl: Mash the avocado with the lemon juice and a pinch of salt.
+Warm and fill > flatbread > ~flat Fill it with the mushrooms and beans and top with the avocado.
+# turkey-sweetcorn-pepper-tacos
+= flatbread 2, sweetcorn 60g, salad_leaves 30g, turkey 120g
+Fry the turkey > turkey, cumin > pan high: Chop the turkey very finely, almost like mince. Fry it with the cumin in 1 tbsp oil about 6 minutes, until no pink is left.
+Add the vegetables > bell_pepper, sweetcorn > pan medium: Add the diced pepper and drained corn for 6 minutes, until the pepper is soft.
+Warm and fill > flatbread, tomato, salad_leaves > ~flat Fill it with the turkey, diced tomato and shredded leaves.
+# cauliflower-tacos-roast
+= flatbread 2, chickpeas 80g, cabbage 60g, yogurt 50g
+Roast > cauliflower, chickpeas, smoked paprika, cumin > oven 220/25: Cut the cauliflower into small florets and dry the drained chickpeas. Toss with the spices, 1 tbsp oil and salt and spread on {tray}. Cook {t}, until brown at the edges.
+Make the slaw > cabbage, lemon > bowl: Shred the cabbage finely and toss with the lemon juice and a pinch of salt.
+Warm and fill > flatbread, yogurt > ~flat Fill it with the cauliflower, slaw and yogurt.
+# spinach-mushroom-quesadilla
+= spinach 60g
+Fry the vegetables > mushroom, spinach > pan medium: Slice the mushrooms and fry them in 1 tsp oil about 6 minutes, until golden. Add the spinach for 1 minute.
+Fill > flatbread, hard_cheese > board: Spread the vegetables over half of the flatbread, add the grated cheese and fold it.
+Toast > > pan medium: Toast in a dry pan about 3 minutes per side, until crisp and the cheese has melted.
+Serve > tomato > plate: Serve with the chopped tomato.
+# chicken-pepper-quesadilla
+= mozzarella 50g, chicken_breast 120g, lemon 0.25
+Fry the filling > chicken_breast, bell_pepper, cumin > pan high: Cut the chicken and pepper into thin strips. Fry them with the cumin in 1 tbsp oil about 8 minutes, until no pink is left inside the chicken.
+Fill > flatbread, mozzarella > board: Spread over half of the flatbread, add the torn mozzarella and fold it.
+Toast > > pan medium: Toast in a dry pan about 3 minutes per side, until crisp and the cheese has melted.
+Serve > avocado, lemon > bowl: Mash the avocado with the lemon juice and a pinch of salt and serve it on the side.
+# tuna-sweetcorn-quesadilla
+= rocket 20g, cherry_tomato 60g
+Mix > tuna_tin, cherry_tomato, hard_cheese > bowl: Mix the drained tuna with the chopped tomatoes and grated cheese.
+Fill > flatbread > board: Spread it over half of the flatbread and fold.
+Toast > > pan medium: Toast in a dry pan about 3 minutes per side, until crisp and the cheese has melted.
+Serve > rocket > plate: Open it, tuck in the rocket and cut into wedges.
+# burrito-bowl-turkey-rice
+= beans 90g, turkey 120g, salad_leaves 30g
+Cook the rice > rice > ~rice
+Fry the turkey > turkey, cumin > pan high: Chop the turkey very finely, almost like mince. Fry it with the cumin in 1 tbsp oil about 7 minutes, until no pink is left.
+Warm the beans > beans > pan low: Stir in the drained beans for 3 minutes.
+Fill the bowl > cherry_tomato, salad_leaves, avocado > bowl: Put the turkey and beans on the rice with the halved tomatoes, leaves and diced avocado.
+# mexican-fish-tomato-olive-veracruz
+= olives 25g
+Cook the rice > rice > ~rice
+Fry the vegetables > onion, bell_pepper > pan medium: Slice the onion and pepper. Fry them in 1 tbsp oil about 8 minutes, until soft.
+Simmer the sauce > chopped_tomatoes, olives, oregano > pan low: Add the tomatoes, olives, oregano and a pinch of salt and simmer about 8 minutes.
+Cook the fish > white_fish > pan low: Lay the fish in the sauce, cover and cook about 8 minutes, until it flakes easily with a fork. Serve with the rice.
+# salmon-courgette-skewers
+= couscous 60g, cherry_tomato 80g, parsley 2 tbsp
+Make the couscous > couscous > ~couscous
+Flavour it > lemon, parsley > bowl: Stir in the lemon juice, chopped parsley, 1 tbsp olive oil and a pinch of salt.
+Make the skewers > salmon, courgette, cherry_tomato > board: Cut the salmon into 3 cm cubes and the courgette into 1 cm slices. Thread them and the tomatoes on short skewers and brush with 1 tsp oil.
+@H Cook the skewers > > pan medium: Cook in a hot pan about 9 minutes, turning, until the salmon flakes easily.
+@OA Cook the skewers > > oven 210/13: Lay them on {tray}. Cook {t}, until the salmon flakes easily.
+# turkey-pepper-skewers-yogurt
+= salad_leaves 30g, turkey 130g
+Mix the turkey > turkey, smoked paprika, cumin, yogurt > bowl: Cut the turkey into 3 cm pieces. Mix with the spices, half the yogurt, 1 tsp oil and a pinch of salt.
+Make the skewers > bell_pepper, onion > board: Cut the pepper and onion into chunks and thread them on short skewers with the turkey.
+@H Cook the skewers > > pan medium: Cook in 1 tsp oil about 12 minutes, turning, until browned and the turkey has no pink inside.
+@OA Cook the skewers > > oven 220/16: Lay them on {tray}. Cook {t}, until browned and the turkey has no pink inside.
+Warm and fill > flatbread, salad_leaves > ~flat Serve it with the skewers, leaves and the rest of the yogurt.
+# pork-apple-skewers
+= yogurt 50g, carrot 0.5
+Make the skewers > pork_loin, apple, mustard > board: Cut the pork into 3 cm cubes and the apple into thick wedges. Thread them on short skewers and brush with the mustard and 1 tsp oil.
+@H Cook the skewers > > pan medium: Cook in 1 tsp oil about 13 minutes, turning, until golden and the pork is cooked through with no pink.
+@OA Cook the skewers > > oven 220/17: Lay them on {tray}. Cook {t}, until golden and the pork is cooked through with no pink.
+Make the slaw > cabbage, carrot, yogurt > bowl: Shred the cabbage finely and grate the carrot. Mix with the yogurt and a pinch of salt.
+# prawn-mushroom-skewers-rice
+= spinach 50g
+Cook the rice > rice, spinach > ~rice Stir the spinach into the hot rice until it goes soft.
+Make the skewers > prawns, mushroom, garlic, smoked paprika > board: Thread the prawns and mushrooms on short skewers. Brush with 1 tbsp oil, the crushed garlic, paprika and a pinch of salt.
+Cook the skewers > > pan high: Cook in a hot pan about 4 minutes per side, until the prawns are pink and firm all the way through.
+Serve > lemon > plate: Serve on the rice with the lemon.
+# jacket-potato-lentil-tomato
+= potato 300g, lentils 50g, chopped_tomatoes 150g, carrot 0.5
+@OA Bake the potato > potato > oven 200/55: Wash the potato, prick it all over with a fork and bake on {tray} {t}, until a knife slides in easily.
+@M Cook the potato > potato > microwave high: Wash the potato and prick it all over with a fork. Cook on full power about 9 minutes, turning it halfway, until a knife slides in easily. Leave it 2 minutes.
+Fry the base > carrot, celery > pot medium: Dice the carrot and celery small. Fry in 1 tbsp oil about 6 minutes.
+Simmer > lentils, chopped_tomatoes > pot low: Add the rinsed lentils, tomatoes, a pinch of salt and 150 ml water per person. Simmer about 25 minutes (check the packet, times vary), until the lentils are soft.
+Fill > > plate: Cut the potato open and spoon over the lentils.
+# chickpeas-tomato-feta-baked
+= chickpeas 150g, cherry_tomato 150g, bread 50g
+@OA Mix > chickpeas, bell_pepper, onion, cherry_tomato, oregano > tray: Slice the pepper and onion. Toss them with the drained chickpeas, tomatoes, oregano, 1 tbsp oil and a pinch of salt in {dish}.
+@OA Bake > > oven 200/22: Bake {t}, stirring once, until the vegetables are soft.
+@OA Add the feta > feta > oven 200/7: Crumble over the feta. Bake {t}, until lightly golden.
+@H Fry the vegetables > bell_pepper, onion > pan medium: Slice the pepper and onion. Fry them in 1 tbsp oil about 9 minutes, until soft.
+@H Simmer > chickpeas, cherry_tomato, oregano > pan medium: Add the drained chickpeas, halved tomatoes, oregano and a pinch of salt and cook about 10 minutes, until saucy.
+@H Add the feta > feta > pan low: Crumble over the feta, cover and warm 2 minutes.
+Serve > bread > plate: Serve with the bread.
+# white-beans-leeks-mustard
+= beans 180g, greek_yogurt 60g
+Fry the vegetables > leek, mushroom > pan medium: Slice the leek and wash it well. Slice the mushrooms. Fry them in 1 tbsp oil about 10 minutes, until soft.
+Add the beans > beans > pan low: Add the drained beans, a pinch of salt and 50 ml water per person and simmer about 5 minutes.
+Finish > greek_yogurt, mustard, parsley > pan off: Take it off the heat and stir in the yogurt, mustard and parsley.
+# lentils-roast-fennel-orange
+= lentils 80g
+Roast > fennel, onion > oven 210/25: Cut the fennel and onion into wedges. Toss with 1 tbsp oil and salt and spread on {tray}. Cook {t}, until golden and soft.
+Cook the lentils > lentils > pot low: Rinse the lentils. Simmer them in plenty of water about 20 minutes (check the packet, times vary), until tender. Drain.
+Mix > orange, rocket > bowl: Toss the warm lentils with the fennel and onion, pieces of orange and a little juice, 1 tbsp olive oil and the rocket.
+# chickpeas-courgette-cinnamon-couscous
+Fry the onion > onion, cinnamon, cumin > pan medium: Chop the onion. Fry it with the spices in 1 tbsp oil about 6 minutes, until soft.
+Simmer > courgette, chopped_tomatoes, chickpeas > pan low: Add the courgette in chunks, the tomatoes, drained chickpeas and a pinch of salt. Simmer about 15 minutes, until tender.
+Make the couscous > couscous > ~couscous Spoon the stew on top.
+# borlotti-cabbage-potato-mash
+= beans 120g, cabbage 150g
+Boil potatoes and beans > potato, beans > pot medium: Boil the potatoes in chunks in salted water about 15 minutes, until soft, adding the drained beans for the last 3. Keep a little of the water, then drain.
+Cook the cabbage > cabbage, garlic > pan medium: Shred the cabbage and chop the garlic. Cook them in 1 tbsp oil with 3 tbsp water about 10 minutes, until soft.
+Mash and serve > pecorino > pot off: Mash the potatoes and beans with 1 tbsp olive oil and a little of the water. Top with the cabbage and grated pecorino.
+# flatbread-chickpea-spinach-yogurt
+= yogurt 60g
+Fry the chickpeas > chickpeas, cumin > pan medium: Dry the drained chickpeas. Fry them with the cumin in 1 tbsp oil about 5 minutes, crushing a few.
+Add the spinach > spinach > pan medium: Stir in the spinach about 2 minutes, until it goes soft. Add a pinch of salt.
+Warm the bread > flatbread > ~flat
+Top it > yogurt, tomato > plate: Spread the bread with the yogurt and top with the chickpeas and chopped tomato.
+# flatbread-courgette-ricotta-lemon
+= ricotta 80g, lemon 0.25, rocket 20g
+@H Fry the courgette > courgette, lemon > pan medium: Cut the courgette into thin ribbons. Fry in 1 tsp oil about 4 minutes, until soft. Add a little grated lemon zest and salt.
+@H Toast and top > flatbread, ricotta > pan medium: Toast the flatbread in a dry pan about 2 minutes per side, until crisp. Spread it with the ricotta and lay the courgette on top.
+@OA Prepare > courgette, lemon, flatbread, ricotta > board: Cut the courgette into thin ribbons and toss with 1 tsp oil, a little grated lemon zest and salt. Spread the flatbread with the ricotta and lay the courgette on top.
+@OA Bake > > oven 220/9: Put it on {tray}. Bake {t}, until the edges are crisp.
+Finish > rocket > plate: Top with the rocket.
+# lahmacun-style-beef-flatbread
+= onion 0.25, bell_pepper 0.25, tomato 0.5, minced_beef 100g, lemon 0.25
+Make the topping > tomato, bell_pepper, onion, minced_beef, smoked paprika > bowl: Chop the tomato, pepper and onion very finely and squeeze out the juice. Mix with the mince, paprika and a pinch of salt.
+@OA Bake > flatbread > oven 230/12: Spread the topping very thinly on the flatbread and put it on {tray}. Bake {t}, until the beef is brown all the way through with no pink.
+@H Cook > flatbread > pan medium: Fry the topping in 1 tsp oil about 8 minutes, until the beef is brown with no pink. Spread it on the flatbread and warm in a dry pan about 2 minutes, until crisp.
+Finish > parsley, lemon > plate: Add the parsley and a squeeze of lemon and roll it up.
+# pizza-tuna-onion-peppers
+= passata 80ml, bell_pepper 0.25, onion 0.25, olives 20g, tuna_tin 60g
+Prepare the dough > pizza_dough, passata > board: Let the dough come to room temperature. Stretch it into a thin round on baking paper and spread with the passata and a pinch of salt.
+Bake the base > bell_pepper, onion > oven 240/8: Add very thin slices of pepper and onion. Slide it onto a hot tray and bake {t}.
+Add the rest > tuna_tin, olives, oregano > oven 240/6: Add the drained tuna, olives and oregano. Bake {t}, until the edges are brown.
+# white-pizza-potato-broccoli
+= potato 100g, broccoli 80g, mozzarella 100g
+Boil the broccoli > broccoli > pot high: Boil the broccoli in small florets about 3 minutes. Drain well.
+Prepare > potato, garlic, rosemary, pizza_dough > board: Slice the potato as thin as paper and toss with 1 tbsp oil, the chopped garlic, rosemary and salt. Stretch the dough into a thin round on baking paper.
+Bake > > oven 230/14: Lay the potato and broccoli on the dough. Bake {t}, until the potato is soft.
+Add the cheese > mozzarella > oven 230/5: Add the torn mozzarella and bake {t}, until melted and golden.
+# tuna-fennel-orange-toast
+= orange 0.5, olives 20g
+Make the salad > fennel, orange, olives > bowl: Slice the fennel as thinly as you can. Toss with pieces of orange, chopped olives, 1 tsp olive oil and a pinch of salt.
+Toast the bread > bread > ~toast
+Top it > tuna_tin > plate: Put the drained tuna and the salad on the toast.
+# ricotta-spinach-gnudi
+= ricotta 120g, spinach 100g, eggs 0.5, flour 35g, parmesan 25g, passata 150ml
+Cook the spinach > spinach > pan medium: Cook the spinach with 1 tbsp water about 2 minutes. Cool it, squeeze it very dry and chop finely.
+Make the balls > ricotta, eggs, parmesan, flour > bowl: Mix the spinach with the ricotta, beaten egg, parmesan, flour and a pinch of salt. Roll small balls. If the mix is sticky, add a little more flour.
+Warm the sauce > passata > pan low: Simmer the passata with 1 tbsp oil and a pinch of salt about 10 minutes.
+Boil > > pot medium: Boil the balls gently about 5 minutes, until they float and are set all the way through. Lift them into the sauce.
+# bread-dumplings-mushroom-yogurt
+= bread 90g, eggs 0.5, milk 70ml, mushroom 130g, parsley 2 tbsp, yogurt 60g
+Soak the bread > bread, milk > bowl: Cut the bread into very small cubes. Warm the milk, pour it over and leave 10 minutes.
+Shape > eggs, parsley > bowl: Mix in the beaten egg, half the parsley and a pinch of salt. With wet hands, press into firm balls the size of a small egg.
+Cook > > pot low: Simmer the dumplings in salted water about 13 minutes, until firm and set all the way through.
+Fry the mushrooms > mushroom, onion > pan medium: Slice the mushrooms and onion. Fry them in 1 tbsp oil about 8 minutes, until golden.
+Finish > yogurt > pan off: Take the mushrooms off the heat, stir in the yogurt and the rest of the parsley and serve with the dumplings.
+# spinach-pancakes-ricotta-tomato
+= spinach 40g, flour 50g, milk 110ml, eggs 1, cherry_tomato 80g
+Make the batter > spinach, milk, eggs, flour > bowl: Chop the spinach as finely as you can. Whisk it with the milk, egg, flour and a pinch of salt until smooth. Leave 5 minutes.
+Cook > > pan medium: Fry thin pancakes in 1 tsp oil about 2 minutes per side, until the middle is set.
+Fill > ricotta, cherry_tomato > plate: Fill with the ricotta and halved tomatoes and fold.
+# savoury-pancakes-mushroom-spinach-egg
+= flour 40g, milk 90ml, spinach 50g, hard_cheese 25g
+Make the pancakes > flour, milk, eggs > bowl: Whisk the flour and milk with one egg per 2 people and a pinch of salt. Leave 10 minutes. Keep the other eggs.
+Cook the pancakes > > pan medium: Fry thin pancakes in 1 tsp oil about 2 minutes per side, until the middle is set. Put them on a plate.
+Fry the vegetables > mushroom, spinach > pan medium: Slice the mushrooms and fry them in 1 tsp oil about 7 minutes. Add the spinach for 1 minute and lift them out.
+Scramble the eggs > > pan low: Scramble the other eggs about 3 minutes, until fully set.
+Fill > hard_cheese > pan low: Fill the pancakes with the vegetables, eggs and grated cheese, fold and warm about 2 minutes.
+# smoky-aubergine-lentil-stew
+= lentils 50g, yogurt 40g
+Cook the aubergine > aubergine > pan medium: Prick the aubergine all over. Cook it whole in a dry, covered pan about 18 minutes, turning, until black outside and soft inside. Peel and chop it.
+Fry the base > onion, bell_pepper, smoked paprika > pot medium: Chop the onion and pepper. Fry them with the paprika in 1 tbsp oil about 8 minutes.
+Simmer > lentils, chopped_tomatoes > pot low: Add the rinsed lentils, tomatoes, a pinch of salt and 200 ml water per person. Simmer about 22 minutes (check the packet, times vary), until tender.
+Finish > yogurt > bowl: Stir in the aubergine and top with the yogurt.
+# smoky-fish-potato-pepper-stew
+Fry the base > bell_pepper, onion, smoked paprika > pot medium: Slice the pepper and onion. Fry them with the paprika in 1 tbsp oil about 8 minutes, until soft.
+Simmer > potato, tomato > pot low: Add the potato in 1.5 cm cubes, the chopped tomato, a pinch of salt and water to just cover. Simmer about 17 minutes, until the potato is soft.
+Add the fish > white_fish > pot low: Add the fish in big pieces and cook about 6 minutes, until it flakes easily with a fork.
+# smoky-corn-chicken-chowder
+= chicken_breast 110g, potato 130g, carrot 0.5, sweetcorn 70g
+Cook the leek > leek, smoked paprika > pot medium: Slice the leek and wash it well. Fry it with the paprika in 1 tbsp oil about 5 minutes.
+Simmer > potato, carrot > pot medium: Add the diced potato and carrot, a pinch of salt and water to just cover. Simmer about 12 minutes.
+Add the chicken > chicken_breast > pot low: Dice the chicken and add it. Cook about 8 minutes, until white all the way through.
+Finish > sweetcorn, milk > pot low: Stir in the drained corn and the milk and warm gently about 3 minutes, without boiling.
+# festive-beef-roast-veg-mustard
+= yogurt 50g, broccoli 120g
+Roast the vegetables > carrot, potato, thyme > oven 210/18: Cut the carrot and potato into 3 cm chunks. Toss with the thyme, 1 tbsp oil and salt and spread on {tray}. Roast {t}.
+Brown the beef > beef_steak > pan high: Rub the beef with 1 tsp oil and salt and brown it about 2 minutes per side.
+Roast together > > oven 210/20: Lay the beef next to the vegetables. Roast {t}, until the vegetables are soft and the beef is cooked through with no pink inside. A thick piece can need longer.
+Boil the broccoli > broccoli > pot medium: Boil the broccoli in florets about 5 minutes, until just tender. Drain.
+Serve > yogurt, mustard > bowl: Mix the mustard into the yogurt. Leave the beef 5 minutes, slice it and serve with the vegetables.
+# festive-baked-fish-tomato-herb
+= breadcrumbs 15g, parsley 2 tbsp, olives 20g, lemon 0.25
+Start the vegetables > potato, fennel > oven 200/30: Slice the potato and fennel 4 mm thin. Toss with 1 tbsp oil and salt and spread in {dish}. Bake {t}, until almost soft.
+Mix the crumbs > breadcrumbs, parsley, lemon > bowl: Mix the breadcrumbs with the chopped parsley, a little grated lemon zest and 1 tbsp oil.
+Add the fish > white_fish, olives > oven 200/15: Lay the fish on top with the olives and press on the crumbs. Bake {t}, until golden and the fish flakes easily with a fork.
+# festive-mushroom-chestnut-risotto
+= rice 80g, stock 0.75 cube, pumpkin 100g, mushroom 80g
+Fry the vegetables > mushroom, pumpkin > pan medium: Slice the mushrooms and cut the pumpkin into 1 cm cubes. Fry them in 1 tbsp oil about 10 minutes, until golden. Put half on a plate.
+Start the rice > onion, rice > pan medium: Add the finely chopped onion for 3 minutes, then the rice for 1 minute.
+Add the stock > stock > pan medium: Dissolve the stock in 400 ml hot water per person. Add it a ladle at a time, stirring, about 18 minutes, until the rice is tender.
+Finish > chestnuts, parmesan > pan off: Stir in the rest of the vegetables, the crumbled cooked chestnuts and the parmesan.
+# crunchy-cabbage-apple-chicken-slaw
+= apple 0.5, carrot 0.5, yogurt 60g
+Fry the chicken > chicken_breast > pan medium: Fry the chicken in 1 tsp oil about 7 minutes per side, until golden and white all the way through. Cool a little and slice.
+Make the dressing > yogurt, mustard > bowl: Mix the yogurt, mustard, 1 tbsp olive oil and a pinch of salt.
+Mix the slaw > cabbage, carrot, apple > bowl: Shred the cabbage finely, grate the carrot and slice the apple thinly. Toss them in the dressing.
+Finish > pumpkin seeds > plate: Top with the chicken and seeds.
+# cold-cucumber-yogurt-soup-chickpeas
+= cucumber 1, yogurt 180g, garlic 0.5 clove, lemon 0.25, chickpeas 100g
+@OA Roast the chickpeas > chickpeas > oven 210/25: Dry the drained chickpeas very well. Toss with 1 tbsp oil and salt and spread on {tray}. Cook {t}, until crunchy.
+@H Fry the chickpeas > chickpeas > pan medium: Dry the drained chickpeas very well. Fry in 1 tbsp oil about 14 minutes, shaking the pan, until crunchy. Add salt.
+Make the soup > cucumber, yogurt, garlic, lemon, mint > bowl: Grate the cucumber finely with its juice. Mix with the yogurt, crushed garlic, lemon juice, mint, a pinch of salt and a little cold water. Chill it if you have time.
+Serve > > bowl: Serve cold with the chickpeas on top.
+# cold-lentil-tomato-cucumber-tuna
+= lentils 70g, cucumber 0.25, parsley 2 tbsp
+Cook the lentils > lentils > pot low: Rinse the lentils. Simmer them in plenty of water about 20 minutes (check the packet, times vary), until tender. Drain and cool under cold water.
+Mix > tuna_tin, cucumber, cherry_tomato, parsley, lemon > bowl: Toss with the drained tuna, diced cucumber, halved tomatoes, parsley, lemon juice, 1 tbsp olive oil and a pinch of salt.
+# baked-apples-oats-yogurt
+= oats 25g, honey 2 tsp
+Fill the apple > apple, oats, honey, cinnamon, walnuts > board: Cut the core out of the apple. Mix the oats, honey, cinnamon and chopped walnuts and press them into the hole.
+@OA Bake > > oven 180/30: Stand the apple in {dish} with 2 tbsp water. Bake {t}, until soft when you push in a knife.
+@M Cook > > microwave high: Stand the apple in a deep bowl with 2 tbsp water. Cover and cook about 4 minutes, until soft when you push in a knife. Leave it 2 minutes.
+Serve > greek_yogurt > plate: Serve with the yogurt.
+# warm-orange-strawberry-ricotta
+= honey 2 tsp, ricotta 120g
+Warm the fruit > orange, honey > pan low: Peel the orange and cut it into pieces. Warm them with the honey about 3 minutes.
+Add the strawberries > strawberries > pan off: Stir in the halved strawberries and take it off the heat.
+Serve > ricotta > bowl: Spoon the fruit over the ricotta.
+# sweet-couscous-apple-yogurt-breakfast
+= couscous 50g, apple 0.5, orange 0.5, honey 2 tsp
+Make the couscous > couscous, cinnamon > ~couscous Stir in the cinnamon.
+Add the fruit > apple, honey > bowl: Stir in the grated apple and the honey.
+Top it > orange, yogurt > bowl: Top with pieces of orange and the yogurt.

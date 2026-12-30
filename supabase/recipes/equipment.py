@@ -26,7 +26,7 @@ SPUD_HOB = L("jacket-potato-lentil-tomato baked-potato-steamed-egg-spinach")
 # Of the oven lists above, those that also need the stovetop for a part.
 ALSO_HOB = set(L("greek-spanakopita-tart torta-salata-spinaci quiche-lorraine pastry-mushroom-leek-tart white-pizza-potato-broccoli scamorza-mushroom-potato-bake festive-beef-roast-veg-mustard pork-cabbage-apple-roast mexican-chicken-enchiladas caribbean-jerk-chicken greek-pastitsio-quick parmigiana-melanzane cavolfiore-gratinato bacalhau-style-fish-potato shepherds-pie leek-gratin-ham cauliflower-cheese burger-bowl-wedges baked-fennel-parmesan salmon-en-croute pork-apples-mustard pesto-salmon-green-beans argentinian-beef-empanadas smoky-pork-paprika-potatoes festive-chicken-red-cabbage-apple festive-stuffed-pumpkin argentinian-chicken-chimichurri-veg stuffed-peppers-rice-turkey lentils-roast-fennel-orange pastry-salmon-spinach-parcels endive-ham-gratin turkish-imam-bayildi frittata-peppers-potatoes-oven papillote-salmon-leek-carrot japanese-miso-salmon-greens"))
 # Boiling water for couscous: any stovetop or microwave.
-WATER = set(L("fish-orange-fennel-olives cauliflower-chickpea-tray pollo-finocchio-arancia couscous-roast-veg-feta white-fish-provencal"))
+WATER = set(L("thai-tofu-skewers-peanut salmon-courgette-skewers fish-orange-fennel-olives cauliflower-chickpea-tray pollo-finocchio-arancia couscous-roast-veg-feta white-fish-provencal"))
 # Can't be made well by mashing, grating or chopping by hand.
 BLENDER = set(L("gazpacho peruvian-aji-de-gallina"))
 # Under a grill, on a ridged pan or on skewers: a pan, the oven or the air fryer all work.
