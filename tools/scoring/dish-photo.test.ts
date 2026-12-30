@@ -53,9 +53,10 @@ ok(one("Toast with ricotta and pear", "toast", "Bread ; Ricotta ; Pear") !== "to
 // Rather none than a wrong one.
 for (const [t, k, w, why] of [
   
-  ["Hard-boiled eggs with taralli", "eggs", "Eggs ; Taralli", "fried eggs"], ["Prawn omelette with rocket", "omelette", "Prawns ; Eggs ; Rocket", "no rocket to be seen"], ["Fish fingers with peas", "fish_plate", "Fish fingers ; Peas", "a plain fillet"], ["Vegetable lasagne", "pasta_bake", "Lasagne sheets ; Courgette ; Milk", "penne, not sheets"], ["Wrap with falafel", "wrap", "Piadina ; Falafel", "loose chickpeas aren't falafel"], ["Grilled chicken breast with salad", "meat_plate", "Chicken breast ; Salad", "roast thighs without a leaf"], ["Beef and vegetable soup", "soup", "Beef ; Vegetable stock", "only beef"],
+  ["Hard-boiled eggs with taralli", "eggs", "Eggs ; Taralli", "fried eggs"], ["Fish fingers with peas", "fish_plate", "Fish fingers ; Peas", "a plain fillet"], ["Vegetable lasagne", "pasta_bake", "Lasagne sheets ; Courgette ; Milk", "penne, not sheets"], ["Wrap with falafel", "wrap", "Piadina ; Falafel", "loose chickpeas aren't falafel"], ["Grilled chicken breast with salad", "meat_plate", "Chicken breast ; Salad", "roast thighs without a leaf"], ["Beef and vegetable soup", "soup", "Beef ; Vegetable stock", "only beef"],
   ["Tuna and taralli bites", "salad", "Tuna ; Taralli", "nothing like it"], ["Chicken and broccoli stir-fry", "stir_fry", "Chicken breast ; Broccoli", "broccoli alone isn't it"],
 ]) { const p = one(t, k, w); ok(p === null || t.startsWith("Chicken and broccoli") && sees(p).some((f) => f.startsWith("chicken")), `${t}: ${p} (${why})`); }
+{ const p = one("Prawn omelette with rocket", "omelette", "Prawns ; Eggs ; Rocket"); ok(p === "need_omelette_eggs_leaves_prawns", `Prawn omelette with rocket: ${p} (its own photo, 30 Dec)`); }
 
 // Never a meat, fish or egg that isn't in the dish: every recipe without them, with another name, against the whole gallery.
 const ANIMAL = /eggs|chicken|turkey|pork|veal|beef|burger|meatballs|lamb|rabbit|sausage|frankfurter|skewers|ham|prosciutto|speck|pancetta|bresaola|salami|mortadella|fish|salmon|tuna|prawns|surimi|squid|cuttlefish|octopus|mussels|clams|anchovies/;

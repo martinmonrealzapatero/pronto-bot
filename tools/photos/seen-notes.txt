@@ -1096,3 +1096,63 @@ need_wrap_bell_pepper_chicken_rice | form=wrap see=chicken_breast,bell_pepper,ri
 need_bowl_chicken_rice_tomato | form=bowl see=chicken_breast,rice,cherry_tomato
 need_bowl_chicken_greens_rice | form=bowl see=chicken_breast,spinach,rice
 need_plate_chicken_melted_tomato | form=plate see=cherry_tomato,mozzarella,chicken_breast
+need_omelette_bacon_eggs_leaves | form=omelette see=speck,salad_leaves,eggs
+need_pasta_short_red_cheese_leaves_pasta | short red form=pasta see=dry_pasta,salad_leaves,hard_cheese
+need_stir_fry_bell_pepper_chicken_rice | form=stir_fry see=chicken_breast,bell_pepper,rice
+need_stir_fry_chicken_greens | form=stir_fry see=chicken_breast,spinach
+need_bowl_chicken_chickpeas | form=bowl see=chicken_breast,chickpeas
+need_bowl_chickpeas_greens_rice | form=bowl see=chickpeas,spinach,rice
+need_bowl_bell_pepper_chickpeas_rice | form=bowl see=chickpeas,rice,bell_pepper
+need_plate_chicken_greens_melted | form=plate see=spinach,mozzarella,chicken_breast
+need_plate_chicken_rice_yogurt | form=plate see=yogurt,chicken_breast,rice
+need_plate_bell_pepper_chicken_tomato | form=plate see=chicken_breast,bell_pepper,cherry_tomato
+need_curry_chicken_rice | form=curry see=chicken_breast,rice
+need_curry_greens_potato | form=curry see=potato,spinach
+need_curry_bell_pepper_chickpeas | form=curry see=chickpeas,bell_pepper
+need_eggs_sauce_bell_pepper_eggs_tomato | form=eggs_sauce see=eggs,bell_pepper,cherry_tomato
+need_scramble_bell_pepper_eggs_tomato | form=scramble see=eggs,cherry_tomato,bell_pepper
+need_fried_egg_eggs_yogurt | form=fried_egg see=eggs,yogurt
+need_frittata_bell_pepper_eggs_potato | form=frittata see=potato,eggs,bell_pepper
+need_frittata_courgette_eggs_melted | form=frittata see=courgette,mozzarella,eggs
+need_frittata_bell_pepper_eggs_tomato | form=frittata see=cherry_tomato,eggs,bell_pepper
+need_hash_bell_pepper_eggs_potato | form=hash see=potato,eggs,bell_pepper
+need_hash_chicken_potato | form=hash see=chicken_breast,potato
+need_pasta_short_plain_courgette_melted_pasta | short plain form=pasta see=dry_pasta,courgette,mozzarella
+need_pasta_short_plain_greens_pasta_tomato | short plain form=pasta see=dry_pasta,spinach,cherry_tomato
+need_pasta_short_plain_bell_pepper_chicken_pasta | short plain form=pasta see=dry_pasta,bell_pepper,chicken_breast
+need_pasta_short_white_chicken_greens_pasta | short white form=pasta see=dry_pasta,chicken_breast,spinach
+need_pasta_short_plain_chickpeas_pasta_tomato | short plain form=pasta see=dry_pasta,chickpeas,cherry_tomato
+need_pasta_bake_plain_melted_pasta_tomato | plain form=pasta_bake see=dry_pasta,mozzarella,cherry_tomato
+need_pasta_short_plain_salad_bell_pepper_chickpeas_leaves_pasta | short plain salad form=pasta see=dry_pasta,salad_leaves,chickpeas,bell_pepper
+need_risotto_courgette_rice | form=risotto see=rice,courgette
+need_risotto_melted_rice_tomato | form=risotto see=cherry_tomato,mozzarella,rice
+need_risotto_chicken_greens_rice | form=risotto see=chicken_breast,rice,spinach
+need_rice_eggs_rice | form=rice see=eggs,rice
+need_rice_bell_pepper_eggs_rice | form=rice see=eggs,rice,bell_pepper
+need_rice_bell_pepper_courgette_rice | form=rice see=rice,courgette,bell_pepper
+need_rice_greens_rice | form=rice see=spinach,rice
+need_rice_chicken_rice_tomato | form=rice see=chicken_breast,cherry_tomato,rice
+need_stew_bell_pepper_chickpeas | red form=stew see=chickpeas,bell_pepper
+need_stew_chicken_potato | form=stew see=chicken_breast,potato
+need_stew_bell_pepper_courgette | red form=stew see=courgette,bell_pepper
+need_soup_courgette_potato | form=soup see=courgette,potato
+need_soup_bell_pepper_tomato | form=soup see=bell_pepper,cherry_tomato
+need_soup_greens_potato | form=soup see=potato,spinach
+need_salad_bell_pepper_chickpeas_leaves | form=salad see=chickpeas,salad_leaves,bell_pepper
+need_salad_chickpeas_leaves_tomato | form=salad see=chickpeas,cherry_tomato,salad_leaves
+need_salad_chickpeas_greens_leaves_melted | form=salad see=chickpeas,salad_leaves,spinach,mozzarella
+need_salad_greens_leaves_melted_tomato | form=salad see=salad_leaves,spinach,cherry_tomato,mozzarella
+need_salad_chicken_greens_leaves | form=salad see=chicken_breast,salad_leaves,spinach
+need_salad_eggs_leaves_potato_yogurt | form=salad see=potato,salad_leaves,yogurt,eggs
+need_salad_courgette_leaves | form=salad see=courgette,salad_leaves
+need_salad_bell_pepper_chickpeas_leaves_rice | form=salad see=rice,salad_leaves,chickpeas,bell_pepper
+need_stuffed_courgette_rice_tomato | form=stuffed see=courgette,rice,cherry_tomato
+need_stuffed_bell_pepper_melted_rice | form=stuffed see=bell_pepper,rice,mozzarella
+need_stuffed_bell_pepper_chicken_rice | form=stuffed see=bell_pepper,chicken_breast,rice
+need_jacket_greens_melted_potato | form=jacket see=potato,spinach,mozzarella
+need_jacket_chickpeas_potato_yogurt | form=jacket see=potato,chickpeas,yogurt
+need_gratin_courgette_melted | form=gratin see=courgette,mozzarella
+need_patties_courgette_yogurt | form=patties see=courgette,yogurt
+need_patties_chickpeas_yogurt | form=patties see=chickpeas,yogurt
+need_patties_greens_potato | form=patties see=potato,spinach
+need_omelette_eggs_leaves_prawns | form=omelette see=prawns,salad_leaves,eggs
