@@ -22,6 +22,8 @@ create table if not exists public.night_dishes (
   dish jsonb not null, -- the dish itself: never who it was made for or what they typed
   done boolean not null default false
 );
+-- Off until everyone in the pilot has been told (the privacy notice promises that): then Claude gets no orders and no AI dish is kept.
+alter table public.settings add column if not exists night_claude boolean not null default false;
 alter table public.prepared_dishes enable row level security; -- no policies: only the server reads them
 alter table public.night_orders enable row level security;
 alter table public.night_dishes enable row level security;

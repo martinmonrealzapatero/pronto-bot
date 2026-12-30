@@ -1,5 +1,5 @@
 // Finished dishes first, and the night run (Martin, 30 Dec 2026).
-import { assertEquals } from "jsr:@std/assert";
+import { assertEquals } from "jsr:@std/assert@1.0.13";
 import { fitsWish, usable, type Wish } from "../_shared/wish.ts";
 import { freePhotos, ideaOk, keepDish, readIdea, sameFoods, toWrite } from "../_shared/night.ts";
 

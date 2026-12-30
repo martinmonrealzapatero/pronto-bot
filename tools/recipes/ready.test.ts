@@ -9,7 +9,7 @@ const ok = (c: boolean, what: string, more: unknown = "") => { if (!c) failed++;
 const root = new URL("../../supabase/recipes/", import.meta.url);
 const read = (f: string) => JSON.parse(readFileSync(new URL(f, root), "utf8"));
 const full = read("full.json");
-const recipes: BaseRecipe[] = readdirSync(new URL("batches/", root)).filter((f) => f.endsWith(".json")).flatMap((f) => read(`batches/${f}`).recipes).concat(read("new/16.json").recipes);
+const recipes: BaseRecipe[] = readdirSync(new URL("batches/", root)).filter((f) => f.endsWith(".json")).flatMap((f) => read(`batches/${f}`).recipes).concat(readdirSync(new URL("new/", root)).filter((f) => f.endsWith(".json")).flatMap((f) => read(`new/${f}`).recipes));
 const by = (id: string) => recipes.find((r) => r.id === id)!;
 // The same wording checks as writeRecipe in meals.ts, read from there so they can't drift apart.
 const src = readFileSync(new URL("../../supabase/functions/_shared/meals.ts", import.meta.url), "utf8");

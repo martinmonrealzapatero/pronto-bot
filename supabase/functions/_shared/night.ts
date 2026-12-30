@@ -57,6 +57,9 @@ export function freePhotos(keys: Set<string>, taken: Set<string>, soon: Set<stri
     .slice(0, 12).map(([key, p]) => ({ key, form: p.form, see: p.see, ...(p.shape ? { shape: p.shape } : {}), ...(p.sauce ? { sauce: p.sauce } : {}) }));
 }
 
+// Off until everyone has been told, as the privacy notice promises (settings.night_claude): the lists from the cookbook go on.
+const claudeOn = async () => !!(await sql`select night_claude as on from settings limit 1`.catch(() => [] as any[]))[0]?.on;
+
 const look = (p: any, mood: Mood): Promise<NightKitchen | null> => {
   let k: NightKitchen | null = null;
   return sendIdeas(p, "dinner", { mood, ...(mood === "quick" ? { minutes: quickMinutes(p.weekday_cook_minutes ?? 30) } : {}), night: (x) => { k = x; return Promise.resolve(); } }).then(() => k);
@@ -85,7 +88,7 @@ export async function prepareOne(p: any, day: string): Promise<{ ready: number; 
   await sql`delete from night_orders where participant_id = ${p.id}`;
   for (const r of rows) await sql`insert into prepared_dishes ${sql({ participant_id: p.id, for_day: day, ...r })} on conflict do nothing`;
   let ordered = 0;
-  if (k) {
+  if (k && await claudeOn()) {
     const keys = keysOf(k), real = k.safe.filter((i) => !i.is_staple && !["drink"].includes(i.food_group) && foodKeys(i.name, i.food_group).some((f) => !BASICS.has(f)));
     const write = toWrite(missing, real.length);
     ordered = write.quick + write.light + write.anything;
@@ -143,6 +146,10 @@ export function keepDish(o: any, names: Map<string, { name: string; food_group: 
 }
 
 export async function collectDay(): Promise<number> {
+  await sql`delete from night_dishes where day < current_date - 14`;
+  await sql`delete from night_orders where for_day < current_date - 2`;
+  await sql`delete from prepared_dishes where for_day < current_date - 2`;
+  if (!await claudeOn()) return 0;
   const book = await sql`select id, title, kind, foods, extras from recipes`;
   const waiting = await sql`select dish from night_dishes where day > current_date - 7`;
   const titles = new Map(book.map((r) => [String(r.id), String(r.title)]));
@@ -159,9 +166,6 @@ export async function collectDay(): Promise<number> {
     await sql`insert into night_dishes (dish) values (${sql.json(d as any)})`;
     n++;
   }
-  await sql`delete from night_dishes where day < current_date - 14`;
-  await sql`delete from night_orders where for_day < current_date - 2`;
-  await sql`delete from prepared_dishes where for_day < current_date - 2`;
   return n;
 }
 

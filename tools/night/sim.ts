@@ -22,7 +22,7 @@ const NAMES: Record<string, string> = { hard_cheese: "Cheddar", white_fish: "Cod
 const nameOf = (k: string) => [NAMES[k], foodLabel(k).split(/ \/ | or /)[0], k.replace(/_/g, " ")].find((n) => n && foodKeys(n, groupOf(k)).includes(k)) ?? (console.log("no name for", k), k);
 
 if (phase === "setup") {
-  await sql`delete from participants`; await sql`delete from auth_deletions`; await sql`delete from night_dishes`; await sql`delete from llm_calls`; await sql`update settings set paused = false`;
+  await sql`delete from participants`; await sql`delete from auth_deletions`; await sql`delete from night_dishes`; await sql`delete from llm_calls`; await sql`update settings set paused = false, night_claude = true`;
   for (const [i, k] of KITCHENS.entries()) {
     const assessment = { cuisines: k.loves, goals: k.goals ?? [], tools: k.tools, basics: ["olive_oil", "salt_pepper", ...k.basics.split(" ").filter((b) => ["garlic", "onions", "rice", "pasta", "lemons", "eggs", "flour", "passata", "spices", "chilli_flakes"].includes(b))], feel: 3 };
     const [p] = await sql`insert into participants (code, telegram_chat_id, telegram_user_id, status, time_zone, meal_slots, weekday_cook_minutes, approved_at, last_seen_at, auth_user_id, assessment, is_test)

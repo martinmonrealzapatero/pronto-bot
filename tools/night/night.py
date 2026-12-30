@@ -18,6 +18,7 @@ for l in open(f"{ROOT}/tools/night/dishes/{NAME}.txt"):
     elif l.strip() and not l.startswith("//"): blocks[-1][1].append(l.strip())
 seen = open(ROOT + "/supabase/functions/_shared/photo-seen.ts").read()
 HIDDEN = set("garlic onion soy_sauce vinegar sugar honey flour butter lemon mustard mayonnaise milk white_wine tomato_paste breadcrumbs parsley basil cream stock".split())  # as in tools/photos/build_seen.py
+taken = {r["photo_key"] for d in ("batches", "new") for f in os.listdir(f"{R}/{d}") if f.endswith(".json") and f != NAME + ".json" for r in json.load(open(f"{R}/{d}/{f}"))["recipes"]}
 def run(*a): p = subprocess.run([sys.executable, "-I", *a], capture_output=True, text=True, cwd=ROOT); return p.returncode, (p.stdout + p.stderr).strip()
 def dish(line):
     i, t, c, k, te, m, mo, fo, ex, di, to, ph = [x.strip() for x in line.split("|", 11)]
@@ -25,7 +26,7 @@ def dish(line):
     if own:
         # A photo we already have: it shows exactly this dish's foods (described by eye in photo-seen.ts), and no other dish has it.
         hit = re.search(rf"\n  {re.escape(ph)}: (\{{.*\}}),\n", seen)
-        if not hit or '"extra": true' not in hit[1]: raise ValueError(f"no free photo {ph}")
+        if not hit or '"extra": true' not in hit[1] or ph in taken: raise ValueError(f"no free photo {ph}")
         v = json.loads(hit[1]); sauce = {"passata", "chopped_tomatoes"} if v.get("sauce") == "red" or v["form"] == "curry" else set()  # tomato in the sauce isn't seen as a food
         shown, mine = set(v["see"]) - HIDDEN - sauce, set(fo.split()) - HIDDEN - sauce
         if shown != mine: raise ValueError(f"photo {ph} shows {sorted(shown)}, the dish has {sorted(mine)}")
@@ -63,6 +64,6 @@ if bad or not recs:
 mig = f"{datetime.datetime.now(datetime.timezone.utc):%Y%m%d%H%M%S}_night_{NAME}.sql"
 code, out = run(R + "/gen_sql.py", f"{ROOT}/supabase/migrations/{mig}", "--new", f"--only={NAME}"); print(out)
 if code: sys.exit(1)
-open(ROOT + "/.github/deploy-migration.txt", "w").write(mig + "\n")
+open(ROOT + "/.github/deploy-migration.txt", "a").write(mig + "\n")  # each file runs once (tools/deploy/db_changes.py)
 json.dump(looks, open("/tmp/night-photos.json", "w"), ensure_ascii=False)
 print(len(recs), "dishes ready,", len(recs) - len(looks), "with a photo we already have,", len(looks), "for ChatGPT")
