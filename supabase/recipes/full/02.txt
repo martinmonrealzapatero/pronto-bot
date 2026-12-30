@@ -1,0 +1,302 @@
+# mexican-chicken-tacos
+= flatbread 2, chopped_tomatoes 150g
+Cook the chicken > chicken_breast > pot medium: Put the chicken in simmering salted water and cook about 14 minutes, until white all the way through. Lift it out and pull it apart with two forks.
+Make the sauce > onion, chopped_tomatoes, chipotle > pan medium: Slice the onion and fry it in 1 tbsp oil about 5 minutes. Add the tomatoes and chipotle and cook about 5 minutes, until thick. Stir in the chicken.
+Warm the bread > flatbread > ~flat
+Fill > avocado, lime > board: Fill the flatbreads with the chicken and sliced avocado. Squeeze over the lime.
+# mexican-beef-chili
+Fry the onion > onion, garlic > pot medium: Chop the onion and garlic. Fry them in 1 tbsp oil about 5 minutes, until soft.
+Brown the mince > minced_beef, chilli powder, cumin > pot high: Add the mince and spices. Break it up and fry about 6 minutes, until brown with no pink.
+Simmer > chopped_tomatoes, beans > pot low: Add the tomatoes, the drained beans and 50 ml water per person. Simmer about 25 minutes, stirring now and then, until thick.
+Cook the rice > rice > ~rice Serve it with the chili.
+# mexican-huevos-rancheros
+= flatbread 1, beans 100g
+Make the salsa > onion, chopped_tomatoes, chilli > pan medium: Chop the onion and fry it in 1 tsp oil for 3 minutes. Add the tomatoes and chilli and cook about 8 minutes, until thick.
+Warm beans and bread > beans, flatbread > pot low: Warm the drained beans about 4 minutes. || ~flat
+Fry the eggs > eggs > pan medium: Fry the eggs in 1 tsp oil about 4 minutes with a lid on, until the whites and yolks are fully set.
+Serve > > plate: Put the beans on the flatbread, then the eggs, then the salsa.
+# mexican-bean-quesadilla
+= bell_pepper 0.25
+Mash the beans > beans, chilli > bowl: Drain the beans and mash them roughly with the chilli and a pinch of salt.
+Fill the flatbread > flatbread, hard_cheese, bell_pepper > board: Spread the beans over half of the flatbread. Add the grated cheese and thin slices of pepper, then fold it over.
+Toast it > > pan medium: Toast in a dry pan about 3 minutes per side, pressing gently, until crisp and the cheese has melted. Cut into wedges.
+# mexican-guacamole-bowl
+= onion 0.25, avocado 1
+Cook the rice > rice > ~rice
+@H Warm the beans > beans > pot low: Drain the beans and warm them with 2 tbsp water about 4 minutes.
+@M Warm the beans > beans > microwave high: Drain the beans and warm them in a covered bowl about 1 minute.
+Make the guacamole > avocado, onion, tomato, lemon, lime, coriander > bowl: Mash the avocado with the lemon and lime juice and a pinch of salt. Chop the onion, tomato and coriander finely and stir them in.
+Serve > > bowl: Put the rice and beans in a bowl with the guacamole on top.
+# mexican-prawn-tacos
+= flatbread 2, yogurt 50g, cabbage 80g
+Make the slaw > cabbage, lemon > bowl: Shred the cabbage very finely. Mix with half the lemon juice and a pinch of salt.
+Make the sauce > yogurt > bowl: Stir the rest of the lemon juice into the yogurt.
+Fry the prawns > prawns, garlic, chilli > pan high: Chop the garlic. Fry the prawns with the garlic and chilli in 1 tbsp oil about 3 minutes, until pink and firm all the way through.
+Warm and fill > flatbread > ~flat Fill it with the slaw, prawns and yogurt sauce.
+# mexican-sopa-de-tortilla
+= flatbread 0.5
+Fry the onion > onion, garlic, chilli > pot medium: Chop the onion and garlic. Fry them with the chilli in 1 tbsp oil about 5 minutes, until soft.
+Simmer the soup > chopped_tomatoes, stock > pot low: Add the tomatoes, the stock and 300 ml water per person. Simmer about 10 minutes, then mash or blend it until fairly smooth.
+Crisp the strips > flatbread > pan medium: Cut the flatbread into thin strips. Fry them in 1 tbsp oil about 3 minutes, until golden and crisp.
+Serve > avocado > bowl: Pour the soup into a bowl and top with the strips and diced avocado.
+# mexican-fajitas-beef
+= flatbread 2
+Slice everything > beef_steak, bell_pepper, onion, paprika, cumin > board: Slice the beef, pepper and onion into strips. Rub the beef with the spices and a pinch of salt.
+Fry the beef > > pan high: Fry the beef in 1 tbsp very hot oil about 4 minutes, until cooked through with no pink. Put it on a plate.
+Fry the vegetables > > pan high: Fry the pepper and onion about 6 minutes, until soft and browned at the edges. Return the beef for 1 minute.
+Warm and fill > flatbread, lime > ~flat Fill it with the beef and vegetables and squeeze over the lime.
+# mexican-elote-salad
+= sweetcorn 160g, onion 0.25
+Brown the corn > sweetcorn > pan high: Drain the corn and dry it well. Fry it in 1 tsp oil about 5 minutes, stirring now and then, until browned in places.
+Make the dressing > yogurt, lemon, chilli, onion > bowl: Mix the yogurt, lemon juice, chilli and very finely chopped onion.
+Mix > feta > bowl: Stir the warm corn into the dressing and crumble the feta on top.
+# mexican-chicken-enchiladas
+= flatbread 2, hard_cheese 50g, passata 150ml
+Cook the chicken > chicken_breast > pot medium: Cook the chicken in simmering salted water about 14 minutes, until white all the way through. Pull it apart with two forks.
+Make the filling > onion, cumin, chilli, passata > pan medium: Slice the onion and fry it with the spices in 1 tbsp oil about 5 minutes. Stir in half the passata and the chicken.
+Roll them up > flatbread, hard_cheese > board: Fill the flatbreads and roll them up. Lay them side by side in {dish}, then cover with the rest of the passata and the grated cheese.
+Bake > > oven 200/20: Bake {t}, until bubbling and golden.
+# peruvian-lomo-saltado
+= potato 150g, tomato 1, vinegar 1 tsp
+Cook the rice > rice > ~rice
+Fry the chips > potato > pan medium: Cut the potato into thin chips and dry them well. Fry in 3 tbsp oil about 15 minutes, turning, until golden, crisp and tender. Put them on kitchen paper.
+Fry the beef > beef_steak > pan high: Slice the beef into strips. Fry in 1 tbsp very hot oil about 4 minutes, until cooked through with no pink.
+Add the vegetables > onion, tomato, soy_sauce, vinegar > pan high: Add the onion and tomato in wedges for 2 minutes, then the soy sauce and vinegar for 1 minute.
+Serve > > plate: Toss in the chips and serve with the rice.
+# caribbean-jerk-chicken
+= rice 60g, beans 80g, chilli 1 pinch
+Rub the chicken > chicken_thighs, garlic, onion, lemon, allspice, chilli, thyme > board: Chop the garlic and onion finely. Mix them with the lemon juice, spices, 1 tbsp oil and a pinch of salt, and rub it all over the chicken.
+Roast > > oven 210/38: Put the chicken on {tray}. Roast {t}, until dark at the edges with no pink near the bone.
+Cook rice and beans > rice, beans > ~rice Stir in the drained beans for the last 3 minutes, then serve with the chicken.
+# brazilian-feijoada-light
+= beans 180g, orange 0.5, garlic 2 cloves
+Brown the sausage > sausage > pot medium: Slice the sausage and fry it about 8 minutes, until browned and no pink is left inside.
+Fry the onion > onion, garlic > pot medium: Chop the onion and garlic. Add them and fry about 5 minutes, until soft.
+Simmer > beans, bay leaves > pot low: Add the beans with their liquid, the bay leaf and 80 ml water per person. Simmer about 25 minutes, until thick.
+Cook the rice > rice, orange > ~rice Serve with the beans and slices of orange.
+# argentinian-steak-chimichurri
+= potato 250g, parsley 3 tbsp
+@H Boil the potatoes > potato > ~potato
+@H Crisp the potatoes > > pan medium: Crush each piece lightly with a fork. Fry in 1 tbsp oil about 8 minutes, until golden.
+@OA Roast the potatoes > potato > oven 210/28: Cut the potatoes into 2 cm chunks, toss with 1 tbsp oil and salt and spread on {tray}. Cook {t}, until golden and a knife slides in easily.
+Make the chimichurri > parsley, garlic, vinegar, oregano, chilli > bowl: Chop the parsley and garlic finely. Mix with the vinegar, oregano, chilli and 2 tbsp oil.
+@H Fry the steak > beef_steak > pan high: Fry the steak in a hot pan with 1 tsp oil about 5 minutes per side, until cooked through with no pink inside.
+@OA Cook the steak > beef_steak > oven 210/14: Rub the steak with oil and salt and lay it next to the potatoes for the end. Cook {t}, until no pink is left inside.
+Rest and serve > > board: Leave the steak 5 minutes, then slice it and spoon over the sauce. Serve with the potatoes.
+# mexican-black-bean-soup
+= beans 180g, yogurt 30g
+Fry the onion > onion, garlic, cumin > pot medium: Chop the onion and garlic. Fry them with the cumin in 1 tbsp oil about 5 minutes, until soft.
+Simmer > beans, stock > pot low: Add the drained beans, the stock and 300 ml water per person. Simmer about 15 minutes.
+Mash > > pot off: Mash or blend about half of the soup and stir it back in, so it turns thick.
+Serve > avocado, yogurt > bowl: Top with diced avocado and a spoon of yogurt.
+# north-african-shakshuka
+Fry the vegetables > onion, bell_pepper > pan medium: Slice the onion and pepper. Fry them in 1 tbsp oil about 8 minutes, until soft.
+Add the spices > garlic, cumin, paprika > pan medium: Add the chopped garlic and spices and stir for 1 minute.
+Simmer the sauce > chopped_tomatoes > pan low: Add the tomatoes and a pinch of salt. Simmer about 10 minutes, until thick.
+Add the eggs > eggs > pan low: Make small hollows in the sauce and crack in the eggs. Cover and cook about 8 minutes, until the whites and yolks are fully set.
+Serve > bread > plate: Serve with the bread.
+# moroccan-chicken-tagine
+= olives 40g
+Brown the chicken > chicken_thighs > pot high: Brown the chicken in 1 tbsp oil about 4 minutes per side, until golden.
+Add the onion > onion, garlic, ginger, turmeric, cinnamon > pot medium: Slice the onion and chop the garlic. Add them with the spices and stir about 3 minutes.
+Simmer > > pot low: Add 150 ml water per person, cover and simmer about 30 minutes, until no pink is left near the bone.
+Add olives and lemon > olives, lemon > pot low: Add the olives and thin slices of lemon for 5 minutes.
+Make the couscous > couscous > ~couscous Serve with the chicken.
+# moroccan-vegetable-couscous
+= pumpkin 120g, chickpeas 80g
+Fry the onion > onion, ras el hanout > pot medium: Slice the onion. Fry it with the spice in 1 tbsp oil about 4 minutes, until soft.
+Simmer the hard vegetables > carrot, pumpkin > pot low: Cut the carrot and pumpkin into 2 cm chunks. Add them with 250 ml water per person and a pinch of salt. Simmer about 15 minutes.
+Add the rest > courgette, chickpeas > pot low: Add the courgette in chunks and the drained chickpeas. Simmer about 8 minutes, until everything is tender.
+Make the couscous > couscous > ~couscous Spoon the stew on top.
+# levantine-falafel-wrap
+= chickpeas 150g, onion 0.25, parsley 2 tbsp, cucumber 0.25, flour 2 tbsp
+Make the mix > chickpeas, onion, parsley, flour, cumin, coriander > bowl: Drain and dry the chickpeas and mash them roughly with a fork. Mix with the grated onion, chopped parsley, spices, flour and a pinch of salt.
+Shape > > board: Press the mix firmly into small flat patties. If it falls apart, add a little more flour.
+Fry > > pan medium: Fry in 2 tbsp oil about 3 minutes per side, until golden and crisp.
+Make the sauce > yogurt, cucumber > bowl: Grate the cucumber, squeeze out the water and stir it into the yogurt.
+Fill > flatbread > ~flat Fill it with the patties and sauce.
+# levantine-chicken-shawarma
+Mix the chicken > chicken_thighs, yogurt, garlic, lemon, cumin, paprika > bowl: Take the meat off the bone. Mix it with half the yogurt, the crushed garlic, lemon juice, the spices and a pinch of salt.
+@OA Cook the chicken > cinnamon > oven 220/22: Spread the chicken on {tray} and dust with the cinnamon. Cook {t}, until browned with no pink inside.
+@H Cook the chicken > cinnamon > pan high: Dust the chicken with the cinnamon. Fry in 1 tbsp oil about 7 minutes per side, until browned with no pink inside.
+Warm the bread > flatbread > ~flat
+Serve > salad_leaves, tomato > plate: Slice the chicken. Serve it on the flatbread with the leaves, sliced tomato and the rest of the yogurt.
+# levantine-hummus-plate-beef
+= hummus 100g
+Fry the onion > onion > pan medium: Chop the onion and fry it in 1 tbsp oil about 4 minutes, until soft.
+Brown the beef > minced_beef, cinnamon, allspice > pan high: Add the mince and spices. Break it up and fry about 6 minutes, until brown with no pink.
+Warm the bread > flatbread > ~flat
+Serve > hummus, pine nuts > plate: Spread the hummus on a plate, spoon the beef over it and scatter the pine nuts. Serve with the bread.
+# lebanese-fattoush
+= onion 0.25, salad_leaves 60g
+@H Crisp the bread > flatbread > pan medium: Toast the flatbread in a dry pan about 3 minutes per side, until crisp. Break it into pieces.
+@OA Crisp the bread > flatbread > oven 200/6: Cut the flatbread into pieces and spread on {tray}. Cook {t}, until golden and crisp.
+Chop the salad > salad_leaves, cucumber, tomato, onion > board: Tear the leaves, cut the cucumber and tomato into chunks and slice the onion thinly.
+Dress it > lemon, sumac, mint > bowl: Toss the vegetables with the lemon juice, 1 tbsp oil, the sumac, torn mint and a pinch of salt.
+Add the bread > > bowl: Stir in the bread just before you eat, so it stays crisp.
+# lebanese-mujadara
+= lentils 60g, rice 50g, onion 1, yogurt 60g, cucumber 0.25
+Start the lentils > lentils > pot low: Rinse the lentils. Simmer them in 350 ml water per person about 15 minutes (check the packet, times vary).
+Add the rice > rice, cumin > pot low: Add the rice, cumin and a pinch of salt. The water should stand 2 cm above, so add more if needed. Cover and cook about 15 minutes, until both are soft.
+Fry the onion > onion > pan medium: Slice the onion thinly. Fry it slowly in 2 tbsp oil about 18 minutes, stirring, until deep golden and crisp.
+Serve > yogurt, cucumber > plate: Grate the cucumber into the yogurt. Top the rice and lentils with the onions and the yogurt.
+# turkish-menemen
+= onion 0.25
+Fry the vegetables > bell_pepper, onion > pan medium: Chop the pepper and onion. Fry them in 1 tbsp oil about 6 minutes, until soft.
+Add the tomato > tomato, chilli flakes > pan medium: Add the chopped tomato, chilli flakes and a pinch of salt. Cook about 4 minutes, until juicy.
+Add the eggs > eggs > pan low: Beat the eggs and pour them in. Stir gently about 3 minutes, until fully set.
+Serve > bread > plate: Serve with the bread.
+# turkish-cilbir
+= greek_yogurt 120g, butter 15g, garlic 0.5 clove
+Mix the yogurt > greek_yogurt, garlic > bowl: Stir the crushed garlic and a pinch of salt into the yogurt. Leave it out of the fridge while you cook.
+Boil the eggs > eggs > pot medium: Boil the eggs for 10 minutes, until hard. Cool them in cold water, peel and cut in half.
+Melt the butter > butter, chilli flakes > pan low: Melt the butter with the chilli flakes about 1 minute.
+Serve > bread > plate: Lay the eggs on the yogurt, pour over the butter and serve with the bread.
+# turkish-kofte
+= onion 0.25, minced_beef 140g, cucumber 0.25
+Make the mix > minced_beef, onion, parsley, cumin > bowl: Grate the onion and squeeze out the juice. Mix it well with the mince, chopped parsley, cumin and a good pinch of salt.
+Shape > > board: With wet hands, shape small fingers about 2 cm thick.
+@H Cook > > pan medium: Fry in 1 tsp oil about 10 minutes, turning, until browned with no pink inside.
+@OA Cook > > oven 220/14: Lay them on {tray}. Cook {t}, until browned with no pink inside.
+Warm the bread > flatbread > ~flat
+Serve > yogurt, tomato, cucumber > plate: Serve with the yogurt, sliced tomato and cucumber.
+# turkish-red-lentil-soup
+= lentils 70g, potato 80g, carrot 0.5
+Fry the onion > onion > pot medium: Chop the onion and fry it in 1 tbsp oil about 5 minutes, until soft.
+Simmer > carrot, potato, lentils > pot low: Chop the carrot and potato small. Add them with the rinsed lentils and 400 ml water per person. Simmer about 20 minutes (check the packet, times vary), until everything is soft.
+Blend > cumin > pot off: Mash or blend until smooth. Stir in the cumin and a good pinch of salt.
+Serve > lemon, paprika > bowl: Squeeze over the lemon. Mix the paprika with 1 tsp oil and drizzle it on top.
+# turkish-imam-bayildi
+= aubergine 1, onion 1, garlic 2 cloves, parsley 2 tbsp
+@H Fry the aubergine > aubergine > pan medium: Halve the aubergine lengthways and score the flesh. Fry it cut side down in 2 tbsp oil about 8 minutes, until soft and golden.
+@A Cook the aubergine > aubergine > oven 210/18: Halve the aubergine lengthways, score the flesh and rub it with 1 tbsp oil. Cook {t}, until soft.
+@O Cook the aubergine > aubergine > oven 210/25: Halve the aubergine lengthways, score the flesh and rub it with 1 tbsp oil. Cook on {tray} {t}, until soft.
+Make the filling > onion, garlic, tomato, parsley > pan medium: Slice the onion and garlic. Fry them in 1 tbsp oil about 10 minutes, until very soft. Add the chopped tomato, parsley and a pinch of salt for 3 minutes.
+@OA Fill and bake > > oven 190/20: Press the flesh down, spoon in the filling and add 3 tbsp water to {dish}. Bake {t}, until very tender.
+@H Fill and cook > > pan low: Press the flesh down and spoon in the filling. Add 4 tbsp water, cover and cook about 20 minutes, until very tender.
+# greek-souvlaki
+= garlic 1 clove, cucumber 0.25
+Mix the chicken > chicken_breast, lemon, oregano > bowl: Cut the chicken into 3 cm cubes. Mix with the lemon juice, oregano, 1 tbsp oil and a pinch of salt. Leave 10 minutes.
+Make the tzatziki > greek_yogurt, cucumber, garlic > bowl: Grate the cucumber and squeeze out the water. Stir it into the yogurt with the crushed garlic and a pinch of salt.
+@H Cook the skewers > > pan high: Thread the chicken on short skewers. Cook about 12 minutes, turning, until golden with no pink inside.
+@OA Cook the skewers > > oven 220/15: Thread the chicken on skewers and lay them on {tray}. Cook {t}, until golden with no pink inside.
+Fill > flatbread, tomato > ~flat Fill it with the chicken, sliced tomato and tzatziki.
+# greek-horiatiki
+= tomato 2, feta 80g, onion 0.25
+Cut the vegetables > tomato, cucumber, bell_pepper, onion > board: Cut the tomatoes and cucumber into chunks. Slice the pepper and onion thinly.
+Put it together > olives, feta, oregano > bowl: Add the olives and lay the feta on top. Sprinkle with the oregano and pour over 2 tbsp olive oil.
+# greek-spanakopita-tart
+= spinach 150g, eggs 1, feta 70g, pastry 90g
+Cook the filling > onion, spinach > pan medium: Chop the onion and fry it in 1 tbsp oil about 5 minutes. Add the spinach about 2 minutes, until it goes soft. Cool a little and squeeze out all the water.
+Mix > feta, eggs, dill > bowl: Mix the spinach with the crumbled feta, beaten egg and dill.
+Fill the pastry > pastry > board: Line {dish} with half the pastry, spread in the filling and cover with the rest. Pinch the edges together and prick the top with a fork.
+Bake > > oven 190/32: Bake {t}, until golden and the filling is fully set.
+# greek-gigantes
+= beans 200g, passata 150ml
+@H Fry the onion > onion, garlic > pan medium: Chop the onion and garlic. Fry them in 1 tbsp oil about 6 minutes, until soft.
+@H Simmer > passata, oregano, beans, parsley > pan low: Add the passata, oregano, drained beans and parsley. Simmer about 20 minutes, until thick.
+@OA Mix > onion, garlic, passata, oregano, beans, parsley > bowl: Chop the onion and garlic very finely. Mix them in {dish} with the passata, oregano, drained beans, parsley, 1 tbsp oil and a pinch of salt.
+@OA Bake > > oven 190/30: Bake {t}, stirring once, until thick and the onion is soft.
+Serve > feta > plate: Crumble the feta on top.
+# greek-prawn-saganaki
+Make the sauce > garlic, chilli, chopped_tomatoes, oregano > pan medium: Chop the garlic. Fry it with the chilli in 1 tbsp oil for 30 seconds, add the tomatoes and oregano and cook about 8 minutes, until thick.
+Cook the prawns > prawns > pan medium: Add the prawns and cook about 4 minutes, until pink and firm all the way through.
+Add the feta > feta > pan low: Crumble over the feta and warm it for 1 minute.
+Serve > bread > plate: Serve with the bread for the sauce.
+# greek-lemon-chicken-potatoes
+= potato 250g, garlic 2 cloves, lemon 1
+Mix everything > chicken_thighs, potato, lemon, garlic, oregano > tray: Cut the potatoes into wedges. In {dish}, toss them and the chicken with the lemon juice, crushed garlic, oregano, 1 tbsp oil, a pinch of salt and 50 ml water per person.
+Roast > > oven 200/48: Roast {t}, turning everything once halfway, until golden, the potatoes are soft and no pink is left near the bone.
+# greek-avgolemono
+= rice 40g, chicken_breast 130g, stock 1 cube, eggs 1
+Cook the chicken > chicken_breast, stock > pot low: Bring 500 ml water per person and the stock to a simmer. Cook the chicken in it about 15 minutes, until white all the way through. Lift it out and pull it apart.
+Cook the rice > rice > pot low: Cook the rice in the same stock about 12 minutes (check the packet, times vary), until soft.
+Mix egg and lemon > eggs, lemon > bowl: Beat the egg with the lemon juice. Slowly stir in a ladle of the hot stock.
+Finish > > pot low: Pour the egg mix into the pot and stir about 4 minutes over low heat, until the soup thickens and the egg is fully cooked through. Don't let it boil. Return the chicken.
+# persian-kuku-sabzi
+= eggs 3, parsley 4 tbsp, spinach 60g, onion 0.25
+Chop the greens > parsley, spinach, onion, dill > board: Chop the parsley, spinach, onion and dill as finely as you can.
+Mix > eggs, walnuts > bowl: Beat the eggs with a pinch of salt. Stir in the greens and chopped walnuts.
+Cook the first side > > pan low: Pour into an oiled pan, cover and cook about 12 minutes, until almost firm on top.
+Turn it > yogurt > pan low: Turn it with the help of a plate and cook about 5 minutes more, until fully set all the way through. Serve with the yogurt.
+# persian-chicken-rice-saffron
+Brown the chicken > chicken_thighs, onion, cinnamon > pot medium: Slice the onion. Fry the chicken, onion and cinnamon in 1 tbsp oil about 8 minutes, until golden.
+Simmer > > pot low: Add water until the chicken is half covered. Cover and simmer about 28 minutes, until no pink is left near the bone.
+Cook the rice > rice, saffron > ~rice Stir in the saffron, soaked in 1 tbsp hot water, at the end.
+Serve > yogurt > plate: Serve the chicken on the rice with the yogurt.
+# north-african-harira
+= lentils 50g, chickpeas 80g, chopped_tomatoes 150g, parsley 2 tbsp
+Fry the vegetables > onion, celery, cumin, ginger, cinnamon > pot medium: Chop the onion and celery. Fry them with the spices in 1 tbsp oil about 5 minutes, until soft.
+Simmer the lentils > chopped_tomatoes, lentils > pot low: Add the tomatoes, rinsed lentils and 450 ml water per person. Simmer about 20 minutes (check the packet, times vary), until the lentils are soft.
+Add the chickpeas > chickpeas, parsley > pot low: Add the drained chickpeas and chopped parsley and simmer 10 minutes.
+Finish > lemon > bowl: Taste for salt and squeeze over the lemon.
+# north-african-fish-chermoula
+= parsley 3 tbsp
+Make the sauce > parsley, garlic, lemon, cumin, paprika > bowl: Chop the parsley and garlic finely. Mix with the lemon juice, spices, 2 tbsp oil and a pinch of salt.
+Start the potatoes > potato > oven 210/20: Slice the potatoes 5 mm thick, rub with 1 tsp oil and spread on {tray}. Cook {t}, until starting to turn golden.
+Add the fish > white_fish, tomato > oven 210/14: Lay the fish and sliced tomato on top and spread over the sauce. Cook {t}, until the fish flakes easily with a fork.
+# middle-eastern-halloumi-salad
+= hard_cheese 40g, halloumi 40g
+Make the couscous > couscous > ~couscous
+Mix the salad > cucumber, tomato, lemon, parsley, mint > bowl: Chop the cucumber, tomato and herbs. Stir them into the couscous with the lemon juice, 1 tbsp oil and a pinch of salt.
+Fry the cheese > halloumi, hard_cheese > pan medium: Slice the halloumi and fry it in a dry pan about 2 minutes per side, until golden. Cut the other cheese into cubes. Put both on top.
+# middle-eastern-baba-ganoush-plate
+= aubergine 1, garlic 0.5 clove, yogurt 50g
+@OA Cook the aubergine > aubergine > oven 230/32: Prick the aubergine all over and put it on {tray}. Cook {t}, until it collapses when you press it.
+@H Cook the aubergine > aubergine > pan medium: Prick the aubergine all over. Cook it whole in a dry, covered pan about 25 minutes, turning it often, until black outside and very soft inside.
+Mash > garlic, lemon, tahini, yogurt > bowl: Scoop out the soft flesh. Mash it with the crushed garlic, lemon juice, tahini, yogurt and a pinch of salt.
+Serve > flatbread > ~flat Serve it with the dip.
+# turkish-pide-cheese-egg
+= eggs 1, mozzarella 100g
+Shape the dough > pizza_dough > board: Stretch the dough into a long oval. Fold the long sides in and pinch the ends to make a boat.
+Bake the base > mozzarella > oven 230/10: Dry the mozzarella, tear it up and put it in the boat. Bake on {tray} {t}, until the edges start to colour.
+Add the egg > eggs > oven 230/8: Crack the egg into the middle. Bake {t}, until the white and yolk are fully set.
+Finish > butter > plate: Brush the crust with the butter.
+# ethiopian-misir-wot
+= onion 1, lentils 80g
+Cook the onion > onion > pot low: Chop the onion very finely. Cook it slowly in 2 tbsp oil about 10 minutes, until soft and golden.
+Add the spices > garlic, ginger, berbere, tomato_paste > pot medium: Stir in the chopped garlic and ginger, the berbere and tomato paste for 2 minutes.
+Simmer the lentils > lentils > pot low: Add the rinsed lentils and 300 ml water per person. Simmer about 20 minutes (check the packet, times vary), stirring, until thick and soft. Add salt.
+Serve > flatbread > ~flat Serve it with the lentils.
+# west-african-jollof
+= chopped_tomatoes 150g
+Cook the chicken > chicken_thighs > pot medium: Brown the chicken in 1 tbsp oil about 6 minutes per side. Add 50 ml water, cover and cook about 15 minutes, until no pink is left near the bone. Put it on a plate.
+Fry the onion > onion, tomato_paste, thyme, curry powder, chilli > pot medium: Chop the onion and fry it in the same pot about 4 minutes. Stir in the tomato paste and spices for 1 minute.
+Make the sauce > chopped_tomatoes, bell_pepper > pot low: Chop the pepper very finely. Add it with the tomatoes and simmer about 8 minutes, until thick.
+Cook the rice > rice > pot low: Stir in the rice, a pinch of salt and 150 ml water per person. Cover and cook about 18 minutes (check the packet, times vary), until soft. Lay the chicken on top to warm through.
+# spanish-style-chickpea-spinach
+= chickpeas 180g, spinach 120g, bread 40g, garlic 2 cloves, vinegar 1 tsp
+Fry garlic and bread > garlic, bread > pan medium: Fry the whole garlic cloves and the bread in 2 tbsp oil about 4 minutes, until golden.
+Make the paste > paprika, cumin, vinegar > bowl: Crush the garlic and bread with the paprika, cumin and vinegar into a rough paste.
+Cook the spinach > spinach > pan medium: Cook the spinach in the same pan about 2 minutes, until it goes soft.
+Simmer > chickpeas > pan low: Add the drained chickpeas, the paste and 60 ml water per person. Simmer about 5 minutes, until thick.
+# greek-pastitsio-quick
+= dry_pasta 80g, milk 150ml, butter 15g, flour 1 tbsp, minced_beef 100g
+Cook the pasta > dry_pasta > pot high: Cook the pasta in salted boiling water 2 minutes less than the packet says. Drain.
+Make the meat sauce > onion, minced_beef, passata, cinnamon > pan medium: Chop the onion and fry it with the mince about 7 minutes, until brown with no pink. Add the passata and cinnamon and simmer about 10 minutes.
+Make the white sauce > butter, flour, milk, parmesan > pot low: Melt the butter, stir in the flour for 1 minute, then add the milk little by little. Stir about 5 minutes, until thick. Stir in half the parmesan.
+Layer > > tray: In {dish}, layer the pasta, the meat sauce and the white sauce. Sprinkle over the rest of the parmesan.
+Bake > > oven 200/20: Bake {t}, until golden and bubbling.
+# turkish-gozleme-spinach
+= onion 0.25, spinach 100g, feta 60g
+Cook the spinach > onion, spinach > pan medium: Chop the onion finely and fry it in 1 tsp oil about 3 minutes. Add the spinach for 2 minutes, until it goes soft. Squeeze out the water.
+Fill the bread > feta, flatbread > board: Mix the spinach with the crumbled feta. Spread it over half of the flatbread and fold it closed.
+Toast > > pan medium: Cook in a dry pan about 4 minutes per side, until crisp and golden.
+# mexican-pozole-style
+= beans 100g, cabbage 50g, chopped_tomatoes 120g
+Simmer the pork > pork_loin, onion, garlic > pot low: Cut the pork into 2 cm cubes and chop the onion and garlic. Simmer them in 450 ml water per person with a pinch of salt about 32 minutes, until tender with no pink inside.
+Add tomatoes and beans > chopped_tomatoes, chilli, beans > pot low: Add the tomatoes, chilli and drained beans. Simmer about 10 minutes.
+Serve > cabbage, oregano, lime > bowl: Top with finely shredded cabbage and the oregano, and squeeze over the lime.
+# peruvian-aji-de-gallina
+= bread 40g, walnuts 2 tbsp
+Cook the chicken > chicken_breast > pot medium: Simmer the chicken in salted water about 15 minutes, until white all the way through. Pull it apart with two forks.
+Blend the sauce > bread, milk, walnuts, chilli > blender: Soak the bread in the milk for 5 minutes. Blend it with the walnuts and chilli until smooth.
+Cook the rice > rice > ~rice
+Cook the sauce > onion > pan medium: Chop the onion finely and fry it in 1 tbsp oil about 6 minutes. Add the sauce and stir about 5 minutes, until thick.
+Finish > parmesan > pan low: Stir in the parmesan and the chicken and warm through 2 minutes. Serve with the rice.
+# georgian-chkmeruli
+= cream 80ml, garlic 3 cloves, butter 15g
+Brown the chicken > chicken_thighs, butter > pan medium: Fry the chicken in the butter, skin side down, about 10 minutes, until golden. Turn it over.
+Cook covered > > pan low: Add 50 ml water, cover and cook about 20 minutes, until no pink is left near the bone.
+Make the sauce > garlic, cream > pan low: Crush the garlic. Add it with the cream and a pinch of salt and cook gently about 5 minutes, until slightly thick.
+Serve > bread > plate: Serve with the bread for the sauce.

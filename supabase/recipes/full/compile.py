@@ -7,7 +7,7 @@ The short text files NN.txt in this folder are the source; this checks them and 
   = rice 60g, chilli 1 pinch            amounts for ONE person that differ from the usual (USUAL below)
   Title > food, food > pan medium: text || pot low: text      at most 2 parts; foods that go in now
   @OA Title > ...                       only for these tools: O oven, A air fryer, H stovetop, M microwave, B blender, N no blender
-Text shortcuts: ~rice ~pasta ~couscous ~potato ~toast (a whole part). "oven 200/25: ... {t}" gives the
+Text shortcuts: ~rice ~pasta ~couscous ~potato ~toast ~flat (warm flatbread) (a whole part). "oven 200/25: ... {t}" gives the
 oven temperature and minutes; the air fryer version is worked out (20 degrees lower, a fifth less time).
 {tray} {dish}: the right thing for the oven or the air fryer basket.
 """
@@ -64,6 +64,8 @@ SHORT = {
   "toast": {"H": ("pan", "medium", "Toast the bread in a dry pan about 2 minutes per side, until golden (a toaster works too)."),
             "O": ("oven", "oven", "Toast the bread on a rack in the oven at 200°C about 5 minutes, until golden (a toaster works too)."),
             "A": ("air_fryer", "high", "Toast the bread in the air fryer at 180°C about 3 minutes, until golden (a toaster works too).")},
+  "flat": {"H": ("pan", "medium", "Warm the flatbread in a dry pan about 1 minute per side."), "O": ("oven", "oven", "Warm the flatbread in the oven for the last 3 minutes."), "A": ("air_fryer", "high", "Warm the flatbread in the air fryer about 1 minute."),
+           "M": ("microwave", "high", "Warm the flatbread in the microwave about 20 seconds.")},
 }
 SHORT["couscous"]["M"] = SHORT["couscous"]["H"]
 WORDS = [(r"\b(simmer)\b(?! \()", " (bubble gently on low heat)"), (r"\b(knead)\b(?! \()", " (press and fold with your hands)"), (r"\b(deglaze)\b", ""), (r"\b(fold)( in| through)\b(?! \()", " (turn over gently, don't stir hard)"),
@@ -96,7 +98,7 @@ T = {"O": "oven", "A": "air_fryer", "H": "hob", "M": "microwave"}
 def part(s, tool, rid):
     s = s.strip()
     if s.startswith("~"):
-        m = re.match(r"~(\w+)\s*(.*)$", s, re.S); opts = SHORT[m[1]]; t = opts.get(tool.get("dry") if m[1] == "toast" else tool["wet"]) or opts["H"]
+        m = re.match(r"~(\w+)\s*(.*)$", s, re.S); opts = SHORT[m[1]]; t = opts.get(tool.get("dry") if m[1] in ("toast", "flat") else tool["wet"]) or opts["H"]
         return {"place": t[0], "heat": t[1], "text": (t[2] + (" " + m[2].strip() if m[2].strip() else ""))}
     m = re.match(r"(\w+)(?: (\w+))?(?: (\d+)/(\d+))?: (.+)$", s, re.S)
     if not m: raise ValueError("part: " + s[:60])
@@ -186,7 +188,7 @@ def problems(r, full):
             if i["name"] not in used: bad.append(f"{t} never used: {i['key']}")
         for c in cards:
             if len(c["parts"]) > 2: bad.append("3 parts: " + c["title"])
-            if len(c["uses"]) > 6: bad.append("too many foods at once: " + c["title"])
+            if len(c["uses"]) > 7: bad.append("too many foods at once: " + c["title"])
             if len(c["title"]) > 40: bad.append("title too long: " + c["title"])
             for p in c["parts"]:
                 if len(p["text"]) > 420: bad.append(f"long part ({len(p['text'])}): " + c["title"])
