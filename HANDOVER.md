@@ -7,7 +7,7 @@ Read in this order: this file, then the project docs `pronto/task-recipes-photos
 ## Martin's standing decisions
 - **Work autonomously** (2 Dec). Involve Martin only for money, how the app looks, or pivotal design or function decisions. He doesn't test on his phone: Claude verifies. **When his input is needed, send a push notification.**
 - **Don't pay anything** (3 Dec, 16:27). The paid re-check (about $0.45) is paused; use the free stand-in (`pronto-model-main`).
-- **Deploys:** Claude deploys server changes itself when they pass every check, don't change how the app looks, and have a backup branch first. Push `deploy/test-run` (normal push, never force); a database change goes in `.github/deploy-migration.txt`. After a deploy, check `list_edge_functions` and the table.
+- **Deploys:** Claude deploys server changes itself when they pass every check, don't change how the app looks, and have a backup branch first. Push `deploy/test-run` (normal push, never force); a database change is a new file in `supabase/migrations`, its name on a new line in `.github/deploy-migration.txt`. Each file runs once and is remembered (table `deploy.applied`), so leave the names there and never edit a file that has run. After a deploy, check `list_edge_functions` and the table.
 - Meal scoring approved (weights 35/20/14/11/10/10, healthy target 70%, time limit a hard rule, 6 candidates → best 3, "Use today" badge colour A).
 
 ## Waiting on Martin

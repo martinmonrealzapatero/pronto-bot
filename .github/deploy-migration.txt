@@ -1,1 +1,3 @@
+# Database files for the next publish, one per line. Each runs once and is remembered (deploy.applied): leave them here.
+20261230173000_recipes_b16.sql
 20261230190000_deploy_applied.sql

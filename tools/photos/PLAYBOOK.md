@@ -48,7 +48,7 @@ Nothing in any of the three: stop with "No photos to do today."
    just this photo's description, stop and tell Martin.
 4. Push `photos/dish-files` first (uploads the pictures; the log must say 0 failed), wait for it to finish.
 5. Backup: push the current `deploy/test-run` as `backup/<date>-<time>-before-photos`. Then commit ONLY
-   `seen-notes.txt`, `photo-descriptions.md` and `photo-seen.ts`, push to `deploy/test-run` (never force) and wait for the
+   `seen-notes.txt`, `photo-descriptions.md` and `photo-seen.ts` (and `dish-photo.ts`, only for the two pasta lists below), push to `deploy/test-run` (never force) and wait for the
    deploy run: green, smoke test "app HTTP 401". Red: push nothing more, tell Martin.
 6. Add a row to the project doc pronto/backups.md and one line to pronto/dish-photos-collector.md.
 
@@ -61,3 +61,9 @@ Limits: no other code, no migrations, no secrets, no app publish (photos don't n
 A need with `"pasta": "fusilli"` (or penne, trofie) in needs.json must show that very shape. When it goes live, also add its key to
 `TWISTS` (fusilli, trofie) or `TUBES` (penne, rigatoni) in `_shared/dish-photo.ts`, or the matcher won't prefer it. Do the same for any
 new short pasta photo.
+Martin allowed the daily run to do this on 30 Dec 2026: only add the keys of photos that went live in this run, by the shape in the picture,
+to those two lists. Nothing else in dish-photo.ts. Run the tests again afterwards.
+
+## Database files (30 Dec)
+Names in `.github/deploy-migration.txt` are no reason to stop any more: a file that has run is skipped. This run still may not run a new one.
+Check: `select file from deploy.applied where file in (<the names>);` One missing: don't publish, tell Martin which file is waiting.
