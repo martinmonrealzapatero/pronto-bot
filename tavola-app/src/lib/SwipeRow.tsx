@@ -8,7 +8,9 @@ import { track } from "./track";
 import { ring } from "./ui";
 import { color, font, web } from "./theme";
 
-export type Gone = "finished" | "binned";
+import { Gone, onePack } from "./instant";
+export type { Gone };
+export const SLIDE = 240; // how long a row takes to slide away and close its gap, in ms
 const ONE = 88, OPEN = ONE * 2; // px per choice
 const HINT = "tavola_swipe_hint";
 let closeOther: (() => void) | null = null; // one row open at a time
@@ -26,15 +28,20 @@ function Bin() { // drawn, so it looks the same on every phone
   );
 }
 
-export function SwipeRow({ item, onGone, children, tint, hint = false, corner = 0 }: {
-  item: Item; onGone: (what: Gone) => Promise<unknown> | void; children: ReactNode;
-  tint: string; hint?: boolean; corner?: number;
+export function SwipeRow({ item, onGone, children, tint, hint = false, corner = 0, gap = 0 }: {
+  item: Item; onGone: (what: Gone) => void; children: ReactNode;
+  tint: string; hint?: boolean; corner?: number; gap?: number; // gap: the space between rows, closed too
 }) {
   const x = useRef(new Animated.Value(0)).current;
   const at = useRef(0), width = useRef(0), busy = useRef(false);
   const [open, setOpen] = useState(false);
   const several = item.units == null && item.packs > 1;
   const live = useRef(onGone); live.current = onGone;
+  const stays = useRef(false); stays.current = onePack(item, "finished");
+  // Once it's gone the rows below move up into its place, instead of jumping.
+  const room = useRef(new Animated.Value(1)).current;
+  const tall = useRef(0);
+  const [closing, setClosing] = useState(false);
 
   const close = useRef(() => to(0)).current;
   function to(v: number, then?: () => void) {
@@ -44,13 +51,24 @@ export function SwipeRow({ item, onGone, children, tint, hint = false, corner = 
   }
   function act(what: Gone) {
     if (busy.current) return;
-    busy.current = true;
     track("feature_used", { feature: "kitchen_swipe", result: what });
-    to(-(width.current || 400), async () => {
-      // Still here afterwards (one pack of several, or no connection): the row comes back.
-      try { await live.current(what); } finally { busy.current = false; to(0); }
-    });
+    // Sent at once, whatever the row is doing on screen.
+    live.current(what);
+    if (what === "finished" && stays.current) return to(0); // one pack of several: the food stays
+    busy.current = true;
+    setClosing(true);
+    if (closeOther === close) closeOther = null;
+    Animated.parallel([
+      Animated.timing(x, { toValue: -(width.current || 400), duration: 150, useNativeDriver: false }),
+      Animated.timing(room, { toValue: 0, duration: 150, delay: 80, useNativeDriver: false }),
+    ]).start();
   }
+  // Still here a moment later (Undo tapped right away): the row comes back.
+  useEffect(() => {
+    if (!closing) return;
+    const t = setTimeout(() => { busy.current = false; setClosing(false); room.setValue(1); to(0); }, SLIDE + 150);
+    return () => clearTimeout(t);
+  }, [closing]);
   const pan = useRef(PanResponder.create({
     // Only a clearly sideways move, so scrolling never opens a row.
     onMoveShouldSetPanResponder: (_, g) => !busy.current && Math.abs(g.dx) > 12 && Math.abs(g.dx) > Math.abs(g.dy) * 1.8 && (g.dx < 0 || at.current < 0),
@@ -96,7 +114,8 @@ export function SwipeRow({ item, onGone, children, tint, hint = false, corner = 
   };
 
   return (
-    <View onLayout={(e) => { width.current = e.nativeEvent.layout.width; }} style={{ overflow: "hidden", borderRadius: corner }} {...pan.panHandlers}>
+    <Animated.View onLayout={(e) => { if (closing) return; width.current = e.nativeEvent.layout.width; tall.current = e.nativeEvent.layout.height; }}
+      style={[{ overflow: "hidden", borderRadius: corner }, closing && { height: Animated.multiply(room, tall.current), marginBottom: room.interpolate({ inputRange: [0, 1], outputRange: [-gap, 0] }) }]} {...pan.panHandlers}>
       <Animated.View aria-hidden={!open} style={[s.behind, { width: Animated.multiply(x, -1) }]}>
         {choice("binned")}{choice("finished")}
       </Animated.View>
@@ -105,7 +124,7 @@ export function SwipeRow({ item, onGone, children, tint, hint = false, corner = 
         {/* While open, a tap on the food closes the row instead of opening its page. */}
         {open && <Pressable accessibilityRole="button" accessibilityLabel="Close" onPress={() => to(0)} style={StyleSheet.absoluteFill} />}
       </Animated.View>
-    </View>
+    </Animated.View>
   );
 }
 

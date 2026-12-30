@@ -9,10 +9,12 @@ import { Image, Modal, Pressable, RefreshControl, ScrollView, ScrollViewInstance
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { call, Change, Item } from "../lib/api";
 import { useFeed } from "../lib/feed";
+import { onePack } from "../lib/instant";
 import { amount, Spot, spot, SPOTS } from "../lib/food";
 import { AllGrid, CheckCard, CheckDoneBar, due, FoodPic, GoneFood, Header, ORDER, ProbablyGone, RecentlyGone, SECTION, Sections, Switch, Timeline, View3 } from "../lib/kitchen";
 import { useFirstWin } from "../lib/first-run";
 import { streakWaits } from "../lib/Streak";
+import { SLIDE } from "../lib/SwipeRow";
 import { SwipeCheck, swipeCandidates } from "../lib/SwipeCheck";
 import { FoodSheet } from "../lib/FoodSheet";
 import { Action, Busy, Message, T, styles, ring, ringRound } from "../lib/ui";
@@ -108,7 +110,7 @@ export default function Fridge() {
   const items = feed.kitchen;
   // The use-up plan (same as tonight's ideas), fetched again whenever the food changes.
   const [plan, setPlan] = useState<PlanView>(null);
-  useEffect(() => { call<{ plan: PlanView }>("plan").then((r) => setPlan(r.plan ?? null)).catch(() => {}); }, [items]);
+  useEffect(() => { call<{ plan: PlanView }>("plan").then((r) => setPlan(r.plan ?? null)).catch(() => {}); }, [feed.kitchenOnServer]);
   // Which group is open (null: the buttons). The plan starts folded (21 Nov: buttons first, details on tap).
   const [shown, setShown] = useState<Spot | null>(null);
   const [planOpen, setPlanOpen] = useState(false);
@@ -131,19 +133,26 @@ export default function Fridge() {
   const [gone, setGone] = useState<GoneFood[]>([]);
   // The open food follows the list: a saved date or count shows at once; gone closes it.
   useEffect(() => { if (!open || !items) return; const now = items.find((i) => i.id === open.id); if (!now) setOpen(null); else if (now !== open) setOpen(now); }, [items]);
-  useEffect(() => { call<{ gone: GoneFood[] }>("recent_gone").then((r) => setGone(r.gone ?? [])).catch(() => {}); }, [items]);
+  useEffect(() => { call<{ gone: GoneFood[] }>("recent_gone").then((r) => setGone(r.gone ?? [])).catch(() => {}); }, [feed.kitchenOnServer]);
   useEffect(() => { if (items && checkList === null) setCheckList(swipeCandidates(items.filter((i) => !i.faded)).slice(0, 5)); }, [items]);
 
   useFocusEffect(useCallback(() => { feed.loadKitchen().catch(() => {}); }, []));
   const load = useCallback(() => feed.loadKitchen().catch(() => {}), []);
 
-  async function change(item: Item, what: Change) {
+  async function change(item: Item, what: Change, slide = 0) {
+    // Finished or thrown away: gone from the screen at once, saved behind it (Martin, 30 Dec).
+    if (what === "finished" || what === "binned") {
+      setOpen(null); setSince(null); streakWaits();
+      // Nor asked about in the quick check any more.
+      if (!onePack(item, what)) setCheckList((l) => l && l.filter((i, n) => i.id !== item.id || n < checkStep));
+      return feed.gone(item, what, slide);
+    }
+    feed.clearNote();
     if (since === null) setSince(feed.items.length ? feed.items[feed.items.length - 1].id : 0);
     // Opened and frozen can be tapped again to take them back, so the card stays
     // open and its date changes in view. "Still have it" too, unless its date has passed.
     const stays = ["opened", "unopened", "froze", "unfroze", "took_out"].includes(what) || (what === "still_have" && (item.days_left ?? 0) >= 0);
     if (!stays) setOpen(null);
-    if (what === "finished" || what === "binned") streakWaits();
     await feed.change(item, what).catch(() => {});
   }
 
@@ -352,12 +361,12 @@ export default function Fridge() {
               <Switch view={view} soonN={soonN} onPick={(v) => { clear(); setView(v); }} />
               {view === "sections" && (
                 <View ref={sections}>
-                  <Sections groups={secGroups} open={shown} onToggle={showSection} onFood={open_} onGone={change} />
+                  <Sections groups={secGroups} open={shown} onToggle={showSection} onFood={open_} onGone={(i, what) => change(i, what, SLIDE)} />
                 </View>
               )}
               {view === "soon" && (
                 <>
-                  <Timeline soon={soon} past={past} onFood={open_} onGone={change}
+                  <Timeline soon={soon} past={past} onFood={open_} onGone={(i, what) => change(i, what, SLIDE)}
                     empty={<T kind="small">Nothing needs using in the next 3 days.</T>} />
                   {past.length + unsure >= 3 && (
                     <View style={s.cardActions}>
@@ -376,7 +385,12 @@ export default function Fridge() {
       </ScrollView>
 
       {/* Pronto's reply to the last change, with Undo, kept in view above the tabs. */}
-      {answer && !open && (
+      {(feed.note || feed.failed) && !open ? (
+        <View style={[s.toast, glow.panel, { flexDirection: "column", alignItems: "stretch" }]} accessibilityLiveRegion="polite">
+          {!!feed.failed && <Note text={feed.failed} button="Try again" onPress={feed.tryAgain} onHide={feed.clearFailed} />}
+          {feed.note && <Note text={feed.note.text} button={feed.note.op ? "↩️ Undo" : null} onPress={feed.undoGone} onHide={feed.clearNote} />}
+        </View>
+      ) : answer && !open && (
         <View style={[s.toast, glow.panel]} accessibilityLiveRegion="polite">
           <View style={{ flex: 1, paddingVertical: space(3) }}>
             <Message plain item={answer} busy={!!feed.busy} onTap={(b) => feed.tap(answer, b).then(load).catch(() => {})} />
@@ -402,6 +416,22 @@ export default function Fridge() {
             onCook={() => { const n = open.name; setOpen(null); feed.say(`What can I cook with the ${n.toLowerCase()}?`).catch(() => {}); router.navigate("/pronto"); }} />
         )}
       </Modal>
+    </View>
+  );
+}
+
+// One line above the tabs: what just happened, its button, and ✕ to hide it.
+function Note({ text, button, onPress, onHide }: { text: string; button: string | null; onPress: () => void; onHide: () => void }) {
+  return (
+    <View style={{ flexDirection: "row", alignItems: "center" }}>
+      <View style={{ flex: 1, paddingVertical: space(3), gap: space(3) }}>
+        <T>{text}</T>
+        {button && <View style={styles.buttons}><Action label={button} onPress={onPress} /></View>}
+      </View>
+      <Pressable accessibilityRole="button" accessibilityLabel="Hide" onPress={onHide} hitSlop={10}
+        style={({ focused }: any) => [{ padding: space(3) }, ring(focused)]}>
+        <Text style={s.doneText}>✕</Text>
+      </Pressable>
     </View>
   );
 }

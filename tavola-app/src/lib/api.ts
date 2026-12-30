@@ -71,7 +71,9 @@ export class Left extends Error {}
 // for it ("Load failed") used to reach the screen (Martin, 28 Dec).
 export class Offline extends Error {}
 
-export async function call<T>(action: string, body: Record<string, unknown> = {}): Promise<T> {
+// quick: a small change to the kitchen. It is still sent if the app is closed right after the tap,
+// and given up after 15 seconds, so one lost request never holds up the next ones.
+export async function call<T>(action: string, body: Record<string, unknown> = {}, quick = false): Promise<T> {
   const headers: Record<string, string> = { "content-type": "application/json" };
   if (DEV_USER) headers["x-dev-user"] = DEV_USER;
   else {
@@ -80,8 +82,11 @@ export async function call<T>(action: string, body: Record<string, unknown> = {}
     headers.authorization = `Bearer ${data.session.access_token}`;
     headers.apikey = KEY;
   }
-  const res = await fetch(APP_URL, { method: "POST", headers, body: JSON.stringify({ action, ...body }) })
-    .catch(() => { throw new Offline("The connection dropped. Check it and try again."); });
+  const stop = quick ? new AbortController() : null;
+  const timer = stop ? setTimeout(() => stop.abort(), 15_000) : undefined;
+  const res = await fetch(APP_URL, { method: "POST", headers, body: JSON.stringify({ action, ...body }), ...(stop ? { keepalive: true, signal: stop.signal } : {}) })
+    .catch(() => { throw new Offline("The connection dropped. Check it and try again."); })
+    .finally(() => clearTimeout(timer));
   if (res.status === 401) throw new SignedOut();
   if (res.status === 410) throw new Left();
   const out = await res.json().catch(() => ({}));

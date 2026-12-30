@@ -5,7 +5,7 @@
 import { track } from "./track";
 import { useEffect, useState } from "react";
 import { call, FeedItem, Offline } from "./api";
-import { useFeed } from "./feed";
+import { kitchenSaved, useFeed } from "./feed";
 import { Kind, kindsFor } from "./dish-kind";
 import { whyEmpty } from "./why-empty";
 
@@ -107,6 +107,7 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 // dishes are looked for a while before anyone is told it failed.
 async function askDishes(ask: Ask): Promise<Answer> {
   const known = loaded, was = current;
+  await kitchenSaved(); // a food just finished must not be in the dishes
   try { return await call<Answer>("dishes", { ask }); } catch (e) {
     if (!(e instanceof Offline) || !known) throw e;
     for (let i = 0; i < 15; i++) {

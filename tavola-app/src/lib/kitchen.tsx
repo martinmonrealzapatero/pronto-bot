@@ -433,7 +433,7 @@ export function Switch({ view, soonN, onPick }: { view: View3; soonN: number; on
 }
 
 // Sections: photo boxes, 2 per row; the open one as a card on top.
-export function Sections({ groups, open, onToggle, onFood, onGone }: { onGone: (i: Item, what: Gone) => Promise<unknown>; groups: { sec: Section; items: Item[] }[]; open: Spot | null; onToggle: (k: Spot | null) => void; onFood: (i: Item) => void }) {
+export function Sections({ groups, open, onToggle, onFood, onGone }: { onGone: (i: Item, what: Gone) => void; groups: { sec: Section; items: Item[] }[]; open: Spot | null; onToggle: (k: Spot | null) => void; onFood: (i: Item) => void }) {
   const cur = groups.find((g) => g.sec.key === open) ?? null;
   const rest = groups.filter((g) => g !== cur);
   return (
@@ -496,7 +496,7 @@ const DAYS: { d: number; label: string; node: string; tint: string; text: string
   { d: 2, label: "In 2 days", node: "#E8A33D", tint: "#FFF0D2", text: "#8A5300" },
   { d: 3, label: "In 3 days", node: "#D4A13A", tint: "#FFF7E4", text: "#8A5300" },
 ];
-export function Timeline({ soon, past, onFood, onGone, empty }: { onGone: (i: Item, what: Gone) => Promise<unknown>; soon: Item[]; past: Item[]; onFood: (i: Item) => void; empty: React.ReactNode }) {
+export function Timeline({ soon, past, onFood, onGone, empty }: { onGone: (i: Item, what: Gone) => void; soon: Item[]; past: Item[]; onFood: (i: Item) => void; empty: React.ReactNode }) {
   const stops = [
     ...(past.length ? [{ d: -1, label: "Check these", node: "#9B2C14", tint: "#FBD5C9", text: "#9B2C14", items: soonest(past) }] : []),
     ...DAYS.map((x) => ({ ...x, items: soonest(soon.filter((i) => i.days_left === x.d)) })),
@@ -514,7 +514,7 @@ export function Timeline({ soon, past, onFood, onGone, empty }: { onGone: (i: It
               const t = tagOf(i);
               const sec = SECTION[spot(i)];
               return (
-                <SwipeRow key={i.id} item={i} tint={x.tint} corner={18} onGone={(what) => onGone(i, what)}>
+                <SwipeRow key={i.id} item={i} tint={x.tint} corner={18} gap={space(2)} onGone={(what) => onGone(i, what)}>
                 <Pressable accessibilityRole="button" accessibilityLabel={`${i.name}, ${sec.short}, ${qty(i)} left`} onPress={() => onFood(i)}
                   style={({ pressed, focused }: any) => [s.dayCard, { backgroundColor: x.tint }, pressed && { opacity: 0.8 }, ring(focused)]}>
                   <FoodPic item={i} px={54} r={15} />
