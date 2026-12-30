@@ -1,0 +1,189 @@
+# pizzoccheri-light
+= dry_pasta 70g, potato 120g, cabbage 100g, hard_cheese 60g, garlic 2 cloves
+Start the potato > potato > pot high: Cut the potato into 1 cm cubes. Boil in plenty of salted water about 5 minutes.
+Add pasta and cabbage > dry_pasta, cabbage > pot high: Add the pasta and shredded cabbage. Cook about 10 minutes (check the packet, times vary), until all is tender. Drain.
+Warm the garlic > garlic, sage > pan low: Slice the garlic. Warm it with the sage in 2 tbsp oil about 3 minutes, until just golden.
+Layer > hard_cheese > bowl: Layer the hot pasta with the grated cheese and pour over the garlic oil.
+# cassoeula-light
+= cabbage 180g, sausage 60g, pork_loin 100g, carrot 0.5
+Brown the meat > pork_loin, sausage > pot high: Cut the pork and sausage into pieces. Brown them in 1 tbsp oil about 7 minutes and put them on a plate.
+Fry the base > onion, carrot, celery > pot medium: Chop the onion, carrot and celery and fry them about 8 minutes, until soft.
+Simmer > cabbage > pot low: Return the meat with the shredded cabbage, a pinch of salt and 80 ml water per person. Cover and cook about 45 minutes, until the cabbage is soft and the meat is tender with no pink inside.
+# risotto-zucchine-gamberi
+= rice 80g, stock 0.75 cube, prawns 90g
+Start the rice > onion, rice > pan medium: Chop the onion finely and fry it in 1 tbsp oil about 4 minutes. Add the rice and stir for 1 minute.
+Add the stock > stock > pan medium: Dissolve the stock in 400 ml hot water per person. Add it a ladle at a time, stirring, about 8 minutes.
+Add the courgette > courgette > pan medium: Stir in the courgette in small cubes. Go on adding stock about 8 minutes, until the rice is almost soft.
+Add the prawns > prawns > pan medium: Add the prawns and cook about 4 minutes, until they are pink and firm all the way through.
+# orecchiette-broccoli
+= chickpeas 80g, garlic 2 cloves
+Cook pasta and broccoli > dry_pasta, broccoli > pot high: Boil the pasta in plenty of salted water (check the packet, times vary), adding the broccoli in small florets for the last 6 minutes. Keep half a cup of the cooking water, then drain.
+Warm the chickpeas > garlic, chilli, chickpeas > pan medium: Slice the garlic. Warm it with the chilli in 2 tbsp oil for 1 minute and add the drained chickpeas for 3 minutes.
+Toss > > pan medium: Add the pasta, broccoli and a splash of cooking water. Toss about 1 minute, crushing some of the broccoli.
+# pasta-fagioli-veneta
+= dry_pasta 50g, beans 150g, carrot 0.5, celery 0.5 stick, passata 80ml
+Fry the base > onion, carrot, celery > pot medium: Chop the onion, carrot and celery small. Fry in 1 tbsp oil about 8 minutes, until soft.
+Simmer > beans, passata, rosemary > pot low: Add the drained beans, passata, rosemary, a pinch of salt and 350 ml water per person. Simmer about 15 minutes and mash some of the beans.
+Cook the pasta > dry_pasta > pot medium: Add small pasta and cook about 10 minutes (check the packet, times vary), stirring often, until tender. Add water if it gets too thick.
+# caponata-chickpeas
+= aubergine 0.75, tomato 2, chickpeas 100g
+Fry the aubergine > aubergine > pan medium: Cut the aubergine into 2 cm cubes. Fry in 2 tbsp oil about 9 minutes, until soft and golden. Put it on a plate.
+Fry the base > onion, celery, tomato > pan medium: Slice the onion and celery and fry them in 1 tsp oil about 6 minutes. Add the chopped tomatoes for 5 minutes.
+Put it together > chickpeas, olives, capers, vinegar > pan low: Return the aubergine with the drained chickpeas, olives, capers and vinegar. Cook about 5 minutes. It is good warm or cold.
+# pesce-spada-style-tuna-pasta
+= olives 20g, cherry_tomato 150g, rocket 20g
+Cook the pasta > dry_pasta > ~pasta
+Make the sauce > cherry_tomato, olives, capers > pan medium: Halve the tomatoes. Cook them in 2 tbsp oil with the olives and capers about 5 minutes, until soft.
+Toss > tuna_tin, rocket > pan medium: Add the drained tuna, the pasta and a splash of cooking water for 1 minute. Stir in the rocket.
+# polenta-mushroom-sausage
+= sausage 100g, spinach 50g
+Cook the polenta > polenta > pot low: Pour the polenta slowly into 280 ml boiling salted water per person, stirring. Cook on low heat, stirring often, until thick (check the packet, times vary a lot).
+Fry the sausage > sausage, onion > pan medium: Take the sausage out of its skin and crumble it. Fry it with the chopped onion about 9 minutes, until browned and no pink is left.
+Add the vegetables > mushroom, spinach > pan medium: Add the sliced mushrooms for 6 minutes and the spinach for 1 minute more.
+Serve > parmesan > plate: Stir the parmesan into the polenta and spoon the sausage on top.
+# chicken-peperonata
+= bell_pepper 1, potato 180g
+Fry the potatoes > potato > pan medium: Cut the potatoes into 1.5 cm cubes. Fry in 2 tbsp oil about 18 minutes, turning, until golden and soft.
+Cook the peppers > bell_pepper, onion, tomato > pan medium: In another pan, cook the sliced peppers and onion in 1 tbsp oil about 13 minutes. Add the chopped tomato and a pinch of salt for 5 minutes.
+Fry the chicken > chicken_breast > pan medium: Push the peppers aside or use the potato pan. Fry the chicken in 1 tsp oil about 7 minutes per side, until golden and white all the way through. Serve together.
+# fregola-clams-style-prawns
+Cook the tomatoes > garlic, cherry_tomato > pan medium: Slice the garlic and halve the tomatoes. Cook them in 1 tbsp oil about 5 minutes, until soft.
+Cook the prawns > prawns > pan medium: Add the prawns and cook about 3 minutes, until pink and firm all the way through.
+Make the couscous > couscous > ~couscous
+Mix > parsley > pan low: Stir the couscous and chopped parsley into the prawns.
+# salmone-patate-limone
+= green_beans 80g
+Start the potatoes > potato, oregano > oven 200/20: Slice the potatoes 4 mm thin, toss with the oregano, 1 tbsp oil and salt and spread on {tray}. Cook {t}, until starting to turn golden.
+Add fish and beans > white_fish, green_beans, lemon > oven 200/15: Lay the fish and beans on top with slices of lemon and 1 tsp oil. Cook {t}, until the fish flakes easily with a fork and the beans are tender.
+# canederli-in-brodo
+= bread 90g, milk 70ml, eggs 0.5, stock 1 cube, spinach 40g, speck 30g
+Soak the bread > bread, milk > bowl: Cut the bread into very small cubes, pour over the milk and leave about 10 minutes.
+Make the dumplings > eggs, speck, chives > bowl: Mix in the beaten egg, finely chopped speck and chives. With wet hands, press into firm balls the size of a small egg. If they fall apart, add a little more bread.
+Cook them > stock > pot low: Dissolve the stock in 450 ml water per person. Simmer the dumplings in it about 15 minutes, until firm and set all the way through.
+Add the spinach > spinach > pot low: Add the spinach for the last minute.
+# scrambled-eggs-spinach-toast
+= cherry_tomato 60g
+Toast the bread > sliced_bread > ~toast
+Cook the spinach > spinach > pan medium: Cook the spinach in 1 tsp oil about 2 minutes, until it goes soft.
+Add the eggs > eggs > pan low: Beat the eggs with a pinch of salt and pour them in. Stir about 4 minutes, until fully set with no liquid left.
+Serve > cherry_tomato > plate: Put it on the toast with the halved tomatoes.
+# avocado-egg-toast
+= cherry_tomato 60g, eggs 1
+Boil the eggs > eggs > pot medium: Boil the eggs for 10 minutes, until hard. Cool them in cold water, peel and slice.
+Toast the bread > sliced_bread > ~toast
+Top it > avocado, cherry_tomato, chilli > plate: Mash the avocado on the toast with a pinch of salt. Add the egg, halved tomatoes and chilli.
+# tuna-bean-salad
+= beans 150g, onion 0.25
+Prepare > onion, cherry_tomato > board: Slice the onion as thinly as you can and halve the tomatoes.
+Mix > beans, tuna_tin, salad_leaves, lemon > bowl: Toss the drained beans and tuna with the onion, tomatoes, leaves, lemon juice, 1 tbsp olive oil and a pinch of salt.
+# chicken-couscous-salad
+= cucumber 0.25, feta 40g
+Fry the chicken > chicken_breast > pan medium: Fry the chicken in 1 tbsp oil about 7 minutes per side, until golden and white all the way through. Slice it.
+Make the couscous > couscous > ~couscous
+Mix > cucumber, cherry_tomato, lemon, mint > bowl: Stir in the diced cucumber, halved tomatoes, lemon juice, mint, 1 tbsp olive oil and a pinch of salt.
+Finish > feta > bowl: Top with the chicken and crumbled feta.
+# prawn-broccoli-stir-fry
+= broccoli 120g, carrot 0.5
+Cook the rice > rice > ~rice
+Fry the vegetables > broccoli, carrot, garlic, ginger > pan high: Cut the broccoli into small florets, slice the carrot thinly and chop the garlic and ginger. Stir-fry in 1 tbsp oil with 2 tbsp water about 5 minutes.
+Add the prawns > prawns, soy_sauce > pan high: Add the prawns and soy sauce and cook about 3 minutes, until the prawns are pink and firm all the way through. Serve on the rice.
+# turkey-meatballs-tomato
+= potato 150g, green_beans 80g, passata 150ml, onion 0.25
+Boil the vegetables > potato, green_beans > pot medium: Cut the potatoes into 2 cm cubes and boil them in salted water about 8 minutes. Add the beans and cook about 6 minutes more, until both are tender. Drain.
+Make the meatballs > turkey, breadcrumbs > bowl: Chop the turkey very finely, almost like mince. Mix with the breadcrumbs, 1 tbsp water and a pinch of salt and roll small balls about 3 cm wide.
+Start the sauce > onion, passata > pan medium: Chop the onion and fry it in 1 tbsp oil about 4 minutes. Add the passata and a pinch of salt.
+Simmer > > pan low: Lay the meatballs in the sauce, cover and simmer about 15 minutes, turning once, until no pink is left inside.
+# salmon-rice-bowl-veg
+= cucumber 0.25, carrot 0.5
+Cook the rice > rice > ~rice
+Fry the salmon > salmon > pan medium: Fry the salmon in 1 tsp oil about 4 minutes per side, until it flakes easily with a fork.
+Cut the vegetables > cucumber, avocado, carrot > board: Slice the cucumber and avocado and grate the carrot.
+Fill the bowl > soy_sauce, sesame seeds > bowl: Put the rice in a bowl with the salmon and vegetables on top. Add the soy sauce and sesame seeds.
+# chicken-fajita-tray
+= flatbread 2, yogurt 50g
+Mix > chicken_breast, bell_pepper, onion, smoked paprika, cumin > bowl: Cut the chicken, pepper and onion into strips. Toss with the spices, 1 tbsp oil and a pinch of salt.
+@OA Roast > > oven 210/20: Spread on {tray}. Cook {t}, until the pepper is soft and the chicken has no pink inside.
+@H Fry > > pan high: Fry in a wide pan about 10 minutes, turning, until the pepper is soft and the chicken has no pink inside.
+Warm and fill > flatbread, yogurt > ~flat Fill it with the chicken and vegetables and a spoon of yogurt.
+# egg-fried-rice-veg
+= carrot 0.5, peas 60g
+Cook the rice > rice > ~rice Spread it on a plate to cool a little, so it fries better.
+Fry the vegetables > onion, carrot, peas > pan high: Dice the onion and carrot small. Stir-fry them with the peas in 1 tbsp oil about 5 minutes.
+Scramble the eggs > eggs > pan medium: Push the vegetables aside, crack in the eggs and stir about 2 minutes, until fully set.
+Add the rice > soy_sauce > pan high: Add the rice and soy sauce and toss about 3 minutes, until very hot.
+# smoky-bean-chilli
+= beans 160g
+Cook the rice > rice > ~rice
+Fry the base > onion, bell_pepper, smoked paprika, cumin > pan medium: Chop the onion and pepper. Fry them with the spices in 1 tbsp oil about 8 minutes, until soft.
+Simmer > chopped_tomatoes, beans > pan low: Add the tomatoes, drained beans and a pinch of salt. Simmer about 20 minutes, until thick. Serve with the rice.
+# smoky-pork-paprika-potatoes
+= cabbage 100g
+Roast the potatoes > potato, onion, smoked paprika > oven 200/28: Cut the potatoes into 2 cm cubes and the onion into wedges. Toss with the paprika, 1 tbsp oil and salt and spread on {tray}. Cook {t}, until golden and soft.
+Fry the pork > pork_loin > pan medium: Fry the pork in 1 tsp oil about 6 minutes per side, until golden and cooked through with no pink. Put it on a plate to rest.
+Fry the cabbage > cabbage > pan medium: Shred the cabbage and fry it in the same pan with 1 tbsp water about 6 minutes, until just soft. Serve together.
+# festive-turkey-roast-veg
+= potato 250g
+Prepare > potato, carrot, onion, rosemary, thyme > tray: Cut the potato, carrot and onion into 3 cm chunks. Toss them on {tray} with the herbs, 1 tbsp oil and salt.
+Roast the vegetables > > oven 190/25: Roast {t}, until starting to turn golden.
+Add the turkey > turkey > oven 190/20: Rub the turkey with 1 tsp oil and salt and lay it on top. Roast {t}, until no pink is left inside. A thick whole piece needs longer, about 45 minutes in total.
+Rest > > board: Leave the turkey 5 minutes before you slice it.
+# german-chicken-cabbage-potato
+= cabbage 150g, apple 0.5
+Cook the cabbage > cabbage, apple, vinegar > pot low: Shred the cabbage and grate the apple. Cook them with the vinegar, a pinch of salt and 60 ml water per person, covered, about 30 minutes, until very soft.
+Boil the potatoes > potato > pot medium: Boil the potatoes in chunks about 15 minutes, until soft. Drain.
+Fry the chicken > chicken_thighs > pan medium: Fry the chicken in 1 tsp oil, skin side down first, about 12 minutes per side, until golden with no pink near the bone. Serve together.
+# persian-chicken-rice-herbs
+= parsley 4 tbsp, spinach 50g
+Fry the chicken > chicken_thighs, onion > pan medium: Slice the onion. Fry the chicken in 1 tbsp oil about 12 minutes per side, adding the onion after turning, until no pink is left near the bone.
+Cook the rice > rice, turmeric > ~rice Stir the turmeric into the water at the start.
+Add the greens > parsley, dill, spinach > pot low: Chop the parsley, dill and spinach finely. Stir them into the hot rice, cover and leave about 3 minutes. Serve with the chicken.
+# persian-lentil-rice
+= lentils 60g, rice 60g, onion 1, cucumber 0.25
+Start the lentils > lentils > pot low: Rinse the lentils. Simmer them in 350 ml water per person about 15 minutes (check the packet, times vary).
+Add the rice > rice, cumin > pot low: Add the rice, cumin and a pinch of salt. Cover and cook about 15 minutes, until both are soft. Add water if it gets dry.
+Fry the onion > onion > pan medium: Slice the onion and fry it in 2 tbsp oil about 14 minutes, stirring, until golden. Spoon it over the rice.
+Make the salad > tomato, cucumber > bowl: Dice the tomato and cucumber and mix with 1 tsp olive oil and a pinch of salt.
+# peruvian-lomo-saltado-chicken
+= potato 150g
+Cook the rice > rice > ~rice
+Fry the potatoes > potato > pan medium: Cut the potatoes into thin wedges and dry them. Fry in 2 tbsp oil about 18 minutes, turning, until golden and soft. Put them on a plate.
+Fry the chicken > chicken_breast > pan high: Cut the chicken into strips and fry in 1 tbsp hot oil about 5 minutes, until no pink is left inside.
+Add the vegetables > onion, tomato, soy_sauce, vinegar > pan high: Add the onion and tomato in wedges, the soy sauce and vinegar for 3 minutes. Serve with the potatoes and rice.
+# pasta-zucca-salsiccia
+= sausage 80g, pumpkin 150g, spinach 40g
+Fry the sausage > sausage, onion > pan medium: Take the sausage out of its skin and crumble it. Fry it with the chopped onion about 8 minutes, until browned and no pink is left.
+Add the pumpkin > pumpkin, sage > pan low: Add the pumpkin in 1 cm cubes, the sage and 60 ml water per person. Cover and cook about 12 minutes, until soft.
+Cook the pasta > dry_pasta > ~pasta
+Toss > spinach > pan medium: Stir the spinach and the pasta into the sauce about 1 minute, with a splash of cooking water.
+# farro-style-rice-salad-veg
+= basil 8 leaves
+Cook the rice > rice > ~rice Rinse it with cold water and drain well.
+Fry the vegetables > courgette, bell_pepper > pan medium: Cut the courgette and pepper into 1.5 cm cubes. Fry in 1 tbsp oil about 11 minutes, until soft and browned.
+Mix > cherry_tomato, mozzarella, basil > bowl: Mix the rice with the vegetables, halved tomatoes, torn mozzarella and basil, 1 tbsp olive oil and a pinch of salt.
+# trout-style-fish-leeks
+Start the vegetables > potato, leek > oven 200/22: Slice the potatoes 4 mm thin. Slice the leek and wash it well. Toss with 1 tbsp oil and salt and spread on {tray}. Cook {t}, until starting to soften.
+Add the fish > white_fish, lemon, parsley > oven 200/13: Lay the fish on top with slices of lemon. Cook {t}, until the fish flakes easily with a fork. Sprinkle with the parsley.
+# frittata-broccoli-ricotta
+= broccoli 120g, ricotta 60g, salad_leaves 40g, cherry_tomato 60g
+Boil the broccoli > broccoli > pot high: Cut the broccoli into small florets. Boil in salted water about 4 minutes and drain well.
+Cook the frittata > eggs, ricotta > pan low: Beat the eggs with a pinch of salt and stir in the broccoli. Pour into an oiled pan and add spoonfuls of ricotta. Cover and cook about 12 minutes, until fully set all the way through.
+Serve > salad_leaves, cherry_tomato > plate: Serve with the leaves and tomatoes.
+# yogurt-kiwi-oat-crunch
+= yogurt 150g, oats 30g, orange 0.5
+@H Toast the oats > oats, honey > pan medium: Toast the oats in a dry pan about 3 minutes, stirring. Add the honey and stir 1 minute more, until golden. Cool on a plate.
+@M Toast the oats > oats, honey > microwave high: Mix the oats and honey on a flat plate. Cook about 1 minute 30, stirring every 30 seconds, until golden. They turn crisp as they cool.
+Fill the bowl > yogurt, kiwi, orange > bowl: Spoon the yogurt into a bowl. Top with the sliced kiwi, pieces of orange and the oats.
+# ricotta-pancakes-berries
+= eggs 1, flour 40g, milk 40ml
+Make the batter > ricotta, eggs, flour, milk > bowl: Mix the ricotta and egg, then stir in the flour and milk until you have a thick batter.
+Cook > > pan medium: Fry spoonfuls in a lightly oiled pan about 3 minutes per side, until golden and set all the way through.
+Serve > strawberries > plate: Top with the sliced strawberries.
+# bresaola-bean-lunch-bowl
+= beans 150g
+Mix > beans, rocket, cherry_tomato, lemon > bowl: Toss the drained beans with the rocket, halved tomatoes, lemon juice, 1 tbsp olive oil and a pinch of salt.
+Finish > bresaola > bowl: Lay the bresaola on top.
+# cauliflower-chickpea-tray
+= cauliflower 200g, chickpeas 100g, couscous 60g
+Roast > cauliflower, chickpeas, onion, cumin, harissa > oven 210/25: Cut the cauliflower into florets and the onion into wedges. Toss with the drained chickpeas, the spices, 1 tbsp oil and salt and spread on {tray}. Cook {t}, until golden and tender.
+Make the couscous > couscous > ~couscous
+Serve > greek_yogurt > plate: Serve the vegetables on the couscous with the yogurt.

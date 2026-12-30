@@ -1,0 +1,249 @@
+# ratatouille-lentils
+= lentils 60g
+Cook the lentils > lentils > pot low: Rinse the lentils. Simmer them in plenty of water about 20 minutes (check the packet, times vary), until tender. Drain.
+Fry the vegetables > onion, aubergine, courgette, bell_pepper > pan medium: Cut the vegetables into 2 cm cubes. Fry the onion in 2 tbsp oil for 3 minutes, add the rest and cook about 12 minutes, until soft.
+Finish > tomato, thyme > pan low: Add the chopped tomato, thyme and a pinch of salt for 8 minutes. Stir in the lentils.
+# poulet-basquaise-rice
+= bell_pepper 1
+Brown the chicken > chicken_thighs > pan medium: Brown the chicken in 1 tbsp oil about 5 minutes per side. Put it on a plate.
+Fry the vegetables > onion, bell_pepper, garlic, smoked paprika > pan medium: Slice the onion, pepper and garlic. Fry them with the paprika about 8 minutes, until soft.
+Simmer > chopped_tomatoes > pan low: Add the tomatoes, a pinch of salt and the chicken. Cover and simmer about 25 minutes, until no pink is left near the bone.
+Cook the rice > rice > ~rice Serve it with the chicken.
+# salmon-lentils-dijon
+= lentils 70g, salad_leaves 30g
+Cook the lentils > lentils, carrot, celery > pot low: Dice the carrot and celery. Simmer them with the rinsed lentils in plenty of water about 20 minutes (check the packet, times vary), until tender. Drain.
+Fry the salmon > salmon > pan medium: Fry the salmon in 1 tsp oil about 4 minutes per side, until it flakes easily with a fork.
+Dress > mustard, salad_leaves > bowl: Mix the mustard with 1 tbsp olive oil and a pinch of salt. Stir it into the warm lentils and serve with the salmon and leaves.
+# soupe-au-pistou
+= green_beans 60g, potato 100g, beans 80g, basil 10 leaves, carrot 0.5
+Start the soup > carrot, potato > pot medium: Dice the carrot and potato. Fry the carrot in 1 tbsp oil about 5 minutes, add the potato, a pinch of salt and 400 ml water per person and simmer about 12 minutes.
+Add the rest > courgette, green_beans, beans > pot low: Add the courgette and green beans in small pieces and the drained beans. Simmer about 10 minutes, until tender.
+Make the pistou > basil, garlic > bowl: Crush the basil and garlic with 1 tbsp olive oil and a pinch of salt. Stir a spoonful into each bowl.
+# chicken-tarragon-leeks
+= greek_yogurt 60g
+Boil the potatoes > potato > pot medium: Boil the potatoes in chunks in salted water about 15 minutes, until soft. Drain.
+Fry the chicken > chicken_breast > pan medium: Fry the chicken in 1 tbsp oil about 7 minutes per side, until golden and white all the way through. Put it on a plate.
+Cook the leek > leek > pan medium: Slice the leek and wash it well. Cook it in the same pan with 2 tbsp water about 8 minutes, until soft.
+Make the sauce > greek_yogurt, mustard, tarragon > pan off: Take it off the heat and stir in the yogurt, mustard and tarragon. Serve with the sliced chicken and potatoes.
+# nicoise-pasta-salad
+= dry_pasta 80g, green_beans 70g, eggs 1, olives 20g
+Boil the eggs > eggs > pot medium: Boil the eggs for 10 minutes, until hard. Cool them in cold water, peel and quarter.
+Cook pasta and beans > dry_pasta, green_beans > pot high: Boil the pasta in salted water (check the packet, times vary), adding the beans in short pieces for the last 5 minutes. Drain and cool under cold water.
+Mix > tuna_tin, cherry_tomato, olives > bowl: Toss with the drained tuna, halved tomatoes, olives, 1 tbsp olive oil and a pinch of salt. Put the eggs on top.
+# white-fish-provencal
+= couscous 60g, olives 20g
+@OA Start the vegetables > courgette, cherry_tomato, herbes de Provence > oven 200/12: Slice the courgette and halve the tomatoes. Toss with the herbs, 1 tbsp oil and salt in {dish}. Cook {t}, until starting to soften.
+@H Start the vegetables > courgette, cherry_tomato, herbes de Provence > pan medium: Slice the courgette and halve the tomatoes. Fry them with the herbs in 1 tbsp oil about 8 minutes, until soft.
+@OA Add the fish > white_fish, olives > oven 200/13: Lay the fish and olives on top. Cook {t}, until the fish flakes easily with a fork.
+@H Add the fish > white_fish, olives > pan low: Lay the fish and olives on top with 2 tbsp water. Cover and cook about 9 minutes, until the fish flakes easily with a fork.
+Make the couscous > couscous > ~couscous Serve it with the fish.
+# pork-lentils-auvergne
+= lentils 70g
+Brown the pork > pork_loin > pot high: Cut the pork into 3 cm pieces. Brown in 1 tbsp oil about 5 minutes and put it on a plate.
+Fry the base > onion, carrot > pot medium: Chop the onion and slice the carrot. Fry them about 5 minutes.
+Simmer > lentils, thyme, stock > pot low: Add the rinsed lentils, thyme, stock, pork and 350 ml water per person. Cover and simmer about 30 minutes (check the packet, times vary), until the lentils are soft and the pork is tender with no pink.
+# pasta-ceci-rosmarino-spinaci
+= chickpeas 100g, spinach 70g
+Cook the pasta > dry_pasta > ~pasta
+Make the sauce > garlic, rosemary, tomato, chickpeas > pan medium: Slice the garlic and warm it with the rosemary in 1 tbsp oil for 1 minute. Add the chopped tomato and drained chickpeas and cook about 5 minutes.
+Toss > spinach > pan medium: Stir in the spinach until it goes soft, then the pasta and a splash of cooking water.
+# pollo-finocchio-arancia
+= orange 0.5, olives 25g, couscous 60g
+Fill the tray > chicken_thighs, fennel, onion, orange, olives > tray: Slice the fennel and onion. Toss them in {dish} with the olives, slices of orange, 1 tbsp oil and salt. Lay the chicken on top, skin side up.
+Roast > > oven 200/38: Roast {t}, until golden with no pink near the bone.
+Make the couscous > couscous > ~couscous Serve it with the chicken and the juices.
+# zuppa-lenticchie-zucca
+= lentils 70g, pumpkin 150g, carrot 0.5, celery 0.5 stick
+Fry the base > onion, carrot, celery > pot medium: Chop the onion, carrot and celery small. Fry in 1 tbsp oil about 6 minutes, until soft.
+Simmer > lentils, pumpkin, rosemary, stock > pot low: Add the rinsed lentils, the pumpkin in 2 cm cubes, the rosemary, stock and 400 ml water per person. Simmer about 25 minutes (check the packet, times vary), until the lentils are soft.
+# brown-rice-peas-courgette
+= stock 0.75 cube, peas 60g
+Start the rice > onion, rice > pan medium: Chop the onion finely and fry it in 1 tbsp oil about 4 minutes. Add the rice and stir for 1 minute.
+Add stock and courgette > stock, courgette > pan medium: Dissolve the stock in 450 ml hot water per person. Add it a ladle at a time with the diced courgette, stirring, about 20 minutes, until the rice is tender. Brown rice needs more water and time (check the packet).
+Finish > peas, parmesan > pan low: Stir in the peas for 3 minutes, then the parmesan.
+# salmon-panzanella
+= bread 60g, onion 0.25, cucumber 0.25
+Toast the bread > bread > pan medium: Cut the bread into 2 cm cubes. Fry in 1 tbsp oil about 6 minutes, turning, until crisp.
+Fry the salmon > salmon > pan medium: Fry the salmon in 1 tsp oil about 4 minutes per side, until it flakes easily with a fork.
+Mix the salad > cherry_tomato, cucumber, onion, basil > bowl: Mix the halved tomatoes, sliced cucumber, thin onion, torn basil, 1 tbsp olive oil and a pinch of salt. Stir in the bread and serve with the salmon.
+# pasta-broccoli-salmone
+= salmon 110g, lemon 0.25
+Cook pasta and broccoli > dry_pasta, broccoli > pot high: Boil the pasta in plenty of salted water (check the packet, times vary), adding the broccoli in small florets for the last 5 minutes. Keep half a cup of the cooking water, then drain.
+Fry the salmon > garlic, salmon > pan medium: Slice the garlic and cut the salmon into cubes. Fry them in 1 tbsp oil about 5 minutes, until the salmon is light pink all the way through.
+Toss > lemon > pan low: Add the pasta and broccoli, a little grated lemon zest and a splash of cooking water.
+# savoury-oats-egg-spinach
+= eggs 1, spinach 50g, hard_cheese 25g
+@H Cook the oats > oats, spinach, hard_cheese > pot low: Cook the oats in 220 ml water per person with a pinch of salt about 5 minutes, stirring (check the packet, times vary). Stir in the spinach and grated cheese.
+@M Cook the oats > oats, spinach, hard_cheese > microwave high: Mix the oats with 220 ml water per person and a pinch of salt in a deep bowl. Cook about 2 minutes 30, stirring halfway (check the packet, times vary). Stir in the spinach and grated cheese.
+@H Fry the egg > eggs, chilli > pan medium: Fry the egg in 1 tsp oil about 4 minutes, turning it once, until the white and yolk are fully set. Put it on the oats with the chilli.
+@M Cook the egg > eggs, chilli > microwave high: Beat the egg with 1 tbsp water in an oiled bowl. Cook about 1 minute, stir, then 30 seconds more, until fully set. Put it on the oats with the chilli.
+# ricotta-apple-honey-toast
+= apple 0.5, ricotta 80g
+Toast the bread > sliced_bread > ~toast
+Top it > ricotta, apple, walnuts, honey > plate: Spread with the ricotta. Add thin slices of apple and the chopped walnuts and drizzle with the honey.
+# hummus-egg-veg-plate
+= hummus 90g, cucumber 0.25
+Boil the eggs > eggs > pot medium: Boil the eggs for 10 minutes, until hard. Cool them in cold water, peel and halve.
+Warm the bread > flatbread > ~flat
+Serve > hummus, cucumber, cherry_tomato, za'atar > plate: Spread the hummus on a plate. Top with the eggs, diced cucumber and tomatoes, the za'atar and 1 tsp olive oil.
+# bean-avocado-rice-bowl
+= onion 0.25
+Cook the rice > rice > ~rice
+Warm the beans > beans, cumin > pan low: Drain the beans and warm them with the cumin and 2 tbsp water about 4 minutes.
+Fill the bowl > avocado, cherry_tomato, onion, lemon > bowl: Put the rice and beans in a bowl. Add the diced avocado, halved tomatoes and thin onion and squeeze over the lemon.
+# chicken-pesto-salad-bowl
+= rocket 20g, pesto 1.5 tbsp
+Cook the rice > rice > ~rice Rinse it with cold water and drain well.
+Fry the chicken > chicken_breast > pan medium: Fry the chicken in 1 tsp oil about 7 minutes per side, until golden and white all the way through. Slice it.
+Fry the courgette > courgette > pan high: Slice the courgette and fry it in 1 tsp oil about 3 minutes per side, until browned.
+Mix > pesto, cherry_tomato, rocket > bowl: Toss the rice with the pesto, halved tomatoes, courgette and rocket. Put the chicken on top.
+# smoked-salmon-rye-cucumber
+= yogurt 50g, cucumber 0.25, lemon 0.25
+Make the sauce > yogurt, lemon, dill > bowl: Mix the yogurt, lemon juice, dill and a pinch of salt.
+Top the bread > sliced_bread, cucumber, smoked_salmon > board: Spread the bread with the sauce. Add thin slices of cucumber and the salmon.
+# lentil-feta-salad
+= lentils 80g, onion 0.25, cucumber 0.25, parsley 2 tbsp
+Cook the lentils > lentils > pot low: Rinse the lentils. Simmer them in plenty of water about 20 minutes (check the packet, times vary), until tender. Drain and cool.
+Mix > bell_pepper, cucumber, onion, parsley, lemon > bowl: Dice the pepper and cucumber and slice the onion thinly. Toss them with the lentils, parsley, lemon juice, 1 tbsp olive oil and a pinch of salt.
+Finish > feta > bowl: Crumble the feta on top.
+# festive-salmon-orange-fennel
+= salad_leaves 30g, orange 0.5
+Start the vegetables > potato, fennel > oven 200/22: Slice the potatoes 4 mm thin and the fennel thinly. Toss with 1 tbsp oil and salt and spread on {tray}. Cook {t}, until starting to turn golden.
+Add the salmon > salmon, orange, dill > oven 200/14: Lay the salmon on top with slices of orange and the dill. Cook {t}, until it flakes easily with a fork.
+Serve > salad_leaves > plate: Serve with the leaves.
+# festive-chicken-red-cabbage-apple
+= cabbage 150g, apple 0.5
+Roast > chicken_thighs, potato > oven 200/38: Cut the potatoes into 2 cm cubes and toss with 1 tbsp oil and salt on {tray}. Lay the chicken next to them. Cook {t}, until golden with no pink near the bone.
+Cook the cabbage > cabbage, apple, onion, vinegar, cloves > pot low: Shred the cabbage and slice the apple and onion. Cook them with the vinegar, cloves, a pinch of salt and 60 ml water per person, covered, about 30 minutes, until very soft. Take out the cloves.
+# smoky-chickpea-sweet-pepper-tray
+= bell_pepper 1, chickpeas 140g
+Mix > chickpeas, bell_pepper, pumpkin, onion, smoked paprika > bowl: Cut the pepper and onion into chunks and the pumpkin into 2 cm cubes. Toss with the drained chickpeas, paprika, 1 tbsp oil and salt.
+Roast > > oven 210/30: Spread on {tray}. Cook {t}, until golden and soft.
+Serve > greek_yogurt > plate: Serve with the yogurt.
+# smoky-turkey-pumpkin-stew
+= cabbage 80g, chopped_tomatoes 150g, pumpkin 150g
+Cook the rice > rice > ~rice
+Brown the turkey > turkey, onion > pan medium: Cut the turkey into pieces and slice the onion. Fry them in 1 tbsp oil about 7 minutes, until no pink is left inside.
+Simmer > smoked paprika, chopped_tomatoes, pumpkin > pan low: Add the paprika, tomatoes, the pumpkin in 1.5 cm cubes, a pinch of salt and 50 ml water per person. Cover and simmer about 8 minutes.
+Add the cabbage > cabbage > pan low: Add the shredded cabbage and simmer about 9 minutes more, until all is tender. Serve on the rice.
+# festive-stuffed-pumpkin
+= pumpkin 300g, rice 50g, spinach 40g
+Roast the pumpkin > pumpkin > oven 200/30: Cut the pumpkin into thick wedges and rub with 1 tbsp oil and salt. Cook on {tray} {t}, until a fork goes in easily.
+Cook the rice > rice > ~rice
+Fry the filling > onion, mushroom, spinach > pan medium: Chop the onion and mushrooms and fry them in 1 tbsp oil about 8 minutes. Add the spinach for 1 minute and mix in the rice.
+Finish > feta > oven 200/10: Spoon the filling on the pumpkin and crumble over the feta. Cook {t}, until lightly golden.
+# ethiopian-gomen-lentils
+= lentils 70g, garlic 2 cloves
+Cook the lentils > lentils, tomato, berbere > pot low: Chop the tomato. Simmer it with the rinsed lentils, berbere, a pinch of salt and 250 ml water per person about 20 minutes (check the packet, times vary), until thick and soft.
+Cook the greens > onion, garlic, ginger, cabbage > pan medium: Chop the onion, garlic and ginger and fry them in 1 tbsp oil about 5 minutes. Add the shredded cabbage and a pinch of salt for 10 minutes, until soft.
+Serve > flatbread > ~flat Serve it with the lentils and cabbage.
+# ethiopian-doro-style-chicken
+= onion 1, eggs 1, spinach 40g
+Cook the onion > onion > pan low: Chop the onion finely. Cook it slowly in 1 tbsp oil about 14 minutes, until very soft.
+Add the flavour > ginger, berbere, tomato_paste > pan medium: Stir in the ginger, berbere and tomato paste for 2 minutes.
+Simmer the chicken > chicken_thighs, tomato > pan low: Add the chicken, chopped tomato, a pinch of salt and 100 ml water per person. Cover and simmer about 30 minutes, until no pink is left near the bone.
+Boil the eggs > eggs > pot medium: Boil the eggs for 10 minutes, until hard. Cool, peel and halve them.
+Cook the rice > rice > ~rice
+Finish > spinach > pan low: Stir the spinach into the chicken about 2 minutes and add the eggs. Serve with the rice.
+# ethiopian-atkilt
+= cabbage 150g, potato 130g, chickpeas 80g
+Fry the onion > onion, turmeric, ginger > pan medium: Slice the onion. Fry it with the spices in 2 tbsp oil about 5 minutes, until soft.
+Add the hard vegetables > carrot, potato > pan low: Add the sliced carrot, the potato in small cubes, a pinch of salt and 60 ml water per person. Cover and cook about 11 minutes.
+Add the rest > cabbage, chickpeas > pan low: Add the shredded cabbage and drained chickpeas. Cover and cook about 12 minutes, until all is tender.
+# filipino-chicken-sinigang-style
+= tomato 2, spinach 50g
+Simmer the chicken > chicken_thighs, tomato, onion > pot low: Quarter the tomatoes and slice the onion. Simmer them with the chicken, a pinch of salt and 400 ml water per person about 25 minutes, until no pink is left near the bone.
+Add the vegetables > green_beans, spinach > pot low: Add the beans in short pieces for 7 minutes and the spinach for the last minute.
+Season > tamarind, lemon > pot off: Stir in the tamarind and lemon juice. It should taste sour.
+# caribbean-fish-peppers-eggs
+= eggs 1, white_fish 120g
+Cook the rice > rice > ~rice
+Fry the vegetables > onion, bell_pepper, thyme, scotch bonnet, tomato > pan medium: Slice the onion and pepper. Fry them with the thyme and chilli in 1 tbsp oil about 6 minutes, then add the chopped tomato for 3 minutes.
+Cook the fish > white_fish > pan medium: Add the fish in pieces and cook about 6 minutes, until it flakes easily.
+Add the egg > eggs > pan low: Stir in the beaten egg about 2 minutes, until fully set. Serve with the rice.
+# brazilian-chicken-rice-beans
+= garlic 2 cloves, cabbage 80g
+Cook the rice > rice > ~rice
+Fry the chicken > chicken_breast, lemon > pan medium: Fry the chicken with a pinch of salt in 1 tbsp oil about 7 minutes per side, until golden and white all the way through. Squeeze over the lemon.
+Warm the beans > beans, garlic > pot low: Fry half the chopped garlic in 1 tsp oil for 1 minute. Add the beans with a little of their liquid for 5 minutes.
+Fry the cabbage > cabbage > pan high: Shred the cabbage very finely and fry it with the rest of the garlic in 1 tsp oil about 4 minutes. Serve everything together.
+# irish-salmon-champ
+= milk 50ml, potato 250g, onion 0.25
+Boil the potatoes > potato > pot medium: Boil the potatoes in chunks in salted water about 15 minutes, until soft. Drain.
+Boil the broccoli > broccoli > pot medium: Boil the broccoli in florets about 5 minutes, until just tender. Drain.
+Fry the salmon > salmon > pan medium: Fry the salmon in 1 tsp oil about 4 minutes per side, until it flakes easily with a fork.
+Mash > milk, onion, spring onions > pot low: Warm the milk with the very finely chopped onion and spring onion about 3 minutes. Mash it into the potatoes with a pinch of salt.
+# georgian-chicken-walnut-beans
+= walnuts 3 tbsp, garlic 0.5 clove, salad_leaves 30g, parsley 2 tbsp
+Cook the chicken > chicken_breast > pot low: Cook the chicken in simmering salted water about 15 minutes, until white all the way through. Keep a little of the water and slice the chicken.
+Make the sauce > walnuts, garlic, coriander, parsley > bowl: Crush the walnuts and garlic as finely as you can. Mix with the chopped herbs, a pinch of salt and 3 tbsp of the cooking water.
+Warm the beans > onion, beans > pan medium: Chop the onion and fry it in 1 tsp oil about 5 minutes. Add the drained beans for 3 minutes.
+Serve > salad_leaves > plate: Serve the chicken and beans with the sauce and leaves.
+# eastern-european-beetroot-style-soup
+= potato 100g, cabbage 80g, beans 80g, yogurt 40g
+Fry the base > onion, carrot, tomato_paste > pot medium: Chop the onion and grate the carrot. Fry them with the tomato paste in 1 tbsp oil about 6 minutes.
+Simmer > potato > pot low: Add the potato in small cubes, a pinch of salt and 400 ml water per person. Simmer about 12 minutes.
+Add the rest > cabbage, beans > pot low: Add the shredded cabbage and drained beans and simmer about 12 minutes, until tender.
+Serve > yogurt, dill > bowl: Top with the yogurt and dill.
+# west-african-fish-tomato-stew
+= spinach 50g
+Cook the rice > rice > ~rice
+Make the sauce > onion, bell_pepper, chopped_tomatoes, ginger, chilli > pan medium: Chop the onion and pepper very finely. Cook them with the tomatoes, ginger, chilli, 1 tbsp oil and a pinch of salt about 15 minutes, until thick.
+Cook the fish > white_fish > pan low: Lay in the fish, cover and cook about 8 minutes, until it flakes easily with a fork.
+Add the spinach > spinach > pan low: Stir in the spinach gently for 1 minute. Serve with the rice.
+# argentinian-chicken-chimichurri-veg
+= parsley 3 tbsp
+Roast the vegetables > potato, courgette, bell_pepper > oven 210/30: Cut the potatoes into 2 cm cubes and the courgette and pepper into bigger chunks. Toss with 1 tbsp oil and salt and spread on {tray}. Cook {t}, until golden and soft.
+Make the chimichurri > parsley, garlic, vinegar, oregano > bowl: Chop the parsley and garlic finely. Mix with the vinegar, oregano, 2 tbsp olive oil and a pinch of salt.
+Fry the chicken > chicken_breast > pan medium: Fry the chicken in 1 tsp oil about 7 minutes per side, until golden and white all the way through. Spoon over the sauce.
+# ethiopian-shiro-style-chickpeas
+= chickpeas 160g, garlic 2 cloves, spinach 60g
+Fry the onion > onion, garlic, berbere > pan medium: Chop the onion and garlic. Fry them with the berbere in 1 tbsp oil about 6 minutes, until soft.
+Simmer > tomato, chickpeas > pan low: Add the chopped tomato, drained chickpeas, a pinch of salt and 80 ml water per person. Simmer about 15 minutes and mash about half of the chickpeas.
+Add the spinach > spinach > pan low: Stir in the spinach about 2 minutes, until it goes soft.
+Serve > flatbread > ~flat Serve it with the stew.
+# argentinian-carbonada-style
+= potato 120g, pumpkin 120g
+Brown the beef > beef_steak > pot high: Cut the beef into 3 cm cubes. Brown in 1 tbsp oil about 6 minutes and put it on a plate.
+Fry the base > onion, tomato, oregano > pot medium: Chop the onion and tomato. Cook them with the oregano about 6 minutes, until soft.
+Simmer > carrot > pot low: Return the beef with the sliced carrot, a pinch of salt and water to just cover. Cover and simmer about 25 minutes.
+Add the rest > pumpkin, potato > pot low: Add the pumpkin and potato in 2 cm cubes and simmer about 22 minutes, until the vegetables are soft and the beef is tender with no pink inside.
+# argentinian-guiso-lentejas
+= lentils 70g, potato 120g, carrot 0.5
+Fry the base > onion, bell_pepper, carrot, smoked paprika, tomato_paste > pot medium: Chop the onion, pepper and carrot. Fry them in 1 tbsp oil about 8 minutes. Stir in the paprika and tomato paste.
+Simmer > lentils, potato > pot low: Add the rinsed lentils, the potato in small cubes, a pinch of salt and 350 ml water per person. Simmer about 26 minutes (check the packet, times vary), until both are tender.
+# brazilian-galinhada
+= peas 50g
+Brown the chicken > chicken_thighs, onion, turmeric > pot medium: Chop the onion. Brown the chicken with it and the turmeric in 1 tbsp oil about 10 minutes, turning once.
+Add the rice > bell_pepper, tomato, rice > pot medium: Add the diced pepper, chopped tomato, rice and a pinch of salt and stir 1 minute.
+Cook covered > > pot low: Add 220 ml water per person, cover and cook about 16 minutes.
+Add the peas > peas > pot low: Add the peas for 5 minutes, until the rice is tender (check the packet, times vary) and no pink is left near the bone.
+# caribbean-channa-spinach
+= chickpeas 150g, garlic 2 cloves
+Fry the onion > onion, garlic, curry powder > pan medium: Chop the onion and garlic. Fry them with the curry powder in 1 tbsp oil about 5 minutes.
+Simmer > tomato, chickpeas > pan low: Add the chopped tomato, drained chickpeas, a pinch of salt and 80 ml water per person. Simmer about 12 minutes.
+Add the spinach > spinach > pan low: Stir in the spinach about 2 minutes, until it goes soft.
+Serve > flatbread > ~flat Serve it with the chickpeas.
+# caribbean-jerk-salmon-slaw
+= beans 70g, cabbage 80g, carrot 0.5, rice 60g
+Cook rice and beans > rice, beans > ~rice Stir in the drained beans for the last 3 minutes.
+Fry the salmon > salmon, jerk seasoning > pan medium: Rub the salmon with the seasoning. Fry in 1 tbsp oil about 4 minutes per side, until it flakes easily with a fork.
+Make the slaw > cabbage, carrot, lemon > bowl: Shred the cabbage very finely and grate the carrot. Toss with the lemon juice, 1 tsp oil and a pinch of salt.
+# filipino-chop-suey-chicken
+= broccoli 100g, cabbage 70g, carrot 0.5
+Cook the rice > rice > ~rice
+Fry the chicken > chicken_breast > pan high: Cut the chicken into strips. Fry in 1 tbsp hot oil about 5 minutes, until no pink is left inside. Put it on a plate.
+Fry the vegetables > broccoli, carrot, cabbage > pan high: Stir-fry the broccoli in small florets, the thinly sliced carrot and the cabbage in pieces with 3 tbsp water about 6 minutes, until just tender.
+Finish > soy_sauce > pan medium: Return the chicken with the soy sauce for 1 minute. Serve on the rice.
+# georgian-aubergine-bean-salad
+= aubergine 0.75, cucumber 0.25, walnuts 2 tbsp, parsley 2 tbsp
+Fry the aubergine > aubergine > pan medium: Slice the aubergine 1 cm thick. Fry in 2 tbsp oil about 5 minutes per side, until very soft. Cool it and cut into strips.
+Mix > beans, tomato, cucumber, parsley, coriander > bowl: Toss the drained beans, diced tomato and cucumber, the herbs, 1 tbsp olive oil and a pinch of salt with the aubergine.
+Finish > walnuts > bowl: Scatter over the chopped walnuts.
+# georgian-chakhokhbili
+= tomato 2, garlic 2 cloves
+Brown the chicken > chicken_thighs > pot medium: Brown the chicken in a dry pot, skin side down first, about 5 minutes per side. Put it on a plate.
+Fry the base > onion, carrot, tomato, garlic > pot medium: Chop the onion, grate the carrot and fry them in the fat about 6 minutes. Add the chopped tomatoes and garlic and a pinch of salt.
+Simmer > > pot low: Return the chicken, cover and simmer about 30 minutes, until no pink is left near the bone.
+Cook the rice > rice > ~rice
+Finish > coriander, dill > pot off: Stir the chopped herbs into the chicken and serve with the rice.
