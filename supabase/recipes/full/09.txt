@@ -158,7 +158,7 @@ Season > tamarind, lemon > pot off: Stir in the tamarind and lemon juice. It sho
 # caribbean-fish-peppers-eggs
 = eggs 1, white_fish 120g
 Cook the rice > rice > ~rice
-Fry the vegetables > onion, bell_pepper, thyme, scotch bonnet, tomato > pan medium: Slice the onion and pepper. Fry them with the thyme and chilli in 1 tbsp oil about 6 minutes, then add the chopped tomato for 3 minutes.
+Fry the vegetables > onion, bell_pepper, thyme, scotch bonnet, tomato > pan medium: Slice the onion and pepper. Fry them with the thyme and scotch bonnet in 1 tbsp oil about 6 minutes, then add the chopped tomato for 3 minutes.
 Cook the fish > white_fish > pan medium: Add the fish in pieces and cook about 6 minutes, until it flakes easily.
 Add the egg > eggs > pan low: Stir in the beaten egg about 2 minutes, until fully set. Serve with the rice.
 # brazilian-chicken-rice-beans
