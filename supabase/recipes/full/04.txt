@@ -1,0 +1,267 @@
+# tortilla-espanola
+= eggs 3
+Cook the potato > potato, onion > pan low: Slice the potato and onion thinly. Cook them slowly in 4 tbsp oil about 16 minutes, turning, until soft but not brown.
+Mix > eggs > bowl: Beat the eggs with a pinch of salt. Drain the potato and onion (keep the oil) and stir them into the eggs. Leave 5 minutes.
+Cook the first side > > pan low: Heat 1 tsp of the oil in a small pan and pour in the mix. Cook about 6 minutes, until firm at the edges.
+Turn it > > pan low: Lay a plate on the pan, turn it over and slide the tortilla back in. Cook about 5 minutes more, until fully set all the way through.
+# gambas-al-ajillo
+= prawns 150g, garlic 3 cloves
+Warm the garlic > garlic, chilli > pan low: Slice the garlic. Warm it with the chilli in 4 tbsp olive oil about 3 minutes, until just golden.
+Cook the prawns > prawns > pan high: Add the prawns and cook about 3 minutes, turning once, until pink and firm all the way through.
+Finish > paprika, parsley, bread > pan off: Take it off the heat and stir in the paprika and parsley. Serve with the bread to soak up the oil.
+# patatas-bravas-eggs
+= potato 300g
+Fry the potatoes > potato > pan medium: Cut the potatoes into 2 cm cubes and dry them. Fry in 3 tbsp oil about 22 minutes, turning, until golden and a knife slides in easily.
+Make the sauce > garlic, paprika, chilli, passata > pot low: Chop the garlic and fry it in 1 tsp oil for 1 minute. Add the spices and passata and simmer about 8 minutes, until thick.
+Fry the eggs > eggs > pan medium: Fry the eggs in a little oil about 4 minutes with a lid on, until the whites and yolks are fully set. Serve on the potatoes with the sauce.
+# paella-chicken-prawn
+= chicken_thighs 120g, prawns 60g, chopped_tomatoes 80g, peas 40g, stock 0.75 cube, rice 80g
+Brown the chicken > chicken_thighs > pan high: Take the meat off the bone and cut it into pieces. Brown in 1 tbsp oil about 6 minutes.
+Fry the pepper > bell_pepper > pan medium: Add the sliced pepper and fry about 5 minutes, until soft.
+Add the rice > chopped_tomatoes, paprika, saffron, rice > pan medium: Stir in the tomatoes, spices and rice for 2 minutes.
+Add the stock > stock > pan medium: Dissolve the stock in 250 ml hot water per person and pour it in. Cook about 14 minutes without stirring.
+Finish > prawns, peas > pan low: Push in the prawns and peas and cook about 5 minutes, until the prawns are pink and firm, the chicken has no pink inside and the rice is soft (check the packet, times vary).
+# gazpacho
+= tomato 3, garlic 0.5 clove, bread 30g, cucumber 0.25, bell_pepper 0.25
+Cut everything > tomato, cucumber, bell_pepper, garlic > board: Cut the tomatoes, peeled cucumber and pepper into chunks. Peel the garlic.
+Blend > bread, vinegar > blender: Blend the vegetables with the bread, vinegar, 2 tbsp olive oil and a pinch of salt about 2 minutes, until smooth. Add a little cold water if it is too thick.
+Chill > > bowl: Put it in the fridge for at least 30 minutes if you have time, and serve cold.
+# sopa-de-ajo
+= garlic 3 cloves, stock 1 cube
+Fry the garlic > garlic, bread > pot low: Slice the garlic and cut the bread into cubes. Fry them in 2 tbsp olive oil about 4 minutes, until golden.
+Make the soup > paprika, stock > pot low: Stir in the paprika, then the stock and 400 ml water per person. Simmer about 10 minutes.
+Add the eggs > eggs > pot low: Crack in the eggs, cover and cook about 7 minutes, until the whites and yolks are fully set.
+# lentejas-chorizo
+= lentils 70g, potato 120g, sausage 100g
+Brown the sausage > sausage > pot medium: Slice the sausage and fry it about 8 minutes, until browned and no pink is left inside.
+Fry the vegetables > onion, carrot, paprika > pot medium: Chop the onion and carrot and fry them about 5 minutes. Stir in the paprika.
+Simmer > lentils, potato > pot low: Add the rinsed lentils, the potato in cubes and 400 ml water per person. Simmer about 30 minutes (check the packet, times vary), until both are soft. Add salt.
+# portuguese-caldo-verde
+= potato 220g, sausage 80g, cabbage 80g
+Cook the potato > potato, onion, garlic > pot medium: Cut the potato, onion and garlic into chunks. Boil them in 400 ml water per person with a pinch of salt about 18 minutes, until soft. Mash or blend into a smooth soup.
+Cook the cabbage > cabbage > pot low: Shred the cabbage as finely as you can and simmer it in the soup about 5 minutes.
+Fry the sausage > sausage > pan medium: Slice the sausage and fry it about 8 minutes, until browned and no pink is left inside. Add it to the bowls.
+# bacalhau-style-fish-potato
+= eggs 1, olives 20g, onion 1
+Boil potatoes and egg > potato, eggs > pot medium: Slice the potatoes 5 mm thick. Boil them with the egg in its shell for 10 minutes, until the egg is hard and the potatoes are almost soft. Drain and peel the egg.
+Fry the onion > onion > pan medium: Slice the onion and fry it in 2 tbsp oil about 10 minutes, until soft and golden.
+Layer > white_fish > tray: In {dish}, layer the potatoes, the onion and the fish in big pieces. Add a pinch of salt and 1 tbsp oil.
+Bake > > oven 200/20: Bake {t}, until the fish flakes easily with a fork.
+Serve > olives > plate: Top with the sliced egg and the olives.
+# croque-monsieur
+= milk 60ml, flour 0.5 tbsp
+Make the filling > sliced_bread, ham, hard_cheese > board: Spread the butter on the outside of the bread. Fill it with the ham and two thirds of the grated cheese.
+@H Make the sauce > butter, flour, milk > pot low: Keep a little butter for the bread. Melt the rest, stir in the flour for 1 minute, add the milk and stir about 3 minutes, until thick.
+@H Toast > > pan medium: Toast the sandwich in a dry pan about 3 minutes per side, until golden. Spread the sauce and the rest of the cheese on top, cover and cook on low about 3 minutes, until melted.
+@OA Make the topping > butter, flour, milk > bowl: Keep a little butter for the bread. Mash the rest with the flour, then stir in half the milk and the rest of the cheese. Spread this thick paste on top of the sandwich and spoon over the rest of the milk.
+@OA Bake > > oven 210/12: Put it on {tray}. Bake {t}, until golden and bubbling.
+# quiche-lorraine
+= eggs 1.5, cream 70ml
+Crisp the pancetta > pancetta > pan medium: Cut the pancetta into strips. Fry in a dry pan about 5 minutes, until crisp.
+Mix the filling > eggs, cream, hard_cheese > bowl: Beat the eggs with the cream and grated cheese and stir in the pancetta.
+Fill the pastry > pastry > board: Line {dish} with the pastry, prick the base with a fork and pour in the filling.
+Bake > > oven 180/36: Bake {t}, until golden and the filling is fully set in the middle.
+# ratatouille
+Fry the aubergine > aubergine > pan medium: Cut the aubergine into 2 cm cubes. Fry in 2 tbsp oil about 8 minutes, until golden. Put it on a plate.
+Fry the vegetables > onion, bell_pepper, courgette, garlic > pan medium: Cut the onion, pepper and courgette into chunks and chop the garlic. Fry them in 1 tbsp oil about 8 minutes, until soft.
+Simmer > chopped_tomatoes, thyme > pan low: Add the tomatoes, thyme, aubergine and a pinch of salt. Cover and simmer about 20 minutes, until everything is very soft.
+# soupe-a-l-oignon
+= onion 2, butter 15g, stock 1 cube, bread 50g
+Cook the onions > onion, butter > pot low: Slice the onions thinly. Cook them in the butter with a pinch of salt about 30 minutes, stirring often, until deep brown and sweet.
+Add the stock > stock > pot low: Add the stock and 400 ml water per person. Simmer about 10 minutes.
+Toast the bread > bread, hard_cheese > pan low: Toast the bread in a dry pan about 2 minutes per side. Put the grated cheese on top, cover and melt it about 2 minutes. Lay it on the soup.
+# poulet-moutarde
+= mustard 2 tsp, cream 80ml
+Cook the rice > rice > ~rice
+Fry the chicken > chicken_breast > pan medium: Fry the chicken in 1 tbsp oil about 7 minutes per side, until golden and white all the way through. Put it on a plate.
+Fry the onion > onion > pan medium: Slice the onion and fry it in the same pan about 5 minutes, until soft.
+Make the sauce > cream, mustard > pan low: Stir in the cream and mustard and let it bubble gently about 3 minutes. Return the chicken for 1 minute and serve with the rice.
+# salade-nicoise
+= potato 150g, green_beans 70g, eggs 1, olives 20g
+Boil everything > potato, green_beans, eggs > pot medium: Cut the potatoes into chunks and boil them with the egg in its shell for 10 minutes. Add the beans and cook about 5 minutes more, until tender. Drain, cool and peel the egg.
+Arrange > salad_leaves, tomato, tuna_tin, olives > plate: Lay out the leaves, potatoes, beans, tomato in wedges, drained tuna, olives and the hard egg cut in quarters.
+Dress > > plate: Pour over 1 tbsp olive oil and add salt and pepper.
+# moules-style-white-wine-fish
+Cook the leek > leek, butter > pan medium: Slice the leek and wash it well. Cook it in the butter about 8 minutes, until soft.
+Make the sauce > white_wine, cream > pan low: Add the wine and let it bubble 2 minutes. Stir in the cream and cook gently about 3 minutes.
+Cook the fish > white_fish > pan low: Lay in the fish with a pinch of salt. Cover and cook about 8 minutes, until it flakes easily with a fork.
+# brie-apple-tartine
+= apple 0.5
+@H Toast and melt > bread, apple, brie > pan medium: Toast the bread in a dry pan about 2 minutes. Turn it, lay thin slices of apple and brie on top, cover and cook on low about 4 minutes, until melted.
+@OA Toast and melt > bread, apple, brie > oven 200/8: Lay thin slices of apple and brie on the bread and put it on {tray}. Cook {t}, until golden and melted.
+Finish > honey > plate: Drizzle with the honey.
+# crepes-ham-cheese
+= flour 50g, milk 120ml, eggs 1
+Make the batter > flour, milk, eggs > bowl: Whisk the flour, milk and egg with a pinch of salt until smooth and thin.
+Cook the crêpes > > pan medium: Oil a pan lightly. Pour in a thin layer of batter and cook about 2 minutes, until set. Turn and cook 1 minute more. Repeat with the rest.
+Fill > ham, hard_cheese > pan low: Lay ham and grated cheese on each crêpe and fold it. Warm about 2 minutes, until the cheese melts.
+# pain-perdu-strawberries
+= eggs 1, milk 60ml
+Soak the bread > eggs, milk, sugar, sliced_bread > bowl: Beat the egg with the milk and sugar. Soak the bread about 1 minute per side.
+Fry > butter > pan medium: Fry in the butter about 3 minutes per side, until golden and the egg is cooked through.
+Serve > strawberries > plate: Serve with the sliced strawberries.
+# shepherds-pie
+= potato 300g, milk 40ml, butter 15g, minced_beef 130g, peas 50g
+Cook the meat > onion, carrot, minced_beef > pan medium: Chop the onion and carrot small. Fry them with the mince in 1 tbsp oil about 9 minutes, until the mince is brown with no pink.
+Simmer > peas > pan low: Add the peas, a pinch of salt and 80 ml water per person. Simmer about 12 minutes, until thick.
+Make the mash > potato, butter, milk > pot medium: Boil the potatoes in chunks about 15 minutes, until soft. Drain and mash them with the butter, milk and a pinch of salt.
+Bake > > oven 200/25: Put the meat in {dish} and spread the mash on top. Bake {t}, until golden.
+# fish-finger-sandwich
+= eggs 0.5, breadcrumbs 30g, salad_leaves 20g
+Coat the fish > white_fish, flour, eggs, breadcrumbs > board: Dry the fish and cut it into thick fingers. Press them into the flour, then the beaten egg, then the breadcrumbs.
+Fry > > pan medium: Fry in 2 tbsp oil about 3 minutes per side, until golden and the fish flakes easily.
+Fill the bread > sliced_bread, mayonnaise, salad_leaves > board: Spread the bread with the shop-bought mayonnaise and fill it with the leaves and the fish.
+# jacket-potato-tuna
+= potato 300g, sweetcorn 50g, salad_leaves 30g, mayonnaise 1.5 tbsp
+@OA Bake the potato > potato > oven 200/58: Wash the potato, prick it all over with a fork and rub it with 1 tsp oil. Bake on {tray} {t}, until a knife slides in easily.
+@M Cook the potato > potato > microwave high: Wash the potato and prick it all over with a fork. Cook on full power about 9 minutes, turning it halfway, until a knife slides in easily. Leave it 2 minutes.
+Mix the filling > tuna_tin, sweetcorn, mayonnaise > bowl: Drain the tuna and sweetcorn and mix them with the shop-bought mayonnaise.
+Fill > salad_leaves > plate: Cut the potato open, spoon in the filling and serve with the leaves.
+# sausage-mash-onion-gravy
+= potato 300g, milk 40ml, sausage 150g, onion 1
+Cook the sausages > sausage > pan low: Fry the sausages slowly in 1 tsp oil about 18 minutes, turning, until browned and no pink is left inside.
+Make the mash > potato, butter, milk > pot medium: Boil the potatoes in chunks about 15 minutes, until soft. Drain and mash them with the butter, milk and a pinch of salt.
+Make the gravy > onion, stock > pan medium: Slice the onion thinly and fry it in the sausage pan about 10 minutes, until brown. Add the stock and 100 ml water per person and let it bubble about 4 minutes, until thicker.
+# welsh-rarebit
+= milk 50ml, hard_cheese 60g
+Make the sauce > butter, flour, milk, hard_cheese, mustard > pot low: Melt the butter, stir in the flour for 1 minute, then the milk. Add the grated cheese and mustard and stir about 3 minutes, until thick and smooth.
+Toast the bread > bread > pan medium: Toast the bread in a dry pan about 2 minutes per side, until golden.
+Melt on top > > pan low: Spread the sauce thickly on the toast. Cover the pan and warm about 2 minutes, until bubbling.
+# irish-stew
+= stock 1 cube
+Brown the beef > beef_steak > pot high: Cut the beef into 3 cm cubes. Brown in 1 tbsp oil about 6 minutes.
+Add the vegetables > onion, carrot, potato, thyme > pot medium: Cut the onion, carrot and potato into big chunks and add them with the thyme.
+Simmer > stock > pot low: Add the stock and water to just cover. Put the lid on and simmer gently about 75 minutes, until the beef is very tender with no pink inside.
+# smoked-salmon-scrambled-eggs
+= eggs 3
+Toast the bread > sliced_bread > ~toast
+Scramble the eggs > eggs, butter > pan low: Beat the eggs. Stir them in the butter over low heat about 4 minutes, until fully set but still soft.
+Serve > smoked_salmon, chives > plate: Put the eggs on the toast with the salmon and chopped chives.
+# british-pea-mint-soup
+= peas 200g
+Fry the onion > onion, butter > pot medium: Chop the onion and cook it in the butter about 5 minutes, until soft.
+Simmer > peas, stock > pot medium: Add the peas, the stock and 300 ml water per person. Simmer about 5 minutes, until the peas are soft.
+Blend > mint > pot off: Add the mint. Mash or blend until as smooth as you like.
+# german-schnitzel-potato-salad
+= eggs 0.5, breadcrumbs 35g, flour 2 tbsp, onion 0.25, potato 250g
+Cook the potatoes > potato > pot medium: Boil the potatoes whole in salted water about 22 minutes, until a knife slides in easily. Drain, peel and slice.
+Dress the salad > onion, vinegar > bowl: Chop the onion finely. Mix it with the warm potatoes, vinegar, 1 tbsp oil, 2 tbsp warm water and a pinch of salt.
+Coat the pork > pork_loin, flour, eggs, breadcrumbs > board: Flatten the pork to 5 mm thick. Press it into the flour, then the beaten egg, then the breadcrumbs.
+Fry > > pan medium: Fry in 3 tbsp oil about 4 minutes per side, until golden and cooked through with no pink. Serve with the salad.
+# german-kartoffelpuffer
+= potato 300g, onion 0.25, eggs 1, flour 1.5 tbsp
+Make the mix > potato, onion, eggs, flour > bowl: Grate the potato and onion and squeeze out as much water as you can. Mix with the egg, flour and a pinch of salt.
+Fry > > pan medium: Fry flat spoonfuls in 2 tbsp oil about 5 minutes per side, until golden, crisp and cooked through.
+Serve > apple > plate: Grate the apple and serve it on the side.
+# german-sausage-sauerkraut-style
+= sausage 150g, cabbage 180g
+Cook the cabbage > cabbage, onion, vinegar, caraway > pan low: Shred the cabbage and slice the onion. Cook them in 1 tbsp oil with the vinegar, caraway and 3 tbsp water, covered, about 18 minutes, until soft.
+Fry the sausages > sausage > pan medium: In another pan, fry the sausages about 14 minutes, turning, until browned and no pink is left inside.
+Serve > mustard > plate: Serve with the mustard.
+# hungarian-goulash
+= onion 1, chopped_tomatoes 100g, paprika 1 tsp
+Brown the beef > beef_steak, onion > pot medium: Cut the beef into 3 cm cubes and slice the onion. Brown them in 1 tbsp oil about 10 minutes.
+Add the flavour > paprika, caraway, garlic, bell_pepper, chopped_tomatoes > pot medium: Stir in the spices, chopped garlic, pepper in chunks and the tomatoes for 2 minutes.
+Simmer > > pot low: Add water to just cover. Put the lid on and simmer about 45 minutes.
+Add the potatoes > potato > pot low: Add the potatoes in 2 cm cubes. Simmer about 22 minutes more, until the potatoes are soft and the beef is tender with no pink inside.
+# polish-pierogi-style-dumplings
+= flour 90g, eggs 0.5, potato 150g, butter 15g
+Make the dough > flour, eggs > bowl: Mix the flour, beaten egg, 2 tbsp water and a pinch of salt. Knead about 5 minutes, until smooth. Cover and leave 15 minutes.
+Boil the potato > potato > pot medium: Boil the potato in chunks about 15 minutes, until soft. Drain and mash.
+Fry the onion > onion, butter > pan low: Chop the onion and cook it in the butter about 10 minutes, until golden.
+Fill the dough > soft_cheese > board: Mix the mash with the cheese, half the onion and salt. Roll the dough out thinly, cut circles with a glass, add a spoon of filling, fold and press the edges shut.
+Cook > > pot medium: Boil the dumplings in salted water until they float, then about 2 minutes more, until the dough is cooked through.
+Serve > > plate: Top with the rest of the onion and butter.
+# swedish-meatballs
+= potato 250g, onion 0.25, minced_beef 140g
+Boil the potatoes > potato > pot medium: Boil the potatoes in chunks about 15 minutes, until soft. Drain and mash with a pinch of salt and 1 tbsp oil.
+Make the meatballs > minced_beef, onion, breadcrumbs > bowl: Mix the mince with the grated onion, breadcrumbs, 1 tbsp water and a pinch of salt. Roll small balls about 3 cm wide.
+Fry > > pan medium: Fry in 1 tbsp oil about 10 minutes, turning, until browned and no pink is left inside.
+Make the sauce > stock, cream > pan low: Add the stock and 60 ml water per person, then the cream. Let it bubble gently about 4 minutes, until thicker.
+Serve > jam > plate: Serve with the mash and a spoon of jam.
+# scandi-salmon-potato
+= potato 220g
+Boil the potatoes > potato, dill > pot medium: Boil the potatoes in chunks about 15 minutes, until soft. Drain and toss with half the dill and 1 tsp oil.
+Fry the salmon > salmon > pan medium: Fry the salmon in 1 tsp oil about 4 minutes per side, until it flakes easily with a fork.
+Make the sauce > yogurt, cucumber, lemon > bowl: Grate the cucumber and squeeze out the water. Mix it with the yogurt, lemon juice, the rest of the dill and a pinch of salt.
+# smorrebrod-egg-prawn
+= prawns 70g, eggs 1, lemon 0.25
+Boil the eggs > eggs > pot medium: Boil the eggs for 10 minutes, until hard. Cool them in cold water, peel and slice.
+Cook the prawns > prawns > pot medium: Boil the prawns in salted water about 3 minutes, until pink and firm all the way through. Drain and cool.
+Top the bread > bread, mayonnaise, lemon, dill > board: Spread the bread with the shop-bought mayonnaise. Add the egg and prawns, a squeeze of lemon and the dill.
+# georgian-lobio
+= beans 200g, walnuts 2 tbsp, bread 50g
+Fry the onion > onion, garlic > pot medium: Chop the onion and garlic. Fry them in 1 tbsp oil about 6 minutes, until soft.
+Simmer > beans > pot low: Add the beans with a little of their liquid and 50 ml water per person. Simmer about 15 minutes and mash about a third of them.
+Finish > walnuts, coriander, bread > pot off: Crush the walnuts and stir them in with the chopped coriander. Serve with the bread.
+# greek-yogurt-honey-walnut
+= greek_yogurt 170g, honey 2 tsp
+Fill the bowl > greek_yogurt, kiwi, walnuts, honey > bowl: Spoon the yogurt into a bowl. Top with the sliced kiwi and chopped walnuts and drizzle with the honey.
+# overnight-oats-kiwi
+= yogurt 120g
+Mix > oats, yogurt, milk > bowl: Stir the oats, yogurt and milk together in a jar or bowl.
+Leave overnight > > bowl: Cover and leave in the fridge overnight, or for at least 4 hours, until thick.
+Top it > kiwi, jam > bowl: Add the sliced kiwi and the jam.
+# american-burger-classic
+= bread 80g, onion 0.25, salad_leaves 20g, tomato 0.5, hard_cheese 30g
+@H Cook the burger > burger > pan medium: Fry the burger with a pinch of salt in 1 tsp oil about 6 minutes per side, until brown all the way through with no pink.
+@OA Cook the burger > burger > oven 200/20: Put the burger on {tray} with a pinch of salt. Cook {t}, turning it halfway, until brown all the way through with no pink.
+@H Melt the cheese > hard_cheese, bread > pan low: Lay the cheese on the burger, cover and warm about 1 minute. Toast the cut bread next to it.
+@OA Melt the cheese > hard_cheese, bread > oven 200/3: Lay the cheese on the burger and put the cut bread next to it. Cook {t}, until melted.
+Build it > tomato, salad_leaves, onion > board: Fill the bread with the leaves, sliced tomato, thin onion and the burger.
+# american-turkey-club
+= sliced_bread 3 slices, turkey 100g, pancetta 25g, tomato 0.5, salad_leaves 20g
+Cook the meat > turkey, pancetta > pan medium: Fry the pancetta about 5 minutes, until crisp, and lift it out. Fry the turkey in the same pan about 3 minutes per side, until no pink is left.
+Toast the bread > sliced_bread > ~toast
+Layer > mayonnaise, tomato, salad_leaves > board: Spread the toast with the shop-bought mayonnaise. Layer it with the turkey, pancetta, sliced tomato and leaves, press gently and cut into quarters.
+# american-banana-pancakes
+= flour 50g, eggs 1, milk 60ml
+Make the batter > banana, eggs, flour, milk > bowl: Mash half the banana. Whisk in the egg, then the flour and milk, until thick and almost smooth.
+Cook > > pan medium: Fry small rounds in a lightly oiled pan about 2 minutes, until bubbles appear. Turn and cook about 2 minutes more, until the middle is set.
+Serve > honey > plate: Top with the rest of the banana, sliced, and the honey.
+# american-mac-and-cheese
+= milk 150ml, butter 15g, hard_cheese 70g, breadcrumbs 10g
+Cook the pasta > dry_pasta > ~pasta
+Toast the crumbs > breadcrumbs > pan medium: Toast the breadcrumbs in 1 tsp oil about 3 minutes, stirring, until golden. Put them aside.
+Make the sauce > butter, flour, milk > pot low: Melt the butter, stir in the flour for 1 minute, then add the milk little by little. Stir about 5 minutes, until thick.
+Mix > hard_cheese > pot low: Stir in the grated cheese until melted, then the pasta and a splash of cooking water. Serve with the crumbs on top.
+# american-bbq-chicken-tray
+= honey 1 tbsp, tomato_paste 1.5 tbsp, potato 250g
+Make the sauce > tomato_paste, honey, vinegar, paprika > bowl: Mix the tomato paste, honey, vinegar, paprika, 1 tbsp oil and a pinch of salt.
+Coat everything > chicken_thighs, potato, onion > bowl: Rub the chicken with the sauce. Cut the potatoes into wedges and the onion into chunks and toss them with 1 tbsp oil and salt.
+Roast > > oven 210/40: Spread everything on {tray}. Cook {t}, turning the potatoes once, until the potatoes are soft and no pink is left near the bone.
+# american-mustard-pork-chops
+= butter 15g, mustard 2 tsp
+Fry the pork > pork_loin, butter > pan medium: Fry the pork in the butter about 6 minutes per side, until golden and cooked through with no pink. Put it on a plate to rest.
+Fry apple and onion > apple, onion > pan medium: Slice the apple and onion. Fry them in the same pan about 7 minutes, until soft and golden.
+Make the sauce > mustard > pan low: Stir in the mustard and 3 tbsp water for 1 minute. Spoon it over the pork.
+# hummus-veg-wrap
+= rocket 20g
+@H Cook the vegetables > courgette, bell_pepper > pan high: Slice the courgette and pepper. Fry them in 1 tbsp oil about 9 minutes, until soft and browned.
+@OA Roast the vegetables > courgette, bell_pepper > oven 220/20: Slice the courgette and pepper, toss with 1 tbsp oil and salt and spread on {tray}. Cook {t}, until soft and browned.
+Fill > flatbread, hummus, rocket > board: Spread the hummus on the flatbread. Add the vegetables and rocket and roll it up.
+# leek-gratin-ham
+= leek 1, ham 60g, milk 150ml, butter 15g
+Boil the leek > leek > pot medium: Wash the leek and cut it into 10 cm pieces. Boil in salted water about 9 minutes, until tender. Drain well.
+Make the sauce > butter, flour, milk, hard_cheese > pan low: Melt the butter, stir in the flour for 1 minute, then add the milk little by little. Stir about 5 minutes, until thick, and melt in half the grated cheese.
+Wrap > ham > tray: Wrap each piece of leek in ham and lay them in {dish}. Pour over the sauce and add the rest of the cheese.
+Bake > > oven 200/20: Bake {t}, until golden and bubbling.
+# broccoli-cheddar-soup
+= potato 100g, broccoli 180g
+Fry the onion > onion > pot medium: Chop the onion and fry it in 1 tbsp oil about 5 minutes, until soft.
+Simmer > broccoli, potato, stock > pot medium: Cut the broccoli and potato into small pieces. Add them with the stock and 350 ml water per person. Simmer about 15 minutes, until soft.
+Finish > hard_cheese > pot off: Mash or blend the soup, then stir in the grated cheese until it melts.
+# cauliflower-cheese
+= cauliflower 250g, milk 150ml, butter 15g, hard_cheese 50g
+Boil the cauliflower > cauliflower > pot high: Cut the cauliflower into florets and boil in salted water about 6 minutes, until just tender. Drain well.
+Make the sauce > butter, flour, milk, hard_cheese, mustard > pan low: Melt the butter, stir in the flour for 1 minute, then add the milk little by little. Stir about 5 minutes, until thick. Stir in most of the cheese and the mustard.
+Bake > > oven 200/20: Put the cauliflower in {dish}, pour over the sauce and add the rest of the cheese. Bake {t}, until golden.
+# fresh-pasta-lemon-cream
+= cream 70ml, parmesan 25g
+Cook the pasta > fresh_pasta > pot high: Boil the pasta in salted water about 3 minutes (check the packet, times vary). Keep half a cup of the cooking water, then drain.
+Warm the sauce > cream, butter, lemon > pan low: Warm the cream with the butter and a little grated lemon zest about 2 minutes.
+Toss > parmesan > pan low: Add the pasta, 1 tsp of lemon juice, the parmesan and a splash of cooking water. Toss about 1 minute, until glossy.
+# orange-salad-chicken-festive
+= garlic 2 cloves
+Mix everything > chicken_thighs, fennel, onion, garlic, orange, thyme > tray: Cut the fennel, onion and half the orange into wedges. In {dish}, toss them with the chicken, whole garlic cloves, thyme, 1 tbsp oil and a pinch of salt. Squeeze over the rest of the orange.
+Roast > > oven 200/45: Roast {t}, turning everything once, until golden with no pink near the bone.

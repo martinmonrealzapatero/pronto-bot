@@ -1,0 +1,252 @@
+# spaghetti-aglio-olio
+= garlic 2 cloves, parsley 2 tbsp, dry_pasta 100g
+Cook the pasta > dry_pasta > ~pasta
+Warm the garlic > garlic, chilli > pan low: Slice the garlic thinly. Warm it with the chilli in 3 tbsp olive oil about 3 minutes, until just golden. Take it off the heat if it starts to brown.
+Toss > parsley > pan low: Add the pasta, chopped parsley and a splash of the cooking water. Toss about 1 minute, until glossy.
+# pasta-cacio-e-pepe
+= pecorino 50g, dry_pasta 100g
+Cook the pasta > dry_pasta > ~pasta
+Make the paste > pecorino > bowl: Grate the pecorino very finely. Mix it with plenty of black pepper and 2 tbsp of the cooking water, cooled a little, into a thick paste.
+Toss off the heat > > pan off: Put the hot pasta in a pan off the heat with the paste. Toss about 1 minute, adding cooking water a spoon at a time, until creamy.
+# pasta-carbonara
+= eggs 1, pecorino 25g, dry_pasta 100g
+Cook the pasta > dry_pasta > ~pasta
+Crisp the pancetta > pancetta > pan medium: Cut the pancetta into small strips. Fry in a dry pan about 6 minutes, until crisp.
+Mix the sauce > eggs, pecorino > bowl: Beat the egg with the grated pecorino and plenty of black pepper.
+Put it together > > pan low: Add the pasta to the pancetta off the heat. Stir in the egg mix and a splash of cooking water, then stir over low heat about 3 minutes, until thick and the egg is fully cooked through.
+# pasta-amatriciana
+= pecorino 20g
+Crisp the pancetta > pancetta > pan medium: Cut the pancetta into strips. Fry in a dry pan about 6 minutes, until crisp.
+Make the sauce > chopped_tomatoes, chilli > pan low: Add the tomatoes and chilli and simmer about 10 minutes, until thick.
+Cook the pasta > dry_pasta > ~pasta
+Toss > pecorino > pan low: Toss the pasta in the sauce with the grated pecorino and a splash of cooking water about 1 minute.
+# pasta-al-pomodoro
+= cherry_tomato 200g
+Cook the pasta > dry_pasta > ~pasta
+Make the sauce > garlic, cherry_tomato > pan medium: Slice the garlic and halve the tomatoes. Cook them in 2 tbsp olive oil with a pinch of salt about 8 minutes, until the tomatoes burst.
+Toss > basil, parmesan > pan low: Add the pasta, torn basil, parmesan and a splash of cooking water. Toss about 1 minute.
+# pasta-alla-norma
+= ricotta 50g, aubergine 0.75
+Fry the aubergine > aubergine > pan medium: Cut the aubergine into 2 cm cubes. Fry in 3 tbsp oil about 10 minutes, until soft and golden.
+Make the sauce > garlic, chopped_tomatoes > pan low: Add the chopped garlic for 1 minute, then the tomatoes and a pinch of salt. Simmer about 10 minutes.
+Cook the pasta > dry_pasta > ~pasta
+Toss and serve > basil, ricotta > pan low: Toss the pasta in the sauce with the torn basil. Top with spoonfuls of ricotta.
+# trofie-al-pesto
+= potato 80g, green_beans 60g, parmesan 15g
+Start the potato > potato > pot high: Cut the potato into 1 cm cubes. Boil in plenty of salted water about 5 minutes.
+Add pasta and beans > dry_pasta, green_beans > pot high: Add the pasta to the same water. Add the beans in short pieces for the last 5 minutes. Cook until the pasta is done (check the packet, times vary) and the potato is soft.
+Drain > > pot off: Keep half a cup of the cooking water, then drain.
+Toss > pesto, parmesan > pot off: Off the heat, stir in the pesto, parmesan and enough cooking water to make it glossy.
+# tagliatelle-ragu
+= carrot 0.5, celery 0.5 stick, passata 150ml, milk 30ml
+Fry the vegetables > onion, carrot, celery > pan low: Chop the onion, carrot and celery very finely. Cook in 2 tbsp oil about 10 minutes, until soft.
+Brown the mince > minced_beef > pan high: Add the mince, break it up and fry about 7 minutes, until brown with no pink.
+Simmer the sauce > passata, milk > pan low: Add the passata, milk, a pinch of salt and a splash of water. Simmer gently about 40 minutes, stirring now and then, until thick.
+Cook the pasta > fresh_pasta > pot high: Boil the pasta in salted water about 3 minutes (check the packet, times vary). Drain and toss it in the sauce.
+# tortellini-in-brodo
+= stock 1 cube, parmesan 15g
+Heat the broth > stock > pot medium: Bring 450 ml water per person to the boil and stir in the stock until it dissolves.
+Cook the tortellini > filled_pasta > pot medium: Add the tortellini and cook about 4 minutes (check the packet, times vary), until hot in the middle.
+Serve > parmesan > bowl: Ladle into bowls and sprinkle with the grated parmesan.
+# ravioli-burro-salvia
+= pumpkin 150g, butter 20g
+Cook the pumpkin > pumpkin > pan medium: Peel the pumpkin and cut it into 1 cm cubes. Fry in 1 tbsp oil about 14 minutes, turning, until golden and soft.
+Cook the ravioli > filled_pasta > pot medium: Cook the ravioli in gently boiling salted water about 4 minutes (check the packet, times vary). Drain carefully.
+Melt the butter > butter, sage > pan low: Take out the pumpkin. Melt the butter with the sage about 2 minutes, until it foams and smells nutty.
+Toss > parmesan > pan low: Add the ravioli, pumpkin and parmesan and turn them gently in the butter.
+# panino-salame-pecorino
+= bread 100g, salami 50g, rocket 20g
+Fill the bread > bread, salami, pecorino, rocket > board: Cut the bread open. Fill it with the salami, thin slices of pecorino and the rocket, and add a few drops of olive oil.
+# tortellini-panna-prosciutto
+= peas 50g, cream 60ml
+Cook the tortellini > filled_pasta > pot medium: Cook the tortellini in salted water about 4 minutes (check the packet, times vary). Drain.
+Make the sauce > ham, peas, cream > pan medium: Cut the ham into strips. Warm it with the peas about 3 minutes, add the cream and let it bubble 2 minutes.
+Toss > parmesan > pan low: Add the tortellini and parmesan and turn gently until coated.
+# gnocchi-sorrentina
+= passata 150ml
+Make the sauce > passata, basil > pan low: Simmer the passata with the basil, 1 tbsp oil and a pinch of salt about 10 minutes.
+Cook the gnocchi > gnocchi > pot high: Boil the gnocchi in salted water about 3 minutes, until they float (check the packet, times vary). Drain and stir them into the sauce.
+Melt the cheese > mozzarella, parmesan > pan low: Tear over the mozzarella and add the parmesan. Cover and warm about 4 minutes, until melted.
+# gnocchi-gorgonzola
+= milk 40ml, gorgonzola 50g
+Melt the cheese > gorgonzola, milk > pan low: Melt the gorgonzola in the milk about 3 minutes, stirring, until smooth.
+Cook the gnocchi > gnocchi > pot high: Boil the gnocchi in salted water about 3 minutes, until they float (check the packet, times vary). Drain.
+Toss > walnuts > pan low: Turn the gnocchi in the sauce and scatter over the chopped walnuts.
+# risotto-funghi
+= butter 20g, rice 80g, stock 0.75 cube, mushroom 120g
+Fry the mushrooms > mushroom, butter > pan high: Slice the mushrooms. Fry them in half the butter about 6 minutes, until golden. Put them on a plate.
+Start the rice > onion, rice > pan medium: Chop the onion finely and fry it in 1 tsp oil about 4 minutes. Add the rice and stir for 1 minute.
+Add the stock > stock > pan medium: Dissolve the stock in 400 ml hot water per person. Add it a ladle at a time, stirring, about 18 minutes, until the rice is creamy and just soft.
+Finish > parmesan > pan off: Take it off the heat. Stir in the mushrooms, the rest of the butter and the parmesan.
+# risotto-zucca
+= rice 80g, stock 0.75 cube
+Fry the pumpkin > onion, pumpkin > pan medium: Chop the onion and cut the pumpkin into 1 cm cubes. Fry them in 1 tbsp oil about 8 minutes, until starting to go soft.
+Add the rice > rice > pan medium: Add the rice and stir for 1 minute.
+Add the stock > stock > pan medium: Dissolve the stock in 400 ml hot water per person. Add it a ladle at a time, stirring, about 18 minutes, until the rice is just soft and the pumpkin melts into it.
+Finish > butter, parmesan > pan off: Take it off the heat and stir in the butter and parmesan.
+# risotto-milanese
+= rice 80g, stock 0.75 cube, butter 20g
+Start the rice > onion, butter, rice > pan medium: Chop the onion very finely and cook it in half the butter about 4 minutes. Add the rice and stir for 1 minute.
+Add the wine > white_wine > pan medium: Pour in the wine and let it bubble until it is gone.
+Add the stock > stock, saffron > pan medium: Dissolve the stock and saffron in 400 ml hot water per person. Add it a ladle at a time, stirring, about 18 minutes, until creamy and just soft.
+Finish > parmesan > pan off: Take it off the heat and stir in the rest of the butter and the parmesan.
+# pasta-e-ceci
+= dry_pasta 50g, chickpeas 150g, chopped_tomatoes 100g
+Start the base > garlic, rosemary > pot medium: Chop the garlic. Fry it with the rosemary in 2 tbsp oil for 1 minute.
+Simmer > chopped_tomatoes, chickpeas > pot medium: Add the tomatoes, the drained chickpeas and 350 ml water per person. Bring to the boil, then mash about a third of the chickpeas against the side.
+Cook the pasta > dry_pasta > pot medium: Add short pasta and a pinch of salt. Cook about 10 minutes (check the packet, times vary), stirring, until soft and thick. Add water if it gets too dry.
+# minestrone
+= potato 100g, courgette 0.25, carrot 0.5, celery 0.5 stick, chopped_tomatoes 100g, beans 80g, onion 0.25
+Fry the base > onion, carrot, celery > pot medium: Chop the onion, carrot and celery small. Fry in 1 tbsp oil about 8 minutes, until soft.
+Simmer > potato, courgette, chopped_tomatoes > pot low: Add the potato and courgette in 1 cm cubes, the tomatoes and 350 ml water per person. Simmer about 25 minutes, until everything is tender.
+Add the beans > beans > pot low: Add the drained beans and a pinch of salt for 5 minutes.
+Serve > parmesan > bowl: Sprinkle with the grated parmesan.
+# pappa-al-pomodoro
+= bread 80g
+Start the sauce > garlic, chopped_tomatoes, stock > pot medium: Chop the garlic and fry it in 2 tbsp oil for 1 minute. Add the tomatoes, the stock and 200 ml water per person and simmer about 10 minutes.
+Add the bread > bread > pot low: Tear in the bread. Simmer about 10 minutes, stirring often, until it breaks down and turns thick.
+Finish > basil > pot off: Stir in the torn basil and 1 tbsp olive oil. Leave it 5 minutes before you eat.
+# ribollita
+= bread 50g, carrot 0.5, celery 0.5 stick, beans 150g
+Fry the base > onion, carrot, celery > pot medium: Chop the onion, carrot and celery small. Fry in 2 tbsp oil about 10 minutes, until soft.
+Simmer > cabbage, beans > pot low: Add the shredded cabbage, the drained beans, a pinch of salt and 400 ml water per person. Simmer about 30 minutes, until very soft.
+Add the bread > bread > pot low: Tear in the bread and stir about 5 minutes, until the soup is thick.
+# frittata-zucchine
+= onion 0.25, courgette 0.75
+Fry the vegetables > courgette, onion > pan medium: Slice the courgette and onion thinly. Fry them in 1 tbsp oil about 7 minutes, until soft and golden.
+Add the eggs > eggs, parmesan > pan low: Beat the eggs with the parmesan and a pinch of salt. Pour them over, cover and cook about 6 minutes, until almost firm.
+Turn it > > pan low: Turn it with the help of a plate and cook about 2 minutes more, until fully set.
+# caprese-salad
+= mozzarella 125g, tomato 2
+Slice > tomato, mozzarella > board: Slice the tomatoes and mozzarella about 5 mm thick.
+Layer > basil > plate: Lay them on a plate in turns with the basil. Add salt and 1 tbsp olive oil.
+# panzanella
+= bread 80g, tomato 2, onion 0.25
+Soften the bread > bread > bowl: Tear the bread into pieces, wet it with a little cold water for 1 minute and squeeze it out.
+Mix > tomato, cucumber, onion, basil, vinegar > bowl: Chop the tomatoes and cucumber and slice the onion thinly. Mix with the bread, torn basil, vinegar, 2 tbsp olive oil and a pinch of salt.
+Rest > > bowl: Leave it 10 minutes, so the bread takes up the juices.
+# bresaola-rucola
+= bresaola 80g
+Put it together > bresaola, rocket, parmesan, lemon > plate: Lay the bresaola on a plate. Top with the rocket and thin shavings of parmesan. Squeeze over the lemon and add 1 tbsp olive oil.
+# piadina-crudo-squacquerone
+= prosciutto 50g, rocket 20g
+Warm the bread > flatbread > ~flat
+Fill > soft_cheese, prosciutto, rocket > board: Spread the soft cheese over half of it, add the prosciutto and rocket, and fold it closed.
+# insalata-di-riso
+= tuna_tin 50g, eggs 1, ham 30g, peas 50g
+Cook the rice > rice > ~rice Rinse it with cold water and drain well.
+Boil eggs and peas > eggs, peas > pot medium: Boil the egg for 10 minutes, until hard, adding the peas for the last 3 minutes. Drain, cool in cold water and peel the egg.
+Mix > tuna_tin, ham, cherry_tomato > bowl: Mix the rice with the drained tuna, diced ham, peas, halved tomatoes and chopped egg. Add 1 tbsp olive oil and a pinch of salt.
+# pizza-margherita
+= passata 80ml, mozzarella 100g
+Prepare the dough > pizza_dough > board: Let the dough come to room temperature. Stretch it with your hands into a thin round and lay it on baking paper.
+Top it > passata, mozzarella > board: Spread the passata with a pinch of salt. Dry the mozzarella well, tear it up and scatter it over.
+Bake > basil > oven 250/11: Slide it onto a hot tray. Bake {t}, until the edges are brown and the cheese bubbles. Add the basil.
+# pizza-speck-funghi
+= mozzarella 100g
+Prepare the dough > pizza_dough > board: Let the dough come to room temperature. Stretch it with your hands into a thin round and lay it on baking paper.
+Top it > mozzarella, mushroom > board: Dry the mozzarella, tear it up and scatter it over. Slice the mushrooms very thinly and add them with 1 tsp oil.
+Bake > speck > oven 250/11: Slide it onto a hot tray. Bake {t}, until the edges are brown. Lay the speck on top as it comes out.
+# torta-salata-spinaci
+= spinach 120g, eggs 1, ricotta 90g, pastry 60g
+Cook the spinach > spinach > pan medium: Cook the spinach with 1 tbsp water about 2 minutes, until it goes soft. Cool it and squeeze out all the water.
+Mix the filling > ricotta, eggs, parmesan > bowl: Chop the spinach and mix it with the ricotta, beaten egg, parmesan and a pinch of salt.
+Fill the pastry > pastry > board: Line {dish} with the pastry, prick the base with a fork and spread in the filling.
+Bake > > oven 190/36: Bake {t}, until golden and the filling is fully set.
+# pollo-cacciatora
+Brown the chicken > chicken_thighs > pan high: Brown the chicken in 1 tbsp oil about 4 minutes per side, until golden.
+Add the onion > onion, garlic > pan medium: Slice the onion and garlic and add them for 4 minutes, until soft.
+Add the wine > white_wine > pan medium: Pour in the wine and let it bubble until it is gone.
+Simmer > chopped_tomatoes, olives, rosemary > pan low: Add the tomatoes, olives and rosemary. Cover and simmer about 35 minutes, until no pink is left near the bone.
+# saltimbocca
+= prosciutto 30g, butter 15g
+Prepare the chicken > chicken_breast, prosciutto, sage > board: Slice the chicken thinly and flatten it with your hand. Lay prosciutto and a sage leaf on each piece and fix them with a toothpick.
+Fry > butter > pan medium: Fry in the butter, ham side down, about 3 minutes. Turn and cook about 3 minutes more, until no pink is left inside.
+Make the sauce > white_wine > pan medium: Add the wine and let it bubble about 1 minute, until syrupy. Spoon it over.
+# cotoletta-milanese
+= eggs 0.5, breadcrumbs 40g, butter 20g
+Coat the chicken > chicken_breast, eggs, breadcrumbs > board: Flatten the chicken with your hand to 1 cm thick. Dip it in the beaten egg, then press it into the breadcrumbs.
+Fry > butter > pan medium: Fry in the butter and 1 tbsp oil about 5 minutes per side, until golden and white all the way through.
+Serve > lemon, rocket > plate: Serve with the rocket and a wedge of lemon.
+# polpette-al-sugo
+= eggs 0.5, parmesan 15g, passata 200ml, minced_beef 140g
+Make the mix > minced_beef, breadcrumbs, eggs, parmesan, garlic > bowl: Mix the mince with the breadcrumbs, beaten egg, parmesan, crushed garlic and a pinch of salt.
+Shape > > board: With wet hands, roll small balls about 3 cm wide.
+Brown > > pan medium: Fry in 1 tbsp oil about 6 minutes, turning, until brown all over.
+Simmer > passata > pan low: Add the passata and 50 ml water per person. Cover and simmer about 20 minutes, until no pink is left inside.
+# salsiccia-e-friarielli
+= sausage 150g, broccoli 200g
+Cook the sausages > sausage > pan medium: Brown the sausages about 5 minutes. Add 3 tbsp water, cover and cook about 12 minutes, until no pink is left inside.
+Boil the broccoli > broccoli > pot high: Cut the broccoli into small florets and boil in salted water about 3 minutes. Drain.
+Fry the broccoli > garlic, chilli > pan medium: Push the sausages to one side. Fry the sliced garlic and chilli for 1 minute, add the broccoli and toss about 5 minutes.
+# salmone-al-forno
+Start the vegetables > potato, fennel > oven 210/22: Slice the potatoes and fennel thinly, toss with 1 tbsp oil and salt and spread on {tray}. Cook {t}, until almost tender.
+Add the salmon > salmon, lemon > oven 210/13: Lay the salmon on top with slices of lemon. Cook {t}, until it flakes easily with a fork.
+# pesce-all-acqua-pazza
+= cherry_tomato 150g
+Start the sauce > garlic, cherry_tomato > pan medium: Slice the garlic and fry it in 1 tbsp oil for 1 minute. Add the halved tomatoes, a pinch of salt and 120 ml water per person and cook about 5 minutes.
+Cook the fish > white_fish > pan low: Lay in the fish, cover and simmer about 9 minutes, until it flakes easily with a fork.
+Finish > parsley > plate: Sprinkle with the chopped parsley and add 1 tsp olive oil.
+# spaghetti-al-tonno
+= olives 20g
+Cook the pasta > dry_pasta > ~pasta
+Make the sauce > garlic, chopped_tomatoes > pan medium: Chop the garlic and fry it in 1 tbsp oil for 1 minute. Add the tomatoes and cook about 8 minutes, until thick.
+Add the tuna > tuna_tin, olives, capers > pan low: Stir in the drained tuna, the olives and capers for 2 minutes.
+Toss > > pan low: Add the pasta and a splash of cooking water and toss about 1 minute.
+# linguine-gamberi
+Cook the pasta > dry_pasta > ~pasta
+Make the sauce > garlic, chilli, cherry_tomato > pan medium: Slice the garlic. Fry it with the chilli in 2 tbsp oil for 1 minute, then add the halved tomatoes for 4 minutes, until soft.
+Cook the prawns > prawns > pan medium: Add the prawns and cook about 3 minutes, until pink and firm all the way through.
+Toss > parsley > pan medium: Add the pasta, parsley and a splash of cooking water and toss about 1 minute.
+# smoked-salmon-pasta
+= cream 60ml
+Cook the pasta > dry_pasta > ~pasta
+Warm the cream > cream, lemon > pan low: Grate a little lemon zest into the cream and warm it about 2 minutes.
+Toss > smoked_salmon, dill > pan low: Cut the salmon into strips. Add it with the pasta and dill and toss about 2 minutes, until the salmon turns light pink and is hot all the way through.
+# parmigiana-melanzane
+= aubergine 1, passata 180ml, mozzarella 90g, parmesan 25g
+Fry the aubergine > aubergine > pan medium: Slice the aubergine 1 cm thick. Fry in batches in 1 tbsp oil per batch about 4 minutes per side, until soft and golden.
+Layer > passata, mozzarella, parmesan, basil > tray: In {dish}, layer the passata, aubergine, torn mozzarella, parmesan and basil. Finish with passata and parmesan.
+Bake > > oven 190/30: Bake {t}, until bubbling and golden. Leave it 10 minutes before you cut it.
+# cavolfiore-gratinato
+= cauliflower 250g, milk 150ml, butter 15g
+Boil the cauliflower > cauliflower > pot high: Cut the cauliflower into florets and boil in salted water about 6 minutes, until just tender. Drain well.
+Make the sauce > butter, flour, milk, nutmeg > pan low: Melt the butter, stir in the flour for 1 minute, then add the milk little by little. Stir about 5 minutes, until thick. Add the nutmeg.
+Bake > parmesan > oven 200/20: Put the cauliflower in {dish}, pour over the sauce and sprinkle with the parmesan. Bake {t}, until golden.
+# porri-e-patate-zuppa
+= leek 1
+Cook the leek > leek, butter > pot low: Slice the leek and wash it well. Cook it gently in the butter about 8 minutes, until soft.
+Simmer > potato, stock > pot low: Add the potato in small cubes, the stock and 350 ml water per person. Simmer about 15 minutes, until a knife slides into the potato easily.
+Mash > > pot off: Mash or blend about half of the soup and stir it back in.
+# insalata-finocchi-arance
+= fennel 1, onion 0.25
+Slice > fennel, orange, onion > board: Slice the fennel and onion as thinly as you can. Peel the orange and cut it into rounds.
+Mix > olives > bowl: Toss everything with the olives, 1 tbsp olive oil and a pinch of salt.
+# bruschetta-pomodoro
+= tomato 2, bread 90g
+Mix the topping > tomato, basil > bowl: Chop the tomatoes small. Mix with the torn basil, 1 tbsp olive oil and a pinch of salt.
+Toast the bread > bread > ~toast
+Finish > garlic > plate: Rub the hot bread with the cut garlic and spoon the tomatoes on top.
+# crostini-mortadella-ricotta
+= ricotta 60g
+Toast the bread > bread > ~toast
+Top it > ricotta, mortadella, pistachios > plate: Spread the toast with the ricotta, fold the mortadella on top and scatter the chopped pistachios.
+# piselli-e-uova
+= peas 150g, parmesan 15g
+Fry the onion > onion > pan medium: Chop the onion and fry it in 1 tbsp oil about 5 minutes, until soft.
+Simmer the peas > peas, passata > pan low: Add the peas, passata and a pinch of salt. Simmer about 8 minutes.
+Add the eggs > eggs, parmesan > pan low: Crack in the eggs, cover and cook about 7 minutes, until the whites and yolks are fully set. Sprinkle with the parmesan.
+# yogurt-fruit-bowl
+= greek_yogurt 170g, oats 30g, banana 0.5, strawberries 80g
+Fill the bowl > greek_yogurt, strawberries, banana, oats, honey > bowl: Spoon the yogurt into a bowl. Slice the fruit on top, add the oats and drizzle with the honey.
+# porridge-mele-cannella
+= milk 220ml
+@H Cook the oats > oats, milk > pot low: Cook the oats in the milk about 5 minutes, stirring, until thick (check the packet, times vary).
+@M Cook the oats > oats, milk > microwave high: Mix the oats and milk in a deep bowl. Cook about 2 minutes 30, stirring halfway, until thick (check the packet, times vary). Watch that it doesn't boil over.
+Add the apple > apple, cinnamon > bowl: Grate the apple and stir it in with the cinnamon. Leave it 2 minutes to soften.
+Serve > honey > bowl: Drizzle with the honey.
+# fragole-mascarpone
+= strawberries 150g, mascarpone 70g, sugar 2 tsp, lemon 0.25
+Prepare the fruit > strawberries, lemon, sugar > bowl: Slice the strawberries. Mix them with the lemon juice and half the sugar.
+Beat the mascarpone > mascarpone > bowl: Beat the mascarpone with the rest of the sugar about 1 minute, until smooth.
+Serve > > bowl: Spoon the fruit over it.
