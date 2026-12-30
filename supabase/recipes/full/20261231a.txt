@@ -1,0 +1,16 @@
+# tuna-black-pepper-pasta
+Cook the pasta > dry_pasta > ~pasta
+Warm the tuna > tuna_tin, chilli flakes > pan low: Drain the tuna and break it into flakes. Warm it with the chilli flakes in 1 tbsp olive oil for 1 minute.
+Mix > black pepper > pan low: Add the pasta and 3 tbsp of its cooking water per person. Stir about 1 minute, until glossy, then add plenty of black pepper.
+# cold-tuna-pasta-salad
+= dry_pasta 80g
+Cook the pasta > dry_pasta > ~pasta
+Cool it > > bowl: Rinse the pasta under cold water until it is cold, then shake it dry so the salad isn't watery.
+Mix > tuna_tin, oregano > bowl: Drain the tuna and break it into flakes. Stir it into the pasta with 1 tbsp olive oil, the oregano, a pinch of salt and pepper. Eat it straight away or keep it in the fridge until tomorrow.
+# courgettes-stuffed-tomato-rice
+= courgette 1, rice 50g
+Prepare > courgette > board: Halve the courgettes lengthways and scoop out the middle with a spoon, leaving a 1 cm edge. Chop the middle finely.
+Cook the rice > rice > ~rice
+Roast the courgettes > > oven 200/18: Rub the halves with 1 tsp oil and a pinch of salt. Lay them on {tray}, hollow side up, and cook {t}, until a knife slides in easily.
+Make the filling meanwhile > garlic, cherry_tomato, oregano > pan medium: Fry the chopped courgette middle, the sliced garlic and the quartered tomatoes in 1 tbsp oil about 7 minutes, until soft and nearly dry. Stir in the cooked rice, the oregano and a pinch of salt.
+Fill and finish > > oven 200/5: Spoon the hot filling into the courgettes and cook {t}, until lightly browned on top.

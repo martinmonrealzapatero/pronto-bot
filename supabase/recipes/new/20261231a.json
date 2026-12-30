@@ -1,0 +1,124 @@
+{
+ "recipes": [
+  {
+   "id": "tuna-black-pepper-pasta",
+   "title": "Short pasta with tuna and black pepper",
+   "cuisine": "italian",
+   "region": "Everyday",
+   "kind": "pasta",
+   "minutes": 15,
+   "difficulty": "easy",
+   "technique": "boil",
+   "moods": [
+    "warm",
+    "comfort"
+   ],
+   "foods": [
+    "dry_pasta",
+    "tuna_tin"
+   ],
+   "extras": [
+    "black pepper",
+    "chilli flakes"
+   ],
+   "swaps": [],
+   "diets": [
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "fish",
+    "gluten"
+   ],
+   "steps": [
+    "Cook the pasta. Bring a pot of salted water to a full boil and cook the pasta about 10 minutes (check the packet, times vary). Keep about 100 ml of the cooking water, then drain.",
+    "Warm the tuna. Drain the tuna and break it into flakes. Warm it with the chilli flakes in 1 tbsp olive oil for 1 minute.",
+    "Mix. Add the pasta and 3 tbsp of its cooking water per person. Stir about 1 minute, until glossy, then add plenty of black pepper."
+   ],
+   "photo_key": "need_pasta_short_plain_pasta_tuna_tin",
+   "tools": "H"
+  },
+  {
+   "id": "cold-tuna-pasta-salad",
+   "title": "Cold tuna pasta salad with oregano",
+   "cuisine": "italian",
+   "region": "Everyday",
+   "kind": "salad",
+   "minutes": 15,
+   "difficulty": "easy",
+   "technique": "boil",
+   "moods": [
+    "light",
+    "fresh",
+    "cold"
+   ],
+   "foods": [
+    "dry_pasta",
+    "tuna_tin"
+   ],
+   "extras": [
+    "oregano"
+   ],
+   "swaps": [],
+   "diets": [
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "fish",
+    "gluten"
+   ],
+   "steps": [
+    "Cook the pasta. Bring a pot of salted water to a full boil and cook the pasta about 10 minutes (check the packet, times vary). Keep about 100 ml of the cooking water, then drain.",
+    "Cool it. Rinse the pasta under cold water until it is cold, then shake it dry so the salad isn't watery.",
+    "Mix. Drain the tuna and break it into flakes. Stir it into the pasta with 1 tbsp olive oil, the oregano, a pinch of salt and pepper. Eat it straight away or keep it in the fridge until tomorrow."
+   ],
+   "photo_key": "need_dish_cold_tuna_pasta_salad",
+   "tools": "H"
+  },
+  {
+   "id": "courgettes-stuffed-tomato-rice",
+   "title": "Courgettes stuffed with tomato rice",
+   "cuisine": "greek",
+   "region": "Everyday",
+   "kind": "tray_bake",
+   "minutes": 30,
+   "difficulty": "medium",
+   "technique": "oven",
+   "moods": [
+    "warm",
+    "comfort",
+    "light"
+   ],
+   "foods": [
+    "courgette",
+    "rice",
+    "cherry_tomato",
+    "garlic"
+   ],
+   "extras": [
+    "oregano"
+   ],
+   "swaps": [],
+   "diets": [
+    "vegetarian",
+    "vegan",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [],
+   "steps": [
+    "Prepare. Heat the oven to 200°C. Halve the courgettes lengthways and scoop out the middle with a spoon, leaving a 1 cm edge. Chop the middle finely.",
+    "Cook the rice. Put the rice in a pot with twice as much water and a pinch of salt. Bring to the boil, put the lid on, turn the heat to low and cook about 12 minutes (check the packet, times vary), until the water is gone and the rice is soft.",
+    "Roast the courgettes. Rub the halves with 1 tsp oil and a pinch of salt. Lay them on a tray lined with baking paper, hollow side up, and cook in the oven at 200°C about 18 minutes, until a knife slides in easily.",
+    "Make the filling meanwhile. Fry the chopped courgette middle, the sliced garlic and the quartered tomatoes in 1 tbsp oil about 7 minutes, until soft and nearly dry. Stir in the cooked rice, the oregano and a pinch of salt.",
+    "Fill and finish. Spoon the hot filling into the courgettes and cook in the oven at 200°C about 5 minutes, until lightly browned on top."
+   ],
+   "photo_key": "need_stuffed_courgette_rice_tomato",
+   "tools": "OA H"
+  }
+ ]
+}
