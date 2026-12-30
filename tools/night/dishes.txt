@@ -1,0 +1,97 @@
+# id | title | cuisine | kind | technique | minutes | moods | foods | extras | difficulty
+tuna-chickpea-lemon-pan | Warm tuna and chickpeas with lemon | italian | legumes | pan | 10 | quick light warm | tuna_tin chickpeas onion lemon |  | 
+egg-chickpea-spinach-pan | Eggs with chickpeas and spinach | italian | eggs | pan | 12 | quick light warm | eggs chickpeas spinach garlic |  | 
+rice-egg-spinach-bowl | Garlic spinach rice with a fried egg | italian | bowl | pan | 15 | quick light warm | rice eggs spinach garlic |  | 
+tuna-rice-tomato-bowl | Tuna and tomato rice bowl | italian | bowl | pan | 15 | quick light warm | tuna_tin rice tomato lemon |  | 
+courgette-egg-rice | Courgette egg rice | chinese | rice | pan | 18 | quick light warm | courgette eggs rice garlic |  | 
+bean-pepper-chilli-toast | Spicy beans and peppers on toast | italian | toast | pan | 12 | quick light warm | beans bell_pepper bread passata |  | 
+chickpea-tomato-toast | Garlic chickpeas and tomatoes on toast | italian | toast | pan | 10 | quick light warm | chickpeas tomato bread garlic |  | 
+courgette-egg-toast | Courgette and egg toast | italian | toast | pan | 12 | quick light warm | courgette eggs bread |  | 
+pea-egg-toast | Crushed peas and egg on toast | italian | toast | pan | 12 | quick light warm | peas eggs bread lemon |  | 
+spinach-mushroom-toast-egg | Mushroom, spinach and egg toast | italian | toast | pan | 14 | quick light warm | mushroom spinach eggs bread |  | 
+tuna-bean-pepper-salad | Tuna, bean and pepper salad | italian | salad | no_cook | 8 | quick light fresh | tuna_tin beans bell_pepper lemon |  | 
+chickpea-carrot-lemon-salad | Carrot and chickpea lemon salad | italian | salad | no_cook | 8 | quick light fresh | chickpeas carrot lemon |  | 
+lentil-pepper-tomato-salad | Lentil, pepper and tomato salad | italian | salad | no_cook | 10 | quick light fresh | lentils bell_pepper tomato lemon |  | 
+egg-potato-spinach-salad | Potato, egg and spinach salad | italian | salad | boil | 25 | light fresh | potato eggs spinach lemon |  | 
+rice-chickpea-pepper-salad | Rice salad with chickpeas and peppers | italian | salad | boil | 18 | quick light fresh | rice chickpeas bell_pepper lemon |  | 
+courgette-chickpea-warm-salad | Warm courgette and chickpea salad | italian | salad | pan | 14 | quick light fresh | courgette chickpeas lemon garlic |  | 
+cabbage-egg-stirfry | Garlic cabbage with egg | chinese | stir_fry | pan | 12 | quick light warm | cabbage eggs garlic |  | 
+chicken-cabbage-stirfry | Quick chicken and cabbage | chinese | stir_fry | pan | 15 | quick light warm | chicken_breast cabbage garlic |  | 
+chicken-courgette-tomato-pan | Chicken with courgette and tomato | italian | meat_plate | pan | 18 | quick light warm | chicken_breast courgette tomato garlic |  | 
+chicken-spinach-chickpea-pan | Chicken, spinach and chickpea pan | italian | stew | simmer | 18 | quick light warm | chicken_breast spinach chickpeas garlic |  | 
+chicken-pepper-lemon-rice | Lemon chicken and pepper rice | chinese | rice | pan | 20 | quick light warm | chicken_breast bell_pepper rice lemon |  | 
+chicken-carrot-rice-bowl | Chicken, carrot and rice bowl | italian | bowl | pan | 20 | quick light warm | chicken_breast carrot rice lemon |  | 
+egg-tomato-spinach-soup | Tomato and spinach soup with egg | italian | soup | simmer | 15 | quick light warm | passata spinach eggs garlic |  | 
+chickpea-courgette-soup | Chickpea and courgette soup | italian | soup | simmer | 20 | quick light warm | chickpeas courgette onion garlic |  | 
+bean-spinach-soup | Quick bean and spinach soup | italian | soup | simmer | 15 | quick light warm | beans spinach onion garlic |  | 
+potato-courgette-egg-hash | Courgette and potato hash with egg | italian | eggs | pan | 25 | light warm | potato courgette eggs onion |  | 
+pepper-chickpea-omelette | Omelette with peppers and chickpeas | italian | omelette | pan | 14 | quick light warm | eggs bell_pepper chickpeas |  | 
+bean-tomato-frittata | Bean and tomato frittata | italian | omelette | pan | 18 | quick light warm | eggs beans tomato |  | 
+tuna-courgette-omelette | Tuna and courgette omelette | italian | omelette | pan | 14 | quick light warm | eggs tuna_tin courgette |  | 
+tuna-courgette-rice-pan | Tuna and courgette rice | chinese | rice | pan | 18 | quick light warm | tuna_tin courgette rice lemon |  | 
+bean-pepper-rice-pan | Rice with beans and peppers | chinese | rice | pan | 18 | quick light warm | beans bell_pepper rice onion |  | 
+spinach-chickpea-rice | Lemony spinach and chickpea rice | chinese | rice | pan | 18 | quick light warm | spinach chickpeas rice lemon |  | 
+tuna-tomato-spinach-pasta | Tuna, tomato and spinach pasta | italian | pasta | pan | 15 | quick light warm | dry_pasta tuna_tin passata spinach |  | 
+chickpea-spinach-lemon-pasta | Lemon pasta with chickpeas and spinach | italian | pasta | pan | 15 | quick light warm | dry_pasta chickpeas spinach lemon |  | 
+courgette-tuna-lemon-pasta | Lemon pasta with tuna and courgette | italian | pasta | pan | 15 | quick light warm | dry_pasta tuna_tin courgette lemon |  | 
+pepper-bean-tomato-pasta | Pasta with peppers and beans | italian | pasta | pan | 18 | quick light warm | dry_pasta bell_pepper beans passata |  | 
+cabbage-tuna-pasta | Pasta with cabbage and tuna | italian | pasta | pan | 18 | quick light warm | dry_pasta cabbage tuna_tin garlic |  | 
+chicken-carrot-wrap | Chicken, carrot and yogurt wrap | middle_eastern | wrap | pan | 14 | quick light warm | chicken_breast carrot yogurt flatbread |  | 
+egg-spinach-pepper-wrap | Egg, spinach and pepper wrap | middle_eastern | wrap | pan | 12 | quick light warm | eggs spinach bell_pepper flatbread |  | 
+bean-carrot-yogurt-wrap | Bean, carrot and yogurt wrap | middle_eastern | wrap | pan | 8 | quick light warm | beans carrot yogurt flatbread |  | 
+tuna-carrot-yogurt-wrap | Tuna, carrot and yogurt wrap | middle_eastern | wrap | pan | 8 | quick light warm | tuna_tin carrot yogurt flatbread |  | 
+lentil-spinach-egg-bowl | Lentils with spinach and egg | italian | legumes | pan | 14 | quick light warm | lentils spinach eggs garlic |  | 
+yogurt-chickpea-cucumber-bowl | Chickpea bowl with cucumber and yogurt | middle_eastern | bowl | pan | 8 | quick light warm | chickpeas cucumber yogurt lemon |  | 
+sweetcorn-tuna-egg-salad | Tuna, egg and sweetcorn salad | italian | salad | boil | 12 | quick light fresh | tuna_tin eggs sweetcorn lemon |  | 
+carrot-lentil-rice-bowl | Rice and lentils with carrot | italian | bowl | pan | 18 | quick light warm | lentils carrot rice onion |  | 
+salmon-spinach-rice-bowl | Salmon, spinach and rice bowl | italian | bowl | pan | 18 | quick light warm | salmon spinach rice lemon |  | 
+salmon-courgette-lemon-pan | Lemon salmon with courgette | italian | fish_plate | pan | 15 | quick light warm | salmon courgette lemon |  | 
+tofu-cabbage-carrot-pan | Garlic tofu with cabbage and carrot | chinese | stir_fry | pan | 15 | quick light warm | tofu cabbage carrot garlic |  | 
+# From the 48-hour test with 10 kitchens (30 Dec 2026)
+tuna-bean-sweetcorn-salad | Tuna, bean and sweetcorn salad | italian | salad | no_cook | 8 | quick light fresh | tuna_tin beans sweetcorn onion | |
+lentil-pea-sweetcorn-salad | Lentil, pea and sweetcorn salad | italian | salad | boil | 10 | quick light fresh | lentils peas sweetcorn onion | |
+chickpea-tuna-olive-salad | Chickpea, tuna and olive salad | italian | salad | no_cook | 8 | quick light fresh | chickpeas tuna_tin olives lemon | oregano |
+spicy-bean-tomato-soup | Spicy bean and tomato soup | mexican | soup | simmer | 10 | quick light warm spicy | beans passata garlic | cumin, chilli |
+spiced-chickpeas-tomato | Chickpeas in spiced tomato sauce | north_african | legumes | simmer | 10 | quick light warm | chickpeas passata garlic | cumin, paprika |
+rice-bean-sweetcorn-spicy | Spicy rice with beans and sweetcorn | mexican | rice | pan | 20 | quick light warm spicy | rice beans sweetcorn onion garlic | cumin, chilli |
+tuna-pea-rice | Tuna and pea rice | italian | rice | boil | 18 | quick light warm | rice tuna_tin peas onion | |
+pasta-lentil-ragu | Pasta with quick lentil ragù | italian | pasta | simmer | 20 | quick hearty warm | dry_pasta lentils passata onion garlic | oregano |
+lentil-tomato-soup-quick | Quick lentil and tomato soup | italian | soup | simmer | 10 | quick light warm | lentils passata garlic onion | cumin |
+pasta-peas-golden-onion | Pasta with peas and golden onions | italian | pasta | boil | 15 | quick light warm | dry_pasta peas onion | |
+onion-omelette | Golden onion omelette | french | omelette | pan | 10 | quick light warm | eggs onion | |
+pasta-frittata-onion | Pasta frittata with onions | italian | omelette | pan | 20 | quick hearty warm | eggs dry_pasta onion | |
+pasta-golden-onions | Pasta with golden onions and garlic | italian | pasta | pan | 20 | quick comfort warm | dry_pasta onion garlic | |
+salmon-broccoli-tray | Salmon and broccoli tray | scandinavian | tray_bake | oven | 15 | quick light warm | salmon broccoli garlic | |
+salmon-cherry-tomato-tray | Baked salmon with cherry tomatoes | italian | fish_plate | oven | 15 | quick light warm | salmon cherry_tomato garlic | |
+sausage-potato-broccoli-tray | Sausage, potato and broccoli tray | german | tray_bake | oven | 25 | hearty warm | sausage potato broccoli | |
+cheese-tomato-toast-hot | Hot cheese and tomato toast | british | toast | oven | 8 | quick light warm | bread hard_cheese cherry_tomato | |
+tuna-sweetcorn-melt | Tuna and sweetcorn melt | american | toast | oven | 10 | quick warm comfort | bread tuna_tin sweetcorn hard_cheese | |
+tuna-sweetcorn-tomato-salad | Tuna, sweetcorn and cherry tomato salad | italian | salad | no_cook | 6 | quick light fresh | tuna_tin sweetcorn cherry_tomato | |
+broccoli-cheese-scramble | Scrambled eggs with broccoli and cheese | british | eggs | pan | 10 | quick light warm | eggs broccoli hard_cheese | |
+potato-broccoli-cheese-bowl | Hot potatoes with broccoli and melted cheese | british | bowl | pan | 15 | quick light warm comfort | potato broccoli hard_cheese | |
+sweetcorn-tomato-egg-cup | Eggs with sweetcorn and cherry tomatoes | american | eggs | pan | 8 | quick light warm | eggs sweetcorn cherry_tomato | |
+couscous-chickpea-cucumber-feta | Couscous salad with chickpeas, cucumber and feta | middle_eastern | salad | no_cook | 12 | quick light fresh | couscous chickpeas cucumber feta lemon | |
+chickpea-cucumber-tomato-salad | Chickpea, cucumber and tomato salad | middle_eastern | salad | no_cook | 8 | quick light fresh | chickpeas cucumber tomato parsley lemon | |
+chicken-chickpea-tomato-stew | Chicken with chickpeas and tomato | north_african | stew | simmer | 35 | light warm hearty | chicken_thighs chickpeas tomato onion garlic | cumin, paprika |
+aubergine-chickpea-couscous | Aubergine and chickpea couscous | north_african | bowl | pan | 25 | light warm | aubergine chickpeas couscous tomato garlic | cumin |
+chicken-aubergine-tomato-tray | Chicken, aubergine and tomato tray | turkish | tray_bake | oven | 45 | light warm hearty | chicken_thighs aubergine tomato onion | oregano |
+spiced-beef-aubergine-rice | Spiced beef with aubergine and rice | middle_eastern | rice | pan | 30 | hearty warm | minced_beef aubergine rice onion garlic | cumin, cinnamon |
+lemon-chicken-thighs-couscous | Lemon chicken with parsley couscous | middle_eastern | meat_plate | pan | 30 | light warm | chicken_thighs couscous lemon parsley garlic | |
+aubergine-tomato-feta-pan | Aubergine with tomato and feta | greek | stew | pan | 20 | quick light warm | aubergine tomato feta garlic | oregano |
+prawn-leek-rice | Prawn and leek rice | italian | rice | pan | 20 | quick light warm | prawns leek rice lemon | |
+prawn-asparagus-pasta | Pasta with prawns and asparagus | italian | pasta | pan | 20 | quick light warm | dry_pasta prawns asparagus garlic lemon | |
+prawn-fennel-orange-salad | Prawn, fennel and orange salad | italian | salad | pan | 15 | quick light fresh | prawns fennel orange | |
+leek-omelette | Soft leek omelette | french | omelette | pan | 15 | quick light warm | eggs leek | |
+carrot-potato-egg-hash | Carrot and potato hash with egg | british | eggs | pan | 25 | light warm | carrot potato eggs onion | |
+apple-carrot-gorgonzola-salad | Carrot, apple and gorgonzola salad | french | salad | no_cook | 8 | quick light fresh | carrot apple gorgonzola lemon | |
+chicken-pepper-green-bean-stirfry | Chicken with peppers and green beans | chinese | stir_fry | pan | 15 | quick light warm | chicken_breast bell_pepper green_beans garlic | |
+pork-courgette-lemon-pan | Pork with courgette and lemon | italian | meat_plate | pan | 15 | quick light warm | pork_loin courgette lemon garlic | |
+cod-spinach-tomato-pan | Cod in tomato sauce with spinach | italian | fish_plate | simmer | 15 | quick light warm | white_fish spinach passata garlic | |
+pumpkin-lentil-soup | Pumpkin and lentil soup | italian | soup | simmer | 30 | light warm | pumpkin lentils onion garlic | |
+chicken-cauliflower-tomato-stew | Chicken and cauliflower tomato stew | indian | stew | simmer | 28 | light warm | chicken_breast cauliflower passata onion garlic | cumin, turmeric |
+chicken-pepper-cucumber-bowl | Quick chicken and pepper rice bowl | mexican | bowl | pan | 20 | quick light warm | chicken_breast bell_pepper rice cucumber lemon | paprika |
+lentil-carrot-tomato-soup | Lentil, carrot and tomato soup | italian | soup | simmer | 30 | light warm | lentils carrot passata onion | |
+potato-cabbage-egg-pan | Potato and cabbage pan with egg | british | eggs | pan | 25 | light warm | potato cabbage eggs | |
+carrot-pea-chicken-rice | Chicken fried rice with carrot and peas | chinese | rice | pan | 20 | quick light warm | chicken_breast carrot peas rice | |
+chicken-pepper-tomato-stew | Chicken and pepper tomato stew | italian | stew | simmer | 25 | light warm | chicken_breast bell_pepper passata onion | |
+egg-pepper-potato-tomato | Eggs in tomato sauce with potatoes | spanish | eggs | pan | 28 | light warm | eggs potato passata onion | |

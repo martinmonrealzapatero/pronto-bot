@@ -15,18 +15,20 @@ L = lambda s: s.split()
 # Oven only.
 OVEN = L("greek-spanakopita-tart pizza-margherita pizza-speck-funghi pizza-mortadella-ricotta pizza-tuna-onion-peppers white-pizza-potato-broccoli torta-salata-spinaci quiche-lorraine torta-salata-salame-cheese tomato-ricotta-puff-tart pastry-mushroom-leek-tart pastry-apple-thin-tart turkish-pide-cheese-egg potato-leek-gorgonzola-bake scamorza-mushroom-potato-bake anchovies-potato-tray gratin-provencal-tian whole-chicken-roast-veg pork-ribs-oven-honey-soy festive-turkey-roast-veg pork-cabbage-apple-roast festive-beef-roast-veg-mustard greek-lemon-chicken-potatoes baked-fish-potato-crust-tomato festive-baked-fish-tomato-herb")
 # Oven or air fryer (small pieces, or a small dish that is already cooked and only browns).
-OVEN_AF = L("mexican-chicken-enchiladas caribbean-jerk-chicken north-african-fish-chermoula greek-pastitsio-quick salmone-al-forno parmigiana-melanzane cavolfiore-gratinato bacalhau-style-fish-potato shepherds-pie american-bbq-chicken-tray leek-gratin-ham cauliflower-cheese orange-salad-chicken-festive burger-bowl-wedges hummus-bowl-cauliflower baked-fennel-parmesan salmon-en-croute baked-brie-honey pork-apples-mustard fish-orange-fennel-olives pesto-salmon-green-beans argentinian-beef-empanadas roast-chicken-root-veg salmone-patate-limone smoky-pork-paprika-potatoes trout-style-fish-leeks cauliflower-chickpea-tray pollo-finocchio-arancia festive-salmon-orange-fennel festive-chicken-red-cabbage-apple smoky-chickpea-sweet-pepper-tray festive-stuffed-pumpkin argentinian-chicken-chimichurri-veg stuffed-peppers-rice-turkey stuffed-courgettes-ricotta-peas baked-oats-carrot-orange egg-bites-courgette-feta cauliflower-tacos-roast lentils-roast-fennel-orange pastry-salmon-spinach-parcels pastry-turkey-apple-rolls tofu-tray-peppers-courgette seitan-mushroom-potato-pan asparagus-salmon-tray brussels-pancetta-chestnut-style endive-ham-gratin anchovies-baked-breadcrumbs meat-skewers-tray-peppers")
+OVEN_AF = L("salmon-broccoli-tray salmon-cherry-tomato-tray sausage-potato-broccoli-tray chicken-aubergine-tomato-tray mexican-chicken-enchiladas caribbean-jerk-chicken north-african-fish-chermoula greek-pastitsio-quick salmone-al-forno parmigiana-melanzane cavolfiore-gratinato bacalhau-style-fish-potato shepherds-pie american-bbq-chicken-tray leek-gratin-ham cauliflower-cheese orange-salad-chicken-festive burger-bowl-wedges hummus-bowl-cauliflower baked-fennel-parmesan salmon-en-croute baked-brie-honey pork-apples-mustard fish-orange-fennel-olives pesto-salmon-green-beans argentinian-beef-empanadas roast-chicken-root-veg salmone-patate-limone smoky-pork-paprika-potatoes trout-style-fish-leeks cauliflower-chickpea-tray pollo-finocchio-arancia festive-salmon-orange-fennel festive-chicken-red-cabbage-apple smoky-chickpea-sweet-pepper-tray festive-stuffed-pumpkin argentinian-chicken-chimichurri-veg stuffed-peppers-rice-turkey stuffed-courgettes-ricotta-peas baked-oats-carrot-orange egg-bites-courgette-feta cauliflower-tacos-roast lentils-roast-fennel-orange pastry-salmon-spinach-parcels pastry-turkey-apple-rolls tofu-tray-peppers-courgette seitan-mushroom-potato-pan asparagus-salmon-tray brussels-pancetta-chestnut-style endive-ham-gratin anchovies-baked-breadcrumbs meat-skewers-tray-peppers")
 # Oven, air fryer or a pan on the stovetop.
-ANY = L("indian-raita-chicken-tikka levantine-chicken-shawarma turkish-imam-bayildi greek-gigantes middle-eastern-baba-ganoush-plate croque-monsieur hummus-veg-wrap brie-apple-toast pesto-chicken-tray-bake gnocchi-sausage-peppers couscous-roast-veg-feta speck-brie-toast chicken-fajita-tray white-fish-provencal frittata-peppers-potatoes-oven papillote-salmon-leek-carrot japanese-miso-salmon-greens indian-tandoori-fish-tray fish-tacos-cabbage-yogurt chickpeas-tomato-feta-baked flatbread-courgette-ricotta-lemon lahmacun-style-beef-flatbread toast-ham-cheese-tomato toast-brie-strawberry toast-salami-mozzarella-tomato toast-gorgonzola-apple cold-cucumber-yogurt-soup-chickpeas")
+ANY = L("cheese-tomato-toast-hot tuna-sweetcorn-melt indian-raita-chicken-tikka levantine-chicken-shawarma turkish-imam-bayildi greek-gigantes middle-eastern-baba-ganoush-plate croque-monsieur hummus-veg-wrap brie-apple-toast pesto-chicken-tray-bake gnocchi-sausage-peppers couscous-roast-veg-feta speck-brie-toast chicken-fajita-tray white-fish-provencal frittata-peppers-potatoes-oven papillote-salmon-leek-carrot japanese-miso-salmon-greens indian-tandoori-fish-tray fish-tacos-cabbage-yogurt chickpeas-tomato-feta-baked flatbread-courgette-ricotta-lemon lahmacun-style-beef-flatbread toast-ham-cheese-tomato toast-brie-strawberry toast-salami-mozzarella-tomato toast-gorgonzola-apple cold-cucumber-yogurt-soup-chickpeas")
 # Oven in the recipe, but the stovetop is needed anyway and can do the whole dish.
 HOB = L("mexican-sopa-de-tortilla peruvian-lomo-saltado peruvian-lomo-saltado-chicken georgian-chkmeruli ravioli-burro-salvia gnocchi-sorrentina patatas-bravas-eggs american-mac-and-cheese baked-tortellini-tomato irish-colcannon-salmon chicken-peperonata salmon-rice-bowl-veg farro-style-rice-salad-veg salmon-lentils-dijon salmon-panzanella irish-salmon-champ caribbean-jerk-salmon-slaw toast-leek-cheese yogurt-pancakes-orange plain-baked-fish-potato-spinach")
 # A microwave does it too.
 MICRO = L("jacket-potato-tuna cottage-cheese-potato-radish baked-apples-oats-yogurt")
+# Stovetop or microwave.
+HOB_MICRO = set(L("broccoli-cheese-scramble potato-broccoli-cheese-bowl sweetcorn-tomato-egg-cup"))
 SPUD_HOB = L("jacket-potato-lentil-tomato baked-potato-steamed-egg-spinach")
 # Of the oven lists above, those that also need the stovetop for a part.
 ALSO_HOB = set(L("greek-spanakopita-tart torta-salata-spinaci quiche-lorraine pastry-mushroom-leek-tart white-pizza-potato-broccoli scamorza-mushroom-potato-bake festive-beef-roast-veg-mustard pork-cabbage-apple-roast mexican-chicken-enchiladas caribbean-jerk-chicken greek-pastitsio-quick parmigiana-melanzane cavolfiore-gratinato bacalhau-style-fish-potato shepherds-pie leek-gratin-ham cauliflower-cheese burger-bowl-wedges baked-fennel-parmesan salmon-en-croute pork-apples-mustard pesto-salmon-green-beans argentinian-beef-empanadas smoky-pork-paprika-potatoes festive-chicken-red-cabbage-apple festive-stuffed-pumpkin argentinian-chicken-chimichurri-veg stuffed-peppers-rice-turkey lentils-roast-fennel-orange pastry-salmon-spinach-parcels endive-ham-gratin turkish-imam-bayildi frittata-peppers-potatoes-oven papillote-salmon-leek-carrot japanese-miso-salmon-greens"))
 # Boiling water for couscous: any stovetop or microwave.
-WATER = set(L("thai-tofu-skewers-peanut salmon-courgette-skewers fish-orange-fennel-olives cauliflower-chickpea-tray pollo-finocchio-arancia couscous-roast-veg-feta white-fish-provencal"))
+WATER = set(L("couscous-chickpea-cucumber-feta thai-tofu-skewers-peanut salmon-courgette-skewers fish-orange-fennel-olives cauliflower-chickpea-tray pollo-finocchio-arancia couscous-roast-veg-feta white-fish-provencal"))
 # Can't be made well by mashing, grating or chopping by hand.
 BLENDER = set(L("gazpacho peruvian-aji-de-gallina"))
 # Under a grill, on a ridged pan or on skewers: a pan, the oven or the air fryer all work.
@@ -39,6 +41,7 @@ def needs(r):
     elif i in ANY: n = [[O, A, H]]
     elif i in HOB: n = [[H]]
     elif i in MICRO: n = [[O, A, M]]
+    elif i in HOB_MICRO: n = [[H, M]]
     elif i in SPUD_HOB: n = [[O, A, M], [H]]
     elif r["technique"] == "grill": n = [[H]] if i in GRILL_PLUS_HOB else [[O, A, H]]
     elif r["technique"] == "no_cook":
@@ -59,7 +62,7 @@ def can(n, tools, people=1):
 
 if __name__ == "__main__":
     R = []
-    for f in sorted(glob.glob(HERE + "/batches/*.json")): R += json.load(open(f))["recipes"]
+    for f in sorted(glob.glob(HERE + "/batches/*.json")) + sorted(glob.glob(HERE + "/new/*.json")): R += json.load(open(f))["recipes"]
     ids = {r["id"] for r in R}
     named = OVEN + OVEN_AF + ANY + HOB + MICRO + SPUD_HOB
     assert len(named) == len(set(named)), [k for k, c in collections.Counter(named).items() if c > 1]

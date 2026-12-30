@@ -15,7 +15,7 @@ import glob, itertools, json, os, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); UP = os.path.dirname(HERE)
 FOODS = {f["key"]: f for f in json.load(open(UP + "/foods.json"))["foods"]}
 NEEDS = json.load(open(UP + "/equipment.json"))
-RECIPES = {r["id"]: r for f in sorted(glob.glob(UP + "/batches/*.json")) for r in json.load(open(f))["recipes"]}
+RECIPES = {r["id"]: r for f in sorted(glob.glob(UP + "/batches/*.json")) + sorted(glob.glob(UP + "/new/*.json")) for r in json.load(open(f))["recipes"]}
 NAMES = {"endive": "Endive", "kale": "Kale", "parmesan": "Parmesan", "soft_cheese": "Soft cheese", "hard_cheese": "Hard cheese", "brie": "Brie", "scamorza": "Scamorza",
   "chicken_thighs": "Chicken thighs", "beef_steak": "Beef steak", "pork_loin": "Pork loin", "white_fish": "White fish", "tuna_steak": "Tuna steak", "surimi": "Surimi",
   "lamb": "Lamb", "meatballs": "Raw meatballs", "ham": "Cooked ham", "prosciutto": "Prosciutto", "pancetta": "Pancetta", "frankfurter": "Frankfurters", "fresh_pasta": "Fresh egg pasta",

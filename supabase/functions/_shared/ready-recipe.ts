@@ -46,12 +46,14 @@ export function readyRecipe(base: BaseRecipe, full: FullRecipe | null | undefine
   basics: string[]; // the basics they ticked at setup ("garlic", "onions", "spices"): at home without being on the list
 }): Ready | null {
   if (!full?.versions?.length || !full.ingredients?.length) return null;
+  const tinned = /tinned or cooked lentils/i.test(JSON.stringify(full.versions[0].cards));
   const has = new Map<string, string>(); // recipe key → the name of their food
   for (const i of [...o.items, ...o.buy.map((name) => ({ name, food_group: "", short: name }))]) {
     const key = foodKeys(i.name, i.food_group).find((k) => base.foods.includes(k) && !has.has(k));
     // A food of the dish that isn't in the recipe: it is another dish.
     if (!key) return null;
-    if (OTHER_FORM.some(([k, form]) => k.test(key) && form.test(i.name))) return null;
+    // Some dishes are made for tinned or cooked lentils and say so.
+    if (!(key === "lentils" && tinned) && OTHER_FORM.some(([k, form]) => k.test(key) && form.test(i.name))) return null;
     has.set(key, i.short ?? i.name);
   }
   const title = o.title.toLowerCase();

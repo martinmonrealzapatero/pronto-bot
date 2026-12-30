@@ -1,0 +1,3543 @@
+{
+ "recipes": [
+  {
+   "id": "tuna-chickpea-lemon-pan",
+   "title": "Warm tuna and chickpeas with lemon",
+   "cuisine": "italian",
+   "region": "Everyday",
+   "kind": "legumes",
+   "minutes": 10,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "quick",
+    "light",
+    "warm"
+   ],
+   "foods": [
+    "tuna_tin",
+    "chickpeas",
+    "onion",
+    "lemon"
+   ],
+   "extras": [],
+   "swaps": [],
+   "diets": [
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "fish"
+   ],
+   "steps": [
+    "Fry the onion. Slice the onion thinly. Fry in 1 tbsp oil with a pinch of salt about 5 minutes, until soft.",
+    "Warm the chickpeas. Add the drained chickpeas for 3 minutes.",
+    "Finish. Take it off the heat and stir in the drained tuna in big flakes and the lemon juice."
+   ],
+   "photo_key": "need_dish_tuna_chickpea_lemon_pan"
+  },
+  {
+   "id": "egg-chickpea-spinach-pan",
+   "title": "Eggs with chickpeas and spinach",
+   "cuisine": "italian",
+   "region": "Everyday",
+   "kind": "eggs",
+   "minutes": 12,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "quick",
+    "light",
+    "warm"
+   ],
+   "foods": [
+    "eggs",
+    "chickpeas",
+    "spinach",
+    "garlic"
+   ],
+   "extras": [],
+   "swaps": [],
+   "diets": [
+    "vegetarian",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "eggs"
+   ],
+   "steps": [
+    "Warm the chickpeas. Fry the sliced garlic in 1 tbsp oil for 1 minute. Add the drained chickpeas for 3 minutes.",
+    "Add the spinach. Stir in the spinach with a pinch of salt until it goes soft.",
+    "Cook the eggs. Make two hollows per person and crack in the eggs. Cover and cook about 5 minutes, until the whites and yolks are fully set.",
+    "Check that it is cooked through. The egg whites and yolks are fully set."
+   ],
+   "photo_key": "need_dish_egg_chickpea_spinach_pan"
+  },
+  {
+   "id": "rice-egg-spinach-bowl",
+   "title": "Garlic spinach rice with a fried egg",
+   "cuisine": "italian",
+   "region": "Everyday",
+   "kind": "bowl",
+   "minutes": 15,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "quick",
+    "light",
+    "warm"
+   ],
+   "foods": [
+    "rice",
+    "eggs",
+    "spinach",
+    "garlic"
+   ],
+   "extras": [],
+   "swaps": [],
+   "diets": [
+    "vegetarian",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "eggs"
+   ],
+   "steps": [
+    "Cook the rice. Put the rice in a pot with twice as much water and a pinch of salt. Bring to the boil, put the lid on, turn the heat to low and cook about 12 minutes (check the packet, times vary), until the water is gone and the rice is soft.",
+    "Cook the spinach. Fry the sliced garlic in 1 tsp oil for 1 minute. Add the spinach and a pinch of salt and stir about 2 minutes, until soft. Lift it out.",
+    "Fry the egg. Fry the egg in 1 tsp oil with a lid on about 5 minutes, until the white and yolk are fully set. Serve it on the rice with the spinach.",
+    "Check that it is cooked through. The egg whites and yolks are fully set."
+   ],
+   "photo_key": "need_dish_rice_egg_spinach_bowl"
+  },
+  {
+   "id": "tuna-rice-tomato-bowl",
+   "title": "Tuna and tomato rice bowl",
+   "cuisine": "italian",
+   "region": "Everyday",
+   "kind": "bowl",
+   "minutes": 15,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "quick",
+    "light",
+    "warm"
+   ],
+   "foods": [
+    "tuna_tin",
+    "rice",
+    "tomato",
+    "lemon"
+   ],
+   "extras": [],
+   "swaps": [],
+   "diets": [
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "fish"
+   ],
+   "steps": [
+    "Cook the rice. Put the rice in a pot with twice as much water and a pinch of salt. Bring to the boil, put the lid on, turn the heat to low and cook about 12 minutes (check the packet, times vary), until the water is gone and the rice is soft.",
+    "Dress the tomato. Dice the tomato. Mix with the lemon juice, 1 tbsp olive oil and a pinch of salt.",
+    "Fill the bowl. Put the drained tuna and the tomato on the rice."
+   ],
+   "photo_key": "need_dish_tuna_rice_tomato_bowl"
+  },
+  {
+   "id": "courgette-egg-rice",
+   "title": "Courgette egg rice",
+   "cuisine": "chinese",
+   "region": "Everyday",
+   "kind": "rice",
+   "minutes": 18,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "quick",
+    "light",
+    "warm"
+   ],
+   "foods": [
+    "courgette",
+    "eggs",
+    "rice",
+    "garlic"
+   ],
+   "extras": [],
+   "swaps": [],
+   "diets": [
+    "vegetarian",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "eggs"
+   ],
+   "steps": [
+    "Cook the rice. Put the rice in a pot with twice as much water and a pinch of salt. Bring to the boil, put the lid on, turn the heat to low and cook about 12 minutes (check the packet, times vary), until the water is gone and the rice is soft.",
+    "Fry the courgette. Cut the courgette into small cubes. Fry in 1 tbsp oil about 6 minutes, until golden, adding the chopped garlic for the last one.",
+    "Add the egg. Push the courgette aside, pour in the beaten egg and stir about 2 minutes, until fully set.",
+    "Mix. Add the rice and a pinch of salt and toss about 2 minutes, until very hot.",
+    "Check that it is cooked through. The egg whites and yolks are fully set."
+   ],
+   "photo_key": "need_dish_courgette_egg_rice"
+  },
+  {
+   "id": "bean-pepper-chilli-toast",
+   "title": "Spicy beans and peppers on toast",
+   "cuisine": "italian",
+   "region": "Everyday",
+   "kind": "toast",
+   "minutes": 12,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "quick",
+    "light",
+    "warm"
+   ],
+   "foods": [
+    "beans",
+    "bell_pepper",
+    "bread",
+    "passata"
+   ],
+   "extras": [],
+   "swaps": [],
+   "diets": [
+    "vegetarian",
+    "vegan",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "gluten"
+   ],
+   "steps": [
+    "Fry the pepper. Cut the pepper into thin strips. Fry in 1 tbsp oil with a pinch of salt about 7 minutes, until soft.",
+    "Add beans and sauce. Add the drained beans and the passata and bubble about 3 minutes, until thick.",
+    "Toast the bread. Toast the bread in a dry pan about 2 minutes per side, until golden (a toaster works too). Spoon the beans on top."
+   ],
+   "photo_key": "need_dish_bean_pepper_chilli_toast"
+  },
+  {
+   "id": "chickpea-tomato-toast",
+   "title": "Garlic chickpeas and tomatoes on toast",
+   "cuisine": "italian",
+   "region": "Everyday",
+   "kind": "toast",
+   "minutes": 10,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "quick",
+    "light",
+    "warm"
+   ],
+   "foods": [
+    "chickpeas",
+    "tomato",
+    "bread",
+    "garlic"
+   ],
+   "extras": [],
+   "swaps": [],
+   "diets": [
+    "vegetarian",
+    "vegan",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "gluten"
+   ],
+   "steps": [
+    "Cook the topping. Fry the sliced garlic in 1 tbsp oil for 1 minute. Add the chopped tomato, drained chickpeas and a pinch of salt and cook about 5 minutes. Crush lightly with a fork.",
+    "Toast the bread. Toast the bread in a dry pan about 2 minutes per side, until golden (a toaster works too). Spoon the chickpeas on top."
+   ],
+   "photo_key": "need_dish_chickpea_tomato_toast"
+  },
+  {
+   "id": "courgette-egg-toast",
+   "title": "Courgette and egg toast",
+   "cuisine": "italian",
+   "region": "Everyday",
+   "kind": "toast",
+   "minutes": 12,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "quick",
+    "light",
+    "warm"
+   ],
+   "foods": [
+    "courgette",
+    "eggs",
+    "bread"
+   ],
+   "extras": [],
+   "swaps": [],
+   "diets": [
+    "vegetarian",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "eggs",
+    "gluten"
+   ],
+   "steps": [
+    "Fry the courgette. Slice the courgette thinly. Fry in 1 tbsp oil with a pinch of salt about 5 minutes, until golden.",
+    "Add the eggs. Pour in the beaten eggs and stir about 3 minutes, until fully set.",
+    "Toast the bread. Toast the bread in a dry pan about 2 minutes per side, until golden (a toaster works too). Pile the eggs on top.",
+    "Check that it is cooked through. The egg whites and yolks are fully set."
+   ],
+   "photo_key": "need_dish_courgette_egg_toast"
+  },
+  {
+   "id": "pea-egg-toast",
+   "title": "Crushed peas and egg on toast",
+   "cuisine": "italian",
+   "region": "Everyday",
+   "kind": "toast",
+   "minutes": 12,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "quick",
+    "light",
+    "warm"
+   ],
+   "foods": [
+    "peas",
+    "eggs",
+    "bread",
+    "lemon"
+   ],
+   "extras": [],
+   "swaps": [],
+   "diets": [
+    "vegetarian",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "eggs",
+    "gluten"
+   ],
+   "steps": [
+    "Boil the eggs. Boil the eggs for 10 minutes, until hard. Cool them in cold water, peel and slice.",
+    "Crush the peas. Boil the peas about 3 minutes and drain. Crush with a fork with the lemon juice, 1 tsp olive oil and a pinch of salt.",
+    "Toast the bread. Toast the bread in a dry pan about 2 minutes per side, until golden (a toaster works too). Spread with the peas and top with the eggs.",
+    "Check that it is cooked through. The egg whites and yolks are fully set."
+   ],
+   "photo_key": "need_dish_pea_egg_toast"
+  },
+  {
+   "id": "spinach-mushroom-toast-egg",
+   "title": "Mushroom, spinach and egg toast",
+   "cuisine": "italian",
+   "region": "Everyday",
+   "kind": "toast",
+   "minutes": 14,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "quick",
+    "light",
+    "warm"
+   ],
+   "foods": [
+    "mushroom",
+    "spinach",
+    "eggs",
+    "bread"
+   ],
+   "extras": [],
+   "swaps": [],
+   "diets": [
+    "vegetarian",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "eggs",
+    "gluten"
+   ],
+   "steps": [
+    "Fry the mushrooms. Slice the mushrooms. Fry in 1 tbsp oil about 5 minutes, until browned.",
+    "Add the spinach. Stir in the spinach with a pinch of salt until it goes soft. Lift it all out.",
+    "Fry the egg. Fry the egg in 1 tsp oil with a lid on about 5 minutes, until the white and yolk are fully set.",
+    "Toast the bread. Toast the bread in a dry pan about 2 minutes per side, until golden (a toaster works too). Top with the vegetables and the egg.",
+    "Check that it is cooked through. The egg whites and yolks are fully set."
+   ],
+   "photo_key": "need_dish_spinach_mushroom_toast_egg"
+  },
+  {
+   "id": "tuna-bean-pepper-salad",
+   "title": "Tuna, bean and pepper salad",
+   "cuisine": "italian",
+   "region": "Everyday",
+   "kind": "salad",
+   "minutes": 8,
+   "difficulty": "easy",
+   "technique": "no_cook",
+   "moods": [
+    "quick",
+    "light",
+    "fresh"
+   ],
+   "foods": [
+    "tuna_tin",
+    "beans",
+    "bell_pepper",
+    "lemon"
+   ],
+   "extras": [],
+   "swaps": [],
+   "diets": [
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "fish"
+   ],
+   "steps": [
+    "Prepare. Cut the pepper into small cubes.",
+    "Mix. Toss the drained beans and tuna with the pepper, lemon juice, 1 tbsp olive oil and a pinch of salt."
+   ],
+   "photo_key": "need_dish_tuna_bean_pepper_salad"
+  },
+  {
+   "id": "chickpea-carrot-lemon-salad",
+   "title": "Carrot and chickpea lemon salad",
+   "cuisine": "italian",
+   "region": "Everyday",
+   "kind": "salad",
+   "minutes": 8,
+   "difficulty": "easy",
+   "technique": "no_cook",
+   "moods": [
+    "quick",
+    "light",
+    "fresh"
+   ],
+   "foods": [
+    "chickpeas",
+    "carrot",
+    "lemon"
+   ],
+   "extras": [],
+   "swaps": [],
+   "diets": [
+    "vegetarian",
+    "vegan",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [],
+   "steps": [
+    "Prepare. Grate the carrot.",
+    "Mix. Toss the drained chickpeas with the carrot, lemon juice, 1 tbsp olive oil and a pinch of salt."
+   ],
+   "photo_key": "need_dish_chickpea_carrot_lemon_salad"
+  },
+  {
+   "id": "lentil-pepper-tomato-salad",
+   "title": "Lentil, pepper and tomato salad",
+   "cuisine": "italian",
+   "region": "Everyday",
+   "kind": "salad",
+   "minutes": 10,
+   "difficulty": "easy",
+   "technique": "no_cook",
+   "moods": [
+    "quick",
+    "light",
+    "fresh"
+   ],
+   "foods": [
+    "lentils",
+    "bell_pepper",
+    "tomato",
+    "lemon"
+   ],
+   "extras": [],
+   "swaps": [],
+   "diets": [
+    "vegetarian",
+    "vegan",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [],
+   "steps": [
+    "Prepare. Use tinned or cooked lentils. Cut the pepper and tomato into small cubes.",
+    "Mix. Toss the drained lentils with the vegetables, lemon juice, 1 tbsp olive oil and a pinch of salt."
+   ],
+   "photo_key": "need_dish_lentil_pepper_tomato_salad"
+  },
+  {
+   "id": "egg-potato-spinach-salad",
+   "title": "Potato, egg and spinach salad",
+   "cuisine": "italian",
+   "region": "Everyday",
+   "kind": "salad",
+   "minutes": 25,
+   "difficulty": "easy",
+   "technique": "boil",
+   "moods": [
+    "light",
+    "fresh"
+   ],
+   "foods": [
+    "potato",
+    "eggs",
+    "spinach",
+    "lemon"
+   ],
+   "extras": [],
+   "swaps": [],
+   "diets": [
+    "vegetarian",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "eggs"
+   ],
+   "steps": [
+    "Boil the potatoes. Cut the potatoes into 2 cm chunks. Cover with cold salted water, bring to the boil and cook about 15 minutes, until a knife slides in easily. Drain.",
+    "Boil the eggs. Boil the eggs for 10 minutes, until hard. Cool them in cold water, peel and quarter.",
+    "Mix. Toss the warm potatoes with the spinach, lemon juice, 1 tbsp olive oil and a pinch of salt. Top with the eggs.",
+    "Check that it is cooked through. The egg whites and yolks are fully set."
+   ],
+   "photo_key": "need_dish_egg_potato_spinach_salad"
+  },
+  {
+   "id": "rice-chickpea-pepper-salad",
+   "title": "Rice salad with chickpeas and peppers",
+   "cuisine": "italian",
+   "region": "Everyday",
+   "kind": "salad",
+   "minutes": 18,
+   "difficulty": "easy",
+   "technique": "boil",
+   "moods": [
+    "quick",
+    "light",
+    "fresh"
+   ],
+   "foods": [
+    "rice",
+    "chickpeas",
+    "bell_pepper",
+    "lemon"
+   ],
+   "extras": [],
+   "swaps": [],
+   "diets": [
+    "vegetarian",
+    "vegan",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [],
+   "steps": [
+    "Cook the rice. Put the rice in a pot with twice as much water and a pinch of salt. Bring to the boil, put the lid on, turn the heat to low and cook about 12 minutes (check the packet, times vary), until the water is gone and the rice is soft. Spread it on a plate to cool.",
+    "Mix. Cut the pepper into small cubes. Toss with the rice, drained chickpeas, lemon juice, 1 tbsp olive oil and a pinch of salt."
+   ],
+   "photo_key": "need_dish_rice_chickpea_pepper_salad"
+  },
+  {
+   "id": "courgette-chickpea-warm-salad",
+   "title": "Warm courgette and chickpea salad",
+   "cuisine": "italian",
+   "region": "Everyday",
+   "kind": "salad",
+   "minutes": 14,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "quick",
+    "light",
+    "fresh"
+   ],
+   "foods": [
+    "courgette",
+    "chickpeas",
+    "lemon",
+    "garlic"
+   ],
+   "extras": [],
+   "swaps": [],
+   "diets": [
+    "vegetarian",
+    "vegan",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [],
+   "steps": [
+    "Fry the courgette. Slice the courgette. Fry in 1 tbsp oil with a pinch of salt about 6 minutes, until golden, adding the sliced garlic for the last one.",
+    "Warm the chickpeas. Add the drained chickpeas for 3 minutes.",
+    "Dress. Squeeze over the lemon and add 1 tsp olive oil."
+   ],
+   "photo_key": "need_dish_courgette_chickpea_warm_salad"
+  },
+  {
+   "id": "cabbage-egg-stirfry",
+   "title": "Garlic cabbage with egg",
+   "cuisine": "chinese",
+   "region": "Everyday",
+   "kind": "stir_fry",
+   "minutes": 12,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "quick",
+    "light",
+    "warm"
+   ],
+   "foods": [
+    "cabbage",
+    "eggs",
+    "garlic"
+   ],
+   "extras": [],
+   "swaps": [],
+   "diets": [
+    "vegetarian",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "eggs"
+   ],
+   "steps": [
+    "Fry the cabbage. Shred the cabbage finely. Fry in 1 tbsp oil with a pinch of salt about 7 minutes, until soft and browned at the edges, adding the chopped garlic for the last one.",
+    "Add the eggs. Pour in the beaten eggs and stir about 3 minutes, until fully set.",
+    "Check that it is cooked through. The egg whites and yolks are fully set."
+   ],
+   "photo_key": "need_dish_cabbage_egg_stirfry"
+  },
+  {
+   "id": "chicken-cabbage-stirfry",
+   "title": "Quick chicken and cabbage",
+   "cuisine": "chinese",
+   "region": "Everyday",
+   "kind": "stir_fry",
+   "minutes": 15,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "quick",
+    "light",
+    "warm"
+   ],
+   "foods": [
+    "chicken_breast",
+    "cabbage",
+    "garlic"
+   ],
+   "extras": [],
+   "swaps": [],
+   "diets": [
+    "halal",
+    "kosher"
+   ],
+   "allergens": [],
+   "steps": [
+    "Fry the chicken. Cut the chicken into thin strips. Fry in 1 tbsp oil about 6 minutes, until golden with no pink inside. Lift it out.",
+    "Fry the cabbage. Shred the cabbage finely. Fry with a pinch of salt about 6 minutes, adding the chopped garlic for the last one. Return the chicken for 1 minute.",
+    "Check that it is cooked through. The chicken is white all the way through, with no pink, and its juices are clear."
+   ],
+   "photo_key": "need_dish_chicken_cabbage_stirfry"
+  },
+  {
+   "id": "chicken-courgette-tomato-pan",
+   "title": "Chicken with courgette and tomato",
+   "cuisine": "italian",
+   "region": "Everyday",
+   "kind": "meat_plate",
+   "minutes": 18,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "quick",
+    "light",
+    "warm"
+   ],
+   "foods": [
+    "chicken_breast",
+    "courgette",
+    "tomato",
+    "garlic"
+   ],
+   "extras": [],
+   "swaps": [],
+   "diets": [
+    "halal",
+    "kosher"
+   ],
+   "allergens": [],
+   "steps": [
+    "Brown the chicken. Cut the chicken into 2 cm pieces. Brown in 1 tbsp oil about 5 minutes.",
+    "Add the vegetables. Add the sliced courgette and garlic and a pinch of salt for 5 minutes.",
+    "Add the tomato. Add the chopped tomato, cover and cook about 5 minutes, until the chicken has no pink inside.",
+    "Check that it is cooked through. The chicken is white all the way through, with no pink, and its juices are clear."
+   ],
+   "photo_key": "need_dish_chicken_courgette_tomato_pan"
+  },
+  {
+   "id": "chicken-spinach-chickpea-pan",
+   "title": "Chicken, spinach and chickpea pan",
+   "cuisine": "italian",
+   "region": "Everyday",
+   "kind": "stew",
+   "minutes": 18,
+   "difficulty": "easy",
+   "technique": "simmer",
+   "moods": [
+    "quick",
+    "light",
+    "warm"
+   ],
+   "foods": [
+    "chicken_breast",
+    "spinach",
+    "chickpeas",
+    "garlic"
+   ],
+   "extras": [],
+   "swaps": [],
+   "diets": [
+    "halal",
+    "kosher"
+   ],
+   "allergens": [],
+   "steps": [
+    "Fry the chicken. Cut the chicken into strips. Fry in 1 tbsp oil about 7 minutes, until golden with no pink inside.",
+    "Add the chickpeas. Add the sliced garlic, drained chickpeas and a pinch of salt for 3 minutes.",
+    "Add the spinach. Stir in the spinach until it goes soft.",
+    "Check that it is cooked through. The chicken is white all the way through, with no pink, and its juices are clear."
+   ],
+   "photo_key": "need_dish_chicken_spinach_chickpea_pan"
+  },
+  {
+   "id": "chicken-pepper-lemon-rice",
+   "title": "Lemon chicken and pepper rice",
+   "cuisine": "chinese",
+   "region": "Everyday",
+   "kind": "rice",
+   "minutes": 20,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "quick",
+    "light",
+    "warm"
+   ],
+   "foods": [
+    "chicken_breast",
+    "bell_pepper",
+    "rice",
+    "lemon"
+   ],
+   "extras": [],
+   "swaps": [],
+   "diets": [
+    "halal",
+    "kosher"
+   ],
+   "allergens": [],
+   "steps": [
+    "Cook the rice. Put the rice in a pot with twice as much water and a pinch of salt. Bring to the boil, put the lid on, turn the heat to low and cook about 12 minutes (check the packet, times vary), until the water is gone and the rice is soft.",
+    "Fry chicken and pepper. Cut the chicken and pepper into strips. Fry in 1 tbsp oil with a pinch of salt about 8 minutes, until the chicken has no pink inside.",
+    "Mix. Add the rice and lemon juice and toss 2 minutes.",
+    "Check that it is cooked through. The chicken is white all the way through, with no pink, and its juices are clear."
+   ],
+   "photo_key": "need_dish_chicken_pepper_lemon_rice"
+  },
+  {
+   "id": "chicken-carrot-rice-bowl",
+   "title": "Chicken, carrot and rice bowl",
+   "cuisine": "italian",
+   "region": "Everyday",
+   "kind": "bowl",
+   "minutes": 20,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "quick",
+    "light",
+    "warm"
+   ],
+   "foods": [
+    "chicken_breast",
+    "carrot",
+    "rice",
+    "lemon"
+   ],
+   "extras": [],
+   "swaps": [],
+   "diets": [
+    "halal",
+    "kosher"
+   ],
+   "allergens": [],
+   "steps": [
+    "Cook the rice. Put the rice in a pot with twice as much water and a pinch of salt. Bring to the boil, put the lid on, turn the heat to low and cook about 12 minutes (check the packet, times vary), until the water is gone and the rice is soft.",
+    "Fry the chicken. Slice the chicken 1 cm thick. Fry in 1 tbsp oil with a pinch of salt about 4 minutes per side, until golden with no pink inside.",
+    "Fill the bowl. Grate the carrot and mix with the lemon juice. Lay the chicken and carrot on the rice.",
+    "Check that it is cooked through. The chicken is white all the way through, with no pink, and its juices are clear."
+   ],
+   "photo_key": "need_dish_chicken_carrot_rice_bowl"
+  },
+  {
+   "id": "egg-tomato-spinach-soup",
+   "title": "Tomato and spinach soup with egg",
+   "cuisine": "italian",
+   "region": "Everyday",
+   "kind": "soup",
+   "minutes": 15,
+   "difficulty": "easy",
+   "technique": "simmer",
+   "moods": [
+    "quick",
+    "light",
+    "warm"
+   ],
+   "foods": [
+    "passata",
+    "spinach",
+    "eggs",
+    "garlic"
+   ],
+   "extras": [],
+   "swaps": [],
+   "diets": [
+    "vegetarian",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "eggs"
+   ],
+   "steps": [
+    "Start the soup. Fry the sliced garlic in 1 tbsp oil for 1 minute. Add the passata, a pinch of salt and 200 ml water per person and bubble about 6 minutes.",
+    "Add spinach and egg. Stir in the spinach. Pour in the beaten egg while stirring and cook 2 minutes, until fully set.",
+    "Check that it is cooked through. The egg whites and yolks are fully set."
+   ],
+   "photo_key": "need_dish_egg_tomato_spinach_soup"
+  },
+  {
+   "id": "chickpea-courgette-soup",
+   "title": "Chickpea and courgette soup",
+   "cuisine": "italian",
+   "region": "Everyday",
+   "kind": "soup",
+   "minutes": 20,
+   "difficulty": "easy",
+   "technique": "simmer",
+   "moods": [
+    "quick",
+    "light",
+    "warm"
+   ],
+   "foods": [
+    "chickpeas",
+    "courgette",
+    "onion",
+    "garlic"
+   ],
+   "extras": [],
+   "swaps": [],
+   "diets": [
+    "vegetarian",
+    "vegan",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [],
+   "steps": [
+    "Fry the base. Chop the onion and garlic. Fry in 1 tbsp oil about 4 minutes.",
+    "Simmer. Add the sliced courgette, drained chickpeas, a pinch of salt and 350 ml water per person. Bubble about 10 minutes, until tender."
+   ],
+   "photo_key": "need_dish_chickpea_courgette_soup"
+  },
+  {
+   "id": "bean-spinach-soup",
+   "title": "Quick bean and spinach soup",
+   "cuisine": "italian",
+   "region": "Everyday",
+   "kind": "soup",
+   "minutes": 15,
+   "difficulty": "easy",
+   "technique": "simmer",
+   "moods": [
+    "quick",
+    "light",
+    "warm"
+   ],
+   "foods": [
+    "beans",
+    "spinach",
+    "onion",
+    "garlic"
+   ],
+   "extras": [],
+   "swaps": [],
+   "diets": [
+    "vegetarian",
+    "vegan",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [],
+   "steps": [
+    "Fry the base. Chop the onion and garlic. Fry in 1 tbsp oil about 4 minutes.",
+    "Simmer. Add the drained beans, a pinch of salt and 300 ml water per person. Bubble about 7 minutes and crush a few beans to make it thicker.",
+    "Add the spinach. Stir in the spinach until it goes soft."
+   ],
+   "photo_key": "need_dish_bean_spinach_soup"
+  },
+  {
+   "id": "potato-courgette-egg-hash",
+   "title": "Courgette and potato hash with egg",
+   "cuisine": "italian",
+   "region": "Everyday",
+   "kind": "eggs",
+   "minutes": 25,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "light",
+    "warm"
+   ],
+   "foods": [
+    "potato",
+    "courgette",
+    "eggs",
+    "onion"
+   ],
+   "extras": [],
+   "swaps": [],
+   "diets": [
+    "vegetarian",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "eggs"
+   ],
+   "steps": [
+    "Fry the potato. Cut the potato into 1 cm cubes and slice the onion. Fry in 1.5 tbsp oil in a covered pan about 12 minutes, stirring now and then.",
+    "Add the courgette. Add the diced courgette and a pinch of salt and fry uncovered about 6 minutes, until golden and tender.",
+    "Add the egg. Crack in the egg, cover and cook about 5 minutes, until the white and yolk are fully set.",
+    "Check that it is cooked through. The egg whites and yolks are fully set."
+   ],
+   "photo_key": "need_dish_potato_courgette_egg_hash"
+  },
+  {
+   "id": "pepper-chickpea-omelette",
+   "title": "Omelette with peppers and chickpeas",
+   "cuisine": "italian",
+   "region": "Everyday",
+   "kind": "omelette",
+   "minutes": 14,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "quick",
+    "light",
+    "warm"
+   ],
+   "foods": [
+    "eggs",
+    "bell_pepper",
+    "chickpeas"
+   ],
+   "extras": [],
+   "swaps": [],
+   "diets": [
+    "vegetarian",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "eggs"
+   ],
+   "steps": [
+    "Fry the pepper. Cut the pepper into thin strips. Fry in 1 tbsp oil about 6 minutes, until soft. Stir in the drained chickpeas.",
+    "Add the eggs. Pour in the beaten eggs with a pinch of salt and cook about 5 minutes, until set all the way through. Fold and serve.",
+    "Check that it is cooked through. The egg whites and yolks are fully set."
+   ],
+   "photo_key": "need_dish_pepper_chickpea_omelette"
+  },
+  {
+   "id": "bean-tomato-frittata",
+   "title": "Bean and tomato frittata",
+   "cuisine": "italian",
+   "region": "Everyday",
+   "kind": "omelette",
+   "minutes": 18,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "quick",
+    "light",
+    "warm"
+   ],
+   "foods": [
+    "eggs",
+    "beans",
+    "tomato"
+   ],
+   "extras": [],
+   "swaps": [],
+   "diets": [
+    "vegetarian",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "eggs"
+   ],
+   "steps": [
+    "Cook the tomato. Chop the tomato. Cook with the drained beans and a pinch of salt in 1 tbsp oil about 4 minutes.",
+    "Add the eggs. Pour in the beaten eggs, cover and cook about 8 minutes, until almost firm. Turn it with a plate and cook 2 minutes more, until fully set.",
+    "Check that it is cooked through. The egg whites and yolks are fully set."
+   ],
+   "photo_key": "need_dish_bean_tomato_frittata"
+  },
+  {
+   "id": "tuna-courgette-omelette",
+   "title": "Tuna and courgette omelette",
+   "cuisine": "italian",
+   "region": "Everyday",
+   "kind": "omelette",
+   "minutes": 14,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "quick",
+    "light",
+    "warm"
+   ],
+   "foods": [
+    "eggs",
+    "tuna_tin",
+    "courgette"
+   ],
+   "extras": [],
+   "swaps": [],
+   "diets": [
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "eggs",
+    "fish"
+   ],
+   "steps": [
+    "Fry the courgette. Slice the courgette thinly. Fry in 1 tbsp oil about 6 minutes, until golden. Stir in the drained tuna.",
+    "Add the eggs. Pour in the beaten eggs and cook about 5 minutes, until set all the way through. Fold and serve.",
+    "Check that it is cooked through. The egg whites and yolks are fully set."
+   ],
+   "photo_key": "need_dish_tuna_courgette_omelette"
+  },
+  {
+   "id": "tuna-courgette-rice-pan",
+   "title": "Tuna and courgette rice",
+   "cuisine": "chinese",
+   "region": "Everyday",
+   "kind": "rice",
+   "minutes": 18,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "quick",
+    "light",
+    "warm"
+   ],
+   "foods": [
+    "tuna_tin",
+    "courgette",
+    "rice",
+    "lemon"
+   ],
+   "extras": [],
+   "swaps": [],
+   "diets": [
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "fish"
+   ],
+   "steps": [
+    "Cook the rice. Put the rice in a pot with twice as much water and a pinch of salt. Bring to the boil, put the lid on, turn the heat to low and cook about 12 minutes (check the packet, times vary), until the water is gone and the rice is soft.",
+    "Fry the courgette. Cut the courgette into small cubes. Fry in 1 tbsp oil with a pinch of salt about 6 minutes, until golden.",
+    "Mix. Add the rice, drained tuna and lemon juice and toss 2 minutes."
+   ],
+   "photo_key": "need_dish_tuna_courgette_rice_pan"
+  },
+  {
+   "id": "bean-pepper-rice-pan",
+   "title": "Rice with beans and peppers",
+   "cuisine": "chinese",
+   "region": "Everyday",
+   "kind": "rice",
+   "minutes": 18,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "quick",
+    "light",
+    "warm"
+   ],
+   "foods": [
+    "beans",
+    "bell_pepper",
+    "rice",
+    "onion"
+   ],
+   "extras": [],
+   "swaps": [],
+   "diets": [
+    "vegetarian",
+    "vegan",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [],
+   "steps": [
+    "Cook the rice. Put the rice in a pot with twice as much water and a pinch of salt. Bring to the boil, put the lid on, turn the heat to low and cook about 12 minutes (check the packet, times vary), until the water is gone and the rice is soft.",
+    "Fry the vegetables. Dice the onion and pepper. Fry in 1 tbsp oil with a pinch of salt about 8 minutes, until soft.",
+    "Mix. Add the drained beans and the rice and toss about 3 minutes, until hot."
+   ],
+   "photo_key": "need_dish_bean_pepper_rice_pan"
+  },
+  {
+   "id": "spinach-chickpea-rice",
+   "title": "Lemony spinach and chickpea rice",
+   "cuisine": "chinese",
+   "region": "Everyday",
+   "kind": "rice",
+   "minutes": 18,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "quick",
+    "light",
+    "warm"
+   ],
+   "foods": [
+    "spinach",
+    "chickpeas",
+    "rice",
+    "lemon"
+   ],
+   "extras": [],
+   "swaps": [],
+   "diets": [
+    "vegetarian",
+    "vegan",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [],
+   "steps": [
+    "Cook the rice. Put the rice in a pot with twice as much water and a pinch of salt. Bring to the boil, put the lid on, turn the heat to low and cook about 12 minutes (check the packet, times vary), until the water is gone and the rice is soft.",
+    "Cook the chickpeas. Warm the drained chickpeas in 1 tbsp oil for 3 minutes. Stir in the spinach and a pinch of salt until it goes soft.",
+    "Mix. Add the rice and lemon juice and toss 1 minute."
+   ],
+   "photo_key": "need_dish_spinach_chickpea_rice"
+  },
+  {
+   "id": "tuna-tomato-spinach-pasta",
+   "title": "Tuna, tomato and spinach pasta",
+   "cuisine": "italian",
+   "region": "Everyday",
+   "kind": "pasta",
+   "minutes": 15,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "quick",
+    "light",
+    "warm"
+   ],
+   "foods": [
+    "dry_pasta",
+    "tuna_tin",
+    "passata",
+    "spinach"
+   ],
+   "extras": [],
+   "swaps": [],
+   "diets": [
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "fish",
+    "gluten"
+   ],
+   "steps": [
+    "Cook the pasta. Bring a pot of salted water to a full boil and cook the pasta about 10 minutes (check the packet, times vary). Keep about 100 ml of the cooking water, then drain.",
+    "Make the sauce. Bubble the passata with 1 tbsp oil and a pinch of salt about 5 minutes. Stir in the spinach until it goes soft.",
+    "Toss. Add the drained tuna, the pasta and a splash of the cooking water and toss."
+   ],
+   "photo_key": "need_dish_tuna_tomato_spinach_pasta"
+  },
+  {
+   "id": "chickpea-spinach-lemon-pasta",
+   "title": "Lemon pasta with chickpeas and spinach",
+   "cuisine": "italian",
+   "region": "Everyday",
+   "kind": "pasta",
+   "minutes": 15,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "quick",
+    "light",
+    "warm"
+   ],
+   "foods": [
+    "dry_pasta",
+    "chickpeas",
+    "spinach",
+    "lemon"
+   ],
+   "extras": [],
+   "swaps": [],
+   "diets": [
+    "vegetarian",
+    "vegan",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "gluten"
+   ],
+   "steps": [
+    "Cook the pasta. Bring a pot of salted water to a full boil and cook the pasta about 10 minutes (check the packet, times vary). Keep about 100 ml of the cooking water, then drain.",
+    "Warm the chickpeas. Warm the drained chickpeas in 1 tbsp oil for 3 minutes. Stir in the spinach and a pinch of salt until it goes soft.",
+    "Toss. Add the pasta, lemon juice and a splash of the cooking water and toss 1 minute."
+   ],
+   "photo_key": "need_dish_chickpea_spinach_lemon_pasta"
+  },
+  {
+   "id": "courgette-tuna-lemon-pasta",
+   "title": "Lemon pasta with tuna and courgette",
+   "cuisine": "italian",
+   "region": "Everyday",
+   "kind": "pasta",
+   "minutes": 15,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "quick",
+    "light",
+    "warm"
+   ],
+   "foods": [
+    "dry_pasta",
+    "tuna_tin",
+    "courgette",
+    "lemon"
+   ],
+   "extras": [],
+   "swaps": [],
+   "diets": [
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "fish",
+    "gluten"
+   ],
+   "steps": [
+    "Cook the pasta. Bring a pot of salted water to a full boil and cook the pasta about 10 minutes (check the packet, times vary). Keep about 100 ml of the cooking water, then drain.",
+    "Fry the courgette. Slice the courgette. Fry in 1 tbsp oil with a pinch of salt about 7 minutes, until golden.",
+    "Toss. Add the pasta, drained tuna, lemon juice and a splash of the cooking water and toss."
+   ],
+   "photo_key": "need_dish_courgette_tuna_lemon_pasta"
+  },
+  {
+   "id": "pepper-bean-tomato-pasta",
+   "title": "Pasta with peppers and beans",
+   "cuisine": "italian",
+   "region": "Everyday",
+   "kind": "pasta",
+   "minutes": 18,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "quick",
+    "light",
+    "warm"
+   ],
+   "foods": [
+    "dry_pasta",
+    "bell_pepper",
+    "beans",
+    "passata"
+   ],
+   "extras": [],
+   "swaps": [],
+   "diets": [
+    "vegetarian",
+    "vegan",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "gluten"
+   ],
+   "steps": [
+    "Cook the pasta. Bring a pot of salted water to a full boil and cook the pasta about 10 minutes (check the packet, times vary). Keep about 100 ml of the cooking water, then drain.",
+    "Fry the pepper. Cut the pepper into strips. Fry in 1 tbsp oil about 7 minutes, until soft.",
+    "Make the sauce. Add the drained beans, passata and a pinch of salt and bubble about 5 minutes. Toss in the pasta with a splash of the cooking water."
+   ],
+   "photo_key": "need_dish_pepper_bean_tomato_pasta"
+  },
+  {
+   "id": "cabbage-tuna-pasta",
+   "title": "Pasta with cabbage and tuna",
+   "cuisine": "italian",
+   "region": "Everyday",
+   "kind": "pasta",
+   "minutes": 18,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "quick",
+    "light",
+    "warm"
+   ],
+   "foods": [
+    "dry_pasta",
+    "cabbage",
+    "tuna_tin",
+    "garlic"
+   ],
+   "extras": [],
+   "swaps": [],
+   "diets": [
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "fish",
+    "gluten"
+   ],
+   "steps": [
+    "Cook the pasta. Bring a pot of salted water to a full boil and cook the pasta about 10 minutes (check the packet, times vary). Keep about 100 ml of the cooking water, then drain.",
+    "Fry the cabbage. Shred the cabbage finely. Fry in 1 tbsp oil with a pinch of salt about 9 minutes, until soft and browned, adding the sliced garlic for the last one.",
+    "Toss. Add the pasta, drained tuna and a splash of the cooking water and toss."
+   ],
+   "photo_key": "need_dish_cabbage_tuna_pasta"
+  },
+  {
+   "id": "chicken-carrot-wrap",
+   "title": "Chicken, carrot and yogurt wrap",
+   "cuisine": "middle_eastern",
+   "region": "Everyday",
+   "kind": "wrap",
+   "minutes": 14,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "quick",
+    "light",
+    "warm"
+   ],
+   "foods": [
+    "chicken_breast",
+    "carrot",
+    "yogurt",
+    "flatbread"
+   ],
+   "extras": [],
+   "swaps": [],
+   "diets": [
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "gluten",
+    "milk"
+   ],
+   "steps": [
+    "Fry the chicken. Cut the chicken into strips. Fry in 1 tbsp oil with a pinch of salt about 7 minutes, until golden with no pink inside.",
+    "Warm the bread. Warm the flatbread in a dry pan about 1 minute per side.",
+    "Fill. Spread with the yogurt. Add the chicken and grated carrot and roll it up.",
+    "Check that it is cooked through. The chicken is white all the way through, with no pink, and its juices are clear."
+   ],
+   "photo_key": "need_dish_chicken_carrot_wrap"
+  },
+  {
+   "id": "egg-spinach-pepper-wrap",
+   "title": "Egg, spinach and pepper wrap",
+   "cuisine": "middle_eastern",
+   "region": "Everyday",
+   "kind": "wrap",
+   "minutes": 12,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "quick",
+    "light",
+    "warm"
+   ],
+   "foods": [
+    "eggs",
+    "spinach",
+    "bell_pepper",
+    "flatbread"
+   ],
+   "extras": [],
+   "swaps": [],
+   "diets": [
+    "vegetarian",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "eggs",
+    "gluten"
+   ],
+   "steps": [
+    "Fry the pepper. Cut the pepper into thin strips. Fry in 1 tbsp oil about 5 minutes. Stir in the spinach until it goes soft.",
+    "Add the eggs. Pour in the beaten eggs with a pinch of salt and stir about 3 minutes, until fully set.",
+    "Warm and fill. Warm the flatbread in a dry pan about 1 minute per side. Fill it with the eggs and roll it up.",
+    "Check that it is cooked through. The egg whites and yolks are fully set."
+   ],
+   "photo_key": "need_dish_egg_spinach_pepper_wrap"
+  },
+  {
+   "id": "bean-carrot-yogurt-wrap",
+   "title": "Bean, carrot and yogurt wrap",
+   "cuisine": "middle_eastern",
+   "region": "Everyday",
+   "kind": "wrap",
+   "minutes": 8,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "quick",
+    "light",
+    "warm"
+   ],
+   "foods": [
+    "beans",
+    "carrot",
+    "yogurt",
+    "flatbread"
+   ],
+   "extras": [],
+   "swaps": [],
+   "diets": [
+    "vegetarian",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "gluten",
+    "milk"
+   ],
+   "steps": [
+    "Mix the filling. Crush the drained beans lightly with a fork. Mix with the grated carrot, 1 tsp olive oil and a pinch of salt.",
+    "Warm the bread. Warm the flatbread in a dry pan about 1 minute per side.",
+    "Fill. Spread with the yogurt, add the beans and roll it up."
+   ],
+   "photo_key": "need_dish_bean_carrot_yogurt_wrap"
+  },
+  {
+   "id": "tuna-carrot-yogurt-wrap",
+   "title": "Tuna, carrot and yogurt wrap",
+   "cuisine": "middle_eastern",
+   "region": "Everyday",
+   "kind": "wrap",
+   "minutes": 8,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "quick",
+    "light",
+    "warm"
+   ],
+   "foods": [
+    "tuna_tin",
+    "carrot",
+    "yogurt",
+    "flatbread"
+   ],
+   "extras": [],
+   "swaps": [],
+   "diets": [
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "fish",
+    "gluten",
+    "milk"
+   ],
+   "steps": [
+    "Mix the filling. Mix the drained tuna with the yogurt, grated carrot and a pinch of salt.",
+    "Warm and fill. Warm the flatbread in a dry pan about 1 minute per side. Fill it with the tuna and roll it up."
+   ],
+   "photo_key": "need_dish_tuna_carrot_yogurt_wrap"
+  },
+  {
+   "id": "lentil-spinach-egg-bowl",
+   "title": "Lentils with spinach and egg",
+   "cuisine": "italian",
+   "region": "Everyday",
+   "kind": "legumes",
+   "minutes": 14,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "quick",
+    "light",
+    "warm"
+   ],
+   "foods": [
+    "lentils",
+    "spinach",
+    "eggs",
+    "garlic"
+   ],
+   "extras": [],
+   "swaps": [],
+   "diets": [
+    "vegetarian",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "eggs"
+   ],
+   "steps": [
+    "Boil the eggs. Boil the eggs for 10 minutes, until hard. Cool them in cold water, peel and halve.",
+    "Warm the lentils. Use tinned or cooked lentils. Fry the sliced garlic in 1 tbsp oil for 1 minute. Add the drained lentils for 3 minutes, then the spinach and a pinch of salt until it goes soft.",
+    "Serve. Top with the eggs.",
+    "Check that it is cooked through. The egg whites and yolks are fully set."
+   ],
+   "photo_key": "need_dish_lentil_spinach_egg_bowl"
+  },
+  {
+   "id": "yogurt-chickpea-cucumber-bowl",
+   "title": "Chickpea bowl with cucumber and yogurt",
+   "cuisine": "middle_eastern",
+   "region": "Everyday",
+   "kind": "bowl",
+   "minutes": 8,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "quick",
+    "light",
+    "warm"
+   ],
+   "foods": [
+    "chickpeas",
+    "cucumber",
+    "yogurt",
+    "lemon"
+   ],
+   "extras": [],
+   "swaps": [],
+   "diets": [
+    "vegetarian",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "milk"
+   ],
+   "steps": [
+    "Season. Toss the drained chickpeas with the lemon juice, 1 tbsp olive oil and a pinch of salt.",
+    "Fill the bowl. Add the cucumber in cubes and the yogurt in a big spoonful."
+   ],
+   "photo_key": "need_dish_yogurt_chickpea_cucumber_bowl"
+  },
+  {
+   "id": "sweetcorn-tuna-egg-salad",
+   "title": "Tuna, egg and sweetcorn salad",
+   "cuisine": "italian",
+   "region": "Everyday",
+   "kind": "salad",
+   "minutes": 12,
+   "difficulty": "easy",
+   "technique": "boil",
+   "moods": [
+    "quick",
+    "light",
+    "fresh"
+   ],
+   "foods": [
+    "tuna_tin",
+    "eggs",
+    "sweetcorn",
+    "lemon"
+   ],
+   "extras": [],
+   "swaps": [],
+   "diets": [
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "eggs",
+    "fish"
+   ],
+   "steps": [
+    "Boil the eggs. Boil the eggs for 10 minutes, until hard. Cool them in cold water, peel and quarter.",
+    "Mix. Toss the drained tuna and corn with the lemon juice, 1 tsp olive oil and a pinch of salt. Top with the eggs.",
+    "Check that it is cooked through. The egg whites and yolks are fully set."
+   ],
+   "photo_key": "need_dish_sweetcorn_tuna_egg_salad"
+  },
+  {
+   "id": "carrot-lentil-rice-bowl",
+   "title": "Rice and lentils with carrot",
+   "cuisine": "italian",
+   "region": "Everyday",
+   "kind": "bowl",
+   "minutes": 18,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "quick",
+    "light",
+    "warm"
+   ],
+   "foods": [
+    "lentils",
+    "carrot",
+    "rice",
+    "onion"
+   ],
+   "extras": [],
+   "swaps": [],
+   "diets": [
+    "vegetarian",
+    "vegan",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [],
+   "steps": [
+    "Cook the rice. Put the rice in a pot with twice as much water and a pinch of salt. Bring to the boil, put the lid on, turn the heat to low and cook about 12 minutes (check the packet, times vary), until the water is gone and the rice is soft.",
+    "Fry the vegetables. Slice the onion and cut the carrot into small cubes. Fry in 1 tbsp oil with a pinch of salt about 9 minutes, until golden and tender.",
+    "Add the lentils. Use tinned or cooked lentils. Add them drained for 3 minutes and serve on the rice."
+   ],
+   "photo_key": "need_dish_carrot_lentil_rice_bowl"
+  },
+  {
+   "id": "salmon-spinach-rice-bowl",
+   "title": "Salmon, spinach and rice bowl",
+   "cuisine": "italian",
+   "region": "Everyday",
+   "kind": "bowl",
+   "minutes": 18,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "quick",
+    "light",
+    "warm"
+   ],
+   "foods": [
+    "salmon",
+    "spinach",
+    "rice",
+    "lemon"
+   ],
+   "extras": [],
+   "swaps": [],
+   "diets": [
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "fish"
+   ],
+   "steps": [
+    "Cook the rice. Put the rice in a pot with twice as much water and a pinch of salt. Bring to the boil, put the lid on, turn the heat to low and cook about 12 minutes (check the packet, times vary), until the water is gone and the rice is soft.",
+    "Cook the salmon. Fry the salmon in 1 tsp oil with a pinch of salt about 5 minutes per side, until it flakes easily with a fork. Lift it out.",
+    "Cook the spinach. Stir the spinach in the same pan about 2 minutes, until soft.",
+    "Fill the bowl. Break the salmon into pieces over the rice and spinach and squeeze over the lemon.",
+    "Check that it is cooked through. The salmon flakes easily with a fork and is the same light pink all the way through."
+   ],
+   "photo_key": "need_dish_salmon_spinach_rice_bowl"
+  },
+  {
+   "id": "salmon-courgette-lemon-pan",
+   "title": "Lemon salmon with courgette",
+   "cuisine": "italian",
+   "region": "Everyday",
+   "kind": "fish_plate",
+   "minutes": 15,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "quick",
+    "light",
+    "warm"
+   ],
+   "foods": [
+    "salmon",
+    "courgette",
+    "lemon"
+   ],
+   "extras": [],
+   "swaps": [],
+   "diets": [
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "fish"
+   ],
+   "steps": [
+    "Fry the courgette. Slice the courgette. Fry in 1 tbsp oil with a pinch of salt about 6 minutes, until golden. Push it aside.",
+    "Cook the salmon. Add the salmon and cook about 4 minutes per side, until it flakes easily with a fork.",
+    "Finish. Squeeze over the lemon.",
+    "Check that it is cooked through. The salmon flakes easily with a fork and is the same light pink all the way through."
+   ],
+   "photo_key": "need_dish_salmon_courgette_lemon_pan"
+  },
+  {
+   "id": "tofu-cabbage-carrot-pan",
+   "title": "Garlic tofu with cabbage and carrot",
+   "cuisine": "chinese",
+   "region": "Everyday",
+   "kind": "stir_fry",
+   "minutes": 15,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "quick",
+    "light",
+    "warm"
+   ],
+   "foods": [
+    "tofu",
+    "cabbage",
+    "carrot",
+    "garlic"
+   ],
+   "extras": [],
+   "swaps": [],
+   "diets": [
+    "vegetarian",
+    "vegan",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "soy"
+   ],
+   "steps": [
+    "Fry the tofu. Dry the tofu and cut it into cubes. Fry in 1 tbsp oil about 7 minutes, turning, until golden. Lift it out.",
+    "Fry the vegetables. Shred the cabbage and cut the carrot into thin sticks. Fry in 1 tsp oil with a pinch of salt about 6 minutes, adding the chopped garlic for the last one. Return the tofu for 1 minute."
+   ],
+   "photo_key": "need_dish_tofu_cabbage_carrot_pan"
+  },
+  {
+   "id": "tuna-bean-sweetcorn-salad",
+   "title": "Tuna, bean and sweetcorn salad",
+   "cuisine": "italian",
+   "region": "Everyday",
+   "kind": "salad",
+   "minutes": 8,
+   "difficulty": "easy",
+   "technique": "no_cook",
+   "moods": [
+    "quick",
+    "light",
+    "fresh"
+   ],
+   "foods": [
+    "tuna_tin",
+    "beans",
+    "sweetcorn",
+    "onion"
+   ],
+   "extras": [],
+   "swaps": [],
+   "diets": [
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "fish"
+   ],
+   "steps": [
+    "Mix. Slice the onion very thinly. Toss with the drained beans, corn and tuna, 1 tbsp olive oil and a pinch of salt."
+   ],
+   "photo_key": "need_dish_tuna_bean_sweetcorn_salad"
+  },
+  {
+   "id": "lentil-pea-sweetcorn-salad",
+   "title": "Lentil, pea and sweetcorn salad",
+   "cuisine": "italian",
+   "region": "Everyday",
+   "kind": "salad",
+   "minutes": 10,
+   "difficulty": "easy",
+   "technique": "boil",
+   "moods": [
+    "quick",
+    "light",
+    "fresh"
+   ],
+   "foods": [
+    "lentils",
+    "peas",
+    "sweetcorn",
+    "onion"
+   ],
+   "extras": [],
+   "swaps": [],
+   "diets": [
+    "vegetarian",
+    "vegan",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [],
+   "steps": [
+    "Boil the peas. Boil the peas about 3 minutes, drain and rinse with cold water.",
+    "Mix. Use tinned or cooked lentils. Slice the onion very thinly. Toss everything with 1 tbsp olive oil and a pinch of salt."
+   ],
+   "photo_key": "need_dish_lentil_pea_sweetcorn_salad"
+  },
+  {
+   "id": "chickpea-tuna-olive-salad",
+   "title": "Chickpea, tuna and olive salad",
+   "cuisine": "italian",
+   "region": "Everyday",
+   "kind": "salad",
+   "minutes": 8,
+   "difficulty": "easy",
+   "technique": "no_cook",
+   "moods": [
+    "quick",
+    "light",
+    "fresh"
+   ],
+   "foods": [
+    "chickpeas",
+    "tuna_tin",
+    "olives",
+    "lemon"
+   ],
+   "extras": [
+    "oregano"
+   ],
+   "swaps": [],
+   "diets": [
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "fish"
+   ],
+   "steps": [
+    "Mix. Toss the drained chickpeas and tuna with the olives, lemon juice, oregano and 1 tbsp olive oil."
+   ],
+   "photo_key": "need_dish_chickpea_tuna_olive_salad"
+  },
+  {
+   "id": "spicy-bean-tomato-soup",
+   "title": "Spicy bean and tomato soup",
+   "cuisine": "mexican",
+   "region": "Everyday",
+   "kind": "soup",
+   "minutes": 10,
+   "difficulty": "easy",
+   "technique": "simmer",
+   "moods": [
+    "quick",
+    "light",
+    "warm",
+    "spicy"
+   ],
+   "foods": [
+    "beans",
+    "passata",
+    "garlic"
+   ],
+   "extras": [
+    "cumin",
+    "chilli"
+   ],
+   "swaps": [],
+   "diets": [
+    "vegetarian",
+    "vegan",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [],
+   "steps": [
+    "Warm the spices. Fry the sliced garlic and the spices in 1 tbsp oil for 1 minute.",
+    "Simmer. Add the passata, drained beans, a pinch of salt and 150 ml water per person. Bubble about 7 minutes and crush a few beans to make it thicker."
+   ],
+   "photo_key": "need_dish_spicy_bean_tomato_soup"
+  },
+  {
+   "id": "spiced-chickpeas-tomato",
+   "title": "Chickpeas in spiced tomato sauce",
+   "cuisine": "north_african",
+   "region": "Everyday",
+   "kind": "legumes",
+   "minutes": 10,
+   "difficulty": "easy",
+   "technique": "simmer",
+   "moods": [
+    "quick",
+    "light",
+    "warm"
+   ],
+   "foods": [
+    "chickpeas",
+    "passata",
+    "garlic"
+   ],
+   "extras": [
+    "cumin",
+    "paprika"
+   ],
+   "swaps": [],
+   "diets": [
+    "vegetarian",
+    "vegan",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [],
+   "steps": [
+    "Warm the spices. Fry the sliced garlic and the spices in 1 tbsp oil for 1 minute.",
+    "Simmer. Add the passata, drained chickpeas and a pinch of salt. Bubble about 7 minutes, until thick."
+   ],
+   "photo_key": "need_dish_spiced_chickpeas_tomato"
+  },
+  {
+   "id": "rice-bean-sweetcorn-spicy",
+   "title": "Spicy rice with beans and sweetcorn",
+   "cuisine": "mexican",
+   "region": "Everyday",
+   "kind": "rice",
+   "minutes": 20,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "quick",
+    "light",
+    "warm",
+    "spicy"
+   ],
+   "foods": [
+    "rice",
+    "beans",
+    "sweetcorn",
+    "onion",
+    "garlic"
+   ],
+   "extras": [
+    "cumin",
+    "chilli"
+   ],
+   "swaps": [],
+   "diets": [
+    "vegetarian",
+    "vegan",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [],
+   "steps": [
+    "Cook the rice. Put the rice in a pot with twice as much water and a pinch of salt. Bring to the boil, put the lid on, turn the heat to low and cook about 12 minutes (check the packet, times vary), until the water is gone and the rice is soft.",
+    "Fry the base. Chop the onion and garlic. Fry in 1 tbsp oil about 5 minutes, adding the spices for the last one.",
+    "Mix. Add the drained beans and corn, the rice and a pinch of salt and toss about 3 minutes, until very hot."
+   ],
+   "photo_key": "need_dish_rice_bean_sweetcorn_spicy"
+  },
+  {
+   "id": "tuna-pea-rice",
+   "title": "Tuna and pea rice",
+   "cuisine": "italian",
+   "region": "Everyday",
+   "kind": "rice",
+   "minutes": 18,
+   "difficulty": "easy",
+   "technique": "boil",
+   "moods": [
+    "quick",
+    "light",
+    "warm"
+   ],
+   "foods": [
+    "rice",
+    "tuna_tin",
+    "peas",
+    "onion"
+   ],
+   "extras": [],
+   "swaps": [],
+   "diets": [
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "fish"
+   ],
+   "steps": [
+    "Cook the rice. Put the rice in a pot with twice as much water and a pinch of salt. Bring to the boil, put the lid on, turn the heat to low and cook about 12 minutes (check the packet, times vary), until the water is gone and the rice is soft.",
+    "Cook onion and peas. Chop the onion and fry in 1 tbsp oil about 5 minutes. Add the peas and 2 tbsp water for 3 minutes.",
+    "Mix. Stir in the rice, drained tuna and a pinch of salt."
+   ],
+   "photo_key": "need_dish_tuna_pea_rice"
+  },
+  {
+   "id": "pasta-lentil-ragu",
+   "title": "Pasta with quick lentil ragù",
+   "cuisine": "italian",
+   "region": "Everyday",
+   "kind": "pasta",
+   "minutes": 20,
+   "difficulty": "easy",
+   "technique": "simmer",
+   "moods": [
+    "quick",
+    "hearty",
+    "warm"
+   ],
+   "foods": [
+    "dry_pasta",
+    "lentils",
+    "passata",
+    "onion",
+    "garlic"
+   ],
+   "extras": [
+    "oregano"
+   ],
+   "swaps": [],
+   "diets": [
+    "vegetarian",
+    "vegan",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "gluten"
+   ],
+   "steps": [
+    "Cook the pasta. Bring a pot of salted water to a full boil and cook the pasta about 10 minutes (check the packet, times vary). Keep about 100 ml of the cooking water, then drain.",
+    "Fry the base. Chop the onion and garlic finely. Fry in 1 tbsp oil about 6 minutes, until soft.",
+    "Make the sauce. Use tinned or cooked lentils. Add them drained with the passata, oregano and a pinch of salt and bubble about 7 minutes. Toss in the pasta."
+   ],
+   "photo_key": "need_dish_pasta_lentil_ragu"
+  },
+  {
+   "id": "lentil-tomato-soup-quick",
+   "title": "Quick lentil and tomato soup",
+   "cuisine": "italian",
+   "region": "Everyday",
+   "kind": "soup",
+   "minutes": 10,
+   "difficulty": "easy",
+   "technique": "simmer",
+   "moods": [
+    "quick",
+    "light",
+    "warm"
+   ],
+   "foods": [
+    "lentils",
+    "passata",
+    "garlic",
+    "onion"
+   ],
+   "extras": [
+    "cumin"
+   ],
+   "swaps": [],
+   "diets": [
+    "vegetarian",
+    "vegan",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [],
+   "steps": [
+    "Fry the base. Chop the onion and garlic finely. Fry in 1 tbsp oil about 4 minutes, adding the cumin at the end.",
+    "Simmer. Use tinned or cooked lentils. Add them drained with the passata, a pinch of salt and 200 ml water per person. Bubble about 5 minutes."
+   ],
+   "photo_key": "need_dish_lentil_tomato_soup_quick"
+  },
+  {
+   "id": "pasta-peas-golden-onion",
+   "title": "Pasta with peas and golden onions",
+   "cuisine": "italian",
+   "region": "Everyday",
+   "kind": "pasta",
+   "minutes": 15,
+   "difficulty": "easy",
+   "technique": "boil",
+   "moods": [
+    "quick",
+    "light",
+    "warm"
+   ],
+   "foods": [
+    "dry_pasta",
+    "peas",
+    "onion"
+   ],
+   "extras": [],
+   "swaps": [],
+   "diets": [
+    "vegetarian",
+    "vegan",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "gluten"
+   ],
+   "steps": [
+    "Fry the onion. Slice the onion thinly. Fry in 1.5 tbsp oil with a pinch of salt about 9 minutes, until golden.",
+    "Cook the pasta. Bring a pot of salted water to a full boil and cook the pasta about 10 minutes (check the packet, times vary). Keep about 100 ml of the cooking water, then drain. Add the peas for the last 3 minutes.",
+    "Toss. Toss the pasta and peas with the onion and a splash of the cooking water."
+   ],
+   "photo_key": "need_dish_pasta_peas_golden_onion"
+  },
+  {
+   "id": "onion-omelette",
+   "title": "Golden onion omelette",
+   "cuisine": "french",
+   "region": "Everyday",
+   "kind": "omelette",
+   "minutes": 10,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "quick",
+    "light",
+    "warm"
+   ],
+   "foods": [
+    "eggs",
+    "onion"
+   ],
+   "extras": [],
+   "swaps": [],
+   "diets": [
+    "vegetarian",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "eggs"
+   ],
+   "steps": [
+    "Fry the onion. Slice the onion very thinly. Fry in 1 tbsp oil with a pinch of salt about 6 minutes, until golden.",
+    "Add the eggs. Pour in the beaten eggs and cook about 4 minutes, until set all the way through. Fold and serve.",
+    "Check that it is cooked through. The egg whites and yolks are fully set."
+   ],
+   "photo_key": "need_dish_onion_omelette"
+  },
+  {
+   "id": "pasta-frittata-onion",
+   "title": "Pasta frittata with onions",
+   "cuisine": "italian",
+   "region": "Everyday",
+   "kind": "omelette",
+   "minutes": 20,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "quick",
+    "hearty",
+    "warm"
+   ],
+   "foods": [
+    "eggs",
+    "dry_pasta",
+    "onion"
+   ],
+   "extras": [],
+   "swaps": [],
+   "diets": [
+    "vegetarian",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "eggs",
+    "gluten"
+   ],
+   "steps": [
+    "Cook the pasta. Bring a pot of salted water to a full boil and cook the pasta about 10 minutes (check the packet, times vary). Keep about 100 ml of the cooking water, then drain. Leftover pasta works too.",
+    "Fry the onion. Slice the onion thinly. Fry in 1 tbsp oil about 6 minutes, until golden.",
+    "Add pasta and eggs. Mix the beaten eggs with the pasta and a pinch of salt and pour in. Cover and cook about 7 minutes, until almost firm. Turn it with a plate and cook 2 minutes more, until fully set.",
+    "Check that it is cooked through. The egg whites and yolks are fully set."
+   ],
+   "photo_key": "need_dish_pasta_frittata_onion"
+  },
+  {
+   "id": "pasta-golden-onions",
+   "title": "Pasta with golden onions and garlic",
+   "cuisine": "italian",
+   "region": "Everyday",
+   "kind": "pasta",
+   "minutes": 20,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "quick",
+    "comfort",
+    "warm"
+   ],
+   "foods": [
+    "dry_pasta",
+    "onion",
+    "garlic"
+   ],
+   "extras": [],
+   "swaps": [],
+   "diets": [
+    "vegetarian",
+    "vegan",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "gluten"
+   ],
+   "steps": [
+    "Fry the onions. Slice the onions thinly. Fry in 2 tbsp oil with a pinch of salt about 16 minutes, stirring often, until golden and sweet, adding the sliced garlic for the last 2.",
+    "Cook the pasta. Bring a pot of salted water to a full boil and cook the pasta about 10 minutes (check the packet, times vary). Keep about 100 ml of the cooking water, then drain.",
+    "Toss. Toss the pasta with the onions and a splash of the cooking water."
+   ],
+   "photo_key": "need_dish_pasta_golden_onions"
+  },
+  {
+   "id": "salmon-broccoli-tray",
+   "title": "Salmon and broccoli tray",
+   "cuisine": "scandinavian",
+   "region": "Everyday",
+   "kind": "tray_bake",
+   "minutes": 15,
+   "difficulty": "easy",
+   "technique": "oven",
+   "moods": [
+    "quick",
+    "light",
+    "warm"
+   ],
+   "foods": [
+    "salmon",
+    "broccoli",
+    "garlic"
+   ],
+   "extras": [],
+   "swaps": [],
+   "diets": [
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "fish"
+   ],
+   "steps": [
+    "Prepare. Heat the oven to 200°C. Cut the broccoli into small florets. Toss with the chopped garlic, 1 tbsp oil and a pinch of salt.",
+    "Cook. Spread the broccoli and the salmon on a tray lined with baking paper. Cook in the oven at 200°C about 14 minutes, until the salmon flakes easily with a fork.",
+    "Check that it is cooked through. The salmon flakes easily with a fork and is the same light pink all the way through."
+   ],
+   "photo_key": "need_dish_salmon_broccoli_tray"
+  },
+  {
+   "id": "salmon-cherry-tomato-tray",
+   "title": "Baked salmon with cherry tomatoes",
+   "cuisine": "italian",
+   "region": "Everyday",
+   "kind": "fish_plate",
+   "minutes": 15,
+   "difficulty": "easy",
+   "technique": "oven",
+   "moods": [
+    "quick",
+    "light",
+    "warm"
+   ],
+   "foods": [
+    "salmon",
+    "cherry_tomato",
+    "garlic"
+   ],
+   "extras": [],
+   "swaps": [],
+   "diets": [
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "fish"
+   ],
+   "steps": [
+    "Cook. Heat the oven to 200°C first. Halve the tomatoes and slice the garlic. Lay them around the salmon on a tray lined with baking paper with 1 tbsp oil and a pinch of salt. Cook in the oven at 200°C about 14 minutes, until the salmon flakes easily with a fork.",
+    "Check that it is cooked through. The salmon flakes easily with a fork and is the same light pink all the way through."
+   ],
+   "photo_key": "need_dish_salmon_cherry_tomato_tray"
+  },
+  {
+   "id": "sausage-potato-broccoli-tray",
+   "title": "Sausage, potato and broccoli tray",
+   "cuisine": "german",
+   "region": "Everyday",
+   "kind": "tray_bake",
+   "minutes": 25,
+   "difficulty": "easy",
+   "technique": "oven",
+   "moods": [
+    "hearty",
+    "warm"
+   ],
+   "foods": [
+    "sausage",
+    "potato",
+    "broccoli"
+   ],
+   "extras": [],
+   "swaps": [],
+   "diets": [],
+   "allergens": [],
+   "steps": [
+    "Start the potatoes. Heat the oven to 210°C first. Cut the potatoes into 1.5 cm cubes. Toss with 1 tbsp oil and a pinch of salt and spread on a tray lined with baking paper with the sausages. Cook in the oven at 210°C about 15 minutes.",
+    "Add the broccoli. Add the broccoli in florets with 1 tsp oil. Cook in the oven at 210°C about 12 minutes, until the sausages have no pink inside and the potatoes are soft.",
+    "Check that it is cooked through. The sausage has no pink inside."
+   ],
+   "photo_key": "need_dish_sausage_potato_broccoli_tray"
+  },
+  {
+   "id": "cheese-tomato-toast-hot",
+   "title": "Hot cheese and tomato toast",
+   "cuisine": "british",
+   "region": "Everyday",
+   "kind": "toast",
+   "minutes": 8,
+   "difficulty": "easy",
+   "technique": "oven",
+   "moods": [
+    "quick",
+    "light",
+    "warm"
+   ],
+   "foods": [
+    "bread",
+    "hard_cheese",
+    "cherry_tomato"
+   ],
+   "extras": [],
+   "swaps": [],
+   "diets": [
+    "vegetarian",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "gluten",
+    "milk"
+   ],
+   "steps": [
+    "Toast and melt. Heat the oven to 220°C first. Lay the halved tomatoes and the grated or sliced cheese on the bread and put it on a tray lined with baking paper. Cook in the oven at 220°C about 7 minutes, until crisp and the cheese melts."
+   ],
+   "photo_key": "need_dish_cheese_tomato_toast_hot"
+  },
+  {
+   "id": "tuna-sweetcorn-melt",
+   "title": "Tuna and sweetcorn melt",
+   "cuisine": "american",
+   "region": "Everyday",
+   "kind": "toast",
+   "minutes": 10,
+   "difficulty": "easy",
+   "technique": "oven",
+   "moods": [
+    "quick",
+    "warm",
+    "comfort"
+   ],
+   "foods": [
+    "bread",
+    "tuna_tin",
+    "sweetcorn",
+    "hard_cheese"
+   ],
+   "extras": [],
+   "swaps": [],
+   "diets": [
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "fish",
+    "gluten",
+    "milk"
+   ],
+   "steps": [
+    "Mix. Heat the oven to 220°C. Mix the drained tuna and corn with 1 tsp olive oil.",
+    "Toast and melt. Spread the tuna on the bread, lay on the grated or sliced cheese and put it on a tray lined with baking paper. Cook in the oven at 220°C about 7 minutes, until crisp and the cheese melts."
+   ],
+   "photo_key": "need_dish_tuna_sweetcorn_melt"
+  },
+  {
+   "id": "tuna-sweetcorn-tomato-salad",
+   "title": "Tuna, sweetcorn and cherry tomato salad",
+   "cuisine": "italian",
+   "region": "Everyday",
+   "kind": "salad",
+   "minutes": 6,
+   "difficulty": "easy",
+   "technique": "no_cook",
+   "moods": [
+    "quick",
+    "light",
+    "fresh"
+   ],
+   "foods": [
+    "tuna_tin",
+    "sweetcorn",
+    "cherry_tomato"
+   ],
+   "extras": [],
+   "swaps": [],
+   "diets": [
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "fish"
+   ],
+   "steps": [
+    "Mix. Halve the tomatoes. Toss with the drained corn and tuna, 1 tbsp olive oil and a pinch of salt."
+   ],
+   "photo_key": "need_dish_tuna_sweetcorn_tomato_salad"
+  },
+  {
+   "id": "broccoli-cheese-scramble",
+   "title": "Scrambled eggs with broccoli and cheese",
+   "cuisine": "british",
+   "region": "Everyday",
+   "kind": "eggs",
+   "minutes": 10,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "quick",
+    "light",
+    "warm"
+   ],
+   "foods": [
+    "eggs",
+    "broccoli",
+    "hard_cheese"
+   ],
+   "extras": [],
+   "swaps": [],
+   "diets": [
+    "vegetarian",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "eggs",
+    "milk"
+   ],
+   "steps": [
+    "Cook the broccoli. Cut the broccoli into tiny florets. Cook with 4 tbsp water in a covered pan about 5 minutes, until tender. Let the water go and add 1 tsp oil.",
+    "Add the eggs. Pour in the beaten eggs and the grated cheese and stir about 3 minutes, until fully set.",
+    "Check that it is cooked through. The egg whites and yolks are fully set."
+   ],
+   "photo_key": "need_dish_broccoli_cheese_scramble"
+  },
+  {
+   "id": "potato-broccoli-cheese-bowl",
+   "title": "Hot potatoes with broccoli and melted cheese",
+   "cuisine": "british",
+   "region": "Everyday",
+   "kind": "bowl",
+   "minutes": 15,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "quick",
+    "light",
+    "warm",
+    "comfort"
+   ],
+   "foods": [
+    "potato",
+    "broccoli",
+    "hard_cheese"
+   ],
+   "extras": [],
+   "swaps": [],
+   "diets": [
+    "vegetarian",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "milk"
+   ],
+   "steps": [
+    "Boil the vegetables. Cut the potatoes into 1.5 cm cubes. Boil in salted water about 10 minutes, adding the broccoli in florets for the last 4, until tender. Drain.",
+    "Melt the cheese. Stir in the grated cheese and a pinch of salt while it is hot and leave 1 minute to melt."
+   ],
+   "photo_key": "need_dish_potato_broccoli_cheese_bowl"
+  },
+  {
+   "id": "sweetcorn-tomato-egg-cup",
+   "title": "Eggs with sweetcorn and cherry tomatoes",
+   "cuisine": "american",
+   "region": "Everyday",
+   "kind": "eggs",
+   "minutes": 8,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "quick",
+    "light",
+    "warm"
+   ],
+   "foods": [
+    "eggs",
+    "sweetcorn",
+    "cherry_tomato"
+   ],
+   "extras": [],
+   "swaps": [],
+   "diets": [
+    "vegetarian",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "eggs"
+   ],
+   "steps": [
+    "Cook the vegetables. Halve the tomatoes. Cook with the drained corn in 1 tsp oil about 3 minutes.",
+    "Add the eggs. Pour in the beaten eggs with a pinch of salt and stir about 3 minutes, until fully set.",
+    "Check that it is cooked through. The egg whites and yolks are fully set."
+   ],
+   "photo_key": "need_dish_sweetcorn_tomato_egg_cup"
+  },
+  {
+   "id": "couscous-chickpea-cucumber-feta",
+   "title": "Couscous salad with chickpeas, cucumber and feta",
+   "cuisine": "middle_eastern",
+   "region": "Everyday",
+   "kind": "salad",
+   "minutes": 12,
+   "difficulty": "easy",
+   "technique": "no_cook",
+   "moods": [
+    "quick",
+    "light",
+    "fresh"
+   ],
+   "foods": [
+    "couscous",
+    "chickpeas",
+    "cucumber",
+    "feta",
+    "lemon"
+   ],
+   "extras": [],
+   "swaps": [],
+   "diets": [
+    "vegetarian",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "gluten",
+    "milk"
+   ],
+   "steps": [
+    "Make the couscous. Put the couscous in a bowl, pour over the same amount of boiling water, cover with a plate and leave about 5 minutes (check the packet, times vary). Loosen it with a fork.",
+    "Mix. Dice the cucumber. Toss with the couscous, drained chickpeas, lemon juice and 1 tbsp olive oil. Crumble over the feta."
+   ],
+   "photo_key": "need_dish_couscous_chickpea_cucumber_feta"
+  },
+  {
+   "id": "chickpea-cucumber-tomato-salad",
+   "title": "Chickpea, cucumber and tomato salad",
+   "cuisine": "middle_eastern",
+   "region": "Everyday",
+   "kind": "salad",
+   "minutes": 8,
+   "difficulty": "easy",
+   "technique": "no_cook",
+   "moods": [
+    "quick",
+    "light",
+    "fresh"
+   ],
+   "foods": [
+    "chickpeas",
+    "cucumber",
+    "tomato",
+    "parsley",
+    "lemon"
+   ],
+   "extras": [],
+   "swaps": [],
+   "diets": [
+    "vegetarian",
+    "vegan",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [],
+   "steps": [
+    "Prepare. Dice the cucumber and tomato.",
+    "Mix. Toss with the drained chickpeas, chopped parsley, lemon juice, 1 tbsp olive oil and a pinch of salt."
+   ],
+   "photo_key": "need_dish_chickpea_cucumber_tomato_salad"
+  },
+  {
+   "id": "chicken-chickpea-tomato-stew",
+   "title": "Chicken with chickpeas and tomato",
+   "cuisine": "north_african",
+   "region": "Everyday",
+   "kind": "stew",
+   "minutes": 35,
+   "difficulty": "easy",
+   "technique": "simmer",
+   "moods": [
+    "light",
+    "warm",
+    "hearty"
+   ],
+   "foods": [
+    "chicken_thighs",
+    "chickpeas",
+    "tomato",
+    "onion",
+    "garlic"
+   ],
+   "extras": [
+    "cumin",
+    "paprika"
+   ],
+   "swaps": [],
+   "diets": [
+    "halal",
+    "kosher"
+   ],
+   "allergens": [],
+   "steps": [
+    "Brown the chicken. Brown the chicken in 1 tbsp oil about 4 minutes per side.",
+    "Add the base. Add the sliced onion, garlic and spices for 3 minutes.",
+    "Simmer. Add the chopped tomatoes, drained chickpeas, a pinch of salt and 100 ml water per person. Cover and cook about 24 minutes, until the chicken has no pink near the bone.",
+    "Check that it is cooked through. The chicken has no pink near the bone and its juices are clear."
+   ],
+   "photo_key": "need_dish_chicken_chickpea_tomato_stew"
+  },
+  {
+   "id": "aubergine-chickpea-couscous",
+   "title": "Aubergine and chickpea couscous",
+   "cuisine": "north_african",
+   "region": "Everyday",
+   "kind": "bowl",
+   "minutes": 25,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "light",
+    "warm"
+   ],
+   "foods": [
+    "aubergine",
+    "chickpeas",
+    "couscous",
+    "tomato",
+    "garlic"
+   ],
+   "extras": [
+    "cumin"
+   ],
+   "swaps": [],
+   "diets": [
+    "vegetarian",
+    "vegan",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "gluten"
+   ],
+   "steps": [
+    "Fry the aubergine. Cut the aubergine into 2 cm cubes. Fry in 2 tbsp oil with a pinch of salt about 10 minutes, until soft.",
+    "Add the rest. Add the sliced garlic and cumin for 1 minute, then the chopped tomato and drained chickpeas for 6 minutes.",
+    "Make the couscous. Put the couscous in a bowl, pour over the same amount of boiling water, cover with a plate and leave about 5 minutes (check the packet, times vary). Loosen it with a fork. Serve the vegetables on top."
+   ],
+   "photo_key": "need_dish_aubergine_chickpea_couscous"
+  },
+  {
+   "id": "chicken-aubergine-tomato-tray",
+   "title": "Chicken, aubergine and tomato tray",
+   "cuisine": "turkish",
+   "region": "Everyday",
+   "kind": "tray_bake",
+   "minutes": 45,
+   "difficulty": "easy",
+   "technique": "oven",
+   "moods": [
+    "light",
+    "warm",
+    "hearty"
+   ],
+   "foods": [
+    "chicken_thighs",
+    "aubergine",
+    "tomato",
+    "onion"
+   ],
+   "extras": [
+    "oregano"
+   ],
+   "swaps": [],
+   "diets": [
+    "halal",
+    "kosher"
+   ],
+   "allergens": [],
+   "steps": [
+    "Fill the tray. Heat the oven to 200°C. Cut the aubergine, tomatoes and onion into 2 cm chunks. Toss with the oregano, 1.5 tbsp oil and a pinch of salt.",
+    "Cook. Spread the vegetables and the chicken on a tray lined with baking paper. Cook in the oven at 200°C about 40 minutes, until golden and the chicken has no pink near the bone.",
+    "Check that it is cooked through. The chicken has no pink near the bone and its juices are clear."
+   ],
+   "photo_key": "need_dish_chicken_aubergine_tomato_tray"
+  },
+  {
+   "id": "spiced-beef-aubergine-rice",
+   "title": "Spiced beef with aubergine and rice",
+   "cuisine": "middle_eastern",
+   "region": "Everyday",
+   "kind": "rice",
+   "minutes": 30,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "hearty",
+    "warm"
+   ],
+   "foods": [
+    "minced_beef",
+    "aubergine",
+    "rice",
+    "onion",
+    "garlic"
+   ],
+   "extras": [
+    "cumin",
+    "cinnamon"
+   ],
+   "swaps": [],
+   "diets": [
+    "halal",
+    "kosher"
+   ],
+   "allergens": [],
+   "steps": [
+    "Cook the rice. Put the rice in a pot with twice as much water and a pinch of salt. Bring to the boil, put the lid on, turn the heat to low and cook about 12 minutes (check the packet, times vary), until the water is gone and the rice is soft.",
+    "Fry the aubergine. Cut the aubergine into 1.5 cm cubes. Fry in 2 tbsp oil with a pinch of salt about 9 minutes, until soft. Lift it out.",
+    "Brown the beef. Chop the onion and fry 3 minutes. Add the mince, chopped garlic and spices and fry about 7 minutes, until brown with no pink.",
+    "Mix. Return the aubergine for 1 minute and serve with the rice.",
+    "Check that it is cooked through. The mince is brown all the way through, with no pink."
+   ],
+   "photo_key": "need_dish_spiced_beef_aubergine_rice"
+  },
+  {
+   "id": "lemon-chicken-thighs-couscous",
+   "title": "Lemon chicken with parsley couscous",
+   "cuisine": "middle_eastern",
+   "region": "Everyday",
+   "kind": "meat_plate",
+   "minutes": 30,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "light",
+    "warm"
+   ],
+   "foods": [
+    "chicken_thighs",
+    "couscous",
+    "lemon",
+    "parsley",
+    "garlic"
+   ],
+   "extras": [],
+   "swaps": [],
+   "diets": [
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "gluten"
+   ],
+   "steps": [
+    "Fry the chicken. Fry the chicken with a pinch of salt in 1 tbsp oil about 8 minutes per side, until golden. Add the sliced garlic and 3 tbsp water, cover and cook about 6 minutes, until there is no pink near the bone.",
+    "Make the couscous. Put the couscous in a bowl, pour over the same amount of boiling water, cover with a plate and leave about 5 minutes (check the packet, times vary). Loosen it with a fork.",
+    "Finish. Stir the parsley and half the lemon juice into the couscous. Squeeze the rest over the chicken.",
+    "Check that it is cooked through. The chicken has no pink near the bone and its juices are clear."
+   ],
+   "photo_key": "need_dish_lemon_chicken_thighs_couscous"
+  },
+  {
+   "id": "aubergine-tomato-feta-pan",
+   "title": "Aubergine with tomato and feta",
+   "cuisine": "greek",
+   "region": "Everyday",
+   "kind": "stew",
+   "minutes": 20,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "quick",
+    "light",
+    "warm"
+   ],
+   "foods": [
+    "aubergine",
+    "tomato",
+    "feta",
+    "garlic"
+   ],
+   "extras": [
+    "oregano"
+   ],
+   "swaps": [],
+   "diets": [
+    "vegetarian",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "milk"
+   ],
+   "steps": [
+    "Fry the aubergine. Cut the aubergine into 2 cm cubes. Fry in 2 tbsp oil with a pinch of salt about 10 minutes, until soft.",
+    "Add the tomato. Add the sliced garlic, chopped tomatoes and oregano and cook about 6 minutes.",
+    "Finish. Crumble over the feta."
+   ],
+   "photo_key": "need_dish_aubergine_tomato_feta_pan"
+  },
+  {
+   "id": "prawn-leek-rice",
+   "title": "Prawn and leek rice",
+   "cuisine": "italian",
+   "region": "Everyday",
+   "kind": "rice",
+   "minutes": 20,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "quick",
+    "light",
+    "warm"
+   ],
+   "foods": [
+    "prawns",
+    "leek",
+    "rice",
+    "lemon"
+   ],
+   "extras": [],
+   "swaps": [],
+   "diets": [
+    "pescatarian",
+    "halal"
+   ],
+   "allergens": [
+    "crustaceans"
+   ],
+   "steps": [
+    "Cook the rice. Put the rice in a pot with twice as much water and a pinch of salt. Bring to the boil, put the lid on, turn the heat to low and cook about 12 minutes (check the packet, times vary), until the water is gone and the rice is soft.",
+    "Cook the leek. Slice the leek thinly and wash it well. Cook in 1 tbsp oil with a pinch of salt about 7 minutes, until soft.",
+    "Add the prawns. Add the prawns and cook about 4 minutes, until pink and firm all the way through. Stir in the rice and lemon juice.",
+    "Check that it is cooked through. The prawns are pink and firm all the way through."
+   ],
+   "photo_key": "need_dish_prawn_leek_rice"
+  },
+  {
+   "id": "prawn-asparagus-pasta",
+   "title": "Pasta with prawns and asparagus",
+   "cuisine": "italian",
+   "region": "Everyday",
+   "kind": "pasta",
+   "minutes": 20,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "quick",
+    "light",
+    "warm"
+   ],
+   "foods": [
+    "dry_pasta",
+    "prawns",
+    "asparagus",
+    "garlic",
+    "lemon"
+   ],
+   "extras": [],
+   "swaps": [],
+   "diets": [
+    "pescatarian",
+    "halal"
+   ],
+   "allergens": [
+    "crustaceans",
+    "gluten"
+   ],
+   "steps": [
+    "Cook the pasta. Bring a pot of salted water to a full boil and cook the pasta about 10 minutes (check the packet, times vary). Keep about 100 ml of the cooking water, then drain.",
+    "Cook the asparagus. Break off the hard ends and cut the asparagus into short pieces. Fry in 1 tbsp oil with 2 tbsp water about 5 minutes, adding the sliced garlic for the last one.",
+    "Add the prawns. Add the prawns and a pinch of salt and cook about 4 minutes, until pink and firm all the way through. Toss in the pasta and lemon juice.",
+    "Check that it is cooked through. The prawns are pink and firm all the way through."
+   ],
+   "photo_key": "need_dish_prawn_asparagus_pasta"
+  },
+  {
+   "id": "prawn-fennel-orange-salad",
+   "title": "Prawn, fennel and orange salad",
+   "cuisine": "italian",
+   "region": "Everyday",
+   "kind": "salad",
+   "minutes": 15,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "quick",
+    "light",
+    "fresh"
+   ],
+   "foods": [
+    "prawns",
+    "fennel",
+    "orange"
+   ],
+   "extras": [],
+   "swaps": [],
+   "diets": [
+    "pescatarian",
+    "halal"
+   ],
+   "allergens": [
+    "crustaceans"
+   ],
+   "steps": [
+    "Cook the prawns. Fry the prawns in 1 tsp oil with a pinch of salt about 4 minutes, until pink and firm all the way through.",
+    "Prepare. Slice the fennel very thinly. Peel and slice the orange.",
+    "Mix. Toss everything with 1 tbsp olive oil.",
+    "Check that it is cooked through. The prawns are pink and firm all the way through."
+   ],
+   "photo_key": "need_dish_prawn_fennel_orange_salad"
+  },
+  {
+   "id": "leek-omelette",
+   "title": "Soft leek omelette",
+   "cuisine": "french",
+   "region": "Everyday",
+   "kind": "omelette",
+   "minutes": 15,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "quick",
+    "light",
+    "warm"
+   ],
+   "foods": [
+    "eggs",
+    "leek"
+   ],
+   "extras": [],
+   "swaps": [],
+   "diets": [
+    "vegetarian",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "eggs"
+   ],
+   "steps": [
+    "Cook the leek. Slice the leek thinly and wash it well. Cook in 1 tbsp oil with a pinch of salt about 7 minutes, until soft.",
+    "Add the eggs. Pour in the beaten eggs and cook about 4 minutes, until set all the way through. Fold and serve.",
+    "Check that it is cooked through. The egg whites and yolks are fully set."
+   ],
+   "photo_key": "need_dish_leek_omelette"
+  },
+  {
+   "id": "carrot-potato-egg-hash",
+   "title": "Carrot and potato hash with egg",
+   "cuisine": "british",
+   "region": "Everyday",
+   "kind": "eggs",
+   "minutes": 25,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "light",
+    "warm"
+   ],
+   "foods": [
+    "carrot",
+    "potato",
+    "eggs",
+    "onion"
+   ],
+   "extras": [],
+   "swaps": [],
+   "diets": [
+    "vegetarian",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "eggs"
+   ],
+   "steps": [
+    "Fry the vegetables. Cut the potato and carrot into 1 cm cubes and slice the onion. Fry in 1.5 tbsp oil with a pinch of salt in a covered pan about 15 minutes, stirring now and then, until tender.",
+    "Add the egg. Crack in the egg, cover and cook about 5 minutes, until the white and yolk are fully set.",
+    "Check that it is cooked through. The egg whites and yolks are fully set."
+   ],
+   "photo_key": "need_dish_carrot_potato_egg_hash"
+  },
+  {
+   "id": "apple-carrot-gorgonzola-salad",
+   "title": "Carrot, apple and gorgonzola salad",
+   "cuisine": "french",
+   "region": "Everyday",
+   "kind": "salad",
+   "minutes": 8,
+   "difficulty": "easy",
+   "technique": "no_cook",
+   "moods": [
+    "quick",
+    "light",
+    "fresh"
+   ],
+   "foods": [
+    "carrot",
+    "apple",
+    "gorgonzola",
+    "lemon"
+   ],
+   "extras": [],
+   "swaps": [],
+   "diets": [
+    "vegetarian",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "milk"
+   ],
+   "steps": [
+    "Prepare. Grate the carrot and slice the apple thinly.",
+    "Mix. Toss with the lemon juice, 1 tbsp olive oil and a pinch of salt. Add the gorgonzola in small pieces."
+   ],
+   "photo_key": "need_dish_apple_carrot_gorgonzola_salad"
+  },
+  {
+   "id": "chicken-pepper-green-bean-stirfry",
+   "title": "Chicken with peppers and green beans",
+   "cuisine": "chinese",
+   "region": "Everyday",
+   "kind": "stir_fry",
+   "minutes": 15,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "quick",
+    "light",
+    "warm"
+   ],
+   "foods": [
+    "chicken_breast",
+    "bell_pepper",
+    "green_beans",
+    "garlic"
+   ],
+   "extras": [],
+   "swaps": [],
+   "diets": [
+    "halal",
+    "kosher"
+   ],
+   "allergens": [],
+   "steps": [
+    "Start the beans. Cut the beans into short pieces. Cook with 5 tbsp water in a covered pan about 4 minutes. Let the water go.",
+    "Fry the rest. Add 1 tbsp oil and the chicken and pepper in thin strips with a pinch of salt. Fry about 7 minutes, until the chicken has no pink inside.",
+    "Finish. Add the chopped garlic for 1 minute.",
+    "Check that it is cooked through. The chicken is white all the way through, with no pink, and its juices are clear."
+   ],
+   "photo_key": "need_dish_chicken_pepper_green_bean_stirfry"
+  },
+  {
+   "id": "pork-courgette-lemon-pan",
+   "title": "Pork with courgette and lemon",
+   "cuisine": "italian",
+   "region": "Everyday",
+   "kind": "meat_plate",
+   "minutes": 15,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "quick",
+    "light",
+    "warm"
+   ],
+   "foods": [
+    "pork_loin",
+    "courgette",
+    "lemon",
+    "garlic"
+   ],
+   "extras": [],
+   "swaps": [],
+   "diets": [],
+   "allergens": [],
+   "steps": [
+    "Fry the pork. Cut the pork into thin strips. Fry in 1 tbsp oil with a pinch of salt about 6 minutes, until there is no pink inside. Lift it out.",
+    "Fry the courgette. Slice the courgette. Fry in 1 tsp oil about 6 minutes, until golden, adding the sliced garlic for the last one.",
+    "Finish. Return the pork and squeeze over the lemon.",
+    "Check that it is cooked through. The pork is cooked through, with no pink, and its juices are clear."
+   ],
+   "photo_key": "need_dish_pork_courgette_lemon_pan"
+  },
+  {
+   "id": "cod-spinach-tomato-pan",
+   "title": "Cod in tomato sauce with spinach",
+   "cuisine": "italian",
+   "region": "Everyday",
+   "kind": "fish_plate",
+   "minutes": 15,
+   "difficulty": "easy",
+   "technique": "simmer",
+   "moods": [
+    "quick",
+    "light",
+    "warm"
+   ],
+   "foods": [
+    "white_fish",
+    "spinach",
+    "passata",
+    "garlic"
+   ],
+   "extras": [],
+   "swaps": [],
+   "diets": [
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "fish"
+   ],
+   "steps": [
+    "Make the sauce. Fry the sliced garlic in 1 tbsp oil for 1 minute. Add the passata and a pinch of salt and bubble about 4 minutes.",
+    "Cook the fish. Stir in the spinach. Lay the fish on top, cover and cook about 8 minutes, until it flakes easily with a fork.",
+    "Check that it is cooked through. The fish is white all the way through and flakes easily with a fork."
+   ],
+   "photo_key": "need_dish_cod_spinach_tomato_pan"
+  },
+  {
+   "id": "pumpkin-lentil-soup",
+   "title": "Pumpkin and lentil soup",
+   "cuisine": "italian",
+   "region": "Everyday",
+   "kind": "soup",
+   "minutes": 30,
+   "difficulty": "easy",
+   "technique": "simmer",
+   "moods": [
+    "light",
+    "warm"
+   ],
+   "foods": [
+    "pumpkin",
+    "lentils",
+    "onion",
+    "garlic"
+   ],
+   "extras": [],
+   "swaps": [],
+   "diets": [
+    "vegetarian",
+    "vegan",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [],
+   "steps": [
+    "Fry the base. Chop the onion and garlic. Fry in 1 tbsp oil about 4 minutes.",
+    "Simmer. Add the pumpkin in 1.5 cm cubes, the rinsed lentils, a pinch of salt and 450 ml water per person. Cook about 23 minutes (check the packet, times vary), until both are soft. Crush a little with a fork."
+   ],
+   "photo_key": "need_dish_pumpkin_lentil_soup"
+  },
+  {
+   "id": "chicken-cauliflower-tomato-stew",
+   "title": "Chicken and cauliflower tomato stew",
+   "cuisine": "indian",
+   "region": "Everyday",
+   "kind": "stew",
+   "minutes": 28,
+   "difficulty": "easy",
+   "technique": "simmer",
+   "moods": [
+    "light",
+    "warm"
+   ],
+   "foods": [
+    "chicken_breast",
+    "cauliflower",
+    "passata",
+    "onion",
+    "garlic"
+   ],
+   "extras": [
+    "cumin",
+    "turmeric"
+   ],
+   "swaps": [],
+   "diets": [
+    "halal",
+    "kosher"
+   ],
+   "allergens": [],
+   "steps": [
+    "Fry the base. Chop the onion and garlic. Fry in 1 tbsp oil about 4 minutes, adding the spices for the last one.",
+    "Brown the chicken. Add the chicken in 2 cm pieces for 4 minutes.",
+    "Simmer. Add the cauliflower in small florets, the passata, a pinch of salt and 80 ml water per person. Cover and cook about 16 minutes, until tender and the chicken has no pink inside.",
+    "Check that it is cooked through. The chicken is white all the way through, with no pink, and its juices are clear."
+   ],
+   "photo_key": "need_dish_chicken_cauliflower_tomato_stew"
+  },
+  {
+   "id": "chicken-pepper-cucumber-bowl",
+   "title": "Quick chicken and pepper rice bowl",
+   "cuisine": "mexican",
+   "region": "Everyday",
+   "kind": "bowl",
+   "minutes": 20,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "quick",
+    "light",
+    "warm"
+   ],
+   "foods": [
+    "chicken_breast",
+    "bell_pepper",
+    "rice",
+    "cucumber",
+    "lemon"
+   ],
+   "extras": [
+    "paprika"
+   ],
+   "swaps": [],
+   "diets": [
+    "halal",
+    "kosher"
+   ],
+   "allergens": [],
+   "steps": [
+    "Cook the rice. Put the rice in a pot with twice as much water and a pinch of salt. Bring to the boil, put the lid on, turn the heat to low and cook about 12 minutes (check the packet, times vary), until the water is gone and the rice is soft.",
+    "Fry chicken and pepper. Cut the chicken and pepper into strips. Fry with the paprika and a pinch of salt in 1 tbsp oil about 8 minutes, until the chicken has no pink inside.",
+    "Fill the bowl. Lay everything on the rice with the sliced cucumber and squeeze over the lemon.",
+    "Check that it is cooked through. The chicken is white all the way through, with no pink, and its juices are clear."
+   ],
+   "photo_key": "need_dish_chicken_pepper_cucumber_bowl"
+  },
+  {
+   "id": "lentil-carrot-tomato-soup",
+   "title": "Lentil, carrot and tomato soup",
+   "cuisine": "italian",
+   "region": "Everyday",
+   "kind": "soup",
+   "minutes": 30,
+   "difficulty": "easy",
+   "technique": "simmer",
+   "moods": [
+    "light",
+    "warm"
+   ],
+   "foods": [
+    "lentils",
+    "carrot",
+    "passata",
+    "onion"
+   ],
+   "extras": [],
+   "swaps": [],
+   "diets": [
+    "vegetarian",
+    "vegan",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [],
+   "steps": [
+    "Fry the base. Dice the onion and carrot small. Fry in 1 tbsp oil about 5 minutes.",
+    "Simmer. Add the rinsed lentils, passata, a pinch of salt and 400 ml water per person. Cook about 22 minutes (check the packet, times vary), until soft."
+   ],
+   "photo_key": "need_dish_lentil_carrot_tomato_soup"
+  },
+  {
+   "id": "potato-cabbage-egg-pan",
+   "title": "Potato and cabbage pan with egg",
+   "cuisine": "british",
+   "region": "Everyday",
+   "kind": "eggs",
+   "minutes": 25,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "light",
+    "warm"
+   ],
+   "foods": [
+    "potato",
+    "cabbage",
+    "eggs"
+   ],
+   "extras": [],
+   "swaps": [],
+   "diets": [
+    "vegetarian",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "eggs"
+   ],
+   "steps": [
+    "Fry the potato. Cut the potato into 1 cm cubes. Fry in 1.5 tbsp oil in a covered pan about 12 minutes, stirring now and then.",
+    "Add the cabbage. Add the shredded cabbage and a pinch of salt and fry about 7 minutes, until browned and tender.",
+    "Add the egg. Crack in the egg, cover and cook about 5 minutes, until the white and yolk are fully set.",
+    "Check that it is cooked through. The egg whites and yolks are fully set."
+   ],
+   "photo_key": "need_dish_potato_cabbage_egg_pan"
+  },
+  {
+   "id": "carrot-pea-chicken-rice",
+   "title": "Chicken fried rice with carrot and peas",
+   "cuisine": "chinese",
+   "region": "Everyday",
+   "kind": "rice",
+   "minutes": 20,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "quick",
+    "light",
+    "warm"
+   ],
+   "foods": [
+    "chicken_breast",
+    "carrot",
+    "peas",
+    "rice"
+   ],
+   "extras": [],
+   "swaps": [],
+   "diets": [
+    "halal",
+    "kosher"
+   ],
+   "allergens": [],
+   "steps": [
+    "Cook the rice. Put the rice in a pot with twice as much water and a pinch of salt. Bring to the boil, put the lid on, turn the heat to low and cook about 12 minutes (check the packet, times vary), until the water is gone and the rice is soft. Spread it on a plate to cool a little, so it fries better.",
+    "Fry chicken and carrot. Cut the chicken and carrot into small cubes. Fry in 1 tbsp oil with a pinch of salt about 8 minutes, until the chicken has no pink inside.",
+    "Add peas and rice. Add the peas for 2 minutes, then the rice. Toss about 3 minutes, until very hot.",
+    "Check that it is cooked through. The chicken is white all the way through, with no pink, and its juices are clear."
+   ],
+   "photo_key": "need_dish_carrot_pea_chicken_rice"
+  },
+  {
+   "id": "chicken-pepper-tomato-stew",
+   "title": "Chicken and pepper tomato stew",
+   "cuisine": "italian",
+   "region": "Everyday",
+   "kind": "stew",
+   "minutes": 25,
+   "difficulty": "easy",
+   "technique": "simmer",
+   "moods": [
+    "light",
+    "warm"
+   ],
+   "foods": [
+    "chicken_breast",
+    "bell_pepper",
+    "passata",
+    "onion"
+   ],
+   "extras": [],
+   "swaps": [],
+   "diets": [
+    "halal",
+    "kosher"
+   ],
+   "allergens": [],
+   "steps": [
+    "Brown the chicken. Cut the chicken into 2 cm pieces and slice the onion. Fry in 1 tbsp oil about 6 minutes.",
+    "Add the pepper. Add the pepper in strips for 4 minutes.",
+    "Simmer. Add the passata, a pinch of salt and 50 ml water per person. Cover and cook about 12 minutes, until the chicken has no pink inside.",
+    "Check that it is cooked through. The chicken is white all the way through, with no pink, and its juices are clear."
+   ],
+   "photo_key": "need_dish_chicken_pepper_tomato_stew"
+  },
+  {
+   "id": "egg-pepper-potato-tomato",
+   "title": "Eggs in tomato sauce with potatoes",
+   "cuisine": "spanish",
+   "region": "Everyday",
+   "kind": "eggs",
+   "minutes": 28,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "light",
+    "warm"
+   ],
+   "foods": [
+    "eggs",
+    "potato",
+    "passata",
+    "onion"
+   ],
+   "extras": [],
+   "swaps": [],
+   "diets": [
+    "vegetarian",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "eggs"
+   ],
+   "steps": [
+    "Fry the potato. Cut the potato into 1 cm cubes and slice the onion. Fry in 1 tbsp oil in a covered pan about 12 minutes, stirring now and then, until tender.",
+    "Add the sauce. Add the passata and a pinch of salt and bubble about 4 minutes.",
+    "Cook the eggs. Make hollows and crack in the eggs. Cover and cook about 8 minutes, until the whites and yolks are fully set.",
+    "Check that it is cooked through. The egg whites and yolks are fully set."
+   ],
+   "photo_key": "need_dish_egg_pepper_potato_tomato"
+  }
+ ]
+}

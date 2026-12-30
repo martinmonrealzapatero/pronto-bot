@@ -9,7 +9,7 @@ const ok = (c: boolean, what: string, more: unknown = "") => { if (!c) failed++;
 const root = new URL("../../supabase/recipes/", import.meta.url);
 const read = (f: string) => JSON.parse(readFileSync(new URL(f, root), "utf8"));
 const full = read("full.json");
-const recipes: BaseRecipe[] = readdirSync(new URL("batches/", root)).filter((f) => f.endsWith(".json")).flatMap((f) => read(`batches/${f}`).recipes);
+const recipes: BaseRecipe[] = readdirSync(new URL("batches/", root)).filter((f) => f.endsWith(".json")).flatMap((f) => read(`batches/${f}`).recipes).concat(read("new/16.json").recipes);
 const by = (id: string) => recipes.find((r) => r.id === id)!;
 // The same wording checks as writeRecipe in meals.ts, read from there so they can't drift apart.
 const src = readFileSync(new URL("../../supabase/functions/_shared/meals.ts", import.meta.url), "utf8");
@@ -62,4 +62,5 @@ ok(R("tofu-aubergine-miso-bowl", ["Tofu", "Aubergine", "Rice", "Honey"]) === nul
 ok(R("anchovies-potato-tray", ["Fresh anchovies", "Potatoes", "Tomatoes", "Garlic"], { tools: ["hob"] }) === null, "no oven, no oven dish");
 ok(amountFor(0.5, "", 1) === "½" && amountFor(0.75, "", 2) === "1½" && amountFor(75, "g", 3) === "225 g" && amountFor(1, "clove", 2) === "2 cloves" && amountFor(1, "tbsp", 1) === "1 tbsp" && amountFor(0.25, "", 5) === "1¼", "amounts for more people");
 ok(/2 tbsp hot oil/.test(R("lamb-pepper-rice-pan", ["Lamb", "Peppers", "Rice", "Onions"], { people: 4 })!.steps.join(" ")) , "more oil for four");
+ok(!!R("lentil-tomato-soup-quick", ["Tinned lentils", "Tomato passata", "Garlic", "Onions"]) && R("lentil-carrot-tomato-soup", ["Tinned lentils", "Carrots", "Tomato passata", "Onions"]) === null, "tinned lentils only in the dishes made for them");
 console.log(failed ? `${failed} FAILED` : "all passed"); process.exit(failed ? 1 : 0);

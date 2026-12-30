@@ -12,15 +12,17 @@ from equipment import needs  # noqa: E402
 PRODUCE = {f["key"] for f in json.load(open(os.path.join(HERE, "foods.json")))["foods"] if f["group"] == "Produce"}
 FULL = json.load(open(os.path.join(HERE, "full.json")))  # written by full/compile.py
 recs = []
-for f in sorted(os.listdir(os.path.join(HERE, "batches"))):
+# --new: only the dishes that wait for their photo (tools/night). The app shows each one once its photo is live.
+NEW = "--new" in sys.argv; FOLDER = os.path.join(HERE, "new" if NEW else "batches")
+for f in sorted(os.listdir(FOLDER)):
     if f.endswith(".json"):
-        recs += json.load(open(os.path.join(HERE, "batches", f)))["recipes"]
+        recs += json.load(open(os.path.join(FOLDER, f)))["recipes"]
 for r in recs:
     t = auto_tags(r, PRODUCE)
     r.update({"veg": t["veg"], "protein": t["protein"], "carb": t["carb"], "fried": t["fried"], "rich": t["rich"], "balance": balance(t), "needs": needs(r), "full_steps": FULL[r["id"]]})
 data = json.dumps(recs, ensure_ascii=False, separators=(",", ":"))
 assert "$json$" not in data
-sql = TABLE + f"""
+sql = ("-- New cookbook dishes, safe to run twice. No personal data. Roll back: delete from public.recipes where photo_key like 'need\\_dish\\_%';" if NEW else TABLE) + f"""
 -- {len(recs)} recipes, upserted by id.
 insert into public.recipes (id, title, cuisine, region, kind, minutes, difficulty, technique, moods, foods, extras,
   swaps, diets, allergens, steps, photo_key, veg, protein, carb, fried, rich, balance, needs, full_steps)

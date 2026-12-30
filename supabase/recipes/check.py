@@ -211,9 +211,13 @@ BASE = {"onion", "garlic", "rice", "soy_sauce", "stock", "flour", "sugar", "lemo
         "basil", "honey", "breadcrumbs"}
 
 
+MAINS = FISH | POULTRY | RED | PROCESSED | PLANT | {"eggs"}
+
+
 def near_duplicate(a, b):
-    """Same kind and mostly the same main foods (base foods left out, pantry extras counted)."""
-    if a["kind"] != b["kind"]:
+    """Same kind and mostly the same main foods (base foods left out, pantry extras counted).
+    Another meat, fish, pulse or egg makes it another dish (30 Dec): a tuna wrap isn't a chicken wrap."""
+    if a["kind"] != b["kind"] or set(a["foods"]) & MAINS != set(b["foods"]) & MAINS:
         return False
     fa = (set(a["foods"]) - BASE) | {e.lower() for e in a["extras"]}
     fb = (set(b["foods"]) - BASE) | {e.lower() for e in b["extras"]}
@@ -261,6 +265,8 @@ def main():
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     batch_dir = os.path.join(HERE, "batches")
     allp = sorted(os.path.join(batch_dir, f) for f in os.listdir(batch_dir) if f.endswith(".json"))
+    # Dishes that wait for their photo (tools/night): in the table, but only shown once the photo is live.
+    allp += sorted(os.path.join(HERE, "new", f) for f in os.listdir(os.path.join(HERE, "new")) if f.endswith(".json"))
     recs = load(allp)
     target = set(os.path.basename(a) for a in args) or {r["_file"] for r in recs}
     fails, ids = 0, {}

@@ -22,6 +22,7 @@ import { closest, pairOf, plainFood, tierOf } from "./starter-pick.ts";
 import { mustStay, namesLimit } from "./limits.ts";
 import { extraFood } from "./recipe-only.ts";
 import { readyRecipe } from "./ready-recipe.ts";
+import { PHOTO_SEEN } from "./photo-seen.ts";
 import { foodsNamed, saidLimits } from "./typed-foods.ts";
 import { quickTastePoints, withTastes, type Tastes } from "./quick-taste.ts";
 import { pairPoints } from "./meal-pairs.ts";
@@ -1406,8 +1407,9 @@ let cookbook: { at: number; rows: BaseRecipe[] } | null = null;
 export async function loadCookbook(): Promise<BaseRecipe[]> {
   if (cookbook && Date.now() - cookbook.at < 10 * 60_000) return cookbook.rows;
   try {
-    const rows = await sql`select id, title, cuisine, kind, minutes, moods, foods, extras, allergens, steps, needs, difficulty, veg, protein, carb, fried, rich from recipes`;
-    cookbook = { at: Date.now(), rows: rows as unknown as BaseRecipe[] };
+    const rows = await sql`select id, title, cuisine, kind, minutes, moods, foods, extras, allergens, steps, needs, difficulty, veg, protein, carb, fried, rich, photo_key from recipes`;
+    // Every dish shown has its own photo (Martin, 30 Dec): a new dish waits in the table until its photo is described.
+    cookbook = { at: Date.now(), rows: (rows as unknown as (BaseRecipe & { photo_key: string })[]).filter((r) => PHOTO_SEEN[r.photo_key]) };
   } catch (e) {
     logError("cookbook", e);
     cookbook = { at: Date.now(), rows: [] };
