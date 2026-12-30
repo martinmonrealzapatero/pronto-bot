@@ -1,0 +1,295 @@
+# thai-basil-chicken
+= eggs 1, basil 10 leaves
+Cook the rice > rice > ~rice
+Cut everything > chicken_breast, garlic, chilli > board: Chop the chicken into very small pieces. Chop the garlic and chilli finely.
+Fry the chicken > > pan high: Heat 1 tbsp oil and stir the garlic and chilli for 30 seconds. Add the chicken and stir-fry about 6 minutes, until no pink is left.
+Season > soy_sauce, fish sauce, basil > pan medium: Stir in the soy sauce, fish sauce and basil leaves for 1 minute, until the leaves go soft.
+Fry the egg > eggs > pan medium: Fry the egg in a little oil about 4 minutes, turning it once, until the white and yolk are fully set. Serve everything on the rice.
+# thai-prawn-fried-rice
+= eggs 1, prawns 100g
+Cook the rice > rice > ~rice Spread it on a plate to cool a little, so it fries better.
+Fry the onion > onion > pan medium: Chop the onion and fry it in 1 tbsp oil about 3 minutes, until soft.
+Add the prawns > prawns > pan medium: Add the prawns and cook about 3 minutes, stirring, until pink and firm all the way through.
+Scramble the egg > eggs > pan medium: Push everything to one side. Crack the egg into the space and stir about 2 minutes, until fully set.
+Add the rice > peas, soy_sauce, fish sauce > pan high: Add the rice, peas, soy sauce and fish sauce. Toss about 3 minutes, until hot.
+Serve > lime > plate: Squeeze the lime over the top.
+# thai-green-curry-chicken
+Cook the rice > rice > ~rice
+Cut everything > chicken_breast, courgette, green_beans > board: Slice the chicken thinly. Slice the courgette and cut the beans into short pieces.
+Fry the paste > green curry paste > pan medium: Stir the curry paste in 1 tsp oil about 1 minute, until it smells strong.
+Simmer the curry > coconut milk > pan low: Add the coconut milk and 50 ml water per person, then the chicken and vegetables. Simmer about 10 minutes, until the chicken has no pink inside and the beans are tender.
+Season and serve > fish sauce > pan off: Stir in the fish sauce, taste, and serve with the rice.
+# thai-red-curry-pumpkin
+Cook the rice > rice > ~rice
+Cut the vegetables > pumpkin, onion > board: Peel the pumpkin, take out the seeds and cut it into 2 cm cubes. Slice the onion.
+Fry the paste > red curry paste > pan medium: Fry the onion in 1 tbsp oil about 3 minutes, until soft. Stir in the curry paste for 1 minute.
+Simmer the curry > coconut milk > pan low: Add the pumpkin, coconut milk and 50 ml water per person. Put a lid on and simmer about 15 minutes, until a fork goes into the pumpkin easily.
+Add the spinach > spinach > pan low: Stir in the spinach about 1 minute, until it goes soft. Serve with the rice.
+# thai-cucumber-salad
+= garlic 0.5 clove
+Cut the vegetables > cucumber, cherry_tomato > board: Cut the cucumber into chunks and the tomatoes in half.
+Make the dressing > garlic, lemon, chilli > bowl: Crush the garlic and chilli with a pinch of salt. Stir in the lemon juice and 1 tbsp oil.
+Mix > peanuts > bowl: Toss the vegetables in the dressing. Crush the peanuts roughly and scatter them over.
+# thai-larb-chicken
+Chop the chicken > chicken_breast, onion > board: Chop the chicken very finely, almost like mince. Slice the onion as thin as you can.
+Cook the chicken > > pan medium: Put the chicken in a dry pan with 2 tbsp water. Stir about 6 minutes, until cooked through and no pink is left.
+Season > lemon, fish sauce, chilli, mint > pan off: Take the pan off the heat. Stir in the onion, lemon juice, fish sauce, chilli and torn mint.
+Serve > salad_leaves > plate: Spoon the warm chicken over the salad leaves.
+# thai-omelette-khai-jiao
+Cook the rice > rice > ~rice
+Beat the eggs > eggs, onion, fish sauce > bowl: Slice the onion very thin. Beat the eggs with the onion and fish sauce for 1 minute, until foamy.
+Fry the omelette > > pan high: Heat 3 tbsp oil until it shimmers and pour in the eggs. Fry about 2 minutes, until the edges are crisp. Turn and cook 1 to 2 minutes more, until fully set all the way through.
+Serve > chilli sauce > plate: Lay the omelette on the rice with the chilli sauce.
+# tom-kha-chicken
+Start the soup > coconut milk, onion, ginger > pot low: Slice the onion and ginger. Simmer them in the coconut milk with 200 ml water per person about 5 minutes.
+Add the chicken > chicken_breast, mushroom > pot low: Slice the chicken and mushrooms thinly and add them. Cook gently about 8 minutes, until the chicken is white all the way through.
+Season > lemon, fish sauce > pot off: Take it off the heat and stir in the lemon juice and fish sauce. Taste and serve hot.
+# chinese-tomato-egg
+= tomato 2, sugar 0.5 tsp
+Cook the rice > rice > ~rice
+Scramble the eggs > eggs > pan high: Beat the eggs with a pinch of salt. Scramble them in 1 tbsp hot oil about 2 minutes, until just fully set. Put them on a plate.
+Cook the tomatoes > tomato, garlic, sugar > pan medium: Cut the tomatoes into wedges and chop the garlic. Fry them with the sugar and a pinch of salt about 4 minutes, until juicy and saucy.
+Put it together > spring onions > pan medium: Stir the eggs back in with the sliced spring onion for 1 minute. Serve on the rice.
+# chinese-yu-xiang-aubergine
+= aubergine 1
+Cook the rice > rice > ~rice
+Fry the aubergine > aubergine > pan medium: Cut the aubergine into thick fingers. Fry in 2 tbsp oil about 8 minutes, turning, until soft and golden.
+Add the flavour > garlic, ginger, chilli bean paste > pan medium: Chop the garlic and ginger. Stir them in with the chilli bean paste for 1 minute.
+Make the sauce > soy_sauce, vinegar, sugar > pan low: Add the soy sauce, vinegar, sugar and 3 tbsp water. Simmer about 3 minutes, until glossy. Serve on the rice.
+# chinese-kung-pao-chicken
+= vinegar 1 tsp
+Cook the rice > rice > ~rice
+Cut everything > chicken_breast, bell_pepper, garlic, ginger > board: Cut the chicken and pepper into 2 cm cubes. Chop the garlic and ginger.
+Fry the chicken > > pan high: Fry the chicken in 1 tbsp hot oil about 6 minutes, until golden and no pink is left inside. Put it on a plate.
+Fry the pepper > chilli > pan high: Fry the pepper, garlic, ginger and chilli about 2 minutes, stirring.
+Finish the sauce > soy_sauce, vinegar, peanuts > pan medium: Return the chicken with the soy sauce, vinegar and 1 tbsp water. Toss 1 minute, until coated. Add the peanuts and serve on the rice.
+# chinese-broccoli-garlic
+= broccoli 200g, garlic 2 cloves
+Cook the rice > rice > ~rice
+Boil the broccoli > broccoli > pot high: Cut the broccoli into small florets. Boil in salted water about 2 minutes, until bright green, then drain.
+Fry the garlic > garlic, ginger > pan medium: Chop the garlic and ginger. Stir them in 1 tbsp oil about 30 seconds, without letting them brown.
+Stir-fry > soy_sauce > pan high: Add the broccoli and toss about 3 minutes. Stir in the soy sauce and serve on the rice.
+# chinese-beef-pepper
+Cook the rice > rice > ~rice
+Slice everything > beef_steak, bell_pepper, onion, soy_sauce > board: Slice the beef into thin strips and mix with the soy sauce and plenty of black pepper. Slice the pepper and onion.
+Fry the beef > > pan high: Fry the beef in 1 tbsp very hot oil, in batches, about 3 minutes, until cooked through with no pink. Put it on a plate.
+Fry the vegetables > > pan high: Fry the onion and pepper about 4 minutes, until soft at the edges but still with some bite. Return the beef, toss 1 minute and serve on the rice.
+# chinese-hot-sour-soup
+= mushroom 120g
+Make the broth > stock, mushroom > pot medium: Dissolve the stock in 400 ml boiling water per person. Slice the mushrooms and simmer them in it about 5 minutes.
+Season > soy_sauce, vinegar, chilli > pot low: Stir in the soy sauce, vinegar and chilli.
+Thicken > cornflour > pot low: Mix the cornflour with 1 tbsp cold water, pour it in and stir about 1 minute, until a little thicker.
+Add the eggs > eggs > pot low: Beat the eggs. Pour them in slowly while stirring, then cook about 1 minute, until the ribbons are fully set.
+# chinese-pork-dumplings-pan
+= sausage 150g, cabbage 100g
+Make the mix > sausage, cabbage, garlic, ginger, soy_sauce > bowl: Squeeze the meat out of the sausage skins. Shred the cabbage very finely, chop the garlic and ginger, and mix everything with the soy sauce.
+Shape > > board: With wet hands, shape small flat patties about 1 cm thick.
+Fry > > pan medium: Fry in 1 tbsp oil about 5 minutes per side, until browned and no pink is left inside.
+# japanese-chicken-teriyaki
+= soy_sauce 2 tbsp, honey 2 tsp
+Cook the rice > rice > ~rice
+Fry the chicken > chicken_thighs > pan medium: Lay the chicken skin side down in a lightly oiled pan. Fry about 8 minutes, until the skin is crisp. Turn and cook about 7 minutes more, until no pink is left near the bone.
+Make the glaze > soy_sauce, honey, garlic, ginger > pan medium: Pour off the fat. Add the soy sauce, honey, chopped garlic and ginger and 3 tbsp water. Bubble about 2 minutes, turning the chicken, until glossy.
+Serve > > plate: Slice the chicken and serve it on the rice with the sauce.
+# japanese-salmon-teriyaki
+= honey 2 tsp
+Cook the rice > rice > ~rice
+Cook the broccoli > broccoli > pot high: Cut the broccoli into florets and boil in salted water about 4 minutes, until just tender. Drain.
+Fry the salmon > salmon > pan medium: Fry the salmon in 1 tsp oil about 4 minutes per side, until it flakes easily with a fork.
+Glaze and serve > soy_sauce, honey > pan low: Add the soy sauce, honey and 1 tbsp water. Spoon the sauce over the salmon about 1 minute, until glossy. Serve with the rice and broccoli.
+# japanese-oyakodon
+= chicken_thighs 140g
+Cook the rice > rice > ~rice
+Start the sauce > onion, soy_sauce > pan medium: Slice the onion. Simmer it with the soy sauce and 100 ml water per person about 3 minutes.
+Cook the chicken > chicken_thighs > pan medium: Take the meat off the bone and cut it into bite-size pieces. Add it and simmer about 8 minutes, until no pink is left inside.
+Add the eggs > eggs > pan low: Beat the eggs and pour them over. Put a lid on and cook about 4 minutes, until fully set. Slide it onto the rice.
+# japanese-katsu-curry
+= eggs 0.5, breadcrumbs 30g, potato 100g, carrot 0.5, curry powder 1 tsp, flour 2 tbsp
+Cook the rice > rice > ~rice
+Cook the sauce > onion, carrot, potato, curry powder > pot medium: Chop the onion, carrot and potato small. Fry them in 1 tbsp oil for 3 minutes, stir in the curry powder, add 200 ml water per person and simmer about 15 minutes, until soft. Mash into a thick sauce.
+Coat the chicken > chicken_breast, flour, eggs, breadcrumbs > board: Flatten the chicken with your hand to 1 cm thick. Press it into the flour, then the beaten egg, then the breadcrumbs.
+Fry the chicken > > pan medium: Fry in 3 tbsp oil about 5 minutes per side, until golden and white all the way through.
+Serve > > plate: Slice the chicken. Serve with the rice and the curry sauce.
+# japanese-yaki-udon
+
+Cook the noodles > dry_pasta > ~pasta
+Stir-fry > cabbage, carrot, mushroom > pan high: Shred the cabbage and slice the carrot and mushrooms thinly. Stir-fry in 1 tbsp hot oil about 5 minutes, until soft with some bite.
+Toss together > soy_sauce > pan high: Add the drained pasta and soy sauce. Toss about 2 minutes, until hot and coated.
+# japanese-miso-soup-tofu
+Cook the mushrooms > mushroom > pot low: Slice the mushrooms and simmer them in 350 ml water per person about 3 minutes.
+Add tofu and spinach > tofu, spinach > pot low: Cut the tofu into 2 cm cubes. Add it with the spinach for about 1 minute, until the leaves go soft.
+Stir in the miso > miso paste > pot off: Take the pot off the heat. Loosen the miso with a little of the hot soup, then stir it in. Don't boil it again.
+# japanese-tamagoyaki-bento
+= soy_sauce 1 tsp, sugar 1 tsp
+Cook the rice > rice > ~rice
+Beat the eggs > eggs, soy_sauce, sugar > bowl: Beat the eggs with the soy sauce and sugar.
+Cook the first layer > > pan low: Oil a small pan and pour in a thin layer of egg. Cook about 1 minute, until set, then roll it up to one side.
+Add more layers > > pan low: Pour in more egg, let it set and roll the first roll over it. Repeat until all the egg is used and the roll is fully set all the way through.
+Serve > cucumber > board: Slice the roll and the cucumber. Serve with the rice.
+# japanese-okonomiyaki
+= cabbage 150g, flour 50g, eggs 1, pancetta 30g
+Make the batter > flour, eggs > bowl: Whisk the flour, egg and 50 ml water per person into a smooth batter with a pinch of salt.
+Add the cabbage > cabbage > bowl: Shred the cabbage very finely and stir it in.
+Cook the first side > pancetta > pan medium: Pour the mix into a lightly oiled pan, about 2 cm thick, and lay the pancetta on top. Cook about 6 minutes, until golden underneath.
+Turn it > > pan medium: Slide it onto a plate, turn it over into the pan and cook about 6 minutes more, until the pancetta is crisp and the middle is set and cooked through.
+Serve > mayonnaise > plate: Spread the shop-bought mayonnaise on top.
+# japanese-gyudon
+= onion 1
+Cook the rice > rice > ~rice
+Cook the onion > onion, soy_sauce, sugar, ginger > pan medium: Slice the onion. Simmer it with the soy sauce, sugar, ginger and 100 ml water per person about 5 minutes, until soft.
+Add the beef > beef_steak > pan medium: Slice the beef as thinly as you can. Add it and simmer about 4 minutes, until cooked through with no pink. Serve over the rice.
+# korean-bibimbap
+= minced_beef 100g, eggs 1, carrot 0.5, courgette 0.5
+Cook the rice > rice > ~rice
+Fry the mince > minced_beef, soy_sauce > pan medium: Fry the mince in a little oil about 6 minutes, breaking it up, until brown with no pink. Stir in the soy sauce and put it on a plate.
+Fry the vegetables > carrot, courgette, spinach, sesame oil > pan medium: Cut the carrot and courgette into thin strips. Fry them in the sesame oil about 3 minutes, then add the spinach for 1 minute.
+Fry the egg > eggs > pan medium: Fry the egg about 4 minutes, turning it once, until the white and yolk are fully set.
+Serve > gochujang > bowl: Put the rice in a bowl with everything on top. Add the gochujang and mix it at the table.
+# korean-kimchi-style-fried-rice
+= eggs 1
+Cook the rice > rice > ~rice Spread it on a plate to cool a little, so it fries better.
+Fry the cabbage > cabbage, onion, gochujang > pan medium: Shred the cabbage and slice the onion. Fry them in 1 tbsp oil with the gochujang about 5 minutes, until soft.
+Add the rice > soy_sauce > pan high: Add the rice and soy sauce. Toss about 3 minutes, until hot and lightly crisp.
+Fry the egg > eggs > pan medium: Fry the egg in a little oil about 4 minutes, turning it once, until fully set. Serve it on top.
+# korean-bulgogi-chicken
+= honey 2 tsp
+Cook the rice > rice > ~rice
+Mix the chicken > chicken_thighs, soy_sauce, garlic, honey, sesame oil > bowl: Take the meat off the bone and slice it thinly. Mix with the soy sauce, chopped garlic, honey and sesame oil.
+Fry > > pan high: Fry in 1 tsp oil about 8 minutes, stirring, until dark and sticky with no pink left inside.
+Serve in leaves > salad_leaves > plate: Spoon a little rice and chicken into each salad leaf and roll it up.
+# korean-japchae
+= sesame oil 2 tsp, carrot 0.5
+Cook the noodles > glass noodles > pot high: Boil the noodles about 6 minutes (check the packet, times vary), until soft and clear. Drain and cut them a few times with scissors.
+Fry the vegetables > onion, carrot, mushroom > pan high: Slice the onion, carrot and mushrooms thinly. Stir-fry in 1 tbsp oil about 5 minutes, until soft.
+Add the spinach > spinach > pan medium: Stir in the spinach for 1 minute, until it goes soft.
+Toss together > soy_sauce, sesame oil > pan medium: Add the noodles, soy sauce and sesame oil. Toss 1 minute and serve.
+# korean-egg-roll-gyeran-mari
+= eggs 3, carrot 0.5, onion 0.25
+Make the egg mix > eggs, carrot, onion, spring onions > bowl: Chop the carrot, onion and spring onion as finely as you can. Beat them into the eggs with a pinch of salt.
+Cook the first layer > > pan low: Oil a small pan and pour in a third of the egg. Cook about 2 minutes, until set, then roll it up to one side.
+Add more layers > > pan low: Pour in more egg, let it set and roll the first roll over it. Repeat until the egg is used and the roll is fully set all the way through.
+Serve > > board: Leave it 2 minutes, then cut it into thick slices.
+# korean-tofu-stew
+Fry the onion > onion, gochugaru > pot medium: Slice the onion. Fry it with the gochugaru in 1 tbsp oil about 2 minutes.
+Simmer the vegetables > courgette, mushroom > pot medium: Slice the courgette and mushrooms. Add them with 300 ml water per person and a pinch of salt, and simmer about 8 minutes, until soft.
+Add the tofu > tofu > pot low: Add the tofu in big spoonfuls and warm it through about 2 minutes.
+Add the eggs > eggs > pot low: Crack in the eggs, put the lid on and cook about 6 minutes, until the whites and yolks are fully set.
+# indian-chana-masala
+= chickpeas 150g
+Cook the rice > rice > ~rice
+Fry the onion > onion > pan medium: Chop the onion and fry it in 1 tbsp oil about 8 minutes, until golden.
+Add the spices > garlic, ginger, garam masala, cumin > pan medium: Chop the garlic and ginger. Stir them in with the spices for 1 minute.
+Simmer the sauce > chopped_tomatoes > pan low: Add the tomatoes and simmer about 5 minutes, until thick.
+Add the chickpeas > chickpeas > pan low: Drain the chickpeas and add them with 50 ml water per person. Simmer about 10 minutes and serve with the rice.
+# indian-dal-tadka
+= lentils 70g
+Cook the lentils > lentils, turmeric > pot low: Rinse the lentils. Simmer them in 300 ml water per person with the turmeric about 25 minutes (check the packet, times vary), until soft and creamy.
+Cook the rice > rice > ~rice
+Fry the topping > onion, garlic, tomato, cumin > pan medium: Chop the onion, garlic and tomato. Fry them with the cumin in 1 tbsp oil about 6 minutes, until soft and golden.
+Put it together > > pot low: Stir the topping and a good pinch of salt into the lentils. Serve with the rice.
+# indian-butter-chicken
+= butter 15g
+Cook the rice > rice > ~rice
+Brown the chicken > chicken_breast, butter > pan medium: Cut the chicken into 3 cm pieces. Fry in the butter about 7 minutes, until golden and no pink is left inside. Put it on a plate.
+Fry the onion > onion, garlic, ginger, garam masala > pan medium: Chop the onion, garlic and ginger. Fry them with the garam masala about 5 minutes, until soft.
+Simmer the sauce > chopped_tomatoes, cream > pan low: Add the tomatoes and simmer about 10 minutes, until thick. Stir in the cream.
+Finish > > pan low: Return the chicken and warm it through about 2 minutes. Serve with the rice.
+# indian-aloo-gobi
+Fry the onion > onion, cumin > pan medium: Chop the onion. Fry it with the cumin in 1 tbsp oil about 5 minutes, until soft.
+Add the vegetables > potato, cauliflower, turmeric > pan medium: Cut the potato into 1.5 cm cubes and the cauliflower into small florets. Add them with the turmeric and a pinch of salt and stir 2 minutes.
+Cook covered > tomato > pan low: Add the chopped tomato and 50 ml water per person. Put a lid on and cook about 18 minutes, stirring now and then, until a knife slides into the potato easily.
+Finish > garam masala > pan off: Stir in the garam masala, taste for salt and serve.
+# indian-palak-paneer-style
+= spinach 200g, soft_cheese 100g, cream 30ml
+Fry the onion > onion, garlic, ginger > pan medium: Chop the onion, garlic and ginger. Fry them in 1 tbsp oil about 6 minutes, until soft.
+Add the spinach > spinach > pan medium: Add the spinach with 2 tbsp water and stir about 2 minutes, until it goes soft. Chop it finely with a knife or scissors.
+Simmer > garam masala, cream > pan low: Stir in the garam masala and cream and cook gently about 3 minutes.
+Add the cheese > soft_cheese > pan low: Cut the cheese into cubes and stir it in gently for 2 to 3 minutes, until warm. Serve before it melts.
+# indian-egg-curry
+Boil the eggs > eggs > pot medium: Boil the eggs for 10 minutes, until hard. Cool them in cold water, peel and cut in half.
+Cook the rice > rice > ~rice
+Fry the onion > onion, garlic, garam masala, turmeric > pan medium: Chop the onion and garlic. Fry them with the spices in 1 tbsp oil about 6 minutes, until soft.
+Simmer the sauce > chopped_tomatoes > pan low: Add the tomatoes and simmer about 8 minutes, until thick.
+Add the eggs > > pan low: Lay the eggs in the sauce and warm them about 3 minutes. Serve with the rice.
+# indian-keema-peas
+Fry the onion > onion, garlic, ginger > pan medium: Chop the onion, garlic and ginger. Fry them in 1 tbsp oil about 6 minutes, until soft.
+Brown the mince > minced_beef, garam masala > pan medium: Add the mince and garam masala. Break it up and fry about 6 minutes, until brown with no pink.
+Simmer > chopped_tomatoes > pan low: Add the tomatoes and simmer about 10 minutes, until thick.
+Add the peas > peas, flatbread > pan low: Stir in the peas for 3 minutes. Warm the flatbread in a dry pan about 1 minute per side and serve it with the mince.
+# indian-raita-chicken-tikka
+= yogurt 120g, garlic 1 clove
+Mix the chicken > chicken_breast, garlic, lemon, garam masala, paprika, yogurt > bowl: Cut the chicken into 3 cm cubes. Mix with half the yogurt, the crushed garlic, lemon juice, spices and a pinch of salt. Leave 15 minutes.
+@OA Cook the skewers > > oven 220/16: Thread the chicken on skewers and put them on {tray}. Cook {t}, until browned and no pink is left inside.
+@H Cook the skewers > > pan high: Thread the chicken on short skewers. Cook in 1 tbsp oil about 12 minutes, turning every few minutes, until browned and no pink is left inside.
+Make the raita > cucumber > bowl: Grate the cucumber and squeeze out the water. Stir it into the rest of the yogurt with a pinch of salt.
+Serve > > plate: Serve the skewers with the raita.
+# indian-vegetable-pulao
+= carrot 0.5, peas 50g, green_beans 50g
+Fry the onion > onion, cumin, cardamom > pot medium: Slice the onion. Fry it with the spices in 1 tbsp oil about 4 minutes, until soft.
+Add rice and vegetables > rice, carrot, green_beans, peas > pot medium: Chop the carrot and beans small. Add them with the rice and peas and stir 1 minute.
+Cook covered > > pot low: Add twice as much water as rice and a good pinch of salt. Bring to the boil, put the lid on and cook on low about 14 minutes (check the packet, times vary), until the water is gone.
+Rest and serve > > pot off: Leave it covered 5 minutes, then loosen the rice with a fork.
+# indian-fish-curry
+= chopped_tomatoes 120g
+Cook the rice > rice > ~rice
+Fry the onion > onion, turmeric, chilli > pan medium: Chop the onion. Fry it with the turmeric and chilli in 1 tbsp oil about 5 minutes, until soft.
+Make the sauce > chopped_tomatoes, coconut milk > pan low: Add the tomatoes and cook 5 minutes. Add the coconut milk and let it bubble gently.
+Add the fish > white_fish > pan low: Cut the fish into big pieces and lay them in the sauce. Cook about 7 minutes without stirring, until the fish flakes easily with a fork.
+Finish > lemon > pan off: Squeeze over the lemon and serve with the rice.
+# indian-masala-omelette
+= onion 0.25, tomato 0.5
+Beat the eggs > eggs, onion, tomato, chilli, coriander > bowl: Chop the onion and tomato finely. Beat the eggs with them, the chilli, coriander and a pinch of salt.
+Cook the omelette > > pan medium: Pour into an oiled pan and cook about 3 minutes. Fold in half and cook about 2 minutes more, until fully set all the way through.
+Warm the bread > flatbread > pan medium: Warm the flatbread in a dry pan about 1 minute per side and serve it with the omelette.
+# vietnamese-pho-chicken
+= stock 1 cube, chicken_breast 130g
+Brown the onion > onion, ginger > pot high: Cut the onion in half and slice the ginger. Brown them in a dry pot about 4 minutes, until dark in places.
+Make the broth > stock, star anise > pot low: Add 500 ml water per person, the stock and the star anise. Simmer 10 minutes.
+Cook the chicken > chicken_breast > pot low: Lay the chicken in the broth and simmer about 12 minutes, until white all the way through. Lift it out and slice it.
+Cook the noodles > rice noodles > pot high: In another pot, cook the noodles about 4 minutes (check the packet, times vary), then drain.
+Serve > lemon > bowl: Put the noodles and chicken in a bowl, pour over the hot broth without the onion and spices, and squeeze over the lemon.
+# vietnamese-banh-mi
+= bread 100g, chicken_breast 120g, cucumber 0.25
+Pickle the carrot > carrot, vinegar > bowl: Grate the carrot. Mix it with the vinegar and a pinch of salt and leave it while you cook.
+Fry the chicken > chicken_breast > pan medium: Slice the chicken into thin strips. Fry in 1 tbsp oil about 6 minutes, until golden and no pink is left inside.
+Fill the bread > bread, mayonnaise, cucumber, chilli, coriander > board: Cut the bread open and spread it with the shop-bought mayonnaise. Fill with the chicken, drained carrot, sliced cucumber, chilli and coriander.
+# vietnamese-prawn-noodle-salad
+= carrot 0.5
+Cook the noodles > rice noodles > pot high: Cook the noodles about 4 minutes (check the packet, times vary). Drain and rinse with cold water.
+Cook the prawns > prawns > pot medium: Boil the prawns in salted water about 3 minutes, until pink and firm all the way through. Drain.
+Make the dressing > lemon, fish sauce > bowl: Mix the lemon juice, fish sauce, 1 tbsp water and 1 tbsp oil.
+Mix > salad_leaves, cucumber, carrot, mint > bowl: Slice the cucumber and grate the carrot. Toss them with the leaves, mint, noodles, prawns and dressing.
+# vietnamese-caramel-pork
+= sugar 1 tbsp, eggs 1
+Boil the eggs > eggs > pot medium: Boil the eggs for 10 minutes, until hard. Cool them in cold water and peel.
+Make the caramel > sugar > pan medium: Melt the sugar in a dry pan about 3 minutes, without stirring, until dark gold. It is very hot, so don't touch it.
+Cook the pork > pork_loin, onion, fish sauce > pan low: Cut the pork into 2 cm cubes and chop the onion. Stir them into the caramel, add the fish sauce and just enough water to cover. Simmer about 25 minutes, until the pork is tender with no pink inside.
+Cook the rice > rice > ~rice
+Finish > > pan low: Add the eggs to the pork for the last 5 minutes. Serve with the rice.
+# indonesian-nasi-goreng
+= eggs 1, cucumber 0.25
+Cook the rice > rice > ~rice Spread it on a plate to cool a little, so it fries better.
+Fry the onion > onion, garlic, chilli > pan medium: Chop the onion and garlic. Fry them with the chilli in 1 tbsp oil about 3 minutes, until soft.
+Add the rice > soy_sauce, kecap manis > pan high: Add the rice, soy sauce and kecap manis. Toss about 3 minutes, until hot.
+Fry the egg > eggs, cucumber > pan medium: Fry the egg in a little oil about 4 minutes, turning it once, until fully set. Serve it on the rice with sliced cucumber.
+# indonesian-gado-gado
+= potato 150g, cabbage 80g, green_beans 70g, eggs 1, peanuts 40g, cucumber 0.25
+Boil the potatoes > potato > ~potato
+Boil the greens and egg > green_beans, cabbage, eggs > pot medium: Boil the eggs for 10 minutes, until hard, then cool and peel them. Cook the beans and sliced cabbage in the same water about 4 minutes, until tender, and drain.
+Make the sauce > peanuts, chilli > bowl: Crush the peanuts as finely as you can. Mix them with the chilli, a pinch of salt and enough warm water to make a thick sauce.
+Serve > cucumber > plate: Put the vegetables, sliced cucumber and halved eggs on a plate and pour over the sauce.
+# filipino-chicken-adobo
+= soy_sauce 2 tbsp, vinegar 2 tbsp, garlic 2 cloves
+Simmer the chicken > chicken_thighs, soy_sauce, vinegar, garlic, bay leaves > pot low: Put the chicken in a pot with the soy sauce, vinegar, crushed garlic, bay leaf, black pepper and 80 ml water per person. Cover and simmer about 25 minutes.
+Cook the rice > rice > ~rice
+Thicken the sauce > > pot medium: Take the lid off and bubble about 8 minutes, turning the chicken, until the sauce is glossy and no pink is left near the bone. Serve with the rice.
+# chinese-steamed-fish-ginger
+Cook the rice > rice > ~rice
+Prepare the fish > white_fish, ginger > plate: Lay the fish on a heatproof plate that fits in your pan. Put thin slices of ginger on top.
+Steam the fish > > pan medium: Stand the plate on a small upturned bowl in a wide pan with 2 cm of boiling water. Cover and steam about 10 minutes, until the fish flakes easily with a fork.
+Finish > soy_sauce, spring onions > pan high: Scatter over the sliced spring onion and soy sauce. Heat 1 tbsp oil until it shimmers and pour it carefully over the fish. Serve with the rice.
+# japanese-tuna-mayo-onigiri
+Cook the rice > rice > ~rice Let it cool about 10 minutes, until you can touch it.
+Mix the filling > tuna_tin, mayonnaise > bowl: Drain the tuna and mix it with the shop-bought mayonnaise.
+Shape the rice > > board: Wet your hands and rub them with a little salt. Flatten some rice in your palm, put a spoon of tuna in the middle and close the rice around it into a triangle.
+Serve > nori, cucumber > plate: Wrap a strip of nori around each one and serve with sliced cucumber.
