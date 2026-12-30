@@ -50,6 +50,9 @@ def write(left):
         if r["id"] in v: r["steps"] = [f"{c['title']}. " + " ".join(p["text"] for p in c["parts"]) for c in v[r["id"]]["versions"][0]["cards"]]; r["steps"] = [x.replace("half a cup of", "about 100 ml of") for x in r["steps"]] + ([f"Check that it is cooked through. {v[r['id']]['doneness']}"] if v[r["id"]]["doneness"] else [])
     json.dump({"recipes": recs}, open(new, "w"), ensure_ascii=False, indent=1)
     run(R + "/equipment.py"); _, out = run(R + "/check.py", f"{NAME}.json")
+    for r in recs:  # an honest time: more than the longest step alone
+        t = [int(b or a) for a, b in re.findall(r"(\d+)(?:\s*(?:-|–|to)\s*(\d+))? minutes?", " ".join(r["steps"]))]
+        if t and max(t) >= r["minutes"]: bad[r["id"]] = f"says {r['minutes']} minutes, but one step alone takes {max(t)}"
     for l in out.split("\n"):
         m = re.match(r"FAIL \S+ (\S+): (.+)", l)
         if m: bad[m[1]] = (bad.get(m[1], "") + "; " + m[2]).strip("; ")

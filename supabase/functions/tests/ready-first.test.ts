@@ -1,7 +1,7 @@
 // Finished dishes first, and the night run (Martin, 30 Dec 2026).
 import { assertEquals } from "jsr:@std/assert@1.0.13";
 import { fitsWish, usable, type Wish } from "../_shared/wish.ts";
-import { freePhotos, ideaOk, keepDish, readIdea, sameFoods, toWrite } from "../_shared/night.ts";
+import { freePhotos, ideaOk, keepDish, readIdea, roomFor, sameFoods, toWrite } from "../_shared/night.ts";
 
 const none: Wish = { cuisines: [], kinds: [], moods: [], foods: [], without: [], max_minutes: 0, name: "", all: true };
 const dish = (x: Record<string, unknown> = {}) => ({ id: "a", title: "Chicken and pepper curry", cuisine: "indian", kind: "curry", minutes: 25, moods: ["warm", "spicy"], foods: ["chicken_breast", "bell_pepper", "rice"], extras: ["coconut milk"], allergens: [], steps: [], ...x }) as any;
@@ -24,10 +24,19 @@ Deno.test("filters: foods, foods refused, time, kind, mood, name", () => {
   assertEquals(fitsWish(dish({ title: "Spaghetti alla carbonara" }), { ...none, name: "carbonara" }), true);
   assertEquals(fitsWish(dish(), { ...none, name: "carbonara" }), false);
 });
-Deno.test("how many dishes Claude writes: never more than the kitchen has foods for", () => {
-  assertEquals(toWrite({ quick: 3, light: 3, anything: 4 }, 3), { quick: 1, light: 1, anything: 1 });
+Deno.test("how many dishes Claude writes: all that are missing, unless the foods don't allow that many (31 Dec)", () => {
+  assertEquals(toWrite({ quick: 3, light: 3, anything: 7 }, 3), { quick: 3, light: 3, anything: 7 });
   assertEquals(toWrite({ quick: 0, light: 1, anything: 2 }, 12), { quick: 0, light: 1, anything: 2 });
-  assertEquals(toWrite({ quick: 3, light: 3, anything: 4 }, 40), { quick: 3, light: 3, anything: 4 });
+  assertEquals(toWrite({ quick: 3, light: 3, anything: 6 }, 2, 1), { quick: 3, light: 3, anything: 2 }); // pasta and tuna: 9 at most, 1 there already
+  assertEquals(toWrite({ quick: 3, light: 3, anything: 6 }, 1, 1), { quick: 1, light: 1, anything: 0 });
+  assertEquals(toWrite({ quick: 3, light: 3, anything: 6 }, 0), { quick: 0, light: 0, anything: 0 });
+});
+Deno.test("at most 3 dishes from exactly the same foods, each of a different kind", () => {
+  const tuna = (kind: string, ...more: string[]) => ({ kind, foods: ["dry_pasta", "tuna_tin", ...more] });
+  assertEquals(roomFor(tuna("salad"), [tuna("pasta")]), true);
+  assertEquals(roomFor(tuna("pasta", "garlic", "lemon"), [tuna("pasta")]), false); // flavourings don't make it another dish
+  assertEquals(roomFor(tuna("gratin"), [tuna("pasta"), tuna("salad"), tuna("soup")]), false);
+  assertEquals(roomFor(tuna("pasta", "olives"), [tuna("pasta"), tuna("salad"), tuna("soup")]), true); // another combination
 });
 Deno.test("the same dish is not written twice", () => {
   assertEquals(sameFoods({ kind: "omelette", foods: ["eggs", "leek"] }, { kind: "omelette", foods: ["leek", "eggs", "onion"] }), true);

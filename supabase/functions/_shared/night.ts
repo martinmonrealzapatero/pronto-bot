@@ -1,6 +1,6 @@
 // The night run (Martin, 30 Dec 2026), the part in code. No AI call in here.
-// Process 1, prepare tomorrow: every night each person's 10 dishes are worked out from scratch on the
-//   fridge as it is, from the cookbook first (4 Anything, 3 Quick, 3 Light), with the same foods, rules
+// Process 1, prepare tomorrow: every night each person's 13 dishes (10, and 3 for "3 new ideas") are worked out from scratch on the
+//   fridge as it is, from the cookbook first (3 Quick, 3 Light, 7 Anything), with the same foods, rules
 //   and weights as the ideas in the app (sendIdeas). What is missing becomes an order: foods and days
 //   left under a random number, never a name or an allergy. Claude writes ideas for it on Martin's
 //   subscription (tools/night/PLAYBOOK.md), and scoreIdeas picks the best with the same scoring.
@@ -25,7 +25,9 @@ import { sameDish } from "./taste.ts";
 import { PHOTO_SEEN } from "./photo-seen.ts";
 
 type Mood = "quick" | "light" | "anything";
-const WANT: [Mood, number][] = [["quick", 3], ["light", 3], ["anything", 4]];
+// 10 for the three buttons, and SPARE more: "3 new ideas" can be tapped three times for a meal, so 12 dishes (Martin, 31 Dec).
+const SPARE = 3;
+const WANT: [Mood, number][] = [["quick", 3], ["light", 3], ["anything", 4 + SPARE]];
 export const START = 22 * 60 + 30; // not before 22:00: people may still be cooking (Martin, 30 Dec)
 const END = 5 * 60;
 // Which day the lists are for, in someone's own time: tomorrow from 22:30, today after midnight, none in the day.
@@ -45,9 +47,21 @@ export function sameFoods(a: Dish, b: Dish): boolean {
   return all > 0 && both / all >= 0.6;
 }
 
-// How many dishes to ask for: a kitchen with three foods can't fill ten different ones.
-export function toWrite(missing: Record<Mood, number>, realFoods: number): Record<Mood, number> {
-  let room = Math.min(10, realFoods);
+// Which foods a dish is really made of: garlic, lemon, stock and other flavourings don't make it another dish.
+const madeOf = (d: Dish) => { const real = d.foods.filter((f) => !BASICS.has(f)); return [...new Set(real.length ? real : d.foods)].sort().join("|"); };
+// At most 3 dishes from exactly the same foods, each of a different kind (Martin, 31 Dec): a pasta, a salad and
+// a soup, not pasta with tuna four times.
+export const SAME = 3;
+export function roomFor(x: Dish, others: Dish[]): boolean {
+  const same = others.filter((o) => madeOf(o) === madeOf(x));
+  return same.length < SAME && !same.some((o) => o.kind === x.kind);
+}
+
+// How many dishes to ask for: everything that is missing (Martin, 31 Dec; before, one for each food at most). Only a
+// kitchen with one or two different foods has fewer combinations than that. foods: different ones, ticked basics
+// included, flavourings not. listed: dishes on the list already.
+export function toWrite(missing: Record<Mood, number>, foods: number, listed = 0): Record<Mood, number> {
+  let room = Math.max(0, SAME * (2 ** Math.min(foods, 6) - 1) - listed);
   const out = { quick: 0, light: 0, anything: 0 };
   while (room > 0 && WANT.some(([m]) => out[m] < missing[m])) for (const [m] of WANT) if (room > 0 && out[m] < missing[m]) { out[m]++; room--; }
   return out;
@@ -84,7 +98,7 @@ export async function prepareOne(p: any, day: string, ahead = 1): Promise<{ read
     // Half of what is still missing may be a dish they saw but didn't cook; the other half is new, so the list stays fresh.
     const again = Math.ceil((n - picked.length) / 2);
     if (again > 0) picked.push(...choose(free(x.seen), x.ctx, again, { ...x.scoring, balancedMin: 0 }).picked);
-    for (const c of picked) { taken.add(c.base); titles.push(c.title); rows.push({ recipe_id: c.base, mood }); }
+    for (const c of picked) { taken.add(c.base); titles.push(`${c.title} (${c.kind}: ${c.pick.recipe.foods.join(" ")})`); rows.push({ recipe_id: c.base, mood }); }
     missing[mood] = n - picked.length;
   }
   await sql`delete from prepared_dishes where participant_id = ${p.id}`;
@@ -92,8 +106,9 @@ export async function prepareOne(p: any, day: string, ahead = 1): Promise<{ read
   for (const r of rows) await sql`insert into prepared_dishes ${sql({ participant_id: p.id, for_day: day, ...r })} on conflict do nothing`;
   let ordered = 0;
   if (k && await claudeOn()) {
-    const keys = keysOf(k), real = k.safe.filter((i) => !i.is_staple && !["drink"].includes(i.food_group) && foodKeys(i.name, i.food_group).some((f) => !BASICS.has(f)));
-    const write = toWrite(missing, real.length);
+    const keys = keysOf(k), first = k.safe.filter((i) => i.food_group !== "drink").map((i) => foodKeys(i.name, i.food_group)[0]);
+    const known = new Set(FOOD_KEYS.map((f) => f.key)), ticked = k.basics.map((b) => TICK[b] ?? b).filter((b) => known.has(b) && keys.has(b));
+    const write = toWrite(missing, new Set([...first, ...ticked].filter((f) => f && !BASICS.has(f))).size, rows.length);
     ordered = write.quick + write.light + write.anything;
     if (ordered) {
       const soon = new Set(k.safe.filter((i) => !i.is_staple && (k!.left(i.est_use_by) ?? 99) <= 2).flatMap((i) => foodKeys(i.name, i.food_group)));
@@ -102,7 +117,7 @@ export async function prepareOne(p: any, day: string, ahead = 1): Promise<{ read
         foods: k.safe.filter((i) => foodKeys(i.name, i.food_group).length).map((i) => { const d = i.is_staple ? null : k!.left(i.est_use_by), n = portionsLeft(i as any);
           return { key: foodKeys(i.name, i.food_group)[0], name: shortName(i.name), ...(d !== null ? { days: d } : {}), ...(n !== null && !["pantry", "drink"].includes(i.food_group) ? { portions: n } : {}) }; }),
         basics: k.basics, people: k.servings, minutes: k.minutes, quick_minutes: quickMinutes(p.weekday_cook_minutes ?? 30), tools: k.tools, loves: k.loved,
-        balanced: k.health >= 6, write, ready: titles, photos: freePhotos(keys, used, soon),
+        balanced: k.health >= 6, write, spare: Math.max(0, rows.length + ordered - 10), ready: titles, photos: freePhotos(keys, used, soon),
       };
       for (let t = 0; t < 5; t++) {
         const [ok] = await sql`insert into night_orders (no, participant_id, for_day, ask) values (${1000 + Math.floor(Math.random() * 9000)}, ${p.id}, ${day}, ${sql.json(ask as any)}) on conflict do nothing returning no`;
@@ -201,20 +216,31 @@ export async function scoreIdeas(): Promise<{ orders: number; chosen: number }> 
   for (const o of orders) {
     try {
       const chosen: string[] = [], got: Idea[] = [];
+      const listed = await sql`select r.title, r.kind, r.foods from prepared_dishes d join recipes r on r.id = d.recipe_id where d.participant_id = ${o.p.id} and d.for_day = ${o.for_day}` as unknown as Dish[];
+      let left_over = 0; // Quick or Light places no good idea could fill go to Anything
       for (const [mood] of WANT) {
-        const n = Number(o.ask.write?.[mood] ?? 0);
+        const n = Number(o.ask.write?.[mood] ?? 0) + (mood === "anything" ? left_over : 0);
         const k = n ? await look(o.p, mood, o.ahead) : null;
-        if (!k) continue;
+        if (!k) { left_over += mood === "anything" ? 0 : n; continue; }
         const keys = keysOf(k), left = new Map(k.safe.flatMap((i) => foodKeys(i.name, i.food_group).map((f) => [f, i.is_staple ? null : k.left(i.est_use_by)] as const)));
         const ideas = (Array.isArray(o.ideas) ? o.ideas : String(o.ideas).split("\n")).map((x: string) => readIdea(String(x))).filter(Boolean) as Idea[];
         const ok = ideas.filter((x) => (mood === "anything" || x.mood === mood) && !chosen.includes(x.id) && ideaOk(x, keys, k)
           && !book.some((r) => r.id === x.id || sameFoods(r as any, x) || sameDish({ title: r.title }, { title: x.title })) && !got.some((g) => sameFoods(g, x))
           && !(x.photo && book.some((r) => r.photo_key === x.photo)));
         const cands = ok.map((x) => ({ ...x, main: x.foods[0], tags: { veg: x.veg, protein: x.protein, carb: x.carb, fried: x.fried, rich: x.rich }, pictured: !!x.photo && !!PHOTO_SEEN[x.photo], foodsDays: x.foods.map((f) => left.get(f) ?? null) })) as (Idea & Candidate)[];
-        for (const x of choose(cands, k.ctx, n, k.scoring).picked) {
-          chosen.push(x.id); got.push(x);
-          await sql`insert into prepared_dishes ${sql({ participant_id: o.p.id, for_day: o.for_day, recipe_id: x.id, mood })} on conflict do nothing`;
+        // The best ones; one that would be a fourth dish from the same foods makes room for the next best.
+        let pool = cands, open = n;
+        while (open > 0 && pool.length) {
+          const best = choose(pool, k.ctx, open, k.scoring).picked;
+          if (!best.length) break;
+          for (const x of best) {
+            if (!roomFor(x, [...listed, ...got])) continue;
+            chosen.push(x.id); got.push(x); open--;
+            await sql`insert into prepared_dishes ${sql({ participant_id: o.p.id, for_day: o.for_day, recipe_id: x.id, mood })} on conflict do nothing`;
+          }
+          pool = pool.filter((x) => !best.some((b) => b.id === x.id));
         }
+        if (mood !== "anything") left_over += open;
       }
       await sql`update night_orders set chosen = ${sql.json(chosen)} where no = ${o.no}`;
       total += chosen.length;
