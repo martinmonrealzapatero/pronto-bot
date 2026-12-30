@@ -1,0 +1,307 @@
+# flatbread-avocado-tomato
+= avocado 1, lemon 0.25, tomato 0.5
+Warm the bread > flatbread > ~flat
+Fill > avocado, lemon, tomato > plate: Mash the avocado with the lemon juice and a pinch of salt and spread it on. Add thin slices of tomato and fold.
+# toast-avocado-feta
+= avocado 1, feta 40g
+Toast the bread > sliced_bread > ~toast
+Top it > avocado, feta, pumpkin seeds > plate: Mash the avocado and spread it on. Crumble over the feta and scatter over the seeds.
+# toast-turkey-avocado
+= turkey 100g
+Fry the turkey > turkey > pan medium: Fry the turkey in 1 tsp oil about 3 minutes per side, until golden with no pink inside.
+Toast the bread > sliced_bread > ~toast
+Top it > avocado > plate: Mash the avocado on the toast with a pinch of salt. Slice the turkey and lay it on top.
+# toast-prosciutto-tomato-rocket
+= rocket 15g
+Toast the bread > sliced_bread > ~toast
+Top it > cherry_tomato, prosciutto, rocket > plate: Crush the halved tomatoes with 1 tsp olive oil and spoon them on. Lay the prosciutto and rocket on top.
+# toast-ham-soft-cheese-cucumber
+= cucumber 0.25, tomato 0.5, soft_cheese 40g
+Toast the bread > bread > ~toast
+Top it > soft_cheese, ham, cucumber, tomato > plate: Spread with the soft cheese. Add the ham and thin slices of cucumber and tomato.
+# toast-bresaola-ricotta-rocket
+= ricotta 60g, cherry_tomato 60g, rocket 15g
+Toast the bread > bread > ~toast
+Top it > ricotta, bresaola, rocket, cherry_tomato > plate: Spread with the ricotta. Add the bresaola, rocket and halved tomatoes with a few drops of olive oil.
+# toast-salami-mozzarella-tomato
+= tomato 0.5, mozzarella 60g, salami 30g
+@H Toast and melt > bread, tomato, salami, mozzarella > pan low: Toast the bread in a dry pan about 2 minutes. Turn it, add the sliced tomato, salami and mozzarella, cover and cook about 4 minutes, until the cheese melts.
+@OA Toast and melt > bread, tomato, salami, mozzarella > oven 220/7: Lay the sliced tomato, salami and mozzarella on the bread and put it on {tray}. Cook {t}, until crisp and the cheese melts.
+Finish > oregano > plate: Sprinkle with the oregano.
+# toast-mozzarella-basil-tomato
+Cook the tomatoes > cherry_tomato > pan medium: Halve the tomatoes. Cook in 1 tsp olive oil with a pinch of salt about 4 minutes, until soft.
+Toast the bread > sliced_bread > ~toast
+Top it > mozzarella, basil > plate: Lay the sliced mozzarella on the hot toast, spoon over the tomatoes and tear over the basil.
+# toast-hummus-tomato-olives
+= olives 20g
+Toast the bread > bread > ~toast
+Top it > hummus, tomato, olives > plate: Spread with the hummus. Add the chopped tomato and olives and a few drops of olive oil.
+# flatbread-hummus-peppers-carrot
+= carrot 0.5, bell_pepper 0.25
+Warm the bread > flatbread > ~flat
+Fill > hummus, bell_pepper, carrot > plate: Spread with the hummus. Add thin strips of pepper and the grated carrot and fold.
+# toast-gorgonzola-apple
+= apple 0.5
+@H Toast and melt > bread, apple, gorgonzola > pan low: Toast the bread in a dry pan about 2 minutes. Turn it, add thin slices of apple and small pieces of gorgonzola, cover and cook about 3 minutes, until the cheese melts.
+@OA Toast and melt > bread, apple, gorgonzola > oven 220/6: Lay thin slices of apple and small pieces of gorgonzola on the bread and put it on {tray}. Cook {t}, until crisp and the cheese melts.
+Finish > walnuts > plate: Scatter over the chopped walnuts.
+# toast-mascarpone-orange
+= orange 0.5
+Toast the bread > sliced_bread > ~toast
+Top it > mascarpone, orange, honey > plate: Spread with the mascarpone. Peel and slice the orange, lay it on top and drizzle with the honey.
+# toast-tuna-cucumber-yogurt
+= yogurt 40g, cucumber 0.25
+Mix > tuna_tin, yogurt, cucumber > bowl: Mix the drained tuna with the yogurt, half the cucumber in small cubes and a pinch of salt.
+Toast the bread > sliced_bread > ~toast
+Top it > > plate: Spoon the tuna on the toast and add the rest of the cucumber in slices.
+# toast-leek-cheese
+Cook the leek > leek > pan medium: Slice the leek thinly and wash it well. Cook in 1 tbsp oil with a pinch of salt about 8 minutes, until soft. Lift it out.
+Toast and melt > bread, hard_cheese > pan low: Toast the bread in the pan about 2 minutes. Turn it, add the leek and grated cheese, cover and cook about 3 minutes, until the cheese melts.
+# toast-egg-salad-leaves
+= yogurt 30g, salad_leaves 20g
+Boil the eggs > eggs > pot medium: Boil the eggs for 10 minutes, until hard. Cool them in cold water and peel.
+Mix > yogurt, mustard > bowl: Chop the eggs and mix with the yogurt, mustard and a pinch of salt.
+Toast the bread > bread > ~toast
+Top it > salad_leaves > plate: Pile the eggs on the toast with the leaves.
+# flatbread-smoked-salmon-yogurt
+= yogurt 60g, cucumber 0.25
+Make the sauce > cucumber, yogurt, dill > bowl: Grate the cucumber and squeeze out the water. Mix with the yogurt, dill and a pinch of salt.
+Warm the bread > flatbread > ~flat
+Fill > smoked_salmon > plate: Spread with the sauce, lay on the salmon and fold.
+# toast-courgette-ricotta-mint
+= ricotta 70g
+Cook the courgette > courgette > pan medium: Cut the courgette into thin ribbons. Cook in 1 tsp oil with a pinch of salt about 4 minutes, until soft.
+Toast the bread > bread > ~toast
+Top it > ricotta, mint > plate: Spread with the ricotta and top with the courgette and mint.
+# eggs-avocado-flatbread
+Scramble the eggs > eggs > pan low: Scramble the eggs in 1 tsp oil with a pinch of salt about 3 minutes, until fully set.
+Warm the bread > flatbread > ~flat
+Fill > avocado > plate: Mash the avocado and spread it on the bread. Add the eggs and fold.
+# eggs-hummus-tomato-plate
+= hummus 80g
+Cook the tomatoes > cherry_tomato > pan medium: Halve the tomatoes. Cook in 1 tsp oil about 3 minutes and push them aside.
+Cook the eggs > eggs > pan low: Crack in the eggs, cover and cook about 5 minutes, until the whites and yolks are fully set.
+Serve > hummus, cumin > plate: Spread the hummus on a plate, add the eggs and tomatoes and sprinkle with the cumin.
+# turkish-breakfast-plate
+= olives 40g
+Boil the eggs > eggs > pot medium: Boil the eggs for 10 minutes, until hard. Cool them in cold water, peel and halve.
+Serve > cucumber, tomato, olives, feta > plate: Slice the cucumber and tomato. Lay everything on a plate with the olives and feta and add 1 tsp olive oil.
+# eggs-pancetta-tomato-pan
+= bread 50g
+Fry the pancetta > pancetta > pan medium: Fry the pancetta in a dry pan about 5 minutes, until browned. Pour off most of the fat.
+Add the tomato > tomato > pan medium: Add the tomato, cut in half, for 3 minutes.
+Add the eggs > eggs, bread > pan low: Crack in the eggs, cover and cook about 5 minutes, until the whites and yolks are fully set. Serve with the bread.
+# eggs-sausage-mushroom-pan
+= sausage 80g
+Fry the sausage > sausage > pan medium: Take the sausage out of its skin and crumble it. Fry about 7 minutes, until browned and no pink is left.
+Fry the mushrooms > mushroom > pan medium: Add the sliced mushrooms and fry about 5 minutes.
+Add the eggs > eggs > pan low: Pour in the beaten eggs and stir about 3 minutes, until fully set.
+# eggs-burger-potato-hash
+= potato 180g, eggs 1
+Cook the potato > potato > pan medium: Cut the potato into very small cubes. Cook in 1 tbsp oil in a covered pan about 8 minutes, stirring now and then, until tender.
+Add the burger > burger > pan high: Crumble in the burger and fry about 6 minutes, until brown with no pink.
+Add the egg > eggs > pan low: Pour in the beaten egg and stir about 2 minutes, until fully set.
+# eggs-aubergine-tomato-scramble
+Fry the aubergine > aubergine > pan medium: Cut the aubergine into very small cubes. Fry in 1.5 tbsp oil with a pinch of salt about 9 minutes, until soft.
+Add the tomato > tomato > pan medium: Add the chopped tomato for 2 minutes.
+Add the eggs > eggs, parsley > pan low: Pour in the beaten eggs and stir about 3 minutes, until fully set. Sprinkle with the parsley.
+# eggs-cabbage-carrot-scramble
+= soy_sauce 2 tsp
+Fry the vegetables > cabbage, carrot > pan high: Shred the cabbage finely and grate the carrot. Fry in 1 tbsp oil about 6 minutes, until soft.
+Add the eggs > eggs > pan low: Pour in the beaten eggs and stir about 3 minutes, until fully set.
+Season > soy_sauce > pan off: Stir in the soy sauce.
+# eggs-celery-tomato-scramble
+Fry the celery > celery > pan medium: Slice the celery thinly. Fry in 1 tbsp oil about 5 minutes.
+Add the tomatoes > cherry_tomato > pan medium: Add the halved tomatoes for 2 minutes.
+Add the eggs > eggs > pan low: Pour in the beaten eggs with a pinch of salt and stir about 3 minutes, until fully set.
+# omelette-prosciutto-rocket
+= rocket 15g, prosciutto 30g, cherry_tomato 80g
+Cook the tomatoes > cherry_tomato > pan medium: Halve the tomatoes and cook in 1 tsp oil about 2 minutes.
+Add the eggs > eggs > pan medium: Pour in the beaten eggs and cook about 4 minutes, until set all the way through.
+Fill > prosciutto, rocket > pan off: Lay the prosciutto and rocket on top and fold.
+# omelette-spinach-mozzarella
+= mozzarella 50g
+Cook the spinach > spinach > pan medium: Cook the spinach in 1 tsp oil about 2 minutes, until soft.
+Add the eggs > eggs, mozzarella > pan low: Pour in the beaten eggs with a pinch of salt and scatter over the torn mozzarella. Cover and cook about 5 minutes, until set all the way through. Fold and serve.
+# omelette-broccoli-cheese
+= broccoli 100g, hard_cheese 30g
+Cook the broccoli > broccoli > pan medium: Cut the broccoli into tiny florets. Cook with 3 tbsp water in a covered pan about 6 minutes, until tender. Let the water go and add 1 tsp oil.
+Add the eggs > eggs, hard_cheese > pan medium: Pour in the beaten eggs and scatter over the grated cheese. Cook about 4 minutes, until set all the way through. Fold and serve.
+# omelette-peas-soft-cheese
+= soft_cheese 40g
+Boil the peas > peas > pot high: Boil the peas about 3 minutes and drain.
+Add the eggs > eggs, soft_cheese, mint > pan medium: Pour the beaten eggs into an oiled pan and scatter over the peas. Add small spoonfuls of soft cheese and cook about 4 minutes, until set all the way through. Add the mint, fold and serve.
+# omelette-fennel-parmesan
+Cook the fennel > fennel > pan medium: Slice the fennel very thinly. Cook in 1 tbsp oil about 8 minutes, until soft.
+Add the eggs > eggs, parmesan > pan medium: Beat the eggs with the parmesan and pour them in. Cook about 4 minutes, until set all the way through. Fold and serve.
+# omelette-cauliflower-turmeric
+= cauliflower 100g, onion 0.25
+Cook the vegetables > onion, cauliflower, turmeric, cumin > pan medium: Chop the onion and cut the cauliflower into tiny florets. Cook with the spices in 1 tbsp oil about 9 minutes, until tender.
+Add the eggs > eggs > pan medium: Pour in the beaten eggs with a pinch of salt and cook about 4 minutes, until set all the way through. Fold and serve.
+# omelette-green-beans-pecorino
+= green_beans 80g
+Boil the beans > green_beans > pot high: Cut the beans into short pieces. Boil in salted water about 7 minutes, until tender. Drain.
+Add the eggs > eggs, pecorino > pan medium: Beat the eggs with the grated pecorino. Pour into an oiled pan with the beans and cook about 4 minutes, until set all the way through. Fold and serve.
+# pumpkin-cinnamon-porridge
+= pumpkin 100g, milk 260ml
+@H Cook the pumpkin > pumpkin, milk > pot low: Grate the pumpkin finely. Simmer it in the milk about 6 minutes, until soft.
+@M Cook the pumpkin > pumpkin, milk > microwave high: Grate the pumpkin finely. Mix with the milk in a deep bowl and cook about 3 minutes, until soft. Watch that it doesn't boil over.
+@H Add the oats > oats, cinnamon > pot low: Add the oats and cinnamon and cook about 5 minutes, stirring, until thick (check the packet, times vary).
+@M Add the oats > oats, cinnamon > microwave high: Add the oats and cinnamon. Cook about 2 minutes 30, stirring halfway, until thick (check the packet, times vary).
+Finish > pumpkin seeds > bowl: Scatter over the seeds.
+# carrot-cake-porridge
+= milk 240ml, carrot 0.5
+@H Cook the oats > carrot, oats, milk > pot low: Grate the carrot finely. Cook it with the oats and milk about 7 minutes, stirring, until thick (check the packet, times vary).
+@M Cook the oats > carrot, oats, milk > microwave high: Grate the carrot finely. Mix with the oats and milk in a deep bowl. Cook about 3 minutes 30, stirring halfway, until thick (check the packet, times vary). Watch that it doesn't boil over.
+Finish > cinnamon, honey, walnuts > bowl: Stir in the cinnamon and honey and top with the chopped walnuts.
+# yogurt-orange-almond-bowl
+= yogurt 150g, oats 30g
+Toast the oats > oats > pan medium: Toast the oats in a dry pan about 3 minutes, stirring, until golden. Cool on a plate.
+Fill the bowl > yogurt, orange, almonds, cinnamon, honey > bowl: Spoon the yogurt into a bowl. Add the sliced orange, oats, chopped almonds, cinnamon and honey.
+# yogurt-kiwi-banana-bowl
+= greek_yogurt 170g
+Mix > greek_yogurt, banana > bowl: Mash half the banana into the yogurt.
+Top it > kiwi > bowl: Slice the rest of the banana and the kiwi and lay them on top.
+# ricotta-orange-honey-bowl
+= ricotta 130g
+Beat > ricotta > bowl: Beat the ricotta with 1 tbsp water until smooth.
+Top it > orange, honey, pistachios > bowl: Add the sliced orange, honey and chopped pistachios.
+# savoury-yogurt-cucumber-bowl
+= greek_yogurt 170g
+Season > greek_yogurt > bowl: Stir a pinch of salt into the yogurt.
+Top it > cucumber, tomato, olives, mint > bowl: Add the diced cucumber and tomato, the olives, mint and 1 tsp olive oil.
+# savoury-oats-tomato-pecorino
+= pecorino 15g
+@H Cook the tomatoes > cherry_tomato > pan medium: Halve the tomatoes. Cook in 1 tsp oil about 4 minutes, until soft.
+@M Cook the tomatoes > cherry_tomato > microwave high: Halve the tomatoes. Mix with 1 tsp oil in a bowl and cook about 1 minute 30, until soft.
+@H Cook the oats > oats > pot low: Cook the oats in 230 ml water per person with a pinch of salt about 5 minutes, stirring, until thick (check the packet, times vary).
+@M Cook the oats > oats > microwave high: Mix the oats with 230 ml water per person and a pinch of salt in a deep bowl. Cook about 2 minutes 30, stirring halfway, until thick (check the packet, times vary).
+Finish > pecorino > bowl: Stir in the grated pecorino and spoon the tomatoes on top.
+# warm-milk-couscous-banana
+= couscous 50g, milk 120ml
+@H Heat the milk > milk > pot low: Heat the milk about 3 minutes, until it steams.
+@M Heat the milk > milk > microwave high: Heat the milk in a deep bowl about 1 minute 30, until it steams.
+Soak the couscous > couscous, cinnamon > bowl: Stir in the couscous, cover and leave 5 minutes (check the packet, times vary). Loosen with a fork and stir in the cinnamon.
+Top it > banana > bowl: Add the sliced banana.
+# courgette-oat-pancakes
+= oats 40g, courgette 0.75
+Prepare the courgette > courgette > bowl: Grate the courgette and squeeze out as much water as you can.
+Make the batter > eggs, oats > bowl: Mix in the eggs, the oats crushed with your hands and a pinch of salt. Leave 3 minutes.
+Cook > > pan medium: Fry small thin pancakes in 1 tbsp oil about 4 minutes per side, until golden and set all the way through.
+# pea-feta-pancakes
+= peas 100g, eggs 1, flour 30g, feta 40g
+Boil the peas > peas > pot high: Boil the peas about 3 minutes, drain and crush them.
+Make the batter > eggs, flour, feta, mint > bowl: Mix the peas with the egg, flour, crumbled feta and mint.
+Cook > > pan medium: Fry small pancakes in 1 tbsp oil about 3 minutes per side, until golden and set all the way through.
+# yogurt-pancakes-orange
+= yogurt 100g, eggs 1, flour 50g
+Make the batter > yogurt, eggs, flour, baking powder > bowl: Mix the yogurt, egg, flour and baking powder until you have a thick batter.
+Cook > > pan medium: Fry small pancakes in a lightly oiled pan about 3 minutes per side, until golden and set all the way through.
+Serve > orange > plate: Top with the peeled, sliced orange.
+# plain-potato-carrot-celery-soup
+Simmer > potato, carrot, celery > pot medium: Dice the vegetables small. Cover with 400 ml water per person, add a pinch of salt and simmer about 20 minutes, until very soft.
+Blend > > pot off: Mash or blend until smooth and add 1 tsp olive oil.
+# plain-courgette-rice-soup
+= rice 50g, eggs 1, courgette 0.75
+Start the rice > rice > pot low: Simmer the rice in 550 ml lightly salted water per person about 8 minutes.
+Add the courgette > courgette > pot low: Add the finely diced courgette and simmer about 10 minutes, until both are very soft.
+Add the egg > eggs > pot low: Pour in the beaten egg while stirring and simmer 2 minutes, until fully set. Add 1 tsp olive oil.
+# plain-turkey-rice-soup
+= rice 50g, turkey 120g, carrot 0.5
+Start the vegetables > carrot, celery > pot low: Dice the carrot and celery. Simmer in 550 ml lightly salted water per person about 8 minutes.
+Add the rice > rice > pot low: Add the rice and cook about 8 minutes.
+Add the turkey > turkey > pot low: Add the turkey in thin strips and simmer about 7 minutes, until no pink is left and the rice is soft.
+# plain-chicken-congee-spinach
+= rice 60g, chicken_breast 120g, spinach 50g
+Cook the rice > rice > pot low: Rinse the rice. Simmer it in 650 ml lightly salted water per person about 20 minutes, stirring often, until it starts to fall apart.
+Add the chicken > chicken_breast > pot low: Add the chicken in thin strips and simmer about 7 minutes, until white all the way through.
+Add the spinach > spinach > pot low: Stir in the finely chopped spinach for 2 minutes.
+# plain-fish-potato-soup
+Cook the potato > potato > pot medium: Cut the potato into 1 cm cubes. Simmer in 400 ml lightly salted water per person about 12 minutes, until tender. Mash a few to make it thicker.
+Add the fish > white_fish > pot low: Add the fish in big pieces and cook gently about 6 minutes, until it flakes easily.
+Finish > parsley > bowl: Sprinkle with the parsley.
+# plain-pasta-pea-broth
+= dry_pasta 60g, eggs 1
+Heat the broth > stock > pot medium: Dissolve the stock in 500 ml boiling water per person.
+Cook the pasta > dry_pasta, peas > pot medium: Add small pasta and cook until soft (check the packet, times vary), adding the peas for the last 4 minutes.
+Add the egg > eggs > pot low: Pour in the beaten egg while stirring and simmer 2 minutes, until fully set.
+# plain-pumpkin-turkey-soup
+= pumpkin 300g, turkey 120g
+Cook the pumpkin > pumpkin > pot medium: Cut the pumpkin into cubes. Simmer in 350 ml lightly salted water per person about 15 minutes, until very soft. Mash or blend until smooth.
+Add the turkey > turkey > pot low: Add the turkey in very thin strips and simmer about 7 minutes, until no pink is left inside.
+# plain-rice-peas-turkey
+= turkey 120g
+Start the rice > rice > pot low: Simmer the rice in 300 ml lightly salted water per person about 11 minutes, stirring now and then (check the packet, times vary).
+Add the rest > turkey, peas > pot low: Add the turkey in small pieces and the peas. Cook about 7 minutes, until the turkey has no pink inside and the rice is soft.
+# plain-chicken-thigh-rice-carrot
+Cook the chicken > chicken_thighs, carrot > pot low: Take the skin and bone off the chicken and cut it into small pieces. Simmer with the diced carrot in 280 ml lightly salted water per person about 10 minutes.
+Add the rice > rice > pot low: Add the rice, cover and cook about 15 minutes (check the packet, times vary), until the rice is soft and the chicken has no pink inside. Leave it 3 minutes.
+# plain-fish-pea-rice
+Cook rice and peas > rice, peas > pot medium: Boil the rice in plenty of salted water about 12 minutes (check the packet, times vary), adding the peas for the last 4. Drain.
+Cook the fish > white_fish > pan low: Cook the fish in 2 cm of barely simmering water about 8 minutes, until it flakes easily with a fork.
+Mix > > bowl: Break up the fish, take out any bones and mix it gently into the rice.
+# plain-rice-egg-green-beans
+Cook the rice > rice > ~rice
+Boil the beans > green_beans > pot medium: Cut the beans into short pieces. Boil in salted water about 8 minutes, until very tender. Drain.
+Scramble the eggs > eggs > pan low: Scramble the eggs in 1 tsp oil about 3 minutes, until fully set. Serve everything together.
+# plain-pasta-fish-courgette
+= courgette 0.75
+Cook the courgette > courgette > pan low: Slice the courgette thinly. Cook with 4 tbsp water in a covered pan about 8 minutes, until soft.
+Cook the fish > white_fish > pan low: Lay the fish on top, cover and cook about 7 minutes, until it flakes easily. Take out any bones.
+Cook the pasta > dry_pasta > ~pasta
+Toss > > pan off: Toss everything with a splash of the cooking water and 1 tsp olive oil.
+# plain-pasta-pumpkin-turkey
+= turkey 110g, dry_pasta 80g
+Cook the pumpkin > pumpkin > pan low: Cut the pumpkin into small cubes. Cook with 120 ml water per person in a covered pan about 14 minutes, until very soft. Mash until smooth.
+Add the turkey > turkey > pan low: Add the turkey in thin strips, cover and simmer about 7 minutes, until no pink is left inside.
+Cook the pasta > dry_pasta > ~pasta
+Toss > > pan off: Toss the pasta in the sauce with a splash of the cooking water and 1 tsp olive oil.
+# plain-pasta-chicken-carrot
+= chicken_breast 120g, dry_pasta 80g
+Cook the carrot > carrot > pan low: Slice the carrot thinly. Simmer it in 100 ml water per person in a covered pan about 6 minutes.
+Add the chicken > chicken_breast > pan low: Add the chicken in small pieces, cover and cook about 8 minutes, until white all the way through.
+Cook the pasta > dry_pasta > ~pasta
+Toss > > pan off: Toss the pasta with the chicken, carrot and their juices and 1 tsp olive oil.
+# plain-couscous-chicken-peas
+= chicken_breast 130g
+Cook the chicken > chicken_breast > pot low: Cut the chicken into small pieces. Simmer in 150 ml lightly salted water per person about 4 minutes.
+Add the peas > peas > pot low: Add the peas and cook about 4 minutes more, until the chicken is white all the way through.
+Add the couscous > couscous > pot off: Take it off the heat, stir in the couscous, cover and leave 5 minutes (check the packet, times vary). Loosen with a fork.
+# plain-couscous-soft-veg
+= pumpkin 120g, courgette 0.5, carrot 0.5
+Start the vegetables > pumpkin, carrot > pot medium: Cut the pumpkin and carrot into small cubes. Simmer in lightly salted water to just cover about 10 minutes.
+Add the courgette > courgette > pot medium: Add the diced courgette and cook about 6 minutes, until everything is soft.
+Make the couscous > couscous > ~couscous Spoon the vegetables and a little of their water on top.
+# plain-chicken-potato-green-beans
+Start the potatoes > potato > pot medium: Cut the potatoes into small chunks. Simmer in lightly salted water about 10 minutes.
+Add the rest > chicken_breast, green_beans > pot low: Add the chicken in thick slices and the beans. Simmer gently about 11 minutes, until the chicken is white all the way through and the vegetables are tender. Drain and add 1 tsp olive oil.
+# plain-chicken-spinach-mash
+= potato 250g
+Boil potatoes and spinach > potato, spinach > pot medium: Boil the potatoes in small chunks about 13 minutes, until soft, adding the spinach for the last minute. Drain well.
+Cook the chicken > chicken_breast > pan low: Slice the chicken 1 cm thin. Cook with 4 tbsp water in a covered pan about 8 minutes, until white all the way through.
+Mash > > pot off: Mash the potatoes and spinach with 1 tbsp hot water, 1 tsp olive oil and a pinch of salt. Serve with the chicken.
+# plain-baked-fish-potato-spinach
+Boil the potatoes > potato > pot medium: Slice the potatoes thinly. Boil in salted water about 10 minutes, until tender. Drain.
+Cook the fish > white_fish > pan low: Lay the potatoes in an oiled pan with the fish on top and 3 tbsp water. Cover and cook about 9 minutes, until the fish flakes easily with a fork.
+Cook the spinach > spinach > pan medium: In another pan, cook the spinach with 1 tbsp water about 2 minutes, until soft. Serve together.
+# plain-fish-pumpkin-couscous
+Cook the pumpkin > pumpkin > pan medium: Cut the pumpkin into small cubes. Cook with 100 ml water per person in a covered pan about 10 minutes, until soft.
+Steam the fish > white_fish > pan low: Lay the fish on top, cover and steam about 8 minutes, until it flakes easily with a fork.
+Make the couscous > couscous > ~couscous Serve everything together.
+# plain-steamed-egg-pumpkin-rice
+= pumpkin 120g
+Cook the rice > rice > ~rice
+Boil the pumpkin > pumpkin > pot medium: Cut the pumpkin into small cubes. Boil about 8 minutes, until soft. Drain.
+Steam the egg > eggs > pan low: Beat the eggs with the same amount of water and a pinch of salt. Add the pumpkin and pour into a small heatproof bowl. Stand it in a pan with 2 cm of simmering water, cover and steam about 13 minutes, until fully set in the middle. Serve with the rice.
+# plain-egg-potato-green-beans
+Boil the vegetables > potato, green_beans > pot medium: Boil the potatoes in chunks in salted water about 15 minutes, adding the beans for the last 8, until tender. Drain.
+Boil the eggs > eggs > pot medium: Boil the eggs for 10 minutes, until hard. Cool, peel and quarter them.
+Serve > > plate: Toss the vegetables with 1 tsp olive oil and serve with the eggs.
+# plain-turkey-meatballs-potato-carrot
+= eggs 0.5
+Start the vegetables > potato, carrot > pot medium: Cut the potato and carrot into small chunks. Simmer in lightly salted water to just cover about 8 minutes.
+Make the meatballs > turkey, eggs > board: Chop the turkey very finely, almost like mince. Mix with the beaten egg and a pinch of salt and roll small balls about 2 cm wide.
+Cook the meatballs > > pot low: Lower them into the pan and simmer about 12 minutes, until no pink is left inside and the vegetables are soft.
+# plain-chicken-thigh-veg-stew
+Prepare the chicken > chicken_thighs > board: Take the skin and bone off the chicken and cut it into small pieces.
+Simmer > potato, carrot, celery > pot low: Dice the potato, carrot and celery. Put everything in a pot with a pinch of salt and water to just cover. Simmer gently about 25 minutes, until the vegetables are soft and the chicken has no pink inside.
