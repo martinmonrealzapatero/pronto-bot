@@ -1,0 +1,198 @@
+# japanese-chicken-soboro-bowl
+= eggs 1, green_beans 60g
+Cook the rice > rice > ~rice
+Cook the turkey > turkey, ginger, soy_sauce, honey > pan medium: Chop the turkey very finely, almost like mince. Cook it with the ginger, soy sauce and honey about 7 minutes, stirring, until no pink is left and the liquid is gone. Put it on a plate.
+Scramble the egg > eggs > pan medium: Scramble the egg in 1 tsp oil about 2 minutes, until fully set.
+Boil the beans > green_beans > pot high: Boil the beans in salted water about 6 minutes, until tender. Drain and slice.
+Serve > > bowl: Lay the turkey, egg and beans in three stripes over the rice.
+# japanese-soba-veg-broth
+= soy_sauce 2 tbsp, eggs 1
+Make the broth > mushroom, soy_sauce, ginger > pot low: Slice the mushrooms. Simmer them with the soy sauce and ginger in 400 ml water per person about 8 minutes.
+Boil the eggs > eggs > pot medium: In another pot, boil the eggs for 10 minutes, until hard. Cool, peel and halve them.
+Cook the noodles > soba noodles > pot high: Boil the noodles about 5 minutes (check the packet, times vary). Drain and rinse with cold water.
+Finish > spinach, spring onions > pot low: Stir the spinach into the broth until it goes soft. Pour it over the noodles and top with the eggs and sliced spring onion.
+# japanese-miso-salmon-greens
+= cabbage 100g, carrot 0.5
+Cook the rice > rice > ~rice
+Coat the salmon > salmon, miso, honey > bowl: Mix the miso and honey and spread it over the salmon.
+@OA Bake > cabbage, carrot > oven 200/16: Put the shredded cabbage and thin slices of carrot in {dish} with 3 tbsp water. Lay the salmon on top and cover with foil. Cook {t}, until the salmon flakes easily with a fork.
+@H Steam > cabbage, carrot > pan low: Put the shredded cabbage and thin slices of carrot in a pan with 5 tbsp water. Lay the salmon on top, cover and cook about 12 minutes, until the salmon flakes easily with a fork.
+Serve > > plate: Serve with the rice.
+# japanese-curry-vegetables
+= potato 120g, apple 0.25, chicken_thighs 140g, curry powder 1 tsp
+Brown the chicken > chicken_thighs, onion, curry powder > pot medium: Take the meat off the bone and cut it into pieces. Brown it with the sliced onion in 1 tbsp oil about 6 minutes. Stir in the curry powder.
+Simmer > carrot, potato, apple, stock > pot low: Add the carrot and potato in chunks, the grated apple, the stock and 250 ml water per person. Simmer about 25 minutes, until the vegetables are soft, the sauce is thick and the chicken has no pink inside.
+Cook the rice > rice > ~rice Serve it with the curry.
+# japanese-tofu-steak-mushroom
+= tofu 180g
+Cook the rice > rice > ~rice
+Fry the tofu > tofu > pan medium: Cut the tofu into thick slices and dry them well. Fry in 1 tbsp oil about 4 minutes per side, until golden. Put them on a plate.
+Fry the mushrooms > mushroom, garlic, ginger > pan high: Slice the mushrooms and garlic. Fry them with the ginger about 5 minutes, until golden.
+Finish > spinach, soy_sauce > pan medium: Stir in the spinach and soy sauce until the leaves go soft. Spoon it over the tofu and rice.
+# japanese-hiyashi-noodle-salad
+= eggs 1, cherry_tomato 80g
+Cook the noodles > noodles > pot high: Boil the noodles about 4 minutes (check the packet, times vary). Drain and cool under cold water.
+Cook the egg > eggs > pan low: Beat the egg and cook it as a thin omelette in a lightly oiled pan about 3 minutes, until fully set. Roll it up and slice it.
+Cut the rest > ham, cucumber, cherry_tomato > board: Cut the ham and cucumber into thin strips and halve the tomatoes.
+Serve > soy_sauce, vinegar, sesame oil > bowl: Lay everything over the noodles. Mix the soy sauce, vinegar, sesame oil and 1 tbsp water and pour it over.
+# japanese-pork-ginger
+= cabbage 80g, honey 2 tsp, tomato 0.5
+Cook the rice > rice > ~rice
+Shred the cabbage > cabbage, tomato > board: Shred the cabbage as finely as you can and slice the tomato.
+Fry the pork > pork_loin, onion > pan high: Slice the pork and onion thinly. Fry them in 1 tbsp oil about 6 minutes, until the pork is cooked through with no pink.
+Make the sauce > ginger, soy_sauce, honey > pan medium: Add the ginger, soy sauce and honey and let it bubble 1 minute. Serve with the cabbage, tomato and rice.
+# korean-spicy-tofu-cabbage-soup
+= carrot 0.5, mushroom 60g
+Start the soup > garlic, gochujang > pot medium: Chop the garlic. Stir it with the gochujang in 1 tbsp oil for 1 minute.
+Simmer > cabbage, carrot, mushroom > pot low: Add the shredded cabbage, the sliced carrot and mushrooms, a pinch of salt and 400 ml water per person. Simmer about 12 minutes.
+Add the tofu > tofu, spring onions > pot low: Add the tofu in cubes for 4 minutes. Top with the sliced spring onion.
+# korean-beef-lettuce-wraps
+= carrot 0.5, cucumber 0.25
+Cook the rice > rice > ~rice
+Cut the vegetables > carrot, cucumber > board: Cut the carrot and cucumber into thin sticks.
+Fry the beef > beef_steak, soy_sauce > pan high: Slice the beef thinly. Fry it in 1 tsp hot oil about 4 minutes, until cooked through with no pink, adding the soy sauce at the end.
+Fill the leaves > salad_leaves, gochujang, sesame oil > board: Mix the gochujang and sesame oil. Fill the leaves with rice, beef, vegetables and a little of the sauce.
+# korean-courgette-pancakes
+= courgette 0.75, carrot 0.5, flour 40g, vinegar 1 tsp
+Prepare the vegetables > courgette, carrot > bowl: Grate the courgette and carrot. Mix with a pinch of salt, leave 5 minutes and squeeze out the water.
+Make the batter > eggs, flour, spring onions > bowl: Stir in the eggs, flour and sliced spring onion.
+Cook > > pan medium: Fry small rounds in 1 tbsp oil about 4 minutes per side, until golden and set all the way through.
+Serve > soy_sauce, vinegar > bowl: Mix the soy sauce and vinegar for dipping.
+# korean-tuna-rice-bowl
+= carrot 0.5, cucumber 0.25, salad_leaves 30g
+Cook the rice > rice > ~rice
+Cut the vegetables > carrot, cucumber, avocado > board: Cut the carrot and cucumber into thin strips and dice the avocado.
+Make the dressing > gochujang, sesame oil > bowl: Mix the gochujang, sesame oil and 1 tbsp water.
+Fill the bowl > tuna_tin, salad_leaves > bowl: Top the rice with the drained tuna, vegetables and leaves and pour over the dressing.
+# korean-potato-soy-braise
+= potato 250g, eggs 1, green_beans 70g, soy_sauce 1.5 tbsp, honey 2 tsp
+Boil the eggs > eggs > pot medium: Boil the eggs for 10 minutes, until hard. Cool them in cold water and peel.
+Fry the potatoes > potato > pan medium: Cut the potatoes into 2 cm cubes. Fry in 1 tbsp oil about 5 minutes.
+Simmer > soy_sauce, honey, garlic > pan low: Add the soy sauce, honey, chopped garlic and water to half cover. Simmer about 12 minutes.
+Finish > green_beans, sesame seeds > pan medium: Add the beans in short pieces and the eggs for 7 minutes, until the potatoes are soft and the sauce is sticky. Sprinkle with the sesame seeds.
+# thai-fish-green-beans-curry
+Cook the rice > rice > ~rice
+Fry the paste > yellow curry paste, coconut milk > pan medium: Stir the paste in 1 tsp oil for 1 minute, then pour in the coconut milk and 50 ml water per person.
+Simmer the vegetables > green_beans, bell_pepper > pan low: Add the beans in short pieces and the sliced pepper and simmer about 9 minutes, until just tender.
+Cook the fish > white_fish > pan low: Add the fish in big pieces and cook about 6 minutes, until it flakes easily with a fork. Serve with the rice.
+# thai-pork-meatball-cabbage-soup
+= pork_loin 120g, carrot 0.5
+Make the meatballs > pork_loin, garlic, soy_sauce > board: Chop the pork very finely, almost like mince. Mix with the crushed garlic and half the soy sauce and roll small balls about 2 cm wide.
+Start the soup > carrot > pot medium: Slice the carrot and simmer it in 450 ml water per person with the rest of the soy sauce about 5 minutes.
+Cook the meatballs > > pot low: Add the meatballs and simmer about 9 minutes, until cooked through with no pink.
+Finish > cabbage, glass noodles, coriander > pot low: Add the shredded cabbage and the noodles for 4 minutes (check the packet, times vary). Top with the coriander.
+# thai-style-apple-prawn-salad
+= carrot 0.5, cucumber 0.25
+Cook the prawns > prawns > pan high: Fry the prawns in 1 tsp oil about 4 minutes, until pink and firm all the way through.
+Cut the salad > apple, carrot, cucumber > board: Cut the apple, carrot and cucumber into thin sticks.
+Mix > lemon, fish sauce, chilli, peanuts > bowl: Mix the lemon juice, fish sauce and chilli. Toss with the salad and prawns and top with the chopped peanuts.
+# thai-chicken-aubergine-basil
+= basil 10 leaves, green_beans 70g
+Cook the rice > rice > ~rice
+Fry the chicken > chicken_thighs > pan high: Take the meat off the bone and cut it into strips. Fry in 1 tbsp hot oil about 7 minutes, until no pink is left inside. Put it on a plate.
+Fry the vegetables > aubergine, green_beans, garlic, chilli > pan medium: Fry the aubergine in 2 cm cubes in 1 tbsp oil about 8 minutes. Add the beans in short pieces, garlic, chilli and 3 tbsp water for 5 minutes, until tender.
+Finish > fish sauce, basil > pan medium: Return the chicken with the fish sauce for 1 minute, stir in the basil and serve with the rice.
+# thai-tofu-skewers-peanut
+= courgette 0.25, cucumber 0.25
+Cook the rice > rice > ~rice
+Make the skewers > tofu, bell_pepper, courgette > board: Dry the tofu and cut it, the pepper and courgette into 2 cm pieces. Thread them on short skewers and brush with half the soy sauce and 1 tsp oil.
+@H Cook the skewers > > pan medium: Fry about 11 minutes, turning, until golden.
+@OA Cook the skewers > > oven 220/16: Lay them on {tray}. Cook {t}, until golden.
+Make the sauce > peanut butter, soy_sauce > bowl: Stir the peanut butter with the rest of the soy sauce and 2 tbsp warm water until smooth.
+Serve > cucumber > plate: Serve with the rice and sliced cucumber.
+# vietnamese-fish-dill-tomato-soup
+= tomato 2, rice 60g
+Cook the rice > rice > ~rice
+Start the soup > tomato, fish sauce > pot medium: Cut the tomatoes into wedges and fry them in 1 tbsp oil about 3 minutes. Add the fish sauce and 400 ml water per person and simmer about 8 minutes.
+Cook the fish > celery, white_fish > pot low: Add the thinly sliced celery and the fish in big pieces. Cook about 6 minutes, until the fish flakes easily.
+Finish > lemon, dill > pot off: Stir in the lemon juice and dill and serve with the rice.
+# vietnamese-turkey-noodle-bowl
+= carrot 0.5, cucumber 0.25
+Make the patties > turkey, garlic > board: Chop the turkey very finely, almost like mince. Mix with the crushed garlic and a pinch of salt and shape small flat patties.
+Fry > > pan medium: Fry in 1 tbsp oil about 4 minutes per side, until golden with no pink inside.
+Cook the noodles > rice noodles > pot high: Cook the noodles about 4 minutes (check the packet, times vary). Drain and rinse with cold water.
+Serve > carrot, cucumber, salad_leaves, mint, lemon, fish sauce > bowl: Fill a bowl with the noodles, grated carrot, sliced cucumber, leaves, mint and patties. Mix the lemon juice, fish sauce and 2 tbsp water and pour it over.
+# vietnamese-steamed-egg-mushroom
+= mushroom 50g, carrot 0.25
+Cook the rice > rice > ~rice
+Mix > eggs, mushroom, carrot > bowl: Beat the eggs with the same amount of water and a pinch of salt. Stir in the very finely chopped mushrooms and grated carrot. Pour into a small heatproof dish.
+Steam > > pan low: Stand the dish in a pan with 2 cm of simmering water. Cover and steam about 15 minutes, until fully set in the middle.
+Serve > soy_sauce, spring onions > plate: Top with the soy sauce and sliced spring onion and serve with the rice.
+# vietnamese-beef-tomato-stew
+Brown the beef > beef_steak, onion > pot high: Cut the beef into 3 cm cubes and slice the onion. Brown them in 1 tbsp oil about 7 minutes.
+Add the flavour > tomato_paste, star anise, lemongrass, ginger > pot medium: Stir in the tomato paste, star anise, crushed lemongrass and ginger for 1 minute.
+Simmer > > pot low: Add a pinch of salt and water to just cover. Cover and simmer about 45 minutes.
+Add the carrot > carrot, bread > pot low: Add the carrot in chunks and cook about 25 minutes more, until the beef is tender with no pink inside. Serve with the bread.
+# chinese-chicken-celery-walnut
+= celery 2 sticks, walnuts 2 tbsp, carrot 0.5
+Cook the rice > rice > ~rice
+Fry the chicken > chicken_breast > pan high: Dice the chicken. Fry in 1 tbsp hot oil about 6 minutes, until golden with no pink inside. Put it on a plate.
+Fry the vegetables > celery, carrot, garlic > pan high: Slice the celery and carrot thinly and chop the garlic. Stir-fry about 5 minutes, until just tender.
+Finish > soy_sauce, walnuts > pan medium: Return the chicken with the soy sauce and walnuts for 1 minute. Serve on the rice.
+# chinese-sweetcorn-egg-drop-soup
+= chicken_breast 100g, eggs 1, carrot 0.5, spinach 40g
+Cook the chicken > chicken_breast, carrot, stock > pot low: Dice the chicken and carrot small. Simmer them with the stock in 400 ml water per person about 9 minutes, until the chicken is white all the way through.
+Add the vegetables > sweetcorn, spinach > pot low: Add the drained corn and the spinach for 2 minutes.
+Add the egg > eggs > pot low: Beat the egg and pour it in slowly while stirring. Cook about 1 minute, until the ribbons are fully set.
+# chinese-tofu-mince-mapo
+= minced_beef 80g, peas 50g, leek 0.25
+Cook the rice > rice > ~rice
+Brown the mince > minced_beef, leek, garlic, ginger > pan high: Chop the leek, garlic and ginger. Fry them with the mince in 1 tbsp oil about 7 minutes, until brown with no pink.
+Make the sauce > chilli bean paste, soy_sauce > pan medium: Stir in the chilli bean paste, soy sauce and 80 ml water per person.
+Add the tofu > tofu, peas > pan low: Add the tofu in cubes and the peas. Simmer about 5 minutes without stirring too much. Serve over the rice.
+# chinese-braised-aubergine-potato-pepper
+= tofu 100g, garlic 2 cloves
+Fry the potatoes > potato > pan medium: Slice the potatoes 4 mm thin. Fry in 1 tbsp oil about 10 minutes, turning, until golden and tender. Put them on a plate.
+Fry the vegetables > aubergine, bell_pepper, garlic > pan medium: Fry the aubergine in chunks in 1 tbsp oil about 8 minutes, until soft. Add the pepper in pieces and the chopped garlic for 3 minutes.
+Finish > tofu, soy_sauce > pan medium: Add the tofu in cubes, the potatoes, soy sauce and 4 tbsp water. Let it bubble about 3 minutes.
+# chinese-cabbage-turkey-dumplings
+= flour 80g, turkey 90g, cabbage 50g, carrot 0.25, vinegar 1 tsp
+Make the dough > flour > bowl: Mix the flour with 40 ml warm water per person and a pinch of salt. Knead about 5 minutes, until smooth. Cover and leave 15 minutes.
+Make the filling > turkey, cabbage, carrot, ginger, spring onions > board: Chop the turkey very finely, almost like mince. Mix with the very finely chopped cabbage, carrot, ginger and spring onion and a pinch of salt.
+Fill > > board: Roll small balls of dough into thin circles. Put a teaspoon of filling in each, fold and pinch the edges shut.
+Boil > > pot medium: Boil the dumplings about 8 minutes, until they float. Cut one open: no pink inside.
+Serve > soy_sauce, vinegar > bowl: Mix the soy sauce and vinegar for dipping.
+# chinese-smashed-cucumber-chicken
+= carrot 0.5, vinegar 2 tsp, garlic 0.5 clove
+Cook the chicken > chicken_breast > pot low: Cook the chicken in simmering salted water about 15 minutes, until white all the way through. Cool and pull it apart.
+Crush the cucumber > cucumber, carrot > board: Hit the cucumber lightly with the side of a knife until it cracks, then cut it into chunks. Grate the carrot.
+Make the sauce > tahini, soy_sauce, vinegar, garlic > bowl: Stir the tahini with the soy sauce, vinegar, crushed garlic and 1 tbsp water until smooth.
+Mix > chilli oil > bowl: Toss everything together and add the chilli oil.
+# indian-chickpea-flour-pancakes-spinach
+= spinach 50g, onion 0.25, tomato 0.5
+Make the batter > chickpea flour, cumin > bowl: Whisk the chickpea flour with 110 ml water per person, the cumin and a pinch of salt until smooth. Leave 5 minutes.
+Add the vegetables > spinach, onion, tomato, chilli > bowl: Chop the spinach, onion and tomato finely and stir them in with the chilli.
+Cook > > pan medium: Fry thin pancakes in 1 tbsp oil about 3 minutes per side, until golden and set.
+Serve > yogurt > plate: Serve with the yogurt.
+# indian-cauliflower-pea-keema
+= turkey 110g, peas 60g
+Cook the rice > rice > ~rice
+Fry the onion > onion, ginger, garam masala > pan medium: Chop the onion and ginger. Fry them in 1 tbsp oil about 6 minutes and stir in the garam masala.
+Brown the turkey > turkey > pan medium: Chop the turkey very finely, almost like mince. Fry it about 5 minutes, until no pink is left.
+Cook covered > tomato, cauliflower > pan low: Add the chopped tomato, the cauliflower in tiny florets, a pinch of salt and 60 ml water per person. Cover and cook about 12 minutes, until tender.
+Finish > peas > pan low: Stir in the peas for 3 minutes. Serve with the rice.
+# indian-sambar-veg-lentils
+= lentils 60g, aubergine 0.25, carrot 0.5, green_beans 50g
+Cook the lentils > lentils > pot low: Rinse the lentils. Simmer them in 350 ml water per person about 15 minutes (check the packet, times vary), until soft.
+Add the vegetables > carrot, green_beans, aubergine, tomato, curry powder > pot low: Add the carrot, beans, aubergine and tomato in small pieces with the curry powder and a pinch of salt. Cook about 16 minutes, until tender.
+Cook the rice > rice > ~rice
+Finish > tamarind, mustard seeds > pot low: Stir in the tamarind. Heat the mustard seeds in 1 tsp oil until they pop, pour them over and serve with the rice.
+# indian-tandoori-fish-tray
+= yogurt 60g
+Coat > yogurt, tandoori spice, lemon, white_fish, bell_pepper, onion > bowl: Mix the yogurt with the spice, lemon juice and a pinch of salt. Slice the pepper and onion and coat them and the fish.
+@OA Bake > > oven 220/17: Spread on {tray}. Cook {t}, until the fish flakes easily with a fork.
+@H Cook the vegetables > > pan high: Fry the pepper and onion in 1 tbsp oil about 7 minutes, until soft and browned. Push them to one side.
+@H Cook the fish > > pan medium: Fry the fish in the same pan about 4 minutes per side, until it flakes easily with a fork.
+Serve > flatbread > ~flat Serve it with the fish.
+# indonesian-tempeh-green-bean-sambal
+= carrot 0.5, honey 2 tsp
+Cook the rice > rice > ~rice
+Fry the tempeh > tempeh > pan medium: Cut the tempeh into thin strips. Fry in 2 tbsp oil about 6 minutes, turning, until brown. Put it on a plate.
+Fry the vegetables > green_beans, carrot, garlic, chilli > pan high: Slice the beans and carrot thinly and chop the garlic. Stir-fry them with the chilli and 2 tbsp water about 6 minutes, until just tender.
+Finish > soy_sauce, honey > pan medium: Return the tempeh with the soy sauce and honey for 1 minute, until sticky. Serve on the rice.
+# filipino-ginger-fish-greens
+= spinach 70g
+Cook the rice > rice > ~rice
+Start the broth > onion, tomato, ginger > pan medium: Slice the onion, tomato and ginger. Simmer them in 150 ml water per person about 6 minutes.
+Cook the fish > white_fish, fish sauce > pan low: Add the fish and fish sauce, cover and cook about 8 minutes, until it flakes easily with a fork.
+Add the spinach > spinach > pan low: Add the spinach for 1 minute, until it goes soft. Serve with the rice.
