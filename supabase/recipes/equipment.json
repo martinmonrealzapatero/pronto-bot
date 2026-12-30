@@ -4439,5 +4439,124 @@
 [
 "hob"
 ]
+],
+"onion-pasta-scramble": [
+[
+"hob"
 ]
+],
+"broccoli-potato-cheddar-gratin": [
+[
+"oven",
+"air_fryer"
+],
+[
+"hob",
+"microwave"
+]
+],
+"carrot-apple-soup": [
+[
+"hob"
+]
+],
+"apple-brie-potato-pan": [
+[
+"hob"
+]
+],
+"hummus-pepper-carrot-wrap": [
+[
+"hob",
+"oven",
+"air_fryer",
+"microwave"
+]
+],
+"mushroom-tofu-cabbage-stirfry": [
+[
+"hob"
+]
+],
+"pepper-chickpea-curry-pan": [
+[
+"hob"
+]
+],
+"salmon-asparagus-lemon-plate": [
+[
+"hob"
+]
+],
+"asparagus-risotto-lemon": [
+[
+"hob"
+]
+],
+"cherry-tomato-potato-stew": [
+[
+"hob"
+]
+],
+"fennel-orange-leek-roast": [
+[
+"oven",
+"air_fryer"
+]
+],
+"egg-sweetcorn-cheddar-cup": [
+[
+"hob",
+"microwave"
+]
+],
+"broccoli-tomato-eggs-air-fryer": [
+[
+"oven",
+"air_fryer"
+]
+],
+"sausage-cherry-tomato-plate": [
+[
+"oven",
+"air_fryer"
+]
+],
+"sausage-sandwich-cheddar": [
+[
+"oven",
+"air_fryer"
+]
+],
+"sweetcorn-tuna-rice-bowl": [
+[
+"hob"
+]
+],
+"tuna-tomato-bean-rice": [
+[
+"hob"
+]
+],
+"chicken-tomato-couscous-lemon": [
+[
+"hob"
+]
+],
+"apple-carrot-egg-salad": [
+[
+"hob"
+]
+],
+"apple-potato-pan-roesti": [
+[
+"hob"
+]
+],
+"tomato-broccoli-soup-crushed": [
+[
+"hob"
+]
+],
+"avocado-tomato-salad-garlic": []
 }

@@ -317,6 +317,8 @@ export async function processReceipt(
   // A rebuy: how long the last pack lasted, and a nearly finished one leaves the list.
   const newIds = (await sql`select id from items where receipt_id = ${receiptId}`).map((r) => r.id as string);
   await rebought(p.id, newIds).catch((e) => logError("rebuy", e));
+  // New shopping: last night's list no longer counts, the next dishes are worked out from scratch (night.ts).
+  await sql`delete from prepared_dishes where participant_id = ${p.id}`.catch((e) => logError("night list", e));
   await logEvent(p.id, "extraction_done", { lines: x.lines.length });
   await logEvent(p.id, saved.totalOk ? "total_check_pass" : "total_check_fail");
   if (opts.replaces) await sql`delete from receipts where id = ${opts.replaces}`;

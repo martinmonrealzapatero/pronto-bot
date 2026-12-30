@@ -36,6 +36,8 @@ GRILL_PLUS_HOB = set(L("indonesian-chicken-satay prawn-mushroom-skewers-rice vie
 
 def needs(r):
     i, t = r["id"], " ".join(r["steps"]).lower()
+    # Dishes from the night run say it themselves (tools/night/night.py): "OA H" = an oven or air fryer, and a stovetop.
+    if r.get("tools"): return [[{"O": O, "A": A, "H": H, "M": M, "B": B}[c] for c in g] for g in r["tools"].split()]
     if i in OVEN: n = [[O]]
     elif i in OVEN_AF: n = [[O, A]]
     elif i in ANY: n = [[O, A, H]]
@@ -68,7 +70,7 @@ if __name__ == "__main__":
     assert len(named) == len(set(named)), [k for k, c in collections.Counter(named).items() if c > 1]
     for s in (named, ALSO_HOB, WATER, BLENDER, GRILL_PLUS_HOB): assert not set(s) - ids, set(s) - ids
     ov = {r["id"] for r in R if r["technique"] == "oven" or re.search(r"\b(oven|roast|bake|baked|tray|gratin)\b", " ".join(r["steps"]), re.I)}
-    print("Mentions an oven but not judged by hand:", sorted(ov - set(named)))
+    print("Mentions an oven but not judged by hand:", sorted(ov - set(named) - {r["id"] for r in R if r.get("tools")}))
     print("Judged but no oven in it:", sorted(set(named) - ov))
     out = {r["id"]: needs(r) for r in R}
     json.dump(out, open(HERE + "/equipment.json", "w"), indent=0)

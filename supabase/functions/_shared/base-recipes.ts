@@ -39,7 +39,7 @@ export type StandIn = { key: string; index: number; by: string };
 export type BasePick = { recipe: BaseRecipe; have: { key: string; index: number }[]; standIns: StandIn[]; missing: string[]; score: number };
 
 // Foods a recipe uses in small amounts: not counted as missing (the model leaves them out if absent).
-const BASICS = new Set([
+export const BASICS = new Set([
   "garlic", "onion", "lemon", "basil", "parsley", "butter", "stock", "flour", "sugar", "soy_sauce", "mayonnaise",
   "mustard", "honey", "tomato_paste", "vinegar", "white_wine", "breadcrumbs",
 ]);

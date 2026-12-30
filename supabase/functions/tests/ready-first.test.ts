@@ -1,0 +1,58 @@
+// Finished dishes first, and the night run (Martin, 30 Dec 2026).
+import { assertEquals } from "jsr:@std/assert";
+import { fitsWish, usable, type Wish } from "../_shared/wish.ts";
+import { freePhotos, ideaOk, keepDish, readIdea, sameFoods, toWrite } from "../_shared/night.ts";
+
+const none: Wish = { cuisines: [], kinds: [], moods: [], foods: [], without: [], max_minutes: 0, name: "", all: true };
+const dish = (x: Record<string, unknown> = {}) => ({ id: "a", title: "Chicken and pepper curry", cuisine: "indian", kind: "curry", minutes: 25, moods: ["warm", "spicy"], foods: ["chicken_breast", "bell_pepper", "rice"], extras: ["coconut milk"], allergens: [], steps: [], ...x }) as any;
+
+Deno.test("a typed request becomes filters; what they can't hold goes to the main model", () => {
+  assertEquals(usable({ ...none, all: false, foods: ["chicken"] }), false);
+  assertEquals(usable(none), false);
+  assertEquals(usable({ ...none, kinds: ["curry"] }), true);
+  assertEquals(usable(null), false);
+});
+Deno.test("filters: foods, foods refused, time, kind, mood, name", () => {
+  assertEquals(fitsWish(dish(), { ...none, foods: ["chicken", "peppers"] }), true);
+  assertEquals(fitsWish(dish(), { ...none, foods: ["salmon"] }), false);
+  assertEquals(fitsWish(dish(), { ...none, without: ["rice"] }), false);
+  assertEquals(fitsWish(dish(), { ...none, without: ["coconut"] }), false);
+  assertEquals(fitsWish(dish(), { ...none, max_minutes: 20 }), false);
+  assertEquals(fitsWish(dish(), { ...none, kinds: ["soup"] }), false);
+  assertEquals(fitsWish(dish(), { ...none, moods: ["spicy"] }), true);
+  assertEquals(fitsWish(dish(), { ...none, moods: ["quick"] }), false);
+  assertEquals(fitsWish(dish({ title: "Spaghetti alla carbonara" }), { ...none, name: "carbonara" }), true);
+  assertEquals(fitsWish(dish(), { ...none, name: "carbonara" }), false);
+});
+Deno.test("how many dishes Claude writes: never more than the kitchen has foods for", () => {
+  assertEquals(toWrite({ quick: 3, light: 3, anything: 4 }, 3), { quick: 1, light: 1, anything: 1 });
+  assertEquals(toWrite({ quick: 0, light: 1, anything: 2 }, 12), { quick: 0, light: 1, anything: 2 });
+  assertEquals(toWrite({ quick: 3, light: 3, anything: 4 }, 40), { quick: 3, light: 3, anything: 4 });
+});
+Deno.test("the same dish is not written twice", () => {
+  assertEquals(sameFoods({ kind: "omelette", foods: ["eggs", "leek"] }, { kind: "omelette", foods: ["leek", "eggs", "onion"] }), true);
+  assertEquals(sameFoods({ kind: "wrap", foods: ["tuna_tin", "cucumber", "flatbread"] }, { kind: "wrap", foods: ["chicken_breast", "cucumber", "flatbread"] }), false);
+  assertEquals(sameFoods({ kind: "soup", foods: ["leek"] }, { kind: "stew", foods: ["leek"] }), false);
+});
+Deno.test("free photos: only with foods they have, never one a dish already uses", () => {
+  const l = freePhotos(new Set(["potato", "sausage", "eggs"]), new Set(), new Set(["sausage"]));
+  assertEquals(l.length > 0 && l.every((p) => p.see.every((f) => ["potato", "sausage", "eggs"].includes(f))), true);
+  assertEquals(freePhotos(new Set(["potato", "sausage", "eggs"]), new Set(l.map((p) => p.key)), new Set()).some((p) => l.some((x) => x.key === p.key)), false);
+});
+Deno.test("an idea is only written for foods at home, and never with a food they avoid", () => {
+  const x = readIdea("leek-tofu-pan | Tofu with leeks | quick | stir_fry | chinese | 15 | tofu leek garlic | ginger |")!;
+  assertEquals([x.veg, x.protein, x.carb, x.extras], [1, "plant", "none", ["ginger"]]);
+  const k = { tools: ["hob"], servings: 1, isOut: (t: string) => /peanut/.test(t) };
+  assertEquals(ideaOk(x, new Set(["tofu", "leek"]), k), true);
+  assertEquals(ideaOk(x, new Set(["tofu"]), k), false);
+  assertEquals(ideaOk({ ...x, extras: ["peanuts"] }, new Set(["tofu", "leek"]), k), false);
+  assertEquals(readIdea("no foods"), null);
+});
+Deno.test("a dish the AI made is kept without the person: no reason, no ids, no request", () => {
+  const names = new Map([["i1", { name: "Salmon fillet", food_group: "raw_meat" }], ["i2", { name: "Leek", food_group: "fruit_veg_hardy" }]]);
+  const o = { title: "Salmon with leeks", kind: "fish_plate", cuisine: "french", minutes: 20, item_ids: ["i1", "i2"], reason: "Because you said you feel tired", note: "x", asked: true, recipe: { ingredients: [{ name: "Salmon", amount: "300 g" }], steps: ["Cook."], doneness: "Flakes." }, recipe_servings: 2 };
+  const d = keepDish(o, names, { servings: 2, tapped_option: 1, outcome: "cooked" }, 0, new Map());
+  assertEquals(Object.keys(d!).sort(), ["cooked", "cuisine", "foods", "keys", "kind", "minutes", "people", "recipe", "title"]);
+  assertEquals([d!.cooked, d!.people, d!.keys], [true, 2, ["salmon", "leek"]]);
+  assertEquals(keepDish({ ...o, base: "b" }, names, { servings: 2, tapped_option: null, outcome: null }, 0, new Map([["b", "Salmon with leeks"]])), null);
+});

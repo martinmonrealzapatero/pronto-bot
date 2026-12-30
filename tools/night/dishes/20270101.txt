@@ -1,0 +1,72 @@
+// Night of 31 December (the 10 made-up test kitchens), then two dishes the AI made that day
+## hummus-pepper-carrot-wrap | Hummus wrap with pepper and carrot | middle_eastern | wrap | pan | 10 | quick light fresh crunchy | flatbread hummus bell_pepper carrot |  | easy | HOAM | look: a flatbread wrap cut in half, filled with thick hummus, strips of red pepper and grated carrot
+Prepare > bell_pepper, carrot > board: Cut the pepper into thin strips and grate the carrot.
+Warm the bread > flatbread > ~flat
+Fill > hummus > board: Spread the hummus over the flatbread, add the vegetables and roll it up.
+## mushroom-tofu-cabbage-stirfry | Tofu, mushroom and cabbage stir-fry | chinese | stir_fry | pan | 18 | quick light warm | tofu mushroom cabbage garlic | ginger | easy | H | look: golden tofu cubes with browned mushroom slices and glossy strips of cabbage on a plate
+Brown the tofu > tofu > pan high: Pat the tofu dry and cut it into 2 cm cubes. Fry in 1 tbsp oil about 6 minutes, until golden. Lift it out.
+Fry the vegetables > mushroom, cabbage > pan high: Slice the mushrooms and cabbage. Fry in 1 tbsp oil with a pinch of salt about 7 minutes, until browned and just soft.
+Finish > garlic, ginger > pan medium: Add the chopped garlic, the ginger and the tofu for 1 minute.
+## pepper-chickpea-curry-pan | Pepper and chickpea curry | indian | curry | simmer | 20 | quick warm spicy | bell_pepper chickpeas passata onion | curry powder | easy | H | need_curry_bell_pepper_chickpeas
+Fry the base > onion, bell_pepper > pan medium: Slice the onion and pepper. Fry in 1 tbsp oil with a pinch of salt about 7 minutes, until soft.
+Add the spice > curry powder > pan medium: Stir in the curry powder for 1 minute.
+Simmer > chickpeas, passata > pan low: Add the drained chickpeas, the passata and 60 ml water per person. Cook about 8 minutes, until thick.
+## salmon-asparagus-lemon-plate | Salmon with asparagus and lemon | french | fish_plate | pan | 20 | quick light fresh | salmon asparagus lemon |  | easy | H | need_plate_asparagus_salmon
+Cook the asparagus > asparagus > pan medium: Snap off the hard ends. Cook in 1 tsp oil with 3 tbsp water and a pinch of salt in a covered pan about 6 minutes, until tender. Lift it out.
+Cook the salmon > salmon > pan medium: Cook the salmon in 1 tsp oil with a pinch of salt about 4 minutes per side, until it flakes easily with a fork.
+Finish > lemon > pan off: Put the asparagus next to it and squeeze over the lemon.
+## asparagus-risotto-lemon | Asparagus risotto with lemon | italian | risotto | simmer | 35 | warm comfort creamy | rice asparagus onion lemon |  | easy | H | need_risotto_asparagus_rice
+Prepare > asparagus > board: Snap off the hard ends and cut the asparagus into short pieces.
+Fry the base > onion, rice > pot medium: Chop the onion and fry it in 1 tbsp oil about 5 minutes. Stir in the rice for 1 minute.
+Cook the risotto > > pot low: Add 350 ml hot water per person with a pinch of salt, a ladle at a time, stirring often, about 18 minutes, until the rice is soft and creamy.
+Add asparagus and lemon > asparagus, lemon > pot low: Stir in the asparagus for the last 8 minutes of that time. Finish with the lemon juice.
+## cherry-tomato-potato-stew | Potato and cherry tomato stew with olives | greek | stew | simmer | 35 | light warm comfort | potato cherry_tomato olives garlic |  | easy | H | look: a bowl of soft potato chunks in a light sauce of burst cherry tomatoes, with a few black olives
+Start the sauce > garlic, cherry_tomato > pan medium: Fry the sliced garlic in 1.5 tbsp oil for 1 minute. Add the halved tomatoes and a pinch of salt and cook about 5 minutes, until they burst.
+Simmer > potato, olives > pan low: Add the potatoes in 2 cm chunks, the olives and 150 ml water per person. Cover and cook about 22 minutes, until a knife slides in easily.
+## fennel-orange-leek-roast | Roast fennel and leek with orange | spanish | tray_bake | oven | 35 | light warm zesty | fennel leek orange olives |  | easy | OA | look: roasted fennel wedges and leek pieces, brown at the edges, with orange slices and olives
+Prepare > fennel, leek, olives > tray: Cut the fennel into thin wedges and the washed leek into 3 cm pieces. Toss with the olives, 1 tbsp oil and a pinch of salt on {tray}.
+Roast > > oven 200/22: Roast {t}, until soft and brown at the edges.
+Finish > orange > board: Peel and slice the orange and lay it on top.
+## egg-sweetcorn-cheddar-cup | Sweetcorn and cheddar egg pots | american | eggs | pan | 12 | quick warm comfort | eggs sweetcorn hard_cheese |  | easy | HM | look: a small white pot of firm baked egg with yellow sweetcorn and melted cheddar on top
+= sweetcorn 50g
+@M Mix > eggs, sweetcorn, hard_cheese > bowl: Beat the eggs in a large mug or bowl with a pinch of salt. Stir in the drained sweetcorn and the grated cheddar.
+@M Cook > > microwave high: Cook at full power for 1 minute, stir, then cook in turns of 30 seconds, about 2 minutes in all, until set all the way through. Leave for 1 minute.
+@H Warm the sweetcorn > sweetcorn > pan medium: Fry the drained sweetcorn in 1 tsp oil about 2 minutes.
+@H Cook the eggs > eggs, hard_cheese > pan low: Add the beaten eggs and a pinch of salt. Cover and cook about 5 minutes, until set all the way through. Scatter over the cheddar.
+## broccoli-tomato-eggs-air-fryer | Eggs baked with broccoli and cherry tomatoes | british | eggs | oven | 25 | light warm | eggs broccoli cherry_tomato |  | easy | OA | need_eggs_sauce_broccoli_eggs_tomato
+Roast the vegetables > broccoli, cherry_tomato > oven 200/12: Cut the broccoli into very small florets and halve the tomatoes. Toss with 1 tbsp oil and a pinch of salt in {dish} and cook {t}, until soft.
+Add the eggs > eggs > oven 180/10: Beat the eggs, pour them over the vegetables and cook {t}, until set all the way through.
+## sausage-cherry-tomato-plate | Sausages with blistered cherry tomatoes | british | meat_plate | oven | 20 | quick warm comfort | sausage cherry_tomato garlic |  | easy | OA | need_plate_sausage_tomato
+Cook the sausages > sausage > oven 200/18: Lay the sausages on {tray} and cook {t}, until browned with no pink inside.
+Add the tomatoes > cherry_tomato, garlic > tray: For the last 6 minutes, add the tomatoes and the sliced garlic, turned in 1 tsp oil.
+## sausage-sandwich-cheddar | Hot sausage sandwich | british | sandwich | oven | 20 | quick warm comfort | sausage bread |  | easy | OA | need_sandwich_bread_sausage
+Cook the sausages > sausage > oven 200/18: Lay the sausages on {tray} and cook {t}, until browned with no pink inside.
+Toast the bread > bread > ~toast
+Fill > > board: Halve the sausages lengthways and close them in the bread.
+## sweetcorn-tuna-rice-bowl | Tuna and sweetcorn rice bowl | mexican | bowl | pan | 18 | quick light warm | rice sweetcorn tuna_tin |  | easy | H | need_bowl_rice_sweetcorn_tuna_tin
+Cook the rice > rice > ~rice
+Warm the sweetcorn > sweetcorn > pan medium: Fry the drained sweetcorn in 1 tsp oil about 4 minutes, until golden in places.
+Fill the bowl > tuna_tin > bowl: Put the drained tuna and the sweetcorn on the rice, with 1 tsp olive oil and pepper.
+## tuna-tomato-bean-rice | Tomato rice with tuna and beans | mexican | rice | pan | 20 | quick warm hearty | rice tuna_tin beans passata onion |  | easy | H | look: a shallow bowl of red tomato rice with beans and flakes of tinned tuna
+Cook the rice > rice > ~rice
+Make the sauce > onion, passata > pan medium: Slice the onion and fry it in 1 tbsp oil about 5 minutes. Add the passata and a pinch of salt and bubble about 4 minutes.
+Mix > beans, tuna_tin > pan low: Stir in the drained beans, the rice and the drained tuna for 2 minutes, until hot.
+## chicken-tomato-couscous-lemon | Lemon chicken with tomato couscous | middle_eastern | bowl | pan | 30 | warm fresh zesty | chicken_thighs couscous tomato lemon | cumin | easy | H | look: browned pieces of chicken thigh on couscous mixed with diced fresh tomato, a lemon wedge
+Cook the chicken > chicken_thighs, cumin > pan medium: Cut the chicken into 3 cm pieces. Fry with the cumin and a pinch of salt in 1 tbsp oil about 14 minutes, turning, until there is no pink inside.
+Soak the couscous > couscous > ~couscous
+Mix > tomato, lemon > bowl: Stir the diced tomato, half the lemon juice and 1 tsp olive oil into the couscous. Lay the chicken on top and squeeze over the rest.
+## apple-carrot-egg-salad | Carrot, apple and egg salad | german | salad | boil | 15 | quick light fresh crunchy | carrot apple eggs |  | easy | H | look: a bowl of grated carrot and thin apple slices with quarters of hard-boiled egg
+Boil the eggs > eggs > pot medium: Boil the eggs for 10 minutes, until hard. Cool them in cold water and peel.
+Prepare > carrot, apple > board: Grate the carrot and slice the apple thinly.
+Mix > > bowl: Toss with 1 tbsp olive oil and a pinch of salt. Lay the quartered eggs on top.
+## apple-potato-pan-roesti | Potato and apple pan | german | tray_bake | pan | 28 | warm comfort hearty | potato apple onion |  | easy | H | look: golden pan-fried potato slices with soft browned apple wedges and onion
+Fry the potatoes > potato > pan medium: Cut the potatoes into 1 cm cubes. Fry in 1.5 tbsp oil with a pinch of salt in a covered pan about 15 minutes, stirring now and then, until tender and golden.
+Add apple and onion > apple, onion > pan medium: Add the sliced onion and the apple in wedges. Cook without a lid about 8 minutes, until soft and brown.
+## tomato-broccoli-soup-crushed | Tomato and broccoli soup | italian | soup | simmer | 20 | quick light warm | tomato broccoli onion |  | easy | H | look: a bowl of red tomato soup with small soft broccoli florets in it
+= tomato 2, broccoli 120g
+Fry the base > onion, tomato > pot medium: Chop the onion and tomatoes. Fry in 1 tbsp oil with a pinch of salt about 6 minutes.
+Simmer > broccoli > pot low: Add the broccoli in small florets and 250 ml water per person. Cook about 10 minutes, until soft. Crush a little with a fork.
+## avocado-tomato-salad-garlic | Avocado and tomato salad | mexican | salad | no_cook | 8 | quick light fresh | avocado tomato lemon |  | easy | - | look: a bowl of avocado cubes and tomato wedges, a lemon wedge on the side
+= avocado 1, tomato 2
+Prepare > avocado, tomato > board: Cut the avocado and tomatoes into pieces.
+Mix > lemon > bowl: Toss gently with the lemon juice, 1 tbsp olive oil and a pinch of salt.

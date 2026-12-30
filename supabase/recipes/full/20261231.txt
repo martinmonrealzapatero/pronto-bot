@@ -1,0 +1,20 @@
+# onion-pasta-scramble
+= dry_pasta 60g
+Cook the pasta > dry_pasta > ~pasta
+Soften the onion > onion > pan medium: Slice the onion thinly. Fry in 1 tbsp oil with a pinch of salt about 6 minutes, until golden.
+Add the eggs > eggs > pan low: Stir in the drained pasta. Pour in the beaten eggs and stir gently about 3 minutes, until set all the way through.
+# broccoli-potato-cheddar-gratin
+= potato 180g, hard_cheese 50g
+@H Boil the vegetables > potato, broccoli > pot medium: Cut the potato into 1.5 cm cubes and the broccoli into small florets. Boil the potato in salted water about 6 minutes, add the broccoli and cook 4 minutes more, until a knife slides in easily. Drain well.
+@M Soften the vegetables > potato, broccoli > microwave high: Cut the potato into 1.5 cm cubes and the broccoli into small florets. Put them in a bowl with 3 tbsp water and a pinch of salt, cover with a plate and cook about 7 minutes at full power, until a knife slides in easily. Drain well.
+Brown with the cheese > hard_cheese > oven 210/12: Put the vegetables in {dish}, scatter over the grated cheddar and bake {t}, until golden and bubbling.
+# carrot-apple-soup
+= carrot 2, apple 0.5
+Fry the onion > onion > pot medium: Chop the onion. Fry in 1 tbsp oil with a pinch of salt about 5 minutes, until soft.
+Simmer > carrot, apple > pot low: Add the carrots in thin slices, the apple in small pieces and 350 ml water per person. Cover and cook about 20 minutes, until the carrots are very soft.
+Crush it > > pot off: Crush with a fork or blend, and add pepper.
+# apple-brie-potato-pan
+= apple 0.5
+Fry the potatoes > potato > pan medium: Cut the potatoes into 1 cm cubes. Fry in 1.5 tbsp oil with a pinch of salt in a covered pan about 15 minutes, stirring now and then, until tender and golden.
+Add leek and apple > leek, apple > pan medium: Add the washed leek in thin rings and the apple in slices. Cook without a lid about 7 minutes, until soft.
+Melt the brie > brie > pan low: Lay the sliced brie on top, cover and leave about 2 minutes, until melted.

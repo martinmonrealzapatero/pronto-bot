@@ -1,0 +1,157 @@
+{
+ "recipes": [
+  {
+   "id": "onion-pasta-scramble",
+   "title": "Scrambled eggs with pasta and onion",
+   "cuisine": "italian",
+   "region": "Everyday",
+   "kind": "eggs",
+   "minutes": 18,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "light",
+    "quick",
+    "warm"
+   ],
+   "foods": [
+    "eggs",
+    "dry_pasta",
+    "onion"
+   ],
+   "extras": [],
+   "swaps": [],
+   "diets": [
+    "vegetarian",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "eggs",
+    "gluten"
+   ],
+   "steps": [
+    "Cook the pasta. Bring a pot of salted water to a full boil and cook the pasta about 10 minutes (check the packet, times vary). Keep about 100 ml of the cooking water, then drain.",
+    "Soften the onion. Slice the onion thinly. Fry in 1 tbsp oil with a pinch of salt about 6 minutes, until golden.",
+    "Add the eggs. Stir in the drained pasta. Pour in the beaten eggs and stir gently about 3 minutes, until set all the way through.",
+    "Check that it is cooked through. The egg whites and yolks are fully set."
+   ],
+   "photo_key": "need_scramble_eggs_pasta",
+   "tools": "H"
+  },
+  {
+   "id": "broccoli-potato-cheddar-gratin",
+   "title": "Broccoli, potato and cheddar gratin",
+   "cuisine": "british",
+   "region": "Everyday",
+   "kind": "gratin",
+   "minutes": 25,
+   "difficulty": "easy",
+   "technique": "oven",
+   "moods": [
+    "comfort",
+    "warm",
+    "creamy"
+   ],
+   "foods": [
+    "broccoli",
+    "potato",
+    "hard_cheese"
+   ],
+   "extras": [],
+   "swaps": [],
+   "diets": [
+    "vegetarian",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "milk"
+   ],
+   "steps": [
+    "Boil the vegetables. Heat the oven to 210°C. Cut the potato into 1.5 cm cubes and the broccoli into small florets. Boil the potato in salted water about 6 minutes, add the broccoli and cook 4 minutes more, until a knife slides in easily. Drain well.",
+    "Brown with the cheese. Put the vegetables in an oven dish, scatter over the grated cheddar and bake in the oven at 210°C about 12 minutes, until golden and bubbling."
+   ],
+   "photo_key": "need_gratin_broccoli_hard_cheese_potato",
+   "tools": "OA HM"
+  },
+  {
+   "id": "carrot-apple-soup",
+   "title": "Carrot and apple soup",
+   "cuisine": "british",
+   "region": "Everyday",
+   "kind": "soup",
+   "minutes": 28,
+   "difficulty": "easy",
+   "technique": "simmer",
+   "moods": [
+    "light",
+    "warm",
+    "fresh"
+   ],
+   "foods": [
+    "carrot",
+    "apple",
+    "onion"
+   ],
+   "extras": [],
+   "swaps": [],
+   "diets": [
+    "vegetarian",
+    "vegan",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [],
+   "steps": [
+    "Fry the onion. Chop the onion. Fry in 1 tbsp oil with a pinch of salt about 5 minutes, until soft.",
+    "Simmer. Add the carrots in thin slices, the apple in small pieces and 350 ml water per person. Cover and cook about 20 minutes, until the carrots are very soft.",
+    "Crush it. Crush with a fork or blend, and add pepper."
+   ],
+   "photo_key": "need_dish_carrot_apple_soup",
+   "tools": "H"
+  },
+  {
+   "id": "apple-brie-potato-pan",
+   "title": "Potatoes with melted brie, apple and leek",
+   "cuisine": "british",
+   "region": "Everyday",
+   "kind": "gratin",
+   "minutes": 30,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "comfort",
+    "warm",
+    "hearty"
+   ],
+   "foods": [
+    "potato",
+    "brie",
+    "apple",
+    "leek"
+   ],
+   "extras": [],
+   "swaps": [],
+   "diets": [
+    "vegetarian",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "milk"
+   ],
+   "steps": [
+    "Fry the potatoes. Cut the potatoes into 1 cm cubes. Fry in 1.5 tbsp oil with a pinch of salt in a covered pan about 15 minutes, stirring now and then, until tender and golden.",
+    "Add leek and apple. Add the washed leek in thin rings and the apple in slices. Cook without a lid about 7 minutes, until soft.",
+    "Melt the brie. Lay the sliced brie on top, cover and leave about 2 minutes, until melted."
+   ],
+   "photo_key": "need_dish_apple_brie_potato_pan",
+   "tools": "H"
+  }
+ ]
+}

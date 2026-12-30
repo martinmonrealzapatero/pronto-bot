@@ -28,6 +28,7 @@ import { feedbackDigest, fixRunSummary } from "../_shared/report.ts";
 import { announceEmail, emailOn, emailRecipients, weeklyEmail } from "../_shared/weekly-email.ts";
 import { cleanSentCopies } from "../_shared/mail-cleanup.ts";
 import { streakWarning } from "../_shared/streak-warning.ts";
+import { prepareNight } from "../_shared/night.ts";
 
 const OWNER_ID = Deno.env.get("OWNER_TELEGRAM_ID") ?? "";
 
@@ -48,7 +49,7 @@ export async function runJobs(only: string | null = null) {
   const done = {
     nudged: 0, expired: 0, fileRefsCleared: 0, retried: 0, ideasSent: 0, assumedCooked: 0,
     silenceChecks: 0, streakWarnings: 0, weekliesSent: 0, emptyListNudges: 0, feedbackReplies: 0, emailsSent: 0, mailCopiesDeleted: 0,
-    kitchenSnapshots: 0,
+    kitchenSnapshots: 0, nightLists: 0,
   };
   try {
     // While Pronto is paused, nothing goes out to participants; deletions
@@ -238,6 +239,9 @@ export async function runJobs(only: string | null = null) {
       // In the app this waits in the feed without a notification of its own.
       await each("lunch check", () => withoutPush(() => lunchCheck(p)));
     }
+
+    // From 22:30: tomorrow's dishes for everyone, from the cookbook (night.ts). Nothing is sent.
+    done.nightLists = paused ? 0 : (await each("night lists", () => prepareNight(only))) ?? 0;
 
     // Weekly email (weekly-email.ts): Sunday 18:00-21:00 in each person's time
     // zone, once. Separate from the loop above so it also reaches people who
