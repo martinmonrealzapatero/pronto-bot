@@ -6,7 +6,7 @@ The recipe base uses these names (the `key`) for its key foods, so most kitchens
 
 Pilot receipts were not used: on 2 Dec only 1 real participant has receipts (the pilot starts after the holidays), so even a count would describe one person. Re-check after the first pilot weeks with aggregate counts only.
 
-## Produce (42)
+## Produce (46)
 
 | Food | Key | Sources |
 |---|---|---|
@@ -40,6 +40,10 @@ Pilot receipts were not used: on 2 Dec only 1 real participant has receipts (the
 | Strawberries | `strawberries` | UKW |
 | Avocado | `avocado` | IS, REAL |
 | Kiwi | `kiwi` | SIM, REAL |
+| Persimmon | `persimmon` | X |
+| Pineapple | `pineapple` | X |
+| Cooked chestnuts | `chestnuts` | X |
+| Kimchi | `kimchi` | X |
 | Basil | `basil` | SIM |
 | Parsley | `parsley` | **J** |
 | Asparagus | `asparagus` | X |
@@ -77,7 +81,7 @@ Pilot receipts were not used: on 2 Dec only 1 real participant has receipts (the
 | Cottage cheese | `cottage_cheese` | X |
 | Primo sale | `primo_sale` | X |
 
-## Meat and fish (28)
+## Meat and fish (30)
 
 | Food | Key | Sources |
 |---|---|---|
@@ -101,9 +105,11 @@ Pilot receipts were not used: on 2 Dec only 1 real participant has receipts (the
 | Swordfish | `swordfish` | X |
 | Fresh tuna steak | `tuna_steak` | X |
 | Fresh anchovies | `anchovies` | X |
+| Smoked herring | `herring` | X |
 | Surimi (crab sticks) | `surimi` | X |
 | Whole chicken | `whole_chicken` | X |
 | Veal slices | `veal` | X |
+| Liver | `liver` | X |
 | Lamb chops or pieces | `lamb` | X |
 | Rabbit pieces | `rabbit` | X |
 | Pork ribs | `pork_ribs` | X |
@@ -142,7 +148,7 @@ Pilot receipts were not used: on 2 Dec only 1 real participant has receipts (the
 | Puff or shortcrust pastry | `pastry` | **J** |
 | Pizza dough | `pizza_dough` | **J** |
 
-## Staples kept cold or in the cupboard (22)
+## Staples kept cold or in the cupboard (23)
 
 | Food | Key | Sources |
 |---|---|---|
@@ -155,6 +161,7 @@ Pilot receipts were not used: on 2 Dec only 1 real participant has receipts (the
 | Beans (cannellini, borlotti) | `beans` | **J** |
 | Lentils | `lentils` | **J** |
 | Couscous | `couscous` | SIM |
+| Coconut milk | `coconut_milk` | X |
 | Flour | `flour` | **J** |
 | Sugar | `sugar` | **J** |
 | Soy sauce | `soy_sauce` | SIM |

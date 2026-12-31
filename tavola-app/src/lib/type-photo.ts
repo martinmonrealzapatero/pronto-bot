@@ -88,6 +88,9 @@ const MADE: [RegExp, string][] = [
   [/sun-?dried tomato|pomodori secchi/i, i("sun_dried_tomatoes_in_oil")], [/tuna (chunks |fillets? )?in |(canned|tinned) tuna|tonno (in scatola|sott|all)/i, f("tuna_tin")],
   [/(seed|sunflower|vegetable|rapeseed|peanut) oil|olio di semi/i, i("sunflower_oil")], [/(unsalted|sweet-cream|salted) .*butter/i, f("butter")],
   // Raw foods whose name points at the wrong photo.
+  // Sausage is what you see, whatever flavours it: "Fennel sausage" showed fennel (Martin, 31 Dec).
+  // Only when the sausage is the food: a stew or pasta with sausage isn't raw sausages.
+  [/^(?!.*(smoked|cured|cooked|dried|dry |chorizo|venison|vegan|vegetarian|veggie|plant|wurstel|würstel|frankfurt|\b(with|and|e|con)\b.*(sausage|salsicc))).*\b(sausages?|salsicc[a-z]*)( (al|alla|di|ai) [a-zà-ù ]+)?\s*$/i, i("bratwurst")],
   [/\b(netted |cantaloupe )?melons?\b(?!.*pan)|\bmelone\b/i, i("charentais_melon")], [/butter beans|white beans/i, i("cannellini_beans")], [/(baby|mixed|salad) (salad )?(leaves|leaf)|insalatina|misticanza/i, f("baby_leaves")], [/lamb.s lettuce|songino|valerianella/i, i("lamb_s_lettuce")], [/iceberg/i, i("iceberg_lettuce")], [/broad beans|\bfave\b/i, i("fava_beans")],
   [/(white|green)( seedless)? grapes|uva bianca/i, i("ripe_green_table_grapes")],
   [/date tomato/i, i("cherry_tomatoes")], [/swordfish|pesce spada/i, f("swordfish")], [/rabbit|coniglio/i, f("rabbit")],

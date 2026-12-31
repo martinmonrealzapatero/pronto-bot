@@ -37,7 +37,7 @@ const TICK: Record<string, string> = { onions: "onion", lemons: "lemon", pasta: 
 // The same dish, whatever it is called: same kind, same meat, fish, pulse or egg, and mostly the same other
 // foods. The rule of supabase/recipes/check.py (near_duplicate), so nothing is written that it would refuse.
 const BASE = new Set("basil breadcrumbs butter flour garlic honey lemon onion parsley rice soy_sauce stock sugar vinegar".split(" "));
-const MAINS = new Set("anchovies beans beef_steak bresaola burger chicken_breast chicken_thighs chickpeas clams cuttlefish eggs frankfurter ham hummus lamb lentils meat_skewers meatballs minced_beef mortadella mussels octopus pancetta pork_loin pork_ribs prawns prosciutto rabbit salami salmon sausage seitan smoked_salmon speck squid surimi swordfish tempeh tofu tuna_steak tuna_tin turkey veal white_fish whole_chicken".split(" "));
+const MAINS = new Set("anchovies beans beef_steak bresaola burger chicken_breast chicken_thighs chickpeas clams cuttlefish eggs frankfurter ham herring hummus lamb lentils liver meat_skewers meatballs minced_beef mortadella mussels octopus pancetta pork_loin pork_ribs prawns prosciutto rabbit salami salmon sausage seitan smoked_salmon speck squid surimi swordfish tempeh tofu tuna_steak tuna_tin turkey veal white_fish whole_chicken".split(" "));
 type Dish = { kind: string; foods: string[]; extras?: string[] };
 export function sameFoods(a: Dish, b: Dish): boolean {
   const mains = (d: Dish) => d.foods.filter((f) => MAINS.has(f)).sort().join("|");
@@ -189,7 +189,7 @@ export async function collectDay(): Promise<number> {
 
 // One idea as Claude writes it, on one line: id | title | mood | kind | cuisine | minutes | foods | extras | photo
 // The balance tags follow from the foods, by the rules of supabase/recipes/tags.py.
-const G = { fish: "anchovies clams cuttlefish mussels octopus prawns salmon smoked_salmon squid swordfish tuna_steak tuna_tin white_fish", poultry: "chicken_breast chicken_thighs rabbit turkey whole_chicken", red: "beef_steak burger lamb meat_skewers meatballs minced_beef pork_loin pork_ribs veal", plant: "beans chickpeas hummus lentils seitan tempeh tofu", processed: "bresaola frankfurter ham mortadella pancetta prosciutto salami sausage speck surimi", egg: "eggs", dairy: "brie cottage_cheese feta gorgonzola greek_yogurt hard_cheese mascarpone mozzarella pecorino primo_sale ricotta scamorza soft_cheese yogurt" };
+const G = { fish: "anchovies clams cuttlefish herring mussels octopus prawns salmon smoked_salmon squid swordfish tuna_steak tuna_tin white_fish", poultry: "chicken_breast chicken_thighs rabbit turkey whole_chicken", red: "beef_steak burger lamb liver meat_skewers meatballs minced_beef pork_loin pork_ribs veal", plant: "beans chickpeas hummus lentils seitan tempeh tofu", processed: "bresaola frankfurter ham mortadella pancetta prosciutto salami sausage speck surimi", egg: "eggs", dairy: "brie cottage_cheese feta gorgonzola greek_yogurt hard_cheese mascarpone mozzarella pecorino primo_sale ricotta scamorza soft_cheese yogurt" };
 const REFINED = "bread couscous dry_pasta filled_pasta flatbread flour fresh_pasta pastry pizza_dough rice sliced_bread".split(" "), RICH = "cream gorgonzola mascarpone pastry".split(" ");
 const PRODUCE = new Set(FOOD_KEYS.filter((f) => f.group === "Produce" && !["garlic", "lemon", "basil", "parsley", "onion"].includes(f.key)).map((f) => f.key));
 export function readIdea(line: string): Idea | null {

@@ -6,7 +6,7 @@
 import { sql } from "./db.ts";
 import { decrypt } from "./crypto.ts";
 import { exclusionsList } from "./exclusions.ts";
-import { blockedByDislike, dislikeWords, likesLittleHeat } from "./dislikes.ts";
+import { blockedByAny, dislikeWords, likesLittleHeat } from "./dislikes.ts";
 
 // The 14 EU allergens. Filled pasta is listed under gluten, eggs and milk,
 // because it usually contains all three.
@@ -931,10 +931,11 @@ const startsCut = (list: Token[], m: Matcher): boolean =>
 // olive oil). Join separate foods with " ; ", so they never read as one.
 export function isBlocked(text: string, words: Blocklist): boolean {
   const asWritten = ` ${text.toLowerCase().normalize("NFC")} `;
-  const read = ` ${plain(text)} `;
   let list = ready.get(words);
   if (list?.n !== words.length) ready.set(words, list = { n: words.length, strict: words.filter((w) => !w.startsWith("~")).map(matcher), dislikes: words.filter((w) => w.startsWith("~")) });
-  if (list!.dislikes.some((w) => blockedByDislike(asWritten, w))) return true;
+  if (list!.dislikes.length && blockedByAny(text.normalize("NFC"), list!.dislikes)) return true;
+  if (!list!.strict.length) return false;
+  const read = ` ${plain(text)} `;
   const cut = mayBeCut(text) ? tokens(text) : [];
   const hasCut = cut.some((t) => t.cut);
   return list!.strict.some((m) => {

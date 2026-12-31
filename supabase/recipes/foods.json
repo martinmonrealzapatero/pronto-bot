@@ -386,6 +386,54 @@
    ]
   },
   {
+   "key": "persimmon",
+   "label": "Persimmon",
+   "group": "Produce",
+   "sources": [
+    "X"
+   ],
+   "aliases": [
+    "persimmons",
+    "cachi",
+    "caco",
+    "kaki"
+   ]
+  },
+  {
+   "key": "pineapple",
+   "label": "Pineapple",
+   "group": "Produce",
+   "sources": [
+    "X"
+   ],
+   "aliases": [
+    "ananas"
+   ]
+  },
+  {
+   "key": "chestnuts",
+   "label": "Cooked chestnuts",
+   "group": "Produce",
+   "sources": [
+    "X"
+   ],
+   "aliases": [
+    "chestnut",
+    "castagne"
+   ]
+  },
+  {
+   "key": "kimchi",
+   "label": "Kimchi",
+   "group": "Produce",
+   "sources": [
+    "X"
+   ],
+   "aliases": [
+    "kimchi"
+   ]
+  },
+  {
    "key": "basil",
    "label": "Basil",
    "group": "Produce",
@@ -1062,6 +1110,20 @@
    ]
   },
   {
+   "key": "herring",
+   "label": "Smoked herring",
+   "group": "Meat and fish",
+   "sources": [
+    "X"
+   ],
+   "aliases": [
+    "herring",
+    "aringa",
+    "aringa affumicata",
+    "kipper"
+   ]
+  },
+  {
    "key": "surimi",
    "label": "Surimi (crab sticks)",
    "group": "Meat and fish",
@@ -1099,6 +1161,24 @@
     "fettine di vitello",
     "veal escalope",
     "veal cutlet"
+   ]
+  },
+  {
+   "key": "liver",
+   "label": "Liver",
+   "group": "Meat and fish",
+   "sources": [
+    "X"
+   ],
+   "aliases": [
+    "veal liver",
+    "calf liver",
+    "beef liver",
+    "chicken liver",
+    "pork liver",
+    "fegato",
+    "fegato di vitello",
+    "fegatini"
    ]
   },
   {
@@ -1554,6 +1634,19 @@
     "SIM"
    ],
    "aliases": []
+  },
+  {
+   "key": "coconut_milk",
+   "label": "Coconut milk",
+   "group": "Staples kept cold or in the cupboard",
+   "sources": [
+    "X"
+   ],
+   "aliases": [
+    "latte di cocco",
+    "coconut cream",
+    "crema di cocco"
+   ]
   },
   {
    "key": "flour",

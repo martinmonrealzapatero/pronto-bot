@@ -4,7 +4,7 @@
 // records it exactly as before (planned, cooked, ingredients used).
 import { track } from "./track";
 import { useEffect, useState } from "react";
-import { call, FeedItem, Offline } from "./api";
+import { call, FeedItem, Interrupted, Offline } from "./api";
 import { inLine, kitchenSaved, useFeed } from "./feed";
 import { Kind, kindsFor } from "./dish-kind";
 import { whyEmpty } from "./why-empty";
@@ -123,10 +123,12 @@ async function askDishes(ask: Ask): Promise<Answer> {
   const known = loaded, was = current;
   await kitchenSaved(); // a food just finished must not be in the dishes
   try { return await call<Answer>("dishes", { ask }); } catch (e) {
-    if (!(e instanceof Offline) || !known) throw e;
-    for (let i = 0; i < 15; i++) {
-      await sleep(4000);
-      const out = await call<Answer>("dishes").catch((x) => { if (x instanceof Offline) return null; throw x; });
+    // A server that stopped halfway often saved the dishes just before: a short look, not a minute (31 Dec).
+    const cut = e instanceof Interrupted;
+    if (!(e instanceof Offline || cut) || !known) throw e;
+    for (let i = 0; i < (cut ? 3 : 15); i++) {
+      await sleep(cut ? 1500 : 4000);
+      const out = await call<Answer>("dishes").catch((x) => { if (x instanceof Offline || x instanceof Interrupted) return null; throw x; });
       if (out?.dishes && (out.dishes.id !== was?.id || out.dishes.options.length !== was?.options.length)) return out;
     }
     throw e;

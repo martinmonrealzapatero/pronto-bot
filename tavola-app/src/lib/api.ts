@@ -84,6 +84,9 @@ if (typeof document !== "undefined") {
 }
 function remembersMe() { try { return !!localStorage.getItem("tavola-quickstart"); } catch { return false; } }
 
+// The server stopped halfway (out of time or memory), with no answer of its own. What was asked may still be saved.
+export class Interrupted extends Error {}
+
 // quick: a small change to the kitchen. It is still sent if the app is closed right after the tap,
 // and given up after 15 seconds, so one lost request never holds up the next ones.
 export async function call<T>(action: string, body: Record<string, unknown> = {}, quick = false): Promise<T> {
@@ -104,6 +107,7 @@ export async function call<T>(action: string, body: Record<string, unknown> = {}
   if (res.status === 401) throw new SignedOut();
   if (res.status === 410) throw new Left();
   const out = await res.json().catch(() => ({}));
+  if (res.status >= 500 && !out.error) throw new Interrupted("Pronto didn't answer. Try again in a moment.");
   if (!res.ok) throw new Error(out.error ?? "Pronto didn't answer. Check your connection and try again.");
   return out as T;
 }

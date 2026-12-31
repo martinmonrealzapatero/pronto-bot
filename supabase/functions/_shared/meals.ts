@@ -414,6 +414,7 @@ export async function sendIdeas(
   const more = mayBeReady && !opts.night && !opts.scheduled && !opts.replace && known.length > safe.filter((i) => known.includes(i)).length && sureCands.filter((c) => !justNow.has(c.title.toLowerCase())).length < 3
     ? (await readyFrom(known)).filter((c) => !sureCands.some((x) => x.base === c.base)) : [];
   const readyCands: ReadyCand[] = [...sureCands, ...more];
+  let slow: Option[] = []; // Quick: the fastest ready dishes over the limit, for when the AI finds too few inside it
   const old = new Set(shown.map((t) => t.toLowerCase()));
   const unseen = readyCands.filter((c) => !old.has(c.title.toLowerCase()));
   if (opts.night) {
@@ -460,7 +461,8 @@ export async function sendIdeas(
   const wanted3 = keep ? 2 : 3;
   const got = readyCands.length ? await pickReady(wanted3, keep) : { picked: [] as Option[], rest: [] as Option[], how: "none" };
   // The Quick button with too few dishes inside its limit (Martin, 31 Dec): the fastest ready ones after that,
-  // with their real time and a line that says so. The AI is only asked when nothing at all is ready.
+  // with their real time and a line that says so. With fewer than three in all, the AI fills up to three within the
+  // limit (Martin, 31 Dec: "why is there only 1 recommendation?").
   if (mood === "quick" && mayBeReady && !keep && !opts.scheduled && got.picked.length < wanted3) {
     const usual = p.weekday_cook_minutes ?? 30, has = new Set(got.picked.map((o) => o.base));
     const free = (l: ReadyCand[]) => l.filter((c) => c.minutes > minutes && !has.has(c.base) && !justNow.has(c.title.toLowerCase()));
@@ -472,7 +474,8 @@ export async function sendIdeas(
     const best = (same: ReadyCand[], k: number) => choose(same, { ...ctx, limit: usual }, k, { ...scoring, balancedMin: 0 }).picked;
     const next = fastest(slower, wanted3 - got.picked.length, usual, best) as ReturnType<typeof best>;
     const all = [...got.picked, ...next.map((x) => withDoubts(fromCookbook(x, urgent), x.used, unsureIds, belief, basics))];
-    if (all.length) {
+    slow = all.slice(got.picked.length);
+    if (all.length >= wanted3) {
       await logEvent(p.id, "ideas_ready", { mood, ready: readyCands.length, shown: all.length, how: "fastest", filled: false, slower: next.length });
       const note = T.quickNote(minutes, all.map((o) => o.minutes), !!opts.avoid?.length || readyCands.some((c) => justNow.has(c.title.toLowerCase())));
       if (note) opts.said?.(note);
@@ -567,7 +570,8 @@ export async function sendIdeas(
     .map((o) => feltNeed ? { ...o, reason: quietReason(o.reason) } : o);
   let options = wanted(checkOptions(first, safe, blocked, urgent, !!opts.allowBuying));
   if (first.length !== options.length) await logEvent(p.id, "ideas_dropped", { returned: first.length, kept: options.length });
-  if (!options.length) {
+  // Not when fast ready dishes are waiting (Quick): those go out, without a second paid call.
+  if (!options.length && !slow.length) {
     options = wanted(checkOptions(
       (await ask("\nSuggest the single simplest meal possible from these foods, even just one or two of them (for example toast with ham)."))?.options ?? [],
       safe, blocked, urgent, !!opts.allowBuying,
@@ -576,12 +580,16 @@ export async function sendIdeas(
   // A base id is kept only if it was one of the recipes listed.
   for (const o of options) if (o.base && !baseIds.has(o.base)) o.base = undefined;
   // All ideas follow the plan (Martin: all 3). If none does, the ideas still go out.
+  let planFirst: Set<string> | null = null; // the few ideas with the food that has to go now
   let benched: Option[] = []; // good ideas not shown for that reason: still fine as spares
   if (planIds.size) {
     const onPlan = options.filter((o) => o.item_ids.some((id) => planIds.has(id)));
     if (onPlan.length < options.length) await logEvent(p.id, "ideas_off_plan", { kept: onPlan.length, of: options.length });
     // Next to a dish already chosen (it follows the plan), two others matter more than the plan.
-    if (keep ? onPlan.length >= 2 : onPlan.length) { benched = options.filter((o) => !onPlan.includes(o)); options = onPlan; }
+    // Three dishes matter more than the plan: with fewer than that on it, those go first and the others fill up
+    // (31 Dec: 3 good ideas were left out and one dish was shown).
+    if (onPlan.length && onPlan.length < (opts.replace ? 1 : 3 - fixed.length)) planFirst = new Set(onPlan.map((o) => o.title));
+    else if (onPlan.length) { benched = options.filter((o) => !onPlan.includes(o)); options = onPlan; }
   }
   // Ideas with the food they asked about come first, and if some do, only those
   // (Martin's panel: "ideas with rocket" gave lasagne without rocket).
@@ -622,6 +630,11 @@ export async function sendIdeas(
     const others = cands.filter((x) => !fixed.some((f) => sameDish(x, f)));
     const unlike = others.filter((x) => !fixed.some((f) => x.kind === f.kind));
     res = choose(unlike.length >= 2 ? unlike : others, ctx, opts.replace ? 1 : 3 - fixed.length, opts.replace ? { ...scoring, balancedMin: 0 } : scoring);
+    if (planFirst) {
+      const pool = unlike.length >= 2 ? unlike : others, on = pool.filter((x) => planFirst!.has(x.title)), k = 3 - fixed.length;
+      const a = on.length ? choose(on, ctx, k, scoring).picked : [], rest = pool.filter((x) => !a.some((y) => y.title === x.title));
+      if (a.length) res = { ...res, picked: [...a, ...(a.length < k && rest.length ? choose(rest, ctx, k - a.length, scoring).picked : [])] };
+    }
     // They came for these two foods: dishes with both go first, the rest only fill up to three.
     if (opts.foods && askedFor.length > 1 && !fixed.length) {
       const both = others.filter((x) => askedFor.every((f) => x.item_ids.includes(f.id)));
@@ -657,7 +670,7 @@ export async function sendIdeas(
     }
     return opt;
   });
-  if (!chosen.length && !got.picked.length) {
+  if (!chosen.length && !got.picked.length && !slow.length) {
     if (opts.replace) return false;
     if (await sendFrozen(p, slot, servings, tz, blocked, opts)) return true;
     if (!opts.scheduled) await sendMessage(chatId, T.noIdeas);
@@ -667,7 +680,14 @@ export async function sendIdeas(
   for (const o of chosen) withDoubts(o, safe, unsureIds, belief, answers.basics);
   if (opts.replace) return await putInPlace(p, opts.replace, chosen[0], "ai");
   chosen.unshift(...got.picked);
-  const sent = await sendOptions(p, slot, servings, tz, chosen, urgent, !!opts.request, !!opts.scheduled, !!opts.tomorrow, opts.lead, plan,
+  // Still fewer than three inside Quick's limit: the fastest ready dishes after it, with their real time and the line.
+  let lead = opts.lead;
+  if (slow.length && chosen.length < wanted3) {
+    chosen.push(...slow.filter((o) => !chosen.some((c) => sameDish(c, o))).slice(0, wanted3 - chosen.length));
+    const note = T.quickNote(minutes, chosen.map((o) => o.minutes), !!opts.avoid?.length);
+    if (note) { opts.said?.(note); lead = note; }
+  }
+  const sent = await sendOptions(p, slot, servings, tz, chosen, urgent, !!opts.request, !!opts.scheduled, !!opts.tomorrow, lead, plan,
     { ...(keep && opts.complete ? { into: opts.complete.id, first: keep } : {}), spares, limited: mustStay(opts.request ?? "") });
   const usedFrozen = frozenAsked.filter((i) => chosen.some((o) => o.item_ids.includes(i.id)));
   if (usedFrozen.length) await sendMessage(p.telegram_chat_id, T.askedFrozen(usedFrozen.map((i) => shortName(i.name).toLowerCase()).join(" and ")));
@@ -1417,18 +1437,22 @@ export async function writeRecipe(
     });
   // The same checks as the ideas: nothing blocked, no meat served raw
   // ("until no longer raw inside" is fine).
+  // why: which check failed, for the log only. Never the word, so nothing about anyone's allergies is kept.
+  let why = "";
+  const fail = (x: string) => { why = x; return false; };
   const passes = (r: { ingredients: { name: string; amount?: string }[]; steps: string[]; doneness: string; cards?: Card[] } | null) => {
-    if (!r?.steps?.length) return false;
+    if (!r?.steps?.length) return fail("empty");
     const text = [...r.ingredients.map((i) => i.name), ...r.steps, r.doneness].join(" ");
     // Everything the person reads: amounts and step titles too.
     const shown = [...r.ingredients.flatMap((i) => [i.name, i.amount ?? ""]), ...(r.cards ?? []).map((c) => c.title), ...r.steps, r.doneness];
-    if (isBlocked(shown.join(" ; "), blocked)) return false;
-    if (NOT_FULLY_COOKED.test(text)) return false;
-    if (!stepsFit(r, tools, servings)) return false; // a tool they don't have
+    if (isBlocked(shown.join(" ; "), blocked)) return fail("food");
+    if (NOT_FULLY_COOKED.test(text)) return fail("doneness");
+    if (!stepsFit(r, tools, servings)) return fail("tool"); // a tool they don't have
     // Someone at the table can't have something: only the dish's own foods (and what the change asked for).
-    if (only && extraFood(r, o.title, [...items.map((i) => shortName(i.name)), ...toBuy.map((b) => String(b.item)), ...foodsNamed(tweak ?? "").filter((f) => !isBlocked(f, blocked))])) return false;
+    if (only && extraFood(r, o.title, [...items.map((i) => shortName(i.name)), ...toBuy.map((b) => String(b.item)), ...foodsNamed(tweak ?? "").filter((f) => !isBlocked(f, blocked))])) return fail("extra");
     // "Prosciutto crudo" is a cured ham, not raw meat: saltimbocca keeps its name.
-    return !(items.some((i) => i.food_group === "raw_meat") && SERVED_RAW.test(text.replace(/\bprosciutto crudo\b/gi, "prosciutto")));
+    if (items.some((i) => i.food_group === "raw_meat") && SERVED_RAW.test(text.replace(/\bprosciutto crudo\b/gi, "prosciutto"))) return fail("raw");
+    return true;
   };
 
   // If the recipe fails, it almost always added something that isn't in the
@@ -1451,7 +1475,7 @@ export async function writeRecipe(
   if (saved) await logEvent(p.id, "recipe_ready");
   let recipe: Recipe | null = reuse ?? saved ?? await write(only ? `${shape}${STRICT}` : shape);
   if (!passes(recipe)) {
-    await logEvent(p.id, "recipe_rewritten");
+    await logEvent(p.id, "recipe_rewritten", { why });
     recipe = await write(STRICT);
   }
   // Last try: the plainest possible version.

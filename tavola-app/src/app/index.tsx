@@ -85,12 +85,15 @@ export default function Home() {
   // The photo is tonight's top idea when there is one, with its name and time
   // on a label (Martin, 24 Nov, like the Marriott app); otherwise a new photo each visit.
   // No dish chosen yet: each opening shows the next idea, so the photo is new too (Martin, 28 Dec).
-  const top = ready ? d.dishes!.options.find((o) => o.n === d.dishes!.chosen) ?? d.dishes!.options[opens % d.dishes!.options.length] ?? d.dishes!.options[0] : null;
+  // An idea with a photo goes first; with none, a photo of a meal and no dish named on it, never an empty plate
+  // (Martin, 31 Dec).
+  const shown = ready ? d.dishes!.options.filter((o) => o.photo) : [];
+  const top = ready ? d.dishes!.options.find((o) => o.n === d.dishes!.chosen) ?? shown[opens % (shown.length || 1)] ?? d.dishes!.options[0] ?? null : null;
   // The same photo as on the ideas screen (Martin, 26 Dec), in the clear top part of the screen: those
   // photos are square, so filling the whole screen would blow them up.
   const [ownFailed, setOwnFailed] = useState<{ title: string; n: number } | null>(null);
-  const tries = top ? dishImages(top) : [];
-  const own = top ? tries[Math.min(ownFailed?.title === top.title ? ownFailed.n : 0, tries.length - 1)] : null;
+  const tries = top?.photo ? dishImages(top).slice(0, -1) : [];
+  const own = top ? tries[ownFailed?.title === top.title ? ownFailed.n : 0] ?? null : null;
   const hero = own ?? HERO;
   const cooking = !!session && session.sid === d.dishes?.id && d.dishes?.outcome !== "cooked";
   const settled = cooking || (ready && !!d.dishes!.chosen);
@@ -167,7 +170,7 @@ export default function Home() {
     // only on a phone too small to fit it (Martin, 24 Nov: no scrolling into a
     // blown-up photo).
     <View style={{ flex: 1, backgroundColor: color.night, overflow: "hidden" }}>
-      <Image source={hero} onError={own ? () => setOwnFailed((f) => ({ title: top!.title, n: (f?.title === top!.title ? f.n : 0) + 1 })) : undefined} style={[s.photo, own ? { height: "58%" } : null]} resizeMode="cover" accessibilityLabel={top ? `A photo of ${top.title.toLowerCase()}` : "A photo of fresh food"} />
+      <Image source={hero} onError={own ? () => setOwnFailed((f) => ({ title: top!.title, n: (f?.title === top!.title ? f.n : 0) + 1 })) : undefined} style={[s.photo, own ? { height: "58%" } : null]} resizeMode="cover" accessibilityLabel={top && own ? `A photo of ${top.title.toLowerCase()}` : "A photo of fresh food"} />
       <View style={[s.shade, web({ backgroundImage: "linear-gradient(180deg, rgba(5,28,17,0.50) 0%, rgba(5,28,17,0.05) 18%, rgba(5,28,17,0.10) 38%, rgba(5,28,17,0.80) 55%, rgba(5,28,17,0.92) 100%)" })]} />
       <ScrollView style={{ flex: 1 }} contentContainerStyle={{ flexGrow: 1 }} keyboardShouldPersistTaps="handled" bounces={false}>
         <View style={[s.top, { paddingTop: insets.top + space(4) }]}>
@@ -194,9 +197,9 @@ export default function Home() {
         {top && !settled && (
           <Pressable accessibilityRole="button" accessibilityLabel={`${d.dishes?.slot === "lunch" ? "Idea for lunch" : "Tonight's idea"}: ${top.title}, ${top.minutes} minutes. Opens the dishes.`}
             onPress={() => router.navigate("/dishes")} style={({ focused }: any) => [s.dishLabel, ringRound(focused)]}>
-            <Text style={s.labelKind}>{d.dishes?.slot === "lunch" ? "IDEA FOR LUNCH" : "TONIGHT'S IDEA"}</Text>
-            <Text style={s.labelTitle} numberOfLines={1}>{top.title}</Text>
-            <Text style={s.labelTime}>◷ {top.minutes} min{d.dishes!.options.length > 1 ? `  ·  See all ${d.dishes!.options.length} ideas  ›` : ""}</Text>
+            <Text style={s.labelKind}>{own ? (d.dishes?.slot === "lunch" ? "IDEA FOR LUNCH" : "TONIGHT'S IDEA") : "READY FOR YOU"}</Text>
+            <Text style={s.labelTitle} numberOfLines={1}>{own ? top.title : d.dishes?.slot === "lunch" ? "Your lunch ideas" : "Your dinner ideas"}</Text>
+            <Text style={s.labelTime}>{own ? `◷ ${top.minutes} min` : ""}{d.dishes!.options.length > 1 ? `${own ? "  ·  " : ""}See all ${d.dishes!.options.length} ideas  ›` : own ? "" : "See it  ›"}</Text>
           </Pressable>
         )}
 

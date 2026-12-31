@@ -54,7 +54,7 @@ const SAY: Record<string, string> = {
   // Foods without a photo of their own until one is made: known, so they are never ignored.
   duck: "duck|anatra", trout: "trout|trota\\b", mackerel: "mackerel|sgombro", sardines: "sardine|sarde\\b", herring: "herring|kipper", crab: "crabs?\\b(?! ?stick)|granchio", lobster: "lobster|langoustine|crayfish|aragosta", scallops: "scallop|capesante", oysters: "oysters?\\b(?! (?:sauce|mushroom))", game: "venison|wild boar|cinghiale|deer\\b", liver: "liver|fegato|pate\\b|foie",
   halloumi: "halloumi", paneer: "paneer", hummus: "hummus|houmous|humus\\b", taralli: "taralli|tarallucci", popcorn: "pop ?corn", grains: "quinoa|farro|spelt|barley|orzo\\b|bulgur|buckwheat|freekeh|millet", polenta: "polenta",
-  pear: "pears?\\b", peach: "peach|nectarine|apricot", mango: "mango", pineapple: "pineapple", berries: "raspberr|blueberr|blackberr|berries|forest fruit|mirtill|lampon|cherries\\b", grapes: "grapes?\\b", fig: "figs?\\b", melon: "melon", pomegranate: "pomegranate",
+  persimmon: "persimmon|cachi\\b|kaki\\b", pear: "pears?\\b", peach: "peach|nectarine|apricot", mango: "mango", pineapple: "pineapple", berries: "raspberr|blueberr|blackberr|berries|forest fruit|mirtill|lampon|cherries\\b", grapes: "grapes?\\b", fig: "figs?\\b", melon: "melon", pomegranate: "pomegranate",
   nuts: "walnut|almond|hazelnut|pistachio|pecan|cashew|peanut|pine nut|nuts?\\b|pinoli|chestnut", chocolate: "chocolate|cocoa|nutella",
 };
 const norm = (s: string) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[\u2018\u2019]/g, "'");
@@ -117,7 +117,7 @@ const ANIMAL = new Set(["eggs", "chicken", "pork_loin", "ribs", "veal", "beef_st
 // Never in a picture unless it is in the dish: a nut, or a cheese or sweet thing you can't miss.
 const NEVER = new Set(["nuts", "gorgonzola", "halloumi", "paneer", "chocolate"]);
 const BASE = new Set(["pasta", "filled_pasta", "gnocchi", "noodle", "rice", "couscous", "potato", "bread", "flatbread", "pizza_dough", "pastry", "oats", "hummus", "jam", "grains", "polenta"]);
-const PULSE = new Set(["beans", "chickpeas", "lentils", "tofu", "tempeh", "seitan", "kiwi", "strawberries", "banana", "apple", "orange", "pear", "peach", "mango", "pineapple", "berries", "grapes", "fig", "melon", "pomegranate"]);
+const PULSE = new Set(["beans", "chickpeas", "lentils", "tofu", "tempeh", "seitan", "kiwi", "strawberries", "banana", "apple", "orange", "pear", "peach", "mango", "pineapple", "berries", "grapes", "fig", "melon", "pomegranate", "persimmon"]);
 // Barely changes a picture: a few leaves, grated or melted cheese.
 const LIGHT = new Set(["leaves", "grated", "cheese", "creamy"]);
 

@@ -920,7 +920,8 @@ Deno.serve(async (req) => {
         // Never one dated from the pack or asked in the last day. A "no date on it"
         // keeps a food out for a month, raw meat and fish for a day only (Martin:
         // people buy at most a few, so checking them again is little work).
-        const ranked = (await dateCandidates(pid)).slice(0, 3);
+        // One per request since 31 Dec (Martin: three is too much), the riskiest first. An app from before still gets three.
+        const ranked = (await dateCandidates(pid)).slice(0, body.one === true ? 1 : 3);
         for (const x of ranked) await logEvent(pid, "date_asked", { id: x.r.id, look: x.look });
         return json({ foods: ranked.map(dateAsk) });
       }
@@ -947,7 +948,12 @@ Deno.serve(async (req) => {
         const [lately] = await sql`select 1 from events where participant_id = ${pid} and event = 'have_asked' and (props->>'random')::boolean and at > now() - make_interval(days => ${RANDOM_EVERY_DAYS}) limit 1`;
         const random = lately ? null : randomFood(listed, today);
         // Three at most in all, also here.
-        const { have, date } = receiptAsks(listed, dates.map((x) => ({ id: String(x.r.id), x })).filter((x) => !today.has(x.id)), today, random);
+        let { have, date } = receiptAsks(listed, dates.map((x) => ({ id: String(x.r.id), x })).filter((x) => !today.has(x.id)), today, random);
+        // One question per dish request (Martin, 31 Dec). The week's food picked by chance keeps its turn.
+        if (forDishes && body.one === true) {
+          have = have.filter((i) => i.id === random?.id).concat(have.filter((i) => i.id !== random?.id)).slice(0, 1);
+          date = have.length ? [] : date.slice(0, 1);
+        }
         // Nothing left to ask about the kitchen: which of two meals they'd rather eat (Martin, 28 Dec).
         // Only the app that can show it asks for it. Every meal shown counts as asked, answered or not.
         if (forDishes && body.pairs === true && !have.length && !date.length) {
@@ -956,7 +962,7 @@ Deno.serve(async (req) => {
           const [who] = await sql`select assessment, default_servings from participants where id = ${pid}`;
           const tools = toolsOf(stored(who?.assessment)), people = who?.default_servings ?? 1;
           const photo = new Map((await photoBook()).map((r) => [r.id, r.photo_key]));
-          const pairs = mealPairs(await loadCookbook(), new Set(past.flatMap((r) => [String(r.a), String(r.b)])), (r) => !no.has(r.id) && !!photo.get(r.id) && canCook(r.needs, tools, people));
+          const pairs = mealPairs(await loadCookbook(), new Set(past.flatMap((r) => [String(r.a), String(r.b)])), (r) => !no.has(r.id) && !!photo.get(r.id) && canCook(r.needs, tools, people)).slice(0, body.one === true ? 1 : undefined);
           for (const [a, b] of pairs) await logEvent(pid, "pair_asked", { a: a.id, b: b.id });
           return json({ foods: pairs.map((two) => ({ id: two.map((r) => r.id).join("~"), name: "", group: "", icon: null, use_by: null, kind: "pair",
             meals: two.map((r) => ({ id: r.id, title: r.title, photo: photo.get(r.id) })) })) });

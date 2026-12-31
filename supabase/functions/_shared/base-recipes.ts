@@ -9,6 +9,7 @@
 // veg, a white fish, something creamy) and any food of theirs that plays the same part can
 // take its place, soonest to expire first. What must stay is the shape of the dish: its
 // method, seasoning and the result it aims for.
+import { fromTheBook } from "./dislikes.ts";
 import { FOOD_KEYS } from "./food-keys.ts";
 import { type Need, skeletonFits, standInFits } from "./feeling.ts";
 
@@ -108,6 +109,8 @@ const TERMS = FOOD_KEYS.flatMap((f) => f.terms.map((t) => ({ key: f.key, re: new
 // "Apple Greek yoghurt" the match that ends last (greek yoghurt) is the food;
 // ties go to the longer term ("parma ham" beats "ham").
 function keyOf(part: string): { key: string; end: number } | null {
+  // Veal kidneys aren't veal slices, and a pâté isn't liver to fry. Kidney beans are beans.
+  if (/\b(kidneys?(?! beans?)|tripe|tongue|sweetbreads?|rognon\w*|trippa|animelle|liver oil|liverwurst|water chestnuts?|pineapple juice|kimchi (?:noodles?|ramen|soup))\b|p[aâ]t[eé]s?(?![a-z])/i.test(part)) return null;
   let best: { key: string; end: number; len: number } | null = null;
   for (const t of TERMS) {
     const m = t.re.exec(part);
@@ -141,11 +144,18 @@ export const foodLabel = (key: string) => LABEL.get(key) ?? key.replace(/_/g, " 
 
 // All the words a recipe could be blocked by: title, foods, extras, steps and
 // one word per allergen it lists (so a gluten allergy blocks a recipe tagged gluten).
+// Written once per recipe: every request reads all of them several times (31 Dec).
+const texts = new WeakMap<BaseRecipe, { tags: string; text: string }>();
 export function recipeText(r: BaseRecipe, allergenWord: (tag: string) => string): string {
-  return [r.title, ...r.foods.map(foodLabel), ...r.foods.map((f) => f.replace(/_/g, " ")), ...r.extras, ...r.steps,
-    ...r.allergens.map(allergenWord),
+  const words = r.allergens.map(allergenWord), tags = words.join("|"), kept = texts.get(r);
+  if (kept?.tags === tags) return kept.text;
+  const text = [r.title, ...r.foods.map(foodLabel), ...r.foods.map((f) => f.replace(/_/g, " ")), ...r.extras, ...r.steps,
+    ...words,
     // Tagged spicy in the cookbook: out for people who don't eat spicy food, whatever its name (24 Dec).
     ...(r.moods?.includes("spicy") ? ["spicy"] : [])].join(" ; ");
+  texts.set(r, { tags, text });
+  fromTheBook(text);
+  return text;
 }
 
 // "something Thai", "Middle Eastern", "Asian": cuisines named in the request.

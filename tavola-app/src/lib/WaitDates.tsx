@@ -26,11 +26,11 @@ export type DateAsk = { id: string; name: string; group: string; icon: string | 
 // kind "pair" (Martin, 28 Dec): with nothing left to ask about the kitchen, which of two meals
 // they'd rather eat. One tap answers; no meal is ever shown twice.
 // What to ask while dishes load, the same from Home and from a notification (Martin, 26 Dec):
-// pack dates first; with none to ask (a kitchen of cupboard foods), "still there?" or taste.
+// one question each time (Martin, 31 Dec: three is too much), pack dates first; with none to ask (a kitchen of cupboard foods), "still there?" or taste.
 export async function waitAsks(): Promise<DateAsk[]> {
-  const dates = await call<{ foods: DateAsk[] }>("date_asks").catch(() => ({ foods: [] as DateAsk[] }));
+  const dates = await call<{ foods: DateAsk[] }>("date_asks", { one: true }).catch(() => ({ foods: [] as DateAsk[] }));
   if (dates.foods?.length) return dates.foods;
-  const rest = () => call<{ foods: DateAsk[] }>("receipt_asks", { wait: "dishes", pairs: true });
+  const rest = () => call<{ foods: DateAsk[] }>("receipt_asks", { wait: "dishes", pairs: true, one: true });
   // One more try after a hiccup: without questions the wait is wasted (Martin, 28 Dec).
   return (await rest().catch(() => new Promise((r) => setTimeout(r, 2000)).then(rest))).foods ?? [];
 }
@@ -44,7 +44,7 @@ const TASTE_PHOTO: Record<string, string> = { repeat: "bibimbap", meat: "paella"
 const lower = (n: string) => n.charAt(0).toLowerCase() + n.slice(1);
 
 // note: Pronto answered, but not with the list it was asked for (its own words, not an error).
-export function WaitDates({ job = "dishes", about, foods, ready, error, note, onSeeDishes, onClose }: {
+export function WaitDates({ job = "dishes", about, foods: given, ready, error, note, onSeeDishes, onClose }: {
   about?: string[] | null; // the foods a notification named: the loading line says so
   job?: "dishes" | "receipt"; foods: DateAsk[]; ready: boolean; error: string; note?: string; onSeeDishes: () => void; onClose: () => void;
 }) {
@@ -53,6 +53,16 @@ export function WaitDates({ job = "dishes", about, foods, ready, error, note, on
   const [look, setLook] = useState<string | null>(null);
   const [saved, setSaved] = useState(0);
   const receipt = job === "receipt";
+  // "One more?" after an answer, while the dishes are still being made. Never asked for by itself.
+  const [extra, setExtra] = useState<DateAsk[]>([]);
+  const [more, setMore] = useState<"" | "loading" | "none">("");
+  const foods = [...given, ...extra], one = given.length === 1;
+  const answered = useRef(false);
+  const oneMore = () => {
+    if (more) return;
+    setMore("loading");
+    waitAsks().then((f) => { const fresh = f.filter((x) => !foods.some((y) => y.id === x.id)); setExtra((e) => [...e, ...fresh]); setMore(fresh.length ? "" : "none"); }).catch(() => setMore("none"));
+  };
   const channel = receipt ? "receipt_wait" : "wait_screen";
   const expected = receipt ? 60_000 : 20_000;
   // An honest progress line: about 20 seconds (a minute for a receipt), never shown as done before it is.
@@ -64,7 +74,8 @@ export function WaitDates({ job = "dishes", about, foods, ready, error, note, on
   }, []);
   const done = i >= foods.length;
   const cur = foods[Math.min(i, foods.length - 1)];
-  // Pilot measurement: each date question seen, and Skip all.
+  // Skip leaves out this question only (Martin, 31 Dec); after the last one the screen says so.
+  // Pilot measurement: each date question seen, and each one skipped.
   useEffect(() => { if (!done && cur) track("kitchen_prompt_viewed", { channel, topic: cur.kind ?? "date", item: cur.id }); }, [cur?.id, done]);
   const asItem = { ...(cur as any), storage: "fridge", status: "full", packs: 1, units: null, days_left: null } as Item;
   const pair = cur?.kind === "pair" && cur.meals?.length === 2 ? cur.meals : null;
@@ -75,7 +86,7 @@ export function WaitDates({ job = "dishes", about, foods, ready, error, note, on
   const isLook = cur?.kind !== undefined && cur.kind !== "date" && options.length > 0; // answers to pick from, no calendar
   const anyLook = foods.some((f) => (f.kind ?? "date") !== "date");
   const allTaste = foods.every((f) => f.kind === "taste" || f.kind === "pair");
-  const next = () => { setPicked(null); setLook(null); setI((n) => n + 1); };
+  const next = (skipped = false) => { answered.current = !skipped; setPicked(null); setLook(null); setI((n) => n + 1); };
   // The tapped meal shows its tick for a moment, then the next pair comes.
   const choose = (n: number) => {
     if (!pair || look) return;
@@ -119,7 +130,7 @@ export function WaitDates({ job = "dishes", about, foods, ready, error, note, on
             <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
               <Text style={[s.loadText, { flexShrink: 1 }]}>{`${receipt ? "Pronto is reading your receipt" : about?.length ? `Pronto is finding dishes with your ${about.join(" and ")}` : "Pronto is cooking up ideas"} · ${pct}%`}</Text>
               {!done && (
-                <Pressable accessibilityRole="button" onPress={() => { foods.slice(i).forEach((f) => track("kitchen_prompt_skipped", { channel, topic: f.kind ?? "date", item: f.id, mode: "skip_all" })); onClose(); }} style={({ focused }: any) => [{ minHeight: 44, justifyContent: "center" }, ring(focused)]}>
+                <Pressable accessibilityRole="button" onPress={() => { if (cur) track("kitchen_prompt_skipped", { channel, topic: cur.kind ?? "date", item: cur.id, mode: "skip_one" }); next(true); }} style={({ focused }: any) => [{ minHeight: 44, justifyContent: "center" }, ring(focused)]}>
                   <Text style={s.skip}>Skip</Text>
                 </Pressable>
               )}
@@ -129,11 +140,12 @@ export function WaitDates({ job = "dishes", about, foods, ready, error, note, on
         )}
 
         <View style={{ gap: space(1.5) }}>
-          <Text style={s.h1} accessibilityRole="header">{receipt ? "While Pronto reads," : done ? (ready ? "All set," : "Nearly there,") : ready ? "Finish these if you like," : "While you wait,"}</Text>
+          <Text style={s.h1} accessibilityRole="header">{receipt ? "While Pronto reads," : done ? (ready ? "All set," : "Nearly there,") : ready ? (one ? "Answer this if you like," : "Finish these if you like,") : "While you wait,"}</Text>
           {/* Something to pass the time, never a step before the dishes (Martin, 26 Dec). */}
           <Text style={s.lead}>{!receipt
             ? done ? (ready ? "your dishes are ready." : "your dishes are on their way.") : ready ? "or go straight to your dishes."
-              : `might as well ${allTaste ? `answer ${foods.length === 1 ? "1 quick question" : `${foods.length} quick questions`}` : anyLook ? `check ${foods.length === 1 ? "1 food" : `${foods.length} foods`}` : `check the dates on ${foods.length === 1 ? "1 pack" : `${foods.length} packs`}`}, right? Your dishes are coming either way.`
+              : one && !allTaste && !anyLook ? "might as well check one date, right? Your dishes are coming either way."
+              : `might as well ${allTaste ? `answer ${foods.length === 1 ? "1 quick question" : `${foods.length} quick questions`}` : anyLook ? `check ${one ? "one food" : `${foods.length} foods`}` : `check the dates on ${foods.length === 1 ? "1 pack" : `${foods.length} packs`}`}, right? Your dishes are coming either way.`
             : allTaste
             ? `tell it what you like: ${foods.length === 1 ? "1 quick question" : `${foods.length} quick questions`}.`
             : anyLook
@@ -145,9 +157,9 @@ export function WaitDates({ job = "dishes", about, foods, ready, error, note, on
           <>
             <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
               <View style={s.tag}><Text style={s.tagText}>{TAG[cur.kind ?? "date"]}</Text></View>
-              <View style={{ flexDirection: "row", gap: 5 }} importantForAccessibility="no">
+              {!one && <View style={{ flexDirection: "row", gap: 5 }} importantForAccessibility="no">
                 {foods.map((f, n) => <View key={f.id} style={[s.dot, n === i && s.dotOn, n < i && s.dotDone]} />)}
-              </View>
+              </View>}
             </View>
             {pair ? (
               <>
@@ -162,12 +174,12 @@ export function WaitDates({ job = "dishes", about, foods, ready, error, note, on
                     </Pressable>
                   ))}
                 </View>
-                <Pressable accessibilityRole="button" onPress={() => { if (!look) next(); }} style={({ focused }: any) => [s.small, { alignSelf: "center" }, ring(focused)]}><Text style={s.smallText}>Can't choose</Text></Pressable>
+                <Pressable accessibilityRole="button" onPress={() => { if (!look) next(true); }} style={({ focused }: any) => [s.small, { alignSelf: "center" }, ring(focused)]}><Text style={s.smallText}>Can't choose</Text></Pressable>
               </>
             ) : <><View style={s.card}>
               {pic && <Image source={pic} style={s.fillImg} resizeMode="cover" accessibilityIgnoresInvertColors />}
               <View style={[StyleSheet.absoluteFill, web({ backgroundImage: "linear-gradient(rgba(0,0,0,0) 25%, rgba(6,32,19,0.85))" }) as any]} />
-              <Text style={s.count}>{`${i + 1} of ${foods.length}`}</Text>
+              {!one && <Text style={s.count}>{`${i + 1} of ${foods.length}`}</Text>}
               <View style={{ padding: space(4) }}>
                 <Text style={s.food}>{cur.name}</Text>
                 <Text style={s.foodSub}>{taste ? "So your dishes suit you better" : have ? "Already in your kitchen" : isLook ? (/s$/i.test(cur.name.trim()) ? "Bought loose, so there is no date on them" : "Bought loose, so there is no date on it") : "Tap the use-by date on its pack below"}</Text>
@@ -194,7 +206,7 @@ export function WaitDates({ job = "dishes", about, foods, ready, error, note, on
                 </Pressable>
                 <View style={{ flexDirection: "row", justifyContent: "center" }}>
                   {taste || have
-                    ? <Pressable accessibilityRole="button" onPress={next} style={({ focused }: any) => [s.small, ring(focused)]}><Text style={s.smallText}>{have ? "Not sure, skip" : "Skip"}</Text></Pressable>
+                    ? <Pressable accessibilityRole="button" onPress={() => next(true)} style={({ focused }: any) => [s.small, ring(focused)]}><Text style={s.smallText}>{have ? "Not sure, skip" : "Skip"}</Text></Pressable>
                     : <Pressable accessibilityRole="button" onPress={noHave} style={({ focused }: any) => [s.small, ring(focused)]}><Text style={s.smallText}>I don't have it</Text></Pressable>}
                 </View>
               </>
@@ -217,6 +229,11 @@ export function WaitDates({ job = "dishes", about, foods, ready, error, note, on
             <View style={s.doneTick}><Text style={s.doneTickText}>✓</Text></View>
             <Text style={s.doneTitle}>{saved === 0 ? "No problem" : allTaste ? "Got it, thanks" : anyLook ? (saved === 1 ? "1 food checked" : `${saved} foods checked`) : saved === 1 ? "1 date saved" : `${saved} dates saved`}</Text>
             <Text style={s.doneLine}>{saved === 0 ? (allTaste ? "Pronto learns your taste as you cook." : "Pronto keeps its guesses for now.") : allTaste ? "Your next dishes will follow your taste." : anyLook ? "Pronto plans with what you told it from now on. It counts for your streak." : "Pronto plans with the real dates from now on. It counts for your streak."}</Text>
+            {one && !receipt && !ready && !error && !note && answered.current && more !== "none" && (
+              <Pressable accessibilityRole="button" accessibilityState={{ busy: more === "loading" }} onPress={oneMore} style={({ focused }: any) => [s.save, { alignSelf: "stretch", marginTop: space(2) }, more === "loading" && { opacity: 0.6 }, ringRound(focused)]}>
+                <Text style={s.saveText}>One more?</Text>
+              </Pressable>
+            )}
             {!ready && !error && !note && (
               <Pressable accessibilityRole="button" onPress={onClose} style={({ focused }: any) => [{ minHeight: 44, justifyContent: "center" }, ring(focused)]}>
                 <Text style={s.link}>{receipt ? "Back to the app while it reads" : "Look around until they're ready"}</Text>

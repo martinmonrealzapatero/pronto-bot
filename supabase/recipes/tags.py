@@ -6,9 +6,9 @@ import re
 
 VEG_MINOR = {"garlic", "lemon", "basil", "parsley", "onion"}
 FISH = {"salmon", "white_fish", "prawns", "tuna_tin", "smoked_salmon", "mussels", "clams", "squid", "octopus", "cuttlefish",
-        "swordfish", "tuna_steak", "anchovies"}
+        "swordfish", "tuna_steak", "anchovies", "herring"}
 POULTRY = {"chicken_breast", "chicken_thighs", "turkey", "whole_chicken", "rabbit"}  # white meat
-RED = {"minced_beef", "beef_steak", "burger", "pork_loin", "veal", "lamb", "pork_ribs", "meatballs", "meat_skewers"}
+RED = {"minced_beef", "beef_steak", "burger", "pork_loin", "veal", "lamb", "pork_ribs", "meatballs", "meat_skewers", "liver"}
 PROCESSED = {"sausage", "ham", "prosciutto", "salami", "pancetta", "speck", "bresaola", "mortadella", "frankfurter", "surimi"}
 PLANT = {"chickpeas", "beans", "lentils", "hummus", "tofu", "tempeh", "seitan"}
 DAIRY = {"mozzarella", "ricotta", "feta", "hard_cheese", "soft_cheese", "gorgonzola", "greek_yogurt", "yogurt", "brie", "pecorino", "mascarpone", "scamorza", "cottage_cheese", "primo_sale"}

@@ -66,8 +66,8 @@ KEY_ALLERGENS = {
     "eggs": {"eggs", "fresh_pasta", "filled_pasta", "mayonnaise", "surimi", "meatballs"},
     "milk": {"milk", "butter", "yogurt", "greek_yogurt", "mozzarella", "parmesan", "pecorino", "ricotta", "mascarpone",
              "cream", "soft_cheese", "gorgonzola", "hard_cheese", "feta", "brie", "pesto", "filled_pasta", "scamorza", "cottage_cheese", "primo_sale", "meatballs"},
-    "fish": {"salmon", "white_fish", "tuna_tin", "smoked_salmon", "swordfish", "tuna_steak", "anchovies", "surimi"},
-    "crustaceans": {"prawns", "surimi"},
+    "fish": {"salmon", "white_fish", "tuna_tin", "smoked_salmon", "swordfish", "tuna_steak", "anchovies", "surimi", "herring", "kimchi"},
+    "crustaceans": {"prawns", "surimi", "kimchi"},  # kimchi is usually made with fish sauce or salted shrimp
     "molluscs": {"mussels", "clams", "squid", "octopus", "cuttlefish"},
     "tree_nuts": {"pesto"},
     "soy": {"soy_sauce", "tofu", "tempeh", "seitan"},
@@ -77,12 +77,12 @@ KEY_ALLERGENS = {
 }
 MEAT_KEYS = {"chicken_breast", "chicken_thighs", "minced_beef", "beef_steak", "burger", "pork_loin", "sausage", "turkey",
              "ham", "prosciutto", "salami", "pancetta", "speck", "bresaola", "mortadella", "filled_pasta", "whole_chicken", "veal",
-             "lamb", "rabbit", "pork_ribs", "meatballs", "meat_skewers", "frankfurter"}
+             "lamb", "rabbit", "pork_ribs", "meatballs", "meat_skewers", "frankfurter", "liver"}
 PORK_KEYS = {"pork_loin", "sausage", "ham", "prosciutto", "salami", "pancetta", "speck", "mortadella", "pork_ribs", "meatballs",
              "meat_skewers", "frankfurter"}
 COOK_KEYS = {"chicken_breast", "chicken_thighs", "minced_beef", "beef_steak", "burger", "pork_loin", "sausage",
              "turkey", "salmon", "white_fish", "prawns", "eggs", "mussels", "clams", "squid", "octopus", "cuttlefish", "swordfish",
-             "tuna_steak", "anchovies", "whole_chicken", "veal", "lamb", "rabbit", "pork_ribs", "meatballs", "meat_skewers", "frankfurter"}
+             "tuna_steak", "anchovies", "whole_chicken", "veal", "lamb", "rabbit", "pork_ribs", "meatballs", "meat_skewers", "frankfurter", "liver"}
 ALCOHOL_KEYS = {"white_wine"}
 
 RAW_DISH = re.compile(r"tartare|tartar\b|carpaccio|\bcrud[oa]\b|sushi|sashimi|ceviche|poke\b|raw (meat|beef|steak|mince|chicken|pork|fish|salmon|tuna|egg|eggs|yolk)", re.I)

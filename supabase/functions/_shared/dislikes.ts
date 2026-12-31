@@ -73,6 +73,7 @@ const SPICE = [
 ];
 const METHOD = /^(?:then |and )?(?:season|add|finish|serve|taste|toss|stir|mix|sprinkle|top|drizzle|dress|grind|cook|fry|boil|simmer|whisk|beat|rub|pat|heat|put|bring|roast|bake|mash|blend|loosen|check|adjust)\b/;
 export function namesBellPepper(text: string): boolean {
+  if (!/pepper/i.test(text)) return false;
   return text.toLowerCase().split(/[;\n:|]|[.!?](?:\s|$)/).some((part) => {
     const t = SPICE.reduce((x, re) => x.replace(re, " "), part).trim();
     if (!/\bpepper\b/.test(t) || t === "pepper") return false;
@@ -116,14 +117,43 @@ export function dislikeWords(saved: string): string[] {
 }
 
 // Is this text about a food they dislike? Short words match whole, longer ones anywhere.
+// The cookbook is checked against every word, several times per request, so the text is made ready once for all words
+// that take nothing out (31 Dec: checking it anew for each word used up the server's time, and dishes never came).
+let last: { text: string; all: string } | null = null;
+// The cookbook's own texts stay ready between requests: nothing in them is about a person. Any other text isn't kept.
+const bookTexts = new Map<string, string>();
+export const fromTheBook = (text: string) => { if (bookTexts.size < 5000 && !bookTexts.has(text)) bookTexts.set(text, stripped(text)); };
+const stripped = (text: string) => NOT_THAT.reduce((x, [, re]) => x.replace(re, " "), ` ${text.toLowerCase()} `);
+// A whole list of words at once; what is worked out per word is dropped with the list, like in safety.ts.
+const lists = new WeakMap<string[], { easy: string[]; rest: string[] }>();
+export function blockedByAny(text: string, words: string[]): boolean {
+  let l = lists.get(words);
+  if (!l) {
+    const easy = words.map((w) => w.replace(/^~/, "")).filter((w) => w !== BELL && w.length > 4 && !w.endsWith("y") && plainWord(w));
+    lists.set(words, l = { easy, rest: words.filter((w) => !easy.includes(w.replace(/^~/, ""))) });
+  }
+  if (l.easy.length) {
+    if (last?.text !== text) last = { text, all: bookTexts.get(text) ?? stripped(text) };
+    const t = last.all;
+    if (l.easy.some((w) => t.includes(w))) return true;
+  }
+  return l.rest.some((w) => blockedByDislike(text, w));
+}
+const plainWord = (w: string) => !NOT_THAT.some(([name]) => w.includes(name));
 export function blockedByDislike(text: string, word: string): boolean {
   const w = word.replace(/^~/, "");
   if (w === BELL) return namesBellPepper(text);
-  let t = ` ${text.toLowerCase()} `;
-  for (const [name, re] of NOT_THAT) if (!w.includes(name)) t = t.replace(re, " ");
-  if (w.length <= 4) return new RegExp(`[^a-zà-ù]${w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}s?[^a-zà-ù]`).test(t);
+  let t: string;
+  if (plainWord(w)) {
+    if (last?.text !== text) last = { text, all: bookTexts.get(text) ?? stripped(text) };
+    t = last.all;
+  } else {
+    t = ` ${text.toLowerCase()} `;
+    for (const [name, re] of NOT_THAT) if (!w.includes(name)) t = t.replace(re, " ");
+  }
+  if (w.length <= 4) return t.includes(w) && new RegExp(`[^a-zà-ù]${w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}s?[^a-zà-ù]`).test(t);
   // "strawberry" is also in "strawberries".
-  return t.includes(w) || (w.endsWith("y") && t.replace(/ies\b/g, "y").includes(w));
+  return t.includes(w) || (w.endsWith("y") && t.includes("ies") && t.replace(/ies\b/g, "y").includes(w));
 }
 
 // "A little is fine": spicy dishes stay possible but come up less.

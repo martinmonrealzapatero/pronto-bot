@@ -6,7 +6,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { router, useFocusEffect } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Dish, lastAskFor, wordsKept, useDishes } from "../lib/dishes";
+import { Dish, lastAskFor, nothingNew, wordsKept, useDishes } from "../lib/dishes";
 import { useFeed } from "../lib/feed";
 import { DateWhichCard } from "../lib/DateWhichCard";
 import { takeArrival } from "../lib/arrival";
@@ -81,13 +81,17 @@ export default function Dishes() {
   const more = (mode: "new" | "tweak") => {
     const last = lastAskFor();
     const wish = wordsKept() || (last?.mood === "custom" ? (last.text ?? "").trim() : "");
-    const ask = { when: last?.when ?? (d.dishes?.slot === "lunch" ? "lunch_today" : "tonight"), mood: "any", more: true,
+    const ask = { when: last?.when ?? (d.dishes?.slot === "lunch" ? "lunch_today" : "tonight"), mood: mode === "new" && (last?.mood === "quick" || last?.mood === "light") ? last.mood : "any", more: true, // Quick stays quick (31 Dec)
       // What they wrote on Home, or anything to leave out named in Tweak, still counts ("no nuts, my
       // guest is allergic"), with the new words after it (27 Dec).
       ...(mode === "tweak" ? { chips } : {}), text: [wish, mode === "tweak" ? words.trim() : ""].filter(Boolean).join(". ") } as const;
     track("ideas_more", { mode, chips: mode === "tweak" ? chips.length : 0, typed: mode === "tweak" && !!words.trim() });
     setTweak(false); setChips([]); setWords("");
-    d.ask(ask as any).catch(() => {});
+    // Questions while they are made, as on Home (Martin, 31 Dec). Never holding up the dishes.
+    let over = false;
+    waitAsks().then((foods) => { if (!over && foods.length) setWait({ about: [], foods, ready: false, error: "" }); }).catch(() => {});
+    d.ask(ask as any).then(() => { over = true; if (nothingNew()) closeWait(); else setWait((w) => (w ? { ...w, ready: true } : w)); },
+      (e: any) => { over = true; setWait((w) => (w ? { ...w, error: e?.message ?? "Something went wrong. Try again." } : w)); });
   };
 
   return (
