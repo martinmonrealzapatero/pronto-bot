@@ -837,6 +837,12 @@ What the picture shows, not what the recipe says. Notes made by eye on 26 Dec 20
 | need_dip_carrot_hummus | Dip. You can see: hummus, carrot. |
 | need_dip_cucumber | Dip. You can see: cucumber, yogurt. |
 | need_dip_cucumber_yogurt | Dip. You can see: cucumber, yogurt. |
+| need_dish_apple_brie_potato_pan | Gratin. You can see: potato, brie, apple, leek. |
+| need_dish_apple_carrot_egg_salad | Salad. You can see: carrot, apple, eggs. |
+| need_dish_apple_carrot_gorgonzola_salad | Salad. You can see: carrot, apple, gorgonzola. |
+| need_dish_apple_potato_pan_roesti | Tray. You can see: potato, apple, onion. |
+| need_dish_aubergine_chickpea_couscous | Bowl. You can see: aubergine, chickpeas, couscous, tomato. |
+| need_dish_aubergine_tomato_feta_pan | Stew. You can see: aubergine, tomato, feta. |
 | need_dish_bean_carrot_yogurt_wrap | Wrap. You can see: beans, carrot, yogurt, flatbread. |
 | need_dish_bean_pepper_chilli_toast | Toast, in a red tomato sauce. You can see: beans, bell pepper, bread. |
 | need_dish_bean_pepper_rice_pan | Rice. You can see: beans, bell pepper, rice. |
@@ -845,32 +851,51 @@ What the picture shows, not what the recipe says. Notes made by eye on 26 Dec 20
 | need_dish_broccoli_cheese_scramble | Scramble. You can see: eggs, broccoli, hard cheese. |
 | need_dish_cabbage_egg_stirfry | Stir fry. You can see: cabbage, eggs. |
 | need_dish_cabbage_tuna_pasta | Pasta, short pasta, without a coloured sauce. You can see: dry pasta, cabbage, tuna tin. |
+| need_dish_carrot_apple_soup | Soup. You can see: carrot, apple. |
 | need_dish_carrot_lentil_rice_bowl | Bowl. You can see: lentils, carrot, rice, onion. |
+| need_dish_carrot_pea_chicken_rice | Rice. You can see: chicken breast, carrot, peas, rice. |
 | need_dish_cheese_tomato_toast_hot | Toast. You can see: bread, hard cheese, cherry tomato. |
+| need_dish_cherry_tomato_potato_stew | Stew. You can see: potato, cherry tomato, olives. |
+| need_dish_chicken_aubergine_tomato_tray | Tray. You can see: chicken thighs, aubergine, tomato. |
 | need_dish_chicken_cabbage_stirfry | Stir fry. You can see: chicken breast, cabbage. |
 | need_dish_chicken_carrot_rice_bowl | Bowl. You can see: chicken breast, carrot, rice. |
 | need_dish_chicken_carrot_wrap | Wrap. You can see: chicken breast, carrot, yogurt, flatbread. |
+| need_dish_chicken_cauliflower_tomato_stew | Stew, in a red tomato sauce. You can see: chicken breast, cauliflower. |
+| need_dish_chicken_chickpea_tomato_stew | Stew, in a red tomato sauce. You can see: chicken thighs, chickpeas, tomato. |
 | need_dish_chicken_courgette_tomato_pan | Stew. You can see: chicken breast, courgette, tomato. |
+| need_dish_chicken_pepper_green_bean_stirfry | Plate. You can see: chicken breast, bell pepper, green beans. |
 | need_dish_chicken_pepper_lemon_rice | Rice. You can see: chicken breast, bell pepper, rice. |
+| need_dish_chicken_pepper_tomato_stew | Stew, in a red tomato sauce. You can see: chicken breast, bell pepper. |
 | need_dish_chicken_spinach_chickpea_pan | Stew. You can see: chicken breast, spinach, chickpeas. |
+| need_dish_chicken_tomato_couscous_lemon | Plate. You can see: chicken thighs, couscous, tomato. |
 | need_dish_chickpea_carrot_lemon_salad | Salad. You can see: chickpeas, carrot. |
 | need_dish_chickpea_courgette_soup | Soup. You can see: chickpeas, courgette. |
+| need_dish_chickpea_cucumber_tomato_salad | Salad. You can see: chickpeas, cucumber, tomato, parsley. |
 | need_dish_chickpea_spinach_lemon_pasta | Pasta, short pasta, without a coloured sauce. You can see: dry pasta, chickpeas, spinach. |
 | need_dish_chickpea_tomato_toast | Toast. You can see: chickpeas, tomato, bread. |
 | need_dish_chickpea_tuna_olive_salad | Salad. You can see: chickpeas, tuna tin, olives. |
+| need_dish_cod_spinach_tomato_pan | Plate, in a red tomato sauce. You can see: white fish, spinach. |
 | need_dish_cold_tuna_pasta_salad | Pasta, short pasta, served cold, without a coloured sauce. You can see: dry pasta, tuna tin. |
 | need_dish_courgette_chickpea_warm_salad | Salad. You can see: courgette, chickpeas. |
 | need_dish_courgette_egg_rice | Rice. You can see: courgette, eggs, rice. |
 | need_dish_courgette_egg_toast | Toast. You can see: courgette, eggs, bread. |
 | need_dish_courgette_tuna_lemon_pasta | Pasta, short pasta, without a coloured sauce. You can see: dry pasta, tuna tin, courgette. |
 | need_dish_egg_chickpea_spinach_pan | Fried egg. You can see: eggs, chickpeas, spinach. |
+| need_dish_egg_pepper_potato_tomato | Eggs sauce. You can see: eggs, potato. |
 | need_dish_egg_potato_spinach_salad | Salad. You can see: potato, eggs, spinach. |
 | need_dish_egg_spinach_pepper_wrap | Wrap. You can see: eggs, spinach, bell pepper, flatbread. |
+| need_dish_egg_sweetcorn_cheddar_cup | Fried egg. You can see: eggs, sweetcorn, hard cheese. Very particular picture: only for its own dish. |
 | need_dish_egg_tomato_spinach_soup | Soup, in a red tomato sauce. You can see: spinach, eggs. |
+| need_dish_fennel_orange_leek_roast | Tray. You can see: fennel, leek, orange, olives. |
+| need_dish_hummus_pepper_carrot_wrap | Wrap. You can see: flatbread, hummus, bell pepper, carrot. |
+| need_dish_leek_omelette | Omelette. You can see: eggs, leek. |
+| need_dish_lemon_chicken_thighs_couscous | Plate. You can see: chicken thighs, couscous, parsley. |
+| need_dish_lentil_carrot_tomato_soup | Soup, in a red tomato sauce. You can see: lentils, carrot. |
 | need_dish_lentil_pea_sweetcorn_salad | Salad. You can see: lentils, peas, sweetcorn. |
 | need_dish_lentil_pepper_tomato_salad | Salad. You can see: lentils, bell pepper, tomato. |
 | need_dish_lentil_spinach_egg_bowl | Bowl. You can see: lentils, spinach, eggs. |
 | need_dish_lentil_tomato_soup_quick | Soup, in a red tomato sauce. You can see: lentils. |
+| need_dish_mushroom_tofu_cabbage_stirfry | Stir fry. You can see: tofu, mushroom, cabbage. |
 | need_dish_onion_omelette | Omelette. You can see: eggs, onion. |
 | need_dish_pasta_frittata_onion | Frittata. You can see: eggs, dry pasta, onion. |
 | need_dish_pasta_golden_onions | Pasta, long pasta, without a coloured sauce. You can see: dry pasta, onion. |
@@ -879,7 +904,13 @@ What the picture shows, not what the recipe says. Notes made by eye on 26 Dec 20
 | need_dish_pea_egg_toast | Toast. You can see: peas, eggs, bread. |
 | need_dish_pepper_bean_tomato_pasta | Pasta, short pasta, in a red tomato sauce. You can see: dry pasta, bell pepper, beans. |
 | need_dish_pepper_chickpea_omelette | Omelette. You can see: eggs, bell pepper, chickpeas. |
+| need_dish_pork_courgette_lemon_pan | Plate. You can see: pork loin, courgette. |
 | need_dish_potato_broccoli_cheese_bowl | Bowl. You can see: potato, broccoli, hard cheese. |
+| need_dish_potato_cabbage_egg_pan | Hash. You can see: potato, cabbage, eggs. |
+| need_dish_prawn_asparagus_pasta | Pasta, short pasta, without a coloured sauce. You can see: dry pasta, prawns, asparagus. |
+| need_dish_prawn_fennel_orange_salad | Salad. You can see: prawns, fennel, orange. |
+| need_dish_prawn_leek_rice | Rice. You can see: prawns, leek, rice. |
+| need_dish_pumpkin_lentil_soup | Soup. You can see: pumpkin, lentils. |
 | need_dish_rice_bean_sweetcorn_spicy | Rice. You can see: rice, beans, sweetcorn. |
 | need_dish_rice_chickpea_pepper_salad | Salad. You can see: rice, chickpeas, bell pepper. |
 | need_dish_rice_egg_spinach_bowl | Bowl. You can see: rice, eggs, spinach. Very particular picture: only for its own dish. |
@@ -888,6 +919,7 @@ What the picture shows, not what the recipe says. Notes made by eye on 26 Dec 20
 | need_dish_salmon_courgette_lemon_pan | Plate. You can see: salmon, courgette. |
 | need_dish_salmon_spinach_rice_bowl | Bowl. You can see: salmon, spinach, rice. |
 | need_dish_sausage_potato_broccoli_tray | Tray. You can see: sausage, potato, broccoli. |
+| need_dish_spiced_beef_aubergine_rice | Rice. You can see: minced beef, aubergine, rice. |
 | need_dish_spiced_chickpeas_tomato | Stew, in a red tomato sauce. You can see: chickpeas. |
 | need_dish_spicy_bean_tomato_soup | Soup, in a red tomato sauce. You can see: beans. |
 | need_dish_spinach_chickpea_rice | Rice. You can see: spinach, chickpeas, rice. |
@@ -895,6 +927,7 @@ What the picture shows, not what the recipe says. Notes made by eye on 26 Dec 20
 | need_dish_sweetcorn_tomato_egg_cup | Scramble. You can see: eggs, sweetcorn, cherry tomato. |
 | need_dish_sweetcorn_tuna_egg_salad | Salad. You can see: tuna tin, eggs, sweetcorn. |
 | need_dish_tofu_cabbage_carrot_pan | Stir fry. You can see: tofu, cabbage, carrot. |
+| need_dish_tomato_broccoli_soup_crushed | Soup, in a red tomato sauce. You can see: tomato, broccoli. |
 | need_dish_tuna_bean_pepper_salad | Salad. You can see: tuna tin, beans, bell pepper. |
 | need_dish_tuna_bean_sweetcorn_salad | Salad. You can see: tuna tin, beans, sweetcorn, onion. |
 | need_dish_tuna_carrot_yogurt_wrap | Wrap. You can see: tuna tin, carrot, yogurt, flatbread. |
@@ -905,6 +938,7 @@ What the picture shows, not what the recipe says. Notes made by eye on 26 Dec 20
 | need_dish_tuna_rice_tomato_bowl | Bowl. You can see: tuna tin, rice, tomato. |
 | need_dish_tuna_sweetcorn_melt | Toast. You can see: bread, tuna tin, sweetcorn, hard cheese. |
 | need_dish_tuna_sweetcorn_tomato_salad | Salad. You can see: tuna tin, sweetcorn, cherry tomato. |
+| need_dish_tuna_tomato_bean_rice | Rice, in a red tomato sauce. You can see: rice, tuna tin, beans. |
 | need_dish_tuna_tomato_spinach_pasta | Pasta, short pasta, in a red tomato sauce. You can see: dry pasta, tuna tin, spinach. |
 | need_eggs_sauce_beef_steak_eggs_tomato | Eggs sauce. You can see: beef steak, eggs, cherry tomato. |
 | need_eggs_sauce_bell_pepper_eggs_tomato | Eggs sauce. You can see: eggs, bell pepper, cherry tomato. |

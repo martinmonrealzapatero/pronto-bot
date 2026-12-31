@@ -1250,3 +1250,37 @@ need_dish_tuna_sweetcorn_tomato_salad | form=salad see=tuna_tin,sweetcorn,cherry
 need_dish_broccoli_cheese_scramble | form=scramble see=eggs,broccoli,hard_cheese
 need_dish_potato_broccoli_cheese_bowl | form=bowl see=potato,broccoli,hard_cheese
 need_dish_sweetcorn_tomato_egg_cup | form=scramble see=eggs,sweetcorn,cherry_tomato
+need_dish_chickpea_cucumber_tomato_salad | form=salad see=chickpeas,cucumber,tomato,parsley
+need_dish_chicken_chickpea_tomato_stew | red form=stew see=chicken_thighs,chickpeas,tomato
+need_dish_aubergine_chickpea_couscous | form=bowl see=aubergine,chickpeas,couscous,tomato
+need_dish_chicken_aubergine_tomato_tray | form=tray see=chicken_thighs,aubergine,tomato
+need_dish_spiced_beef_aubergine_rice | form=rice see=minced_beef,aubergine,rice
+need_dish_lemon_chicken_thighs_couscous | form=plate see=chicken_thighs,couscous,parsley
+need_dish_aubergine_tomato_feta_pan | form=stew see=aubergine,tomato,feta
+need_dish_prawn_leek_rice | form=rice see=prawns,leek,rice
+need_dish_prawn_asparagus_pasta | short plain form=pasta see=dry_pasta,prawns,asparagus
+need_dish_prawn_fennel_orange_salad | form=salad see=prawns,fennel,orange
+need_dish_leek_omelette | form=omelette see=eggs,leek
+need_dish_apple_carrot_gorgonzola_salad | form=salad see=carrot,apple,gorgonzola
+need_dish_chicken_pepper_green_bean_stirfry | form=plate see=chicken_breast,bell_pepper,green_beans
+need_dish_pork_courgette_lemon_pan | form=plate see=pork_loin,courgette
+need_dish_cod_spinach_tomato_pan | red form=plate see=white_fish,spinach
+need_dish_pumpkin_lentil_soup | form=soup see=pumpkin,lentils
+need_dish_chicken_cauliflower_tomato_stew | red form=stew see=chicken_breast,cauliflower
+need_dish_lentil_carrot_tomato_soup | red form=soup see=lentils,carrot
+need_dish_potato_cabbage_egg_pan | form=hash see=potato,cabbage,eggs
+need_dish_carrot_pea_chicken_rice | form=rice see=chicken_breast,carrot,peas,rice
+need_dish_chicken_pepper_tomato_stew | red form=stew see=chicken_breast,bell_pepper
+need_dish_egg_pepper_potato_tomato | form=eggs_sauce see=eggs,potato
+need_dish_carrot_apple_soup | form=soup see=carrot,apple
+need_dish_apple_brie_potato_pan | form=gratin see=potato,brie,apple,leek
+need_dish_hummus_pepper_carrot_wrap | form=wrap see=flatbread,hummus,bell_pepper,carrot
+need_dish_mushroom_tofu_cabbage_stirfry | form=stir_fry see=tofu,mushroom,cabbage
+need_dish_cherry_tomato_potato_stew | form=stew see=potato,cherry_tomato,olives
+need_dish_fennel_orange_leek_roast | form=tray see=fennel,leek,orange,olives
+need_dish_egg_sweetcorn_cheddar_cup | form=fried_egg see=eggs,sweetcorn,hard_cheese only=\begg pots?\b
+need_dish_tuna_tomato_bean_rice | red form=rice see=rice,tuna_tin,beans
+need_dish_chicken_tomato_couscous_lemon | form=plate see=chicken_thighs,couscous,tomato
+need_dish_apple_carrot_egg_salad | form=salad see=carrot,apple,eggs
+need_dish_apple_potato_pan_roesti | form=tray see=potato,apple,onion
+need_dish_tomato_broccoli_soup_crushed | red form=soup see=tomato,broccoli
