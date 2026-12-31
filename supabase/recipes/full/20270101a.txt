@@ -1,0 +1,110 @@
+# octopus-pineapple-chilli-pan
+Prepare > octopus, pineapple > board: Use octopus that is already cooked. Pat it dry and cut it into 2 cm pieces. Cut the peeled pineapple into chunks of the same size.
+Brown the pineapple > > pan high: Fry the pineapple in 1 tsp oil about 3 minutes, until golden at the edges. Lift it out.
+Sear the octopus > cumin, chilli flakes > pan high: Fry the octopus in 1 tbsp oil about 3 minutes, turning, until browned and piping hot in the middle. Stir in the cumin, the chilli flakes and a pinch of salt for the last few seconds.
+Finish > > pan off: Put the pineapple back, stir once and serve straight away.
+# liver-wilted-radicchio
+Prepare > radicchio, liver > board: Cut the radicchio into wide strips. Then pat the liver dry and cut it into slices about 1 cm thick.
+Wilt the radicchio > > pan medium: Cook the radicchio in 1 tsp oil with a pinch of salt about 3 minutes, until soft. Lift it out.
+Fry the liver > > pan high: Fry the liver in 1 tbsp oil about 2 minutes per side, until browned. Cut the thickest slice open: there must be no pink inside.
+Finish > > plate: Season the liver with salt and pepper and lay it on the radicchio, with the oil from the pan.
+# creamy-gorgonzola-gnocchi-pan
+= gorgonzola 50g, nutmeg 1 pinch
+Boil the gnocchi > gnocchi > pot high: Bring a pot of salted water to a full boil. Cook the gnocchi until they float, about 3 minutes (check the packet, times vary). Keep 5 tbsp of the cooking water, then drain.
+Melt the cheese > gorgonzola > pan low: Break up the gorgonzola. Melt most of it with 3 tbsp of the cooking water about 2 minutes, stirring, until smooth and creamy.
+Mix > nutmeg > pan low: Turn the gnocchi in the sauce for 1 minute. Add a little more water if it is too thick. Finish with the last crumbs of gorgonzola, pepper and the nutmeg.
+# liver-beetroot-yogurt-cumin
+Prepare > greek_yogurt, cumin > bowl: Stir the yogurt with the cumin and a pinch of salt.
+Warm the beetroot > beetroot > pan medium: Cut the cooked beetroot into 1 cm cubes. Warm them in 1 tsp oil about 3 minutes. Lift them out and wipe the pan.
+Fry the liver > liver > pan high: Pat the liver dry and cut it into slices about 1 cm thick. Fry in 1 tbsp oil about 2 minutes per side, until browned. Cut the thickest slice open: there must be no pink inside.
+Finish > > plate: Season the liver with salt and pepper. Serve it with the beetroot and the yogurt.
+# tofu-pineapple-radicchio-salad
+Brown the tofu > tofu > pan high: Pat the tofu dry and cut it into 2 cm cubes. Fry in 1 tbsp oil about 5 minutes, turning, until golden.
+Prepare the salad > radicchio, pineapple > board: Cut the radicchio into thin strips and the peeled pineapple into small pieces. Keep the juice.
+Mix > chilli flakes > bowl: Toss the radicchio and pineapple with the pineapple juice, 1 tbsp olive oil, the chilli flakes and a pinch of salt. Lay the warm tofu on top.
+# radicchio-pasta-black-pepper
+Cook the pasta > dry_pasta > ~pasta
+Wilt the radicchio > radicchio > pan medium: Meanwhile, cut the radicchio into wide strips. Cook in 1 tbsp olive oil with a pinch of salt about 3 minutes, until just soft.
+Mix > black pepper > pan medium: Add the pasta, 3 tbsp of the cooking water and plenty of black pepper. Toss for 1 minute, until glossy. Finish with 1 tsp olive oil.
+# sausage-plain-rice-plate
+Cook the rice > rice > ~rice
+Brown the sausages > sausage > pan medium: Meanwhile, cook the sausages in 1 tsp oil in a covered pan about 13 minutes, turning often, until browned all over. Cut the thickest one open: there must be no pink inside.
+Loosen the pan juices > > pan low: Lift out the sausages. Stir 3 tbsp water into the hot pan and scrape up the brown bits for 1 minute.
+Serve > > plate: Put the sausages next to the rice and spoon the pan juices over it.
+# sausage-slice-frittata
+= sausage 80g, eggs 3
+Fry the sausage > sausage > pan medium: Cut the sausage into 1 cm slices. Fry in 1 tsp oil in a small pan about 8 minutes, turning, until browned with no pink inside.
+Add the eggs > eggs > pan low: Beat the eggs with a pinch of salt and pepper and pour them over the sausage. Cover and cook about 5 minutes, until the top is set all the way through.
+Brown the top > > pan medium: Slide the frittata onto a plate, turn it over into the pan and cook for 1 minute more.
+# sausage-pineapple-rice-pan
+= sausage 100g
+Cook the rice > rice > ~rice
+Brown the sausage > sausage > pan medium: Meanwhile, cut the sausage into 1 cm slices. Fry in 1 tsp oil about 8 minutes, turning, until browned with no pink inside.
+Add the pineapple > pineapple, allspice, chilli flakes > pan high: Cut the peeled pineapple into chunks. Add them with the allspice and chilli flakes and fry about 3 minutes, until golden.
+Mix > > pan medium: Stir in the rice for 1 minute. Taste and add salt.
+# sausage-pineapple-coconut-curry
+Brown the sausage > sausage > pan medium: Cut the sausage into 2 cm pieces. Fry in 1 tsp oil about 8 minutes, turning, until browned with no pink inside.
+Add the spice > curry powder > pan medium: Stir in the curry powder for 1 minute.
+Simmer > pineapple, coconut_milk > pan low: Cut the peeled pineapple into chunks. Add it with the coconut milk and a pinch of salt. Cook about 5 minutes, until the sauce is a little thicker.
+# tofu-pineapple-sprouts-stirfry
+Prepare > tofu, brussels_sprouts, pineapple > board: Pat the tofu dry and cut it into 2 cm cubes. Trim the sprouts and slice them thinly. Cut the peeled pineapple into chunks.
+Brown the tofu > > pan high: Fry the tofu in 2 tsp oil about 4 minutes, turning, until golden. Lift it out.
+Fry the sprouts > > pan high: Fry the sprouts in 2 tsp oil with a pinch of salt about 4 minutes, stirring, until bright green and just soft.
+Finish > chilli flakes > pan high: Add the pineapple and chilli flakes for 2 minutes. Stir in the tofu.
+# sausage-persimmon-radicchio-salad
+= sausage 100g
+Brown the sausage > sausage > pan medium: Cut the sausage into 1 cm slices. Fry in 1 tsp oil about 8 minutes, turning, until browned with no pink inside.
+Prepare the salad > radicchio, persimmon > board: Meanwhile, on a clean board, tear the radicchio into bite-sized pieces and cut the persimmon into thin wedges.
+Mix > > bowl: Toss the radicchio with 1 tbsp olive oil and a pinch of salt and pepper. Lay the persimmon and the hot sausage on top.
+# sausage-fennel-short-pasta
+= sausage 100g, dry_pasta 80g
+Cook the pasta > dry_pasta > ~pasta
+Fry sausage and fennel > sausage, fennel > pan medium: Meanwhile, slice the fennel thinly and take the sausage out of its skin. Fry both in 1 tbsp oil about 10 minutes, breaking up the meat, until the sausage is brown with no pink inside and the fennel is soft.
+Mix > chilli flakes > pan medium: Add the pasta, 4 tbsp of the cooking water and the chilli flakes. Toss for 1 minute.
+# tuna-pasta-broth-soup
+= dry_pasta 60g, paprika 1 pinch
+Start the broth > paprika > pot low: Warm the paprika in 1 tbsp olive oil for a few seconds. Pour in 500 ml water per person, add 2 pinches of salt and bring to the boil.
+Cook the pasta > dry_pasta > pot medium: Cook the pasta in it about 10 minutes, until soft (check the packet, times vary). Don't drain it: the water is the soup.
+Add the tuna > tuna_tin, black pepper > pot low: Stir in the drained tuna and black pepper for 1 minute, until hot. Taste and add salt, and finish with 1 tsp olive oil.
+# liver-beetroot-gorgonzola-persimmon-salad
+= liver 150g, beetroot 100g, gorgonzola 40g
+Prepare the salad > persimmon, beetroot, gorgonzola > board: Cut the persimmon into thin wedges and the cooked beetroot into bite-sized pieces. Crumble the gorgonzola.
+Warm the beetroot > > pan medium: Warm the beetroot in 1 tsp oil about 2 minutes. Lift it out and wipe the pan.
+Season the liver > liver > board: Pat the liver dry and cut it into slices about 1 cm thick. Rub with 1 tbsp oil and a pinch of salt and pepper.
+Fry the liver > > pan high: Heat the pan for 1 minute. Fry the liver in one layer about 2 minutes per side, until browned. Cut a thick piece open: there must be no pink inside.
+Serve > > plate: Put the persimmon and beetroot on a plate. Lay the hot liver on top and scatter over the gorgonzola.
+# coconut-octopus-shredded-sprouts
+= coconut_milk 100ml, octopus 150g, brussels_sprouts 150g
+Prepare > brussels_sprouts, octopus > board: Trim the sprouts and slice them very thinly. Use octopus that is already cooked: cut it into 2 cm pieces and pat them dry.
+Cook the sprouts > > pan medium: Fry the sprouts in 1 tbsp oil with a pinch of salt and pepper about 3 minutes, stirring often, until bright green and just soft.
+Add the octopus > > pan medium: Push the sprouts to one side. Let the octopus sizzle in the space for 1 minute, then stir everything together.
+Pour in the coconut milk > coconut_milk > pan low: Shake the coconut milk and pour it in. Simmer about 4 minutes, until the sauce is a little thicker and the octopus is piping hot all the way through. Taste and add salt.
+# crispy-gnocchi-radicchio-sausage-salad
+= sausage 100g, fennel 0.25, greek_yogurt 30g, gnocchi 150g
+Prepare the salad > radicchio, fennel > board: Slice the fennel as thinly as you can. Tear the radicchio into bite-sized pieces.
+Make the dressing > greek_yogurt > bowl: Stir the yogurt with 1 tsp water per person and a pinch of salt and pepper until smooth.
+@H Cook the sausage > sausage > pan medium: Squeeze the meat out of its skin in small pieces. Fry about 8 minutes, stirring now and then, until browned with no pink inside. Lift it out.
+@H Crisp the gnocchi > gnocchi > pan medium: Fry the gnocchi in 1 tbsp oil about 8 minutes, turning, until golden, crisp and soft inside. No need to boil them first.
+@OA Bake sausage and gnocchi > sausage, gnocchi > oven 200/18: Squeeze the meat out of its skin in small pieces. Toss the gnocchi in 1 tbsp oil. Spread both on {tray} and cook {t}, until the gnocchi are golden and the sausage has no pink inside.
+Serve > > plate: Pile the radicchio and fennel on a plate. Top with the hot gnocchi and sausage and drizzle over the dressing.
+# gnocchi-sausage-yogurt-sauce
+= sausage 100g, gnocchi 200g, greek_yogurt 60g
+Fry the sausage > sausage > pan medium: Peel the skin off the sausage and break the meat into small pieces. Fry in 1 tsp oil about 8 minutes, stirring now and then, until browned with no pink inside.
+Boil the gnocchi > gnocchi > pot high: Meanwhile, bring a pot of salted water to a full boil. Cook the gnocchi until they float, about 3 minutes (check the packet, times vary). Keep 6 tbsp of the cooking water, then drain.
+Make the sauce > greek_yogurt > pan low: Take the pan off the heat for 1 minute. Stir in the yogurt and 3 tbsp of the cooking water until smooth. Don't let it boil, or the yogurt splits.
+Mix > > pan low: Turn the gnocchi gently in the sauce for 1 minute. Add salt, pepper and a little more water if it is too thick.
+# liver-fennel-persimmon-pan
+Cook the fennel > fennel > pan medium: Slice the fennel thinly. Cook in 1 tsp oil with 2 tbsp water and a pinch of salt in a covered pan about 7 minutes, until soft.
+Add the persimmon > persimmon > pan medium: Cut the persimmon into wedges. Add them without the lid for 2 minutes, until warm and golden at the edges. Lift everything out.
+Fry the liver > liver > pan high: Pat the liver dry and cut it into slices about 1 cm thick. Fry in 1 tbsp oil about 2 minutes per side, until browned. Cut the thickest slice open: there must be no pink inside.
+Serve > > plate: Season the liver with salt and pepper and lay it on the fennel and persimmon.
+# liver-sprouts-chestnuts-pan
+Cook the sprouts > brussels_sprouts > pan medium: Trim and halve the sprouts. Cook in 2 tsp oil with 3 tbsp water and a pinch of salt in a covered pan about 8 minutes, until a knife slides in easily.
+Add the chestnuts > chestnuts > pan medium: Add the cooked chestnuts without the lid for 2 minutes, until the sprouts are brown at the edges. Lift everything out.
+Fry the liver > liver > pan high: Pat the liver dry and cut it into slices about 1 cm thick. Fry in 1 tbsp oil about 2 minutes per side, until browned. Cut the thickest slice open: there must be no pink inside.
+Serve > > plate: Season the liver with salt and pepper and serve it with the sprouts and chestnuts.
+# gnocchi-sausage-fennel-pan
+= sausage 100g
+Fry sausage and fennel > sausage, fennel > pan medium: Slice the fennel thinly and take the sausage out of its skin. Fry both in 1 tbsp oil about 10 minutes, breaking up the meat, until the sausage is brown with no pink inside and the fennel is soft.
+Boil the gnocchi > gnocchi > pot high: Meanwhile, bring a pot of salted water to a full boil. Cook the gnocchi until they float, about 3 minutes (check the packet, times vary). Keep 4 tbsp of the cooking water, then drain.
+Mix > > pan medium: Add the gnocchi and 3 tbsp of the cooking water to the pan. Toss for 1 minute, until glossy. Add pepper.

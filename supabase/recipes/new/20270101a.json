@@ -1,0 +1,796 @@
+{
+ "recipes": [
+  {
+   "id": "octopus-pineapple-chilli-pan",
+   "title": "Seared octopus with hot pineapple and chilli",
+   "cuisine": "mexican",
+   "region": "Everyday",
+   "kind": "stir_fry",
+   "minutes": 10,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "quick",
+    "light",
+    "warm",
+    "zesty"
+   ],
+   "foods": [
+    "octopus",
+    "pineapple"
+   ],
+   "extras": [
+    "chilli flakes",
+    "cumin"
+   ],
+   "swaps": [],
+   "diets": [
+    "pescatarian",
+    "halal"
+   ],
+   "allergens": [
+    "molluscs"
+   ],
+   "steps": [
+    "Prepare. Use octopus that is already cooked. Pat it dry and cut it into 2 cm pieces. Cut the peeled pineapple into chunks of the same size.",
+    "Brown the pineapple. Fry the pineapple in 1 tsp oil about 3 minutes, until golden at the edges. Lift it out.",
+    "Sear the octopus. Fry the octopus in 1 tbsp oil about 3 minutes, turning, until browned and piping hot in the middle. Stir in the cumin, the chilli flakes and a pinch of salt for the last few seconds.",
+    "Finish. Put the pineapple back, stir once and serve straight away.",
+    "Check that it is cooked through. A knife slides into the thickest part of the octopus easily."
+   ],
+   "photo_key": "need_dish_octopus_pineapple_chilli_pan",
+   "tools": "H"
+  },
+  {
+   "id": "liver-wilted-radicchio",
+   "title": "Veal liver with wilted radicchio",
+   "cuisine": "italian",
+   "region": "Everyday",
+   "kind": "meat_plate",
+   "minutes": 10,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "quick",
+    "light",
+    "warm"
+   ],
+   "foods": [
+    "liver",
+    "radicchio"
+   ],
+   "extras": [],
+   "swaps": [],
+   "diets": [
+    "halal",
+    "kosher"
+   ],
+   "allergens": [],
+   "steps": [
+    "Prepare. Cut the radicchio into wide strips. Then pat the liver dry and cut it into slices about 1 cm thick.",
+    "Wilt the radicchio. Cook the radicchio in 1 tsp oil with a pinch of salt about 3 minutes, until soft. Lift it out.",
+    "Fry the liver. Fry the liver in 1 tbsp oil about 2 minutes per side, until browned. Cut the thickest slice open: there must be no pink inside.",
+    "Finish. Season the liver with salt and pepper and lay it on the radicchio, with the oil from the pan.",
+    "Check that it is cooked through. The liver is cooked all the way through, with no pink in the middle."
+   ],
+   "photo_key": "need_dish_liver_wilted_radicchio",
+   "tools": "H"
+  },
+  {
+   "id": "creamy-gorgonzola-gnocchi-pan",
+   "title": "Creamy blue cheese gnocchi",
+   "cuisine": "italian",
+   "region": "Everyday",
+   "kind": "gnocchi",
+   "minutes": 10,
+   "difficulty": "easy",
+   "technique": "boil",
+   "moods": [
+    "quick",
+    "warm",
+    "comfort",
+    "creamy"
+   ],
+   "foods": [
+    "gnocchi",
+    "gorgonzola"
+   ],
+   "extras": [
+    "nutmeg"
+   ],
+   "swaps": [],
+   "diets": [
+    "vegetarian",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "gluten",
+    "milk"
+   ],
+   "steps": [
+    "Boil the gnocchi. Bring a pot of salted water to a full boil. Cook the gnocchi until they float, about 3 minutes (check the packet, times vary). Keep 5 tbsp of the cooking water, then drain.",
+    "Melt the cheese. Break up the gorgonzola. Melt most of it with 3 tbsp of the cooking water about 2 minutes, stirring, until smooth and creamy.",
+    "Mix. Turn the gnocchi in the sauce for 1 minute. Add a little more water if it is too thick. Finish with the last crumbs of gorgonzola, pepper and the nutmeg."
+   ],
+   "photo_key": "need_gnocchi_white_gnocchi_gorgonzola",
+   "tools": "H"
+  },
+  {
+   "id": "liver-beetroot-yogurt-cumin",
+   "title": "Liver with warm beetroot and cumin yogurt",
+   "cuisine": "georgian",
+   "region": "Everyday",
+   "kind": "meat_plate",
+   "minutes": 12,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "quick",
+    "light",
+    "warm"
+   ],
+   "foods": [
+    "liver",
+    "beetroot",
+    "greek_yogurt"
+   ],
+   "extras": [
+    "cumin"
+   ],
+   "swaps": [],
+   "diets": [
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "milk"
+   ],
+   "steps": [
+    "Prepare. Stir the yogurt with the cumin and a pinch of salt.",
+    "Warm the beetroot. Cut the cooked beetroot into 1 cm cubes. Warm them in 1 tsp oil about 3 minutes. Lift them out and wipe the pan.",
+    "Fry the liver. Pat the liver dry and cut it into slices about 1 cm thick. Fry in 1 tbsp oil about 2 minutes per side, until browned. Cut the thickest slice open: there must be no pink inside.",
+    "Finish. Season the liver with salt and pepper. Serve it with the beetroot and the yogurt.",
+    "Check that it is cooked through. The liver is cooked all the way through, with no pink in the middle."
+   ],
+   "photo_key": "need_dish_liver_beetroot_yogurt_cumin",
+   "tools": "H"
+  },
+  {
+   "id": "tofu-pineapple-radicchio-salad",
+   "title": "Smoked tofu, pineapple and radicchio salad",
+   "cuisine": "vietnamese",
+   "region": "Everyday",
+   "kind": "salad",
+   "minutes": 10,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "quick",
+    "light",
+    "fresh",
+    "zesty"
+   ],
+   "foods": [
+    "tofu",
+    "pineapple",
+    "radicchio"
+   ],
+   "extras": [
+    "chilli flakes"
+   ],
+   "swaps": [],
+   "diets": [
+    "vegetarian",
+    "vegan",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "soy"
+   ],
+   "steps": [
+    "Brown the tofu. Pat the tofu dry and cut it into 2 cm cubes. Fry in 1 tbsp oil about 5 minutes, turning, until golden.",
+    "Prepare the salad. Cut the radicchio into thin strips and the peeled pineapple into small pieces. Keep the juice.",
+    "Mix. Toss the radicchio and pineapple with the pineapple juice, 1 tbsp olive oil, the chilli flakes and a pinch of salt. Lay the warm tofu on top."
+   ],
+   "photo_key": "need_dish_tofu_pineapple_radicchio_salad",
+   "tools": "H"
+  },
+  {
+   "id": "radicchio-pasta-black-pepper",
+   "title": "Short pasta with radicchio and black pepper",
+   "cuisine": "italian",
+   "region": "Everyday",
+   "kind": "pasta",
+   "minutes": 15,
+   "difficulty": "easy",
+   "technique": "boil",
+   "moods": [
+    "quick",
+    "light",
+    "warm"
+   ],
+   "foods": [
+    "dry_pasta",
+    "radicchio"
+   ],
+   "extras": [
+    "black pepper"
+   ],
+   "swaps": [],
+   "diets": [
+    "vegetarian",
+    "vegan",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "gluten"
+   ],
+   "steps": [
+    "Cook the pasta. Bring a pot of salted water to a full boil and cook the pasta about 10 minutes (check the packet, times vary). Keep about 100 ml of the cooking water, then drain.",
+    "Wilt the radicchio. Meanwhile, cut the radicchio into wide strips. Cook in 1 tbsp olive oil with a pinch of salt about 3 minutes, until just soft.",
+    "Mix. Add the pasta, 3 tbsp of the cooking water and plenty of black pepper. Toss for 1 minute, until glossy. Finish with 1 tsp olive oil."
+   ],
+   "photo_key": "need_pasta_short_plain_pasta_radicchio",
+   "tools": "H"
+  },
+  {
+   "id": "sausage-plain-rice-plate",
+   "title": "Browned sausages with fluffy rice",
+   "cuisine": "brazilian",
+   "region": "Everyday",
+   "kind": "meat_plate",
+   "minutes": 15,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "quick",
+    "warm",
+    "comfort",
+    "hearty"
+   ],
+   "foods": [
+    "sausage",
+    "rice"
+   ],
+   "extras": [],
+   "swaps": [],
+   "diets": [],
+   "allergens": [],
+   "steps": [
+    "Cook the rice. Put the rice in a pot with twice as much water and a pinch of salt. Bring to the boil, put the lid on, turn the heat to low and cook about 12 minutes (check the packet, times vary), until the water is gone and the rice is soft.",
+    "Brown the sausages. Meanwhile, cook the sausages in 1 tsp oil in a covered pan about 13 minutes, turning often, until browned all over. Cut the thickest one open: there must be no pink inside.",
+    "Loosen the pan juices. Lift out the sausages. Stir 3 tbsp water into the hot pan and scrape up the brown bits for 1 minute.",
+    "Serve. Put the sausages next to the rice and spoon the pan juices over it.",
+    "Check that it is cooked through. The sausage has no pink inside."
+   ],
+   "photo_key": "need_plate_rice_sausage",
+   "tools": "H"
+  },
+  {
+   "id": "sausage-slice-frittata",
+   "title": "Sausage frittata",
+   "cuisine": "italian",
+   "region": "Everyday",
+   "kind": "omelette",
+   "minutes": 15,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "quick",
+    "warm",
+    "comfort",
+    "filling"
+   ],
+   "foods": [
+    "sausage",
+    "eggs"
+   ],
+   "extras": [],
+   "swaps": [],
+   "diets": [],
+   "allergens": [
+    "eggs"
+   ],
+   "steps": [
+    "Fry the sausage. Cut the sausage into 1 cm slices. Fry in 1 tsp oil in a small pan about 8 minutes, turning, until browned with no pink inside.",
+    "Add the eggs. Beat the eggs with a pinch of salt and pepper and pour them over the sausage. Cover and cook about 5 minutes, until the top is set all the way through.",
+    "Brown the top. Slide the frittata onto a plate, turn it over into the pan and cook for 1 minute more.",
+    "Check that it is cooked through. The sausage has no pink inside. The egg whites and yolks are fully set."
+   ],
+   "photo_key": "need_frittata_eggs_sausage",
+   "tools": "H"
+  },
+  {
+   "id": "sausage-pineapple-rice-pan",
+   "title": "Caribbean rice with sausage and pineapple",
+   "cuisine": "caribbean",
+   "region": "Everyday",
+   "kind": "rice",
+   "minutes": 15,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "quick",
+    "warm",
+    "spicy",
+    "hearty"
+   ],
+   "foods": [
+    "sausage",
+    "pineapple",
+    "rice"
+   ],
+   "extras": [
+    "allspice",
+    "chilli flakes"
+   ],
+   "swaps": [],
+   "diets": [],
+   "allergens": [],
+   "steps": [
+    "Cook the rice. Put the rice in a pot with twice as much water and a pinch of salt. Bring to the boil, put the lid on, turn the heat to low and cook about 12 minutes (check the packet, times vary), until the water is gone and the rice is soft.",
+    "Brown the sausage. Meanwhile, cut the sausage into 1 cm slices. Fry in 1 tsp oil about 8 minutes, turning, until browned with no pink inside.",
+    "Add the pineapple. Cut the peeled pineapple into chunks. Add them with the allspice and chilli flakes and fry about 3 minutes, until golden.",
+    "Mix. Stir in the rice for 1 minute. Taste and add salt.",
+    "Check that it is cooked through. The sausage has no pink inside."
+   ],
+   "photo_key": "need_dish_sausage_pineapple_rice_pan",
+   "tools": "H"
+  },
+  {
+   "id": "sausage-pineapple-coconut-curry",
+   "title": "Sausage and pineapple coconut curry",
+   "cuisine": "indonesian",
+   "region": "Everyday",
+   "kind": "curry",
+   "minutes": 15,
+   "difficulty": "easy",
+   "technique": "simmer",
+   "moods": [
+    "quick",
+    "warm",
+    "spicy",
+    "creamy"
+   ],
+   "foods": [
+    "sausage",
+    "pineapple",
+    "coconut_milk"
+   ],
+   "extras": [
+    "curry powder"
+   ],
+   "swaps": [],
+   "diets": [],
+   "allergens": [
+    "mustard"
+   ],
+   "steps": [
+    "Brown the sausage. Cut the sausage into 2 cm pieces. Fry in 1 tsp oil about 8 minutes, turning, until browned with no pink inside.",
+    "Add the spice. Stir in the curry powder for 1 minute.",
+    "Simmer. Cut the peeled pineapple into chunks. Add it with the coconut milk and a pinch of salt. Cook about 5 minutes, until the sauce is a little thicker.",
+    "Check that it is cooked through. The sausage has no pink inside."
+   ],
+   "photo_key": "need_dish_sausage_pineapple_coconut_curry",
+   "tools": "H"
+  },
+  {
+   "id": "tofu-pineapple-sprouts-stirfry",
+   "title": "Smoked tofu stir-fry with pineapple and sprouts",
+   "cuisine": "thai",
+   "region": "Everyday",
+   "kind": "stir_fry",
+   "minutes": 15,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "quick",
+    "light",
+    "warm",
+    "spicy"
+   ],
+   "foods": [
+    "tofu",
+    "pineapple",
+    "brussels_sprouts"
+   ],
+   "extras": [
+    "chilli flakes"
+   ],
+   "swaps": [],
+   "diets": [
+    "vegetarian",
+    "vegan",
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "soy"
+   ],
+   "steps": [
+    "Prepare. Pat the tofu dry and cut it into 2 cm cubes. Trim the sprouts and slice them thinly. Cut the peeled pineapple into chunks.",
+    "Brown the tofu. Fry the tofu in 2 tsp oil about 4 minutes, turning, until golden. Lift it out.",
+    "Fry the sprouts. Fry the sprouts in 2 tsp oil with a pinch of salt about 4 minutes, stirring, until bright green and just soft.",
+    "Finish. Add the pineapple and chilli flakes for 2 minutes. Stir in the tofu."
+   ],
+   "photo_key": "need_dish_tofu_pineapple_sprouts_stirfry",
+   "tools": "H"
+  },
+  {
+   "id": "sausage-persimmon-radicchio-salad",
+   "title": "Warm sausage salad with persimmon and radicchio",
+   "cuisine": "french",
+   "region": "Everyday",
+   "kind": "salad",
+   "minutes": 15,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "quick",
+    "warm",
+    "fresh"
+   ],
+   "foods": [
+    "sausage",
+    "persimmon",
+    "radicchio"
+   ],
+   "extras": [],
+   "swaps": [],
+   "diets": [],
+   "allergens": [],
+   "steps": [
+    "Brown the sausage. Cut the sausage into 1 cm slices. Fry in 1 tsp oil about 8 minutes, turning, until browned with no pink inside.",
+    "Prepare the salad. Meanwhile, on a clean board, tear the radicchio into bite-sized pieces and cut the persimmon into thin wedges.",
+    "Mix. Toss the radicchio with 1 tbsp olive oil and a pinch of salt and pepper. Lay the persimmon and the hot sausage on top.",
+    "Check that it is cooked through. The sausage has no pink inside."
+   ],
+   "photo_key": "need_dish_sausage_persimmon_radicchio_salad",
+   "tools": "H"
+  },
+  {
+   "id": "sausage-fennel-short-pasta",
+   "title": "Pasta with crumbled sausage and fennel",
+   "cuisine": "italian",
+   "region": "Everyday",
+   "kind": "pasta",
+   "minutes": 15,
+   "difficulty": "easy",
+   "technique": "boil",
+   "moods": [
+    "quick",
+    "warm",
+    "comfort",
+    "hearty"
+   ],
+   "foods": [
+    "dry_pasta",
+    "sausage",
+    "fennel"
+   ],
+   "extras": [
+    "chilli flakes"
+   ],
+   "swaps": [],
+   "diets": [],
+   "allergens": [
+    "gluten"
+   ],
+   "steps": [
+    "Cook the pasta. Bring a pot of salted water to a full boil and cook the pasta about 10 minutes (check the packet, times vary). Keep about 100 ml of the cooking water, then drain.",
+    "Fry sausage and fennel. Meanwhile, slice the fennel thinly and take the sausage out of its skin. Fry both in 1 tbsp oil about 10 minutes, breaking up the meat, until the sausage is brown with no pink inside and the fennel is soft.",
+    "Mix. Add the pasta, 4 tbsp of the cooking water and the chilli flakes. Toss for 1 minute.",
+    "Check that it is cooked through. The sausage has no pink inside."
+   ],
+   "photo_key": "need_dish_sausage_fennel_short_pasta",
+   "tools": "H"
+  },
+  {
+   "id": "tuna-pasta-broth-soup",
+   "title": "Light tuna and pasta soup",
+   "cuisine": "spanish",
+   "region": "Everyday",
+   "kind": "soup",
+   "minutes": 15,
+   "difficulty": "easy",
+   "technique": "simmer",
+   "moods": [
+    "quick",
+    "light",
+    "warm"
+   ],
+   "foods": [
+    "dry_pasta",
+    "tuna_tin"
+   ],
+   "extras": [
+    "paprika",
+    "black pepper"
+   ],
+   "swaps": [],
+   "diets": [
+    "pescatarian",
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "fish",
+    "gluten"
+   ],
+   "steps": [
+    "Start the broth. Warm the paprika in 1 tbsp olive oil for a few seconds. Pour in 500 ml water per person, add 2 pinches of salt and bring to the boil.",
+    "Cook the pasta. Cook the pasta in it about 10 minutes, until soft (check the packet, times vary). Don't drain it: the water is the soup.",
+    "Add the tuna. Stir in the drained tuna and black pepper for 1 minute, until hot. Taste and add salt, and finish with 1 tsp olive oil."
+   ],
+   "photo_key": "need_soup_pasta_tuna_tin",
+   "tools": "H"
+  },
+  {
+   "id": "liver-beetroot-gorgonzola-persimmon-salad",
+   "title": "Warm liver, beetroot and gorgonzola salad",
+   "cuisine": "french",
+   "region": "Everyday",
+   "kind": "salad",
+   "minutes": 12,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "quick",
+    "warm"
+   ],
+   "foods": [
+    "liver",
+    "beetroot",
+    "gorgonzola",
+    "persimmon"
+   ],
+   "extras": [],
+   "swaps": [],
+   "diets": [
+    "halal",
+    "kosher"
+   ],
+   "allergens": [
+    "milk"
+   ],
+   "steps": [
+    "Prepare the salad. Cut the persimmon into thin wedges and the cooked beetroot into bite-sized pieces. Crumble the gorgonzola.",
+    "Warm the beetroot. Warm the beetroot in 1 tsp oil about 2 minutes. Lift it out and wipe the pan.",
+    "Season the liver. Pat the liver dry and cut it into slices about 1 cm thick. Rub with 1 tbsp oil and a pinch of salt and pepper.",
+    "Fry the liver. Heat the pan for 1 minute. Fry the liver in one layer about 2 minutes per side, until browned. Cut a thick piece open: there must be no pink inside.",
+    "Serve. Put the persimmon and beetroot on a plate. Lay the hot liver on top and scatter over the gorgonzola.",
+    "Check that it is cooked through. The liver is cooked all the way through, with no pink in the middle."
+   ],
+   "photo_key": "need_dish_liver_beetroot_gorgonzola_persimmon_salad",
+   "tools": "H"
+  },
+  {
+   "id": "coconut-octopus-shredded-sprouts",
+   "title": "Coconut octopus with shredded Brussels sprouts",
+   "cuisine": "thai",
+   "region": "Everyday",
+   "kind": "stir_fry",
+   "minutes": 15,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "quick",
+    "light",
+    "warm",
+    "creamy"
+   ],
+   "foods": [
+    "octopus",
+    "coconut_milk",
+    "brussels_sprouts"
+   ],
+   "extras": [],
+   "swaps": [],
+   "diets": [
+    "pescatarian",
+    "halal"
+   ],
+   "allergens": [
+    "molluscs"
+   ],
+   "steps": [
+    "Prepare. Trim the sprouts and slice them very thinly. Use octopus that is already cooked: cut it into 2 cm pieces and pat them dry.",
+    "Cook the sprouts. Fry the sprouts in 1 tbsp oil with a pinch of salt and pepper about 3 minutes, stirring often, until bright green and just soft.",
+    "Add the octopus. Push the sprouts to one side. Let the octopus sizzle in the space for 1 minute, then stir everything together.",
+    "Pour in the coconut milk. Shake the coconut milk and pour it in. Simmer (bubble gently on low heat) about 4 minutes, until the sauce is a little thicker and the octopus is piping hot all the way through. Taste and add salt.",
+    "Check that it is cooked through. A knife slides into the thickest part of the octopus easily."
+   ],
+   "photo_key": "need_dish_coconut_octopus_shredded_sprouts",
+   "tools": "H"
+  },
+  {
+   "id": "crispy-gnocchi-radicchio-sausage-salad",
+   "title": "Crispy gnocchi and radicchio salad",
+   "cuisine": "italian",
+   "region": "Everyday",
+   "kind": "salad",
+   "minutes": 25,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "warm",
+    "crunchy",
+    "filling"
+   ],
+   "foods": [
+    "gnocchi",
+    "sausage",
+    "radicchio",
+    "fennel",
+    "greek_yogurt"
+   ],
+   "extras": [],
+   "swaps": [],
+   "diets": [],
+   "allergens": [
+    "gluten",
+    "milk"
+   ],
+   "steps": [
+    "Prepare the salad. Heat the oven to 200°C. Slice the fennel as thinly as you can. Tear the radicchio into bite-sized pieces.",
+    "Make the dressing. Stir the yogurt with 1 tsp water per person and a pinch of salt and pepper until smooth.",
+    "Bake sausage and gnocchi. Squeeze the meat out of its skin in small pieces. Toss the gnocchi in 1 tbsp oil. Spread both on a tray lined with baking paper and cook in the oven at 200°C about 18 minutes, until the gnocchi are golden and the sausage has no pink inside.",
+    "Serve. Pile the radicchio and fennel on a plate. Top with the hot gnocchi and sausage and drizzle over the dressing.",
+    "Check that it is cooked through. The sausage has no pink inside."
+   ],
+   "photo_key": "need_dish_crispy_gnocchi_radicchio_sausage_salad",
+   "tools": "HOA"
+  },
+  {
+   "id": "gnocchi-sausage-yogurt-sauce",
+   "title": "Gnocchi with sausage and yogurt sauce",
+   "cuisine": "italian",
+   "region": "Everyday",
+   "kind": "gnocchi",
+   "minutes": 15,
+   "difficulty": "easy",
+   "technique": "boil",
+   "moods": [
+    "quick",
+    "warm",
+    "comfort",
+    "creamy"
+   ],
+   "foods": [
+    "gnocchi",
+    "sausage",
+    "greek_yogurt"
+   ],
+   "extras": [],
+   "swaps": [],
+   "diets": [],
+   "allergens": [
+    "gluten",
+    "milk"
+   ],
+   "steps": [
+    "Fry the sausage. Peel the skin off the sausage and break the meat into small pieces. Fry in 1 tsp oil about 8 minutes, stirring now and then, until browned with no pink inside.",
+    "Boil the gnocchi. Meanwhile, bring a pot of salted water to a full boil. Cook the gnocchi until they float, about 3 minutes (check the packet, times vary). Keep 6 tbsp of the cooking water, then drain.",
+    "Make the sauce. Take the pan off the heat for 1 minute. Stir in the yogurt and 3 tbsp of the cooking water until smooth. Don't let it boil, or the yogurt splits.",
+    "Mix. Turn the gnocchi gently in the sauce for 1 minute. Add salt, pepper and a little more water if it is too thick.",
+    "Check that it is cooked through. The sausage has no pink inside."
+   ],
+   "photo_key": "need_dish_gnocchi_sausage_yogurt_sauce",
+   "tools": "H"
+  },
+  {
+   "id": "liver-fennel-persimmon-pan",
+   "title": "Pan-fried veal liver with fennel and persimmon",
+   "cuisine": "french",
+   "region": "Everyday",
+   "kind": "meat_plate",
+   "minutes": 18,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "quick",
+    "light",
+    "warm"
+   ],
+   "foods": [
+    "liver",
+    "fennel",
+    "persimmon"
+   ],
+   "extras": [],
+   "swaps": [],
+   "diets": [
+    "halal",
+    "kosher"
+   ],
+   "allergens": [],
+   "steps": [
+    "Cook the fennel. Slice the fennel thinly. Cook in 1 tsp oil with 2 tbsp water and a pinch of salt in a covered pan about 7 minutes, until soft.",
+    "Add the persimmon. Cut the persimmon into wedges. Add them without the lid for 2 minutes, until warm and golden at the edges. Lift everything out.",
+    "Fry the liver. Pat the liver dry and cut it into slices about 1 cm thick. Fry in 1 tbsp oil about 2 minutes per side, until browned. Cut the thickest slice open: there must be no pink inside.",
+    "Serve. Season the liver with salt and pepper and lay it on the fennel and persimmon.",
+    "Check that it is cooked through. The liver is cooked all the way through, with no pink in the middle."
+   ],
+   "photo_key": "need_dish_liver_fennel_persimmon_pan",
+   "tools": "H"
+  },
+  {
+   "id": "liver-sprouts-chestnuts-pan",
+   "title": "Liver with Brussels sprouts and chestnuts",
+   "cuisine": "german",
+   "region": "Everyday",
+   "kind": "meat_plate",
+   "minutes": 18,
+   "difficulty": "easy",
+   "technique": "pan",
+   "moods": [
+    "quick",
+    "warm",
+    "cosy"
+   ],
+   "foods": [
+    "liver",
+    "brussels_sprouts",
+    "chestnuts"
+   ],
+   "extras": [],
+   "swaps": [],
+   "diets": [
+    "halal",
+    "kosher"
+   ],
+   "allergens": [],
+   "steps": [
+    "Cook the sprouts. Trim and halve the sprouts. Cook in 2 tsp oil with 3 tbsp water and a pinch of salt in a covered pan about 8 minutes, until a knife slides in easily.",
+    "Add the chestnuts. Add the cooked chestnuts without the lid for 2 minutes, until the sprouts are brown at the edges. Lift everything out.",
+    "Fry the liver. Pat the liver dry and cut it into slices about 1 cm thick. Fry in 1 tbsp oil about 2 minutes per side, until browned. Cut the thickest slice open: there must be no pink inside.",
+    "Serve. Season the liver with salt and pepper and serve it with the sprouts and chestnuts.",
+    "Check that it is cooked through. The liver is cooked all the way through, with no pink in the middle."
+   ],
+   "photo_key": "need_dish_liver_sprouts_chestnuts_pan",
+   "tools": "H"
+  },
+  {
+   "id": "gnocchi-sausage-fennel-pan",
+   "title": "Gnocchi with sausage and fennel",
+   "cuisine": "italian",
+   "region": "Everyday",
+   "kind": "gnocchi",
+   "minutes": 18,
+   "difficulty": "easy",
+   "technique": "boil",
+   "moods": [
+    "quick",
+    "warm",
+    "comfort",
+    "hearty"
+   ],
+   "foods": [
+    "gnocchi",
+    "sausage",
+    "fennel"
+   ],
+   "extras": [],
+   "swaps": [],
+   "diets": [],
+   "allergens": [
+    "gluten"
+   ],
+   "steps": [
+    "Fry sausage and fennel. Slice the fennel thinly and take the sausage out of its skin. Fry both in 1 tbsp oil about 10 minutes, breaking up the meat, until the sausage is brown with no pink inside and the fennel is soft.",
+    "Boil the gnocchi. Meanwhile, bring a pot of salted water to a full boil. Cook the gnocchi until they float, about 3 minutes (check the packet, times vary). Keep 4 tbsp of the cooking water, then drain.",
+    "Mix. Add the gnocchi and 3 tbsp of the cooking water to the pan. Toss for 1 minute, until glossy. Add pepper.",
+    "Check that it is cooked through. The sausage has no pink inside."
+   ],
+   "photo_key": "need_dish_gnocchi_sausage_fennel_pan",
+   "tools": "H"
+  }
+ ]
+}
