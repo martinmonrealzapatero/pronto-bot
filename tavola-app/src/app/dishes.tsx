@@ -75,7 +75,7 @@ export default function Dishes() {
   const [hero, ...rest] = order.length ? order : list;
   // With "Try again" under it, or no dishes to show instead, it stays until it's dealt with.
   const path = usePathname();
-  useBriefError(d.error, path === "/dishes" && !wait && !retry && !!list.length, own.quiet);
+  useBriefError(d.error, path === "/dishes" && !wait && !retry && !!list.length, own.quiet, !own.error && own.askTold);
   const day = new Intl.DateTimeFormat("en-GB", { weekday: "long" }).format(new Date());
   const when = d.dishes?.slot === "lunch" ? "Lunch" : "Dinner";
   const open = (o: Dish) => router.navigate({ pathname: "/dish", params: { n: String(o.n) } });

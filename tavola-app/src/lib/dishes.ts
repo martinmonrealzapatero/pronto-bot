@@ -4,7 +4,7 @@
 // records it exactly as before (planned, cooked, ingredients used).
 import { track } from "./track";
 import { useEffect, useState } from "react";
-import { call, FeedItem, Interrupted, Offline } from "./api";
+import { call, FeedItem, Interrupted, Offline, Told } from "./api";
 import { inLine, kitchenSaved, useFeed } from "./feed";
 import { Kind, kindsFor } from "./dish-kind";
 import { whyEmpty } from "./why-empty";
@@ -40,6 +40,7 @@ let current: Dishes = null;
 // people can look around meanwhile, and a banner at the top says when the dishes are there.
 let asking: { label: string; job: Promise<Dishes> } | null = null;
 let askError = "";
+let askTold = false; // askError is something Pronto told them, not a glitch
 export type DishNews = "ready" | "none" | "failed" | null;
 let news: DishNews = null;
 let loaded = false;
@@ -157,15 +158,18 @@ export function useDishNews(): [DishNews, () => void] {
 
 // "Pronto didn't answer" goes away by itself after 3 seconds on screen (Martin, 31 Dec: it stayed for minutes).
 // Only counted while it can be seen: not on another screen, nor with the phone locked.
-export function useBriefError(message: string, seen: boolean, quiet: () => void) {
+// What Pronto told them ("check with a doctor... call 112", "tap Tweak and type it again") is too long
+// and too important for 3 seconds: it stays until they ask again or leave the screen.
+export function useBriefError(message: string, seen: boolean, quiet: () => void, told = false) {
   useEffect(() => {
     if (!message || !seen) return;
+    if (told) return quiet;
     let t: ReturnType<typeof setTimeout> | undefined;
     const start = () => { clearTimeout(t); if (typeof document === "undefined" || !document.hidden) t = setTimeout(quiet, 3000); };
     start();
     if (typeof document !== "undefined") document.addEventListener("visibilitychange", start);
     return () => { clearTimeout(t); if (typeof document !== "undefined") document.removeEventListener("visibilitychange", start); };
-  }, [message, seen]);
+  }, [message, seen, told]);
 }
 
 export function useDishes() {
@@ -186,7 +190,7 @@ export function useDishes() {
       : "Pronto is choosing your dishes. Look around, you'll hear when they're ready.";
     askError = ""; news = null;
     const job = fetchDishes(ask).then((x) => { news = emptyWhy === null ? "ready" : "none"; return x; },
-      (e: any) => { askError = e?.message ?? "Something went wrong. Try again."; news = "failed"; throw e; })
+      (e: any) => { askTold = e instanceof Told; askError = e?.message ?? "Something went wrong. Try again."; news = "failed"; throw e; })
       .finally(() => { asking = null; emit(); });
     asking = { label, job };
     emit();
@@ -238,6 +242,7 @@ export function useDishes() {
     // Shared by every screen: Pronto choosing dishes, and why that last failed.
     asking: asking?.label ?? "",
     askError,
+    askTold: !!askError && askTold,
     quiet: () => { setError(""); if (askError) { askError = ""; emit(); } },
     load,
     ask: (a: Ask) => load(a),

@@ -104,7 +104,7 @@ export default function Home() {
   // Pronto has foods whose date is still its guess. Never holds up the dishes.
   const [wait, setWait] = useState<{ foods: DateAsk[]; ready: boolean; error: string } | null>(null);
   const path = usePathname();
-  useBriefError(d.error || d.askError, path === "/" && !wait, d.quiet);
+  useBriefError(d.error || d.askError, path === "/" && !wait, d.quiet, !d.error && d.askTold);
   const waitOpen = useRef(false);
   // Gone to another tab before the dishes came: they aren't pulled away, a banner tells them.
   const here = useRef(true);
