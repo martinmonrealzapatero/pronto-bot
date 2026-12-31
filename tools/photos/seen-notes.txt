@@ -1204,3 +1204,49 @@ need_dish_chicken_courgette_tomato_pan | form=stew see=chicken_breast,courgette,
 need_dish_chicken_spinach_chickpea_pan | form=stew see=chicken_breast,spinach,chickpeas
 need_dish_chicken_pepper_lemon_rice | form=rice see=chicken_breast,bell_pepper,rice
 need_dish_chicken_carrot_rice_bowl | form=bowl see=chicken_breast,carrot,rice
+need_dish_egg_tomato_spinach_soup | red form=soup see=spinach,eggs
+need_dish_chickpea_courgette_soup | form=soup see=chickpeas,courgette
+need_dish_bean_spinach_soup | form=soup see=beans,spinach
+need_dish_pepper_chickpea_omelette | form=omelette see=eggs,bell_pepper,chickpeas
+need_dish_bean_tomato_frittata | form=frittata see=eggs,beans,tomato
+need_dish_tuna_courgette_omelette | form=omelette see=eggs,tuna_tin,courgette
+need_dish_tuna_courgette_rice_pan | form=rice see=tuna_tin,courgette,rice
+need_dish_bean_pepper_rice_pan | form=rice see=beans,bell_pepper,rice
+need_dish_spinach_chickpea_rice | form=rice see=spinach,chickpeas,rice
+need_dish_tuna_tomato_spinach_pasta | short red form=pasta see=dry_pasta,tuna_tin,spinach
+need_dish_chickpea_spinach_lemon_pasta | short plain form=pasta see=dry_pasta,chickpeas,spinach
+need_dish_courgette_tuna_lemon_pasta | short plain form=pasta see=dry_pasta,tuna_tin,courgette
+need_dish_pepper_bean_tomato_pasta | short red form=pasta see=dry_pasta,bell_pepper,beans
+need_dish_cabbage_tuna_pasta | short plain form=pasta see=dry_pasta,cabbage,tuna_tin
+need_dish_chicken_carrot_wrap | form=wrap see=chicken_breast,carrot,yogurt,flatbread
+need_dish_egg_spinach_pepper_wrap | form=wrap see=eggs,spinach,bell_pepper,flatbread
+need_dish_bean_carrot_yogurt_wrap | form=wrap see=beans,carrot,yogurt,flatbread
+need_dish_tuna_carrot_yogurt_wrap | form=wrap see=tuna_tin,carrot,yogurt,flatbread
+need_dish_lentil_spinach_egg_bowl | form=bowl see=lentils,spinach,eggs
+need_dish_sweetcorn_tuna_egg_salad | form=salad see=tuna_tin,eggs,sweetcorn
+need_dish_carrot_lentil_rice_bowl | form=bowl see=lentils,carrot,rice,onion
+need_dish_salmon_spinach_rice_bowl | form=bowl see=salmon,spinach,rice
+need_dish_salmon_courgette_lemon_pan | form=plate see=salmon,courgette
+need_dish_tofu_cabbage_carrot_pan | form=stir_fry see=tofu,cabbage,carrot
+need_dish_tuna_bean_sweetcorn_salad | form=salad see=tuna_tin,beans,sweetcorn,onion
+need_dish_lentil_pea_sweetcorn_salad | form=salad see=lentils,peas,sweetcorn
+need_dish_chickpea_tuna_olive_salad | form=salad see=chickpeas,tuna_tin,olives
+need_dish_spicy_bean_tomato_soup | red form=soup see=beans
+need_dish_spiced_chickpeas_tomato | red form=stew see=chickpeas
+need_dish_rice_bean_sweetcorn_spicy | form=rice see=rice,beans,sweetcorn
+need_dish_tuna_pea_rice | form=rice see=rice,tuna_tin,peas
+need_dish_pasta_lentil_ragu | short red form=pasta see=dry_pasta,lentils
+need_dish_lentil_tomato_soup_quick | red form=soup see=lentils
+need_dish_pasta_peas_golden_onion | short plain form=pasta see=dry_pasta,peas,onion
+need_dish_onion_omelette | form=omelette see=eggs,onion
+need_dish_pasta_frittata_onion | form=frittata see=eggs,dry_pasta,onion
+need_dish_pasta_golden_onions | long plain form=pasta see=dry_pasta,onion
+need_dish_salmon_broccoli_tray | form=tray see=salmon,broccoli
+need_dish_salmon_cherry_tomato_tray | form=plate see=salmon,cherry_tomato
+need_dish_sausage_potato_broccoli_tray | form=tray see=sausage,potato,broccoli
+need_dish_cheese_tomato_toast_hot | form=toast see=bread,hard_cheese,cherry_tomato
+need_dish_tuna_sweetcorn_melt | form=toast see=bread,tuna_tin,sweetcorn,hard_cheese
+need_dish_tuna_sweetcorn_tomato_salad | form=salad see=tuna_tin,sweetcorn,cherry_tomato
+need_dish_broccoli_cheese_scramble | form=scramble see=eggs,broccoli,hard_cheese
+need_dish_potato_broccoli_cheese_bowl | form=bowl see=potato,broccoli,hard_cheese
+need_dish_sweetcorn_tomato_egg_cup | form=scramble see=eggs,sweetcorn,cherry_tomato
