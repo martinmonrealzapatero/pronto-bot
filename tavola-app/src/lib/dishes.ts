@@ -155,6 +155,19 @@ export function useDishNews(): [DishNews, () => void] {
   return [news, () => { if (news) { news = null; emit(); } }];
 }
 
+// "Pronto didn't answer" goes away by itself after 3 seconds on screen (Martin, 31 Dec: it stayed for minutes).
+// Only counted while it can be seen: not on another screen, nor with the phone locked.
+export function useBriefError(message: string, seen: boolean, quiet: () => void) {
+  useEffect(() => {
+    if (!message || !seen) return;
+    let t: ReturnType<typeof setTimeout> | undefined;
+    const start = () => { clearTimeout(t); if (typeof document === "undefined" || !document.hidden) t = setTimeout(quiet, 3000); };
+    start();
+    if (typeof document !== "undefined") document.addEventListener("visibilitychange", start);
+    return () => { clearTimeout(t); if (typeof document !== "undefined") document.removeEventListener("visibilitychange", start); };
+  }, [message, seen]);
+}
+
 export function useDishes() {
   const feed = useFeed();
   const [, setTick] = useState(0);
@@ -189,6 +202,7 @@ export function useDishes() {
       const was = current; // what was there when they asked: looking around may reload it meanwhile
       const out = ask ? await askDishes(ask) : await call<Answer>("dishes");
       if (ask) emptyWhy = whyEmpty(was, out.dishes, out.feed);
+      if (out.dishes && out.dishes.id !== was?.id) askError = ""; // new dishes came after all: nothing went wrong any more
       current = keepPick(out.dishes);
       if (words !== null) sentWords = words;
       nudge = out.nudge ?? null;
@@ -224,6 +238,7 @@ export function useDishes() {
     // Shared by every screen: Pronto choosing dishes, and why that last failed.
     asking: asking?.label ?? "",
     askError,
+    quiet: () => { setError(""); if (askError) { askError = ""; emit(); } },
     load,
     ask: (a: Ask) => load(a),
     // From its notification: dishes with the foods it named, or whatever is already there.

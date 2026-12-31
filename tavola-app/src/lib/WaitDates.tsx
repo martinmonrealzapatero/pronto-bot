@@ -140,10 +140,10 @@ export function WaitDates({ job = "dishes", about, foods: given, ready, error, n
         )}
 
         <View style={{ gap: space(1.5) }}>
-          <Text style={s.h1} accessibilityRole="header">{receipt ? "While Pronto reads," : done ? (ready ? "All set," : "Nearly there,") : ready ? (one ? "Answer this if you like," : "Finish these if you like,") : "While you wait,"}</Text>
+          <Text style={s.h1} accessibilityRole="header">{receipt ? "While Pronto reads," : error ? "Not this time," : done ? (ready ? "All set," : "Nearly there,") : ready ? (one ? "Answer this if you like," : "Finish these if you like,") : "While you wait,"}</Text>
           {/* Something to pass the time, never a step before the dishes (Martin, 26 Dec). */}
           <Text style={s.lead}>{!receipt
-            ? done ? (ready ? "your dishes are ready." : "your dishes are on their way.") : ready ? "or go straight to your dishes."
+            ? error ? "your new dishes didn't come through." : done ? (ready ? "your dishes are ready." : "your dishes are on their way.") : ready ? "or go straight to your dishes."
               : one && !allTaste && !anyLook ? "might as well check one date, right? Your dishes are coming either way."
               : `might as well ${allTaste ? `answer ${foods.length === 1 ? "1 quick question" : `${foods.length} quick questions`}` : anyLook ? `check ${one ? "one food" : `${foods.length} foods`}` : `check the dates on ${foods.length === 1 ? "1 pack" : `${foods.length} packs`}`}, right? Your dishes are coming either way.`
             : allTaste

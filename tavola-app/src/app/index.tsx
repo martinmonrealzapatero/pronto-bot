@@ -6,12 +6,12 @@
 import { newId, track } from "../lib/track";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Image, ImageBackground, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
-import { router, useFocusEffect } from "expo-router";
+import { router, useFocusEffect, usePathname } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { call, SignedOut, supabase } from "../lib/api";
 import { quickStart, useFeed } from "../lib/feed";
 import { canTellCooked, thanksFor } from "../lib/cooked";
-import { Ask, cookSession, lastAskFor, nothingNew, useCook, useDishes } from "../lib/dishes";
+import { Ask, cookSession, lastAskFor, nothingNew, useBriefError, useCook, useDishes } from "../lib/dishes";
 import { moodPhoto, useOpening } from "../lib/home-photos";
 import { FoodPic } from "../lib/kitchen";
 import { lateNight, nextMeals } from "../lib/next-meals";
@@ -103,6 +103,8 @@ export default function Home() {
   // While the dishes load, a few pack dates (Martin, 16 Dec): shown only when
   // Pronto has foods whose date is still its guess. Never holds up the dishes.
   const [wait, setWait] = useState<{ foods: DateAsk[]; ready: boolean; error: string } | null>(null);
+  const path = usePathname();
+  useBriefError(d.error || d.askError, path === "/" && !wait, d.quiet);
   const waitOpen = useRef(false);
   // Gone to another tab before the dishes came: they aren't pulled away, a banner tells them.
   const here = useRef(true);

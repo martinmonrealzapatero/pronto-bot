@@ -4,9 +4,9 @@
 // (dish-roles.ts). Not a tab: reached from Home.
 import { useCallback, useEffect, useState } from "react";
 import { Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
-import { router, useFocusEffect } from "expo-router";
+import { router, useFocusEffect, usePathname } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Dish, lastAskFor, nothingNew, wordsKept, useDishes } from "../lib/dishes";
+import { Dish, lastAskFor, nothingNew, wordsKept, useBriefError, useDishes } from "../lib/dishes";
 import { useFeed } from "../lib/feed";
 import { DateWhichCard } from "../lib/DateWhichCard";
 import { takeArrival } from "../lib/arrival";
@@ -73,6 +73,9 @@ export default function Dishes() {
   const list = d.dishes?.options ?? [];
   const order = (d.dishes?.order ?? list.map((o) => o.n)).map((n) => list.find((o) => o.n === n)).filter(Boolean) as Dish[];
   const [hero, ...rest] = order.length ? order : list;
+  // With "Try again" under it, or no dishes to show instead, it stays until it's dealt with.
+  const path = usePathname();
+  useBriefError(d.error, path === "/dishes" && !wait && !retry && !!list.length, own.quiet);
   const day = new Intl.DateTimeFormat("en-GB", { weekday: "long" }).format(new Date());
   const when = d.dishes?.slot === "lunch" ? "Lunch" : "Dinner";
   const open = (o: Dish) => router.navigate({ pathname: "/dish", params: { n: String(o.n) } });
@@ -116,7 +119,7 @@ export default function Dishes() {
           {!!d.error && <View style={[s.note, { gap: space(4) }]}><T style={{ color: color.danger }}>{d.error}</T>{retry && !d.busy && <Action kind="strong" label="Try again" onPress={() => fromFoods()} />}</View>}
           {!!d.tip && !d.busy && <View style={s.note}><T kind="small">{d.tip}</T></View>}
           {d.loaded && !d.busy && !!d.dateAsks.length && <View style={{ marginBottom: space(3) }}><DateWhichCard /></View>}
-          {d.loaded && fresh && !list.length && !d.busy && !retry && !d.dateAsks.length && (
+          {d.loaded && fresh && !list.length && !d.busy && !(retry && d.error) && !d.dateAsks.length && (
             <View style={[s.note, { gap: space(4), alignItems: "center" }]}>
               {d.emptyWhy || bare || !feed.kitchen?.length ? (
                 <>
