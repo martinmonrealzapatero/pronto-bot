@@ -7,7 +7,8 @@ export type RoleIdea = {
   foods: { name: string; days: number | null }[]; // their foods it uses, days left
   cookedBefore: boolean; // they have cooked a dish of this name before
   pictured?: boolean; // a photo of that very dish exists
-  longer?: boolean; // Quick: a bit over the limit
+  longer?: boolean; // not quite the button they tapped (Quick: over the limit)
+  lean?: string; // which button, if it wasn't Quick
 };
 export type Role = { role: "use" | "fast" | "new" | "long" | null; food?: string; days?: number };
 
@@ -46,7 +47,7 @@ export function dishRoles(ideas: RoleIdea[]): { roles: Role[]; order: number[] }
   const hero = use >= 0 ? use : Math.max(first, ideas.findIndex((o) => !!o.pictured && !late(o)));
   if (use < 0) take(hero);
 
-  for (const i of [...left]) if (late(ideas[i])) { roles[i] = { role: "long" }; take(i); }
+  for (const i of [...left]) if (late(ideas[i])) { roles[i] = { role: "long", ...(ideas[i].lean ? { food: ideas[i].lean } : {}) }; take(i); }
   // Fastest: the quickest of the others, if it really is quicker than the big one.
   if (left.length) {
     const fast = left.reduce((a, b) => (ideas[b].minutes < ideas[a].minutes ? b : a));

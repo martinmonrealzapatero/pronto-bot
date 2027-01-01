@@ -682,7 +682,11 @@ Deno.serve(async (req) => {
           const chips = (Array.isArray(ask.chips) ? ask.chips : []).map(String).filter((c) => c in TWEAKS).slice(0, 5);
           const ownWords = String(ask.text ?? "").replace(/\s+/g, " ").trim().slice(0, 600);
           // Words in the Tweak box count without a chip too: "no nuts, my guest is allergic" was dropped (27 Dec).
-          const mood = chips.length || (more && ownWords) ? "custom" : ["any", "quick", "light", "custom"].includes(String(ask.mood)) ? String(ask.mood) : "any";
+          // One Tweak button and no words of their own works like a button on Home (Martin, 1 Jan): always 3, at least
+          // one really that. Typed words, or several buttons at once, are followed to the letter.
+          const only = chips.length === 1 && !ownWords ? chips[0] : "";
+          const lean = ({ lighter: "light", filling: "filling", warm: "warm" } as const)[only];
+          const mood = only === "quicker" ? "quick" : only === "lighter" ? "light" : chips.length || (more && ownWords) ? "custom" : ["any", "quick", "light", "custom"].includes(String(ask.mood)) ? String(ask.mood) : "any";
           const typed = mood === "custom" ? [...chips.map((c) => TWEAKS[c]), ownWords].filter(Boolean).join(" ").slice(0, 800) : "";
           const request = mood === "quick" ? `Something quick, ready in about ${quickMinutes(p?.weekday_cook_minutes ?? 30)} minutes.`
             : mood === "light" ? "Something light and fresh."
@@ -710,6 +714,7 @@ Deno.serve(async (req) => {
             ...(request ? { request } : {}),
             // Quick is relative to their usual time (Martin, 2 Dec): scoring.ts quickMinutes.
             ...(mood === "quick" || chips.includes("quicker") ? { minutes: quickMinutes(p?.weekday_cook_minutes ?? 30) } : typed && minutesAsked(typed) ? { minutes: minutesAsked(typed) } : {}),
+            ...(lean ? { lean } : {}),
             mood: mood === "any" ? "anything" : mood as "quick" | "light" | "custom",
             // Not enough dishes that fast: said above them, with the real times.
             said: (line) => { quickNote = line; },
@@ -759,7 +764,7 @@ Deno.serve(async (req) => {
           .catch(() => [] as any[])).map((r: any) => String(r.d)));
         const byId = new Map(rows.map((r: any) => [r.id, r]));
         const { roles, order } = dishRoles(opts.map((o, i) => ({
-          minutes: Number(o.minutes) || 0, pictured: !!itself[i], longer: !!o.longer,
+          minutes: Number(o.minutes) || 0, pictured: !!itself[i], longer: !!o.longer, lean: o.lean,
           cookedBefore: cooked.has(String(o.title ?? "").toLowerCase()),
           foods: (o.item_ids ?? []).map((id: string) => byId.get(id)).filter((r: any) => r && !r.is_staple)
             .map((r: any) => ({ name: shortName(r.name).toLowerCase(), days: r.days ?? null })),

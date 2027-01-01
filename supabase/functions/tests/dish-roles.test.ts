@@ -35,3 +35,7 @@ Deno.test("Quick: the big photo is a quick dish, the slower ones say so (1 Jan)"
   // None is quick: nothing says "a bit longer", and the usual jobs stand.
   assertEquals(dishRoles([{ minutes: 15, foods: [{ name: "salmon", days: 0 }], cookedBefore: false, longer: true }]).roles[0].role, "use");
 });
+Deno.test("Light: a dish that isn't as light says which button it missed (1 Jan)", () => {
+  const r = dishRoles([{ minutes: 10, foods: [], cookedBefore: false }, { minutes: 15, foods: [], cookedBefore: false, longer: true, lean: "light" }]);
+  assertEquals(r.roles[1], { role: "long", food: "light" });
+});
