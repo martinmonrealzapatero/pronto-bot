@@ -1284,3 +1284,28 @@ need_dish_chicken_tomato_couscous_lemon | form=plate see=chicken_thighs,couscous
 need_dish_apple_carrot_egg_salad | form=salad see=carrot,apple,eggs
 need_dish_apple_potato_pan_roesti | form=tray see=potato,apple,onion
 need_dish_tomato_broccoli_soup_crushed | red form=soup see=tomato,broccoli
+need_dish_octopus_pineapple_chilli_pan | form=stir_fry see=octopus,pineapple
+need_dish_liver_wilted_radicchio | form=plate see=liver,radicchio
+need_dish_liver_beetroot_yogurt_cumin | form=plate see=liver,beetroot,greek_yogurt
+need_dish_sausage_pineapple_rice_pan | form=rice see=sausage,pineapple,rice
+need_dish_sausage_pineapple_coconut_curry | form=curry see=sausage,pineapple
+need_dish_tofu_pineapple_sprouts_stirfry | form=stir_fry see=tofu,pineapple,brussels_sprouts
+need_dish_sausage_fennel_short_pasta | short plain form=pasta see=dry_pasta,sausage,fennel
+need_dish_liver_beetroot_gorgonzola_persimmon_salad | form=salad see=liver,beetroot,gorgonzola,persimmon
+need_dish_coconut_octopus_shredded_sprouts | white form=stir_fry see=octopus,coconut_milk,brussels_sprouts
+need_dish_gnocchi_sausage_yogurt_sauce | white form=gnocchi see=gnocchi,sausage,greek_yogurt
+need_dish_liver_fennel_persimmon_pan | form=plate see=liver,fennel,persimmon
+need_dish_liver_sprouts_chestnuts_pan | form=plate see=liver,brussels_sprouts,chestnuts
+need_dish_gnocchi_sausage_fennel_pan | plain form=gnocchi see=gnocchi,sausage,fennel
+need_pasta_short_white_gorgonzola_nuts_pasta | short white form=pasta see=dry_pasta,gorgonzola,nuts
+need_salad_beetroot_gorgonzola_leaves_liver | form=salad see=liver,beetroot,gorgonzola,salad_leaves
+need_stir_fry_brussels_sprouts_octopus | form=stir_fry see=octopus,brussels_sprouts
+need_plate_brussels_sprouts_liver_nuts | form=plate see=liver,brussels_sprouts,nuts
+need_gnocchi_plain_fennel_gnocchi_sausage | plain form=gnocchi see=gnocchi,sausage,fennel
+need_gnocchi_plain_gnocchi_sausage_yogurt | plain form=gnocchi see=gnocchi,sausage,yogurt
+need_dish_potato_courgette_egg_hash | form=hash see=potato,courgette,eggs
+need_dish_yogurt_chickpea_cucumber_bowl | form=bowl see=chickpeas,cucumber,yogurt
+need_dish_couscous_chickpea_cucumber_feta | form=salad see=couscous,chickpeas,cucumber,feta
+need_dish_carrot_potato_egg_hash | form=hash see=carrot,potato,eggs
+need_dish_chicken_pepper_cucumber_bowl | form=bowl see=chicken_breast,bell_pepper,rice,cucumber
+need_dish_avocado_tomato_salad_garlic | form=salad see=avocado,tomato
