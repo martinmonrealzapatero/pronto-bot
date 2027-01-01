@@ -1,0 +1,56 @@
+name: Photo storage cleanup
+# One-off, 1 Jan 2027 (Martin's yes): removes the files named in remove.txt (the unused "s" size and
+# 22 unused common-food photos) from the public "photos" bucket. First every file is copied to the
+# branch photos/removed-2027-01-01; if one copy is missing, nothing is removed.
+on:
+  push:
+    branches: [photos/cleanup]
+permissions:
+  contents: write
+concurrency: photos
+env:
+  PROJECT_REF: icriegnfvpktzfllagnt
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 3.8.0
+      - name: Copy first
+        run: |
+          set -eo pipefail
+          B="https://$PROJECT_REF.supabase.co/storage/v1/object/public/photos"
+          mkdir /tmp/copy
+          xargs -P 12 -I{} curl -sf --retry 4 --create-dirs -o "/tmp/copy/{}" "$B/{}" < remove.txt
+          n=$(find /tmp/copy -name '*.jpg' -size +200c | wc -l); want=$(wc -l < remove.txt)
+          echo "copied $n of $want" | tee /tmp/status.log
+          [ "$n" = "$want" ]
+          git config user.name "photos bot"; git config user.email "actions@users.noreply.github.com"
+          cp remove.txt /tmp/remove.txt
+          git checkout -q --orphan photos/removed-2027-01-01; git rm -rq --cached .; rm -rf remove.txt .github
+          cp -r /tmp/copy/. .; git add -A; git commit -qm "Copies of the photo files removed from storage on 1 Jan 2027"
+          git push -q origin photos/removed-2027-01-01
+          echo "copy saved on photos/removed-2027-01-01" >> /tmp/status.log
+      - name: Remove
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          set -o pipefail
+          mkdir -p /tmp/w && cd /tmp/w
+          supabase link --project-ref "$PROJECT_REF" --yes > /tmp/link.log 2>&1 || { echo "link failed"; tail -3 /tmp/link.log; } | tee -a /tmp/status.log
+          rm_batch() { supabase storage rm $(sed 's#^#ss:///photos/#' "$1") --linked --experimental --yes > /tmp/rm.log 2>&1; }
+          split -l 100 -d -a 3 /tmp/remove.txt b.
+          head -3 b.000 > first
+          rm_batch first || { echo "first 3 failed: $(tail -3 /tmp/rm.log | cut -c1-300)" >> /tmp/status.log; exit 1; }
+          for f in b.*; do rm_batch $f || { sleep 5; rm_batch $f; } || echo "$f failed: $(tail -2 /tmp/rm.log | cut -c1-200)" >> /tmp/status.log; done
+          echo "remove step finished" >> /tmp/status.log
+      - name: Status for Claude (branch photos/status)
+        if: always()
+        run: |
+          git config user.name "photos bot"; git config user.email "actions@users.noreply.github.com"
+          git checkout -q --orphan st; git rm -rqf . > /dev/null 2>&1 || true
+          grep -v -i "token" /tmp/status.log > status.log; git add status.log; git commit -qm "cleanup status $(date -u +%F-%H%M)"
+          git push -qf origin st:photos/status

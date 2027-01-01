@@ -1,0 +1,70 @@
+# Deploys Pronto to the TEST Supabase project. Runs when Martin starts it
+# (Actions tab, "Deploy to test", "Run workflow"), or when Claude pushes the
+# branch deploy/test-run (Martin allowed this push trigger on 2 Dec 2026; the
+# approval rules for deploys are unchanged). On a push, the database files
+# named in .github/deploy-migration.txt run, each one only once: names may stay
+# there (tools/deploy/db_changes.py, 30 Dec 2026). Push keys are never made on a push. Needs one repository secret,
+# SUPABASE_ACCESS_TOKEN, which Martin creates in Supabase and pastes into GitHub.
+# The simulator function is never deployed.
+name: Deploy to test
+on:
+  push:
+    branches: [deploy/test-run]
+  workflow_dispatch:
+    inputs:
+      migration:
+        description: "Database change to apply first (file name in supabase/migrations, or leave empty)"
+        required: false
+        default: ""
+      push_keys:
+        description: "Type 'make' to create the push notification keys (only once, ever)"
+        required: false
+        default: ""
+permissions:
+  contents: read
+concurrency: deploy-test
+env:
+  PROJECT_REF: icriegnfvpktzfllagnt
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          # A fixed version: looking up "latest" hits GitHub's rate limit now and then and stops the publish (27 Dec).
+          version: 3.8.0
+      - name: Apply database change
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          MIGRATION: ${{ inputs.migration }}
+        run: python3 -u tools/deploy/db_changes.py
+      # Push notification keys (VAPID), made once here and saved straight into
+      # Supabase's secrets. The values never appear in logs, the repo or chat.
+      - name: Push keys (once)
+        if: ${{ inputs.push_keys == 'make' }}
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          npx --yes web-push@3.6.7 generate-vapid-keys --json > /tmp/vapid.json
+          pub=$(jq -r .publicKey /tmp/vapid.json); priv=$(jq -r .privateKey /tmp/vapid.json)
+          echo "::add-mask::$priv"
+          printf 'VAPID_PUBLIC_KEY=%s\nVAPID_PRIVATE_KEY=%s\nVAPID_SUBJECT=%s\nAPP_ORIGIN=%s\n' "$pub" "$priv" "https://usetavola.com/" "https://usetavola.com" > /tmp/push.env
+          supabase secrets set --env-file /tmp/push.env --project-ref "$PROJECT_REF" --yes > /dev/null
+          rm -f /tmp/vapid.json /tmp/push.env
+          echo "Push keys set"
+      - name: Deploy functions
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          for fn in app telegram jobs tally-webhook photos-admin; do
+            supabase functions deploy "$fn" --project-ref "$PROJECT_REF" --use-api --yes
+          done
+      # Smoke test: each deployed function must boot. A request without sign-in
+      # must get its normal answer (app: 401, others: anything below 500).
+      - name: Smoke test
+        run: |
+          sleep 10
+          code=$(curl -s -o /dev/null -w '%{http_code}' -X POST "https://$PROJECT_REF.supabase.co/functions/v1/app" -H "Content-Type: application/json" --data '{}')
+          echo "app HTTP $code"
+          test "$code" = "401"

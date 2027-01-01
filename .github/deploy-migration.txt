@@ -1,0 +1,11 @@
+# Database files for the next publish, one per line. Each runs once and is remembered (deploy.applied): leave them here.
+20261230173000_recipes_b16.sql
+20261230174652_night_20261231.sql
+20261230174953_night_20270101.sql
+20261230190000_deploy_applied.sql
+20261230200000_night.sql
+20261230233000_last_seen_in_app.sql
+20261230233131_night_20261231a.sql
+20261231221059_night_20270101a.sql
+20270101130500_salt_steps.sql
+20270101143000_meal_cuisine.sql

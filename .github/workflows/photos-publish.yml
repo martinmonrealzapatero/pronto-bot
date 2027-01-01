@@ -1,0 +1,70 @@
+name: Dish photos publish
+# Step 2c: stores the photos Claude picked (tools/photos/picks.json) in the
+# public Supabase Storage bucket "photos" at 3 sizes, with credit and licence in
+# tools/photos/library.json. Starts when Claude pushes the branch photos/publish;
+# the updated library is pushed back to principles-and-app.
+on:
+  push:
+    branches: [photos/publish]
+permissions:
+  contents: write
+concurrency: photos
+env:
+  PROJECT_REF: icriegnfvpktzfllagnt
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install pillow imagehash
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 3.8.0
+      - name: One-run upload token
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          t=$(openssl rand -hex 32)
+          echo "::add-mask::$t"
+          echo "PHOTOS_UPLOAD_TOKEN=$t" >> "$GITHUB_ENV"
+          printf 'PHOTOS_UPLOAD_TOKEN=%s\n' "$t" > /tmp/t.env
+          supabase secrets set --env-file /tmp/t.env --project-ref "$PROJECT_REF" --yes > "$RUNNER_TEMP/token.log" 2>&1 || { rm -f /tmp/t.env; echo "secrets set failed" >> "$RUNNER_TEMP/token.log"; exit 1; }
+          rm -f /tmp/t.env
+          echo "token set" >> "$RUNNER_TEMP/token.log"
+          sleep 20
+      - name: Publish picks
+        env:
+          SUPABASE_URL: https://icriegnfvpktzfllagnt.supabase.co
+        run: python3 -u tools/photos/publish.py 2>&1 | tee "$RUNNER_TEMP/publish.log"; exit ${PIPESTATUS[0]}
+      - name: Replace the token
+        if: always()
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          printf 'PHOTOS_UPLOAD_TOKEN=%s\n' "$(openssl rand -hex 32)" > /tmp/t.env
+          supabase secrets set --env-file /tmp/t.env --project-ref "$PROJECT_REF" --yes > /dev/null
+          rm -f /tmp/t.env
+      - name: Push the library back
+        run: |
+          # Copy just the two files onto the newest principles-and-app (a rebase fails in this shallow checkout).
+          cp tools/photos/library.json tools/photos/rejected.json "$RUNNER_TEMP/"
+          git config user.name "photos bot"
+          git config user.email "actions@users.noreply.github.com"
+          git fetch --depth 1 origin principles-and-app
+          git checkout -q -B library-update FETCH_HEAD
+          mkdir -p tools/photos
+          cp "$RUNNER_TEMP/library.json" "$RUNNER_TEMP/rejected.json" tools/photos/
+          git add tools/photos/library.json tools/photos/rejected.json
+          git commit -qm "Photo library: published picks" || exit 0
+          git push origin HEAD:principles-and-app
+      - name: Status for Claude (branch photos/status)
+        if: always()
+        run: |
+          git config user.name "photos bot"
+          git config user.email "actions@users.noreply.github.com"
+          git checkout -q --orphan photos/status
+          git rm -rq --cached . > /dev/null 2>&1 || true
+          { cat "$RUNNER_TEMP/token.log" 2>/dev/null || echo "no token log"; cat "$RUNNER_TEMP/publish.log" 2>/dev/null || echo "no publish log"; } | grep -v -i "token=" > status.log
+          git add status.log && git commit -qm "publish status $(date -u +%F-%H%M)"
+          git push -qf origin photos/status

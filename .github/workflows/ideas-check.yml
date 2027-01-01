@@ -1,0 +1,32 @@
+name: Ideas request-match check (real model)
+# Paid run of the step 1 request-match check: about 30 meal-idea calls on the
+# Tavola test workspace key (Martin approved it on 2 Dec 2026, under $1).
+# Starts only when the branch check/ideas-run is pushed. The answers and the
+# scoring sheet are pushed to the branch check/ideas-results, so Claude can
+# read them with git. The key is never printed.
+on:
+  push:
+    branches: [check/ideas-run]
+permissions:
+  contents: write
+concurrency: ideas-check
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run the request set against the real model
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: python3 -I supabase/functions/tests/real/run_real.py "$RUNNER_TEMP/out"
+      - name: Push the results to check/ideas-results
+        run: |
+          dest="supabase/functions/tests/real/results/real-$(date -u +%Y%m%d-%H%M)"
+          mkdir -p "$dest"
+          cp "$RUNNER_TEMP"/out/*.answer.json "$RUNNER_TEMP"/out/ideas.md "$RUNNER_TEMP"/out/RESULT.txt "$dest"/ 2>/dev/null || cp "$RUNNER_TEMP"/out/RESULT.txt "$dest"/
+          git config user.name "ideas-check"
+          git config user.email "actions@users.noreply.github.com"
+          git checkout -b check/ideas-results
+          git add "$dest"
+          git commit -m "Ideas check results $(date -u +%F)"
+          git push -f origin check/ideas-results
