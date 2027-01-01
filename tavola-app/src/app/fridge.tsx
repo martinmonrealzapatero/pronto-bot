@@ -17,6 +17,7 @@ import { streakWaits } from "../lib/Streak";
 import { SLIDE } from "../lib/SwipeRow";
 import { SwipeCheck, swipeCandidates } from "../lib/SwipeCheck";
 import { FoodSheet } from "../lib/FoodSheet";
+import { preloadLarge } from "../lib/preload";
 import { Action, Busy, Message, T, styles, ring, ringRound } from "../lib/ui";
 import { pickDatePhoto } from "../lib/receipt";
 import { color, font, glow, radius, size, space, urgency } from "../lib/theme";
@@ -45,6 +46,7 @@ type PlanView = { days: { day: number; label: string; main: PlanFood[]; sides: P
 
 export default function Fridge() {
   const feed = useFeed();
+  useFocusEffect(useCallback(() => { preloadLarge(feed.kitchen); }, [feed.kitchen]));
   const [open, setOpen] = useState<Item | null>(null);
   // Editing the use-by date in the food card: the date being set, before Save.
   const [editing, setEditing] = useState(false);

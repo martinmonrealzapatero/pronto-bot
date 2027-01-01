@@ -9,7 +9,7 @@ import { Image, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, Vi
 import { Change, Item } from "./api";
 import { Calendar } from "./Calendar";
 import { photoFor as dishPhoto, MOOD } from "./dishes";
-import { photoFor, SECTION } from "./kitchen";
+import { largePhoto, SECTION } from "./kitchen";
 import { spot } from "./food";
 import { daysTo, timeLeft, timePast } from "./time-left";
 import { ring, ringRound } from "./ui";
@@ -72,7 +72,10 @@ export function FoodSheet({ item, busy, onClose, onDate, onChange, onCount, onCo
   const unit = item.units != null ? (item.group === "eggs" ? (count === 1 ? "egg" : "eggs") : (count === 1 ? "piece" : "pieces")) : (count === 1 ? "pack" : "packs");
   // An online photo that doesn't load gives way to the section's own photo.
   const [failed, setFailed] = useState(false);
-  const hero = (failed ? null : photoFor(item, "m")) ?? SECTION[spot(item)]?.hero ?? null;
+  const photo = largePhoto(item);
+  const hero = (failed ? null : photo.small) ?? SECTION[spot(item)]?.hero ?? null;
+  // The small photo shows at once; the large one covers it when it has arrived.
+  const [sharp, setSharp] = useState(false);
   const freezerBy = frozen && item.frozen && item.freezer_days ? plus(item.frozen, item.freezer_days) : null;
 
   const title = frozen ? (freezerBy && daysTo(freezerBy) > 0 ? timeLeft(daysTo(freezerBy)) : "Frozen")
@@ -119,6 +122,7 @@ export function FoodSheet({ item, busy, onClose, onDate, onChange, onCount, onCo
           <>
             <View style={[s.hero, { height: photoH }]}>
               {hero && <Image source={hero} onError={() => setFailed(true)} style={s.fillImg} resizeMode="cover" accessibilityIgnoresInvertColors />}
+              {photo.large && <Image source={{ uri: photo.large }} onLoad={() => setSharp(true)} style={[s.fillImg, { opacity: sharp ? 1 : 0 }]} resizeMode="cover" accessibilityIgnoresInvertColors />}
               <View style={[StyleSheet.absoluteFill, web({ backgroundImage: past
                 ? "linear-gradient(rgba(60,14,10,0.72), rgba(60,14,10,0) 28%, rgba(110,24,16,0) 38%, rgba(120,24,16,0.95) 80%)"
                 : "linear-gradient(rgba(6,32,19,0.7), rgba(6,32,19,0) 28%, rgba(6,32,19,0) 40%, rgba(6,32,19,0.9) 82%)" }) as any]} />

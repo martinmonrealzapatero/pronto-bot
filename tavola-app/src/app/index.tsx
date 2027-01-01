@@ -14,6 +14,7 @@ import { canTellCooked, thanksFor } from "../lib/cooked";
 import { Ask, cookSession, lastAskFor, nothingNew, useBriefError, useCook, useDishes } from "../lib/dishes";
 import { moodPhoto, useOpening } from "../lib/home-photos";
 import { FoodPic } from "../lib/kitchen";
+import { preloadSmall } from "../lib/preload";
 import { lateNight, nextMeals } from "../lib/next-meals";
 import { Avatar, Busy, T, ring, ringRound } from "../lib/ui";
 import { dishImages } from "../lib/DishPicture";
@@ -42,6 +43,7 @@ function greeting() {
 
 export default function Home() {
   const feed = useFeed();
+  useEffect(() => { preloadSmall(feed.kitchen); }, [feed.kitchen]);
   const d = useDishes();
   const asksUp = useKitchenAsksUp();
   const insets = useSafeAreaInsets();
