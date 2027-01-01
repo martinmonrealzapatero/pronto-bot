@@ -37,6 +37,7 @@ let waitingTaste: Taste | null = null;
 let checkedAt = 0;
 // Is the sheet up, or about to be? The streak celebration waits for it.
 let sheetUp = false;
+let questionUp = false; // the same without the thank-you note, which never holds up the next question
 export const rateIsOpen = () => sheetUp || !!waiting || !!waitingTaste;
 // The check for a question, while it runs: the kitchen reminder waits for its answer.
 let asking: Promise<void> | null = null;
@@ -61,7 +62,7 @@ export function RateMeal({ ready, cooking = false, onAnswer }: { ready: boolean;
 
   // Each time Home opens, and when the app comes back to the front on Home.
   const check = useCallback(() => {
-    if (!readyRef.current || waiting || waitingTaste || asking || askedThisOpen() || Date.now() - checkedAt < 60_000) return;
+    if (!readyRef.current || questionUp || waiting || waitingTaste || asking || askedThisOpen() || Date.now() - checkedAt < 60_000) return;
     checkedAt = Date.now();
     asking = (async () => {
       const { meal } = await call<{ meal: Meal | null }>("rate_ask", { cook: true, cooking: cookingRef.current });
@@ -125,7 +126,7 @@ export function RateMeal({ ready, cooking = false, onAnswer }: { ready: boolean;
     setTaste(null);
   };
 
-  useEffect(() => { sheetUp = !!meal || !!taste || !!thanks; return () => { sheetUp = false; }; }, [meal, taste, thanks]);
+  useEffect(() => { sheetUp = !!meal || !!taste || !!thanks; questionUp = !!meal || !!taste; return () => { sheetUp = questionUp = false; if (meal || taste) noteAsked(); }; }, [meal, taste, thanks]);
 
   const px = height < 640 ? 100 : 144;
   return (

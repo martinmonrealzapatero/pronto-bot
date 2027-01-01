@@ -194,7 +194,8 @@ export function asksOf(saved: unknown, assessed: boolean): KitchenAsks | null {
   };
 }
 // Any of the three answers, and where the reminder stands: "shown" (the questions were opened, so
-// if any is still open the next visit reminds once) or "reminded" (never again on its own).
+// the ones still open come back on the next visit) or "reminded" (they did once; they keep coming back,
+// at most once per visit, until all are answered: Martin, 1 Jan).
 export async function saveKitchen(pid: string, b: Record<string, any>): Promise<KitchenAsks | { error: string }> {
   const [p] = await sql`select status, assessment, assessed_at, meal_slots from participants where id = ${pid}`;
   if (p?.status !== "approved" || !p.assessed_at) return { error: "Join the pilot first." };

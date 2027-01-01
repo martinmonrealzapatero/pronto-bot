@@ -1,7 +1,7 @@
 // Three questions that left the sign-up because it was too long (Martin, 28 Dec): when they eat at
 // home, what they cook with, and the basics they always have. Asked over the app while the first
-// receipt is read. Skipped: one reminder the next time Tavola opens, and a note in Profile until
-// they're answered. Each answer is saved as they go. Canvas "Tavola first run", last row.
+// receipt is read, all together. Skipped: the ones still open come back together each time Tavola opens
+// (after 30 minutes away, and never on top of rating a meal) until all are answered (Martin, 1 Jan). Each answer is saved as they go. Canvas "Tavola first run", last row.
 import { useEffect, useRef, useState } from "react";
 import { Image, Modal, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { router, usePathname } from "expo-router";
@@ -46,7 +46,7 @@ let seenNow = false; // asked in this visit, so the reminder waits for the next 
 let reminding = false;
 const listeners = new Set<() => void>();
 const emit = () => listeners.forEach((f) => f());
-const setOpen = (v: Open) => { open = v; if (v) seenNow = true; emit(); };
+const setOpen = (v: Open) => { open = v; if (v) seenNow = true; else noteAsked(); emit(); };
 function useOpen() {
   const [, tick] = useState(0);
   useEffect(() => { const f = () => tick((n) => n + 1); listeners.add(f); return () => { listeners.delete(f); }; }, []);
@@ -83,24 +83,27 @@ export function KitchenAsks() {
     document.addEventListener("visibilitychange", f);
     return () => document.removeEventListener("visibilitychange", f);
   }, []);
-  const due = !!left.length && asks?.later === "shown" && !seenNow && !open && path === "/" && !(feed.tour && (win === "" || win === "1")) && !reading;
+  const due = !!left.length && !!asks?.later && !seenNow && !open && path === "/" && !(feed.tour && (win === "" || win === "1")) && !reading;
   useEffect(() => {
     if (!due || reminding) return;
     // After Home has settled, and never on top of "How was your meal?".
     let off = false;
-    const t = setTimeout(async () => {
+    let t: ReturnType<typeof setTimeout>;
+    const show = async () => {
       await rateSettled();
       if (off) return;
       // One question each time the app opens: this one waits for the next time.
-      if (rateIsOpen() || askedThisOpen()) { seenNow = true; emit(); return; }
+      if (askedThisOpen()) { seenNow = true; emit(); return; }
+      if (rateIsOpen()) { t = setTimeout(show, 1000); return; } // a thank-you note still up: after it
       noteAsked();
       reminding = true; seenNow = true; emit();
       track("feature_used", { feature: "kitchen_asks", result: "reminded" });
       feed.kitchenAsks({ later: "reminded" }).catch(() => {});
-    }, 700);
+    };
+    t = setTimeout(show, 700);
     return () => { off = true; clearTimeout(t); };
   }, [due]);
-  const closeReminder = () => { reminding = false; emit(); };
+  const closeReminder = () => { reminding = false; noteAsked(); emit(); };
   return (
     <>
       <Modal visible={!!open} animationType="slide" onRequestClose={() => setOpen(null)}>
