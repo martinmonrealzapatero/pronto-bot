@@ -11,6 +11,7 @@ import { askJson, models } from "./claude.ts";
 import { openReply } from "./open-reply.ts";
 import { PRINCIPLES } from "./principles.ts";
 import { inKitchen, isAppChat } from "./app-channel.ts";
+import { asksHowToAdd } from "./how-to.ts";
 import { editKeyboard, escapeHtml, Keyboard, pinMessage, sendMessage, sendWithMenu, tellOwner } from "./telegram.ts";
 import { byWhen, fridgePage, packWord, pieces, shortName } from "./fridge-view.ts";
 import { logError } from "./log.ts";
@@ -226,6 +227,11 @@ export async function handleFreeText(p: Participant, chatId: number, text: strin
   if (byNumber && await latestSuggestionToday(p.id, p.time_zone ?? "Europe/Rome")) {
     await logEvent(p.id, "idea_by_number", { tweak: !!byNumber.tweak });
     return recipeRequest(p, chatId, byNumber.idea, text, undefined, byNumber.tweak || undefined);
+  }
+  // Where a button of the app is: known in code.
+  if (!pre && !forwarded && p.status === "approved" && isAppChat(chatId) && asksHowToAdd(text)) {
+    await logEvent(p.id, "free_text_request", { category: "help" });
+    return sendMessage(chatId, T.howToAdd, [[{ text: T.addFoodNow, callback_data: "nav:fridge?add=1" }]], true);
   }
   const routed = pre ?? await route(p, text);
   const category = routed?.category ?? "unclear";

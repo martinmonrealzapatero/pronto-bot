@@ -208,7 +208,7 @@ export function Busy({ label, on = "dark" }: { label: string; on?: "dark" | "cre
 
 export const styles = StyleSheet.create({
   action: {
-    paddingVertical: space(2.5), paddingHorizontal: space(4), borderRadius: radius.pill,
+    paddingVertical: space(2.5), paddingHorizontal: space(4), borderRadius: radius.btn,
     borderWidth: 1, minHeight: 44, justifyContent: "center", alignItems: "center",
   },
   plain: { borderColor: color.edgeStrong, backgroundColor: color.glass },
@@ -220,7 +220,7 @@ export const styles = StyleSheet.create({
   focusRound: { outlineStyle: "solid", outlineWidth: 3, outlineColor: color.mint, borderRadius: radius.m } as any,
   actionText: { fontFamily: font.bodyBold, fontSize: size.s, color: color.text },
   row: { flexDirection: "row", alignItems: "flex-end", gap: space(2), marginTop: space(4) },
-  seeDishes: { minHeight: 48, borderRadius: radius.pill, backgroundColor: color.mint, alignItems: "center", justifyContent: "center", paddingHorizontal: space(5) },
+  seeDishes: { minHeight: 48, borderRadius: radius.btn, backgroundColor: color.mint, alignItems: "center", justifyContent: "center", paddingHorizontal: space(5) },
   seeDishesText: { fontFamily: font.bodyBold, fontSize: size.m, color: color.onMint },
   bubble: {
     flexShrink: 1, maxWidth: 480, backgroundColor: "#FFFFFF", borderRadius: 20, borderBottomLeftRadius: 6,

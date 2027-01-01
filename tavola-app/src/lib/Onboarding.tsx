@@ -794,7 +794,7 @@ export function MeetPronto() {
         <View style={{ alignSelf: "center", width: 40, height: 5, borderRadius: 3, backgroundColor: "#E3EAE6" }} />
         <View style={{ flexDirection: "row", gap: 12, alignItems: "center" }}>
           <Image source={require("../../assets/pronto-face.png")} style={{ width: 56, height: 56, borderRadius: 16, backgroundColor: C.leaf }} />
-          <View style={{ flex: 1, gap: 2 }}><Text style={s.cardTitle}>Meet Pronto</Text><Text style={[s.muted, { fontSize: 13.5 }]}>Stuck or have a question? Tap his face, on any screen.</Text></View>
+          <View style={{ flex: 1, gap: 2 }}><Text style={s.cardTitle}>Meet Pronto</Text><Text style={[s.muted, { fontSize: 13.5 }]}>Stuck or have a question? Tap him, beside the menu.</Text></View>
         </View>
         <View style={{ gap: 6 }}>
           {["Can I freeze this soup?", "Is the rice still good?", "What goes well with salmon?"].map((t) => <View key={t} style={s.saying}><Text style={{ fontFamily: font.body, fontSize: 14, color: "#0B4A30" }}>“{t}”</Text></View>)}

@@ -16,7 +16,7 @@ import { StillHave } from "../lib/StillHave";
 import { track } from "../lib/track";
 import { cameFrom } from "../lib/back";
 import { Action, Busy, T, ring } from "../lib/ui";
-import { color, font, size, space, web } from "../lib/theme";
+import { color, font, size, space, web, radius } from "../lib/theme";
 
 const BAND = "#0F2A1D";
 const LEAF = "#9FE0B8";
@@ -279,7 +279,7 @@ const s = StyleSheet.create({
   tagText: { fontFamily: font.bodyBold, fontSize: size.xs, color: BAND },
   dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: color.danger },
   buttons: { flexDirection: "row", gap: space(3) },
-  btn: { flex: 1, minHeight: 52, borderRadius: 999, alignItems: "center", justifyContent: "center" },
+  btn: { flex: 1, minHeight: 52, borderRadius: radius.btn, alignItems: "center", justifyContent: "center" },
   btnDark: { backgroundColor: BAND },
   btnLine: { backgroundColor: "#FFFFFF", borderWidth: 1.5, borderColor: BAND },
   btnGrey: { backgroundColor: "#FFFFFF", borderWidth: 1.5, borderColor: color.edgeStrong },
@@ -288,7 +288,7 @@ const s = StyleSheet.create({
   grip: { alignSelf: "center", width: 40, height: 4, borderRadius: 2, backgroundColor: color.edgeStrong },
   sheetTitle: { fontFamily: font.display, fontSize: 22, color: BAND },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: space(2) },
-  chip: { minHeight: 44, paddingHorizontal: 14, borderRadius: 999, borderWidth: 1.5, borderColor: color.edgeStrong, justifyContent: "center", backgroundColor: "#FFFFFF" },
+  chip: { minHeight: 44, paddingHorizontal: 14, borderRadius: radius.btn, borderWidth: 1.5, borderColor: color.edgeStrong, justifyContent: "center", backgroundColor: "#FFFFFF" },
   chipOn: { backgroundColor: BAND, borderColor: BAND },
   chipText: { fontFamily: font.bodyBold, fontSize: size.s, color: BAND },
   label: { fontFamily: font.bodyBold, fontSize: size.xs, color: color.muted },

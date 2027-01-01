@@ -11,7 +11,7 @@ import { call, Change, Item } from "../lib/api";
 import { UPDATING, useFeed } from "../lib/feed";
 import { onePack } from "../lib/instant";
 import { amount, Spot, spot, SPOTS } from "../lib/food";
-import { AllGrid, CheckCard, CheckDoneBar, due, FoodPic, GoneFood, Header, ORDER, ProbablyGone, RecentlyGone, SECTION, Sections, Switch, Timeline, View3 } from "../lib/kitchen";
+import { AllGrid, CheckCard, CheckDoneBar, due, FoodPic, GoneFood, Header, ORDER, ProbablyGone, KitchenEnd, SECTION, Sections, Switch, Timeline, View3 } from "../lib/kitchen";
 import { useFirstWin } from "../lib/first-run";
 import { streakWaits } from "../lib/Streak";
 import { SLIDE } from "../lib/SwipeRow";
@@ -283,11 +283,10 @@ export default function Fridge() {
         {/* The Kitchen Martin chose (1 Dec): a photo header with + Receipt and
             search, the quick check over it, then Sections / Use soon / All. */}
         <Header title={demo ? "Example kitchen" : undefined} total={all.length} soonN={soonN} onReceipt={() => router.navigate("/receipt")}>
-          <View style={{ flexDirection: "row", gap: space(2), marginBottom: checking || checkedAll ? 64 : space(5) }}>
-          <View style={s.searchBar}>
+          <View style={[s.searchBar, { marginBottom: checking || checkedAll ? 64 : space(5) }]}>
             <Text style={s.searchIcon} importantForAccessibility="no">⌕</Text>
-            <TextInput value={query} onChangeText={search} placeholder="Search my kitchen" placeholderTextColor="rgba(255,255,255,0.92)"
-              accessibilityLabel="Search my kitchen" returnKeyType="search" autoCorrect={false}
+            <TextInput value={query} onChangeText={search} placeholder="Search a food" placeholderTextColor="rgba(255,255,255,0.92)"
+              accessibilityLabel="Search a food" returnKeyType="search" autoCorrect={false}
               style={s.searchInput} />
             {query.length > 0 && (
               <Pressable accessibilityRole="button" accessibilityLabel="Clear the search" onPress={clear} hitSlop={8}
@@ -295,10 +294,6 @@ export default function Fridge() {
                 <Text style={s.searchClearText}>✕</Text>
               </Pressable>
             )}
-          </View>
-            <Pressable accessibilityRole="button" accessibilityLabel="Add food by typing" onPress={() => setAdding("")} style={({ pressed, focused }: any) => [s.addFood, pressed && { opacity: 0.85 }, ringRound(focused)]}>
-              <Text style={s.addFoodText}>+  Food</Text>
-            </Pressable>
           </View>
         </Header>
 
@@ -402,7 +397,7 @@ export default function Fridge() {
             </View>
           )}
           <ProbablyGone foods={faded} busy={!!feed.busy} onHave={(i) => feed.checkNow(i, true)} onAll={() => { streakWaits(); feed.allGoneNow(faded); }} />
-          <RecentlyGone foods={gone} onBack={(f) => { setSince(null); setGone((l) => l.filter((x) => x.id !== f.id)); feed.bringBackNow(f).then((ok) => { if (!ok) setGone((l) => (l.some((x) => x.id === f.id) ? l : [f, ...l])); }); }} />
+          <KitchenEnd foods={gone} onAdd={all.length ? () => setAdding("") : undefined} onBack={(f) => { setSince(null); setGone((l) => l.filter((x) => x.id !== f.id)); feed.bringBackNow(f).then((ok) => { if (!ok) setGone((l) => (l.some((x) => x.id === f.id) ? l : [f, ...l])); }); }} />
         </View>
       </ScrollView>
 
@@ -469,9 +464,9 @@ const s = StyleSheet.create({
   tileName: { fontFamily: font.bodyBold, fontSize: size.s, lineHeight: 20, color: color.text },
   count: { position: "absolute", top: 8, right: 8, minWidth: 28, height: 28, borderRadius: 14, backgroundColor: "#FFFFFF", alignItems: "center", justifyContent: "center", paddingHorizontal: 6 },
   countText: { fontFamily: font.bodyBold, fontSize: size.xs, color: "#0B4A30" },
-  backChip: { alignSelf: "flex-start", minHeight: 44, justifyContent: "center", paddingHorizontal: space(4), borderRadius: radius.pill, backgroundColor: "#F1F6F3" },
+  backChip: { alignSelf: "flex-start", minHeight: 44, justifyContent: "center", paddingHorizontal: space(4), borderRadius: radius.btn, backgroundColor: "#F1F6F3" },
   backChipText: { fontFamily: font.bodyBold, fontSize: size.s, color: color.text },
-  addReceipt: { minHeight: 54, paddingHorizontal: space(4), borderRadius: radius.pill, backgroundColor: color.mint, justifyContent: "center", alignItems: "center" },
+  addReceipt: { minHeight: 54, paddingHorizontal: space(4), borderRadius: radius.btn, backgroundColor: color.mint, justifyContent: "center", alignItems: "center" },
   addReceiptText: { fontFamily: font.bodyBold, fontSize: size.m, color: color.onMint },
   cardActions: { flexDirection: "row", flexWrap: "wrap", gap: space(2), marginTop: space(4) },
   plan: { borderRadius: radius.l, borderWidth: 1, borderColor: "rgba(123,227,162,0.35)", backgroundColor: "rgba(123,227,162,0.05)", padding: space(4) },
@@ -510,9 +505,7 @@ const s = StyleSheet.create({
   place: { fontFamily: font.bodyBold, fontSize: size.s, color: color.text, marginBottom: space(2), letterSpacing: 0.2 },
   where: { fontFamily: font.body, fontSize: size.xs, color: color.muted },
   // On the header photo: a glass pill with white text (Martin, 30 Nov).
-  addFood: { height: 48, borderRadius: 24, backgroundColor: "#FFFFFF", paddingHorizontal: 16, alignItems: "center", justifyContent: "center" },
-  addFoodText: { fontFamily: font.bodyBold, fontSize: 14, color: "#12201A" },
-  searchBar: { flex: 1, minHeight: 48, borderRadius: 24, paddingLeft: space(4), paddingRight: space(1), flexDirection: "row", alignItems: "center", backgroundColor: "rgba(255,255,255,0.22)" },
+  searchBar: { minHeight: 48, borderRadius: radius.btn, paddingLeft: space(4), paddingRight: space(1), flexDirection: "row", alignItems: "center", backgroundColor: "rgba(255,255,255,0.22)" },
   searchIcon: { fontSize: 22, color: "#FFFFFF", marginRight: space(2), marginTop: -2 },
   addIcon: { width: 36, height: 36, borderRadius: 10, backgroundColor: color.leaf, alignItems: "center", justifyContent: "center" },
   addPlus: { fontFamily: font.bodyBold, fontSize: 22, lineHeight: 26, color: color.mint },
@@ -522,7 +515,7 @@ const s = StyleSheet.create({
   exampleClear: { marginTop: space(2), minHeight: 50, borderRadius: 14, backgroundColor: color.flameText, alignItems: "center", justifyContent: "center", paddingHorizontal: space(4) },
   exampleClearText: { fontFamily: font.bodyBold, fontSize: 16, color: "#FFFFFF" },
   empty: { alignItems: "center", gap: space(4), paddingVertical: space(10), paddingHorizontal: space(4), borderRadius: radius.xl, backgroundColor: "#F4F8F5" },
-  searchClear: { width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center", backgroundColor: "#DDE7E1" },
+  searchClear: { width: 40, height: 40, borderRadius: radius.btn, alignItems: "center", justifyContent: "center", backgroundColor: "#DDE7E1" },
   searchClearText: { fontFamily: font.bodyBold, fontSize: 15, color: color.text },
   results: { marginTop: space(2), backgroundColor: "#FFFFFF", borderRadius: radius.l, borderWidth: 1, borderColor: color.edge, overflow: "hidden" },
   result: { flexDirection: "row", alignItems: "center", gap: space(3), minHeight: 52, paddingHorizontal: space(4), paddingVertical: space(2) },

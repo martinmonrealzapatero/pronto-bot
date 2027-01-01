@@ -556,6 +556,8 @@ export const T = {
   // "What's in my fridge?" in the app: the Fridge screen shows it.
   fridgeInApp: "Here's your fridge, kept up to date as you go.",
   openFridge: "Open your fridge",
+  howToAdd: "In Kitchen, scroll to the bottom and tap <b>Add food</b>. You can type several at once, like \"eggs, rice, tomatoes\". Searching for a food you don't have offers to add it too.\n\nFor a whole shop, <b>+ Receipt</b> is quicker.",
+  addFoodNow: "Add food now",
 
   // Kitchen changes by tap in the app (no AI call).
   binned: (name: string) => `Got it: ${name} thrown away. I keep that apart from food you used in time.`,
@@ -587,7 +589,7 @@ export const APP_T: Partial<Record<keyof typeof T, string>> = {
   help: [
     "<b>Where to find things</b>",
     "<b>Home:</b> dishes from what you have. Say when and what you feel like.",
-    "<b>Kitchen:</b> your food and its dates. Tap a food to change it. + Food adds one without a receipt.",
+    "<b>Kitchen:</b> your food and its dates. Tap a food to change it. Add food, at the bottom, adds some without a receipt.",
     "<b>+ Receipt</b>, on Home and in Kitchen: fills your kitchen from a photo or PDF.",
     "<b>Profile:</b> your streak, notifications, settings and your data.",
     "",

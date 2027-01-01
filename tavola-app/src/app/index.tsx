@@ -295,7 +295,7 @@ export default function Home() {
 }
 
 const s = StyleSheet.create({
-  receipt: { minHeight: 44, borderRadius: 22, paddingLeft: 12, paddingRight: 16, flexDirection: "row", alignItems: "center", gap: 6, backgroundColor: "#FFFFFF" },
+  receipt: { minHeight: 44, borderRadius: radius.btn, paddingLeft: 12, paddingRight: 16, flexDirection: "row", alignItems: "center", gap: 6, backgroundColor: "#FFFFFF" },
   receiptPlus: { fontFamily: font.bodyBold, fontSize: 20, lineHeight: 24, color: "#0F2A1D" },
   receiptText: { fontFamily: font.bodyBold, fontSize: 15, color: "#0F2A1D" },
   emptyLine: { minHeight: 44, alignItems: "center", justifyContent: "center" },
@@ -314,14 +314,14 @@ const s = StyleSheet.create({
   brand: { fontFamily: font.display, fontSize: 24, color: "#FFFFFF", letterSpacing: -0.5 },
   useFirst: {
     alignSelf: "flex-start", marginLeft: space(5), marginTop: space(3), flexDirection: "row", alignItems: "center", gap: 4,
-    backgroundColor: "rgba(255,255,255,0.94)", borderRadius: radius.pill, paddingVertical: 6, paddingLeft: 8, paddingRight: 12, maxWidth: "90%",
+    backgroundColor: "rgba(255,255,255,0.94)", borderRadius: radius.btn, paddingVertical: 6, paddingLeft: 8, paddingRight: 12, maxWidth: "90%",
   },
   useFirstText: { fontFamily: font.bodyBold, fontSize: size.xs, color: color.mint, marginLeft: 4, flexShrink: 1 },
   bottom: { marginTop: "auto", paddingHorizontal: space(4), paddingBottom: space(6), paddingTop: space(10), gap: space(3), width: "100%", maxWidth: 620, alignSelf: "center" },
   hello: { fontFamily: font.bodyBold, fontSize: size.s, color: "rgba(255,255,255,0.9)", paddingHorizontal: space(1) },
   question: { fontFamily: font.display, fontSize: 32, lineHeight: 37, color: "#FFFFFF", letterSpacing: -0.8, paddingHorizontal: space(1), textShadowColor: "rgba(0,0,0,0.35)", textShadowRadius: 12 },
   readyCard: { flexDirection: "row", alignItems: "center", gap: space(3), backgroundColor: color.leaf, borderRadius: radius.l, paddingVertical: space(3), paddingHorizontal: space(4) },
-  cookedIt: { alignSelf: "flex-start", minHeight: 44, justifyContent: "center", paddingHorizontal: space(4), borderRadius: radius.pill, borderWidth: 1.5, borderColor: "rgba(255,255,255,0.7)" },
+  cookedIt: { alignSelf: "flex-start", minHeight: 44, justifyContent: "center", paddingHorizontal: space(4), borderRadius: radius.btn, borderWidth: 1.5, borderColor: "rgba(255,255,255,0.7)" },
   cookedItText: { fontFamily: font.bodyBold, fontSize: size.s, color: "#FFFFFF" },
   readyTitle: { fontFamily: font.bodyBold, fontSize: size.s, color: "#0B4A30" },
   readySub: { fontFamily: font.body, fontSize: size.xs, color: "#0B4A30", marginTop: 2 },
@@ -342,9 +342,9 @@ const s = StyleSheet.create({
     fontFamily: font.body, fontSize: size.m, color: color.text, textAlignVertical: "top",
   },
   ideas: { flexDirection: "row", flexWrap: "wrap", gap: space(2) },
-  idea: { minHeight: 36, paddingHorizontal: space(3), borderRadius: radius.pill, borderWidth: 1.5, borderColor: "#CDEBD8", backgroundColor: "#F1FAF4", justifyContent: "center" },
+  idea: { minHeight: 36, paddingHorizontal: space(3), borderRadius: radius.btn, borderWidth: 1.5, borderColor: "#CDEBD8", backgroundColor: "#F1FAF4", justifyContent: "center" },
   ideaText: { fontFamily: font.bodyBold, fontSize: size.xs, color: "#0B4A30" },
-  go: { minHeight: 54, borderRadius: radius.pill, backgroundColor: color.mint, alignItems: "center", justifyContent: "center", paddingHorizontal: space(5) },
+  go: { minHeight: 54, borderRadius: radius.btn, backgroundColor: color.mint, alignItems: "center", justifyContent: "center", paddingHorizontal: space(5) },
   goText: { fontFamily: font.bodyBold, fontSize: size.m, color: color.onMint },
 });
 

@@ -10,7 +10,7 @@ import { useFonts } from "expo-font";
 import { BricolageGrotesque_500Medium, BricolageGrotesque_700Bold, BricolageGrotesque_800ExtraBold } from "@expo-google-fonts/bricolage-grotesque";
 import { AtkinsonHyperlegible_400Regular, AtkinsonHyperlegible_700Bold } from "@expo-google-fonts/atkinson-hyperlegible";
 import { call, devMode, supabase } from "../lib/api";
-import { color, font, glow, size, space } from "../lib/theme";
+import { color, font, glow, size, space, radius } from "../lib/theme";
 import SignIn from "../lib/sign-in";
 import { hasLeft, useFeed } from "../lib/feed";
 import { markBeenHere, startOver } from "../lib/reset";
@@ -25,7 +25,7 @@ import { rateIsOpen } from "../lib/RateMeal";
 import { clearUntold, useCook, useDishes, useDishNews, useUntold, timeLeft } from "../lib/dishes";
 import { showReadNote } from "../lib/reading";
 import { DateAsk, WaitDates } from "../lib/WaitDates";
-import { ProntoBubble } from "../lib/ProntoBubble";
+import { ProntoBubble, ProntoDock } from "../lib/ProntoBubble";
 
 // Redesign (Martin, 21 Nov): Home asks what you feel like eating and shows
 // dishes; Kitchen holds the food (and Add a receipt); Pronto is the chat;
@@ -33,7 +33,7 @@ import { ProntoBubble } from "../lib/ProntoBubble";
 // mockup, a floating white pill with line icons, no emoji. Report is the
 // tab again (Martin, 22 Nov: important for the pilot). Pronto has no tab since
 // 28 Dec (Martin): he is help, not the way in. He opens from his face, which
-// floats over every screen (ProntoBubble.tsx, 1 Jan), and from Profile, Help and feedback.
+// sits beside the menu or floats where they drag it (ProntoBubble.tsx, 1 Jan), and from Profile, Help and feedback.
 const TABS = [
   { href: "/", label: "Home", say: "Home: what to eat", icon: require("../../assets/tabs/home.png") },
   { href: "/fridge", label: "Kitchen", say: "Your kitchen", icon: require("../../assets/tabs/kitchen.png") },
@@ -48,6 +48,7 @@ function TabBar() {
   const insets = useSafeAreaInsets();
   return (
     <View style={[s.wrap, { paddingBottom: Math.max(insets.bottom, space(3)) }]}>
+      <View style={s.row}>
       <View style={[s.bar, glow.tabBar]} accessibilityRole="tablist">
         {TABS.map((t) => {
           const on = t.href === "/" ? HOME.includes(path) : path.startsWith(t.href);
@@ -61,6 +62,8 @@ function TabBar() {
             </Pressable>
           );
         })}
+      </View>
+      <ProntoDock />
       </View>
     </View>
   );
@@ -81,7 +84,7 @@ function Goodbye({ text }: { text: string }) {
     <ScrollView style={styles.page} contentContainerStyle={[styles.column, { paddingTop: space(20) }]}>
       <T kind="hero">Goodbye</T>
       <T style={{ marginTop: space(4) }}>{text}</T>
-      <Pressable accessibilityRole="button" onPress={() => startOver(true)} style={({ focused }: any) => [{ marginTop: space(8), alignSelf: "flex-start", minHeight: 48, borderRadius: 999, backgroundColor: color.mint, justifyContent: "center", paddingHorizontal: space(6) }, ringRound(focused)]}>
+      <Pressable accessibilityRole="button" onPress={() => startOver(true)} style={({ focused }: any) => [{ marginTop: space(8), alignSelf: "flex-start", minHeight: 48, borderRadius: radius.btn, backgroundColor: color.mint, justifyContent: "center", paddingHorizontal: space(6) }, ringRound(focused)]}>
         <Text style={{ fontFamily: font.bodyBold, fontSize: 16, color: "#FFFFFF" }}>Join again</Text>
       </Pressable>
     </ScrollView>
@@ -126,7 +129,7 @@ export default function Root() {
           <Onboarding />
         ) : signedIn ? (
           <>
-            <View style={{ flex: 1 }}><Slot /><ProntoBubble /></View>
+            <View style={{ flex: 1 }}><Slot /></View>
             <DishNote />
             <CookedNote />
             <ReadNote />
@@ -136,6 +139,7 @@ export default function Root() {
             <CookBar />
             <StreakBarGate />
             <TabBar />
+            <ProntoBubble />
             {(win === "" || win === "1") && <Tour />}
             <FirstFoodsWatch />
             <MeetPronto />
@@ -153,23 +157,24 @@ export default function Root() {
 
 const s = StyleSheet.create({
   wrap: { backgroundColor: color.night, paddingTop: space(2), paddingHorizontal: space(4) },
+  row: { flexDirection: "row", alignItems: "center", width: "100%", maxWidth: 520, alignSelf: "center" },
   bar: {
     flexDirection: "row", alignItems: "center", justifyContent: "space-around", backgroundColor: "#FFFFFF",
-    borderRadius: 34, minHeight: 68, paddingHorizontal: 6, width: "100%", maxWidth: 520, alignSelf: "center",
+    borderRadius: radius.l, minHeight: 68, paddingHorizontal: 6, flex: 1,
   },
-  tab: { alignItems: "center", gap: 2, minHeight: 52, width: 58, flexShrink: 1, justifyContent: "center", borderRadius: 26, paddingHorizontal: space(1) },
+  tab: { alignItems: "center", gap: 2, minHeight: 52, width: 58, flexShrink: 1, justifyContent: "center", borderRadius: radius.m, paddingHorizontal: space(1) },
   tabOn: { backgroundColor: color.leaf },
   tabText: { fontFamily: font.body, fontSize: 12 },
   note: {
     flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: space(2), backgroundColor: color.leaf,
-    borderRadius: 24, minHeight: 48, paddingHorizontal: space(4), width: "100%", maxWidth: 520, alignSelf: "center",
+    borderRadius: radius.btn, minHeight: 48, paddingHorizontal: space(4), width: "100%", maxWidth: 520, alignSelf: "center",
   },
   top: { position: "absolute", left: 0, right: 0, zIndex: 50, paddingHorizontal: space(3) },
-  topCard: { flexDirection: "row", alignItems: "center", backgroundColor: color.mint, borderRadius: 28, minHeight: 56, width: "100%", maxWidth: 520, alignSelf: "center" },
-  topMain: { flex: 1, minHeight: 56, flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: space(2), paddingLeft: space(5), borderRadius: 28 },
+  topCard: { flexDirection: "row", alignItems: "center", backgroundColor: color.mint, borderRadius: radius.m, minHeight: 56, width: "100%", maxWidth: 520, alignSelf: "center" },
+  topMain: { flex: 1, minHeight: 56, flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: space(2), paddingLeft: space(5), borderRadius: radius.m },
   topText: { fontFamily: font.bodyBold, fontSize: 16, color: "#FFFFFF", flexShrink: 1 },
   topGo: { fontFamily: font.bodyBold, fontSize: 15, color: "#FFFFFF" },
-  topClose: { width: 48, minHeight: 56, alignItems: "center", justifyContent: "center", borderRadius: 28 },
+  topClose: { width: 48, minHeight: 56, alignItems: "center", justifyContent: "center", borderRadius: radius.m },
   topX: { fontFamily: font.body, fontSize: 24, lineHeight: 28, color: "#FFFFFF" },
   noteText: { fontFamily: font.body, fontSize: 15, color: "#0B4A30" },
 });

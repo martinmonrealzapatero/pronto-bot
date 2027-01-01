@@ -1,5 +1,4 @@
-// "+ Food" in the Kitchen (Martin, 1 Jan): adding has its own button and its own box, so the search
-// only searches. Several foods at once; the Kitchen adds them and says so, no chat.
+// "Add food" at the end of the Kitchen, or after a search that found nothing (Martin, 1 Jan): its own box. Several foods at once; the Kitchen adds them and says so, no chat.
 import { useEffect, useRef, useState } from "react";
 import { KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, Text, TextInput, TextInputInstance, View } from "react-native";
 import { Action, T, ring, ringRound } from "./ui";

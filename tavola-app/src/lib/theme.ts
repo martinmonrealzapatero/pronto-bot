@@ -48,7 +48,8 @@ export const size = { xs: 13, s: 15, m: 17, l: 21, xl: 28, xxl: 40, giant: 64 };
 
 export const space = (n: number) => n * 4;
 
-export const radius = { s: 10, m: 16, l: 22, xl: 28, pill: 999 };
+// btn: every button, 12 px (Martin, 1 Jan: no round buttons).
+export const radius = { btn: 12, s: 10, m: 16, l: 22, xl: 28, pill: 999 };
 
 // CSS-only touches (gradients, blur, glow). The app ships to the web today;
 // on a phone build these quietly fall away and the solid colours remain.

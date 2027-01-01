@@ -384,9 +384,10 @@ export function ProbablyGone({ foods, busy, onHave, onAll }: { foods: Item[]; bu
 
 // "Recently gone" (Martin, 15 Dec): one folded line at the very bottom of Kitchen.
 export type GoneFood = { id: string; name: string; group: string; icon: string | null; gone_at: string };
-export function RecentlyGone({ foods, onBack }: { foods: GoneFood[]; onBack: (f: GoneFood) => void }) {
+// The end of the Kitchen (Martin, 1 Jan): add a food by typing it, and the foods that left in the last day.
+export function KitchenEnd({ foods, onBack, onAdd }: { foods: GoneFood[]; onBack: (f: GoneFood) => void; onAdd?: () => void }) {
   const [open, setOpen] = useState(false);
-  if (!foods.length) return null;
+  if (!foods.length && !onAdd) return null;
   const when = (iso: string) => {
     const d = new Date(iso), now = new Date();
     const t = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit" }).format(d);
@@ -394,11 +395,19 @@ export function RecentlyGone({ foods, onBack }: { foods: GoneFood[]; onBack: (f:
   };
   return (
     <View style={s.goneWrap}>
-      <Pressable accessibilityRole="button" accessibilityState={{ expanded: open }} onPress={() => setOpen(!open)}
-        style={({ focused }: any) => [s.goneHead, ring(focused)]}>
-        <Text style={s.goneTitle}>Recently gone</Text>
-        <Text style={[s.goneChev, open && { transform: [{ rotate: "90deg" }] }]} importantForAccessibility="no">›</Text>
-      </Pressable>
+      <View style={{ flexDirection: "row", gap: space(2.5), paddingTop: space(4) }}>
+        {onAdd && (
+          <Pressable accessibilityRole="button" accessibilityLabel="Add food" onPress={onAdd} style={({ pressed, focused }: any) => [s.endBtn, pressed && { opacity: 0.8 }, ring(focused)]}>
+            <Text style={s.endPlus} importantForAccessibility="no">+</Text><Text style={s.endText}>Add food</Text>
+          </Pressable>
+        )}
+        {foods.length > 0 && (
+          <Pressable accessibilityRole="button" accessibilityState={{ expanded: open }} onPress={() => setOpen(!open)} style={({ pressed, focused }: any) => [s.endBtn, pressed && { opacity: 0.8 }, ring(focused)]}>
+            <Text style={s.endText}>Recently gone</Text>
+            <Text style={[s.goneChev, open && { transform: [{ rotate: "90deg" }] }]} importantForAccessibility="no">›</Text>
+          </Pressable>
+        )}
+      </View>
       {open && foods.map((f) => (
         <View key={f.id} style={s.goneRow}>
           <View style={{ opacity: 0.75 }}><FoodPic item={{ ...(f as any), storage: "fridge", status: "gone" } as Item} px={36} r={10} /></View>
@@ -608,14 +617,14 @@ const s = StyleSheet.create({
   headerTop: { flexDirection: "row", alignItems: "center", gap: space(3) },
   title: { fontFamily: font.display, fontSize: 30, lineHeight: 34, color: "#FFFFFF", letterSpacing: -0.4, ...web({ textShadow: "0 1px 8px rgba(0,0,0,0.35)" } as any) },
   titleSub: { fontFamily: font.body, fontSize: 14, color: "#FFFFFF", marginTop: 4 },
-  receipt: { height: 44, borderRadius: 22, backgroundColor: "#FFFFFF", flexDirection: "row", alignItems: "center", gap: 6, paddingLeft: 12, paddingRight: 16 },
+  receipt: { height: 44, borderRadius: radius.btn, backgroundColor: "#FFFFFF", flexDirection: "row", alignItems: "center", gap: 6, paddingLeft: 12, paddingRight: 16 },
   receiptPlus: { fontFamily: font.bodyBold, fontSize: 22, lineHeight: 24, color: "#12201A", marginTop: -2 },
   receiptText: { fontFamily: font.bodyBold, fontSize: 14, color: "#12201A" },
   check: { backgroundColor: "#FFFFFF", borderRadius: 22, padding: space(4), gap: space(3) },
   checkQ: { fontFamily: font.bodyBold, fontSize: 16, color: color.text },
   checkWhy: { fontFamily: font.body, fontSize: 12, color: "#56645C", marginTop: 2 },
   later: { fontFamily: font.bodyBold, fontSize: 13, color: "#3E4B44" },
-  arrowBtn: { width: 44, height: 44, alignItems: "center", justifyContent: "center", borderRadius: 22 },
+  arrowBtn: { width: 44, height: 44, alignItems: "center", justifyContent: "center", borderRadius: radius.btn},
   qArrowText: { fontFamily: font.bodyBold, fontSize: 26, lineHeight: 28, marginTop: -3 },
   ansWas: { borderWidth: 2.5, borderColor: color.text },
   ansHaveWas: { borderWidth: 2.5, borderColor: "#0B4A30" },
@@ -626,6 +635,9 @@ const s = StyleSheet.create({
   goneWrap: { marginTop: space(6), borderTopWidth: 1, borderTopColor: color.edge },
   goneHead: { minHeight: 52, flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: space(1) },
   goneTitle: { fontFamily: font.bodyBold, fontSize: 14, color: "#3E4B44" },
+  endBtn: { flex: 1, minHeight: 50, borderRadius: radius.btn, borderWidth: 1.5, borderColor: "#DCE6E0", backgroundColor: "#FFFFFF", flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 },
+  endPlus: { fontFamily: font.bodyBold, fontSize: 20, lineHeight: 24, color: color.mint },
+  endText: { fontFamily: font.bodyBold, fontSize: 15, color: color.text },
   goneChev: { fontFamily: font.bodyBold, fontSize: 20, color: "#3E4B44" },
   goneRow: { flexDirection: "row", alignItems: "center", gap: space(3), minHeight: 56, borderTopWidth: 1, borderTopColor: "#F1F4F2", paddingHorizontal: space(1) },
   goneName: { fontFamily: font.bodyBold, fontSize: 14, color: "#3E4B44" },
@@ -633,13 +645,13 @@ const s = StyleSheet.create({
   goneBack: { fontFamily: font.bodyBold, fontSize: 13, color: color.mint },
   segs: { flexDirection: "row", gap: 4 },
   seg: { flex: 1, height: 4, borderRadius: 2 },
-  ans: { flex: 1, height: 46, borderRadius: 23, alignItems: "center", justifyContent: "center" },
+  ans: { flex: 1, height: 46, borderRadius: radius.btn, alignItems: "center", justifyContent: "center" },
   ansGone: { borderWidth: 1.5, borderColor: "#C9D3CD", backgroundColor: "#FFFFFF" },
   ansGoneText: { fontFamily: font.bodyBold, fontSize: 15, color: color.text },
   ansHave: { backgroundColor: color.mint },
   ansHaveText: { fontFamily: font.bodyBold, fontSize: 15, color: "#FFFFFF" },
   switch: { flexDirection: "row", backgroundColor: "#F1F6F3", borderRadius: 22, padding: 4, gap: 4 },
-  switchBtn: { flex: 1, height: 40, borderRadius: 19, alignItems: "center", justifyContent: "center" },
+  switchBtn: { flex: 1, height: 40, borderRadius: radius.btn, alignItems: "center", justifyContent: "center" },
   switchOn: { backgroundColor: "#FFFFFF" },
   switchText: { fontFamily: font.bodyBold, fontSize: 14, color: "#3E4B44" },
   card: { borderRadius: 26, overflow: "hidden" },
@@ -648,7 +660,7 @@ const s = StyleSheet.create({
   cardHeroText: { position: "absolute", left: space(4), right: 64, bottom: space(3) },
   cardTitle: { fontFamily: font.display, fontSize: 22, lineHeight: 27, color: "#FFFFFF" },
   cardSub: { fontFamily: font.body, fontSize: 13, color: "#FFFFFF", marginTop: 2 },
-  close: { position: "absolute", top: 10, right: 10, width: 44, height: 44, borderRadius: 22, backgroundColor: "#FFFFFF", alignItems: "center", justifyContent: "center" },
+  close: { position: "absolute", top: 10, right: 10, width: 44, height: 44, borderRadius: radius.btn, backgroundColor: "#FFFFFF", alignItems: "center", justifyContent: "center" },
   closeX: { fontFamily: font.bodyBold, fontSize: 16, color: color.text },
   smallHead: { fontFamily: font.bodyBold, fontSize: 12, letterSpacing: 0.6, textTransform: "uppercase", color: "#56645C", marginTop: space(1) },
   tiles: { flexDirection: "row", flexWrap: "wrap", gap: space(3) },
@@ -664,7 +676,7 @@ const s = StyleSheet.create({
   rowSub: { fontFamily: font.body, fontSize: 12, color: "#3E4B44" },
   rowDue: { fontFamily: font.bodyBold, fontSize: 12 },
   tag: { flexShrink: 0, fontFamily: font.bodyBold, fontSize: 11, color: "#3E4B44", borderWidth: 1, borderColor: "#C9D3CD", borderRadius: 7, paddingHorizontal: 6, overflow: "hidden" },
-  qty: { width: 36, height: 36, borderRadius: 18, borderWidth: 1.5, borderColor: "#C9D3CD", backgroundColor: "#FFFFFF", alignItems: "center", justifyContent: "center" },
+  qty: { width: 36, height: 36, borderRadius: radius.btn, borderWidth: 1.5, borderColor: "#C9D3CD", backgroundColor: "#FFFFFF", alignItems: "center", justifyContent: "center" },
   qtyText: { fontFamily: font.bodyBold, fontSize: 14, color: color.text },
   line: { position: "absolute", left: 8, top: 12, bottom: 24, width: 2, backgroundColor: "#E8A33D" },
   node: { position: "absolute", left: -24, top: 4, width: 14, height: 14, borderRadius: 7, borderWidth: 3, borderColor: "#FFFFFF" },
@@ -674,7 +686,7 @@ const s = StyleSheet.create({
   accent: { width: 6, height: 34, borderRadius: 3 },
   allTitle: { fontFamily: font.bodyBold, fontSize: 18, color: color.text, letterSpacing: -0.2 },
   allSub: { fontFamily: font.body, fontSize: 12, color: "#56645C", marginTop: 1 },
-  arrow: { width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center", borderWidth: 1.5 },
+  arrow: { width: 40, height: 40, borderRadius: radius.btn, alignItems: "center", justifyContent: "center", borderWidth: 1.5 },
   arrowOn: { backgroundColor: "#12201A", borderColor: "#12201A" },
   arrowOff: { backgroundColor: "#FFFFFF", borderColor: "#DCE4DF" },
   arrowText: { fontFamily: font.bodyBold, fontSize: 22, lineHeight: 24, marginTop: -2 },

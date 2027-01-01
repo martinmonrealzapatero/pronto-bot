@@ -288,7 +288,7 @@ function byDay(ms: FeedItem[]): [string, FeedItem[]][] {
 const s = StyleSheet.create({
   back: { width: 44, height: 44, marginLeft: -space(2), borderRadius: 22, alignItems: "center", justifyContent: "center" },
   backText: { fontFamily: font.bodyBold, fontSize: 24, lineHeight: 28, color: color.text },
-  historyBtn: { flexDirection: "row", alignItems: "center", gap: 6, minHeight: 44, paddingHorizontal: space(3), borderRadius: 22, backgroundColor: "#F1F6F3" },
+  historyBtn: { flexDirection: "row", alignItems: "center", gap: 6, minHeight: 44, paddingHorizontal: space(3), borderRadius: radius.btn, backgroundColor: "#F1F6F3" },
   historyIcon: { fontSize: 17, color: color.text },
   historyText: { fontFamily: font.bodyBold, fontSize: size.xs, color: color.text },
   historySheet: { maxHeight: "85%" as any },
@@ -305,11 +305,11 @@ const s = StyleSheet.create({
   // The message box as one floating white pill (mockup, Martin 22 Nov).
   compose: { paddingTop: space(2), paddingHorizontal: space(3) },
   pill: { flexDirection: "row", alignItems: "center", gap: space(1), backgroundColor: "#FFFFFF", borderRadius: 30, minHeight: 58, paddingHorizontal: 6, width: "100%", maxWidth: 620, alignSelf: "center" },
-  starter: { minHeight: 42, paddingHorizontal: space(4), borderRadius: 21, borderWidth: 1.5, borderColor: color.mint, backgroundColor: "#FFFFFF", justifyContent: "center" },
+  starter: { minHeight: 42, paddingHorizontal: space(4), borderRadius: radius.m, borderWidth: 1.5, borderColor: color.mint, backgroundColor: "#FFFFFF", justifyContent: "center" },
   starterText: { fontFamily: font.bodyBold, fontSize: size.s, color: color.mint },
   composeRow: { flexDirection: "row", alignItems: "center", gap: space(2), paddingBottom: 0 },
   round: {
-    width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center",
+    width: 44, height: 44, borderRadius: radius.btn, alignItems: "center", justifyContent: "center",
     backgroundColor: "#F1F6F3",
   },
   send: { backgroundColor: color.mint, borderColor: color.mint },

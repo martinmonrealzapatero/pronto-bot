@@ -239,6 +239,6 @@ const s = StyleSheet.create({
   told: { fontFamily: font.body, fontSize: size.s, lineHeight: 22, color: "#0B4A30", backgroundColor: color.leaf, borderRadius: radius.m, padding: space(3) },
   barLabel: { fontFamily: font.bodyBold, fontSize: 12, letterSpacing: 0.8, color: color.muted },
   barValue: { fontFamily: font.display, fontSize: size.l, color: color.text },
-  cta: { minHeight: 54, borderRadius: radius.pill, backgroundColor: color.mint, paddingHorizontal: space(6), justifyContent: "center" },
+  cta: { minHeight: 54, borderRadius: radius.btn, backgroundColor: color.mint, paddingHorizontal: space(6), justifyContent: "center" },
   ctaText: { fontFamily: font.bodyBold, fontSize: size.m, color: color.onMint },
 });

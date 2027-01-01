@@ -13,7 +13,7 @@ import { photoFor, SECTION } from "./kitchen";
 import { spot } from "./food";
 import { daysTo, timeLeft, timePast } from "./time-left";
 import { ring, ringRound } from "./ui";
-import { color, font, space, web } from "./theme";
+import { color, font, space, web, radius } from "./theme";
 
 // "Tue 29 Dec"; a date most of a year away or more shows its year instead of the weekday.
 const fmt = (iso: string) => daysTo(iso) > 300
@@ -232,7 +232,7 @@ const s = StyleSheet.create({
   hero: { borderRadius: 26, overflow: "hidden", backgroundColor: "#0B4A30", justifyContent: "space-between" },
   heroTop: { flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between", gap: space(3), paddingTop: 14, paddingRight: 14, paddingLeft: 20 },
   heroName: { flex: 1, fontFamily: font.bodyBold, fontSize: 20, lineHeight: 24, color: "#FFFFFF", paddingTop: 10 },
-  close: { width: 44, height: 44, borderRadius: 22, backgroundColor: "#FFFFFF", alignItems: "center", justifyContent: "center" },
+  close: { width: 44, height: 44, borderRadius: radius.btn, backgroundColor: "#FFFFFF", alignItems: "center", justifyContent: "center" },
   closeText: { fontFamily: font.bodyBold, fontSize: 16, color: color.text },
   heroText: { paddingLeft: 20, paddingRight: 18, paddingBottom: 8 },
   left: { fontFamily: font.display, fontSize: 62, lineHeight: 64, letterSpacing: -2.4, color: "#FFFFFF" },
@@ -240,14 +240,14 @@ const s = StyleSheet.create({
   line: { flex: 1, fontFamily: font.body, fontSize: 16, lineHeight: 20, color: "#FFFFFF" },
   change: { minHeight: 44, justifyContent: "center" },
   changeText: { fontFamily: font.bodyBold, fontSize: 16, color: "#FFFFFF", textDecorationLine: "underline" },
-  counter: { flexDirection: "row", alignItems: "center", gap: space(2), height: 56, borderRadius: 28, backgroundColor: "#F3F8F5", paddingLeft: 20, paddingRight: 6 },
+  counter: { flexDirection: "row", alignItems: "center", gap: space(2), height: 56, borderRadius: radius.btn, backgroundColor: "#F3F8F5", paddingLeft: 20, paddingRight: 6 },
   counterLabel: { flex: 1, fontFamily: font.bodyBold, fontSize: 17, color: color.text },
-  step: { width: 44, height: 44, borderRadius: 22, backgroundColor: "#DCEFE3", alignItems: "center", justifyContent: "center" },
+  step: { width: 44, height: 44, borderRadius: radius.btn, backgroundColor: "#DCEFE3", alignItems: "center", justifyContent: "center" },
   stepText: { fontFamily: font.bodyBold, fontSize: 22, lineHeight: 26, color: "#0F5C36" },
-  main: { height: 64, borderRadius: 32, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 10 },
+  main: { height: 64, borderRadius: radius.btn, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 10 },
   mainText: { fontFamily: font.bodyBold, fontSize: 19 },
   three: { flexDirection: "row", gap: 10 },
-  small: { flex: 1, height: 96, borderRadius: 24, alignItems: "center", justifyContent: "center", gap: 9, paddingHorizontal: 2 },
+  small: { flex: 1, height: 96, borderRadius: radius.m, alignItems: "center", justifyContent: "center", gap: 9, paddingHorizontal: 2 },
   smallText: { fontFamily: font.bodyBold, fontSize: 16 },
   ask: { minHeight: 72, justifyContent: "center", paddingHorizontal: 6 },
   askTitle: { fontFamily: font.display, fontSize: 25, lineHeight: 29, letterSpacing: -0.4, color: color.text },
@@ -263,7 +263,7 @@ const s = StyleSheet.create({
   subFood: { fontFamily: font.bodyBold, fontSize: 12, color: "#56645C" },
   subTitle: { fontFamily: font.display, fontSize: 20, color: color.text, letterSpacing: -0.3 },
   hint: { fontFamily: font.body, fontSize: 15, color: "#56645C", textAlign: "center" },
-  save: { height: 56, borderRadius: 28, backgroundColor: "#0F5C36", alignItems: "center", justifyContent: "center" },
+  save: { height: 56, borderRadius: radius.btn, backgroundColor: "#0F5C36", alignItems: "center", justifyContent: "center" },
   saveOff: { backgroundColor: "#E4EAE6" },
   saveText: { fontFamily: font.bodyBold, fontSize: 16, color: "#FFFFFF" },
 });

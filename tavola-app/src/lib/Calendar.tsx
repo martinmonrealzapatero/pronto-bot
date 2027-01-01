@@ -5,7 +5,7 @@
 import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { ringRound } from "./ui";
-import { color, font, space } from "./theme";
+import { color, font, space, radius } from "./theme";
 
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const DOW = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -70,7 +70,7 @@ export function Calendar({ marked, markStyle = "filled", past = false, selected,
 const s = StyleSheet.create({
   box: { borderRadius: 24, backgroundColor: "#F3F8F5", paddingHorizontal: space(2), paddingTop: space(2), paddingBottom: space(3) },
   head: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  nav: { width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center", backgroundColor: "#FFFFFF" },
+  nav: { width: 44, height: 44, borderRadius: radius.btn, alignItems: "center", justifyContent: "center", backgroundColor: "#FFFFFF" },
   navText: { fontFamily: font.bodyBold, fontSize: 24, lineHeight: 26, color: "#0B4A30", marginTop: -3 },
   month: { fontFamily: font.bodyBold, fontSize: 16, color: color.text },
   row: { flexDirection: "row", paddingTop: space(2), paddingBottom: space(1) },
