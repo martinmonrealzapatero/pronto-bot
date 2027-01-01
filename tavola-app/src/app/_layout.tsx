@@ -25,14 +25,15 @@ import { rateIsOpen } from "../lib/RateMeal";
 import { clearUntold, useCook, useDishes, useDishNews, useUntold, timeLeft } from "../lib/dishes";
 import { showReadNote } from "../lib/reading";
 import { DateAsk, WaitDates } from "../lib/WaitDates";
+import { ProntoBubble } from "../lib/ProntoBubble";
 
 // Redesign (Martin, 21 Nov): Home asks what you feel like eating and shows
 // dishes; Kitchen holds the food (and Add a receipt); Pronto is the chat;
 // Profile has the streak and settings. Martin, 22 Nov: the bar as in the
 // mockup, a floating white pill with line icons, no emoji. Report is the
 // tab again (Martin, 22 Nov: important for the pilot). Pronto has no tab since
-// 28 Dec (Martin): he is help, not the way in. He opens from his face on Home
-// and from Profile, Help and feedback.
+// 28 Dec (Martin): he is help, not the way in. He opens from his face, which
+// floats over every screen (ProntoBubble.tsx, 1 Jan), and from Profile, Help and feedback.
 const TABS = [
   { href: "/", label: "Home", say: "Home: what to eat", icon: require("../../assets/tabs/home.png") },
   { href: "/fridge", label: "Kitchen", say: "Your kitchen", icon: require("../../assets/tabs/kitchen.png") },
@@ -125,7 +126,7 @@ export default function Root() {
           <Onboarding />
         ) : signedIn ? (
           <>
-            <View style={{ flex: 1 }}><Slot /></View>
+            <View style={{ flex: 1 }}><Slot /><ProntoBubble /></View>
             <DishNote />
             <CookedNote />
             <ReadNote />

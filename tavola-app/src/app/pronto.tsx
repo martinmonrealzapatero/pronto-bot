@@ -1,6 +1,6 @@
 // The chat with Pronto: help when you're stuck, not the way to do things (Martin,
 // 28 Dec). It has no tab; the app's own screens do the work and this one points
-// to them. Reached from his face on Home and from Profile, Help and feedback.
+// to them. Reached from his floating face and from Profile, Help and feedback.
 // Pronto's face is his mascot, a smiling fridge in a chef's hat.
 // As in the mockup (22 Nov): Pronto at the top, the conversation on light
 // green (Pronto in white, you in green), and any one thing to do next as a

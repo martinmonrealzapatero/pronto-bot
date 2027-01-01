@@ -15,7 +15,7 @@ import { color, font, glow, radius, size, space } from "./theme";
 const STEPS = [
   { tab: 1, go: "/fridge", title: "1 · Add a receipt", text: "In Kitchen, tap this button at the top right and take a photo of your supermarket receipt. Pronto fills your kitchen for you.", pill: true },
   { tab: 0, go: "/", title: "2 · What to eat", text: "On Home, say when and how you feel. Pronto shows dishes from your food, with the recipe and a step-by-step mode." },
-  { tab: 0, go: "/", title: "3 · Stuck? Ask Pronto", text: "Tap his face at the top right of Home whenever you have a question about your food or the app." },
+  { tab: 0, go: "/", title: "3 · Stuck? Ask Pronto", text: "Tap his floating face whenever you have a question. In the way? Drag him somewhere else." },
 ];
 const TAB_BAR = 84; // the floating bar and its margin
 
@@ -50,7 +50,7 @@ export function Tour() {
               setN(n + 1);
             }} />
         </View>
-        <View style={[s.arrow, { left: `${(step.tab + 0.5) * 25}%` }]} />
+        {n < STEPS.length - 1 && <View style={[s.arrow, { left: `${(step.tab + 0.5) * 25}%` }]} />}
       </View>
     </View>
   );

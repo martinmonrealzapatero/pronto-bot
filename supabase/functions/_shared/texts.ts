@@ -585,7 +585,7 @@ export const APP_T: Partial<Record<keyof typeof T, string>> = {
   help: [
     "<b>Where to find things</b>",
     "<b>Home:</b> dishes from what you have. Say when and what you feel like.",
-    "<b>Kitchen:</b> your food and its dates. Tap a food to change it, or type one at the top to add it.",
+    "<b>Kitchen:</b> your food and its dates. Tap a food to change it. + Food adds one without a receipt.",
     "<b>+ Receipt</b>, on Home and in Kitchen: fills your kitchen from a photo or PDF.",
     "<b>Profile:</b> your streak, notifications, settings and your data.",
     "",

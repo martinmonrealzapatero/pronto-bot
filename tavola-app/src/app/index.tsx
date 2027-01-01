@@ -15,7 +15,6 @@ import { Ask, cookSession, lastAskFor, nothingNew, useBriefError, useCook, useDi
 import { moodPhoto, useOpening } from "../lib/home-photos";
 import { FoodPic } from "../lib/kitchen";
 import { lateNight, nextMeals } from "../lib/next-meals";
-import { seenUpTo, unseen } from "../lib/waiting";
 import { Avatar, Busy, T, ring, ringRound } from "../lib/ui";
 import { dishImages } from "../lib/DishPicture";
 import { DateAsk, waitAsks, WaitDates } from "../lib/WaitDates";
@@ -82,7 +81,6 @@ export default function Home() {
   const soon = items.filter((i) => !i.avoid && i.storage !== "freezer" && i.days_left !== null && i.days_left >= 0 && i.days_left <= 3)
     .sort((a, b) => a.days_left! - b.days_left!).slice(0, 3);
   const session = useCook();
-  const asks = unseen(feed.items, feed.kitchen?.length ?? null, seenUpTo()).length > 0;
   const ready = !!d.dishes?.options?.length && d.dishes.outcome !== "cooked";
   // The photo is tonight's top idea when there is one, with its name and time
   // on a label (Martin, 24 Nov, like the Marriott app); otherwise a new photo each visit.
@@ -184,8 +182,6 @@ export default function Home() {
               style={({ pressed, focused }: any) => [s.receipt, pressed && { opacity: 0.85 }, ringRound(focused)]}>
               <Text style={s.receiptPlus} importantForAccessibility="no">+</Text><Text style={s.receiptText}>Receipt</Text>
             </Pressable>
-            <Pressable accessibilityRole="button" accessibilityLabel={asks ? "Pronto has a question for you" : "Ask Pronto"} onPress={() => router.navigate("/pronto")}
-              style={({ focused }: any) => [ringRound(focused)]}><Avatar size={44} />{asks && <View style={s.asks} />}</Pressable>
           </View>
         </View>
         {/* One thing at a time up here (Martin, 28 Dec): the idea in the photo, or, with no ideas yet,
@@ -300,7 +296,6 @@ export default function Home() {
 
 const s = StyleSheet.create({
   receipt: { minHeight: 44, borderRadius: 22, paddingLeft: 12, paddingRight: 16, flexDirection: "row", alignItems: "center", gap: 6, backgroundColor: "#FFFFFF" },
-  asks: { position: "absolute", top: -1, right: -1, width: 15, height: 15, borderRadius: 8, backgroundColor: "#F28C38", borderWidth: 2, borderColor: "#FFFFFF" },
   receiptPlus: { fontFamily: font.bodyBold, fontSize: 20, lineHeight: 24, color: "#0F2A1D" },
   receiptText: { fontFamily: font.bodyBold, fontSize: 15, color: "#0F2A1D" },
   emptyLine: { minHeight: 44, alignItems: "center", justifyContent: "center" },

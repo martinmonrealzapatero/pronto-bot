@@ -5,7 +5,7 @@
 // change in code, at once, and its reply (with Undo) floats above the tabs.
 import { track } from "../lib/track";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Image, Modal, Pressable, RefreshControl, ScrollView, ScrollViewInstance, StyleSheet, Text, TextInput, TextInputInstance, View, ViewInstance } from "react-native";
+import { Image, Modal, Pressable, RefreshControl, ScrollView, ScrollViewInstance, StyleSheet, Text, TextInput, View, ViewInstance } from "react-native";
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { call, Change, Item } from "../lib/api";
 import { UPDATING, useFeed } from "../lib/feed";
@@ -17,6 +17,7 @@ import { streakWaits } from "../lib/Streak";
 import { SLIDE } from "../lib/SwipeRow";
 import { SwipeCheck, swipeCandidates } from "../lib/SwipeCheck";
 import { FoodSheet } from "../lib/FoodSheet";
+import { AddFoods } from "../lib/AddFoods";
 import { cookWith } from "../lib/dishes";
 import { Action, Busy, Message, T, styles, ring, ringRound } from "../lib/ui";
 import { pickDatePhoto } from "../lib/receipt";
@@ -126,8 +127,8 @@ export default function Fridge() {
   // Or from the streak notification (sw.js adds n=streak).
   const { check: asked, n: from, add: wantsAdd } = useLocalSearchParams<{ check?: string; n?: string; add?: string }>();
   // "Type what I have" elsewhere (1 Jan): straight to the box that adds food.
-  const box = useRef<TextInputInstance>(null);
-  useEffect(() => { if (!wantsAdd) return; setTimeout(() => box.current?.focus(), 300); router.setParams({ add: undefined }); }, [wantsAdd]);
+  const [adding, setAdding] = useState<string | null>(null); // the words it opens with
+  useEffect(() => { if (!wantsAdd) return; setAdding(""); router.setParams({ add: undefined }); }, [wantsAdd]);
   const check = asked ?? (from === "streak" ? from : undefined);
   useEffect(() => { if (check) { setCheckHidden(false); setView("sections"); } }, [check]);
   // The answer given to each food in this round, so ‹ can go back and change it.
@@ -190,12 +191,13 @@ export default function Fridge() {
     return [...local, ...extra].filter((i) => !seen.has(i.id) && !!seen.add(i.id))
       .sort((a, b) => (a.days_left ?? 999) - (b.days_left ?? 999)).slice(0, 8);
   })();
-  // Food can be added here too, several at once ("eggs, rice, tomatoes"), also when a longer name matches:
-  // "rice" with only rice vinegar at home. Not when that very food is already listed.
+  // Searched for and not there: one tap takes the words to the box that adds food. Not when that very food is listed.
   const plainName = (x: string) => x.toLowerCase().trim().replace(/(\w{3})e?s$/, "$1");
-  const many = /[,;\n]| and /i.test(query.trim());
-  const canAdd = q.length > 2 && (many || !(results ?? []).some((i) => plainName(i.name) === plainName(q)));
-  const addTyped = () => { const typed = query.trim(); clear(); box.current?.blur(); setSince(lastMsg()); feed.say(`I also have ${typed}`, false, "fridge").then(load).catch(() => {}); };
+  const canAdd = q.length > 2 && !(results ?? []).some((i) => plainName(i.name) === plainName(q));
+  const addTyped = (typed: string) => {
+    const before = lastMsg();
+    feed.say(`I also have ${typed}`, false, "fridge").then(() => { setAdding(null); clear(); setSince(before); return load(); }).catch(() => {});
+  };
   // The plan so nothing goes off (plan-core.ts), the same one tonight's ideas follow.
   const planBlock = (
     <>
@@ -281,10 +283,11 @@ export default function Fridge() {
         {/* The Kitchen Martin chose (1 Dec): a photo header with + Receipt and
             search, the quick check over it, then Sections / Use soon / All. */}
         <Header title={demo ? "Example kitchen" : undefined} total={all.length} soonN={soonN} onReceipt={() => router.navigate("/receipt")}>
-          <View style={[s.searchBar, { marginBottom: checking || checkedAll ? 64 : space(5) }]}>
+          <View style={{ flexDirection: "row", gap: space(2), marginBottom: checking || checkedAll ? 64 : space(5) }}>
+          <View style={s.searchBar}>
             <Text style={s.searchIcon} importantForAccessibility="no">⌕</Text>
-            <TextInput ref={box} value={query} onChangeText={search} placeholder={all.length ? "Search or add a food" : "Type foods: eggs, rice, tomatoes"} placeholderTextColor="rgba(255,255,255,0.92)"
-              accessibilityLabel="Search or add a food" returnKeyType={canAdd && !results?.length ? "done" : "search"} onSubmitEditing={() => { if (canAdd && !results?.length) addTyped(); }} autoCorrect={false}
+            <TextInput value={query} onChangeText={search} placeholder="Search my kitchen" placeholderTextColor="rgba(255,255,255,0.92)"
+              accessibilityLabel="Search my kitchen" returnKeyType="search" autoCorrect={false}
               style={s.searchInput} />
             {query.length > 0 && (
               <Pressable accessibilityRole="button" accessibilityLabel="Clear the search" onPress={clear} hitSlop={8}
@@ -292,6 +295,10 @@ export default function Fridge() {
                 <Text style={s.searchClearText}>✕</Text>
               </Pressable>
             )}
+          </View>
+            <Pressable accessibilityRole="button" accessibilityLabel="Add food by typing" onPress={() => setAdding("")} style={({ pressed, focused }: any) => [s.addFood, pressed && { opacity: 0.85 }, ringRound(focused)]}>
+              <Text style={s.addFoodText}>+  Food</Text>
+            </Pressable>
           </View>
         </Header>
 
@@ -323,7 +330,7 @@ export default function Fridge() {
 
           {results !== null && (
             <View style={[s.results, glow.panel, !checking && { marginTop: space(4) }]} accessibilityLiveRegion="polite">
-              {results.length === 0 && !many && !!all.length && <View style={{ paddingHorizontal: space(4), paddingTop: space(4) }}><T kind="small">{`No "${query.trim()}" in your kitchen right now.`}</T></View>}
+              {results.length === 0 && <View style={{ paddingHorizontal: space(4), paddingTop: space(4) }}><T kind="small">{`No "${query.trim()}" in your kitchen right now.`}</T></View>}
               {results.map((i, n) => {
                 const c = due(i);
                 const where = SECTION[spot(i)].short;
@@ -342,16 +349,16 @@ export default function Fridge() {
                 );
               })}
               {canAdd && (
-                <Pressable accessibilityRole="button" accessibilityHint="Adds it to your kitchen" disabled={!!feed.busy} onPress={addTyped}
-                  style={({ pressed, focused }: any) => [s.result, results.length > 0 && s.resultLine, (pressed || !!feed.busy) && { backgroundColor: "#F1F6F3" }, ring(focused)]}>
+                <Pressable accessibilityRole="button" accessibilityHint="Opens the box that adds food" onPress={() => setAdding(query.trim())}
+                  style={({ pressed, focused }: any) => [s.result, results.length > 0 && s.resultLine, pressed && { backgroundColor: "#F1F6F3" }, ring(focused)]}>
                   <View style={s.addIcon}><Text style={s.addPlus}>+</Text></View>
-                  <Text style={[s.resultName, { flex: 1, color: color.mint }]} numberOfLines={2}>{`Add ${query.trim().toLowerCase()}`}</Text>
+                  <Text style={[s.resultName, { flex: 1, color: color.mint }]} numberOfLines={2}>{`Add ${query.trim().toLowerCase()} to my kitchen`}</Text>
                 </Pressable>
               )}
             </View>
           )}
 
-          {feed.busy && feed.busy !== UPDATING ? <View style={{ marginTop: checking || checkedAll ? 0 : space(3) }}><Busy label={feed.busy} /></View> : null}
+          {feed.busy && feed.busy !== UPDATING && adding === null ? <View style={{ marginTop: checking || checkedAll ? 0 : space(3) }}><Busy label={feed.busy} /></View> : null}
           {!!feed.error && <T style={{ color: color.danger }}>{feed.error}</T>}
 
           {items !== null && all.length === 0 && (
@@ -359,7 +366,7 @@ export default function Fridge() {
               <Image source={SECTION.drawer.hero} style={{ width: 132, height: 88, borderRadius: 20 }} resizeMode="cover" accessibilityIgnoresInvertColors />
               <T style={{ textAlign: "center" }}>Your kitchen is empty for now. A receipt fills it in one go.</T>
               <Action kind="strong" label="Add a receipt" onPress={() => router.navigate("/receipt")} />
-              <Action label="Type what I have" onPress={() => { scroller.current?.scrollTo({ y: 0, animated: false }); box.current?.focus(); }} />
+              <Action label="Type what I have" onPress={() => setAdding("")} />
               <Action kind="plain" label="No receipt? Try an example kitchen" disabled={!!feed.busy} onPress={() => { feed.exampleKitchen().catch(() => {}); }} />
             </View>
           )}
@@ -420,6 +427,7 @@ export default function Fridge() {
       {swiping && swiping.length > 0 && (
         <SwipeCheck foods={swiping} onAnswer={(i, have) => feed.checkNow(i, have)} onClose={() => setSwiping(null)} />
       )}
+      {adding !== null && <AddFoods first={adding} busy={!!feed.busy} error={feed.error} onAdd={addTyped} onClose={() => setAdding(null)} onReceipt={() => { setAdding(null); router.navigate("/receipt"); }} />}
       <Modal visible={!!open} transparent animationType="slide" onRequestClose={() => setOpen(null)}>
         <Pressable style={s.scrim} onPress={() => { setOpen(null); setEditing(false); setCounting(null); }} accessibilityLabel="Close" />
         {open && (
@@ -502,7 +510,9 @@ const s = StyleSheet.create({
   place: { fontFamily: font.bodyBold, fontSize: size.s, color: color.text, marginBottom: space(2), letterSpacing: 0.2 },
   where: { fontFamily: font.body, fontSize: size.xs, color: color.muted },
   // On the header photo: a glass pill with white text (Martin, 30 Nov).
-  searchBar: { minHeight: 48, borderRadius: 24, paddingLeft: space(4), paddingRight: space(1), flexDirection: "row", alignItems: "center", backgroundColor: "rgba(255,255,255,0.22)" },
+  addFood: { height: 48, borderRadius: 24, backgroundColor: "#FFFFFF", paddingHorizontal: 16, alignItems: "center", justifyContent: "center" },
+  addFoodText: { fontFamily: font.bodyBold, fontSize: 14, color: "#12201A" },
+  searchBar: { flex: 1, minHeight: 48, borderRadius: 24, paddingLeft: space(4), paddingRight: space(1), flexDirection: "row", alignItems: "center", backgroundColor: "rgba(255,255,255,0.22)" },
   searchIcon: { fontSize: 22, color: "#FFFFFF", marginRight: space(2), marginTop: -2 },
   addIcon: { width: 36, height: 36, borderRadius: 10, backgroundColor: color.leaf, alignItems: "center", justifyContent: "center" },
   addPlus: { fontFamily: font.bodyBold, fontSize: 22, lineHeight: 26, color: color.mint },
