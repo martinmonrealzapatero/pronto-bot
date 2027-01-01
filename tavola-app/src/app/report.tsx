@@ -102,7 +102,7 @@ export default function Report() {
 
   if (state === "sent") {
     return (
-      <ScrollView contentContainerStyle={[styles.column, { paddingTop: space(14) }]}>
+      <ScrollView contentContainerStyle={[styles.column, { paddingTop: space(16) }]}>
         <T kind="hero">Thank you!</T>
         <T style={{ marginTop: space(3) }}>We have your report. We work on reports overnight, and if it's fixed, Pronto will tell you the next morning.</T>
         {!!note && <T kind="small" style={{ marginTop: space(2), color: color.soon }}>{note}</T>}
@@ -115,7 +115,7 @@ export default function Report() {
   }
 
   return (
-    <ScrollView contentContainerStyle={[styles.column, { paddingTop: space(14), paddingBottom: space(28) }]} keyboardShouldPersistTaps="handled">
+    <ScrollView contentContainerStyle={[styles.column, { paddingTop: space(16), paddingBottom: space(28) }]} keyboardShouldPersistTaps="handled">
       <T kind="hero">Report a problem</T>
       <View style={{ alignSelf: "flex-start", marginTop: space(2), backgroundColor: color.leaf, borderRadius: 999, paddingVertical: 6, paddingHorizontal: space(3) }}>
         <Text style={{ fontFamily: font.bodyBold, fontSize: size.xs, color: "#0B4A30" }}>Only during the pilot</Text>

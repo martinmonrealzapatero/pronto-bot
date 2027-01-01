@@ -6,6 +6,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { router, useFocusEffect, usePathname } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useProntoRoom } from "../lib/ProntoBubble";
 import { Dish, lastAskFor, nothingNew, wordsKept, takeCookWith, useBriefError, useDishes } from "../lib/dishes";
 import { useFeed } from "../lib/feed";
 import { DateWhichCard } from "../lib/DateWhichCard";
@@ -41,7 +42,7 @@ export default function Dishes() {
   const feed = useFeed();
   // Nothing to cook from: say so, with the two ways to fill the kitchen.
   const bare = feed.kitchen !== null && feed.kitchen.length === 0;
-  const insets = useSafeAreaInsets();
+  const insets = useSafeAreaInsets(), prontoRoom = useProntoRoom(space(4), true);
   const [tweak, setTweak] = useState(false);
   const [chips, setChips] = useState<string[]>([]);
   const [words, setWords] = useState("");
@@ -107,7 +108,7 @@ export default function Dishes() {
       <ScrollView contentContainerStyle={{ paddingBottom: space(10) }}>
         <View style={[s.band, { height: insets.top + 300 }]} />
         <View style={[s.column, { paddingTop: insets.top + space(3) }]}>
-          <View style={s.top}>
+          <View style={[s.top, { paddingRight: prontoRoom }]}>
             <Pressable accessibilityRole="button" accessibilityLabel="Back" onPress={() => router.navigate(cameFrom(["/dishes", "/dish", "/cook", "/receipt"]) as any)} style={({ focused }: any) => [s.back, ring(focused)]}>
               <Text style={s.backText}>←</Text>
             </Pressable>

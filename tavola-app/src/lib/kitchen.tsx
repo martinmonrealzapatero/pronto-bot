@@ -16,6 +16,8 @@ import { Gone, SwipeRow } from "./SwipeRow";
 import { sectionPhoto } from "./tile-photos";
 import { madeKey, typeKey } from "./type-photo";
 import { ring, ringRound } from "./ui";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useProntoRoom } from "./ProntoBubble";
 import { color, font, radius, size, space, web } from "./theme";
 
 // ---------- photos ----------
@@ -242,12 +244,13 @@ export function FoodRow({ item, onOpen, sub, line = "rgba(18,32,26,0.08)" }: { i
 
 // ---------- header ----------
 export function Header({ title = "My kitchen", total, soonN, onReceipt, children }: { title?: string; total: number; soonN: number; onReceipt: () => void; children: React.ReactNode }) {
+  const insets = useSafeAreaInsets(), prontoRoom = useProntoRoom(space(5), true);
   return (
     <View style={s.header}>
       <Image source={HEADER} style={s.fill} resizeMode="cover" accessibilityIgnoresInvertColors />
       <View style={[StyleSheet.absoluteFill, s.headerShade, web({ backgroundImage: "linear-gradient(180deg, rgba(0,0,0,0.48) 0%, rgba(0,0,0,0.22) 50%, rgba(0,0,0,0.45) 100%)" })]} />
-      <View style={s.headerInner}>
-        <View style={s.headerTop}>
+      <View style={[s.headerInner, { paddingTop: insets.top + space(4) }]}>
+        <View style={[s.headerTop, { paddingRight: prontoRoom }]}>
           <View style={{ flex: 1 }}>
             <Text style={s.title} accessibilityRole="header">{title}</Text>
             <Text style={s.titleSub}>{total ? `${foods(total)}${soonN ? ` · ${soonN} to use soon` : ""}` : "Nothing yet"}</Text>
@@ -613,8 +616,8 @@ const s = StyleSheet.create({
   fill: { position: "absolute", top: 0, left: 0, width: "100%", height: "100%" },
   header: { overflow: "hidden", borderBottomLeftRadius: 30, borderBottomRightRadius: 30, backgroundColor: "#12201A" },
   headerShade: { backgroundColor: Platform.OS === "web" ? "transparent" : "rgba(0,0,0,0.35)" },
-  headerInner: { width: "100%", maxWidth: 620, alignSelf: "center", paddingHorizontal: space(5), paddingTop: space(14), gap: space(4) },
-  headerTop: { flexDirection: "row", alignItems: "center", gap: space(3) },
+  headerInner: { width: "100%", maxWidth: 620, alignSelf: "center", paddingHorizontal: space(5), gap: space(4) },
+  headerTop: { flexDirection: "row", alignItems: "flex-start", gap: space(3) },
   title: { fontFamily: font.display, fontSize: 30, lineHeight: 34, color: "#FFFFFF", letterSpacing: -0.4, ...web({ textShadow: "0 1px 8px rgba(0,0,0,0.35)" } as any) },
   titleSub: { fontFamily: font.body, fontSize: 14, color: "#FFFFFF", marginTop: 4 },
   receipt: { height: 44, borderRadius: radius.btn, backgroundColor: "#FFFFFF", flexDirection: "row", alignItems: "center", gap: 6, paddingLeft: 12, paddingRight: 16 },

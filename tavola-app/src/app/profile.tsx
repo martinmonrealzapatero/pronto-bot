@@ -477,7 +477,7 @@ export default function Profile() {
   }
 
   return (
-    <ScrollView style={styles.page} contentContainerStyle={[styles.column, { paddingTop: space(12), paddingBottom: space(10) }]}>
+    <ScrollView style={styles.page} contentContainerStyle={[styles.column, { paddingTop: space(16), paddingBottom: space(10) }]}>
       <View style={s.header}>
         <ChefAvatar chefKey={feed.chef} onPress={openChef} />
         <View style={{ flex: 1, minWidth: 0 }}>

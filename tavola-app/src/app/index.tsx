@@ -8,6 +8,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Image, ImageBackground, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { router, useFocusEffect, usePathname } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useProntoRoom } from "../lib/ProntoBubble";
 import { call, SignedOut, supabase } from "../lib/api";
 import { quickStart, useFeed } from "../lib/feed";
 import { canTellCooked, thanksFor } from "../lib/cooked";
@@ -44,7 +45,7 @@ export default function Home() {
   const feed = useFeed();
   const d = useDishes();
   const asksUp = useKitchenAsksUp();
-  const insets = useSafeAreaInsets();
+  const insets = useSafeAreaInsets(), prontoRoom = useProntoRoom(space(5));
   const { hero: HERO, opens } = useOpening();
   const WHEN = nextMeals(feed.settings?.meals ?? quickStart?.meals);
   // What they asked last time (still there after going back from the dishes).
@@ -171,11 +172,11 @@ export default function Home() {
     // The photo fills the screen and stays put; only the content scrolls, and
     // only on a phone too small to fit it (Martin, 24 Nov: no scrolling into a
     // blown-up photo).
-    <View style={{ flex: 1, backgroundColor: color.night, overflow: "hidden" }}>
+    <View style={{ flex: 1, backgroundColor: own ? "#0A2A1B" : color.night, overflow: "hidden" }}>
       <Image source={hero} onError={own ? () => setOwnFailed((f) => ({ title: top!.title, n: (f?.title === top!.title ? f.n : 0) + 1 })) : undefined} style={[s.photo, own ? { height: "58%" } : null]} resizeMode="cover" accessibilityLabel={top && own ? `A photo of ${top.title.toLowerCase()}` : "A photo of fresh food"} />
       <View style={[s.shade, web({ backgroundImage: "linear-gradient(180deg, rgba(5,28,17,0.50) 0%, rgba(5,28,17,0.05) 18%, rgba(5,28,17,0.10) 38%, rgba(5,28,17,0.80) 55%, rgba(5,28,17,0.92) 100%)" })]} />
       <ScrollView style={{ flex: 1 }} contentContainerStyle={{ flexGrow: 1 }} keyboardShouldPersistTaps="handled" bounces={false}>
-        <View style={[s.top, { paddingTop: insets.top + space(4) }]}>
+        <View style={[s.top, { paddingTop: insets.top + space(4), paddingRight: space(5) + prontoRoom }]}>
           <Text style={s.brand}>Tavola</Text>
           <View style={{ flexDirection: "row", alignItems: "center", gap: space(2.5) }}>
             <Pressable accessibilityRole="button" accessibilityLabel="Add a receipt" onPress={() => router.navigate("/receipt")}
