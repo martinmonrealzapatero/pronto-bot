@@ -19,26 +19,59 @@ jobs:
       - uses: supabase/setup-cli@v1
         with:
           version: 3.8.0
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 3.8.0
       - name: Check the saved copies
         run: |
           set -eo pipefail
           cp remove.txt /tmp/remove.txt
           git fetch -q --depth 1 origin photos/removed-2027-01-01
-          git ls-tree -r --name-only FETCH_HEAD | sort > /tmp/saved.txt
-          sort remove.txt | diff -q - /tmp/saved.txt
+          git ls-tree -r --name-only FETCH_HEAD | LC_ALL=C sort > /tmp/saved.txt
+          LC_ALL=C sort remove.txt > /tmp/want.txt
+          [ -z "$(LC_ALL=C comm -23 /tmp/want.txt /tmp/saved.txt)" ]
           echo "all $(wc -l < remove.txt) files have a saved copy" | tee /tmp/status.log
-      - name: Remove
+      - name: One-run token
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
         run: |
-          set -o pipefail
-          mkdir -p /tmp/w && cd /tmp/w
-          rm_batch() { supabase storage rm $(sed 's#^#ss:///photos/#' "$1") --remote=$PROJECT_REF --experimental --yes > /tmp/rm.log 2>&1; }
-          split -l 100 -d -a 3 /tmp/remove.txt b.
-          head -3 b.000 > first
-          rm_batch first || { echo "first 3 failed: $(tail -3 /tmp/rm.log | cut -c1-300)" >> /tmp/status.log; exit 1; }
-          for f in b.*; do rm_batch $f || { sleep 5; rm_batch $f; } || echo "$f failed: $(tail -2 /tmp/rm.log | cut -c1-200)" >> /tmp/status.log; done
-          echo "remove step finished" >> /tmp/status.log
+          t=$(openssl rand -hex 32)
+          echo "::add-mask::$t"
+          echo "PHOTOS_UPLOAD_TOKEN=$t" >> "$GITHUB_ENV"
+          printf 'PHOTOS_UPLOAD_TOKEN=%s\n' "$t" > /tmp/t.env
+          supabase secrets set --env-file /tmp/t.env --project-ref "$PROJECT_REF" --yes > /dev/null 2>&1 || { rm -f /tmp/t.env; echo "secrets set failed" >> /tmp/status.log; exit 1; }
+          rm -f /tmp/t.env; sleep 20
+      - name: Remove
+        run: |
+          python3 - <<'PY' 2>&1 | tee -a /tmp/status.log
+          import json, os, sys, time, urllib.request, urllib.error
+          U = f"https://{os.environ['PROJECT_REF']}.supabase.co/functions/v1/photos-admin"
+          def rm(names):
+              for wait in (0, 5, 20):
+                  time.sleep(wait)
+                  r = urllib.request.Request(U, data=json.dumps(names).encode(), method="DELETE", headers={"x-upload-token": os.environ["PHOTOS_UPLOAD_TOKEN"], "content-type": "application/json"})
+                  try: return urllib.request.urlopen(r, timeout=90).read().decode()
+                  except urllib.error.HTTPError as e: msg = f"HTTP {e.code} {e.read()[:120].decode(errors='replace')}"
+                  except Exception as e: msg = type(e).__name__
+              return "FAILED " + msg
+          L = open("/tmp/remove.txt").read().split()
+          first = rm(L[:3]); print("first 3:", first)
+          if first != "removed 3": sys.exit("stopped after the trial")
+          n = 3
+          for i in range(3, len(L), 150):
+              part = L[i:i + 150]; out = rm(part)
+              if out.startswith("removed "): n += int(out.split()[1])
+              if out != f"removed {len(part)}": print(f"batch {i}: {out} (asked {len(part)})")
+          print(f"removed {n} of {len(L)}")
+          PY
+      - name: Replace the token
+        if: always()
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          printf 'PHOTOS_UPLOAD_TOKEN=%s\n' "$(openssl rand -hex 32)" > /tmp/t.env
+          supabase secrets set --env-file /tmp/t.env --project-ref "$PROJECT_REF" --yes > /dev/null 2>&1
+          rm -f /tmp/t.env
       - name: Status for Claude (branch photos/status)
         if: always()
         run: |

@@ -1572,11 +1572,7 @@ foods/apple/l.jpg
 foods/apple/m.jpg
 foods/apple/s.jpg
 foods/arancini/s.jpg
-foods/aubergine/l.jpg
-foods/aubergine/m.jpg
 foods/aubergine/s.jpg
-foods/avocado/l.jpg
-foods/avocado/m.jpg
 foods/avocado/s.jpg
 foods/baby_food/s.jpg
 foods/baby_leaves/s.jpg
@@ -1584,8 +1580,6 @@ foods/baking_soda/s.jpg
 foods/banana/s.jpg
 foods/basil/s.jpg
 foods/beef_steak/s.jpg
-foods/bell_pepper/l.jpg
-foods/bell_pepper/m.jpg
 foods/bell_pepper/s.jpg
 foods/biscuits/s.jpg
 foods/blueberry_yogurt/s.jpg
@@ -1619,8 +1613,6 @@ foods/chicken_thighs/s.jpg
 foods/chocolate_milk/s.jpg
 foods/chocolates/s.jpg
 foods/cold_cuts/s.jpg
-foods/cooked_veg/l.jpg
-foods/cooked_veg/m.jpg
 foods/cooked_veg/s.jpg
 foods/cottage_cheese/s.jpg
 foods/courgette/l.jpg
