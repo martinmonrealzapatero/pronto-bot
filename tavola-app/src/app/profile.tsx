@@ -451,9 +451,9 @@ export default function Profile() {
             <>
               <Open title="Improvements for Pronto"><IdeaBox /></Open>
               <Open title="Tell a friend"><TellAFriend /></Open>
-              <Line title="What Pronto can do" hint="Opens the chat with Pronto" onPress={() => ask("help")} />
+              <Line title="Ask Pronto a question" hint="Opens the chat with Pronto" onPress={() => router.navigate("/pronto")} />
               <Line title="Report a problem" hint="Opens the Report tab" onPress={() => router.navigate("/report")} />
-              <Line title="Show the tour again" hint="Three quick steps on how Pronto works" onPress={() => { feed.tourAgain().then(() => router.navigate("/pronto")).catch(() => {}); }} />
+              <Line title="Show the tour again" hint="Three quick steps on how Pronto works" onPress={() => { feed.tourAgain().then(() => router.navigate("/fridge")).catch(() => {}); }} />
             </>
           )}
 

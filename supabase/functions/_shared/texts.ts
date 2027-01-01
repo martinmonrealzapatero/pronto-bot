@@ -197,9 +197,9 @@ export const T = {
   lunchCheck: "🥪 Did you have lunch at home today? If you cooked, tell me in a few words what you had (for example \"pasta with pesto\"), and I'll update your fridge.",
   stopAsking: "Stop asking",
   lunchStopped: "OK, I won't ask about lunch again. You can still tell me any time what you ate.",
-  foodAdded: (name: string, by: string) => by ? `➕ Added ${name} to your list (use by ${by}, estimated: check the pack).` : `➕ Added ${name} to your list.`,
+  foodAdded: (name: string, by: string) => by ? `Added ${name} to your list (use by ${by}, estimated: check the pack).` : `Added ${name} to your list.`,
   alreadyListed: (names: string) => `Already on your list: ${names}.`,
-  foodsAdded: (names: string) => `➕ On your list now: ${names}. Their dates are my estimates: check the packs.`,
+  foodsAdded: (names: string) => `On your list now: ${names}. Their dates are my estimates: check the packs.`,
   typedRaw: (names: string, old: boolean) => `⚠ Check the date on the pack of the ${names} before you cook ${/ and the |s$/.test(names) ? "them" : "it"}, and tell me the date. ${old ? "Until then I leave it out of your dinners." : "Until then I count on today only."}`,
   typedOld: "Some of that sounds old, so check the dates on the packs first. Then tell me only the foods that are still good, and I'll find a dinner with those.",
   fromFreezer: "From your freezer: cook it as the pack says.",
@@ -542,7 +542,7 @@ export const T = {
   binLot: "A lot",
   binThanks: "Thanks, noted.",
   weekStop: "Stop these summaries",
-  weekStopped: "OK, no more weekly summaries. You can turn them back on in You.",
+  weekStopped: "OK, no more weekly summaries. You can turn them back on in Profile.",
   // Weekly email (weekly-email.ts): the one message before the first email.
   emailNews: "📧 New: if Pronto can't send you notifications, or you haven't used it for 3 days, it will email you on Sunday evening the foods to use up that week. Nothing else, and no email in weeks with nothing to use up.\n\nDon't want it? Tap below, or later in My profile, then Notifications.",
   emailNo: "No emails, thanks",
@@ -575,35 +575,35 @@ export const T = {
 // to something the app doesn't have are listed. app-channel.ts swaps them in.
 // New wording, waiting for Martin's approval.
 export const APP_T: Partial<Record<keyof typeof T, string>> = {
-  privacyMessages: "I don't keep the text of your messages, only what kind of request each one was. I can't share anything about other people in the pilot. For a copy of everything I hold about you, use You, then Download my data. To contact Martin, see the privacy notice.",
+  privacyMessages: "I don't keep the text of your messages, only what kind of request each one was. I can't share anything about other people in the pilot. For a copy of everything I hold about you, use Profile, then Download my data. To contact Martin, see the privacy notice.",
   // Matches the app version of the notice: the app keeps the photo, encrypted, up to 48 hours.
   privacy:
     "Short version: we read your receipts with an AI service, keep the list of items until 60 days after the pilot ends, and keep the receipt photo, encrypted, for at most 48 hours. Full notice: https://docs.google.com/document/d/1Jg6wtO-D-xuG0njaSMWndX9wRJY1cxWzh8o3rlbUszY/edit?usp=sharing. To leave and delete everything, just tell me.",
   youreIn:
-    "You're in! 🎉 Add a photo or PDF of your latest supermarket receipt whenever you're ready (the + next to the message box). No need to hide anything: I remove card digits and loyalty numbers from what I keep. You can still cover them if you'd rather.",
-  buttonsHint: "This chat is home: ask me anything here, and + adds a receipt. Fridge shows your food, and You has your streak and settings.",
+    "You're in! Add a photo or PDF of your latest supermarket receipt whenever you're ready, with + Receipt on Home or in Kitchen. No need to hide anything: I remove card digits and loyalty numbers from what I keep. You can still cover them if you'd rather.",
+  buttonsHint: "Home finds your dishes, Kitchen holds your food, and Profile has your streak and settings. Stuck? Ask me here.",
   help: [
-    "<b>Here's what you can do</b>",
-    "➕ The + next to the message box: add a receipt (photo or PDF), and I'll put the food in your fridge",
-    "🍽️ Ideas arrive here around dinner time. Tap one for the recipe",
-    "🧊 Fridge: tap a food to see its date and what's left, or ✕ when it's finished",
-    "💬 Anything else, just type it here. For example \"cooking for 3 tonight\", \"only 15 minutes today\" or \"can I refreeze the mince?\"",
-    "⏸️ \"Pause\" or \"I want to leave\", any time",
-    "🔒 \"What do you do with my data?\"",
+    "<b>Where to find things</b>",
+    "<b>Home:</b> dishes from what you have. Say when and what you feel like.",
+    "<b>Kitchen:</b> your food and its dates. Tap a food to change it, or type one at the top to add it.",
+    "<b>+ Receipt</b>, on Home and in Kitchen: fills your kitchen from a photo or PDF.",
+    "<b>Profile:</b> your streak, notifications, settings and your data.",
     "",
-    "If I get something wrong, use Report a problem in You.",
+    "Ask me here when you're stuck, for example \"can I refreeze the mince?\". \"Pause\" or \"I want to leave\" work any time.",
+    "",
+    "If I get something wrong, use Report at the bottom.",
   ].join("\n"),
   onlyReceiptsAndText: "I can read receipts (a photo or PDF, one at a time) and typed messages, but not this kind of file.",
   notUnderstood: "Sorry, I didn't quite get that. You can tell me what you ate, finished, opened or froze, or ask what to cook.",
   openAvoided: "My answer mentioned something on your avoid list, so I've held it back. To check whether a product is safe for you, read the allergens on its label, or ask a pharmacist.",
   reportAsk: "What went wrong? A few words is fine. I'll send this to Martin with my last reply, so he can fix it.",
   formCodeExpired: "Your sign-up link had expired, so I couldn't use that form. Open the app again and I'll give you a new link.",
-  dataCopyAsked: "You can download everything I hold about you yourself: You, then Download my data. It's a file only you receive.",
+  dataCopyAsked: "You can download everything I hold about you yourself: Profile, then Download my data. It's a file only you receive.",
   paused: "Paused. Open the app and tap Start again whenever you like.",
   lowFridgeYes: "Yes, I'll add it",
   lowFridgeSend: "Great, add it whenever you're ready.",
   labelPhoto:
-    "Quick favour: could you add photos of the labels on the meat and other fresh foods (one photo or several, with the + next to the message box)? I'll read the use-by dates so I don't have to guess.",
+    "Quick favour: could you add photos of the labels on the meat and other fresh foods (with + Receipt on Home or in Kitchen)? I'll read the use-by dates so I don't have to guess.",
 };
 
 // Cuts a long text without splitting an emoji in two.

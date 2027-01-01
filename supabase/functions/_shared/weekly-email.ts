@@ -12,6 +12,8 @@
 // - Once a week, tried once (a failure is logged, not retried, so nobody gets two).
 // - No AI call. The address is read from the sign-in account at send time and
 //   never copied anywhere else.
+import { withPush } from "./app-channel.ts";
+import { ASKS } from "./push-text.ts";
 import { sql } from "./db.ts";
 import { sendMessage } from "./telegram.ts";
 import { T } from "./texts.ts";
@@ -68,7 +70,7 @@ export async function announceEmail(p: { id: string; telegram_chat_id: number; w
   const [done] = await sql`select 1 from events where participant_id = ${p.id} and event = 'email_announced'`;
   if (done) return false;
   await logEvent(p.id, "email_announced");
-  await sendMessage(p.telegram_chat_id, T.emailNews, [[{ text: T.emailNo, callback_data: "em:off" }]]);
+  await withPush(ASKS, () => sendMessage(p.telegram_chat_id, T.emailNews, [[{ text: T.emailNo, callback_data: "em:off" }]]));
   return true;
 }
 

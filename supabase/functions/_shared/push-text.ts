@@ -8,6 +8,10 @@ export type Push = {
   body?: string;
   style?: string; // which wording it used (meal-push.ts), to see which ones people open
   url?: string; // the screen it opens, e.g. "/dishes"
+  seenOn?: string; // the screen that shows an answer asked for outside the chat
+  // Only the chat shows this one: Pronto's face on Home gets a dot until they open it (1 Jan).
+  // "shop" is about a nearly empty kitchen, so the app drops it once there is food again.
+  waits?: "question" | "shop";
 };
 // receipt and answer react to something the person just did; the rest are scheduled.
 // signup: a sign-up waiting for Martin (his phone only); joined: Martin let someone in.
@@ -16,6 +20,8 @@ export type PushKind = "ideas" | "expiry" | "streak" | "fixed" | "week" | "recei
 // These are never limited to one a day per kind: each sign-up and each "you're in" is told.
 export const REACTIVE_SCREEN: Partial<Record<PushKind, string[]>> = { receipt: ["receipt", "pronto"], answer: ["pronto"], signup: ["people"], joined: [] };
 export const MAX_PUSHES_PER_DAY = 3;
+// A question Pronto asks by himself: its notification opens the chat, where the answer buttons are.
+export const ASKS: Push = { kind: "other", url: "/pronto", waits: "question" };
 
 export const GENERIC = { title: "Pronto", body: "Something new from Pronto is waiting in the app." };
 
@@ -85,7 +91,8 @@ export function fixedPush(rows: { kind: string; what: string }[]): Push {
 export function weekPush(o: { used: number; meals: number; eur?: number }): Push {
   const title = (o.eur ?? 0) >= 0.5 ? `Your week: €${(o.eur as number).toFixed(2)} of food saved`
     : o.used > 0 ? `Your week: ${o.used} food${o.used === 1 ? "" : "s"} used in time` : "Your week with Pronto";
-  return { kind: "week", title: cut(title, 40), body: o.meals > 0 ? `${o.meals} meal${o.meals === 1 ? "" : "s"} cooked. See your week and streak.` : "See your week and streak.", url: "/profile" };
+  return { kind: "week", title: cut(title, 40), body: o.meals > 0 ? `${o.meals} meal${o.meals === 1 ? "" : "s"} cooked. See your week and streak.` : "See your week and streak.", url: "/profile",
+    waits: "question" }; // "Did anything go in the bin?" is answered in the chat
 }
 
 // Built from the message itself: a read receipt, Pronto's reply, anything else.

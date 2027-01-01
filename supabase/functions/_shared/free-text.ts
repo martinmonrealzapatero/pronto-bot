@@ -10,7 +10,7 @@ import { servingsAsked } from "./servings-asked.ts";
 import { askJson, models } from "./claude.ts";
 import { openReply } from "./open-reply.ts";
 import { PRINCIPLES } from "./principles.ts";
-import { isAppChat } from "./app-channel.ts";
+import { inKitchen, isAppChat } from "./app-channel.ts";
 import { editKeyboard, escapeHtml, Keyboard, pinMessage, sendMessage, sendWithMenu, tellOwner } from "./telegram.ts";
 import { byWhen, fridgePage, packWord, pieces, shortName } from "./fridge-view.ts";
 import { logError } from "./log.ts";
@@ -305,6 +305,20 @@ export const fromTyped = (p: Participant, chatId: number, text: string, meal?: s
 // Typed foods on an empty list, then the usual ideas from it, for the same sentence (how many eat,
 // what they feel like). False: not sure enough to add them, so the caller answers their words as a
 // whole. An allergy in the sentence always goes that way: it must never be cut off from the foods.
+// Foods typed in the Kitchen's own box (1 Jan): read in code and put on the list, no chat in between
+// and one AI call fewer. null: not plainly a list of foods, so the sentence is read as in the chat.
+export async function addTyped(p: Participant, chatId: number, typed: string): Promise<boolean | null> {
+  const names = namesLimit(typed) || /\d/.test(typed) ? null /* "2 yoghurts": the AI reads how many */ : typedNames(takeDates(typed, todayIn(p)).text);
+  if (!names) return null;
+  await ownFoodsNow(p.id, typed, true); // their own foods take the place of the example kitchen
+  const asks: DateAsk[] = [];
+  const lines = await addFoods(p, names.map((name) => ({ name })), typed, asks);
+  if (!lines.length) return false;
+  await sendMessage(chatId, lines.join("\n"));
+  await sendDateAsks(p, chatId, asks);
+  return true;
+}
+
 async function dinnerFromList(p: Participant, chatId: number, typed: string, foods: { name: string; count?: number }[] | null, slot: ReturnType<typeof slotFor>, asked: AskedDinner = {}, few = 2): Promise<boolean> {
   // Dates go with their food ("ham 20/12"); the wish is read without them.
   const { text } = takeDates(typed, todayIn(p));
@@ -721,7 +735,8 @@ async function fridgeUpdate(p: Participant, chatId: number, foods: { name: strin
   // "I also have eggs and rice" with an empty list: they go on it, and a dinner from them follows.
   const adds = foods.filter((f) => f.change === "add");
   const asks: DateAsk[] = [];
-  const cooked = adds.length > 0 && await listIsEmpty(p.id);
+  // Typed in the Kitchen they only go on it: dishes are asked for on their own (1 Jan).
+  const cooked = adds.length > 0 && !inKitchen() && await listIsEmpty(p.id);
   if (cooked) {
     // Not sure enough, or an allergy in the sentence: a dinner from all their words, nothing added.
     if (!await dinnerFromList(p, chatId, said, adds, slotFor(p, undefined), {}, 1)) await dinnerFromTyped(p, chatId, said || adds.map((f) => f.name).join(", "), slotFor(p, undefined));

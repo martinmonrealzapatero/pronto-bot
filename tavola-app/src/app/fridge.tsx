@@ -5,7 +5,7 @@
 // change in code, at once, and its reply (with Undo) floats above the tabs.
 import { track } from "../lib/track";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Image, Modal, Pressable, RefreshControl, ScrollView, ScrollViewInstance, StyleSheet, Text, TextInput, View, ViewInstance } from "react-native";
+import { Image, Modal, Pressable, RefreshControl, ScrollView, ScrollViewInstance, StyleSheet, Text, TextInput, TextInputInstance, View, ViewInstance } from "react-native";
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { call, Change, Item } from "../lib/api";
 import { UPDATING, useFeed } from "../lib/feed";
@@ -17,6 +17,7 @@ import { streakWaits } from "../lib/Streak";
 import { SLIDE } from "../lib/SwipeRow";
 import { SwipeCheck, swipeCandidates } from "../lib/SwipeCheck";
 import { FoodSheet } from "../lib/FoodSheet";
+import { cookWith } from "../lib/dishes";
 import { Action, Busy, Message, T, styles, ring, ringRound } from "../lib/ui";
 import { pickDatePhoto } from "../lib/receipt";
 import { color, font, glow, radius, size, space, urgency } from "../lib/theme";
@@ -123,7 +124,10 @@ export default function Fridge() {
   const [checkHidden, setCheckHidden] = useState(false); // open from the start: closed, hardly any food got checked (simulation, 26 Dec)
   // From "Update your fridge for today" on Home: the quick check is what they came for.
   // Or from the streak notification (sw.js adds n=streak).
-  const { check: asked, n: from } = useLocalSearchParams<{ check?: string; n?: string }>();
+  const { check: asked, n: from, add: wantsAdd } = useLocalSearchParams<{ check?: string; n?: string; add?: string }>();
+  // "Type what I have" elsewhere (1 Jan): straight to the box that adds food.
+  const box = useRef<TextInputInstance>(null);
+  useEffect(() => { if (!wantsAdd) return; setTimeout(() => box.current?.focus(), 300); router.setParams({ add: undefined }); }, [wantsAdd]);
   const check = asked ?? (from === "streak" ? from : undefined);
   useEffect(() => { if (check) { setCheckHidden(false); setView("sections"); } }, [check]);
   // The answer given to each food in this round, so ‹ can go back and change it.
@@ -157,6 +161,7 @@ export default function Fridge() {
     await feed.change(item, what).catch(() => {});
   }
 
+  const lastMsg = () => (feed.items.length ? feed.items[feed.items.length - 1].id : 0);
   const answer = since === null ? undefined : feed.items.filter((m) => m.id > since).slice(-1)[0];
   // Food well past its date is folded under "Probably gone" (26 Dec); the search still finds it.
   const faded = (items ?? []).filter((i) => i.faded);
@@ -185,6 +190,12 @@ export default function Fridge() {
     return [...local, ...extra].filter((i) => !seen.has(i.id) && !!seen.add(i.id))
       .sort((a, b) => (a.days_left ?? 999) - (b.days_left ?? 999)).slice(0, 8);
   })();
+  // Food can be added here too, several at once ("eggs, rice, tomatoes"), also when a longer name matches:
+  // "rice" with only rice vinegar at home. Not when that very food is already listed.
+  const plainName = (x: string) => x.toLowerCase().trim().replace(/(\w{3})e?s$/, "$1");
+  const many = /[,;\n]| and /i.test(query.trim());
+  const canAdd = q.length > 2 && (many || !(results ?? []).some((i) => plainName(i.name) === plainName(q)));
+  const addTyped = () => { const typed = query.trim(); clear(); box.current?.blur(); setSince(lastMsg()); feed.say(`I also have ${typed}`, false, "fridge").then(load).catch(() => {}); };
   // The plan so nothing goes off (plan-core.ts), the same one tonight's ideas follow.
   const planBlock = (
     <>
@@ -272,8 +283,8 @@ export default function Fridge() {
         <Header title={demo ? "Example kitchen" : undefined} total={all.length} soonN={soonN} onReceipt={() => router.navigate("/receipt")}>
           <View style={[s.searchBar, { marginBottom: checking || checkedAll ? 64 : space(5) }]}>
             <Text style={s.searchIcon} importantForAccessibility="no">⌕</Text>
-            <TextInput value={query} onChangeText={search} placeholder="Search a food" placeholderTextColor="rgba(255,255,255,0.92)"
-              accessibilityLabel="Search a food" returnKeyType="search" autoCorrect={false}
+            <TextInput ref={box} value={query} onChangeText={search} placeholder={all.length ? "Search or add a food" : "Type foods: eggs, rice, tomatoes"} placeholderTextColor="rgba(255,255,255,0.92)"
+              accessibilityLabel="Search or add a food" returnKeyType={canAdd && !results?.length ? "done" : "search"} onSubmitEditing={() => { if (canAdd && !results?.length) addTyped(); }} autoCorrect={false}
               style={s.searchInput} />
             {query.length > 0 && (
               <Pressable accessibilityRole="button" accessibilityLabel="Clear the search" onPress={clear} hitSlop={8}
@@ -312,13 +323,8 @@ export default function Fridge() {
 
           {results !== null && (
             <View style={[s.results, glow.panel, !checking && { marginTop: space(4) }]} accessibilityLiveRegion="polite">
-              {results.length === 0 ? (
-                <View style={{ padding: space(4), gap: space(3) }}>
-                  <T kind="small">{`No "${query.trim()}" in your kitchen right now.`}</T>
-                  <Action kind="plain" label={`I have ${query.trim().toLowerCase()}: add it`} hint="Tells Pronto in the chat"
-                    onPress={() => { const q = query.trim(); clear(); feed.say(`I also have ${q}`).catch(() => {}); router.navigate("/pronto"); }} />
-                </View>
-              ) : results.map((i, n) => {
+              {results.length === 0 && !many && !!all.length && <View style={{ paddingHorizontal: space(4), paddingTop: space(4) }}><T kind="small">{`No "${query.trim()}" in your kitchen right now.`}</T></View>}
+              {results.map((i, n) => {
                 const c = due(i);
                 const where = SECTION[spot(i)].short;
                 return (
@@ -335,17 +341,25 @@ export default function Fridge() {
                   </Pressable>
                 );
               })}
+              {canAdd && (
+                <Pressable accessibilityRole="button" accessibilityHint="Adds it to your kitchen" disabled={!!feed.busy} onPress={addTyped}
+                  style={({ pressed, focused }: any) => [s.result, results.length > 0 && s.resultLine, (pressed || !!feed.busy) && { backgroundColor: "#F1F6F3" }, ring(focused)]}>
+                  <View style={s.addIcon}><Text style={s.addPlus}>+</Text></View>
+                  <Text style={[s.resultName, { flex: 1, color: color.mint }]} numberOfLines={2}>{`Add ${query.trim().toLowerCase()}`}</Text>
+                </Pressable>
+              )}
             </View>
           )}
 
-          {feed.busy && feed.busy !== UPDATING ? <Busy label={feed.busy} /> : null}
+          {feed.busy && feed.busy !== UPDATING ? <View style={{ marginTop: checking || checkedAll ? 0 : space(3) }}><Busy label={feed.busy} /></View> : null}
           {!!feed.error && <T style={{ color: color.danger }}>{feed.error}</T>}
 
           {items !== null && all.length === 0 && (
             <View style={[s.empty, { marginTop: checking ? 0 : space(5) }]}>
               <Image source={SECTION.drawer.hero} style={{ width: 132, height: 88, borderRadius: 20 }} resizeMode="cover" accessibilityIgnoresInvertColors />
-              <T style={{ textAlign: "center" }}>Your kitchen is empty for now. Tap + Receipt at the top and Pronto fills it in for you.</T>
+              <T style={{ textAlign: "center" }}>Your kitchen is empty for now. A receipt fills it in one go.</T>
               <Action kind="strong" label="Add a receipt" onPress={() => router.navigate("/receipt")} />
+              <Action label="Type what I have" onPress={() => { scroller.current?.scrollTo({ y: 0, animated: false }); box.current?.focus(); }} />
               <Action kind="plain" label="No receipt? Try an example kitchen" disabled={!!feed.busy} onPress={() => { feed.exampleKitchen().catch(() => {}); }} />
             </View>
           )}
@@ -414,7 +428,7 @@ export default function Fridge() {
             onDate={(d) => { feed.dateNow(open, d); }}
             onChange={(what) => change(open, what)}
             onCount={(n) => { if (n === 0) change(open, "finished"); else feed.countNow(open, n); }}
-            onCook={() => { const n = open.name; setOpen(null); feed.say(`What can I cook with the ${n.toLowerCase()}?`).catch(() => {}); router.navigate("/pronto"); }} />
+            onCook={() => { cookWith(open.id, open.name); setOpen(null); router.navigate("/dishes"); }} />
         )}
       </Modal>
     </View>
@@ -490,6 +504,8 @@ const s = StyleSheet.create({
   // On the header photo: a glass pill with white text (Martin, 30 Nov).
   searchBar: { minHeight: 48, borderRadius: 24, paddingLeft: space(4), paddingRight: space(1), flexDirection: "row", alignItems: "center", backgroundColor: "rgba(255,255,255,0.22)" },
   searchIcon: { fontSize: 22, color: "#FFFFFF", marginRight: space(2), marginTop: -2 },
+  addIcon: { width: 36, height: 36, borderRadius: 10, backgroundColor: color.leaf, alignItems: "center", justifyContent: "center" },
+  addPlus: { fontFamily: font.bodyBold, fontSize: 22, lineHeight: 26, color: color.mint },
   searchInput: { flex: 1, minHeight: 48, color: "#FFFFFF", fontFamily: font.body, fontSize: size.m, outlineStyle: "none" } as any,
   example: { marginTop: space(4), gap: space(1), backgroundColor: color.flameTint, borderRadius: radius.l, borderWidth: 1.5, borderColor: color.flame, padding: space(4) },
   exampleTitle: { fontFamily: font.bodyBold, fontSize: size.m, color: "#6B3206" },

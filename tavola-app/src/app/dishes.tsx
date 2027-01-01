@@ -6,7 +6,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { router, useFocusEffect, usePathname } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Dish, lastAskFor, nothingNew, wordsKept, useBriefError, useDishes } from "../lib/dishes";
+import { Dish, lastAskFor, nothingNew, wordsKept, takeCookWith, useBriefError, useDishes } from "../lib/dishes";
 import { useFeed } from "../lib/feed";
 import { DateWhichCard } from "../lib/DateWhichCard";
 import { takeArrival } from "../lib/arrival";
@@ -65,7 +65,7 @@ export default function Dishes() {
     // The app builds this screen twice while it starts: only the one on show may ask.
     let here = true;
     if (!feed.kitchen) feed.loadKitchen().catch(() => {});
-    d.load().then(() => { if (here && takeArrival() === "ideas" && d.nudgeFoods()?.length) return fromFoods(true); })
+    d.load().then(() => { if (here && (takeCookWith() || (takeArrival() === "ideas" && d.nudgeFoods()?.length))) return fromFoods(true); })
       .catch(() => {}).finally(() => { if (here) setFresh(true); });
     return () => { here = false; setFresh(false); };
   }, []));
@@ -126,7 +126,7 @@ export default function Dishes() {
                   <T style={{ textAlign: "center" }}>{d.emptyWhy ?? (bare ? "Your kitchen is empty, so there's nothing to cook from yet." : "No ideas yet today.")}</T>
                   <View style={{ alignSelf: "stretch", gap: space(3) }}>
                     <Action kind="strong" label="Add a receipt" onPress={() => router.navigate("/receipt")} />
-                    <Action label="Tell Pronto what I have" onPress={() => router.navigate("/pronto")} />
+                    <Action label="Type what I have" onPress={() => router.navigate({ pathname: "/fridge", params: { add: "1" } })} />
                     {bare && <Action kind="plain" label="No receipt? Try an example kitchen" disabled={!!feed.busy} onPress={() => { feed.exampleKitchen().then(() => router.navigate("/")).catch(() => {}); }} />}
                     {!!feed.kitchen?.length && <Action label="Check my kitchen" onPress={() => router.navigate("/fridge")} />}
                   </View>
