@@ -44,8 +44,8 @@ import { dishPhotos, type PhotoRecipe } from "./dish-photo.ts";
 import { BRIEF, fitsNeed, namesFeeling, needOf, quietReason } from "./feeling.ts";
 import { asksForDish, comesBack, isOut as tasteOut, learn, likes, ratingOf, sameDish, tasteLines, tastePoints, type Rated } from "./taste.ts";
 import { choose, fastest, lovedCuisines, realMinutes, needs as scoringNeeds, scoringFrom, withGoals, type Answers, type Candidate, type Context, type PastMeal, type Tags, balanceScore } from "./scoring.ts";
-import { LABELS } from "./cuisines.ts";
-import { surprises, type SurpriseDish } from "./surprise.ts";
+import { CUISINES, LABELS } from "./cuisines.ts";
+import { cuisineOf, proper, surprises, type SurpriseDish } from "./surprise.ts";
 import { isMainDish, wantsSweetOrBreakfast } from "./main-dish.ts";
 import { cooksFromFrozen, frozenRecipe, roughMinutes, type Frozen } from "./frozen-ready.ts";
 import { servingsAsked } from "./servings-asked.ts";
@@ -62,6 +62,9 @@ type Item = {
 // What a button asks for besides speed, and the cookbook moods that are really that.
 export type Lean = "light" | "filling" | "warm";
 const LEAN: Record<Lean, string[]> = { light: ["light", "fresh"], filling: ["filling", "hearty", "comfort"], warm: ["warm"] };
+// A protein with a carb is filling, whatever its moods say ("chicken with mash" had none).
+export const isLean = (r: Pick<BaseRecipe, "moods" | "protein" | "carb">, l: Lean) => r.moods.some((m) => LEAN[l].includes(m))
+  || l === "filling" && !["none", "dairy", undefined].includes(r.protein) && !["none", undefined].includes(r.carb);
 export type Option = {
   title: string; emoji: string; minutes: number; reason: string; item_ids: string[];
   uses_urgent: boolean; may_have: string[]; note?: string; hedge?: string;
@@ -74,6 +77,7 @@ export type Option = {
   ask?: { id: string; name: string }; // the food Pronto isn't sure they still have: asked on the dish (26 Dec)
   longer?: boolean; // a ready dish that isn't quite the button they tapped, next to at least one that is (1 Jan)
   why?: string; // Surprise me: what makes it one, shown on its photo
+  surprise?: boolean; // Surprise me: a real one; the others are only different from what they usually cook
   lean?: Lean; // which button that was; none: Quick, so it takes a bit longer
   asked?: boolean; // made for a special wish ("no nuts, a guest is allergic"): only an idea of the same round may replace it
   out?: boolean; // a food for it is gone and nothing could replace it: never shown again
@@ -200,8 +204,9 @@ export async function sendIdeas(
     request?: string; scheduled?: boolean; servings?: number; minutes?: number; longer?: boolean;
     avoid?: string[]; allowBuying?: boolean; tomorrow?: boolean; lead?: string;
     mood?: "anything" | "quick" | "light" | "custom";
-    surprise?: boolean; // Surprise me under Tweak: picked in code, never the AI (surprise.ts)
-    lean?: Lean; // the Light button, or Lighter, More filling, Something warm under Tweak
+    unlike?: boolean; // Surprise me with words of their own: the AI hears what they usually cook
+    surprise?: boolean; // Surprise me under Tweak: picked in code (surprise.ts), the AI only as the backup
+    lean?: Lean[]; // the Light button, or Lighter, More filling, Something warm under Tweak
     // The dish of the notification they opened: it stays first and two more join it (24 Dec).
     complete?: { id: string; first: Option };
     // Nothing on the list to cook with: do this instead of saying so (foods they typed, typed-dinner.ts).
@@ -276,8 +281,9 @@ export async function sendIdeas(
   // Not when the sentence names something someone can't have ("my guest is allergic to peanuts"):
   // that food could be the one to keep out (27 Dec). The AI still gets the whole sentence.
   // "Something light and fresh" is the Light button: no food is named in it.
-  const lean: Lean | null = opts.lean ?? (opts.mood === "light" ? "light" : null);
-  const button = opts.mood === "quick" || !!lean;
+  // Several Tweak buttons at once: a dish fits when it is all of them (Martin, 1 Jan).
+  const leans: Lean[] = opts.lean?.length ? opts.lean : opts.mood === "light" ? ["light"] : [];
+  const button = opts.mood === "quick" || !!leans.length || !!opts.surprise;
   const asked = button || opts.noFrozen || namesLimit(opts.request ?? "") ? "" : (opts.request ?? "").toLowerCase();
   const askedFor = asked ? known.filter((i) => asksFor(asked, i.name)) : opts.foods?.length ? known.filter((i) => opts.foods!.includes(i.id)) : [];
   // A frozen food they ask for ("a quick recipe with the shrimp") is used too,
@@ -328,7 +334,7 @@ export async function sendIdeas(
   // when they asked about a particular food.
   // How they feel, read as a style of food (feeling.ts, Martin 18 Dec). Then what needs
   // using up doesn't lead: plain food that suits them does.
-  const feltNeed = needOf(opts.request ?? "");
+  const feltNeed = button ? null : needOf(opts.request ?? "");
   const plan: Plan | null = slot !== "breakfast" && !askedFor.length && !feltNeed
     ? await planFor(p as any, safe as any).catch((e) => { logError("plan", e); return null; })
     : null;
@@ -400,8 +406,16 @@ export async function sendIdeas(
   const typed = !!opts.request && !button;
   const limited = !!opts.request && (mustStay(opts.request) || namesLimit(opts.request));
   let wish: Wish | null | undefined;
-  const mayBeReady = slot !== "breakfast" && !opts.allowBuying && !opts.longer && !frozenAsked.length && !(typed && (limited || feltNeed));
-  const readyFrom = async (list: Item[], within = minutes, strict = true): Promise<ReadyCand[]> => {
+  // Typed words always go to the AI, so all three are made for what they asked (Martin, 1 Jan). Buttons are found in code.
+  const mayBeReady = !typed && slot !== "breakfast" && !opts.allowBuying && !opts.longer && !frozenAsked.length && !(typed && (limited || feltNeed));
+  // Each search once per request: going through the cookbook is what takes the server's time.
+  const searched = new Map<string, Promise<ReadyCand[]>>();
+  const readyFrom = (list: Item[], within = minutes, strict = true): Promise<ReadyCand[]> => {
+    const key = `${list === safe ? "safe" : list === known ? "known" : searched.size}:${within}:${strict}`, was = searched.get(key) ?? findReady(list, within, strict);
+    searched.set(key, was);
+    return was;
+  };
+  const findReady = async (list: Item[], within: number, strict: boolean): Promise<ReadyCand[]> => {
     try {
       // The night run also sees the dishes that only wait for their photo, so it never has the same one written twice.
       const book = opts.night ? [...await loadCookbook(), ...await loadCookbook(true)] : await loadCookbook();
@@ -414,7 +428,7 @@ export async function sendIdeas(
         }
         const w = wish ?? null;
         return all.filter((b) => (!askedFor.length || b.have.some((h) => askedIds.has(list[h.index].id)))
-          && (!lean || !strict || b.recipe.moods.some((m) => LEAN[lean].includes(m))) && (!typed || usable(w) && fitsWish(b.recipe, w)));
+          && (!strict || leans.every((l) => isLean(b.recipe, l))) && (!typed || usable(w) && fitsWish(b.recipe, w)));
       });
       return baseCands(picks, list, tz, daysLeft).map((c) => ({ ...c, pictured: true as const }));
     } catch (e) { logError("ready dishes", e); return []; }
@@ -425,6 +439,7 @@ export async function sendIdeas(
   const more = mayBeReady && !opts.night && !opts.scheduled && !opts.replace && known.length > safe.filter((i) => known.includes(i)).length && sureCands.filter((c) => !justNow.has(c.title.toLowerCase())).length < 3
     ? (await readyFrom(known)).filter((c) => !sureCands.some((x) => x.base === c.base)) : [];
   const readyCands: ReadyCand[] = [...sureCands, ...more];
+  const offOf: Lean = leans.length === 1 ? leans[0] : "warm"; // the tag of a dish that misses it; "warm" reads "Also ready"
   let slow: Option[] = []; // Quick: the fastest ready dishes over the limit, for when the AI finds too few inside it
   const old = new Set(shown.map((t) => t.toLowerCase()));
   const unseen = readyCands.filter((c) => !old.has(c.title.toLowerCase()));
@@ -468,35 +483,52 @@ export async function sendIdeas(
     const best = cands.length ? choose(cands, ctx, 1, { ...scoring, balancedMin: 0 }).picked[0] : undefined;
     if (best) return await putInPlace(p, opts.replace, withDoubts(fromCookbook(best, urgent), safe, unsureIds, belief, answers.basics), "cookbook");
   }
-  if (opts.surprise) {
-    const sure = new Set(sureCands.map((c) => c.base));
-    const pool = [...sureCands, ...(known.length > safe.length ? (await readyFrom(known)).filter((c) => !sure.has(c.base)) : [])].filter((c) => !justNow.has(c.title.toLowerCase()));
-    const book = await loadCookbook(), byTitle = new Map(book.map((r) => [r.title.toLowerCase(), r]));
-    const cooked = (await sql`select m.dish_name as title, m.cuisine as label, (select o->>'cuisine' from suggestions s, jsonb_array_elements(s.options) o
-        where s.participant_id = m.participant_id and lower(o->>'title') = lower(m.dish_name) and o->>'cuisine' is not null limit 1) as cuisine
-      from meal_log m where m.participant_id = ${p.id} and m.dish_name is not null`).map((r) => {
-      const b = byTitle.get(String(r.title).toLowerCase()); return { title: String(r.title), cuisine: r.label ?? b?.cuisine ?? r.cuisine ?? undefined, kind: b?.kind };
-    });
-    const dishes: (SurpriseDish & { c: ReadyCand })[] = pool.map((c) => ({ c, base: c.base, title: c.title, cuisine: c.cuisine, kind: c.kind, urgent: c.foodsDays.some((d) => d !== null && d <= 1),
-      foods: c.pick.have.filter((x) => foodKeys(known[x.index]?.name ?? "", known[x.index]?.food_group ?? "").includes(x.key) || foodKeys(safe[x.index]?.name ?? "", safe[x.index]?.food_group ?? "").includes(x.key))
-        .map((x) => ({ key: x.key, name: foodLabel(x.key) })) }));
-    const got = surprises(dishes, { cooked, shown: week.meals }, (c) => book.filter((r) => r.cuisine === c).length);
-    await logEvent(p.id, "ideas_ready", { mood: "surprise", ready: pool.length, shown: got.length, how: "surprise", filled: false });
-    if (!got.length) { await sendMessage(chatId, T.noSurprise); return false; }
-    const out = got.map(({ dish, why }) => {
-      const c = (dish as (typeof dishes)[number]).c, o = withDoubts(fromCookbook({ ...c, usesToday: c.foodsDays.includes(0), score: 0 }, urgent), c.used, unsureIds, belief, basics);
-      return { ...o, why, reason: `${why} ${o.reason}` };
-    });
-    if (got.length < 3) opts.said?.(T.fewSurprises(got.length));
-    return await sendOptions(p, slot, servings, tz, out, urgent, true, false, !!opts.tomorrow, opts.lead, plan, {});
-  }
   // Enough finished dishes: nothing to write, no AI. With one or two, the AI only fills up to three.
   const wanted3 = keep ? 2 : 3;
-  const got = readyCands.length ? await pickReady(wanted3, keep) : { picked: [] as Option[], rest: [] as Option[], how: "none" };
+  let got = readyCands.length && !opts.surprise ? await pickReady(wanted3, keep) : { picked: [] as Option[], rest: [] as Option[], how: "none" };
+  // Surprise me (Martin, 1 Jan), alone or with other Tweak buttons: ready dishes that fit the others, the most
+  // surprising first; then ready ones that miss one of them, and say so. One real surprise is enough, with two that are at least
+  // different next to it, or fewer in a small kitchen. The AI only when code finds no real surprise: it makes one.
+  let history: { cooked: { title: string; cuisine?: string; kind?: string }[] } = { cooked: [] };
+  if (opts.surprise && mayBeReady) {
+    const book = await loadCookbook(), byTitle = new Map(book.map((r) => [r.title.toLowerCase(), r]));
+    history = { cooked: (await sql`select m.dish_name as title, m.cuisine as label, (select o->>'cuisine' from suggestions s, jsonb_array_elements(s.options) o
+        where s.participant_id = m.participant_id and lower(o->>'title') = lower(m.dish_name) and o->>'cuisine' is not null limit 1) as cuisine
+      from meal_log m where m.participant_id = ${p.id} and m.dish_name is not null order by m.logged_at desc`).map((r) => {
+      const b = byTitle.get(String(r.title).toLowerCase()); return { title: String(r.title), cuisine: r.label ?? b?.cuisine ?? r.cuisine ?? undefined, kind: b?.kind };
+    }) };
+    type S = SurpriseDish & { c: ReadyCand };
+    const keyed = (i: Item | undefined, key: string) => !!i && foodKeys(i.name, i.food_group).includes(key);
+    const asDish = (c: ReadyCand): S => ({ c, base: c.base, title: c.title, cuisine: c.cuisine, kind: c.kind, urgent: c.foodsDays.some((d) => d !== null && d <= 1),
+      foods: c.pick.have.filter((x) => c.used.some((i) => keyed(i, x.key))).map((x) => ({ key: x.key, name: foodLabel(x.key) })) });
+    const all = async (within: number, strict: boolean) => {
+      const a = await readyFrom(safe, within, strict), b = known.length > safe.length ? await readyFrom(known, within, strict) : [];
+      return [...a, ...b.filter((c) => !a.some((x) => x.base === c.base))].filter((c) => !justNow.has(c.title.toLowerCase())).map(asDish);
+    };
+    const inBook = (c: string) => book.filter((r) => r.cuisine === c).length;
+    const option = ({ dish, why, real }: { dish: SurpriseDish; why: string; real: boolean }): Option => {
+      const c = (dish as S).c, o = withDoubts(fromCookbook({ ...c, usesToday: c.foodsDays.includes(0), score: 0 }, urgent), c.used, unsureIds, belief, basics);
+      return { ...o, why, ...(real ? { surprise: true } : {}), reason: `${why} ${o.reason}` };
+    };
+    const fit = surprises(await all(minutes, true), { cooked: history.cooked, shown: week.meals }, inBook);
+    if (fit.length < 3 && (leans.length || mood === "quick")) {
+      const usual = Math.max(minutes, p.weekday_cook_minutes ?? 30), has = new Set(fit.map((x) => x.dish.base));
+      const near = (await all(usual, false)).filter((d) => !has.has(d.base));
+      slow = surprises(near, { cooked: history.cooked, shown: [...week.meals, ...fit.map((x) => x.dish)] }, inBook, 3 - fit.length)
+        .map((x) => ({ ...option({ ...x, real: false }), longer: true, ...((x.dish as S).c.minutes > minutes ? {} : { lean: offOf }) }));
+    }
+    const ready = fit.map(option);
+    got = { picked: [], rest: [], how: "surprise" };
+    if (ready.some((o) => o.surprise)) {
+      await logEvent(p.id, "ideas_ready", { mood: "surprise", lean: leans.join("+"), ready: fit.length, real: ready.filter((o) => o.surprise).length, shown: ready.length + slow.length, how: "surprise", filled: false, near: slow.length });
+      return await sendOptions(p, slot, servings, tz, [...ready, ...slow], urgent, true, false, !!opts.tomorrow, opts.lead, plan, {});
+    }
+    slow = [...ready, ...slow];
+  }
   // The Quick button with too few dishes inside its limit (Martin, 31 Dec): the fastest ready ones after that,
   // with their real time and a line that says so. With fewer than three in all, the AI fills up to three within the
   // limit (Martin, 31 Dec: "why is there only 1 recommendation?").
-  if (mood === "quick" && mayBeReady && !keep && !opts.scheduled && got.picked.length < wanted3) {
+  if (mood === "quick" && !opts.surprise && mayBeReady && !keep && !opts.scheduled && got.picked.length < wanted3) {
     const usual = p.weekday_cook_minutes ?? 30, has = new Set(got.picked.map((o) => o.base));
     const free = (l: ReadyCand[]) => l.filter((c) => c.minutes > minutes && !has.has(c.base) && !justNow.has(c.title.toLowerCase()));
     let slower = usual > minutes ? free(await readyFrom(safe, usual)) : [];
@@ -520,18 +552,18 @@ export async function sendIdeas(
   }
   // The other buttons the same way (Martin, 1 Jan): always 3, at least one really light (or filling, or warm). Ready
   // dishes fill up, for Light the ones that aren't rich or fried first, and say so. The AI only when none is.
-  if (lean && mayBeReady && !keep && !opts.scheduled && !opts.replace && got.picked.length < wanted3) {
-    const has = new Set(got.picked.map((o) => o.base)), need3 = wanted3 - got.picked.length;
+  // With Quick as well, dishes that only take a bit longer come before ones that aren't what the other button says.
+  if (leans.length && !opts.surprise && mayBeReady && !keep && !opts.scheduled && !opts.replace && got.picked.length + slow.length < wanted3) {
+    const has = new Set([...got.picked, ...slow].map((o) => o.base)), need3 = wanted3 - got.picked.length - slow.length;
     const free = (l: ReadyCand[]) => l.filter((c) => !has.has(c.base) && !readyCands.some((x) => x.base === c.base) && !justNow.has(c.title.toLowerCase()));
     let near = free(await readyFrom(safe, minutes, false));
     if (near.length < need3 && known.length > safe.length) near = [...near, ...free(await readyFrom(known, minutes, false)).filter((c) => !near.some((x) => x.base === c.base))];
     const pick = (l: ReadyCand[], k: number) => k > 0 && l.length ? choose(l, ctx, k, { ...scoring, balancedMin: 0 }).picked : [];
-    const close = lean === "light" ? near.filter((c) => !c.tags.rich && !c.tags.fried) : near, a = pick(close, need3);
+    const close = leans.includes("light") ? near.filter((c) => !c.tags.rich && !c.tags.fried) : near, a = pick(close, need3);
     const next = [...a, ...pick(near.filter((c) => !close.includes(c)), need3 - a.length)];
-    slow = next.map((x) => withDoubts(fromCookbook(x, urgent), x.used, unsureIds, belief, basics));
-    for (const o of slow) { o.longer = true; o.lean = lean; }
+    slow.push(...next.map((x) => ({ ...withDoubts(fromCookbook(x, urgent), x.used, unsureIds, belief, basics), longer: true, lean: offOf })));
     if (got.picked.length && got.picked.length + slow.length >= wanted3) {
-      await logEvent(p.id, "ideas_ready", { mood, lean, ready: readyCands.length, shown: wanted3, how: "near", filled: false, near: slow.length });
+      await logEvent(p.id, "ideas_ready", { mood, lean: leans.join("+"), ready: readyCands.length, shown: wanted3, how: "near", filled: false, near: slow.length });
       return await sendOptions(p, slot, servings, tz, [...got.picked, ...slow], urgent, true, false, !!opts.tomorrow, opts.lead, plan, { spares: got.rest });
     }
   }
@@ -542,7 +574,7 @@ export async function sendIdeas(
   }
   const fixed: Option[] = [...(keep ? [keep] : []), ...got.picked];
   // Quick with nothing quick ready: how many the AI makes. Three are asked for, so one or two can fail a check.
-  const aiMakes = slow.length && !fixed.length ? Math.max(1, wanted3 - slow.length) : wanted3;
+  const aiMakes = opts.surprise ? 1 : slow.length && !fixed.length ? Math.max(1, wanted3 - slow.length) : wanted3;
   if (fixed.length) scoring = { ...scoring, candidates: Math.min(4, scoring.candidates) };
   if (aiMakes < wanted3) scoring = { ...scoring, candidates: Math.min(aiMakes + 2, scoring.candidates) };
   let basePicks = pickBase(await loadCookbook(), kitchenNow, baseAsk);
@@ -559,6 +591,7 @@ export async function sendIdeas(
       return `${n}: ${shortName(i.name)}${i.is_staple ? " (may have)" : days !== null ? ` (${days} days left${amount})` : amount ? ` (${amount.slice(2)})` : ""}`;
     })
     .join("\n");
+  const usual: string[] = opts.surprise || opts.unlike ? (await sql`select dish_name from meal_log where participant_id = ${p.id} and dish_name is not null group by dish_name order by max(logged_at) desc limit 25`).map((r) => String(r.dish_name)) : [];
   const tastes = await tastesLine(p.id).catch(() => "");
   const user = [
     `Meal: ${slot}${opts.tomorrow ? " (tomorrow)" : ""}. Servings: ${servings}. Cooking time: up to ${minutes} minutes (hard limit). Meals to suggest: ${scoring.candidates}.`,
@@ -573,7 +606,8 @@ export async function sendIdeas(
     kitchenLine(tools, servings),
     tastes,
     tasteLines(taste, !specific),
-    favourites.length ? `Their favourite dishes: ${favourites.join(", ")}. When their food allows one that isn't a recent dish, make it one of the ideas (at most one per message).` : "",
+    usual.length ? `What they have cooked (surprise them with something unlike these, from a cuisine that isn't here, or with a daring pairing that still tastes good): ${usual.join(", ")}.` : "",
+    favourites.length && !opts.surprise && !opts.unlike ? `Their favourite dishes: ${favourites.join(", ")}. When their food allows one that isn't a recent dish, make it one of the ideas (at most one per message).` : "",
     opts.request ? `Request (the brief: every meal meets all of it): ${opts.request}` : "",
     feltNeed ? `What that means for the food (this comes before variety, creativity and using food up): ${BRIEF[feltNeed]}` : "",
     refused.length ? `They don't want: ${refused.join(", ")}. No idea may contain it, not even as a small side; this beats the plan.` : "",
@@ -726,6 +760,9 @@ export async function sendIdeas(
     }
     return opt;
   });
+  // What the AI made for Surprise me says why too, when it is true.
+  if (opts.surprise) for (const o of chosen) o.surprise = true;
+  if (opts.surprise) for (const o of chosen) if (o.cuisine && CUISINES.includes(o.cuisine) && !history.cooked.some((c) => cuisineOf(c.title, c.cuisine) === o.cuisine)) o.why = `Something ${proper(o.cuisine)} for a change.`;
   if (chosen.length > aiMakes) spares.unshift(...chosen.splice(aiMakes));
   if (!chosen.length && !got.picked.length && !slow.length) {
     if (opts.replace) return false;
@@ -741,7 +778,8 @@ export async function sendIdeas(
   let lead = opts.lead;
   if (slow.length && chosen.length < wanted3) {
     chosen.push(...slow.filter((o) => !chosen.some((c) => sameDish(c, o))).slice(0, wanted3 - chosen.length));
-    const note = lean ? (chosen.every((o) => o.longer) ? T.leanNote(lean) : null) : T.quickNote(minutes, chosen.map((o) => o.minutes), !!opts.avoid?.length);
+    const note = opts.surprise ? (chosen.some((o) => o.surprise) ? null : T.leanNote("really surprising"))
+      : leans.length ? (chosen.every((o) => o.longer) ? T.leanNote(leans.length === 1 && mood !== "quick" ? leans[0] : "that fits all of it") : null) : T.quickNote(minutes, chosen.map((o) => o.minutes), !!opts.avoid?.length);
     if (note) { opts.said?.(note); lead = note; }
   }
   const sent = await sendOptions(p, slot, servings, tz, chosen, urgent, !!opts.request, !!opts.scheduled, !!opts.tomorrow, lead, plan,

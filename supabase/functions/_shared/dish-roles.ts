@@ -8,9 +8,10 @@ export type RoleIdea = {
   cookedBefore: boolean; // they have cooked a dish of this name before
   pictured?: boolean; // a photo of that very dish exists
   longer?: boolean; // not quite the button they tapped (Quick: over the limit)
+  surprise?: boolean; // Surprise me: a real one
   lean?: string; // which button, if it wasn't Quick
 };
-export type Role = { role: "use" | "fast" | "new" | "long" | null; food?: string; days?: number };
+export type Role = { role: "use" | "fast" | "new" | "long" | "surprise" | null; food?: string; days?: number };
 
 // Foods going off within this many days make an idea "use it up".
 export const USE_WITHIN = 2;
@@ -22,8 +23,9 @@ export function dishRoles(ideas: RoleIdea[]): { roles: Role[]; order: number[] }
   const take = (i: number) => left.splice(left.indexOf(i), 1);
 
   // They asked for quick: the big photo is a quick one, and the others say they take a bit longer (Martin, 1 Jan).
-  const quick = ideas.some((o) => o.longer) && ideas.some((o) => !o.longer);
-  const late = (o: RoleIdea) => quick && !!o.longer;
+  // Surprise me: the big photo is the surprise.
+  const quick = ideas.some((o) => o.longer) && ideas.some((o) => !o.longer), treat = ideas.some((o) => o.surprise);
+  const late = (o: RoleIdea) => quick && !!o.longer || treat && !o.surprise;
 
   // Use it up: the idea with the food that goes off soonest.
   let use = -1, useFood: { name: string; days: number } | null = null;
@@ -47,7 +49,7 @@ export function dishRoles(ideas: RoleIdea[]): { roles: Role[]; order: number[] }
   const hero = use >= 0 ? use : Math.max(first, ideas.findIndex((o) => !!o.pictured && !late(o)));
   if (use < 0) take(hero);
 
-  for (const i of [...left]) if (late(ideas[i])) { roles[i] = { role: "long", ...(ideas[i].lean ? { food: ideas[i].lean } : {}) }; take(i); }
+  for (const i of [...left]) if (quick && ideas[i].longer) { roles[i] = { role: "long", ...(ideas[i].lean ? { food: ideas[i].lean } : {}) }; take(i); }
   // Fastest: the quickest of the others, if it really is quicker than the big one.
   if (left.length) {
     const fast = left.reduce((a, b) => (ideas[b].minutes < ideas[a].minutes ? b : a));
@@ -60,6 +62,7 @@ export function dishRoles(ideas: RoleIdea[]): { roles: Role[]; order: number[] }
   for (const i of [...left]) {
     if (!ideas[i].cookedBefore) { roles[i] = { role: "new" }; take(i); break; }
   }
+  if (treat) ideas.forEach((o, i) => { if (o.surprise) roles[i] = { role: "surprise" }; else if (roles[i].role !== "long") roles[i] = { role: null }; });
   const order = [hero, ...ideas.map((_, i) => i).filter((i) => i !== hero)];
   // Fastest sits next to the big photo, then the rest.
   order.sort((a, b) => (a === hero ? -1 : b === hero ? 1 : (roles[a].role === "fast" ? -1 : 0) - (roles[b].role === "fast" ? -1 : 0)));
