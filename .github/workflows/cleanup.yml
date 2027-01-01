@@ -19,29 +19,21 @@ jobs:
       - uses: supabase/setup-cli@v1
         with:
           version: 3.8.0
-      - name: Copy first
+      - name: Check the saved copies
         run: |
           set -eo pipefail
-          B="https://$PROJECT_REF.supabase.co/storage/v1/object/public/photos"
-          mkdir /tmp/copy
-          xargs -P 12 -I{} curl -sf --retry 4 --create-dirs -o "/tmp/copy/{}" "$B/{}" < remove.txt
-          n=$(find /tmp/copy -name '*.jpg' -size +200c | wc -l); want=$(wc -l < remove.txt)
-          echo "copied $n of $want" | tee /tmp/status.log
-          [ "$n" = "$want" ]
-          git config user.name "photos bot"; git config user.email "actions@users.noreply.github.com"
           cp remove.txt /tmp/remove.txt
-          git checkout -q --orphan photos/removed-2027-01-01; git rm -rq --cached .; rm -rf remove.txt .github
-          cp -r /tmp/copy/. .; git add -A; git commit -qm "Copies of the photo files removed from storage on 1 Jan 2027"
-          git push -q origin photos/removed-2027-01-01
-          echo "copy saved on photos/removed-2027-01-01" >> /tmp/status.log
+          git fetch -q --depth 1 origin photos/removed-2027-01-01
+          git ls-tree -r --name-only FETCH_HEAD | sort > /tmp/saved.txt
+          sort remove.txt | diff -q - /tmp/saved.txt
+          echo "all $(wc -l < remove.txt) files have a saved copy" | tee /tmp/status.log
       - name: Remove
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
         run: |
           set -o pipefail
           mkdir -p /tmp/w && cd /tmp/w
-          supabase link --project-ref "$PROJECT_REF" --yes > /tmp/link.log 2>&1 || { echo "link failed"; tail -3 /tmp/link.log; } | tee -a /tmp/status.log
-          rm_batch() { supabase storage rm $(sed 's#^#ss:///photos/#' "$1") --linked --experimental --yes > /tmp/rm.log 2>&1; }
+          rm_batch() { supabase storage rm $(sed 's#^#ss:///photos/#' "$1") --remote=$PROJECT_REF --experimental --yes > /tmp/rm.log 2>&1; }
           split -l 100 -d -a 3 /tmp/remove.txt b.
           head -3 b.000 > first
           rm_batch first || { echo "first 3 failed: $(tail -3 /tmp/rm.log | cut -c1-300)" >> /tmp/status.log; exit 1; }
