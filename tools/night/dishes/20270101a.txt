@@ -7,7 +7,7 @@ Finish > > pan off: Put the pineapple back, stir once and serve straight away.
 ## liver-wilted-radicchio | Veal liver with wilted radicchio | italian | meat_plate | pan | 10 | quick light warm | liver radicchio |  | easy | H | look: browned thin slices of veal liver next to soft, wilted dark red radicchio strips on a plate
 Prepare > radicchio, liver > board: Cut the radicchio into wide strips. Then pat the liver dry and cut it into slices about 1 cm thick.
 Wilt the radicchio > > pan medium: Cook the radicchio in 1 tsp oil with a pinch of salt about 3 minutes, until soft. Lift it out.
-Fry the liver > > pan high: Fry the liver in 1 tbsp oil about 2 minutes per side, until browned. Cut the thickest slice open: there must be no pink inside.
+Fry the liver > > pan high: Fry the liver in 1 tbsp oil about 2 minutes per side, until browned. Don't salt it yet: you'll do that at the end, so it browns better. Cut the thickest slice open: there must be no pink inside.
 Finish > > plate: Season the liver with salt and pepper and lay it on the radicchio, with the oil from the pan.
 ## creamy-gorgonzola-gnocchi-pan | Creamy blue cheese gnocchi | italian | gnocchi | boil | 10 | quick warm comfort creamy | gnocchi gorgonzola | nutmeg | easy | H | need_gnocchi_white_gnocchi_gorgonzola
 = gorgonzola 50g, nutmeg 1 pinch
@@ -17,7 +17,7 @@ Mix > nutmeg > pan low: Turn the gnocchi in the sauce for 1 minute. Add a little
 ## liver-beetroot-yogurt-cumin | Liver with warm beetroot and cumin yogurt | georgian | meat_plate | pan | 12 | quick light warm | liver beetroot greek_yogurt | cumin | easy | H | look: browned slices of liver with dark red beetroot cubes and a spoonful of thick white yogurt on a plate
 Prepare > greek_yogurt, cumin > bowl: Stir the yogurt with the cumin and a pinch of salt.
 Warm the beetroot > beetroot > pan medium: Cut the cooked beetroot into 1 cm cubes. Warm them in 1 tsp oil about 3 minutes. Lift them out and wipe the pan.
-Fry the liver > liver > pan high: Pat the liver dry and cut it into slices about 1 cm thick. Fry in 1 tbsp oil about 2 minutes per side, until browned. Cut the thickest slice open: there must be no pink inside.
+Fry the liver > liver > pan high: Pat the liver dry and cut it into slices about 1 cm thick. Fry in 1 tbsp oil about 2 minutes per side, until browned. Don't salt it yet: you'll do that at the end, so it browns better. Cut the thickest slice open: there must be no pink inside.
 Finish > > plate: Season the liver with salt and pepper. Serve it with the beetroot and the yogurt.
 ## tofu-pineapple-radicchio-salad | Smoked tofu, pineapple and radicchio salad | vietnamese | salad | pan | 10 | quick light fresh zesty | tofu pineapple radicchio | chilli flakes | easy | H | look: a salad of thin dark red radicchio strips with golden tofu cubes and yellow pineapple pieces
 Brown the tofu > tofu > pan high: Pat the tofu dry and cut it into 2 cm cubes. Fry in 1 tbsp oil about 5 minutes, turning, until golden.
@@ -97,12 +97,12 @@ Mix > > pan low: Turn the gnocchi gently in the sauce for 1 minute. Add salt, pe
 ## liver-fennel-persimmon-pan | Pan-fried veal liver with fennel and persimmon | french | meat_plate | pan | 18 | quick light warm | liver fennel persimmon |  | easy | H | look: browned slices of liver with soft golden fennel slices and orange persimmon wedges on a plate
 Cook the fennel > fennel > pan medium: Slice the fennel thinly. Cook in 1 tsp oil with 2 tbsp water and a pinch of salt in a covered pan about 7 minutes, until soft.
 Add the persimmon > persimmon > pan medium: Cut the persimmon into wedges. Add them without the lid for 2 minutes, until warm and golden at the edges. Lift everything out.
-Fry the liver > liver > pan high: Pat the liver dry and cut it into slices about 1 cm thick. Fry in 1 tbsp oil about 2 minutes per side, until browned. Cut the thickest slice open: there must be no pink inside.
+Fry the liver > liver > pan high: Pat the liver dry and cut it into slices about 1 cm thick. Fry in 1 tbsp oil about 2 minutes per side, until browned. Don't salt it yet: you'll do that at the end, so it browns better. Cut the thickest slice open: there must be no pink inside.
 Serve > > plate: Season the liver with salt and pepper and lay it on the fennel and persimmon.
 ## liver-sprouts-chestnuts-pan | Liver with Brussels sprouts and chestnuts | german | meat_plate | pan | 18 | quick warm cosy | liver brussels_sprouts chestnuts |  | easy | H | look: browned slices of liver with halved green Brussels sprouts and whole cooked chestnuts on a plate
 Cook the sprouts > brussels_sprouts > pan medium: Trim and halve the sprouts. Cook in 2 tsp oil with 3 tbsp water and a pinch of salt in a covered pan about 8 minutes, until a knife slides in easily.
 Add the chestnuts > chestnuts > pan medium: Add the cooked chestnuts without the lid for 2 minutes, until the sprouts are brown at the edges. Lift everything out.
-Fry the liver > liver > pan high: Pat the liver dry and cut it into slices about 1 cm thick. Fry in 1 tbsp oil about 2 minutes per side, until browned. Cut the thickest slice open: there must be no pink inside.
+Fry the liver > liver > pan high: Pat the liver dry and cut it into slices about 1 cm thick. Fry in 1 tbsp oil about 2 minutes per side, until browned. Don't salt it yet: you'll do that at the end, so it browns better. Cut the thickest slice open: there must be no pink inside.
 Serve > > plate: Season the liver with salt and pepper and serve it with the sprouts and chestnuts.
 ## gnocchi-sausage-fennel-pan | Gnocchi with sausage and fennel | italian | gnocchi | boil | 18 | quick warm comfort hearty | gnocchi sausage fennel |  | easy | H | look: gnocchi with browned crumbled sausage and thin soft slices of golden fennel, no sauce
 = sausage 100g

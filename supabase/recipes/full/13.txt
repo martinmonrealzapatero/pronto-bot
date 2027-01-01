@@ -1,8 +1,8 @@
 # chicken-strips-courgette-couscous
 = courgette 0.75
 Make the couscous > couscous, lemon > ~couscous Stir in the lemon juice.
-Fry the chicken > chicken_breast, cumin > pan high: Cut the chicken into thin strips. Fry them with the cumin in 1 tbsp oil about 6 minutes, until golden with no pink inside. Put them on a plate.
-Fry the courgette > courgette > pan high: Slice the courgette thinly and fry it in the same pan about 4 minutes. Serve everything together.
+Fry the chicken > chicken_breast, cumin > pan high: Cut the chicken into thin strips. Fry them with the cumin and a pinch of salt in 1 tbsp oil about 6 minutes, until golden with no pink inside. Put them on a plate.
+Fry the courgette > courgette > pan high: Slice the courgette thinly and fry it in the same pan with a pinch of salt about 4 minutes. Serve everything together.
 # turkey-green-beans-mustard-pan
 = green_beans 150g, mustard 2 tsp
 Boil the beans > green_beans > pot high: Boil the beans in salted water about 6 minutes, until tender. Drain.
@@ -11,7 +11,7 @@ Finish > mustard, bread > pan medium: Add the beans, mustard and 3 tbsp water an
 # beef-strips-peppers-flatbread
 = yogurt 50g, bell_pepper 0.75
 Fry the pepper > bell_pepper > pan high: Slice the pepper thinly. Fry in 1 tbsp oil about 6 minutes, until soft and browned. Put it on a plate.
-Fry the beef > beef_steak, oregano > pan high: Cut the beef into thin strips. Fry them with the oregano about 4 minutes, until cooked through with no pink.
+Fry the beef > beef_steak, oregano > pan high: Cut the beef into thin strips. Fry them with the oregano and a pinch of salt about 4 minutes, until cooked through with no pink.
 Warm and fill > flatbread, yogurt > ~flat Fill it with the beef and pepper and spoon over the yogurt.
 # mince-cabbage-stir-fry
 = cabbage 180g
@@ -27,7 +27,7 @@ Serve > > plate: Slice the burger and lay it on the salad.
 = beans 150g
 Brown the burger > burger > pan high: Break the burger into small pieces. Fry in 1 tsp oil about 6 minutes, until brown with no pink.
 Fry the mushrooms > mushroom > pan high: Add the sliced mushrooms and fry about 5 minutes, until golden.
-Finish > beans, tomato_paste > pan low: Stir in the drained beans, tomato paste and 60 ml water per person and simmer about 3 minutes.
+Finish > beans, tomato_paste > pan low: Stir in the drained beans, tomato paste, a pinch of salt and 60 ml water per person and simmer about 3 minutes.
 # sausage-peas-tomato-pan
 = peas 100g
 Fry the sausage > sausage > pan medium: Take the sausage out of its skin and crumble it. Fry about 7 minutes, until browned and no pink is left.
@@ -121,8 +121,8 @@ Cook the pasta > fresh_pasta > pot high: Boil the pasta in salted water about 3 
 Toss > ricotta > pan low: Stir the ricotta and a splash of the water into the pumpkin and toss in the pasta.
 # fresh-pasta-chicken-broccoli
 = chicken_breast 110g
-Fry the chicken > chicken_breast, garlic > pan medium: Cut the chicken into small pieces and slice the garlic. Fry in 1 tbsp oil about 6 minutes, until golden with no pink inside.
-Boil broccoli and pasta > broccoli, fresh_pasta > pot high: Boil the broccoli in small florets about 3 minutes. Add the pasta for about 3 minutes more (check the packet, times vary). Keep a little of the water, then drain.
+Fry the chicken > chicken_breast, garlic > pan medium: Cut the chicken into small pieces and slice the garlic. Fry in 1 tbsp oil with a pinch of salt about 6 minutes, until golden with no pink inside.
+Boil broccoli and pasta > broccoli, fresh_pasta > pot high: Boil the broccoli in small florets in salted water about 3 minutes. Add the pasta for about 3 minutes more (check the packet, times vary). Keep a little of the water, then drain.
 Toss > > pan medium: Toss everything with 1 tsp olive oil and a splash of the water.
 # gnocchi-green-beans-pesto
 = pesto 2 tbsp
@@ -230,7 +230,7 @@ Toast the bread > bread > ~toast
 Top it > avocado, lemon, smoked_salmon > plate: Mash the avocado with the lemon juice, spread it on and lay the salmon on top.
 # toast-mushroom-cheese
 = mushroom 130g, soft_cheese 40g
-Fry the mushrooms > mushroom > pan high: Slice the mushrooms. Fry in 1 tbsp oil about 7 minutes, until golden.
+Fry the mushrooms > mushroom > pan high: Slice the mushrooms. Fry in 1 tbsp oil with a pinch of salt about 7 minutes, until golden.
 Make it creamy > soft_cheese, parsley > pan low: Stir in the soft cheese and parsley until it melts.
 Toast the bread > bread > ~toast Spoon the mushrooms on top.
 # toast-mortadella-egg
@@ -251,7 +251,7 @@ Toast the bread > bread > ~toast
 Top it > feta > plate: Spread the peas on the toast and crumble over the feta.
 # toast-turkey-tomato
 = turkey 100g
-Fry the turkey > turkey > pan medium: Fry the turkey in 1 tsp oil about 3 minutes per side, until golden with no pink inside.
+Fry the turkey > turkey > pan medium: Fry the turkey in 1 tsp oil with a pinch of salt about 3 minutes per side, until golden with no pink inside.
 Toast the bread > bread > ~toast
 Top it > mustard, tomato > plate: Spread the toast with the mustard and add the sliced tomato and turkey.
 # yogurt-apple-walnut-bowl
@@ -314,7 +314,7 @@ Cook the courgette > courgette > pan medium: Slice the courgette thinly. Cook wi
 Steam the fish > white_fish > pan low: Lay the fish on top, cover and steam about 7 minutes, until it flakes easily with a fork. Serve over the rice with a pinch of salt.
 # plain-turkey-carrot-couscous
 = carrot 1.5
-Cook the carrots > carrot > pan medium: Slice the carrots thinly. Cook them in 100 ml water per person in a covered pan about 8 minutes, until soft.
+Cook the carrots > carrot > pan medium: Slice the carrots thinly. Cook them in 100 ml water per person with a pinch of salt in a covered pan about 8 minutes, until soft.
 Cook the turkey > turkey > pan low: Add the turkey in strips, cover and cook about 7 minutes, until no pink is left inside.
 Make the couscous > couscous > ~couscous Serve with the turkey, carrots and their juice.
 # plain-pasta-peas-egg

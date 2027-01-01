@@ -211,7 +211,7 @@ Layer > greek_yogurt, strawberries, kiwi > bowl: Layer the yogurt with the slice
 Add the fruit > banana, orange > bowl: Stir in the mashed banana and a little grated orange zest.
 Top it > walnuts > bowl: Add pieces of orange and the chopped walnuts.
 # mushroom-tomato-egg-toast
-Fry the vegetables > mushroom, tomato > pan medium: Slice the mushrooms and halve the tomato. Fry them in 1 tbsp oil about 7 minutes, until golden. Move them to a plate.
+Fry the vegetables > mushroom, tomato > pan medium: Slice the mushrooms and halve the tomato. Fry them in 1 tbsp oil with a pinch of salt about 7 minutes, until golden. Move them to a plate.
 Fry the eggs > eggs > pan medium: Fry the eggs with a lid on about 4 minutes, until the whites and yolks are fully set.
 Toast the bread > sliced_bread > ~toast
 Serve > parsley > plate: Put everything on the toast with the parsley.
@@ -228,7 +228,7 @@ Cook > > pan medium: Fry small rounds in a lightly oiled pan about 3 minutes per
 # bean-breakfast-toast-tomato
 = spinach 50g
 Cook the tomatoes > garlic, cherry_tomato > pan medium: Slice the garlic and warm it in 1 tbsp oil for 1 minute. Add the halved tomatoes for 4 minutes.
-Add beans and spinach > beans, spinach > pan medium: Add the drained beans and mash a few. Stir in the spinach about 2 minutes, until it goes soft.
+Add beans and spinach > beans, spinach > pan medium: Add the drained beans and a pinch of salt and mash a few. Stir in the spinach about 2 minutes, until it goes soft.
 Toast the bread > bread > ~toast Spoon the beans on top.
 # carrot-hummus-feta-sandwich
 = salad_leaves 20g, feta 40g
@@ -245,7 +245,7 @@ Toast the bread > bread > ~toast
 Fill > avocado, lemon, tomato, salad_leaves > board: Mash the avocado with the lemon juice and a pinch of salt and spread it on the bread. Add the chicken, sliced tomato and leaves.
 # roast-veg-mozzarella-ciabatta
 = bread 100g, mozzarella 60g
-@H Cook the vegetables > courgette, bell_pepper > pan high: Slice the courgette and pepper. Fry in 1 tbsp oil about 4 minutes per side, until soft and browned.
+@H Cook the vegetables > courgette, bell_pepper > pan high: Slice the courgette and pepper. Fry in 1 tbsp oil with a pinch of salt about 4 minutes per side, until soft and browned.
 @OA Roast the vegetables > courgette, bell_pepper > oven 220/17: Slice the courgette and pepper, toss with 1 tbsp oil and salt and spread on {tray}. Cook {t}, until soft and browned.
 Fill > bread, mozzarella, basil > board: Cut the bread open and fill it with the vegetables, sliced mozzarella and basil.
 @H Press > > pan medium: Press the sandwich in the hot pan about 2 minutes per side, until crisp.

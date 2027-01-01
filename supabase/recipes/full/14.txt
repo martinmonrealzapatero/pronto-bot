@@ -98,7 +98,7 @@ Fry the mushrooms > mushroom > pan medium: Add the sliced mushrooms and fry abou
 Add the eggs > eggs > pan low: Pour in the beaten eggs and stir about 3 minutes, until fully set.
 # eggs-burger-potato-hash
 = potato 180g, eggs 1
-Cook the potato > potato > pan medium: Cut the potato into very small cubes. Cook in 1 tbsp oil in a covered pan about 8 minutes, stirring now and then, until tender.
+Cook the potato > potato > pan medium: Cut the potato into very small cubes. Cook in 1 tbsp oil with a pinch of salt in a covered pan about 8 minutes, stirring now and then, until tender.
 Add the burger > burger > pan high: Crumble in the burger and fry about 6 minutes, until brown with no pink.
 Add the egg > eggs > pan low: Pour in the beaten egg and stir about 2 minutes, until fully set.
 # eggs-aubergine-tomato-scramble
@@ -130,7 +130,7 @@ Add the eggs > eggs, hard_cheese > pan medium: Pour in the beaten eggs and scatt
 # omelette-peas-soft-cheese
 = soft_cheese 40g
 Boil the peas > peas > pot high: Boil the peas about 3 minutes and drain.
-Add the eggs > eggs, soft_cheese, mint > pan medium: Pour the beaten eggs into an oiled pan and scatter over the peas. Add small spoonfuls of soft cheese and cook about 4 minutes, until set all the way through. Add the mint, fold and serve.
+Add the eggs > eggs, soft_cheese, mint > pan medium: Beat the eggs with a pinch of salt. Pour them into an oiled pan and scatter over the peas. Add small spoonfuls of soft cheese and cook about 4 minutes, until set all the way through. Add the mint, fold and serve.
 # omelette-fennel-parmesan
 Cook the fennel > fennel > pan medium: Slice the fennel very thinly. Cook in 1 tbsp oil about 8 minutes, until soft.
 Add the eggs > eggs, parmesan > pan medium: Beat the eggs with the parmesan and pour them in. Cook about 4 minutes, until set all the way through. Fold and serve.
@@ -285,7 +285,7 @@ Boil the potatoes > potato > pot medium: Slice the potatoes thinly. Boil in salt
 Cook the fish > white_fish > pan low: Lay the potatoes in an oiled pan with the fish on top and 3 tbsp water. Cover and cook about 9 minutes, until the fish flakes easily with a fork.
 Cook the spinach > spinach > pan medium: In another pan, cook the spinach with 1 tbsp water about 2 minutes, until soft. Serve together.
 # plain-fish-pumpkin-couscous
-Cook the pumpkin > pumpkin > pan medium: Cut the pumpkin into small cubes. Cook with 100 ml water per person in a covered pan about 10 minutes, until soft.
+Cook the pumpkin > pumpkin > pan medium: Cut the pumpkin into small cubes. Cook with 100 ml water per person and a pinch of salt in a covered pan about 10 minutes, until soft.
 Steam the fish > white_fish > pan low: Lay the fish on top, cover and steam about 8 minutes, until it flakes easily with a fork.
 Make the couscous > couscous > ~couscous Serve everything together.
 # plain-steamed-egg-pumpkin-rice

@@ -78,6 +78,8 @@ MEAT = {"liver": "The liver is cooked all the way through, with no pink in the m
   "clams": "The clams have opened. Throw away any that stay closed.", "squid": "The squid is white and firm all the way through.", "octopus": "A knife slides into the thickest part of the octopus easily.", "cuttlefish": "The cuttlefish is white all the way through and tender.",
   "swordfish": "The swordfish is the same colour all the way through and flakes easily.", "tuna_steak": "The tuna is the same light colour all the way through, with no red.", "anchovies": "The anchovies are white all the way through.", "eggs": "The egg whites and yolks are fully set."}
 RAW = set(MEAT) - {"eggs"}
+# Foods that bring the salt themselves (1 Jan 2027: goulash, keema and others never said to salt).
+SALTY = re.compile(r"soy|parmesan|pecorino|feta|anchov|caper|olives|bacon|pancetta|prosciutto|miso|fish sauce|stock|\bham\b|pesto|oyster|speck|salami|bresaola|mortadella|smoked salmon|gorgonzola|halloumi|sausage|frankfurter|kimchi|gochujang|herring|doenjang|chilli bean|kecap|mussel|clam|hard cheese|scamorza", re.I)
 UNDER = re.compile(r"\b(rare|runny|pink in the middle|slightly pink|soft[- ]boiled|medium[- ]rare|raw)\b", re.I)
 OK_UNDER = re.compile(r"no longer (pink|raw)|not raw|no pink|raw (carrot|vegetable|cabbage|courgette|fennel|spinach|onion)", re.I)
 # Words of every food, to catch a food in the text that isn't in the recipe.
@@ -204,6 +206,7 @@ def problems(r, full):
         if ("blender" in places) and "blender" not in t: bad.append(f"{t} uses a blender")
         if UNDER.search(OK_UNDER.sub(" ", text)): bad.append("undercooked wording: " + UNDER.search(OK_UNDER.sub(" ", text))[0])
         if RAW & have and not re.search(r"cooked through|no pink|no longer pink|all the way through|flakes|opened|open\b|firm|opaque|clear|tender|falls off|comes away|knife slides", text): bad.append(f"{t} no doneness check in the steps")
+        if RAW & have and not re.search(r"\bsalt(ed)?\b|\bseason", text, re.I) and not SALTY.search(text + " " + " ".join(i["name"] for i in full["ingredients"])): bad.append(f"{t} meat or fish without salt: say when to add it")
         if "eggs" in have and r["kind"] not in ("pancakes", "dessert", "fritters", "meatballs", "pie", "tart") and "breadcrumbs" not in have and not re.search(r"\bset\b|hard|10 minutes|cooked through|firm", text): bad.append(f"{t} eggs: not said to be set")
         if re.search(r"\{\w+\}", text): bad.append("shortcut left in the text")
     return list(dict.fromkeys(bad))

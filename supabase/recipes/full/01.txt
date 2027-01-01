@@ -202,7 +202,7 @@ Finish > garam masala > pan off: Stir in the garam masala, taste for salt and se
 # indian-palak-paneer-style
 = spinach 200g, soft_cheese 100g, cream 30ml
 Fry the onion > onion, garlic, ginger > pan medium: Chop the onion, garlic and ginger. Fry them in 1 tbsp oil about 6 minutes, until soft.
-Add the spinach > spinach > pan medium: Add the spinach with 2 tbsp water and stir about 2 minutes, until it goes soft. Chop it finely with a knife or scissors.
+Add the spinach > spinach > pan medium: Add the spinach with 2 tbsp water and a pinch of salt and stir about 2 minutes, until it goes soft. Chop it finely with a knife or scissors.
 Simmer > garam masala, cream > pan low: Stir in the garam masala and cream and cook gently about 3 minutes.
 Add the cheese > soft_cheese > pan low: Cut the cheese into cubes and stir it in gently for 2 to 3 minutes, until warm. Serve before it melts.
 # indian-egg-curry
@@ -213,7 +213,7 @@ Simmer the sauce > chopped_tomatoes > pan low: Add the tomatoes and simmer about
 Add the eggs > > pan low: Lay the eggs in the sauce and warm them about 3 minutes. Serve with the rice.
 # indian-keema-peas
 Fry the onion > onion, garlic, ginger > pan medium: Chop the onion, garlic and ginger. Fry them in 1 tbsp oil about 6 minutes, until soft.
-Brown the mince > minced_beef, garam masala > pan medium: Add the mince and garam masala. Break it up and fry about 6 minutes, until brown with no pink.
+Brown the mince > minced_beef, garam masala > pan medium: Add the mince, garam masala and a pinch of salt. Break it up and fry about 6 minutes, until brown with no pink.
 Simmer > chopped_tomatoes > pan low: Add the tomatoes and simmer about 10 minutes, until thick.
 Add the peas > peas, flatbread > pan low: Stir in the peas for 3 minutes. Warm the flatbread in a dry pan about 1 minute per side and serve it with the mince.
 # indian-raita-chicken-tikka

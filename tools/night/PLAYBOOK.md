@@ -39,6 +39,7 @@ this order. More than 40: leave out spares first (the last ones chosen in an ord
     @M Step > … > microwave high: …    a step only for that tool. Shortcuts: ~rice ~pasta ~couscous ~potato ~toast ~flat; oven 200/20: … {t}
 - tools: `H` stovetop, `OA` oven or air fryer, `OA H` both needed, `HM` stovetop or microwave, `-` none. Add every version that really works; never raw meat or fish only in the microwave.
 - photo: a key from `photos`, or `look: …` with exactly what the picture must show, only the dish's own foods, cooked.
+- Salt: every savoury dish says when to add it, unless a food in it is already salty. Salted only at the end: say so in the step where it cooks.
 - Meat, fish and eggs: say how to see they are cooked through. Eggs are set. Nothing raw or rare. Metric amounts. Short plain sentences.
 - **Dishes of the day:** a neutral name; keep the steps and amounts that were already written (`people` says for how many: divide), and only add the other tool versions. No steps yet: write them. Leave out odd ones.
 Read every dish once more as the person cooking it: does it work, is it in the right order, would you eat it? Then:

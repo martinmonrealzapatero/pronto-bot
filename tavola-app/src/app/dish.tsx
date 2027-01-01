@@ -11,6 +11,8 @@ import { canTellCooked, thanksFor } from "../lib/cooked";
 import { useCook, useDishes } from "../lib/dishes";
 import { unlockSound } from "../lib/CookBar";
 import { stepSummary } from "../lib/step-times";
+import { getOut, isBasic } from "../lib/get-out";
+import { useFeed } from "../lib/feed";
 import { DishPicture } from "../lib/DishPicture";
 import { StillHave } from "../lib/StillHave";
 import { ICONS } from "../lib/icons";
@@ -32,10 +34,13 @@ function Food({ name, icon, amount }: { name: string; icon?: string | null; amou
 
 export default function DishPage() {
   const d = useDishes();
+  const feed = useFeed();
   const insets = useSafeAreaInsets();
   const { n } = useLocalSearchParams<{ n: string }>();
   const [tab, setTab] = useState<"have" | "buy">("have");
   useEffect(() => { if (!d.loaded) d.load().catch(() => {}); }, []);
+  // Opened straight from a notification: the basics they ticked aren't here yet.
+  useEffect(() => { if (!feed.asks) feed.refresh().catch(() => {}); }, []);
   // Pilot measurement: which of the 3 cards was opened (its number only).
   useEffect(() => { if (n) track("dish_opened", { dish: `n${String(n).replace(/\D/g, "").slice(0, 2)}`, source: "results" }); }, [n]);
   const dish = d.dishes?.options.find((o) => String(o.n) === String(n));
@@ -82,9 +87,13 @@ export default function DishPage() {
 
   // With a recipe, "You have" lists its amounts; before, the foods the idea uses.
   const have = recipe
-    ? recipe.ingredients.filter((i) => !dish.to_buy.some((b) => b.item.toLowerCase() === i.name.toLowerCase()))
+    ? recipe.ingredients.filter((i) => !isBasic(i.name) || dish.uses.some((u) => u.name.toLowerCase() === i.name.toLowerCase()))
+      .filter((i) => !dish.to_buy.some((b) => b.item.toLowerCase() === i.name.toLowerCase()))
       .map((i) => ({ name: i.name, amount: i.amount, icon: dish.uses.find((u) => { const a = u.name.toLowerCase(), b = i.name.toLowerCase(); return a.startsWith(b.slice(0, 4)) || b.startsWith(a.slice(0, 4)); })?.icon ?? null }))
     : dish.uses.map((u) => ({ name: u.name, amount: "", icon: u.icon }));
+
+  const asks = feed.asks;
+  const basics = recipe ? getOut(recipe, dish.uses.map((u) => u.name), asks && !asks.left.includes("basics") ? asks.answers.basics : null) : null;
 
   return (
     <View style={s.page}>
@@ -131,7 +140,13 @@ export default function DishPage() {
               {dish.to_buy.map((b) => <T key={b.item}><Text style={{ fontFamily: font.bodyBold }}>{b.item}</Text>{b.why ? `: ${b.why}` : ""}</T>)}
             </View>
           ) : <T kind="small">Nothing to buy: it's all in your kitchen.</T>}
-          {!recipe && <T kind="small">Plus salt, pepper, oil and water.</T>}
+          {/* Oil, salt and pepper aren't foods to use up, but people need to have them ready (Martin, 1 Jan). */}
+          {!recipe ? <T kind="small">Plus salt, pepper, oil and water.</T> : (
+            <>
+              {!!basics?.out.length && <Text style={s.getOut}><Text style={{ fontFamily: font.bodyBold, color: color.text }}>Also get out: </Text>{basics.out.join(", ")}</Text>}
+              {!!basics?.check.length && <Text style={s.getOut}><Text style={{ fontFamily: font.bodyBold, color: color.text }}>Check you have: </Text>{basics.check.join(", ")}</Text>}
+            </>
+          )}
 
           <Text style={s.h2}>How it goes</Text>
           {!recipe && (d.writeError(dish) ? (
@@ -212,6 +227,7 @@ const s = StyleSheet.create({
   food: { width: "25%", alignItems: "center", gap: 4, paddingHorizontal: 2 },
   foodName: { fontFamily: font.bodyBold, fontSize: size.xs, color: color.text, textAlign: "center" },
   foodAmount: { fontFamily: font.body, fontSize: 12, color: color.muted, textAlign: "center" },
+  getOut: { fontFamily: font.body, fontSize: size.s, lineHeight: 22, color: color.muted },
   step: { flexDirection: "row", gap: space(3), alignItems: "center" },
   stepName: { flex: 1, fontFamily: font.body, fontSize: size.m, lineHeight: 23, color: color.text },
   stepN: { width: 28, height: 28, borderRadius: 14, backgroundColor: color.leaf, color: "#0B4A30", textAlign: "center", lineHeight: 28, fontFamily: font.bodyBold, fontSize: size.s, overflow: "hidden" },

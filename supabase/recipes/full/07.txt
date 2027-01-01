@@ -5,9 +5,9 @@ Add the rest > courgette, tomato > pan medium: Add the courgette in small cubes,
 Add the eggs > eggs > pan low: Make small hollows and crack in the eggs. Cover and cook about 8 minutes, until the whites and yolks are fully set.
 # chicken-chilindron
 = bell_pepper 1
-Brown the chicken > chicken_thighs > pot medium: Brown the chicken in 1 tbsp oil about 5 minutes per side. Put it on a plate.
+Brown the chicken > chicken_thighs > pot medium: Rub the chicken with a pinch of salt. Brown it in 1 tbsp oil about 5 minutes per side. Put it on a plate.
 Fry the vegetables > onion, bell_pepper > pot medium: Slice the onion and pepper and fry them about 8 minutes, until soft.
-Add the sauce > smoked paprika, chopped_tomatoes > pot low: Stir in the paprika and the tomatoes.
+Add the sauce > smoked paprika, chopped_tomatoes > pot low: Stir in the paprika, the tomatoes and a pinch of salt.
 Simmer > potato > pot low: Add the chicken, the potato in cubes and 100 ml water per person. Cover and simmer about 30 minutes, until the potato is soft and no pink is left near the bone.
 # white-beans-spinach-paprika
 = beans 180g, garlic 2 cloves

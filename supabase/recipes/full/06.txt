@@ -59,8 +59,8 @@ Cook the spinach > spinach > pan medium: Cook the spinach with 1 tsp oil about 2
 Make it creamy > mascarpone, parmesan > pan low: Stir in the mascarpone and a splash of cooking water until smooth. Toss in the pasta and parmesan.
 # chicken-mascarpone-mushrooms
 = mushroom 130g
-Fry the chicken > chicken_breast > pan medium: Slice the chicken 1 cm thick. Fry in 1 tbsp oil about 4 minutes per side, until golden and white all the way through. Put it on a plate.
-Fry the mushrooms > mushroom, garlic, thyme > pan high: Slice the mushrooms and garlic. Fry them with the thyme about 6 minutes, until golden.
+Fry the chicken > chicken_breast > pan medium: Slice the chicken 1 cm thick. Fry in 1 tbsp oil with a pinch of salt about 4 minutes per side, until golden and white all the way through. Put it on a plate.
+Fry the mushrooms > mushroom, garlic, thyme > pan high: Slice the mushrooms and garlic. Fry them with the thyme and a pinch of salt about 6 minutes, until golden.
 Make the sauce > mascarpone > pan low: Stir in the mascarpone and 3 tbsp water until smooth. Return the chicken for 1 minute.
 # gnocchi-speck-mascarpone
 Fry the speck > speck > pan medium: Cut the speck into strips and fry it about 3 minutes, until crisp.

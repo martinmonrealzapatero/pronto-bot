@@ -88,6 +88,8 @@ const MADE: [RegExp, string][] = [
   [/sun-?dried tomato|pomodori secchi/i, i("sun_dried_tomatoes_in_oil")], [/tuna (chunks |fillets? )?in |(canned|tinned) tuna|tonno (in scatola|sott|all)/i, f("tuna_tin")],
   [/(seed|sunflower|vegetable|rapeseed|peanut) oil|olio di semi/i, i("sunflower_oil")], [/(unsalted|sweet-cream|salted) .*butter/i, f("butter")],
   // Raw foods whose name points at the wrong photo.
+  // "Veal liver" showed a raw steak (Martin, 1 Jan). Not a sausage, a pâté or a finished dish.
+  [/^(?!.*(sausage|p[aâ]t[eé]|spread|cooked|breaded|\boil\b|cipoll|onion|\b(with|and|con|e|alla|al)\b)).*\b(livers?|fegat(o|ini|elli))\b/i, f("liver")],
   // Sausage is what you see, whatever flavours it: "Fennel sausage" showed fennel (Martin, 31 Dec).
   // Only when the sausage is the food: a stew or pasta with sausage isn't raw sausages.
   [/^(?!.*(smoked|cured|cooked|dried|dry |chorizo|venison|vegan|vegetarian|veggie|plant|wurstel|würstel|frankfurt|\b(with|and|e|con)\b.*(sausage|salsicc))).*\b(sausages?|salsicc[a-z]*)( (al|alla|di|ai) [a-zà-ù ]+)?\s*$/i, i("bratwurst")],

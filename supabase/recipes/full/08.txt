@@ -47,7 +47,7 @@ Fry the potatoes > potato > pan medium: Cut the potatoes into 1.5 cm cubes. Fry 
 Cook the peppers > bell_pepper, onion, tomato > pan medium: In another pan, cook the sliced peppers and onion in 1 tbsp oil about 13 minutes. Add the chopped tomato and a pinch of salt for 5 minutes.
 Fry the chicken > chicken_breast > pan medium: Push the peppers aside or use the potato pan. Fry the chicken in 1 tsp oil about 7 minutes per side, until golden and white all the way through. Serve together.
 # fregola-clams-style-prawns
-Cook the tomatoes > garlic, cherry_tomato > pan medium: Slice the garlic and halve the tomatoes. Cook them in 1 tbsp oil about 5 minutes, until soft.
+Cook the tomatoes > garlic, cherry_tomato > pan medium: Slice the garlic and halve the tomatoes. Cook them in 1 tbsp oil with a pinch of salt about 5 minutes, until soft.
 Cook the prawns > prawns > pan medium: Add the prawns and cook about 3 minutes, until pink and firm all the way through.
 Make the couscous > couscous > ~couscous
 Mix > parsley > pan low: Stir the couscous and chopped parsley into the prawns.

@@ -165,7 +165,7 @@ Fry > butter > pan medium: Fry in the butter, ham side down, about 3 minutes. Tu
 Make the sauce > white_wine > pan medium: Add the wine and let it bubble about 1 minute, until syrupy. Spoon it over.
 # cotoletta-milanese
 = eggs 0.5, breadcrumbs 40g, butter 20g
-Coat the chicken > chicken_breast, eggs, breadcrumbs > board: Flatten the chicken with your hand to 1 cm thick. Dip it in the beaten egg, then press it into the breadcrumbs.
+Coat the chicken > chicken_breast, eggs, breadcrumbs > board: Flatten the chicken with your hand to 1 cm thick and rub it with a pinch of salt. Dip it in the beaten egg, then press it into the breadcrumbs.
 Fry > butter > pan medium: Fry in the butter and 1 tbsp oil about 5 minutes per side, until golden and white all the way through.
 Serve > lemon, rocket > plate: Serve with the rocket and a wedge of lemon.
 # polpette-al-sugo

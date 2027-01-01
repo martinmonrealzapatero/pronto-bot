@@ -244,8 +244,8 @@ Fry the base > onion, carrot > pot medium: Dice the onion and carrot. Fry in 1 t
 Simmer > potato, chopped_tomatoes > pot low: Add the potato in small cubes, the tomatoes, a pinch of salt and 350 ml water per person. Simmer about 12 minutes.
 Add kale and beans > kale, beans > pot low: Add the shredded kale and drained beans and simmer about 12 minutes, until tender.
 # kale-egg-garlic-toast
-Cook the kale > kale, garlic > pan medium: Take out the hard stems and shred the kale. Cook it with the sliced garlic, 1 tsp oil and 4 tbsp water in a covered pan about 6 minutes, until tender. Put it on a plate.
-Scramble the eggs > eggs > pan low: Scramble the eggs in 1 tsp oil about 3 minutes, until fully set.
+Cook the kale > kale, garlic > pan medium: Take out the hard stems and shred the kale. Cook it with the sliced garlic, 1 tsp oil, a pinch of salt and 4 tbsp water in a covered pan about 6 minutes, until tender. Put it on a plate.
+Scramble the eggs > eggs > pan low: Scramble the eggs in 1 tsp oil with a pinch of salt about 3 minutes, until fully set.
 Toast the bread > bread > ~toast Pile the kale and eggs on top.
 # kale-pesto-orecchiette
 = beans 80g, garlic 2 cloves
@@ -260,7 +260,7 @@ Serve > bread > plate: Top with the eggs and serve with the bread.
 # radish-butter-roast-chicken
 = radish 6, couscous 60g
 Make the couscous > couscous > ~couscous
-Fry the chicken > chicken_breast > pan medium: Slice the chicken 1 cm thin. Fry in 1 tbsp oil about 4 minutes per side, until golden with no pink inside. Put it on a plate.
+Fry the chicken > chicken_breast > pan medium: Slice the chicken 1 cm thin. Fry in 1 tbsp oil with a pinch of salt about 4 minutes per side, until golden with no pink inside. Put it on a plate.
 Cook the vegetables > radish, butter, peas > pan medium: Halve the radishes. Cook in the butter about 5 minutes, then add the peas for 3 minutes. Serve everything over the couscous.
 # mussels-tomato-garlic-bread
 = garlic 2 cloves, parsley 2 tbsp
@@ -486,7 +486,7 @@ Warm the beans > tomato, beans, rosemary > pan medium: Add the chopped tomato, d
 = chickpeas 70g, couscous 50g
 @H Cook skewers and pepper > meat_skewers, bell_pepper > grill medium: Cut the pepper into strips. Cook with the skewers in 1 tbsp oil in a hot ridged or normal pan about 15 minutes, turning, until the meat has no pink inside.
 @OA Cook skewers and pepper > meat_skewers, bell_pepper > oven 220/18: Cut the pepper into strips. Spread with the skewers and 1 tbsp oil on {tray}. Cook {t}, turning once, until the meat has no pink inside.
-Make the couscous > couscous, cumin > ~couscous Stir in the cumin.
+Make the couscous > couscous, cumin > ~couscous Stir in the cumin and a pinch of salt.
 Mix > chickpeas > bowl: Stir the drained chickpeas and pepper into the couscous and serve with the skewers.
 # anchovies-pan-tomato-bread
 = garlic 2 cloves, parsley 2 tbsp, bread 60g

@@ -11,7 +11,7 @@ Simmer > chopped_tomatoes, beans > pot low: Add the tomatoes, the drained beans 
 Cook the rice > rice > ~rice Serve it with the chili.
 # mexican-huevos-rancheros
 = flatbread 1, beans 100g
-Make the salsa > onion, chopped_tomatoes, chilli > pan medium: Chop the onion and fry it in 1 tsp oil for 3 minutes. Add the tomatoes and chilli and cook about 8 minutes, until thick.
+Make the salsa > onion, chopped_tomatoes, chilli > pan medium: Chop the onion and fry it in 1 tsp oil for 3 minutes. Add the tomatoes, chilli and a pinch of salt and cook about 8 minutes, until thick.
 Warm beans and bread > beans, flatbread > pot low: Warm the drained beans about 4 minutes. || ~flat
 Fry the eggs > eggs > pan medium: Fry the eggs in 1 tsp oil about 4 minutes with a lid on, until the whites and yolks are fully set.
 Serve > > plate: Put the beans on the flatbread, then the eggs, then the salsa.
@@ -124,7 +124,7 @@ Serve > salad_leaves, tomato > plate: Slice the chicken. Serve it on the flatbre
 # levantine-hummus-plate-beef
 = hummus 100g
 Fry the onion > onion > pan medium: Chop the onion and fry it in 1 tbsp oil about 4 minutes, until soft.
-Brown the beef > minced_beef, cinnamon, allspice > pan high: Add the mince and spices. Break it up and fry about 6 minutes, until brown with no pink.
+Brown the beef > minced_beef, cinnamon, allspice > pan high: Add the mince, spices and a pinch of salt. Break it up and fry about 6 minutes, until brown with no pink.
 Warm the bread > flatbread > ~flat
 Serve > hummus, pine nuts > plate: Spread the hummus on a plate, spoon the beef over it and scatter the pine nuts. Serve with the bread.
 # lebanese-fattoush
@@ -250,7 +250,7 @@ Serve > flatbread > ~flat Serve it with the dip.
 = eggs 1, mozzarella 100g
 Shape the dough > pizza_dough > board: Stretch the dough into a long oval. Fold the long sides in and pinch the ends to make a boat.
 Bake the base > mozzarella > oven 230/10: Dry the mozzarella, tear it up and put it in the boat. Bake on {tray} {t}, until the edges start to colour.
-Add the egg > eggs > oven 230/8: Crack the egg into the middle. Bake {t}, until the white and yolk are fully set.
+Add the egg > eggs > oven 230/8: Crack the egg into the middle and add a pinch of salt. Bake {t}, until the white and yolk are fully set.
 Finish > butter > plate: Brush the crust with the butter.
 # ethiopian-misir-wot
 = onion 1, lentils 80g
@@ -269,7 +269,7 @@ Cook the rice > rice > pot low: Stir in the rice, a pinch of salt and 150 ml wat
 Fry garlic and bread > garlic, bread > pan medium: Fry the whole garlic cloves and the bread in 2 tbsp oil about 4 minutes, until golden.
 Make the paste > paprika, cumin, vinegar > bowl: Crush the garlic and bread with the paprika, cumin and vinegar into a rough paste.
 Cook the spinach > spinach > pan medium: Cook the spinach in the same pan about 2 minutes, until it goes soft.
-Simmer > chickpeas > pan low: Add the drained chickpeas, the paste and 60 ml water per person. Simmer about 5 minutes, until thick.
+Simmer > chickpeas > pan low: Add the drained chickpeas, the paste, a pinch of salt and 60 ml water per person. Simmer about 5 minutes, until thick.
 # greek-pastitsio-quick
 = dry_pasta 80g, milk 150ml, butter 15g, flour 1 tbsp, minced_beef 100g
 Cook the pasta > dry_pasta > pot high: Cook the pasta in salted boiling water 2 minutes less than the packet says. Drain.

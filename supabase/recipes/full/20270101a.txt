@@ -6,7 +6,7 @@ Finish > > pan off: Put the pineapple back, stir once and serve straight away.
 # liver-wilted-radicchio
 Prepare > radicchio, liver > board: Cut the radicchio into wide strips. Then pat the liver dry and cut it into slices about 1 cm thick.
 Wilt the radicchio > > pan medium: Cook the radicchio in 1 tsp oil with a pinch of salt about 3 minutes, until soft. Lift it out.
-Fry the liver > > pan high: Fry the liver in 1 tbsp oil about 2 minutes per side, until browned. Cut the thickest slice open: there must be no pink inside.
+Fry the liver > > pan high: Fry the liver in 1 tbsp oil about 2 minutes per side, until browned. Don't salt it yet: you'll do that at the end, so it browns better. Cut the thickest slice open: there must be no pink inside.
 Finish > > plate: Season the liver with salt and pepper and lay it on the radicchio, with the oil from the pan.
 # creamy-gorgonzola-gnocchi-pan
 = gorgonzola 50g, nutmeg 1 pinch
@@ -16,7 +16,7 @@ Mix > nutmeg > pan low: Turn the gnocchi in the sauce for 1 minute. Add a little
 # liver-beetroot-yogurt-cumin
 Prepare > greek_yogurt, cumin > bowl: Stir the yogurt with the cumin and a pinch of salt.
 Warm the beetroot > beetroot > pan medium: Cut the cooked beetroot into 1 cm cubes. Warm them in 1 tsp oil about 3 minutes. Lift them out and wipe the pan.
-Fry the liver > liver > pan high: Pat the liver dry and cut it into slices about 1 cm thick. Fry in 1 tbsp oil about 2 minutes per side, until browned. Cut the thickest slice open: there must be no pink inside.
+Fry the liver > liver > pan high: Pat the liver dry and cut it into slices about 1 cm thick. Fry in 1 tbsp oil about 2 minutes per side, until browned. Don't salt it yet: you'll do that at the end, so it browns better. Cut the thickest slice open: there must be no pink inside.
 Finish > > plate: Season the liver with salt and pepper. Serve it with the beetroot and the yogurt.
 # tofu-pineapple-radicchio-salad
 Brown the tofu > tofu > pan high: Pat the tofu dry and cut it into 2 cm cubes. Fry in 1 tbsp oil about 5 minutes, turning, until golden.
@@ -96,12 +96,12 @@ Mix > > pan low: Turn the gnocchi gently in the sauce for 1 minute. Add salt, pe
 # liver-fennel-persimmon-pan
 Cook the fennel > fennel > pan medium: Slice the fennel thinly. Cook in 1 tsp oil with 2 tbsp water and a pinch of salt in a covered pan about 7 minutes, until soft.
 Add the persimmon > persimmon > pan medium: Cut the persimmon into wedges. Add them without the lid for 2 minutes, until warm and golden at the edges. Lift everything out.
-Fry the liver > liver > pan high: Pat the liver dry and cut it into slices about 1 cm thick. Fry in 1 tbsp oil about 2 minutes per side, until browned. Cut the thickest slice open: there must be no pink inside.
+Fry the liver > liver > pan high: Pat the liver dry and cut it into slices about 1 cm thick. Fry in 1 tbsp oil about 2 minutes per side, until browned. Don't salt it yet: you'll do that at the end, so it browns better. Cut the thickest slice open: there must be no pink inside.
 Serve > > plate: Season the liver with salt and pepper and lay it on the fennel and persimmon.
 # liver-sprouts-chestnuts-pan
 Cook the sprouts > brussels_sprouts > pan medium: Trim and halve the sprouts. Cook in 2 tsp oil with 3 tbsp water and a pinch of salt in a covered pan about 8 minutes, until a knife slides in easily.
 Add the chestnuts > chestnuts > pan medium: Add the cooked chestnuts without the lid for 2 minutes, until the sprouts are brown at the edges. Lift everything out.
-Fry the liver > liver > pan high: Pat the liver dry and cut it into slices about 1 cm thick. Fry in 1 tbsp oil about 2 minutes per side, until browned. Cut the thickest slice open: there must be no pink inside.
+Fry the liver > liver > pan high: Pat the liver dry and cut it into slices about 1 cm thick. Fry in 1 tbsp oil about 2 minutes per side, until browned. Don't salt it yet: you'll do that at the end, so it browns better. Cut the thickest slice open: there must be no pink inside.
 Serve > > plate: Season the liver with salt and pepper and serve it with the sprouts and chestnuts.
 # gnocchi-sausage-fennel-pan
 = sausage 100g

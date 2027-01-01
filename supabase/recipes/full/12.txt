@@ -62,7 +62,7 @@ Mash the avocado > avocado, lemon > bowl: Mash the avocado with the lemon juice 
 Warm and fill > flatbread > ~flat Fill it with the mushrooms and beans and top with the avocado.
 # turkey-sweetcorn-pepper-tacos
 = flatbread 2, sweetcorn 60g, salad_leaves 30g, turkey 120g
-Fry the turkey > turkey, cumin > pan high: Chop the turkey very finely, almost like mince. Fry it with the cumin in 1 tbsp oil about 6 minutes, until no pink is left.
+Fry the turkey > turkey, cumin > pan high: Chop the turkey very finely, almost like mince. Fry it with the cumin and a pinch of salt in 1 tbsp oil about 6 minutes, until no pink is left.
 Add the vegetables > bell_pepper, sweetcorn > pan medium: Add the diced pepper and drained corn for 6 minutes, until the pepper is soft.
 Warm and fill > flatbread, tomato, salad_leaves > ~flat Fill it with the turkey, diced tomato and shredded leaves.
 # cauliflower-tacos-roast

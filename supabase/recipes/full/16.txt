@@ -136,7 +136,7 @@ Cook the tomato > tomato, beans > pan medium: Chop the tomato. Cook with the dra
 Add the eggs > eggs > pan low: Pour in the beaten eggs, cover and cook about 8 minutes, until almost firm. Turn it with a plate and cook 2 minutes more, until fully set.
 # tuna-courgette-omelette
 Fry the courgette > courgette > pan medium: Slice the courgette thinly. Fry in 1 tbsp oil about 6 minutes, until golden. Stir in the drained tuna.
-Add the eggs > tuna_tin, eggs > pan medium: Pour in the beaten eggs and cook about 5 minutes, until set all the way through. Fold and serve.
+Add the eggs > tuna_tin, eggs > pan medium: Beat the eggs with a pinch of salt, pour them in and cook about 5 minutes, until set all the way through. Fold and serve.
 # tuna-courgette-rice-pan
 = lemon 0.25
 Cook the rice > rice > ~rice

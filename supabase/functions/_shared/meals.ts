@@ -1343,6 +1343,7 @@ All cooking times and temperatures are estimates, and the steps should say so:
 - For anything that comes in a package with its own instructions (pasta, rice, couscous, ready meals, sauces, pre-cooked or frozen vegetables), tell the person to follow the packet and give your time only as a guide, for example "Cook for about 9–10 minutes (check the packet, times vary)."
 - For fresh food (meat, fish, eggs, vegetables), give an approximate time and let the doneness check decide, for example "about 4 minutes per side, until no longer pink inside".
 At most 8 short steps. Do not give medical or nutrition advice.
+In savoury dishes, say when to add salt ("a pinch of salt"), unless a food in the dish is already salty. If meat or fish is salted only at the end, say so in the step where it cooks.
 Write every step so someone who rarely cooks can follow it (Martin, 21 Dec):
 - Say where it happens (which pan, pot, bowl, board, tray or the oven) and how hot (low, medium or high heat, or the oven temperature).
 - Say roughly how long and how to tell it's done.
