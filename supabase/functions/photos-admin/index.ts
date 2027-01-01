@@ -5,22 +5,9 @@
 // which the workflow sets to a random value for each run and replaces after it.
 const PATH = /^(dishes|foods|actions|moods|ingredients)\/[a-z0-9_]+\/[lmst]\.jpg$/;
 
-// TEMPORARY (1 Jan 2027, Martin's yes): removing the unused photo files, nothing else. The next publish takes this out again.
-const UNUSED = /^(?:(?:dishes|foods|ingredients)\/[a-z0-9_]+\/s|foods\/(?:apple|cabbage|carrot|cherry_tomato|chicken_thighs|courgette|flatbread|ham|lemon|mushroom|olives|onion|orange|pancetta|prosciutto|speck|tomato|yogurt)\/[lm])\.jpg$/;
-
 Deno.serve(async (req) => {
   const token = Deno.env.get("PHOTOS_UPLOAD_TOKEN") ?? "";
   if (token.length < 32 || req.headers.get("x-upload-token") !== token) return new Response("forbidden", { status: 403 });
-  if (req.method === "DELETE") {
-    const names = await req.json().catch(() => null);
-    if (!Array.isArray(names) || !names.length || names.length > 200 || !names.every((n) => typeof n === "string" && UNUSED.test(n))) return new Response("bad list", { status: 400 });
-    const k = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
-    const r = await fetch(`${Deno.env.get("SUPABASE_URL") ?? ""}/storage/v1/object/photos`, {
-      method: "DELETE", headers: { apikey: k, authorization: `Bearer ${k}`, "content-type": "application/json" }, body: JSON.stringify({ prefixes: names }),
-    });
-    const out = await r.json().catch(() => null);
-    return new Response(r.ok ? `removed ${Array.isArray(out) ? out.length : "?"}` : `storage ${r.status}`, { status: r.ok ? 200 : 502 });
-  }
   if (req.method !== "POST") return new Response("method", { status: 405 });
   const path = new URL(req.url).searchParams.get("path") ?? "";
   if (!PATH.test(path)) return new Response("bad path", { status: 400 });
