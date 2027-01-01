@@ -1,14 +1,1 @@
-food_fruit_juice
-food_capers
-food_plant_milk
-food_bechamel
-food_biscuits
-food_arancini
-food_spirits
-food_vanilla_yogurt
-food_swordfish
-food_poultry_pieces
-food_iced_tea
-food_hot_chocolate_powder
-food_baby_food
-food_pet_food
+food_liver

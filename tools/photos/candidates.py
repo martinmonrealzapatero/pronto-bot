@@ -52,6 +52,8 @@ def words(text):
 
 # Foods whose plain name finds dishes instead: better searches, and tags the photo must have.
 MORE = {
+    # 1 Jan 2027: liver had no photo of its own and showed a raw steak (Martin).
+    "food_liver": (['any:raw liver', 'any:beef liver', 'any:veal liver', 'any:calf liver', 'any:chicken liver', 'any:liver meat', 'any:leber fleisch'], 'liver leber livers'),
     # 26 Dec 2026: one photo per type of food, so no food is left with an icon (Martin).
     "food_fruit_salad": (['any:fruit salad bowl', 'any:mixed fruit cup'], 'salad fruits'),
     "food_vegetable_soup": (['any:minestrone', 'any:vegetable soup bowl'], 'soup minestrone'),
