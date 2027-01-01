@@ -2,7 +2,7 @@
 // stays there, on the next screen and the next visit. A tap opens the chat. A red number says he has a
 // question waiting. Let go, it slides to the nearest side, so it never stands on what you read.
 import { useEffect, useRef, useState } from "react";
-import { Animated, PanResponder, Pressable, StyleSheet, Text, View } from "react-native";
+import { Animated, Pressable, StyleSheet, Text, View } from "react-native";
 import { router, usePathname } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { quickStart, useFeed } from "./feed";
@@ -36,24 +36,31 @@ export function ProntoBubble() {
   // Opened straight on another screen than Home: nobody has looked for his questions yet.
   useEffect(() => { if (!feed.status && quickStart) feed.refresh().catch(() => {}); }, []);
   const top = insets.top + EDGE;
-  // The pan handlers live as long as the bubble: they read the newest sizes from here.
   const box = useRef({ w: 0, h: 0, top });
   box.current = { w: room?.w ?? 0, h: room?.h ?? 0, top };
   const place = () => { const { w, h, top } = box.current; return { x: spot.right ? w - SIZE + TUCK : -TUCK, y: top + spot.down * Math.max(0, h - SIZE - EDGE - top) }; };
   useEffect(() => { if (room) at.setValue(place()); }, [room?.w, room?.h, top]);
 
-  const pan = useRef(PanResponder.create({
-    // A short movement is still a tap.
-    onMoveShouldSetPanResponderCapture: (_e, g) => Math.hypot(g.dx, g.dy) > 6,
-    onPanResponderGrant: () => { dragged.current = true; from.current = { x: (at.x as any)._value, y: (at.y as any)._value }; },
-    onPanResponderMove: (_e, g) => {
+  // Pointer events, the same for a finger and a mouse. Followed on the whole window while held, so a
+  // quick flick doesn't lose him. A short movement is still a tap.
+  const stop = useRef<(() => void) | null>(null);
+  useEffect(() => () => stop.current?.(), []);
+  const hold = (e: any) => {
+    stop.current?.();
+    const x0 = e.nativeEvent.clientX, y0 = e.nativeEvent.clientY, id = e.nativeEvent.pointerId;
+    from.current = { x: (at.x as any)._value, y: (at.y as any)._value };
+    const move = (m: PointerEvent) => {
+      if (m.pointerId !== id) return;
+      const dx = m.clientX - x0, dy = m.clientY - y0;
+      if (!dragged.current && Math.hypot(dx, dy) < 6) return;
+      dragged.current = true;
       const { w, h, top } = box.current;
-      at.setValue({ x: Math.min(w - SIZE, Math.max(0, from.current.x + g.dx)), y: Math.min(h - SIZE - EDGE, Math.max(top, from.current.y + g.dy)) });
-    },
-    onPanResponderTerminationRequest: () => false,
-    onPanResponderRelease: () => drop(),
-    onPanResponderTerminate: () => drop(),
-  })).current;
+      at.setValue({ x: Math.min(w - SIZE, Math.max(0, from.current.x + dx)), y: Math.min(h - SIZE - EDGE, Math.max(top, from.current.y + dy)) });
+    };
+    const end = (m: PointerEvent) => { if (m.pointerId !== id) return; stop.current?.(); if (dragged.current) drop(); };
+    window.addEventListener("pointermove", move); window.addEventListener("pointerup", end); window.addEventListener("pointercancel", end);
+    stop.current = () => { window.removeEventListener("pointermove", move); window.removeEventListener("pointerup", end); window.removeEventListener("pointercancel", end); stop.current = null; };
+  };
   function drop() {
     const { w, h, top } = box.current, x = (at.x as any)._value, y = (at.y as any)._value;
     spot = { right: x + SIZE / 2 > w / 2, down: Math.min(1, Math.max(0, (y - top) / Math.max(1, h - SIZE - EDGE - top))) };
@@ -69,10 +76,11 @@ export function ProntoBubble() {
   return (
     <View style={[StyleSheet.absoluteFill, { overflow: "hidden" }]} pointerEvents="box-none" onLayout={(e) => { const { width, height } = e.nativeEvent.layout; setRoom({ w: width, h: height }); }}>
       {room && (
-        <Animated.View {...pan.panHandlers} style={[s.bubble, web({ touchAction: "none", userSelect: "none", cursor: "grab" } as any), { transform: at.getTranslateTransform() }]}>
+        <Animated.View onPointerDown={hold} style={[s.bubble, web({ touchAction: "none", userSelect: "none", cursor: "grab" } as any), { transform: at.getTranslateTransform() }]}>
           <Pressable accessibilityRole="button" accessibilityLabel={n ? `Pronto has ${n === 1 ? "a question" : `${n} questions`} for you` : "Ask Pronto"}
             onPress={() => { if (!dragged.current) router.navigate("/pronto"); }} style={({ pressed, focused }: any) => [pressed && { opacity: 0.85 }, ringRound(focused)]}>
-            <Avatar size={SIZE} />
+            {/* On a computer the browser would drag the picture itself. */}
+            <View pointerEvents="none"><Avatar size={SIZE} /></View>
             {n > 0 && <View style={[s.badge, spot.right ? { left: -4 } : { right: -4 }]}><Text style={s.badgeText}>{n > 9 ? "9+" : n}</Text></View>}
           </Pressable>
         </Animated.View>
