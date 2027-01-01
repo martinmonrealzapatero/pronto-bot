@@ -39,3 +39,7 @@ Deno.test("Light: a dish that isn't as light says which button it missed (1 Jan)
   const r = dishRoles([{ minutes: 10, foods: [], cookedBefore: false }, { minutes: 15, foods: [], cookedBefore: false, longer: true, lean: "light" }]);
   assertEquals(r.roles[1], { role: "long", food: "light" });
 });
+Deno.test("Surprise me: the surprise is the big photo and says so; the others don't claim to be one (1 Jan)", () => {
+  const r = dishRoles([{ minutes: 10, foods: [{ name: "fish", days: 0 }], cookedBefore: false }, { minutes: 25, foods: [], cookedBefore: false, surprise: true }, { minutes: 15, foods: [], cookedBefore: false, longer: true, lean: "light" }]);
+  assertEquals([r.order[0], r.roles.map((x) => x.role)], [1, [null, "surprise", "long"]]);
+});

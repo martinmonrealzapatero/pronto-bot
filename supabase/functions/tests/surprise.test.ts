@@ -32,3 +32,15 @@ Deno.test("a meal in no cuisine in particular is known, so 'first' can still be 
   assertEquals(LABELS.includes("everyday"), true);
   assertEquals(surprises([d("Tagine", "north_african", "stew")], { cooked: [{ title: "Chicken and potatoes", cuisine: "everyday" }], shown: [] }, none)[0].why, "Your first North African dish with Pronto.");
 });
+Deno.test("filling: a protein with a carb, or a dish that says so", async () => {
+  const { isLean } = await import("../_shared/meals.ts");
+  const r = (moods: string[], protein: string, carb: string) => isLean({ moods, protein, carb }, "filling");
+  assertEquals([r([], "poultry", "potato"), r(["comfort"], "none", "none"), r(["light"], "poultry", "none"), r([], "none", "refined")], [true, true, false, false]);
+  assertEquals(isLean({ moods: [], protein: "poultry", carb: "potato" }, "light"), false);
+});
+Deno.test("a real surprise: a cuisine never cooked or fruit in a savoury dish, and it goes first", () => {
+  const book = (c: string) => c === "italian" ? 299 : 20;
+  const got = surprises([d("Ragu", "italian", "pasta"), d("Omelette", "greek", "omelette"), d("Borek", "turkish", "pie")], { cooked: [{ title: "Gyros", cuisine: "greek" }], shown: [] }, book);
+  assertEquals([got[0].dish.title, got.map((x) => x.real)], ["Borek", [true, false, false]]);
+  assertEquals(surprises([d("Salad", "italian", "salad", ["orange", "fennel"])], { cooked: [], shown: [] }, book)[0].real, true);
+});

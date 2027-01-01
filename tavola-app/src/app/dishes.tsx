@@ -29,7 +29,7 @@ const CHIPS: [string, string][] = [["quicker", "Quicker"], ["lighter", "Lighter"
 // Next to a dish that is what they tapped: one that isn't quite, said on the photo (Martin, 1 Jan).
 const OFF: Record<string, string> = { light: "Not as light", filling: "Also ready", warm: "Also ready" };
 const badge = (o: Dish) =>
-  o.role === "use" && o.role_food ? `Use up your ${o.role_food}` : o.role === "fast" ? "Fastest" : o.role === "new" ? (o.why ? null : "Something new") : o.role === "long" ? OFF[o.role_food ?? ""] ?? "A bit longer" : null;
+  o.role === "use" && o.role_food ? `Use up your ${o.role_food}` : o.role === "fast" ? "Fastest" : o.role === "new" ? (o.why ? null : "Something new") : o.role === "surprise" ? "Surprise" : o.role === "long" ? OFF[o.role_food ?? ""] ?? "A bit longer" : null;
 const goesOff = (o: Dish) =>
   o.why ? o.why : o.role !== "use" || !o.role_food ? null
     : `Your ${o.role_food} goes off ${o.role_days === 0 ? "today" : o.role_days === 1 ? "tomorrow" : `in ${o.role_days} days`}.`;
@@ -151,7 +151,7 @@ export default function Dishes() {
                 onPress={() => open(hero)} style={({ focused }: any) => [s.big, web({ boxShadow: "0 16px 36px rgba(11,74,48,0.28)" }), ring(focused)]}>
                 <DishPicture dish={hero} height={330} />
                 <View style={[StyleSheet.absoluteFill, web({ backgroundImage: SHADE })]} />
-                {d.dishes?.chosen === hero.n ? <Tag text="Your pick" strong /> : badge(hero) && <Tag text={badge(hero)!} dot={hero.role === "use"} />}
+                {d.dishes?.chosen === hero.n ? <Tag text="Your pick" strong /> : badge(hero) && <Tag text={badge(hero)!} dot={hero.role === "use"} leaf={hero.role === "surprise"} />}
                 <View style={s.words}>
                   <Text style={s.bigTitle}>{hero.title}</Text>
                   <Text style={s.sub}>{line(hero)}</Text>
@@ -165,7 +165,7 @@ export default function Dishes() {
                     onPress={() => open(o)} style={({ focused }: any) => [s.small, web({ boxShadow: "0 6px 22px rgba(11,74,48,0.12)" }), ring(focused)]}>
                     <DishPicture dish={o} height={236} />
                     <View style={[StyleSheet.absoluteFill, web({ backgroundImage: SHADE })]} />
-                    {d.dishes?.chosen === o.n ? <Tag text="Your pick" strong small /> : badge(o) && <Tag text={badge(o)!} small leaf={o.role === "new"} />}
+                    {d.dishes?.chosen === o.n ? <Tag text="Your pick" strong small /> : badge(o) && <Tag text={badge(o)!} small leaf={o.role === "new" || o.role === "surprise"} />}
                     <View style={[s.words, { left: space(3), right: space(3), bottom: space(3) }]}>
                       <Text style={s.smallTitle} numberOfLines={2}>{o.title}</Text>
                       <Text style={s.smallSub} numberOfLines={o.why ? 1 : 2}>{line(o)}</Text>

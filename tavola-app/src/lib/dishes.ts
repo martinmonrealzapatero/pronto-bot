@@ -19,7 +19,7 @@ export type Dish = {
   photo?: string | null; // a cookbook dish's own photo (dish-photo.ts on the server), when one matches
   why?: string | null; // Surprise me: what makes it one
   // Its job on the ideas screen (dish-roles.ts on the server): use it up, fastest, something new.
-  role?: "use" | "fast" | "new" | "long" | null; role_food?: string | null; role_days?: number | null;
+  role?: "use" | "fast" | "new" | "long" | "surprise" | null; role_food?: string | null; role_days?: number | null;
   uses: { name: string; icon: string | null; group?: string }[];
   to_buy: { item: string; why: string }[];
   ask?: { id: string; name: string } | null; // a food for it Pronto isn't sure you still have (26 Dec)

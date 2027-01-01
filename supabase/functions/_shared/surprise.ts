@@ -23,9 +23,9 @@ export function daring(d: SurpriseDish): [string, string] | null {
   return fruit && other ? [other.name.toLowerCase(), fruit.name.toLowerCase()] : null;
 }
 
-const proper = (c: string) => c.split("_").map((w) => w[0].toUpperCase() + w.slice(1)).join(" ");
+export const proper = (c: string) => c.split("_").map((w) => w[0].toUpperCase() + w.slice(1)).join(" ");
 
-export function surprises(dishes: SurpriseDish[], h: Habits, inBook: (cuisine: string) => number, n = 3): { dish: SurpriseDish; why: string }[] {
+export function surprises(dishes: SurpriseDish[], h: Habits, inBook: (cuisine: string) => number, n = 3): { dish: SurpriseDish; why: string; real: boolean }[] {
   const done = new Set(h.cooked.map((c) => c.title.toLowerCase()));
   const cuisines = h.cooked.map((c) => cuisineOf(c.title, c.cuisine)), allKnown = cuisines.every(Boolean);
   const times = (l: (string | undefined)[], x: string) => l.filter((y) => y === x).length;
@@ -37,8 +37,10 @@ export function surprises(dishes: SurpriseDish[], h: Habits, inBook: (cuisine: s
       + (pair ? 3 : 0) + (rare <= 10 ? 2 : rare <= 30 ? 1 : rare >= 100 ? -1 : 0) + (d.urgent ? 1 : 0);
     const why = pair ? `Sweet meets savoury: ${pair.join(" with ")}.` : cooked ? "You haven't cooked this one yet."
       : allKnown && h.cooked.length ? `Your first ${proper(d.cuisine)} dish with Pronto.` : `Something ${proper(d.cuisine)} for a change.`;
-    return { dish: d, why, score };
-  }).sort((a, b) => b.score - a.score);
+    // A real surprise: fruit in a savoury dish, or a cuisine they have never cooked that isn't a third of the cookbook.
+    const real = !!pair || !cooked && rare < 100;
+    return { dish: d, why, score, real };
+  }).sort((a, b) => Number(b.real) - Number(a.real) || b.score - a.score);
   // Three cuisines and three kinds of dish; then three cuisines; then whatever is left, most surprising first.
   const out: typeof scored = [];
   const rules = [(x: SurpriseDish) => out.every((o) => o.dish.cuisine !== x.cuisine && o.dish.kind !== x.kind), (x: SurpriseDish) => out.every((o) => o.dish.cuisine !== x.cuisine),
@@ -46,5 +48,5 @@ export function surprises(dishes: SurpriseDish[], h: Habits, inBook: (cuisine: s
   for (const fits of rules) for (const s of scored) if (out.length < n && !out.includes(s) && fits(s.dish)) out.push(s);
   // Not the same words twice.
   let said = 0;
-  return out.map(({ dish, why }) => ({ dish, why: why.startsWith("Something ") && said++ % 2 ? `A taste of ${proper(dish.cuisine)} cooking.` : why }));
+  return out.map(({ dish, why, real }) => ({ dish, real, why: why.startsWith("Something ") && said++ % 2 ? `A taste of ${proper(dish.cuisine)} cooking.` : why }));
 }

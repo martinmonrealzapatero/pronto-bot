@@ -50,7 +50,8 @@ const PHOTOS: [RegExp, ImageSourcePropType][] = [
 ];
 // Then the ingredient photo set (998 foods, 18 Dec), stored online in the
 // "photos" bucket: "t" is a square crop for the small pictures, "m" a 600 px
-// wide photo for the food sheet. The longest name found in the food's name wins
+// wide photo, "l" the food page's photo at full iPhone sharpness (1 Jan 2027: cut around the
+// food, up to 1422 px tall). The longest name found in the food's name wins
 // ("cherry tomatoes" over "tomatoes").
 const PHOTO_BASE = `${process.env.EXPO_PUBLIC_SUPABASE_URL ?? ""}/storage/v1/object/public/photos/ingredients`;
 // The 100 common foods have a checked photo of their own (folder "foods", 4 and 18 Dec).
@@ -116,22 +117,35 @@ export function ingredientKey(name: string): string | null {
   KEY_LEN.set(name, len);
   return best;
 }
+type Size = "t" | "m" | "l";
+// The large photo of a food whose small picture is a bundled one (those are only about 200 px).
+const LARGE: [RegExp, string][] = [
+  [/avocado/i, "ingredients/avocado"], [/spinac/i, "ingredients/spinach"], [/pomodorin|ciliegin|datterin|cherry tomato/i, "ingredients/cherry_tomatoes"],
+  [/carot|carrot/i, "ingredients/carrots"], [/\bred\b.*pepper|pepper.*\bred\b|peperon\w* ross[io]/i, "ingredients/red_bell_pepper"],
+  [/yellow.*pepper|peperon\w* giall[io]/i, "ingredients/yellow_bell_pepper"], [/peperon|pepper/i, "ingredients/bell_peppers"],
+  [/patat|potato/i, "ingredients/potatoes"], [/\bmel[ae]\b|apple/i, "ingredients/apples"], [/banan/i, "ingredients/bananas"],
+  [/emmental|emmenthal|gruy|asiago|fontina|cheddar|\bedam\b|gouda|maasdam|leerdammer/i, "ingredients/own_cheese"],
+  [/yogh?urt|skyr/i, "ingredients/natural_yogurt"], [/\buov[ao]\b|\beggs?\b/i, "ingredients/eggs"], [/\bburro\b|\bbutter\b/i, "foods/butter"],
+  [/\blatte\b|\bmilk\b/i, "ingredients/milk"], [/macinat|\bmince/i, "foods/minced_beef"], [/pancetta|\bbacon\b|guanciale|lardons/i, "ingredients/own_pancetta"],
+  [/salmon/i, "foods/salmon"], [/pisell|\bpeas\b/i, "ingredients/peas"], [/spaghett/i, "ingredients/spaghetti"],
+  [/\briso\b|\brice\b|arborio|carnaroli/i, "ingredients/rice"], [/\bceci\b|chickpea/i, "ingredients/chickpeas"],
+];
 // The food's photo: a dish or product by its own name, then the exact food, then its type
 // (type-photo.ts), so there is always one (Martin, 26 Dec: photos, no icons).
-export function photoFor(i: Item, size: "t" | "m" = "t"): ImageSourcePropType | null {
+export function photoFor(i: Item, size: Size = "t"): ImageSourcePropType | null {
   return preciseFor(i, size) ?? (PHOTO_BASE.startsWith("http") ? online(typeKey(i), size) : null);
 }
-const online = (key: string, size: "t" | "m") => ({ uri: `${COMMON_BASE.replace(/foods$/, "")}${key}/${key.startsWith("foods/") ? "m" : size}.jpg` });
+const online = (key: string, size: Size) => ({ uri: `${COMMON_BASE.replace(/foods$/, "")}${key}/${key.startsWith("foods/") && size === "t" ? "m" : size}.jpg` });
 // Without the type photos: the wide section pictures only show a food when the photo is really it.
-export function preciseFor(i: Item, size: "t" | "m" = "t"): ImageSourcePropType | null {
+export function preciseFor(i: Item, size: Size = "t"): ImageSourcePropType | null {
   const made = PHOTO_BASE.startsWith("http") ? madeKey(i.name) : null;
   return made ? online(made, size) : exactPhoto(i, size);
 }
-function exactPhoto(i: Item, size: "t" | "m"): ImageSourcePropType | null {
-  const online = PHOTO_BASE.startsWith("http");
+function exactPhoto(i: Item, size: Size): ImageSourcePropType | null {
+  const stored = PHOTO_BASE.startsWith("http");
   const common = () => {
-    const u = online ? commonPhoto(i.name, i.group) : null;
-    return u ? { uri: size === "m" ? u.replace("/t.jpg", "/m.jpg") : u } : null;
+    const u = stored ? commonPhoto(i.name, i.group) : null;
+    return u ? { uri: size === "t" ? u : u.replace(/\/[tm]\.jpg$/, `/${size}.jpg`) } : null;
   };
   if (NOT_FRESH.test(i.name)) return common();
   // The closest name wins: "smoked salmon" and "sweet potatoes" have their own
@@ -139,13 +153,21 @@ function exactPhoto(i: Item, size: "t" | "m"): ImageSourcePropType | null {
   // an ending (a few letters) isn't a closer name: the hand-picked photo stays.
   let own: ImageSourcePropType | null = null, len = 0;
   for (const [re, src] of PHOTOS) { const m = re.exec(i.name); if (m) { own = src; len = m[0].length; break; } }
-  const key = online ? ingredientKey(i.name) : null;
+  const key = stored ? ingredientKey(i.name) : null;
   // Big pictures (food sheet, waiting screen): the 600 px photo from the
   // ingredient set when it names the food at least as closely, since the
   // bundled hand-picked ones are small and look pixelated (Martin, 24 Dec).
-  if (size === "m" && key && KEY_LEN.get(i.name)! >= len) return { uri: `${PHOTO_BASE}/${key}/m.jpg` };
+  if (size !== "t" && key && KEY_LEN.get(i.name)! >= len) return { uri: `${PHOTO_BASE}/${key}/${size}.jpg` };
+  if (own && size === "l" && stored) { const k = LARGE.find(([re]) => re.test(i.name))?.[1]; if (k) return online(k, "l"); }
   if (own && (!key || KEY_LEN.get(i.name)! <= len + 3)) return own;
   return key ? { uri: `${PHOTO_BASE}/${key}/${size}.jpg` } : common();
+}
+
+// The food page: the large photo, and the small version of that same photo to show until it is there.
+export function largePhoto(i: Item): { small: ImageSourcePropType | null; large: string | null } {
+  const large = (photoFor(i, "l") as { uri?: string } | null)?.uri ?? null;
+  if (!large?.endsWith("/l.jpg") || large.includes("/own_")) return { small: photoFor(i), large };
+  return { small: { uri: large.replace("/l.jpg", large.includes("/foods/") ? "/m.jpg" : "/t.jpg") }, large };
 }
 
 // A food's photo in a rounded square. If it doesn't load (no connection), the general photo of
