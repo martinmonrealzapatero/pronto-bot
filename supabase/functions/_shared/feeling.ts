@@ -79,8 +79,8 @@ export const BRIEF: Record<Need, string> = {
   simple: "They want something simple and filling with almost no effort: eggs (fully cooked), toast, potatoes, rice, soup, banana. Mild, not greasy, no alcohol." + COMMON,
 };
 
-const NOT_GENTLE = /\b(spic\w*|chill?i\w*|chile|peperoncin\w*|curry|harissa|gochujang|kimchi|jerk|paprika|hot sauce|fried|crispy|crunchy|creamy|cream|cheesy|bacon|pancetta|salami|salame|sausages?|salsiccia|chorizo|speck|mortadella|nduja|burger|gorgonzola|mascarpone|onions?|garlic|cabbage|beans?|lentils?|chickpeas?|tomato\w*|passata|lemon|orange|vinegar|wine|chocolate)\b/i;
-const NOT_SOFT = /\b(crunchy|crispy|crackers?|taralli|nuts?|walnuts?|almonds?|seeds?|spic\w*|chill?i\w*|curry|raw|salad|lemon|orange|kiwi|vinegar|tomato\w*|passata|toast(?:ed)?|crusty|bread|steak|beef|pork|lamb|sausages?|bacon|pancetta|speck|salami|prosciutto|octopus|squid|prawns?|olives|capers|wine)\b/i;
+const NOT_GENTLE = /\b(smoked|cured|ham|prosciutto|salad|raw|cheese|cheddar|feta|parmesan|butter|pork|beef|lamb|olives|peppers?|nuts?|spic\w*|chill?i\w*|chile|peperoncin\w*|curry|harissa|gochujang|kimchi|jerk|paprika|hot sauce|fried|crispy|crunchy|creamy|cream|cheesy|bacon|pancetta|salami|salame|sausages?|salsiccia|chorizo|speck|mortadella|nduja|burger|gorgonzola|mascarpone|onions?|garlic|cabbage|beans?|lentils?|chickpeas?|tomato\w*|passata|lemon|orange|vinegar|wine|chocolate)\b/i;
+const NOT_SOFT = /\b(smoked|ham|crunchy|crispy|crackers?|taralli|nuts?|walnuts?|almonds?|seeds?|spic\w*|chill?i\w*|curry|raw|salad|lemon|orange|kiwi|vinegar|tomato\w*|passata|toast(?:ed)?|crusty|bread|steak|beef|pork|lamb|sausages?|bacon|pancetta|speck|salami|prosciutto|octopus|squid|prawns?|olives|capers|wine)\b/i;
 const FRIED_HEAVY = /\b(deep[- ]fried|fried (?!rice|egg)\w+|crispy)\b/i;
 
 // Checked in code after the model: does this idea fit what they need?
