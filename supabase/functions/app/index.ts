@@ -980,9 +980,16 @@ Deno.serve(async (req) => {
       }
 
       case "taste_ask": {
-        // One taste question after a rated meal (Martin, 26 Dec). Each at most once in 30 days.
+        // One taste question when the app opens and there is no meal to ask about (Martin, 1 Jan: one
+        // question each time it opens). Each at most once in 30 days. Phones with the older app ask
+        // right after the stars, without "open": nothing for them. Only for people already asked
+        // about a meal once, as before, and never within half an hour of another question.
+        if (body.open !== true) return json({ question: null });
         const [me] = await sql`select status from participants where id = ${pid}`;
         if (me?.status !== "approved") return json({ question: null });
+        const [seen] = await sql`select count(*) filter (where event = 'meal_rating_asked')::int as meals, coalesce(max(at) > now() - interval '30 minutes', false) as just
+          from events where participant_id = ${pid} and event in ('meal_rating_asked', 'cook_asked', 'taste_asked')`;
+        if (!seen?.meals || seen.just) return json({ question: null });
         const t = await tastesOf(pid);
         const lately = new Set((await sql`select props->>'key' as key from events where participant_id = ${pid} and event = 'taste_asked' and at > now() - interval '30 days'`).map((r) => String(r.key)));
         // Someone who doesn't eat meat isn't asked how often they do.

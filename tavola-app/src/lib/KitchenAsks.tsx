@@ -7,7 +7,8 @@ import { Image, Modal, Pressable, ScrollView, StyleSheet, Text, View } from "rea
 import { router, usePathname } from "expo-router";
 import { useFeed } from "./feed";
 import { Btn, C, Ic, IcBox, PATH, Page, firstWin, font, useFirstWin } from "./first-run";
-import { rateIsOpen } from "./RateMeal";
+import { askedThisOpen, noteAsked } from "./one-question";
+import { rateIsOpen, rateSettled } from "./RateMeal";
 import { track } from "./track";
 
 const BASE = `${process.env.EXPO_PUBLIC_SUPABASE_URL ?? ""}/storage/v1/object/public/photos`;
@@ -86,13 +87,18 @@ export function KitchenAsks() {
   useEffect(() => {
     if (!due || reminding) return;
     // After Home has settled, and never on top of "How was your meal?".
-    const t = setTimeout(() => {
-      if (rateIsOpen()) return;
+    let off = false;
+    const t = setTimeout(async () => {
+      await rateSettled();
+      if (off) return;
+      // One question each time the app opens: this one waits for the next time.
+      if (rateIsOpen() || askedThisOpen()) { seenNow = true; emit(); return; }
+      noteAsked();
       reminding = true; seenNow = true; emit();
       track("feature_used", { feature: "kitchen_asks", result: "reminded" });
       feed.kitchenAsks({ later: "reminded" }).catch(() => {});
     }, 700);
-    return () => clearTimeout(t);
+    return () => { off = true; clearTimeout(t); };
   }, [due]);
   const closeReminder = () => { reminding = false; emit(); };
   return (
