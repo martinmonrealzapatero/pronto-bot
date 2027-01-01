@@ -7,7 +7,7 @@ import { Image, Modal, Pressable, ScrollView, StyleSheet, Text, View } from "rea
 import { router, usePathname } from "expo-router";
 import { useFeed } from "./feed";
 import { Btn, C, Ic, IcBox, PATH, Page, firstWin, font, useFirstWin } from "./first-run";
-import { askedThisOpen, noteAsked } from "./one-question";
+import { AWAY_MS, askedThisOpen, noteAsked } from "./one-question";
 import { rateIsOpen, rateSettled } from "./RateMeal";
 import { track } from "./track";
 
@@ -75,11 +75,11 @@ export function KitchenAsks() {
   }, [reading, left.length, asks?.later]);
   // Opened straight on the receipt screen: which questions are open isn't known yet.
   useEffect(() => { if (reading && !asks) feed.refresh().catch(() => {}); }, [reading]);
-  // An iPhone keeps the app where it was: back after five minutes counts as opening it again.
+  // An iPhone keeps the app where it was: back after 30 minutes counts as opening it again.
   useEffect(() => {
     if (typeof document === "undefined") return;
     let away = 0;
-    const f = () => { if (document.visibilityState === "hidden") away = Date.now(); else if (away && Date.now() - away > 5 * 60_000 && !open) { seenNow = false; emit(); } };
+    const f = () => { if (document.visibilityState === "hidden") away = Date.now(); else if (away && Date.now() - away >= AWAY_MS && !open) { seenNow = false; emit(); } };
     document.addEventListener("visibilitychange", f);
     return () => document.removeEventListener("visibilitychange", f);
   }, []);
