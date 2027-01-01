@@ -686,7 +686,7 @@ Deno.serve(async (req) => {
           // one really that. Typed words, or several buttons at once, are followed to the letter.
           const only = chips.length === 1 && !ownWords ? chips[0] : "";
           const lean = ({ lighter: "light", filling: "filling", warm: "warm" } as const)[only];
-          const mood = only === "quicker" ? "quick" : only === "lighter" ? "light" : chips.length || (more && ownWords) ? "custom" : ["any", "quick", "light", "custom"].includes(String(ask.mood)) ? String(ask.mood) : "any";
+          const mood = only === "quicker" ? "quick" : only === "lighter" ? "light" : only === "different" ? "any" : chips.length || (more && ownWords) ? "custom" : ["any", "quick", "light", "custom"].includes(String(ask.mood)) ? String(ask.mood) : "any";
           const typed = mood === "custom" ? [...chips.map((c) => TWEAKS[c]), ownWords].filter(Boolean).join(" ").slice(0, 800) : "";
           const request = mood === "quick" ? `Something quick, ready in about ${quickMinutes(p?.weekday_cook_minutes ?? 30)} minutes.`
             : mood === "light" ? "Something light and fresh."
@@ -714,7 +714,7 @@ Deno.serve(async (req) => {
             ...(request ? { request } : {}),
             // Quick is relative to their usual time (Martin, 2 Dec): scoring.ts quickMinutes.
             ...(mood === "quick" || chips.includes("quicker") ? { minutes: quickMinutes(p?.weekday_cook_minutes ?? 30) } : typed && minutesAsked(typed) ? { minutes: minutesAsked(typed) } : {}),
-            ...(lean ? { lean } : {}),
+            ...(lean ? { lean } : {}), ...(only === "different" ? { surprise: true } : {}),
             mood: mood === "any" ? "anything" : mood as "quick" | "light" | "custom",
             // Not enough dishes that fast: said above them, with the real times.
             said: (line) => { quickNote = line; },
@@ -784,7 +784,7 @@ Deno.serve(async (req) => {
             id: s.id, slot: s.slot, servings: s.servings, outcome: s.outcome, limited: !!s.limited, chosen: s.tapped_option,
             ideas_msg: withData(`s:${s.id}:1`), recipe_msg: withData(`k:${s.id}:cooked`), order: order.filter((i) => !hidden[i]).map((i) => i + 1),
             options: opts.map((o, i) => ({
-              n: i + 1, title: o.title, emoji: o.emoji, minutes: o.minutes, note: (o.ask && o.hedge ? String(o.note ?? "").replace(o.hedge, "").trim() : o.note) ?? o.reason ?? "", ask: s.tapped_option ? null : o.ask ?? null, english: o.english ?? null, cuisine: o.cuisine ?? null, photo: photos[i], role: roles[i].role, role_food: roles[i].food ?? null, role_days: roles[i].days ?? null,
+              n: i + 1, title: o.title, emoji: o.emoji, minutes: o.minutes, note: (o.ask && o.hedge ? String(o.note ?? "").replace(o.hedge, "").trim() : o.note) ?? o.reason ?? "", ask: s.tapped_option ? null : o.ask ?? null, english: o.english ?? null, cuisine: o.cuisine === "everyday" ? null : o.cuisine ?? null, photo: photos[i], why: o.why ?? null, role: roles[i].role, role_food: roles[i].food ?? null, role_days: roles[i].days ?? null,
               uses: (o.item_ids ?? []).map((id: string) => names.get(id)).filter(Boolean),
               to_buy: o.to_buy ?? [], recipe: o.recipe ?? null, use_today: !!o.use_today,
             })).filter((o) => !hidden[o.n - 1]),

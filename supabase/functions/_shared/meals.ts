@@ -44,6 +44,8 @@ import { dishPhotos, type PhotoRecipe } from "./dish-photo.ts";
 import { BRIEF, fitsNeed, namesFeeling, needOf, quietReason } from "./feeling.ts";
 import { asksForDish, comesBack, isOut as tasteOut, learn, likes, ratingOf, sameDish, tasteLines, tastePoints, type Rated } from "./taste.ts";
 import { choose, fastest, lovedCuisines, realMinutes, needs as scoringNeeds, scoringFrom, withGoals, type Answers, type Candidate, type Context, type PastMeal, type Tags, balanceScore } from "./scoring.ts";
+import { LABELS } from "./cuisines.ts";
+import { surprises, type SurpriseDish } from "./surprise.ts";
 import { isMainDish, wantsSweetOrBreakfast } from "./main-dish.ts";
 import { cooksFromFrozen, frozenRecipe, roughMinutes, type Frozen } from "./frozen-ready.ts";
 import { servingsAsked } from "./servings-asked.ts";
@@ -71,6 +73,7 @@ export type Option = {
   english?: string; // a few plain English words for a dish named in another language
   ask?: { id: string; name: string }; // the food Pronto isn't sure they still have: asked on the dish (26 Dec)
   longer?: boolean; // a ready dish that isn't quite the button they tapped, next to at least one that is (1 Jan)
+  why?: string; // Surprise me: what makes it one, shown on its photo
   lean?: Lean; // which button that was; none: Quick, so it takes a bit longer
   asked?: boolean; // made for a special wish ("no nuts, a guest is allergic"): only an idea of the same round may replace it
   out?: boolean; // a food for it is gone and nothing could replace it: never shown again
@@ -99,7 +102,7 @@ Rules:
 - Meat and eggs are always fully cooked: never soft-boiled, jammy, runny or "to your liking". Never suggest raw meat or beef tartare served raw. For dishes usually made with raw egg (tiramisu, mousse, mayonnaise), only an egg-free version or one with cooked eggs, and say so in the title.
 - Avoid the recent dishes listed, and the ideas already shown recently, including close variants (the same main food cooked the same way under a new name).
 - Variety, inside the request (Martin, 1-2 Dec: ideas felt repetitive and too Italian): the meals are all different kinds of dish (not 4 pasta dishes, not the same base twice), with different cooking methods (pan, oven, simmered, no-cook) and different main foods. Without a cuisine in the request, take them from different cuisines and at most 1 in 4 Italian: Mediterranean, Middle Eastern, Indian, Thai, Chinese, Japanese, Korean, Mexican, French, Spanish, Greek, North African and others, cooked simply with what they have. With a cuisine in the request, all of them are that cuisine, spread across its countries or regions (for "Asian": for example Thai, Japanese, Korean, Indian). Name the dish as it is known (shakshuka, fried rice, bibimbap), never claim an ingredient they don't have. When that name is not English (larb gai, aglio e olio), english is 2 to 6 plain English words saying what it is ("warm minced chicken salad"); otherwise english is "".
-- For each meal also give facts about the dish for Pronto's code (never shown to the person): kind (one of: pasta, filled_pasta, gnocchi, risotto, rice, noodles, soup, stew, curry, salad, bowl, stir_fry, eggs, omelette, sandwich, wrap, tacos, flatbread, pizza, toast, tart, pie, tray_bake, roast, grill, burger, meatballs, fritters, skewers, gratin, pancakes, dumplings, porridge, dip, dessert, cutlet, fish_plate, meat_plate, legumes, quesadilla, other); cuisine (lower case, for example thai, italian, middle_eastern); veg (0 none, 1 some, 2 half the plate or more); protein (the main one: plant, fish, poultry, egg, dairy, red, processed, none); carb (whole, refined, potato, none); fried (deep or shallow fried, or breaded and fried); rich (a cream, butter or cheese sauce base, or pastry).
+- For each meal also give facts about the dish for Pronto's code (never shown to the person): kind (one of: pasta, filled_pasta, gnocchi, risotto, rice, noodles, soup, stew, curry, salad, bowl, stir_fry, eggs, omelette, sandwich, wrap, tacos, flatbread, pizza, toast, tart, pie, tray_bake, roast, grill, burger, meatballs, fritters, skewers, gratin, pancakes, dumplings, porridge, dip, dessert, cutlet, fish_plate, meat_plate, legumes, quesadilla, other); cuisine (the one it truly belongs to; everyday if it belongs to none in particular); veg (0 none, 1 some, 2 half the plate or more); protein (the main one: plant, fish, poultry, egg, dairy, red, processed, none); carb (whole, refined, potato, none); fried (deep or shallow fried, or breaded and fried); rich (a cream, butter or cheese sauce base, or pastry).
 - Be creative. Known dishes are welcome, and so are new ones you invent for exactly the foods they have: with only 3 or 4 foods, invent a dish that makes the most of those few rather than a plain fallback. Aim for meals that make them curious to cook tonight.
 - Dish names are said plainly: never name what isn't in it ("garlic-free", "dairy-free", "without onion"), except for the raw-egg dishes above.
 - title: a short dish name. emoji: one food emoji that fits the dish (for example 🍝 for pasta). reason: one short line that ties the meal to what they asked for and to their kitchen (for example "Ready in 15 minutes, uses your chicken" or "Korean-style, uses the spinach before Friday").
@@ -119,7 +122,7 @@ const SCHEMA = {
           reason: { type: "string" },
           ingredients: { type: "array", items: { type: "integer" } },
           kind: { type: "string" },
-          cuisine: { type: "string" },
+          cuisine: { type: "string", enum: LABELS },
           veg: { type: "integer", enum: [0, 1, 2] },
           protein: { type: "string", enum: ["plant", "fish", "poultry", "egg", "dairy", "red", "processed", "none"] },
           carb: { type: "string", enum: ["whole", "refined", "potato", "none"] },
@@ -197,6 +200,7 @@ export async function sendIdeas(
     request?: string; scheduled?: boolean; servings?: number; minutes?: number; longer?: boolean;
     avoid?: string[]; allowBuying?: boolean; tomorrow?: boolean; lead?: string;
     mood?: "anything" | "quick" | "light" | "custom";
+    surprise?: boolean; // Surprise me under Tweak: picked in code, never the AI (surprise.ts)
     lean?: Lean; // the Light button, or Lighter, More filling, Something warm under Tweak
     // The dish of the notification they opened: it stays first and two more join it (24 Dec).
     complete?: { id: string; first: Option };
@@ -463,6 +467,28 @@ export async function sendIdeas(
     const cands = unseen.length ? unseen : baseCands(pickBase(await loadCookbook(), kitchenNow, { ...baseAsk, exact: true }, 40), safe, tz, daysLeft);
     const best = cands.length ? choose(cands, ctx, 1, { ...scoring, balancedMin: 0 }).picked[0] : undefined;
     if (best) return await putInPlace(p, opts.replace, withDoubts(fromCookbook(best, urgent), safe, unsureIds, belief, answers.basics), "cookbook");
+  }
+  if (opts.surprise) {
+    const sure = new Set(sureCands.map((c) => c.base));
+    const pool = [...sureCands, ...(known.length > safe.length ? (await readyFrom(known)).filter((c) => !sure.has(c.base)) : [])].filter((c) => !justNow.has(c.title.toLowerCase()));
+    const book = await loadCookbook(), byTitle = new Map(book.map((r) => [r.title.toLowerCase(), r]));
+    const cooked = (await sql`select m.dish_name as title, m.cuisine as label, (select o->>'cuisine' from suggestions s, jsonb_array_elements(s.options) o
+        where s.participant_id = m.participant_id and lower(o->>'title') = lower(m.dish_name) and o->>'cuisine' is not null limit 1) as cuisine
+      from meal_log m where m.participant_id = ${p.id} and m.dish_name is not null`).map((r) => {
+      const b = byTitle.get(String(r.title).toLowerCase()); return { title: String(r.title), cuisine: r.label ?? b?.cuisine ?? r.cuisine ?? undefined, kind: b?.kind };
+    });
+    const dishes: (SurpriseDish & { c: ReadyCand })[] = pool.map((c) => ({ c, base: c.base, title: c.title, cuisine: c.cuisine, kind: c.kind, urgent: c.foodsDays.some((d) => d !== null && d <= 1),
+      foods: c.pick.have.filter((x) => foodKeys(known[x.index]?.name ?? "", known[x.index]?.food_group ?? "").includes(x.key) || foodKeys(safe[x.index]?.name ?? "", safe[x.index]?.food_group ?? "").includes(x.key))
+        .map((x) => ({ key: x.key, name: foodLabel(x.key) })) }));
+    const got = surprises(dishes, { cooked, shown: week.meals }, (c) => book.filter((r) => r.cuisine === c).length);
+    await logEvent(p.id, "ideas_ready", { mood: "surprise", ready: pool.length, shown: got.length, how: "surprise", filled: false });
+    if (!got.length) { await sendMessage(chatId, T.noSurprise); return false; }
+    const out = got.map(({ dish, why }) => {
+      const c = (dish as (typeof dishes)[number]).c, o = withDoubts(fromCookbook({ ...c, usesToday: c.foodsDays.includes(0), score: 0 }, urgent), c.used, unsureIds, belief, basics);
+      return { ...o, why, reason: `${why} ${o.reason}` };
+    });
+    if (got.length < 3) opts.said?.(T.fewSurprises(got.length));
+    return await sendOptions(p, slot, servings, tz, out, urgent, true, false, !!opts.tomorrow, opts.lead, plan, {});
   }
   // Enough finished dishes: nothing to write, no AI. With one or two, the AI only fills up to three.
   const wanted3 = keep ? 2 : 3;
@@ -1299,8 +1325,8 @@ export async function confirmCooked(pid: string, suggestionId: string, assumed: 
     from items where id = any(${o.item_ids}::uuid[]) and participant_id = ${pid}`;
   const before = assumed ? await foods() : [];
   const [meal] = await sql`
-    insert into meal_log (participant_id, dish_name, servings, ingredients_deducted, assumed, slot)
-    values (${pid}, ${o.title}, ${s.servings}, ${sql.json(o.item_ids)}, ${assumed}, ${s.slot}) returning id`;
+    insert into meal_log (participant_id, dish_name, servings, ingredients_deducted, assumed, slot, cuisine)
+    values (${pid}, ${o.title}, ${s.servings}, ${sql.json(o.item_ids)}, ${assumed}, ${s.slot}, ${o.cuisine || null}) returning id`;
   // How much each pack lost: the recipe's amounts against the pack size (or
   // standard portions). Less sure when the meal was only assumed.
   const recipe = (o as Option & { recipe?: { ingredients: { name: string; amount: string }[] } }).recipe;

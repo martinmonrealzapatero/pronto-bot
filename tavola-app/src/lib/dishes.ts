@@ -16,6 +16,7 @@ export type Dish = {
   n: number; title: string; emoji: string; minutes: number; note: string;
   english?: string | null; cuisine?: string | null; // "warm minced chicken salad", "thai"
   photo?: string | null; // a cookbook dish's own photo (dish-photo.ts on the server), when one matches
+  why?: string | null; // Surprise me: what makes it one
   // Its job on the ideas screen (dish-roles.ts on the server): use it up, fastest, something new.
   role?: "use" | "fast" | "new" | "long" | null; role_food?: string | null; role_days?: number | null;
   uses: { name: string; icon: string | null; group?: string }[];
