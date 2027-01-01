@@ -1,4 +1,4 @@
-"""Uploads Tavola's 483 new dish photos (dishes/<key>/{l,m,s}.jpg) to the public
+"""Uploads Tavola's 483 new dish photos (dishes/<key>/{l,m}.jpg) to the public
 "photos" bucket through the photos-admin function. Run by
 .github/workflows/dish-photos.yml on this branch only."""
 import json, os, sys, time, urllib.error, urllib.request
@@ -7,7 +7,7 @@ M = json.load(open("dishes/manifest.json"))
 done = fail = 0
 for m in M:
     k = m["key"]; d = m.get("folder", "dishes")
-    for s in "lms":
+    for s in "lm":
         data = open(f"{d}/{k}/{s}.jpg", "rb").read()
         for wait in (0, 5, 20):
             time.sleep(wait)
