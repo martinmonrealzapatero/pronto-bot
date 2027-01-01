@@ -3,7 +3,7 @@
 // (receipt → kitchen → first dishes with "Meet Pronto" → Report).
 import { ReactNode, useEffect, useState } from "react";
 import { Image, Pressable, StyleSheet, Text, View } from "react-native";
-import { font as base, web } from "./theme";
+import { font as base, radius, web } from "./theme";
 
 export const C = {
   forest: "#0F2A1D", mint: "#9FE0B8", green: "#13703F", page: "#F6F9F7", text: "#12201A", muted: "#4E5C55", faint: "#5F6C66",
@@ -82,7 +82,7 @@ export function useFirstWin(): Win {
 }
 
 const s = StyleSheet.create({
-  btn: { height: 56, borderRadius: 999, flexDirection: "row", gap: 8, alignItems: "center", justifyContent: "center", paddingHorizontal: 20 },
+  btn: { height: 56, borderRadius: radius.btn, flexDirection: "row", gap: 8, alignItems: "center", justifyContent: "center", paddingHorizontal: 20 },
   btnText: { fontFamily: base.bodyBold, fontSize: 16 },
   wash: { position: "absolute", left: 0, right: 0, top: 0, height: 320, backgroundColor: C.page },
   column: { width: "100%", maxWidth: 520, alignSelf: "center", paddingHorizontal: 20, paddingTop: 56, paddingBottom: 24, gap: 14, flex: 1 },

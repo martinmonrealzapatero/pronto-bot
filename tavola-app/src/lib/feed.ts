@@ -46,7 +46,10 @@ let assessed = true;
 let chef: string | null = null;
 let owner = false;
 // The three questions asked while the first receipt is read (28 Dec, KitchenAsks.tsx).
-export type Asks = { left: string[]; later: string | null; answers: { evenings: number[]; lunches: number[]; tools: string[]; basics: string[] } } | null;
+// rows: what the mealtimes question asks (only the meals, and the part of the week, they have at home).
+export type Part = "weekdays" | "weekends";
+export type Times = { lunch?: Partial<Record<Part, string>>; dinner?: Partial<Record<Part, string>> };
+export type Asks = { left: string[]; later: string | null; rows: { lunch: Part[]; dinner: Part[] }; answers: { evenings: number[]; lunches: number[]; tools: string[]; basics: string[]; times: Times } } | null;
 let asks: Asks = null;
 // Notifications, "Show details" (17 Dec).
 let pushDetails: boolean | null = null;

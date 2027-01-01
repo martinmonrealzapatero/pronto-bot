@@ -52,7 +52,7 @@ import { QUESTIONS, validTaste } from "../_shared/quick-taste.ts";
 import { RANDOM_EVERY_DAYS, randomFood, receiptAsks } from "../_shared/receipt-asks.ts";
 import { newCode } from "../_shared/participants.ts";
 import { cookAnswer, cookQuestion } from "../_shared/cook-ask.ts";
-import { decide, isOwnerPid, joinPilot, nameOf, newInvite, people, asksOf, saveAssessment, saveKitchen } from "../_shared/signup-app.ts";
+import { decide, isOwnerPid, joinPilot, nameOf, newInvite, people, asksOf, mealtimesDue, saveAssessment, saveKitchen } from "../_shared/signup-app.ts";
 import { beliefs, chanceOf, clearAskKeyboard, confirmGone, confirmHave, quickCheck } from "../_shared/belief.ts";
 import { checkRounds, MAX_CHECK_ROUNDS } from "../_shared/check-rounds.ts";
 import { revive } from "../_shared/history.ts";
@@ -451,7 +451,7 @@ Deno.serve(async (req) => {
           assessed: !!p?.assessed,
           chef: p?.chef_type ?? null,
           // The three questions asked while the first receipt is read (28 Dec): which are open.
-          asks: ok ? asksOf(p?.assessment, !!p?.assessed) : null,
+          asks: ok ? asksOf(p?.assessment, !!p?.assessed, p?.meal_slots) : null,
           owner,
           // The first-use tour runs once per person (saved on the account).
           tour: ok && !p?.tour_done,
@@ -971,6 +971,8 @@ Deno.serve(async (req) => {
         // never the new ones. Two at most (receipt-asks.ts).
         const [me] = await sql`select status from participants where id = ${pid}`;
         if (me?.status !== "approved") return json({ foods: [] });
+        // Mealtimes, once, in place of the other questions (Martin, 1 Jan 2027).
+        if (body.wait !== "dishes" && body.times === true && await mealtimesDue(pid)) return json({ foods: [], times: true });
         const [dates, items, asked] = await Promise.all([dateCandidates(pid), kitchen(pid),
           sql`select distinct e.props->>'id' as id from events e left join items i on i.id::text = e.props->>'id' where e.participant_id = ${pid} and e.event in ('have_asked', 'date_asked')
             and e.at > now() - make_interval(days => case when i.food_group in ('raw_meat', 'chilled_ready') then 1 else ${LEAVE_ALONE_DAYS} end)`]);
@@ -996,13 +998,17 @@ Deno.serve(async (req) => {
         }
         // Nothing left to ask about the kitchen: which of two meals they'd rather eat (Martin, 28 Dec).
         // Only the app that can show it asks for it. Every meal shown counts as asked, answered or not.
-        if (forDishes && body.pairs === true && !have.length && !date.length) {
+        // Also while a receipt is read, two at most (Martin, 1 Jan 2027: his first receipt brought no
+        // question at all). On a first receipt the kitchen questions come instead.
+        if (body.pairs === true && !have.length && !date.length) {
           const past = await sql`select props->>'a' as a, props->>'b' as b from events where participant_id = ${pid} and event = 'pair_asked'`;
           const no = await avoidedDishes(await blocklist(pid));
-          const [who] = await sql`select assessment, default_servings from participants where id = ${pid}`;
+          const [who] = await sql`select assessment, assessed_at, default_servings from participants where id = ${pid}`;
+          const saved = asksOf(who?.assessment, !!who?.assessed_at);
+          if (!forDishes && saved?.left.length && !saved.later) return json({ foods: [] });
           const tools = toolsOf(stored(who?.assessment)), people = who?.default_servings ?? 1;
           const photo = new Map((await photoBook()).map((r) => [r.id, r.photo_key]));
-          const pairs = mealPairs(await loadCookbook(), new Set(past.flatMap((r) => [String(r.a), String(r.b)])), (r) => !no.has(r.id) && !!photo.get(r.id) && canCook(r.needs, tools, people)).slice(0, body.one === true ? 1 : undefined);
+          const pairs = mealPairs(await loadCookbook(), new Set(past.flatMap((r) => [String(r.a), String(r.b)])), (r) => !no.has(r.id) && !!photo.get(r.id) && canCook(r.needs, tools, people)).slice(0, body.one === true ? 1 : forDishes ? undefined : 2);
           for (const [a, b] of pairs) await logEvent(pid, "pair_asked", { a: a.id, b: b.id });
           return json({ foods: pairs.map((two) => ({ id: two.map((r) => r.id).join("~"), name: "", group: "", icon: null, use_by: null, kind: "pair",
             meals: two.map((r) => ({ id: r.id, title: r.title, photo: photo.get(r.id) })) })) });
@@ -1481,12 +1487,12 @@ Deno.serve(async (req) => {
           await logEvent(pid, "settings_changed", { field: "cook_time" });
         }
         if (body.meals !== undefined) {
-          if (body.meals !== "dinner_only" && body.meals !== "lunch_and_dinner") return json({ error: "unknown meals" }, 400);
+          if (!["dinner_only", "lunch_only", "lunch_and_dinner"].includes(String(body.meals))) return json({ error: "unknown meals" }, 400);
           await sql`update participants set meal_slots = ${body.meals} where id = ${pid}`;
           await logEvent(pid, "settings_changed", { field: "meals" });
         }
-        const [q] = await sql`select default_servings, weekday_cook_minutes, meal_slots from participants where id = ${pid}`;
-        return json({ settings: { servings: q.default_servings, cook_minutes: q.weekday_cook_minutes, meals: q.meal_slots } });
+        const [q] = await sql`select default_servings, weekday_cook_minutes, meal_slots, assessment, assessed_at from participants where id = ${pid}`;
+        return json({ asks: asksOf(q.assessment, !!q.assessed_at, q.meal_slots), settings: { servings: q.default_servings, cook_minutes: q.weekday_cook_minutes, meals: q.meal_slots } });
       }
       case "prefs": {
         // The weekly email: auto, on (every week) or off (never starts again on its own).

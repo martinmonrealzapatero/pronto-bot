@@ -16,7 +16,7 @@ import { hasLeft, useFeed } from "../lib/feed";
 import { markBeenHere, startOver } from "../lib/reset";
 import { Avatar, T, styles, ringRound } from "../lib/ui";
 import { Tour } from "../lib/Tour";
-import { KitchenAsks } from "../lib/KitchenAsks";
+import { KitchenAsks, openMealtimes } from "../lib/KitchenAsks";
 import { FirstFoodsWatch, FirstKitchenBar, MeetPronto, Onboarding, captureInvite, useChefQuiz, useOnboarding } from "../lib/Onboarding";
 import { useFirstWin } from "../lib/first-run";
 import { noteScreen } from "../lib/back";
@@ -256,6 +256,8 @@ function ReadNote() {
 // While a receipt is read (Martin, 24 Dec): a few quick questions about the food already in
 // the kitchen, or about taste when there is nothing to ask, on the same screen as the one
 // shown while dishes load. Never holds up the receipt; nothing to ask, nothing shown.
+// Since 1 Jan 2027: once, their mealtimes instead (KitchenAsks.tsx), and with nothing to ask about the
+// kitchen, two comparisons of dishes.
 function ReceiptAsks() {
   const feed = useFeed();
   const path = usePathname();
@@ -265,7 +267,10 @@ function ReceiptAsks() {
     // Their first receipt: the three kitchen questions instead (KitchenAsks.tsx).
     if (state !== "reading" || feed.tour || (feed.asks?.left.length && !feed.asks.later)) return;
     let here = true;
-    call<{ foods: DateAsk[] }>("receipt_asks").then((r) => { if (here && r.foods?.length) setFoods(r.foods); }).catch(() => {});
+    call<{ foods: DateAsk[]; times?: boolean }>("receipt_asks", { pairs: true, times: true }).then((r) => {
+      if (!here) return;
+      if (r.times) { openMealtimes("receipt"); feed.kitchenAsks({ times_shown: true }).catch(() => {}); } else if (r.foods?.length) setFoods(r.foods);
+    }).catch(() => {});
     return () => { here = false; };
   }, [state === "reading"]);
   if (!foods) return null;

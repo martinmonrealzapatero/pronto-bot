@@ -10,7 +10,7 @@ import { useFeed } from "./feed";
 import { ChefCharacter } from "./ChefCharacter";
 import { clearDraft, readDraft, saveDraft } from "./signup-draft";
 import { currentState, needsHomeScreen, State, usePush } from "./push";
-import { web } from "./theme";
+import { radius, web } from "./theme";
 import { Btn, C, Ic, IcBox, PATH, Page, Steps, afterFirstRun, firstWin, font, setFirstWin, useFirstWin } from "./first-run";
 import { readAllergies } from "./allergy-words";
 import { closeLayer, openLayer } from "./back";
@@ -800,7 +800,7 @@ export function MeetPronto() {
           {["Can I freeze this soup?", "Is the rice still good?", "What goes well with salmon?"].map((t) => <View key={t} style={s.saying}><Text style={{ fontFamily: font.body, fontSize: 14, color: "#0B4A30" }}>“{t}”</Text></View>)}
         </View>
         <View style={{ flexDirection: "row", gap: 10 }}>
-          <Pressable accessibilityRole="button" onPress={() => setFirstWin("report", "/pronto")} style={{ flex: 1, height: 52, borderRadius: 999, borderWidth: 1.5, borderColor: "#CBD6D0", alignItems: "center", justifyContent: "center" }}><Text style={{ fontFamily: font.bodyBold, fontSize: 15, color: C.text }}>Ask him now</Text></Pressable>
+          <Pressable accessibilityRole="button" onPress={() => setFirstWin("report", "/pronto")} style={{ flex: 1, height: 52, borderRadius: radius.btn, borderWidth: 1.5, borderColor: "#CBD6D0", alignItems: "center", justifyContent: "center" }}><Text style={{ fontFamily: font.bodyBold, fontSize: 15, color: C.text }}>Ask him now</Text></Pressable>
           <Btn kind="green" label="Got it" onPress={() => setFirstWin("report", "/dishes")} style={{ flex: 1.6, height: 52, paddingHorizontal: 8 }} />
         </View>
       </View>
@@ -849,7 +849,7 @@ const s = StyleSheet.create({
   card: { backgroundColor: C.white, borderRadius: 22, padding: 18, gap: 12, shadowColor: "#0B4A30", shadowOpacity: 0.1, shadowRadius: 22, shadowOffset: { width: 0, height: 8 } },
   cardTitle: { fontFamily: font.display, fontSize: 20, color: C.text },
   divider: { height: 1, backgroundColor: "#EEF3F0" },
-  btn: { height: 56, borderRadius: 999, alignItems: "center", justifyContent: "center", paddingHorizontal: 20 },
+  btn: { height: 56, borderRadius: radius.btn, alignItems: "center", justifyContent: "center", paddingHorizontal: 20 },
   btnText: { fontFamily: font.bodyBold, fontSize: 16 },
   input: { height: 50, borderRadius: 14, borderWidth: 1.5, borderColor: "#CBD6D0", paddingHorizontal: 14, fontFamily: font.body, fontSize: 16, color: C.text, backgroundColor: C.white },
   box: { width: 22, height: 22, borderRadius: 6, borderWidth: 2, borderColor: "#B9C9BF", alignItems: "center", justifyContent: "center", backgroundColor: C.white },
@@ -870,7 +870,7 @@ const s = StyleSheet.create({
   scaleText: { fontFamily: font.body, fontSize: 14, color: C.muted },
   helpCard: { backgroundColor: C.forest, borderRadius: 20, padding: 18, gap: 8 },
   demoPill: { alignSelf: "flex-start", borderRadius: 999, borderWidth: 1.5, borderColor: "#F28C38", backgroundColor: "#FFF4EA", paddingHorizontal: 12, paddingVertical: 6 },
-  tryPill: { alignSelf: "center", flexDirection: "row", alignItems: "center", gap: 8, height: 44, paddingHorizontal: 18, borderRadius: 999, borderWidth: 1.5, borderColor: "#CBD6D0", backgroundColor: C.white },
+  tryPill: { alignSelf: "center", flexDirection: "row", alignItems: "center", gap: 8, height: 44, paddingHorizontal: 18, borderRadius: radius.btn, borderWidth: 1.5, borderColor: "#CBD6D0", backgroundColor: C.white },
   stripPic: { borderRadius: 14, borderWidth: 2, borderColor: C.white, backgroundColor: C.white, shadowColor: "#0B4A30", shadowOpacity: 0.1, shadowRadius: 8, shadowOffset: { width: 0, height: 2 } },
   soonRow: { flexDirection: "row", alignItems: "center", gap: 10, minHeight: 62, borderTopWidth: 1, borderTopColor: "#EEF3F0", paddingVertical: 6 },
   sheet: { position: "absolute", left: 0, right: 0, bottom: 0, zIndex: 60, backgroundColor: C.white, borderTopLeftRadius: 28, borderTopRightRadius: 28, paddingTop: 10, paddingHorizontal: 20, paddingBottom: 24, shadowColor: "#0B4A30", shadowOpacity: 0.18, shadowRadius: 30, shadowOffset: { width: 0, height: -10 } },
@@ -882,7 +882,7 @@ const s = StyleSheet.create({
   helpPickText: { flex: 1, fontFamily: font.bodyBold, fontSize: 15.5, color: C.white },
   helpTitle: { fontFamily: font.display, fontSize: 19, color: C.white },
   helpText: { fontFamily: font.body, fontSize: 14, lineHeight: 20, color: C.sub },
-  round: { width: 52, height: 52, borderRadius: 26, alignItems: "center", justifyContent: "center" },
+  round: { width: 52, height: 52, borderRadius: radius.btn, alignItems: "center", justifyContent: "center" },
   roundText: { fontSize: 24, color: C.text, fontFamily: font.bodyBold },
   big: { fontFamily: font.display, fontSize: 52, lineHeight: 56, color: C.text },
   option: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", minHeight: 52, borderRadius: 16, borderWidth: 1.5, paddingHorizontal: 16 },
@@ -915,6 +915,6 @@ const s = StyleSheet.create({
   segText: { fontFamily: font.bodyBold, fontSize: 15, color: C.text },
   goal: { fontFamily: font.bodyBold, fontSize: 16, color: C.text },
   posterLine: { fontFamily: font.display, fontSize: 64, lineHeight: 58, color: C.forest, letterSpacing: -1 },
-  shareBtn: { width: 56, height: 56, borderRadius: 28, borderWidth: 2, borderColor: C.forest, alignItems: "center", justifyContent: "center" },
+  shareBtn: { width: 56, height: 56, borderRadius: radius.btn, borderWidth: 2, borderColor: C.forest, alignItems: "center", justifyContent: "center" },
   waitPill: { flexDirection: "row", alignItems: "center", gap: 8, alignSelf: "flex-start", borderRadius: 999, backgroundColor: C.white, paddingHorizontal: 12, paddingVertical: 7 },
 });

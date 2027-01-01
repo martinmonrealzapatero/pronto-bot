@@ -11,9 +11,14 @@ export const lateNight = (now = new Date()) => now.getHours() < 5;
 // The next meals you cook, from your settings (Martin, 25 Nov): with lunch
 // and dinner, before 16:30 that's lunch today, tonight and lunch tomorrow;
 // from 16:30, tonight, lunch tomorrow and dinner tomorrow. Dinner only: tonight
-// and tomorrow night (from TONIGHT_UNTIL, only tomorrow night).
+// and tomorrow night (from TONIGHT_UNTIL, only tomorrow night). Lunch only (1 Jan 2027): today
+// until 16:30, and tomorrow.
 export function nextMeals(meals: string | undefined, now = new Date()): [When, string][] {
   const m = now.getHours() * 60 + now.getMinutes();
+  if (meals === "lunch_only") {
+    if (lateNight(now)) return [["lunch_today", "Lunch\ntomorrow"]];
+    return m < 16 * 60 + 30 ? [["lunch_today", "Lunch\ntoday"], ["lunch", "Lunch\ntomorrow"]] : [["lunch", "Lunch\ntomorrow"]];
+  }
   // After midnight (until 5:00) today's meals are, to the person, tomorrow's
   // (Martin, 17 Dec: "lunch today" at 00:18 felt wrong). Same meals, honest names.
   if (lateNight(now)) {

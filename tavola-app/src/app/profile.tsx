@@ -13,7 +13,7 @@ import { useFeed } from "../lib/feed";
 import { chefArt, chefInfo } from "../lib/chef-art";
 import { ChefCharacter } from "../lib/ChefCharacter";
 import { startChefQuiz } from "../lib/Onboarding";
-import { openKitchenAsks, pendingText } from "../lib/KitchenAsks";
+import { openKitchenAsks, openMealtimes, pendingText } from "../lib/KitchenAsks";
 import { closeLayer, forgetLayers, openLayer } from "../lib/back";
 import { ICONS } from "../lib/icons";
 import type { DayState, Week } from "../lib/api";
@@ -248,6 +248,8 @@ function ChefSheet({ chefKey, open, onClose }: { chefKey: string | null; open: b
   );
 }
 
+const mealsText = (m: string) => (m === "dinner_only" ? "Dinner" : m === "lunch_only" ? "Lunch" : "Lunch and dinner");
+
 export default function Profile() {
   const feed = useFeed();
   useEffect(() => { feed.refresh().catch(() => {}); }, []);
@@ -303,7 +305,7 @@ export default function Profile() {
   const signOut = () => { clearDraft(); try { localStorage.removeItem("tavola-quickstart"); } catch { /* */ } supabase.auth.signOut().catch(() => {}); };
 
   const summary: Record<Section, string> = {
-    cooking: st ? `${st.servings} ${st.servings === 1 ? "person" : "people"} · ${st.meals === "dinner_only" ? "dinner" : "lunch and dinner"}${feed.awayUntil ? " · away" : ""}` : "Servings, meals, allergies, away",
+    cooking: st ? `${st.servings} ${st.servings === 1 ? "person" : "people"} · ${mealsText(st.meals).toLowerCase()}${feed.awayUntil ? " · away" : ""}` : "Servings, meals, allergies, away",
     progress: week ? `${(week.used_eur ?? 0) >= 1 ? `€${Number(week.used_eur).toFixed(2)} saved this week · ` : ""}${meals.length} ${meals.length === 1 ? "meal" : "meals"} cooked` : "What you saved and cooked",
     notifications: `${feed.pushDetails === false ? "Details hidden" : "Ideas, reminders, fixes"}${feed.email && feed.email.mode !== "off" ? " · weekly email" : ""}`,
     help: "Improvements for Pronto · tell a friend",
@@ -333,8 +335,8 @@ export default function Profile() {
                   <Action label="+" disabled={busy || st.servings >= 8} onPress={() => save({ servings: st.servings + 1 })} hint="One person more" />
                 </View>
               </Open>
-              <Open title="Ideas for" value={st.meals === "dinner_only" ? "Dinner" : "Lunch and dinner"}>
-                <Choice options={[["Dinner", "dinner_only"], ["Lunch and dinner", "lunch_and_dinner"]]} value={st.meals} disabled={busy} onPick={(v) => save({ meals: v })} />
+              <Open title="Ideas for" value={mealsText(st.meals)}>
+                <Choice options={[["Lunch", "lunch_only"], ["Dinner", "dinner_only"], ["Lunch and dinner", "lunch_and_dinner"]]} value={st.meals} disabled={busy} onPick={(v) => save({ meals: v })} />
               </Open>
               <Open title="Weekday cooking time" value={`${st.cook_minutes} min`}>
                 <Choice options={COOK} value={st.cook_minutes} disabled={busy} onPick={(v) => save({ cook_minutes: v })} />
@@ -423,6 +425,7 @@ export default function Profile() {
           {section === "notifications" && (
             <>
               <View style={{ paddingVertical: space(3) }}><PushPrompt where="profile" /></View>
+              {!!feed.asks && <Line title="Your mealtimes" hint="So ideas come in time to cook" onPress={() => openMealtimes("plain")} />}
               <Open title="Show details" value={feed.pushDetails === false ? "Off" : "On"}>
                 <T kind="small">{feed.pushDetails === false
                   ? "Off. Your lock screen only says \"Something new from Pronto\"."

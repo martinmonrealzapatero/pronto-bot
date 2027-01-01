@@ -14,3 +14,8 @@ Deno.test("lunch and dinner: unchanged", () => {
   assertEquals(keys("lunch_and_dinner", 16, 29), ["lunch_today", "tonight", "lunch"]);
   assertEquals(keys("lunch_and_dinner", 22, 0), ["tonight", "lunch", "tomorrow"]);
 });
+Deno.test("lunch only: today until 16:30, and tomorrow", () => {
+  assertEquals(keys("lunch_only", 12, 0), ["lunch_today", "lunch"]);
+  assertEquals(keys("lunch_only", 16, 30), ["lunch"]);
+  assertEquals(nextMeals("lunch_only", at(0, 18)), [["lunch_today", "Lunch\ntomorrow"]]);
+});

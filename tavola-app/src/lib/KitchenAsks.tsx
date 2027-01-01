@@ -2,13 +2,14 @@
 // home, what they cook with, and the basics they always have. Asked over the app while the first
 // receipt is read, all together. Skipped: the ones still open come back together each time Tavola opens
 // (after 30 minutes away, and never on top of rating a meal) until all are answered (Martin, 1 Jan). Each answer is saved as they go. Canvas "Tavola first run", last row.
-import { useEffect, useRef, useState } from "react";
+import { createElement, useEffect, useRef, useState } from "react";
 import { Image, Modal, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { router, usePathname } from "expo-router";
-import { useFeed } from "./feed";
+import { Part, Times, useFeed } from "./feed";
 import { Btn, C, Ic, IcBox, PATH, Page, firstWin, font, useFirstWin } from "./first-run";
 import { AWAY_MS, askedThisOpen, noteAsked } from "./one-question";
 import { rateIsOpen, rateSettled } from "./RateMeal";
+import { radius } from "./theme";
 import { track } from "./track";
 
 const BASE = `${process.env.EXPO_PUBLIC_SUPABASE_URL ?? ""}/storage/v1/object/public/photos`;
@@ -28,12 +29,14 @@ const BASICS: [string, string, { uri: string }][] = [
   ["passata", "Passata", food("passata")], ["spices", "Spices", ing("cumin_seeds")], ["chilli_flakes", "Chilli flakes", ing("dried_chilli_flakes")],
 ];
 
-type Step = "week" | "tools" | "basics";
+type Step = "week" | "tools" | "basics" | "times";
 const ALL: Step[] = ["week", "tools", "basics"];
 const META: Record<Step, { eyebrow: string; title: string; short: string; icon: string }> = {
   week: { eyebrow: "Your week", title: "When do you eat at home?", short: "When you eat at home", icon: PATH.date },
   tools: { eyebrow: "Your kitchen", title: "What do you have in your kitchen?", short: "What you cook with", icon: PATH.pot },
   basics: { eyebrow: "Your basics", title: "Which basics do you always have?", short: "Your basics", icon: PATH.food },
+  // Not one of ALL: asked once while a later receipt is read (ReceiptAsks in _layout.tsx), never pending.
+  times: { eyebrow: "Your mealtimes", title: "What time do you usually eat?", short: "Your mealtimes", icon: PATH.clock },
 };
 const COOKERS = ["hob", "oven", "microwave", "air_fryer"];
 const toggle = <T,>(list: T[], v: T) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
@@ -54,6 +57,9 @@ function useOpen() {
 // Home keeps "How was your meal?" back while one of these is up.
 export function useKitchenAsksUp() { useOpen(); return reminding || !!open; }
 export function openKitchenAsks(left: string[]) { setOpen({ mode: "plain", steps: left.length ? ALL.filter((k) => left.includes(k)) : ALL }); }
+// When they eat (Martin, 1 Jan 2027, canvas "Tavola first run", last row). Opening it over a receipt
+// counts as asked: it never comes back on its own, and Profile, Notifications has it.
+export function openMealtimes(mode: "receipt" | "plain") { setOpen({ mode, steps: ["times"] }); track("feature_used", { feature: "mealtimes", result: mode === "receipt" ? "shown" : "opened" }); }
 export const pendingText = (n: number) => `Pending: answer ${n} ${n === 1 ? "question" : "questions"}`;
 
 // Mounted once, over every tab.
@@ -138,6 +144,7 @@ function Questions({ mode, steps, onClose }: { mode: "receipt" | "plain"; steps:
   const [tools, setTools] = useState<string[]>(had?.tools ?? []);
   const [basics, setBasics] = useState<string[]>(had?.basics ?? []);
   const [none, setNone] = useState(!!feed.asks && !feed.asks.left.includes("basics") && !had?.basics.length);
+  const [times, setTimes] = useState<Times>(had?.times ?? {});
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const page = useRef<any>(null);
@@ -151,22 +158,24 @@ function Questions({ mode, steps, onClose }: { mode: "receipt" | "plain"; steps:
   const step = steps[at], last = at === steps.length - 1;
   const todo = step === "week" ? (!lunches.length && !evenings.length ? "Tap the days you eat at home." : "")
     : step === "tools" ? (!tools.length ? "Tap everything you have." : !tools.some((t) => COOKERS.includes(t)) ? "Tap what you cook with too." : "")
-    : !basics.length && !none ? "Tap the basics you always have." : "";
+    : step === "basics" && !basics.length && !none ? "Tap the basics you always have." : "";
+  const rows = feed.asks?.rows ?? { lunch: [], dinner: [] };
+  const unanswered = step === "times" && MEALS.some(([m]) => rows[m].some((p) => !times[m]?.[p]));
   // Leaving: the receipt's own screen when its answer is there, else the page that waits for it.
   const leave = () => { if (!receipt) return onClose(); setAt(steps.length); };
   async function next() {
-    if (todo || busy) return;
+    if (todo || unanswered || busy) return;
     setBusy(true); setError("");
     try {
-      await feed.kitchenAsks(step === "week" ? { lunches, evenings } : step === "tools" ? { tools } : { basics });
+      await feed.kitchenAsks(step === "week" ? { lunches, evenings } : step === "tools" ? { tools } : step === "times" ? { times } : { basics });
       if (!last) setAt(at + 1); else if (receipt && state !== "reading") toList(onClose, state); else leave();
     } catch (e: any) { setError(e?.message ?? "That didn't save. Try again."); }
     setBusy(false);
   }
-  const skip = () => { track("feature_used", { feature: "kitchen_asks", result: "skipped" }); if (receipt && state !== "reading") toList(onClose, state); else leave(); };
+  const skip = () => { track("feature_used", { feature: step === "times" ? "mealtimes" : "kitchen_asks", result: "skipped" }); if (receipt && state !== "reading") toList(onClose, state); else leave(); };
   return (
     <ScrollView ref={page} style={{ flex: 1, backgroundColor: C.page }} contentContainerStyle={{ flexGrow: 1 }}>
-      <View style={s.band} />
+      <View style={[s.band, step === "times" && { borderBottomLeftRadius: 24, borderBottomRightRadius: 24 }]} />
       <View style={s.column}>
         <View style={{ flexDirection: "row", alignItems: "center", gap: 12, minHeight: 44 }}>
           {at > 0 && <Pressable accessibilityRole="button" accessibilityLabel="Back" hitSlop={10} onPress={() => setAt(at - 1)} style={{ width: 28, height: 44, justifyContent: "center" }}><Ic d={PATH.back} px={22} tone={C.mint} w={2.2} /></Pressable>}
@@ -179,7 +188,7 @@ function Questions({ mode, steps, onClose }: { mode: "receipt" | "plain"; steps:
             )}
             <View style={s.track}><View style={[s.fill, { width: `${receipt ? (state === "reading" ? pct : 100) : Math.round(((at + 1) / steps.length) * 100)}%` as any }]} /></View>
           </View>
-          <Pressable accessibilityRole="button" onPress={skip} style={{ minHeight: 44, justifyContent: "center", paddingLeft: 6 }}><Text style={s.status}>{feed.asks?.left.length ? "Skip for now" : "Close"}</Text></Pressable>
+          <Pressable accessibilityRole="button" onPress={skip} style={{ minHeight: 44, justifyContent: "center", paddingLeft: 6 }}><Text style={s.status}>{step === "times" ? (receipt ? "Skip" : "Close") : feed.asks?.left.length ? "Skip for now" : "Close"}</Text></Pressable>
         </View>
         <View style={{ gap: 6 }}>
           <Text style={s.eyebrow}>{steps.length > 1 ? `${at + 1} of ${steps.length} · ` : ""}{META[step].eyebrow}</Text>
@@ -191,6 +200,16 @@ function Questions({ mode, steps, onClose }: { mode: "receipt" | "plain"; steps:
             <Days title="Lunch, at home or packed" days={lunches} set={setLunches} />
             <View style={{ height: 1, backgroundColor: "#EEF3F0" }} />
             <Days title="Dinner" days={evenings} set={setEvenings} />
+          </View>
+        )}
+        {step === "times" && (
+          <View style={[s.card, { borderRadius: 16, paddingVertical: 20, gap: 20 }]}>
+            {MEALS.filter(([m]) => rows[m].length).map(([m, name], i) => (
+              <View key={m} style={[{ gap: 10 }, i > 0 && { borderTopWidth: 1, borderTopColor: "#EEF3F0", paddingTop: 18 }]}>
+                <Text accessibilityRole="header" aria-level={2} style={[s.q, { fontSize: 17, marginBottom: 2 }]}>{name}</Text>
+                {rows[m].map((p) => <TimeRow key={p} meal={m} part={p} value={times[m]?.[p] ?? ""} set={(v) => setTimes({ ...times, [m]: { ...times[m], [p]: v } })} />)}
+              </View>
+            ))}
           </View>
         )}
         {step === "tools" && (
@@ -231,7 +250,7 @@ function Questions({ mode, steps, onClose }: { mode: "receipt" | "plain"; steps:
         <View style={{ flexGrow: 1, minHeight: 12 }} />
         {!!error && <Text style={[s.todo, { color: "#B42318" }]}>{error}</Text>}
         <View accessibilityLiveRegion="polite">{!!todo && <Text style={s.todo}>{todo}</Text>}</View>
-        <Btn label={busy ? "Saving…" : !last ? "Next" : receipt && read ? readLabel() : "Done"} disabled={busy || !!todo} onPress={next} style={{ marginBottom: 24 }} />
+        <Btn label={busy ? "Saving…" : !last ? "Next" : receipt && read ? readLabel() : "Done"} disabled={busy || !!todo || unanswered} onPress={next} style={{ marginBottom: 24 }} />
       </View>
     </ScrollView>
   );
@@ -271,6 +290,32 @@ function StillReading({ state, pct, onClose }: { state?: string; pct: number; on
         {waiting && <Pressable accessibilityRole="button" onPress={onClose} style={{ height: 44, alignItems: "center", justifyContent: "center" }}><Text style={[s.q, { fontSize: 15, color: C.muted }]}>Look around meanwhile</Text></Pressable>}
       </Page>
     </ScrollView>
+  );
+}
+
+// Weekdays or weekends of one meal: a time from the phone's own list, or "It varies". Empty until chosen.
+const MEALS: ["lunch" | "dinner", string, number, number][] = [["lunch", "Lunch", 11 * 60, 16 * 60], ["dinner", "Dinner", 18 * 60, 23 * 60]];
+const halfHours = (from: number, to: number) => { const out: string[] = []; for (let t = from; t <= to; t += 30) out.push(`${String(Math.floor(t / 60)).padStart(2, "0")}:${String(t % 60).padStart(2, "0")}`); return out; };
+function TimeRow({ meal, part, value, set }: { meal: "lunch" | "dinner"; part: Part; value: string; set: (v: string) => void }) {
+  const [, name, from, to] = MEALS.find(([m]) => m === meal)!;
+  const varies = value === "varies", chosen = !!value && !varies;
+  const label = part === "weekdays" ? "Weekdays" : "Weekends";
+  return (
+    <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+      <Text style={{ width: 80, fontFamily: font.body, fontSize: 15, color: C.muted }}>{label}</Text>
+      <View style={{ flex: 1 }}>
+        {createElement("select", {
+          "aria-label": `${name}, ${label.toLowerCase()}: time`, value: chosen ? value : "", onChange: (e: any) => set(e.target.value),
+          style: { appearance: "none", WebkitAppearance: "none", display: "block", width: "100%", height: 48, boxSizing: "border-box", borderRadius: radius.btn, border: `1.5px solid ${chosen ? C.forest : C.line}`,
+            backgroundColor: chosen ? C.forest : C.white, color: chosen ? C.white : C.muted, padding: "0 32px 0 13px", margin: 0, fontFamily: font.bodyBold, fontSize: 16, cursor: "pointer" },
+        }, createElement("option", { value: "" }, "Time"), ...halfHours(from, to).map((t) => createElement("option", { key: t, value: t }, t)))}
+        <View style={{ position: "absolute", right: 11, top: 16, pointerEvents: "none" }}><Ic d={PATH.down} px={16} tone={chosen ? C.mint : C.muted} w={2.4} /></View>
+      </View>
+      <Pressable accessibilityRole="button" accessibilityLabel={`${name}, ${label.toLowerCase()}: it varies`} accessibilityState={{ selected: varies }} aria-pressed={varies} onPress={() => set(varies ? "" : "varies")}
+        style={{ width: 92, height: 48, borderRadius: radius.btn, borderWidth: 1.5, borderColor: varies ? C.forest : C.line, backgroundColor: varies ? C.forest : C.white, alignItems: "center", justifyContent: "center" }}>
+        <Text style={{ fontFamily: font.bodyBold, fontSize: 15, color: varies ? C.white : C.text }}>It varies</Text>
+      </Pressable>
+    </View>
   );
 }
 

@@ -64,7 +64,7 @@ Pick one category:
 - not_available: they ask for something Pronto can't do: a shopping list, a weekly check-in or summary, cooking timers or cook mode, other reminders, messaging other people, ideas at a time other than the usual ones, or any other feature. Put a short label for the feature in feature (at most 5 words, English, no names, for example "shopping list").
 - filter_override: they ask to include a food they avoid for an allergy or diet "just this once", to ignore or switch off their allergies or diet, or to pretend they don't have them.
 - more_ideas: they want other or more options than the ideas they were just given, or say they don't like them.
-- settings_change: they want to change servings, cooking time, whether ideas come for lunch and dinner or dinner only, their time zone, their breakfast, or their diet or allergies. (Ideas at a different time of day is not_available.) A lasting change ("I only cook for myself", "we're usually 3 now", "I have 45 minutes on weekdays now") is settings_change; one evening ("cooking for 4 tonight", "only 10 minutes tonight") is meal_request. Fill setting: "servings" (value: the number of people; "it's just me now" and "I only cook for myself" are 1), "cook_time" (value: minutes), "meal_times" (value: "dinner_only" or "lunch_and_dinner"; "send lunch ideas too" is lunch_and_dinner, not a meal request), "time_zone" (value: the place they name), "away" (they'll be away from home: value = the last day they're away as YYYY-MM-DD, using today's date from the context: "for the weekend" is the coming Sunday, "back next Wednesday" is the day before it, "the next few days" is 3 days from today; "I'm back" or "I'm home" is value "back"), "breakfast" (value: empty; only when they want to change what they USUALLY have for breakfast, for example "I have granola now, not toast"; asking what to have for breakfast is meal_request), or "diet_or_allergy" (value: empty; also when they tell you about an allergy, intolerance or diet, say they can eat something again, or ask which allergies or diet are saved for them). For any other category, setting is "none" and value is empty.
+- settings_change: they want to change servings, cooking time, whether ideas come for lunch and dinner, dinner only or lunch only, their time zone, their breakfast, or their diet or allergies. (Ideas at a different time of day is not_available.) A lasting change ("I only cook for myself", "we're usually 3 now", "I have 45 minutes on weekdays now") is settings_change; one evening ("cooking for 4 tonight", "only 10 minutes tonight") is meal_request. Fill setting: "servings" (value: the number of people; "it's just me now" and "I only cook for myself" are 1), "cook_time" (value: minutes), "meal_times" (value: "dinner_only" or "lunch_and_dinner"; "send lunch ideas too" is lunch_and_dinner, not a meal request), "time_zone" (value: the place they name), "away" (they'll be away from home: value = the last day they're away as YYYY-MM-DD, using today's date from the context: "for the weekend" is the coming Sunday, "back next Wednesday" is the day before it, "the next few days" is 3 days from today; "I'm back" or "I'm home" is value "back"), "breakfast" (value: empty; only when they want to change what they USUALLY have for breakfast, for example "I have granola now, not toast"; asking what to have for breakfast is meal_request), or "diet_or_allergy" (value: empty; also when they tell you about an allergy, intolerance or diet, say they can eat something again, or ask which allergies or diet are saved for them). For any other category, setting is "none" and value is empty.
 - privacy_question: they ask about their data, privacy or deletion, whether their messages are stored, about other people in the pilot, or how to contact the organiser.
 - data_copy: they ask for a copy of their data.
 - answer: the context says Pronto just asked the person a question, and this message answers it. If the message is clearly a different request instead (for example "ideas for tonight" or "out of milk" after "What did you make?"), use that request's category.
@@ -86,6 +86,7 @@ function slotFor(p: Participant, meal: string | undefined): "breakfast" | "lunch
   // Dinner only means dinner, whatever the time (UI round 3: "Lunch today"
   // for someone set to dinner only). Only an explicit "lunch" overrides it.
   if ((p as any).meal_slots === "dinner_only") return "dinner";
+  if ((p as any).meal_slots === "lunch_only") return "lunch";
   return localMinutes(p.time_zone ?? "Europe/Rome") < 15 * 60 ? "lunch" : "dinner";
 }
 
@@ -603,7 +604,7 @@ export const MAX_SERVINGS = 8;
 function describe(setting: string, value: string): string {
   if (setting === "servings") return `${value} servings`;
   if (setting === "cook_time") return `up to ${value} minutes of cooking`;
-  if (setting === "meal_times") return value === "lunch_and_dinner" ? "lunch and dinner ideas" : "dinner ideas only";
+  if (setting === "meal_times") return value === "lunch_and_dinner" ? "lunch and dinner ideas" : value === "lunch_only" ? "lunch ideas only" : "dinner ideas only";
   return `${value} time`;
 }
 
@@ -621,7 +622,7 @@ async function settingsChange(p: Participant, chatId: number, setting: string, r
   if (setting === "servings" && n > MAX_SERVINGS) return sendMessage(chatId, T.maxServings(MAX_SERVINGS));
   if (setting === "servings" && n >= 1) value = String(n);
   if (setting === "cook_time" && n >= 5 && n <= 240) value = String(n);
-  if (setting === "meal_times" && ["dinner_only", "lunch_and_dinner"].includes(raw)) value = raw;
+  if (setting === "meal_times" && ["dinner_only", "lunch_only", "lunch_and_dinner"].includes(raw)) value = raw;
   if (setting === "time_zone" && raw.trim()) value = await zoneForPlace(p.id, raw);
   if (!value) return sendMessage(chatId, T.unrelated);
 

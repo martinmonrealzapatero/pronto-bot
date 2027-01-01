@@ -5,6 +5,7 @@
 // Invites: the first person to use one joins straight away; anyone later with
 // the same link signs up normally and waits for Martin (Martin, 23 Dec: so a
 // forwarded link still works, but he approves the friends).
+import { cleanTimes, mergeTimes, type Rows, rowsOf, slotsFor, type Times } from "./mealtimes.ts";
 import { stored } from "./stored.ts";
 import { sql } from "./db.ts";
 import { decrypt, encrypt } from "./crypto.ts";
@@ -144,7 +145,7 @@ export async function saveAssessment(pid: string, b: Record<string, any>): Promi
   // Since 28 Dec the days, the kitchen tools and the basics are asked while the first receipt is
   // read (saveKitchen). A phone that still has the older questions open sends them here.
   const before = stored(p.assessment) ?? {};
-  const kept = Object.fromEntries(["evenings", "lunches", "lunch", "tools", "basics", "later"].filter((k) => k in before).map((k) => [k, before[k]]));
+  const kept = Object.fromEntries(["evenings", "lunches", "lunch", "tools", "basics", "later", "times", "times_shown"].filter((k) => k in before).map((k) => [k, before[k]]));
   const sentWeek = Array.isArray(b.evenings) || Array.isArray(b.lunches);
   const cuisines = pick(b.cuisines, CUISINES);
   const diet = DIETS.includes(b.diet) ? b.diet : "everything";
@@ -162,7 +163,7 @@ export async function saveAssessment(pid: string, b: Record<string, any>): Promi
   };
   const tz = typeof b.tz === "string" && zoneOk(b.tz) ? b.tz : (p.time_zone ?? "Europe/Rome");
   await sql`update participants set default_servings = ${Math.min(5, people)}, weekday_cook_minutes = ${minutes},
-    meal_slots = ${!sentWeek ? p.meal_slots ?? "dinner_only" : lunch === "out" ? "dinner_only" : "lunch_and_dinner"}, time_zone = ${tz},
+    meal_slots = ${!sentWeek ? p.meal_slots ?? "dinner_only" : lunch === "out" ? "dinner_only" : lunches.length && Array.isArray(b.evenings) ? slotsFor(lunches, evenings) : "lunch_and_dinner"}, time_zone = ${tz},
     assessment = ${sql.json(assessment as any)}, assessed_at = now(), chef_type = ${chef.key} where id = ${pid}`;
   // Breakfast isn't asked any more: an empty habit, so setup doesn't ask it in the chat.
   await sql`insert into habits (participant_id, breakfast_items) values (${pid}, ${[]}) on conflict do nothing`;
@@ -183,15 +184,27 @@ export async function saveAssessment(pid: string, b: Record<string, any>): Promi
 // Three questions while the first receipt is read (Martin, 28 Dec: the sign-up was too long): the
 // days they eat at home, what they cook with, the basics they always have. A question counts as
 // answered once its key is saved, also when the answer is "none".
-export type KitchenAsks = { left: string[]; later: string | null; answers: { evenings: number[]; lunches: number[]; tools: string[]; basics: string[] } };
-export function asksOf(saved: unknown, assessed: boolean): KitchenAsks | null {
+// rows and times: the mealtimes question (mealtimes.ts), asked once while a later receipt is read and never
+// "left": skipping it keeps the usual notification times.
+export type KitchenAsks = { left: string[]; later: string | null; rows: Rows; answers: { evenings: number[]; lunches: number[]; tools: string[]; basics: string[]; times: Times } };
+export function asksOf(saved: unknown, assessed: boolean, slots?: string | null): KitchenAsks | null {
   if (!assessed) return null;
   const a = (stored(saved) ?? {}) as Record<string, any>;
   return {
     left: [...("evenings" in a || "lunches" in a ? [] : ["week"]), ...("tools" in a ? [] : ["tools"]), ...("basics" in a ? [] : ["basics"])],
     later: typeof a.later === "string" ? a.later : null,
-    answers: { evenings: a.evenings ?? [], lunches: a.lunches ?? [], tools: a.tools ?? [], basics: a.basics ?? [] },
+    rows: rowsOf(slots ?? "dinner_only", a),
+    answers: { evenings: a.evenings ?? [], lunches: a.lunches ?? [], tools: a.tools ?? [], basics: a.basics ?? [], times: cleanTimes(a.times) },
   };
+}
+// Mealtimes: due while a receipt is read, once, from the second receipt on, when they have said
+// which meals they eat at home. An example kitchen or a receipt Pronto couldn't read isn't a first one.
+export async function mealtimesDue(pid: string): Promise<boolean> {
+  const [p] = await sql`select assessment, assessed_at, meal_slots,
+    exists (select 1 from receipts where participant_id = ${pid} and status in ('read', 'tentative', 'confirmed') and model_used is distinct from 'example') as again
+    from participants where id = ${pid}`;
+  const a = (stored(p?.assessment) ?? {}) as Record<string, any>;
+  return !!p?.assessed_at && p.again && ("evenings" in a || "lunches" in a) && !a.times && !a.times_shown;
 }
 // Any of the three answers, and where the reminder stands: "shown" (the questions were opened, so
 // the ones still open come back on the next visit) or "reminded" (they did once; they keep coming back,
@@ -203,19 +216,24 @@ export async function saveKitchen(pid: string, b: Record<string, any>): Promise<
   const days = (v: unknown) => (Array.isArray(v) ? [...new Set(v.map(Number).filter((d) => Number.isInteger(d) && d >= 0 && d <= 6))].sort() : []);
   let meals = p.meal_slots;
   if (Array.isArray(b.evenings) && Array.isArray(b.lunches)) {
-    const had = (a.lunches ?? []).length > 0, first = !("lunches" in a);
+    const was = slotsFor(a.lunches ?? [], a.evenings ?? []), first = !("lunches" in a);
     a.evenings = days(b.evenings); a.lunches = days(b.lunches); a.lunch = a.lunches.length ? "home" : "out";
-    // Only when lunch at home starts or stops: a choice made in Profile stays otherwise.
-    if (a.lunches.length > 0 !== had || first) meals = a.lunches.length ? "lunch_and_dinner" : "dinner_only";
+    // Only when lunch or dinner at home starts or stops: a choice made in Profile stays otherwise.
+    const now = slotsFor(a.lunches, a.evenings);
+    if (now !== was || first) meals = now;
   }
   if (Array.isArray(b.tools)) a.tools = pick(b.tools, TOOLS);
   if (Array.isArray(b.basics)) a.basics = pick(b.basics, BASICS);
   if (b.later === "shown" && a.later !== "reminded") a.later = "shown";
   if (b.later === "reminded") a.later = "reminded";
+  if (b.times_shown === true) a.times_shown = true;
+  const times = cleanTimes(b.times), timed = Object.keys(times).length > 0;
+  if (timed) a.times = mergeTimes(a.times, times);
   await sql`update participants set assessment = ${sql.json(a as any)}, meal_slots = ${meals} where id = ${pid}`;
-  const said = ["evenings", "tools", "basics"].filter((k) => Array.isArray(b[k]));
-  if (said.length) await logEvent(pid, "kitchen_answers", { which: said.join(","), left: asksOf(a, true)!.left.length });
-  return asksOf(a, true)!;
+  const said = [...["evenings", "tools", "basics"].filter((k) => Array.isArray(b[k])), ...(timed ? ["times"] : [])];
+  const out = asksOf(a, true, meals)!;
+  if (said.length) await logEvent(pid, "kitchen_answers", { which: said.join(","), left: out.left.length });
+  return out;
 }
 
 // For the dish brief: the cuisine groups they love and where they're from

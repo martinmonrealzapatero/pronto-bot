@@ -5,6 +5,8 @@
 // - Codes unused after 7 days: the participant row is deleted.
 // - Receipt photo references are deleted after 48 hours; a failed reading is retried once.
 // - Technical rows are purged.
+import { sendFrom, USUAL, weekday } from "../_shared/mealtimes.ts";
+import { stored } from "../_shared/stored.ts";
 import { toldAbout } from "../_shared/cook-ask.ts";
 import { appCleanup, processAuthDeletions } from "../_shared/app-channel.ts";
 import { sql } from "../_shared/db.ts";
@@ -169,8 +171,9 @@ export async function runJobs(only: string | null = null) {
         and (${only}::uuid is null or participant_id = ${only})`;
     for (const u of unanswered) await each("keep one copy", () => keepOneCopy(u.id));
 
-    // Daily meal ideas: dinner from 18:30 (moved from 17:30 by Martin, 2 November), lunch from 11:30 (if chosen), in
-    // each person's time zone, once per meal per day, never in quiet hours.
+    // Daily meal ideas, in each person's time zone, once per meal per day, never in quiet hours. Since
+    // 1 Jan 2027 only on the days they have that meal at home, in time to cook it for when they eat
+    // (mealtimes.ts). Without a time: dinner from 18:30 (Martin, 2 November) and lunch from 11:30.
     const people: any[] = await sql`
       select * from participants
       where status = 'approved' and meal_slots is not null and time_zone is not null
@@ -187,28 +190,32 @@ export async function runJobs(only: string | null = null) {
         continue;
       }
       const slots: ("lunch" | "dinner")[] = [];
-      if (now >= 18 * 60 + 30 && now < 19 * 60 + 30) slots.push("dinner");
-      if (p.meal_slots === "lunch_and_dinner" && now >= 11 * 60 + 30 && now < 12 * 60 + 30) slots.push("lunch");
+      for (const meal of ["dinner", "lunch"] as const) {
+        const from = sendFrom(meal, weekday(localToday), p.meal_slots, stored(p.assessment), p.weekday_cook_minutes);
+        if (from !== null && now >= from && now < from + 60) slots.push(meal);
+      }
+      // What goes out in the evening whether or not they have dinner at home today.
+      const evening = now >= USUAL.dinner && now < USUAL.dinner + 60;
 
       // Someone who hasn't tapped or written for days (quiet.ts): asked once,
       // at the evening send time, then left in peace until they come back.
       // No ideas, warnings or questions, and no AI calls, in the meantime.
       const quiet = (await each("quiet state", () => quietState(p))) ?? "active";
       if (quiet !== "active") {
-        if (quiet === "ask" && slots.includes("dinner") && !inQuietHours(p.time_zone)) {
+        if (quiet === "ask" && evening && !inQuietHours(p.time_zone)) {
           if (await each("silence check", () => sendSilenceCheck(p).then(() => true))) done.silenceChecks++;
         }
         await each("daily decay", () => dailyDecay(p.id, p.time_zone));
         continue;
       }
-      // Sunday evening: the week's summary, in the feed just before the ideas.
-      if (slots.includes("dinner") && !inQuietHours(p.time_zone)) {
+      // Sunday evening: the week's summary.
+      if (evening && !inQuietHours(p.time_zone)) {
         if (await each("weekly summary", () => weeklySummary(p))) done.weekliesSent++;
       }
       // Nothing on the list to cook from: say so once instead of going silent,
       // and skip the ideas (and their AI call) for today.
-      if (slots.length && !(await each("food check", () => hasFoodToCook(p.id, p.time_zone)).then((x) => x ?? true))) {
-        if (slots.includes("dinner") && !inQuietHours(p.time_zone)) {
+      if ((slots.length || evening) && !(await each("food check", () => hasFoodToCook(p.id, p.time_zone)).then((x) => x ?? true))) {
+        if (evening && !inQuietHours(p.time_zone)) {
           if (await each("empty list", () => emptyListNudge(p))) done.emptyListNudges++;
         }
         slots.length = 0;
