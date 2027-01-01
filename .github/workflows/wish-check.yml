@@ -1,0 +1,19 @@
+name: Typed words check (real small model)
+# Paid, about 10 to 20 cents, on the Tavola test key (Martin asked for it on 1 Jan 2027). Runs only when the branch
+# check/wish-run is pushed. Invented sentences only; the result is in the run's log and the key is never printed.
+on:
+  push:
+    branches: [check/wish-run]
+permissions:
+  contents: read
+concurrency: wish-check
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: denoland/setup-deno@v2
+      - name: Ask the real small model
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: deno run --no-check --allow-net=api.anthropic.com --allow-env --allow-read --import-map=tools/fixrun/shim/map.json tools/recipes/wish-real.ts

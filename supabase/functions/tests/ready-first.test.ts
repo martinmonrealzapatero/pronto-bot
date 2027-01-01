@@ -1,16 +1,30 @@
 // Finished dishes first, and the night run (Martin, 30 Dec 2026).
 import { assertEquals } from "jsr:@std/assert@1.0.13";
-import { fitsWish, usable, type Wish } from "../_shared/wish.ts";
+import { atHome, cantWords, fitsWish, readAs, usable, type Wish } from "../_shared/wish.ts";
+import { isBlocked } from "../_shared/safety.ts";
 import { freePhotos, ideaOk, keepDish, readIdea, roomFor, sameFoods, toWrite } from "../_shared/night.ts";
 
-const none: Wish = { cuisines: [], kinds: [], moods: [], foods: [], without: [], max_minutes: 0, name: "", all: true };
+const none: Wish = { cuisines: [], kinds: [], moods: [], foods: [], without: [], max_minutes: 0, name: "", fit: "all", home: false, cant: [], cant_unclear: false, need: "none" };
 const dish = (x: Record<string, unknown> = {}) => ({ id: "a", title: "Chicken and pepper curry", cuisine: "indian", kind: "curry", minutes: 25, moods: ["warm", "spicy"], foods: ["chicken_breast", "bell_pepper", "rice"], extras: ["coconut milk"], allergens: [], steps: [], ...x }) as any;
 
 Deno.test("a typed request becomes filters; what they can't hold goes to the main model", () => {
-  assertEquals(usable({ ...none, all: false, foods: ["chicken"] }), false);
+  assertEquals(usable({ ...none, fit: "no", foods: ["chicken"] }), false);
   assertEquals(usable(none), false);
   assertEquals(usable({ ...none, kinds: ["curry"] }), true);
   assertEquals(usable(null), false);
+});
+Deno.test("a guest's allergy, in any words, becomes words the ingredient filter takes out", () => {
+  const out = (cant: string[], food: string) => isBlocked(food, cantWords(cant));
+  assertEquals([out(["nuts"], "walnuts"), out(["dairy"], "parmesan"), out(["shellfish"], "prawns"), out(["pork"], "cooked ham"), out(["alcohol"], "white wine"), out(["vegan"], "eggs"), out(["kiwi"], "kiwi")], Array(7).fill(true));
+  assertEquals([out(["nuts"], "rice"), out(["pork"], "chicken breast"), out(["alcohol"], "potatoes"), out([], "walnuts")], Array(4).fill(false));
+  assertEquals(usable({ ...none, cant: ["nuts"] }), true);
+});
+Deno.test("like my grandmother's: their own country, read in code; a vague sentence says how it was taken", () => {
+  const w = atHome({ ...none, home: true, fit: "guess" }, "Spain");
+  assertEquals([w.cuisines, readAs(w, (c) => c)], [["spanish"], "spanish"]);
+  assertEquals(atHome({ ...none, home: true, fit: "guess" }, null).fit, "no");
+  assertEquals(readAs({ ...none, cuisines: ["spanish"] }, (c) => c), "");
+  assertEquals(usable({ ...none, need: "gentle" }), true);
 });
 Deno.test("filters: foods, foods refused, time, kind, mood, name", () => {
   assertEquals(fitsWish(dish(), { ...none, foods: ["chicken", "peppers"] }), true);

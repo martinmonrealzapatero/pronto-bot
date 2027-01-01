@@ -46,7 +46,7 @@ import { mealPairs, withPick } from "../_shared/meal-pairs.ts";
 import { avoidedDishes, avoidedNow, latestSuggestionToday, loadCookbook, minutesAsked, pendingNudge, sendIdeas, servingsAsked, stillHave, tastesOf, ideasTap, recipeNotSent, sendRecipe, writeRecipe } from "../_shared/meals.ts";
 import { quickMinutes } from "../_shared/scoring.ts";
 import { T } from "../_shared/texts.ts";
-import { needOf, needsCare } from "../_shared/feeling.ts";
+import { needsCare } from "../_shared/feeling.ts";
 import { exportData } from "../_shared/owner.ts";
 import { QUESTIONS, validTaste } from "../_shared/quick-taste.ts";
 import { RANDOM_EVERY_DAYS, randomFood, receiptAsks } from "../_shared/receipt-asks.ts";
@@ -710,6 +710,7 @@ Deno.serve(async (req) => {
           const onScreen = more ? await sql`select options from suggestions where id = ${await latestSuggestionToday(pid, tz)}`.catch(() => []) : [];
           const avoid = ((onScreen[0]?.options ?? []) as any[]).map((o) => String(o.title ?? "")).filter(Boolean);
           if (typed && ownWords && !more) await ownFoodsNow(pid, ownWords);
+          let stopped = "";
           const out = await inAppRequest(() => sendIdeas(p as any, when === "lunch" || when === "lunch_today" ? "lunch" : "dinner", {
             ...(request ? { request } : {}),
             // Quick is relative to their usual time (Martin, 2 Dec): scoring.ts quickMinutes.
@@ -718,6 +719,8 @@ Deno.serve(async (req) => {
             mood: mood === "any" ? "anything" : mood as "quick" | "light" | "custom",
             // Not enough dishes that fast: said above them, with the real times.
             said: (line) => { quickNote = line; },
+            // No dishes but one line: the doctor message, or "which food should stay out?".
+            stop: (line) => { stopped = line; },
             ...(avoid.length ? { avoid } : {}),
             // "We're 4 tonight" in their own words (Martin, 26 Dec): for these dishes only.
             ...(typed && servingsAsked(ownWords, p?.default_servings ?? 1) ? { servings: servingsAsked(ownWords, p?.default_servings ?? 1) } : {}),
@@ -726,6 +729,7 @@ Deno.serve(async (req) => {
             ...(typed && ownWords ? fromTyped(p as any, Number(p?.telegram_chat_id), ownWords, when === "lunch" || when === "lunch_today" ? "lunch" : "dinner",
               when === "lunch" || when === "tomorrow" ? { tomorrow: true } : {}) : {}),
           }));
+          if (stopped) return json({ error: stopped }, 422);
           newIds = out.newIds;
           if (mustStay(ownWords)) await sql`update suggestions set limited = true where id = ${await latestSuggestionToday(pid, tz)}`;
         }
@@ -777,7 +781,7 @@ Deno.serve(async (req) => {
           feed: newIds.length ? await feed(pid, newIds) : [],
           // Shown once above the dishes, never stored (feeling.ts).
           nudge: waiting, date_asks,
-          tip: ask && needOf(String(ask.mood) === "custom" ? String(ask.text ?? "") : "") ? T.gentleLead : quickNote ? quickNote : ask && smallKitchen(p) ? T.smallKitchen : null,
+          tip: quickNote ? quickNote : ask && smallKitchen(p) ? T.smallKitchen : null,
           dishes: {
             // Only the notification's dish so far: the ideas screen asks for two more when it opens.
             starter: opts.length === 1 && opts[0].starter === true && !s.tapped_option,

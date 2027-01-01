@@ -5,7 +5,7 @@
 //    oil and water), nothing blocked in its title or reason, no raw meat.
 // 4. The option using the most urgent item comes first and is marked.
 import { stored } from "./stored.ts";
-import { tastesLine } from "./signup-app.ts";
+import { nameOf, tastesLine } from "./signup-app.ts";
 import { mentionsRefused, refusedFoods } from "./refusals.ts";
 import { sql } from "./db.ts";
 import { askJson, models } from "./claude.ts";
@@ -22,7 +22,7 @@ import { closest, pairOf, plainFood, tierOf } from "./starter-pick.ts";
 import { mustStay, namesLimit } from "./limits.ts";
 import { extraFood } from "./recipe-only.ts";
 import { type FullRecipe, readyRecipe } from "./ready-recipe.ts";
-import { fitsWish, usable, type Wish, wishAsk } from "./wish.ts";
+import { atHome, cantWords, fitsWish, readAs, usable, type Wish, wishAsk } from "./wish.ts";
 import { PHOTO_SEEN } from "./photo-seen.ts";
 import { foodsNamed, saidLimits } from "./typed-foods.ts";
 import { quickTastePoints, withTastes, type Tastes } from "./quick-taste.ts";
@@ -41,7 +41,7 @@ import { freezeButtons } from "./freezer.ts";
 import { canCook, dishFits, kitchenLine, stepsFit, stepsLine, toolsOf } from "./equipment.ts";
 import { baseLines, cuisinesAsked, foodKeys, pickBase, recipeText, skeletonLines, foodLabel, type KitchenFood, type BaseAsk, type BasePick, type BaseRecipe } from "./base-recipes.ts";
 import { dishPhotos, type PhotoRecipe } from "./dish-photo.ts";
-import { BRIEF, fitsNeed, namesFeeling, needOf, quietReason } from "./feeling.ts";
+import { BRIEF, fitsNeed, namesFeeling, needOf, needsCare, quietReason, suits } from "./feeling.ts";
 import { asksForDish, comesBack, isOut as tasteOut, learn, likes, ratingOf, sameDish, tasteLines, tastePoints, type Rated } from "./taste.ts";
 import { choose, fastest, lovedCuisines, realMinutes, needs as scoringNeeds, scoringFrom, withGoals, type Answers, type Candidate, type Context, type PastMeal, type Tags, balanceScore } from "./scoring.ts";
 import { CUISINES, LABELS } from "./cuisines.ts";
@@ -197,6 +197,17 @@ export type NightKitchen = {
 
 // Sends meal ideas. With scheduled = true, an empty fridge sends nothing
 // (low-fridge handling comes in Release 2). Returns true if ideas were sent.
+// What they typed, as filters (wish.ts). Null when the small model can't be reached: then code reads what it can and the
+// main model makes the dishes.
+async function readWish(pid: string, said: string): Promise<Wish | null> {
+  try {
+    const book = await loadCookbook(), { small } = await models();
+    const q = wishAsk([...new Set(book.map((r) => r.cuisine))].sort(), [...new Set(book.map((r) => r.kind))].sort());
+    const w = await askJson<Wish>({ purpose: "free_text", model: small, system: q.system, user: said, schema: q.schema, effort: "low", maxTokens: 500, participantId: pid });
+    return w ? atHome(w, w.home ? (await nameOf(pid)).country : null) : null;
+  } catch (e) { logError("read wish", e); return null; }
+}
+
 export async function sendIdeas(
   p: P,
   slot: Slot,
@@ -219,6 +230,11 @@ export async function sendIdeas(
     foods?: string[];
     // Hears the line above the dishes, so the ideas screen can show it too (Quick, 31 Dec).
     said?: (line: string) => void;
+    // Typed words that get no dishes but one line (the doctor message, "which food should stay out?"): the ideas
+    // screen shows it itself. Without this it is sent as a message.
+    stop?: (line: string) => void;
+    // The chat's router took it for something about health: with no style of food for it, only the doctor message.
+    health?: boolean;
     // The night run (night.ts, 30 Dec): works out tomorrow's dishes and sends nothing.
     night?: (k: NightKitchen) => Promise<unknown>;
     // Night run only: 1 before midnight (it cooks tomorrow), 0 after it (that day has begun).
@@ -248,8 +264,26 @@ export async function sendIdeas(
       and (i.est_use_by is null or i.est_use_by >= (now() at time zone ${tz})::date + ${ahead}::int
            or (i.food_group in ('pantry', 'drink') and i.shelf_life_source is distinct from 'pack_date'))
     order by i.est_use_by nulls last`;
-  // Their own avoid list, and what someone at the table can't have according to this request.
-  const blocked = [...await blocklist(p.id), ...saidLimits(opts.request ?? "")];
+  // Several Tweak buttons at once: a dish fits when it is all of them (Martin, 1 Jan).
+  const leans: Lean[] = opts.lean?.length ? opts.lean : opts.mood === "light" ? ["light"] : [];
+  const button = opts.mood === "quick" || !!leans.length || !!opts.surprise;
+  // Typed words are first turned into filters by the small model (Martin, 1 Jan): code looks for the dishes, and the
+  // main model only makes the ones that are missing. If it can't be reached, the word lists in code still hold.
+  const typed = !!opts.request && !button, own = typed ? opts.request!.replace(/^What I want:\s*/, "") : "";
+  const wish = typed && !needsCare(own) ? await readWish(p.id, own) : null;
+  // Serious signs count when either of the two readers sees them: the doctor message, never dishes (feeling.ts).
+  const feltNeed = !typed || needsCare(own) ? null : wish ? (wish.need === "none" || wish.need === "care" ? null : wish.need) : needOf(own);
+  const stopWith = async (line: string) => { if (opts.stop) opts.stop(line); else await sendMessage(chatId, line); return false; };
+  if (typed && (needsCare(own) || wish?.need === "care" || opts.health && !feltNeed)) return stopWith(T.healthConcern);
+  // Their own avoid list, and what someone at the table can't have according to this request: as code reads it and as
+  // the small model does. No dish gets past it, ready or made by the AI.
+  const cant = [...saidLimits(opts.request ?? ""), ...cantWords(wish?.cant ?? [])];
+  // Someone can't have something, and nothing says what: asked, never guessed.
+  if (wish?.cant_unclear && !cant.length) return stopWith(T.whichToLeaveOut);
+  const blocked = [...await blocklist(p.id), ...cant];
+  // Shown once above the dishes in the app and not stored; in the chat it is the first line.
+  const lead0 = feltNeed && !opts.said ? opts.lead ?? T.gentleLead : opts.lead;
+  if (feltNeed) opts.said?.(T.gentleLead);
   // Meals they saved as favourites: ideas lean towards them (Martin, 18 Nov).
   const saved: string[] = (await sql`
     select dish_name, max(logged_at) as at from meal_log where participant_id = ${p.id} and favourite and dish_name is not null
@@ -281,9 +315,6 @@ export async function sendIdeas(
   // Not when the sentence names something someone can't have ("my guest is allergic to peanuts"):
   // that food could be the one to keep out (27 Dec). The AI still gets the whole sentence.
   // "Something light and fresh" is the Light button: no food is named in it.
-  // Several Tweak buttons at once: a dish fits when it is all of them (Martin, 1 Jan).
-  const leans: Lean[] = opts.lean?.length ? opts.lean : opts.mood === "light" ? ["light"] : [];
-  const button = opts.mood === "quick" || !!leans.length || !!opts.surprise;
   const asked = button || opts.noFrozen || namesLimit(opts.request ?? "") ? "" : (opts.request ?? "").toLowerCase();
   const askedFor = asked ? known.filter((i) => asksFor(asked, i.name)) : opts.foods?.length ? known.filter((i) => opts.foods!.includes(i.id)) : [];
   // A frozen food they ask for ("a quick recipe with the shrimp") is used too,
@@ -334,7 +365,6 @@ export async function sendIdeas(
   // when they asked about a particular food.
   // How they feel, read as a style of food (feeling.ts, Martin 18 Dec). Then what needs
   // using up doesn't lead: plain food that suits them does.
-  const feltNeed = button ? null : needOf(opts.request ?? "");
   const plan: Plan | null = slot !== "breakfast" && !askedFor.length && !feltNeed
     ? await planFor(p as any, safe as any).catch((e) => { logError("plan", e); return null; })
     : null;
@@ -403,11 +433,9 @@ export async function sendIdeas(
   // Finished dishes first (Martin, 30 Dec): cookbook dishes with their own photo and full steps that
   // they have everything for, ticked basics included. The AI is only the backup.
   const basics = (answers as { basics?: string[] }).basics ?? [];
-  const typed = !!opts.request && !button;
-  const limited = !!opts.request && (mustStay(opts.request) || namesLimit(opts.request));
-  let wish: Wish | null | undefined;
-  // Typed words always go to the AI, so all three are made for what they asked (Martin, 1 Jan). Buttons are found in code.
-  const mayBeReady = !typed && slot !== "breakfast" && !opts.allowBuying && !opts.longer && !frozenAsked.length && !(typed && (limited || feltNeed));
+  // "My guest can't have nuts" also holds for the next ideas of this meal.
+  const limited = !!opts.request && (mustStay(opts.request) || !!wish?.cant.length);
+  const mayBeReady = slot !== "breakfast" && !opts.allowBuying && !opts.longer && !frozenAsked.length && (!typed || usable(wish));
   // Each search once per request: going through the cookbook is what takes the server's time.
   const searched = new Map<string, Promise<ReadyCand[]>>();
   const readyFrom = (list: Item[], within = minutes, strict = true): Promise<ReadyCand[]> => {
@@ -421,12 +449,7 @@ export async function sendIdeas(
       const book = opts.night ? [...await loadCookbook(), ...await loadCookbook(true)] : await loadCookbook();
       const cooked = [...recent.map((r) => String(r.dish_name)), ...(opts.avoid ?? []), ...week.cooked.filter((t) => !comesBack(taste, { title: t }))];
       const picks = await readyPicks(book, kitchenOf(list), list, basics, tools, servings, blocked, { ...baseAsk, minutes: within, request: typed ? opts.request! : "", avoidTitles: cooked }, async (all) => {
-        if (typed && all.length && wish === undefined) {
-          const { small } = await models();
-          const q = wishAsk([...new Set(book.map((r) => r.cuisine))].sort(), [...new Set(book.map((r) => r.kind))].sort());
-          wish = await askJson<Wish>({ purpose: "free_text", model: small, system: q.system, user: opts.request!.replace(/^What I want:\s*/, ""), schema: q.schema, effort: "low", maxTokens: 400, participantId: p.id });
-        }
-        const w = wish ?? null;
+        const w = wish;
         return all.filter((b) => (!askedFor.length || b.have.some((h) => askedIds.has(list[h.index].id)))
           && (!strict || leans.every((l) => isLean(b.recipe, l))) && (!typed || usable(w) && fitsWish(b.recipe, w)));
       });
@@ -567,10 +590,13 @@ export async function sendIdeas(
       return await sendOptions(p, slot, servings, tz, [...got.picked, ...slow], urgent, true, false, !!opts.tomorrow, opts.lead, plan, { spares: got.rest });
     }
   }
-  if (mayBeReady) await logEvent(p.id, "ideas_ready", { mood, ready: readyCands.length, shown: got.picked.length, how: got.how, filled: got.picked.length < wanted3, ...(typed ? { understood: usable(wish ?? null) } : {}) });
+  if (mayBeReady) await logEvent(p.id, "ideas_ready", { mood, ready: readyCands.length, shown: got.picked.length, how: got.how, filled: got.picked.length < wanted3, ...(typed ? { understood: true } : {}) });
+  // A vague sentence ("like my grandmother's"): what Pronto took it to mean, so they can correct it.
+  const took = typed && wish && got.picked.length && !feltNeed ? readAs(wish, proper) : "";
+  if (took) opts.said?.(T.readAs(took));
   if (got.picked.length >= wanted3) {
-    return await sendOptions(p, slot, servings, tz, got.picked, urgent, !!opts.request, false, !!opts.tomorrow, opts.lead, plan,
-      { ...(keep && opts.complete ? { into: opts.complete.id, first: keep } : {}), spares: got.rest });
+    return await sendOptions(p, slot, servings, tz, got.picked, urgent, !!opts.request, false, !!opts.tomorrow, lead0, plan,
+      { ...(keep && opts.complete ? { into: opts.complete.id, first: keep } : {}), spares: got.rest, limited });
   }
   const fixed: Option[] = [...(keep ? [keep] : []), ...got.picked];
   // Quick with nothing quick ready: how many the AI makes. Three are asked for, so one or two can fail a check.
@@ -775,7 +801,7 @@ export async function sendIdeas(
   if (opts.replace) return await putInPlace(p, opts.replace, chosen[0], "ai");
   chosen.unshift(...got.picked);
   // Still fewer than three inside Quick's limit: the fastest ready dishes after it, with their real time and the line.
-  let lead = opts.lead;
+  let lead = lead0;
   if (slow.length && chosen.length < wanted3) {
     chosen.push(...slow.filter((o) => !chosen.some((c) => sameDish(c, o))).slice(0, wanted3 - chosen.length));
     const note = opts.surprise ? (chosen.some((o) => o.surprise) ? null : T.leanNote("really surprising"))
@@ -783,7 +809,7 @@ export async function sendIdeas(
     if (note) { opts.said?.(note); lead = note; }
   }
   const sent = await sendOptions(p, slot, servings, tz, chosen, urgent, !!opts.request, !!opts.scheduled, !!opts.tomorrow, lead, plan,
-    { ...(keep && opts.complete ? { into: opts.complete.id, first: keep } : {}), spares, limited: mustStay(opts.request ?? "") });
+    { ...(keep && opts.complete ? { into: opts.complete.id, first: keep } : {}), spares, limited });
   const usedFrozen = frozenAsked.filter((i) => chosen.some((o) => o.item_ids.includes(i.id)));
   if (usedFrozen.length) await sendMessage(p.telegram_chat_id, T.askedFrozen(usedFrozen.map((i) => shortName(i.name).toLowerCase()).join(" and ")));
   return sent;
@@ -860,7 +886,7 @@ async function readyPicks(book: BaseRecipe[], kitchen: KitchenFood[], safe: Item
     const used = [...new Set(b.have.map((h) => h.index))].map((n) => safe[n]);
     if (!isMainDish(b.recipe.kind, used)) return [];
     const r = readyRecipe(b.recipe, steps.get(b.recipe.id), { title: b.recipe.title, items: used.map((i) => ({ name: i.name, food_group: i.food_group, short: shortName(i.name) })), buy: [], tools, people: servings, basics });
-    const ok = !!r && !isBlocked([...r.ingredients.flatMap((i) => [i.name, i.amount]), ...r.cards.map((c) => c.title), ...r.steps, r.doneness].join(" ; "), blocked) && stepsFit(r, tools, servings);
+    const ok = !!r && (!ask.need || suits(ask.need, [...r.ingredients.map((i) => i.name), ...r.steps].join(" ; "))) && !isBlocked([...r.ingredients.flatMap((i) => [i.name, i.amount]), ...r.cards.map((c) => c.title), ...r.steps, r.doneness].join(" ; "), blocked) && stepsFit(r, tools, servings);
     if (!ok) return [];
     // The time they see is the real one (scoring.ts realMinutes); over their limit it is no longer a pick.
     const minutes = realMinutes(b.recipe.minutes, r!.steps);

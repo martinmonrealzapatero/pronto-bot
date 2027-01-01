@@ -176,6 +176,14 @@ const COUNTRY: Record<string, string> = {
   thailand: "thai", china: "chinese", japan: "japanese", korea: "korean", mexico: "mexican", peru: "peruvian",
   vietnam: "vietnamese", persia: "persian", iran: "persian", germany: "german", ethiopia: "ethiopian", brazil: "brazilian",
 };
+// The country they chose when they joined (any of its names), as a cuisine of the cookbook; null = none fits.
+const HOME: [RegExp, string][] = [[/ital/i, "italian"], [/spa(in|nish)|espa|catal/i, "spanish"], [/portug/i, "portuguese"], [/fran[cç]/i, "french"], [/gree|grec/i, "greek"], [/turk|türk/i, "turkish"],
+  [/leban|syria|jordan|palestin|israel|iraq|emirat|saudi|qatar|kuwait|oman|bahrain|yemen|egypt/i, "middle_eastern"], [/morocc|tunis|alger|libya/i, "north_african"], [/nigeria|ghana|senegal|ivory|mali\b|cameroon|gambia/i, "west_african"],
+  [/\bindia|pakistan|bangladesh|sri lanka/i, "indian"], [/thai/i, "thai"], [/viet/i, "vietnamese"], [/china|hong kong|taiwan/i, "chinese"], [/japan/i, "japanese"], [/korea/i, "korean"], [/indonesia|malaysia/i, "indonesian"], [/philippin/i, "filipino"],
+  [/mexic|m[eé]xico/i, "mexican"], [/peru/i, "peruvian"], [/jamaica|cuba|dominican rep|haiti|trinidad|barbados|puerto rico/i, "caribbean"], [/united states|\busa?\b|canada/i, "american"], [/united kingdom|england|scotland|wales|\buk\b|britain/i, "british"], [/ireland/i, "irish"],
+  [/german/i, "german"], [/austria|hungar|czech|slovak|switzerland|slovenia/i, "central_european"], [/swed|norw|denmark|finland|iceland/i, "scandinavian"], [/poland|ukrain|russia|roman|bulgar|lithuan|latvia|estonia|belarus|moldova/i, "eastern_european"],
+  [/^georgia/i, "georgian"], [/\biran|persia/i, "persian"], [/ethiop|eritre/i, "ethiopian"], [/brazil|brasil/i, "brazilian"], [/argentin|uruguay/i, "argentinian"]];
+export const cuisineOfCountry = (country: string): string | null => HOME.find(([re]) => re.test(country))?.[1] ?? null;
 export function cuisinesAsked(request: string, all: string[]): { list: string[]; group: boolean } {
   const t = request.toLowerCase();
   const has = (w: string) => new RegExp(`\\b(?:${w.replace(/_/g, "[ -]?")})\\b`).test(t);

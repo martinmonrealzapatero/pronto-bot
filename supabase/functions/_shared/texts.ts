@@ -496,6 +496,8 @@ export const T = {
   lowWhich: (food: string) => `Which ${food} is running low?`,
   healthConcern:
     "I can't give health advice, so I'm not the right one to ask about this. Please check with a doctor or pharmacist, or call 112 in an emergency.",
+  whichToLeaveOut: "Which food should stay out? Type it again with its name, for example “no nuts” or “no milk”, so I don't guess.",
+  readAs: (what: string) => `I took that as: ${what}. Not what you meant? Tap Tweak and tell me.`,
   // Before plain, gentle ideas (Martin, 18 Dec). Doesn't repeat what they said.
   gentleLead:
     "Plain and simple it is. I can't give health advice, so if anything is worrying you, check with a doctor or pharmacist, or call 112 in an emergency.",
