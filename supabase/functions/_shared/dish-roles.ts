@@ -7,8 +7,9 @@ export type RoleIdea = {
   foods: { name: string; days: number | null }[]; // their foods it uses, days left
   cookedBefore: boolean; // they have cooked a dish of this name before
   pictured?: boolean; // a photo of that very dish exists
+  longer?: boolean; // Quick: a bit over the limit
 };
-export type Role = { role: "use" | "fast" | "new" | null; food?: string; days?: number };
+export type Role = { role: "use" | "fast" | "new" | "long" | null; food?: string; days?: number };
 
 // Foods going off within this many days make an idea "use it up".
 export const USE_WITHIN = 2;
@@ -19,12 +20,16 @@ export function dishRoles(ideas: RoleIdea[]): { roles: Role[]; order: number[] }
   const left = ideas.map((_, i) => i);
   const take = (i: number) => left.splice(left.indexOf(i), 1);
 
+  // They asked for quick: the big photo is a quick one, and the others say they take a bit longer (Martin, 1 Jan).
+  const quick = ideas.some((o) => o.longer) && ideas.some((o) => !o.longer);
+  const late = (o: RoleIdea) => quick && !!o.longer;
+
   // Use it up: the idea with the food that goes off soonest.
   let use = -1, useFood: { name: string; days: number } | null = null;
   // The big photo should be the dish itself (Martin, 27 Dec): one with its own photo goes first,
   // unless something else goes off today.
   const soonest = (only: (o: RoleIdea) => boolean) => ideas.forEach((o, i) => {
-    if (!only(o)) return;
+    if (!only(o) || late(o)) return;
     for (const f of o.foods) {
       if (f.days === null || f.days > USE_WITHIN) continue;
       if (!useFood || f.days < useFood.days) { use = i; useFood = { name: f.name, days: f.days }; }
@@ -37,9 +42,11 @@ export function dishRoles(ideas: RoleIdea[]): { roles: Role[]; order: number[] }
     take(use);
   }
   // Without one, Pronto's first idea is the big photo, with no label.
-  const hero = use >= 0 ? use : Math.max(0, ideas.findIndex((o) => o.pictured));
+  const first = ideas.findIndex((o) => !late(o));
+  const hero = use >= 0 ? use : Math.max(first, ideas.findIndex((o) => !!o.pictured && !late(o)));
   if (use < 0) take(hero);
 
+  for (const i of [...left]) if (late(ideas[i])) { roles[i] = { role: "long" }; take(i); }
   // Fastest: the quickest of the others, if it really is quicker than the big one.
   if (left.length) {
     const fast = left.reduce((a, b) => (ideas[b].minutes < ideas[a].minutes ? b : a));

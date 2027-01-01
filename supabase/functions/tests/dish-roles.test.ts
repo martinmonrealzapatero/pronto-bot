@@ -28,3 +28,10 @@ Deno.test("the big photo: a dish with its own photo first, unless something goes
   assertEquals(dishRoles([idea(false, 1), idea(false, 2)]).order[0], 0);
   assertEquals(dishRoles([idea(false, null), idea(true, null)]).order[0], 1);
 });
+
+Deno.test("Quick: the big photo is a quick dish, the slower ones say so (1 Jan)", () => {
+  const r = dishRoles([{ minutes: 15, foods: [{ name: "salmon", days: 0 }], cookedBefore: false, pictured: true, longer: true }, { minutes: 9, foods: [], cookedBefore: false }, { minutes: 20, foods: [], cookedBefore: false, longer: true }]);
+  assertEquals([r.order[0], r.roles.map((x) => x.role)], [1, ["long", null, "long"]]);
+  // None is quick: nothing says "a bit longer", and the usual jobs stand.
+  assertEquals(dishRoles([{ minutes: 15, foods: [{ name: "salmon", days: 0 }], cookedBefore: false, longer: true }]).roles[0].role, "use");
+});

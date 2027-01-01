@@ -67,6 +67,7 @@ export type Option = {
   starter?: boolean; // the one dish of a notification, picked in code; two more are made when it is opened
   english?: string; // a few plain English words for a dish named in another language
   ask?: { id: string; name: string }; // the food Pronto isn't sure they still have: asked on the dish (26 Dec)
+  longer?: boolean; // Quick: a ready dish a bit over the limit, next to at least one inside it (1 Jan)
   asked?: boolean; // made for a special wish ("no nuts, a guest is allergic"): only an idea of the same round may replace it
   out?: boolean; // a food for it is gone and nothing could replace it: never shown again
   recipe?: { ingredients: { name: string; amount: string }[]; steps: string[]; doneness: string; cards?: any[] }; recipe_servings?: number; // written once, kept with the idea
@@ -475,7 +476,10 @@ export async function sendIdeas(
     const next = fastest(slower, wanted3 - got.picked.length, usual, best) as ReturnType<typeof best>;
     const all = [...got.picked, ...next.map((x) => withDoubts(fromCookbook(x, urgent), x.used, unsureIds, belief, basics))];
     slow = all.slice(got.picked.length);
-    if (all.length >= wanted3) {
+    for (const o of slow) o.longer = true;
+    // At least one dish must really be quick (Martin, 1 Jan): with none, the AI makes one and the fastest ready ones
+    // go next to it.
+    if (all.length >= wanted3 && got.picked.length) {
       await logEvent(p.id, "ideas_ready", { mood, ready: readyCands.length, shown: all.length, how: "fastest", filled: false, slower: next.length });
       const note = T.quickNote(minutes, all.map((o) => o.minutes), !!opts.avoid?.length || readyCands.some((c) => justNow.has(c.title.toLowerCase())));
       if (note) opts.said?.(note);
@@ -488,7 +492,10 @@ export async function sendIdeas(
       { ...(keep && opts.complete ? { into: opts.complete.id, first: keep } : {}), spares: got.rest });
   }
   const fixed: Option[] = [...(keep ? [keep] : []), ...got.picked];
+  // Quick with nothing quick ready: how many the AI makes. Three are asked for, so one or two can fail a check.
+  const aiMakes = slow.length && !fixed.length ? Math.max(1, wanted3 - slow.length) : wanted3;
   if (fixed.length) scoring = { ...scoring, candidates: Math.min(4, scoring.candidates) };
+  if (aiMakes < wanted3) scoring = { ...scoring, candidates: Math.min(aiMakes + 2, scoring.candidates) };
   let basePicks = pickBase(await loadCookbook(), kitchenNow, baseAsk);
   // When they asked about a food, only recipes that use it.
   if (askedFor.length) basePicks = basePicks.filter((b) => b.have.some((h) => askedIds.has(safe[h.index]?.id)));
@@ -670,6 +677,7 @@ export async function sendIdeas(
     }
     return opt;
   });
+  if (chosen.length > aiMakes) spares.unshift(...chosen.splice(aiMakes));
   if (!chosen.length && !got.picked.length && !slow.length) {
     if (opts.replace) return false;
     if (await sendFrozen(p, slot, servings, tz, blocked, opts)) return true;
