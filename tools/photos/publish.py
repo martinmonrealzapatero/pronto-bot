@@ -5,7 +5,7 @@
 
 Reads tools/photos/picks.json: {"candidates": "<path to candidates.json>",
 "picks": {"<photo_key>": {"cell": "001-A3", "reason": "clear"} or {"cell": null, "reason": "lookalike"}}}.
-For each pick: downloads the Pixabay large image, stores 3 sizes (1200, 600 and 160 px wide,
+For each pick: downloads the Pixabay large image, stores 2 sizes (1200 and 600 px wide,
 JPEG) in the public Supabase Storage bucket "photos" under dishes/<photo_key>/, and records
 the photo with its credit and licence in tools/photos/library.json. Rejections are recorded
 in tools/photos/rejected.json so the gap list knows. Uploads go through the photos-admin function with a one-run token
@@ -19,7 +19,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 HERE = os.path.join(ROOT, "tools", "photos")
 URL = os.environ["SUPABASE_URL"].rstrip("/")
 TOKEN = os.environ["PHOTOS_UPLOAD_TOKEN"]
-SIZES = {"l": 1200, "m": 600, "s": 160}
+SIZES = {"l": 1200, "m": 600}
 BUCKET = "photos"
 
 

@@ -58,6 +58,9 @@ Nothing in any of the three: stop with "No photos to do today."
 if photos went live, new ones wait for ChatGPT, or something failed.
 Limits: no other code, no migrations, no secrets, no app publish (photos don't need one). No helpers.
 
+## Sizes (1 Jan 2027)
+Only `l` (1200 px wide) and `m` (600). The small `s` (160 px) was never shown anywhere and was removed from storage (Martin, 1 Jan): don't make it again.
+
 ## Photos of one pasta shape (28 Dec)
 A need with `"pasta": "fusilli"` (or penne, trofie) in needs.json must show that very shape. When it goes live, also add its key to
 `TWISTS` (fusilli, trofie) or `TUBES` (penne, rigatoni) in `_shared/dish-photo.ts`, or the matcher won't prefer it. Do the same for any

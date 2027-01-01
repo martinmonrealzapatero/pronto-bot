@@ -1,6 +1,6 @@
 name: Dish photos publish
 # Step 2c: stores the photos Claude picked (tools/photos/picks.json) in the
-# public Supabase Storage bucket "photos" at 3 sizes, with credit and licence in
+# public Supabase Storage bucket "photos" at 2 sizes, with credit and licence in
 # tools/photos/library.json. Starts when Claude pushes the branch photos/publish;
 # the updated library is pushed back to principles-and-app.
 on:
