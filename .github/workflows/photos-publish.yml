@@ -20,7 +20,7 @@ jobs:
       - run: pip install pillow imagehash
       - uses: supabase/setup-cli@v1
         with:
-          version: latest
+          version: 3.8.0  # fixed: looking up "latest" hits GitHub's rate limit now and then (27 Dec, 1 Jan)
       - name: One-run upload token
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
