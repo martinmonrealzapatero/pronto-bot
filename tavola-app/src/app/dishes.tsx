@@ -26,7 +26,7 @@ const SHADE = "linear-gradient(180deg, rgba(8,24,16,0) 40%, rgba(8,24,16,0.9) 10
 const CHIPS: [string, string][] = [["quicker", "Quicker"], ["lighter", "Lighter"], ["filling", "More filling"], ["warm", "Something warm"], ["different", "Surprise me"]];
 
 const badge = (o: Dish) =>
-  o.role === "use" && o.role_food ? `Use up your ${o.role_food}` : o.role === "fast" ? "Fastest" : o.role === "new" ? "Something new" : null;
+  o.role === "use" && o.role_food ? `Use up your ${o.role_food}` : o.role === "fast" ? "Fastest" : o.role === "new" ? "Something new" : o.role === "long" ? "A bit longer" : null;
 const goesOff = (o: Dish) =>
   o.role !== "use" || !o.role_food ? null
     : `Your ${o.role_food} goes off ${o.role_days === 0 ? "today" : o.role_days === 1 ? "tomorrow" : `in ${o.role_days} days`}.`;

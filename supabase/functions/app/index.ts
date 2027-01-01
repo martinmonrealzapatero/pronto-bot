@@ -759,7 +759,7 @@ Deno.serve(async (req) => {
           .catch(() => [] as any[])).map((r: any) => String(r.d)));
         const byId = new Map(rows.map((r: any) => [r.id, r]));
         const { roles, order } = dishRoles(opts.map((o, i) => ({
-          minutes: Number(o.minutes) || 0, pictured: !!itself[i],
+          minutes: Number(o.minutes) || 0, pictured: !!itself[i], longer: !!o.longer,
           cookedBefore: cooked.has(String(o.title ?? "").toLowerCase()),
           foods: (o.item_ids ?? []).map((id: string) => byId.get(id)).filter((r: any) => r && !r.is_staple)
             .map((r: any) => ({ name: shortName(r.name).toLowerCase(), days: r.days ?? null })),

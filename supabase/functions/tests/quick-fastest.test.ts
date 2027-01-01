@@ -23,11 +23,11 @@ Deno.test("the line above the dishes says what is true, or nothing", () => {
   assertEquals(quickMinutes(15), 10);
   assertEquals(T.quickNote(10, [15, 15]), "Nothing in 10 minutes with what you have. The fastest take 15 minutes.");
   assertEquals(T.quickNote(10, [15]), "Nothing in 10 minutes with what you have. The fastest takes 15 minutes.");
-  assertEquals(T.quickNote(15, [20, 15, 30]), "Only 1 dish fits 15 minutes with what you have. The next fastest take 20 to 30 minutes.");
-  assertEquals(T.quickNote(15, [10, 15, 20]), "Only 2 dishes fit 15 minutes with what you have. The next fastest takes 20 minutes.");
+  assertEquals(T.quickNote(15, [20, 15, 30]), null);
+  assertEquals(T.quickNote(15, [10, 15, 20]), null);
   assertEquals(T.quickNote(15, [10, 15, 15]), null);
   assertEquals(T.quickNote(15, []), null);
   // After "3 new ideas" the fast ones were already on screen.
   assertEquals(T.quickNote(15, [20, 30], true), "No more dishes in 15 minutes with what you have. The next fastest take 20 to 30 minutes.");
-  assertEquals(T.quickNote(15, [15, 20], true), "Only 1 more dish fits 15 minutes with what you have. The next fastest takes 20 minutes.");
+  assertEquals(T.quickNote(15, [15, 20], true), null);
 });
