@@ -13,6 +13,7 @@ import { shortName } from "./fridge-view.ts";
 import { T } from "./texts.ts";
 import { moveOpenedToFridge } from "./opened.ts";
 import { useUp } from "./stock.ts";
+import { LABELS } from "./cuisines.ts";
 
 // prev and prevLeft: the pack as it was, so a correction can put it back.
 type Deduction = { id: string; name: string; amount: "all" | "some"; prev: string; prevLeft?: number | null };
@@ -31,12 +32,14 @@ One food they used is one pack. If several foods on the list could be that one f
 If only one food on the list fits, options has just that number.
 food: a short plain word for that food, for example "pasta" or "cheese".
 Only use numbers from the list. If they made something that uses nothing on the list, return an empty list.
-dish: a short plain name for the dish, at most 4 words (for example "spinach omelette"). Never repeat their sentence.`;
+dish: a short plain name for the dish, at most 4 words (for example "spinach omelette"). Never repeat their sentence.
+cuisine: the one the dish truly belongs to; everyday if it belongs to none in particular.`;
 
 const SCHEMA = {
   type: "object",
   properties: {
     dish: { type: "string" },
+    cuisine: { type: "string", enum: LABELS },
     used: {
       type: "array",
       items: {
@@ -51,11 +54,11 @@ const SCHEMA = {
       },
     },
   },
-  required: ["dish", "used"],
+  required: ["dish", "cuisine", "used"],
   additionalProperties: false,
 };
 
-type Answer = { dish: string; used: { food: string; options: number[]; amount: "all" | "some" }[] };
+type Answer = { dish: string; cuisine?: string; used: { food: string; options: number[]; amount: "all" | "some" }[] };
 
 // Turns the model's answer into deductions. A food with one pack is taken off
 // straight away. Each food with several packs becomes a question, asked one
@@ -112,7 +115,7 @@ async function estimate(pid: string, text: string, previous?: string) {
   });
   if (!answer) return null;
   const dish = answer.dish.trim().slice(0, 40).replace(/[^\p{L}\p{N} '-]/gu, "") || null;
-  return { dish, answer, items: items as unknown as { id: string; name: string; status: string }[] };
+  return { dish, cuisine: dish && answer.cuisine || null, answer, items: items as unknown as { id: string; name: string; status: string }[] };
 }
 
 // A meal they typed: "all" uses the whole pack, "some" a standard portion per
@@ -163,15 +166,15 @@ export async function cookedOtherAnswer(pid: string, chatId: number, text: strin
   const { used, picks } = est ? sortAnswer(est.answer, est.items, true) : { used: [], picks: [] };
   if (!used.length && !picks.length) {
     await sql`
-      insert into meal_log (participant_id, dish_name, servings, ingredients_deducted, assumed, confirmed, foods_before, slot)
-      values (${pid}, ${est?.dish ?? null}, ${servings}, '[]', true, 'not_asked', null, ${slot})`;
+      insert into meal_log (participant_id, dish_name, servings, ingredients_deducted, assumed, confirmed, foods_before, slot, cuisine)
+      values (${pid}, ${est?.dish ?? null}, ${servings}, '[]', true, 'not_asked', null, ${slot}, ${est?.cuisine ?? null})`;
     return sendMessage(chatId, T.cookedOtherNoMatch);
   }
   await apply(pid, used, servings);
   const entries: Entry[] = [...used, ...picks];
   const [m] = await sql`
-    insert into meal_log (participant_id, dish_name, servings, ingredients_deducted, assumed, confirmed, foods_before, slot)
-    values (${pid}, ${est!.dish}, ${servings}, ${sql.json(entries)}, true, 'not_asked', null, ${slot})
+    insert into meal_log (participant_id, dish_name, servings, ingredients_deducted, assumed, confirmed, foods_before, slot, cuisine)
+    values (${pid}, ${est!.dish}, ${servings}, ${sql.json(entries)}, true, 'not_asked', null, ${slot}, ${est?.cuisine ?? null})
     returning id`;
   if (picks.length) {
     await logEvent(pid, "cooked_other_pick_asked", { foods: picks.length });

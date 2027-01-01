@@ -28,9 +28,9 @@ const CHIPS: [string, string][] = [["quicker", "Quicker"], ["lighter", "Lighter"
 // Next to a dish that is what they tapped: one that isn't quite, said on the photo (Martin, 1 Jan).
 const OFF: Record<string, string> = { light: "Not as light", filling: "Also ready", warm: "Also ready" };
 const badge = (o: Dish) =>
-  o.role === "use" && o.role_food ? `Use up your ${o.role_food}` : o.role === "fast" ? "Fastest" : o.role === "new" ? "Something new" : o.role === "long" ? OFF[o.role_food ?? ""] ?? "A bit longer" : null;
+  o.role === "use" && o.role_food ? `Use up your ${o.role_food}` : o.role === "fast" ? "Fastest" : o.role === "new" ? (o.why ? null : "Something new") : o.role === "long" ? OFF[o.role_food ?? ""] ?? "A bit longer" : null;
 const goesOff = (o: Dish) =>
-  o.role !== "use" || !o.role_food ? null
+  o.why ? o.why : o.role !== "use" || !o.role_food ? null
     : `Your ${o.role_food} goes off ${o.role_days === 0 ? "today" : o.role_days === 1 ? "tomorrow" : `in ${o.role_days} days`}.`;
 const line = (o: Dish) => [o.english, `${o.minutes} min`].filter(Boolean).join(" · ");
 
@@ -160,14 +160,15 @@ export default function Dishes() {
 
               <View style={s.pair}>
                 {rest.map((o) => (
-                  <Pressable key={o.n} accessibilityRole="button" accessibilityLabel={`${badge(o) ? `${badge(o)}. ` : ""}${o.title}, ${line(o)}. Opens the dish.`}
+                  <Pressable key={o.n} accessibilityRole="button" accessibilityLabel={`${badge(o) ? `${badge(o)}. ` : ""}${o.title}, ${line(o)}. ${o.why ? `${o.why} ` : ""}Opens the dish.`}
                     onPress={() => open(o)} style={({ focused }: any) => [s.small, web({ boxShadow: "0 6px 22px rgba(11,74,48,0.12)" }), ring(focused)]}>
                     <DishPicture dish={o} height={236} />
                     <View style={[StyleSheet.absoluteFill, web({ backgroundImage: SHADE })]} />
                     {d.dishes?.chosen === o.n ? <Tag text="Your pick" strong small /> : badge(o) && <Tag text={badge(o)!} small leaf={o.role === "new"} />}
                     <View style={[s.words, { left: space(3), right: space(3), bottom: space(3) }]}>
                       <Text style={s.smallTitle} numberOfLines={2}>{o.title}</Text>
-                      <Text style={s.smallSub} numberOfLines={2}>{line(o)}</Text>
+                      <Text style={s.smallSub} numberOfLines={o.why ? 1 : 2}>{line(o)}</Text>
+                      {!!o.why && <Text style={[s.smallSub, { fontFamily: font.bodyBold, color: "#FFFFFF" }]} numberOfLines={3}>{o.why}</Text>}
                     </View>
                   </Pressable>
                 ))}
