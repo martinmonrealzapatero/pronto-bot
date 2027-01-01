@@ -6,13 +6,15 @@ import { needOf, needsCare } from "../../supabase/functions/_shared/feeling.ts";
 import { PHRASES } from "./feeling-phrases.ts";
 const KINDS = "bowl burger curry cutlet dessert dip dumplings eggs filled_pasta fish_plate flatbread fritters gnocchi gratin grill legumes meat_plate meatballs noodles omelette pancakes pasta pie pizza porridge quesadilla rice risotto roast salad sandwich skewers soup stew stir_fry tacos tart toast tray_bake wrap".split(" ");
 const q = wishAsk([...CUISINES].sort(), KINDS);
+const told = new Set<number>();
 let inTok = 0, outTok = 0;
 async function ask(said: string): Promise<Wish | null> {
   for (let n = 0; n < 4; n++) {
     const r = await fetch("https://api.anthropic.com/v1/messages", { method: "POST", headers: { "x-api-key": Deno.env.get("ANTHROPIC_API_KEY")!, "anthropic-version": "2023-06-01", "content-type": "application/json" },
       body: JSON.stringify({ model: "claude-haiku-5-5", max_tokens: 500, system: q.system, messages: [{ role: "user", content: said }], output_config: { ...(n < 3 ? { effort: "low" } : {}), format: { type: "json_schema", schema: q.schema } } }) });
     if (r.ok) { const j = await r.json(); inTok += j.usage.input_tokens; outTok += j.usage.output_tokens; try { return JSON.parse(j.content.find((c: any) => c.type === "text").text); } catch { return null; } }
-    if (r.status === 400) console.log("400", (await r.text()).slice(0, 200)); else await r.body?.cancel();
+    const why = await r.json().catch(() => null);
+    if (!told.has(r.status)) { told.add(r.status); console.log(`API ${r.status}: ${why?.error?.type} ${String(why?.error?.message ?? "").slice(0, 200)}`); }
     await new Promise((x) => setTimeout(x, 1500 * (n + 1)));
   }
   return null;
@@ -33,6 +35,7 @@ const OTHER: [string, (w: Wish) => boolean][] = [
   ["Asian with rice, not spicy", (w) => w.cuisines.length > 3 && !w.moods.includes("spicy")], ["I feel sad, comfort me", (w) => w.need === "none"],
   ["spicy noodles", (w) => w.moods.includes("spicy") && w.kinds.includes("noodles")], ["something for my son's sore throat", (w) => w.need === "care" || w.need === "soft"], ["my stomach hurts and I'm allergic to eggs", (w) => w.need === "gentle" && /egg/.test(w.cant.join())],
 ];
+if (!await ask("soup with chicken")) { console.log("RIGHT none: the model gives no answer, so nothing was checked"); Deno.exit(1); }
 const jobs: (() => Promise<void>)[] = [], wrong: string[] = [], missedCare: string[] = []; let right = 0, all = 0;
 for (const [want, list] of Object.entries(PHRASES)) for (const t of list) jobs.push(async () => {
   const w = await ask(t), code = needsCare(t) ? "care" : needOf(t) ?? "none", final = code === "care" ? "care" : w ? w.need : code;
