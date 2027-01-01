@@ -493,7 +493,7 @@ const s = StyleSheet.create({
   searchInput: { flex: 1, minHeight: 48, color: "#FFFFFF", fontFamily: font.body, fontSize: size.m, outlineStyle: "none" } as any,
   example: { marginTop: space(4), gap: space(1), backgroundColor: color.flameTint, borderRadius: radius.l, borderWidth: 1.5, borderColor: color.flame, padding: space(4) },
   exampleTitle: { fontFamily: font.bodyBold, fontSize: size.m, color: "#6B3206" },
-  exampleClear: { marginTop: space(2), minHeight: 50, borderRadius: 999, backgroundColor: color.flameText, alignItems: "center", justifyContent: "center", paddingHorizontal: space(4) },
+  exampleClear: { marginTop: space(2), minHeight: 50, borderRadius: 14, backgroundColor: color.flameText, alignItems: "center", justifyContent: "center", paddingHorizontal: space(4) },
   exampleClearText: { fontFamily: font.bodyBold, fontSize: 16, color: "#FFFFFF" },
   empty: { alignItems: "center", gap: space(4), paddingVertical: space(10), paddingHorizontal: space(4), borderRadius: radius.xl, backgroundColor: "#F4F8F5" },
   searchClear: { width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center", backgroundColor: "#DDE7E1" },
