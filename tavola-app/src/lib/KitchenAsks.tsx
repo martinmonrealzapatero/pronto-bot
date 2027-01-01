@@ -1,13 +1,14 @@
 // Three questions that left the sign-up because it was too long (Martin, 28 Dec): when they eat at
 // home, what they cook with, and the basics they always have. Asked over the app while the first
-// receipt is read. Skipped: one reminder the next time Tavola opens, and a note in Profile until
-// they're answered. Each answer is saved as they go. Canvas "Tavola first run", last row.
+// receipt is read, all together. Skipped: the ones still open come back together each time Tavola opens
+// (after 30 minutes away, and never on top of rating a meal) until all are answered (Martin, 1 Jan). Each answer is saved as they go. Canvas "Tavola first run", last row.
 import { useEffect, useRef, useState } from "react";
 import { Image, Modal, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { router, usePathname } from "expo-router";
 import { useFeed } from "./feed";
 import { Btn, C, Ic, IcBox, PATH, Page, firstWin, font, useFirstWin } from "./first-run";
-import { rateIsOpen } from "./RateMeal";
+import { AWAY_MS, askedThisOpen, noteAsked } from "./one-question";
+import { rateIsOpen, rateSettled } from "./RateMeal";
 import { track } from "./track";
 
 const BASE = `${process.env.EXPO_PUBLIC_SUPABASE_URL ?? ""}/storage/v1/object/public/photos`;
@@ -45,7 +46,7 @@ let seenNow = false; // asked in this visit, so the reminder waits for the next 
 let reminding = false;
 const listeners = new Set<() => void>();
 const emit = () => listeners.forEach((f) => f());
-const setOpen = (v: Open) => { open = v; if (v) seenNow = true; emit(); };
+const setOpen = (v: Open) => { open = v; if (v) seenNow = true; else noteAsked(); emit(); };
 function useOpen() {
   const [, tick] = useState(0);
   useEffect(() => { const f = () => tick((n) => n + 1); listeners.add(f); return () => { listeners.delete(f); }; }, []);
@@ -74,27 +75,35 @@ export function KitchenAsks() {
   }, [reading, left.length, asks?.later]);
   // Opened straight on the receipt screen: which questions are open isn't known yet.
   useEffect(() => { if (reading && !asks) feed.refresh().catch(() => {}); }, [reading]);
-  // An iPhone keeps the app where it was: back after five minutes counts as opening it again.
+  // An iPhone keeps the app where it was: back after 30 minutes counts as opening it again.
   useEffect(() => {
     if (typeof document === "undefined") return;
     let away = 0;
-    const f = () => { if (document.visibilityState === "hidden") away = Date.now(); else if (away && Date.now() - away > 5 * 60_000 && !open) { seenNow = false; emit(); } };
+    const f = () => { if (document.visibilityState === "hidden") away = Date.now(); else if (away && Date.now() - away >= AWAY_MS && !open) { seenNow = false; emit(); } };
     document.addEventListener("visibilitychange", f);
     return () => document.removeEventListener("visibilitychange", f);
   }, []);
-  const due = !!left.length && asks?.later === "shown" && !seenNow && !open && path === "/" && !(feed.tour && (win === "" || win === "1")) && !reading;
+  const due = !!left.length && !!asks?.later && !seenNow && !open && path === "/" && !(feed.tour && (win === "" || win === "1")) && !reading;
   useEffect(() => {
     if (!due || reminding) return;
     // After Home has settled, and never on top of "How was your meal?".
-    const t = setTimeout(() => {
-      if (rateIsOpen()) return;
+    let off = false;
+    let t: ReturnType<typeof setTimeout>;
+    const show = async () => {
+      await rateSettled();
+      if (off) return;
+      // One question each time the app opens: this one waits for the next time.
+      if (askedThisOpen()) { seenNow = true; emit(); return; }
+      if (rateIsOpen()) { t = setTimeout(show, 1000); return; } // a thank-you note still up: after it
+      noteAsked();
       reminding = true; seenNow = true; emit();
       track("feature_used", { feature: "kitchen_asks", result: "reminded" });
       feed.kitchenAsks({ later: "reminded" }).catch(() => {});
-    }, 700);
-    return () => clearTimeout(t);
+    };
+    t = setTimeout(show, 700);
+    return () => { off = true; clearTimeout(t); };
   }, [due]);
-  const closeReminder = () => { reminding = false; emit(); };
+  const closeReminder = () => { reminding = false; noteAsked(); emit(); };
   return (
     <>
       <Modal visible={!!open} animationType="slide" onRequestClose={() => setOpen(null)}>

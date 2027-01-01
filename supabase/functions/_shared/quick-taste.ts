@@ -1,5 +1,5 @@
-// Three quick taste questions, one at a time, right after someone rates a meal they cooked
-// (Martin, 26 Dec 2026; before, while a receipt was read). Each one changes which dishes come up, in
+// Three quick taste questions, one at a time, when the app opens and there is no meal to rate
+// (Martin, 1 Jan 2027; before, right after rating one). Each one changes which dishes come up, in
 // code only: the answers are kept encrypted (participants.tastes) and never sent to the AI.
 // Pure: tested in tools/scoring/dislikes.test.ts.
 import type { Pick } from "./meal-pairs.ts";

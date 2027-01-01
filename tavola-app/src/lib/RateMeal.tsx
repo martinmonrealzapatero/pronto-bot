@@ -12,11 +12,12 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { call } from "./api";
 import type { Dish } from "./dishes";
 import { dishImages } from "./DishPicture";
+import { askedThisOpen, noteAsked } from "./one-question";
 import { track } from "./track";
 import { ring, ringRound } from "./ui";
 import { color, font, size, space, web, radius } from "./theme";
 
-type Taste = { key: string; question: string; options: { v: string; label: string }[]; meal: Meal; thanks: string };
+type Taste = { key: string; question: string; options: { v: string; label: string }[] };
 type Meal = { id: string; dish: string; when: string; photo: string | null; uses?: Dish["uses"]; cook?: string };
 
 const WORDS = ["", "Not for me", "Not great", "It was okay", "Really good", "Loved it"];
@@ -32,10 +33,15 @@ const ON = star(color.mint, color.mint), OFF = star("#FFFFFF", "#8FA399");
 
 // A meal handed out by the server waits here if Home closes before it is shown.
 let waiting: Meal | null = null;
+let waitingTaste: Taste | null = null;
 let checkedAt = 0;
 // Is the sheet up, or about to be? The streak celebration waits for it.
 let sheetUp = false;
-export const rateIsOpen = () => sheetUp || !!waiting;
+let questionUp = false; // the same without the thank-you note, which never holds up the next question
+export const rateIsOpen = () => sheetUp || !!waiting || !!waitingTaste;
+// The check for a question, while it runs: the kitchen reminder waits for its answer.
+let asking: Promise<void> | null = null;
+export const rateSettled = () => asking ?? Promise.resolve();
 
 // ready: Home is showing and nothing else is (no loading, no tour, no other sheet).
 // cooking: a dish was opened in Cook with me and never finished; then only "Did you cook it?" may come.
@@ -45,8 +51,8 @@ export function RateMeal({ ready, cooking = false, onAnswer }: { ready: boolean;
   const [tags, setTags] = useState<string[]>([]);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
-  const [thanks, setThanks] = useState<{ text: string; meal: Meal } | null>(null);
-  // One taste question after the stars (Martin, 26 Dec), instead of while a receipt is read.
+  const [thanks, setThanks] = useState<{ text: string; meal?: Meal } | null>(null);
+  // One question about their taste, only when there is no meal to ask about (Martin, 1 Jan; before, after the stars).
   const [taste, setTaste] = useState<Taste | null>(null);
   const [, setTick] = useState(0);
   const insets = useSafeAreaInsets();
@@ -56,9 +62,14 @@ export function RateMeal({ ready, cooking = false, onAnswer }: { ready: boolean;
 
   // Each time Home opens, and when the app comes back to the front on Home.
   const check = useCallback(() => {
-    if (!readyRef.current || waiting || Date.now() - checkedAt < 60_000) return;
+    if (!readyRef.current || questionUp || waiting || waitingTaste || asking || askedThisOpen() || Date.now() - checkedAt < 60_000) return;
     checkedAt = Date.now();
-    call<{ meal: Meal | null }>("rate_ask", { cook: true, cooking: cookingRef.current }).then((r) => { if (r.meal) { waiting = r.meal; setTick((t) => t + 1); } }).catch(() => {});
+    asking = (async () => {
+      const { meal } = await call<{ meal: Meal | null }>("rate_ask", { cook: true, cooking: cookingRef.current });
+      if (meal) waiting = meal;
+      else if (!cookingRef.current && readyRef.current) waitingTaste = (await call<{ question: Taste | null }>("taste_ask", { open: true })).question;
+      if (waiting || waitingTaste) { noteAsked(); setTick((t) => t + 1); }
+    })().catch(() => {}).finally(() => { asking = null; });
   }, []);
   useFocusEffect(useCallback(() => {
     check();
@@ -70,7 +81,9 @@ export function RateMeal({ ready, cooking = false, onAnswer }: { ready: boolean;
 
   // Shown only when nothing else is open: if they already asked for dishes, it waits.
   useEffect(() => {
-    if (!ready || !waiting || meal) return;
+    if (!ready || meal || taste) return;
+    if (waitingTaste) { setTaste(waitingTaste); waitingTaste = null; return; }
+    if (!waiting) return;
     setMeal(waiting); setStars(0); setTags([]); setError(""); waiting = null;
   });
   useEffect(() => {
@@ -99,8 +112,7 @@ export function RateMeal({ ready, cooking = false, onAnswer }: { ready: boolean;
     try {
       await call("rate", { id: meal.id, stars, tags });
       track("feature_used", { feature: "meal_rating", result: "rated" });
-      const q = await call<{ question: Omit<Taste, "meal" | "thanks"> | null }>("taste_ask").then((r) => r.question).catch(() => null);
-      if (q) setTaste({ ...q, meal, thanks: AFTER[stars] }); else setThanks({ text: AFTER[stars], meal });
+      setThanks({ text: AFTER[stars], meal });
       setMeal(null);
     } catch (e: any) { setError(e?.message || "That didn't save. Try again."); }
     setSaving(false);
@@ -110,17 +122,18 @@ export function RateMeal({ ready, cooking = false, onAnswer }: { ready: boolean;
     if (!taste) return;
     if (v) call("taste_answer", { key: taste.key, v }).catch(() => {});
     track("feature_used", { feature: "taste_question", result: v ? "answered" : "skipped" });
-    setThanks({ text: v ? "Got it. Your next dishes will follow your taste." : taste.thanks, meal: taste.meal }); setTaste(null);
+    if (v) setThanks({ text: "Got it. Your next dishes will follow your taste." });
+    setTaste(null);
   };
 
-  useEffect(() => { sheetUp = !!meal || !!taste || !!thanks; return () => { sheetUp = false; }; }, [meal, taste, thanks]);
+  useEffect(() => { sheetUp = !!meal || !!taste || !!thanks; questionUp = !!meal || !!taste; return () => { sheetUp = questionUp = false; if (meal || taste) noteAsked(); }; }, [meal, taste, thanks]);
 
   const px = height < 640 ? 100 : 144;
   return (
     <>
       {thanks && (
         <View accessibilityLiveRegion="polite" style={[s.thanks, { top: insets.top + space(17) }, web({ boxShadow: "0 10px 30px rgba(0,0,0,0.2)" })]}>
-          <Photo meal={thanks.meal} px={44} />
+          {thanks.meal && <Photo meal={thanks.meal} px={44} />}
           <Text style={s.thanksText}>{thanks.text}</Text>
         </View>
       )}
