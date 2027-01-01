@@ -37,6 +37,8 @@ export const withoutPush = <T>(fn: () => Promise<T>) => silent.run(true, fn);
 // unless the person is on that very screen (Martin, 17 Dec).
 const pushKind = new AsyncLocalStorage<Push>();
 export const withPush = <T>(p: Push, fn: () => Promise<T>) => pushKind.run(p, fn);
+// Asked from the Kitchen, which shows the answer itself: not the chat.
+export const inKitchen = () => pushKind.getStore()?.seenOn === "fridge";
 
 // Pronto's messages were written for Telegram. Where one points to something
 // the app doesn't have (the paperclip, the bottom buttons, /start), the app
@@ -57,7 +59,7 @@ async function participantFor(chatId: number): Promise<string | null> {
   return p?.id ?? null;
 }
 
-export type FeedItem = { id: number; text: string; buttons: { text: string; data?: string; url?: string }[][]; html: boolean; at: string; quiet?: boolean };
+export type FeedItem = { id: number; text: string; buttons: { text: string; data?: string; url?: string }[][]; html: boolean; at: string; quiet?: boolean; waits?: string };
 
 // The Telegram-shaped calls Pronto makes, answered for an app user.
 export async function appTelegram(method: string, body: Record<string, any>) {
@@ -69,6 +71,7 @@ export async function appTelegram(method: string, body: Record<string, any>) {
       text: forApp(body.text ?? ""),
       buttons: appButtons(body.reply_markup?.inline_keyboard),
       html: body.parse_mode === "HTML",
+      ...(!request.getStore() && pushKind.getStore()?.waits ? { waits: pushKind.getStore()!.waits } : {}),
     }));
     const [row] = await sql`insert into app_messages (participant_id, payload) values (${pid}, ${payload}) returning id`;
     const ctx = request.getStore();
@@ -127,6 +130,7 @@ export async function feed(pid: string, ids: number[] | null, afterId = 0): Prom
       id: Number(r.id), text: m.text ?? "", html: !!m.html, at: new Date(r.updated_at).toISOString(),
       buttons: (m.buttons ?? []).map((row: any[]) => row.map((b) => ({ text: b.text, data: b.callback_data, url: b.url }))),
       ...(r.quiet ? { quiet: true } : {}),
+      ...(m.waits ? { waits: m.waits } : {}), // an edit (the question answered) drops it
     });
   }
   return out;
@@ -159,7 +163,7 @@ async function notify(pid: string, text: string, p: Push) {
     last_screen_at > now() - interval '2 minutes' as screen_fresh from participants where id = ${pid}`;
   if (!me || inQuietHours(me.tz)) return;
   const screen = REACTIVE_SCREEN[p.kind];
-  if (screen && screen.includes(me.last_screen) && me.screen_fresh) return;
+  if (screen && (screen.includes(me.last_screen) || p.seenOn === me.last_screen) && me.screen_fresh) return;
   const today: any[] = await sql`select props->>'kind' as kind from events where participant_id = ${pid} and event = 'push_sent'
     and (at at time zone ${me.tz})::date = (now() at time zone ${me.tz})::date`;
   if (today.length >= MAX_PUSHES_PER_DAY) return;

@@ -22,6 +22,8 @@ import { sendMessage } from "./telegram.ts";
 import { logEvent } from "./events.ts";
 import { logError } from "./log.ts";
 import { pauseNow } from "./free-text.ts";
+import { withPush } from "./app-channel.ts";
+import { ASKS } from "./push-text.ts";
 import { T } from "./texts.ts";
 
 const OWNER_ID = Deno.env.get("OWNER_TELEGRAM_ID") ?? "";
@@ -78,10 +80,10 @@ export async function quietState(p: P): Promise<"active" | "ask" | "resting"> {
 // person can follow up instead of another automatic message.
 export async function sendSilenceCheck(p: P) {
   await logEvent(p.id, "silence_check_sent");
-  await sendMessage(p.telegram_chat_id, T.silenceCheck, [[
+  await withPush(ASKS, () => sendMessage(p.telegram_chat_id, T.silenceCheck, [[
     { text: T.keepGoing, callback_data: "sc:keep" },
     { text: T.pauseMessages, callback_data: "sc:pause" },
-  ]]);
+  ]]));
   // Sent once per silence (the question itself is only asked once). Nothing
   // about the person is kept outside their own rows.
   if (p.code && OWNER_ID) {
@@ -144,14 +146,14 @@ export async function emptyListNudge(p: P): Promise<boolean> {
   if (!due) return false;
   if (due === "first_receipt") {
     await logEvent(p.id, "first_receipt_nudge_sent");
-    await sendMessage(p.telegram_chat_id, T.firstReceiptNudge);
+    await withPush({ kind: "other", url: "/receipt" }, () => sendMessage(p.telegram_chat_id, T.firstReceiptNudge)); // opens the screen that does it
     return true;
   }
   await logEvent(p.id, "low_fridge_message_sent");
-  await sendMessage(p.telegram_chat_id, T.lowFridge, [[
+  await withPush({ ...ASKS, waits: "shop" }, () => sendMessage(p.telegram_chat_id, T.lowFridge, [[
     { text: T.lowFridgeYes, callback_data: "lw:yes" },
     { text: T.lowFridgeNo, callback_data: "lw:no" },
-  ]]);
+  ]]));
   return true;
 }
 

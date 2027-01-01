@@ -23,6 +23,7 @@ import { expiryAlert } from "../_shared/expiry.ts";
 import { emptyListNudge, hasFoodToCook, quietState, sendSilenceCheck } from "../_shared/quiet.ts";
 import { weeklySummary } from "../_shared/weekly.ts";
 import { withoutPush, withPush } from "../_shared/app-channel.ts";
+import { ASKS } from "../_shared/push-text.ts";
 import { fixedPush } from "../_shared/push-text.ts";
 import { feedbackDigest, fixRunSummary } from "../_shared/report.ts";
 import { announceEmail, emailOn, emailRecipients, weeklyEmail } from "../_shared/weekly-email.ts";
@@ -107,7 +108,7 @@ export async function runJobs(only: string | null = null) {
         and (${only}::uuid is null or p.id = ${only})`;
     for (const l of paused ? [] : lone) {
       await sql`delete from conversation_state where participant_id = ${l.id}`;
-      if (await each("lone half", () => processReceipt(l, l.receipt_id, { secondTry: true, loneHalf: true }))) done.retried++;
+      if (await each("lone half", () => withPush(ASKS, () => processReceipt(l, l.receipt_id, { secondTry: true, loneHalf: true })))) done.retried++;
     }
 
     // The one retry below ended without a word (the server stopped it half-way): say it didn't work.
@@ -121,7 +122,7 @@ export async function runJobs(only: string | null = null) {
           where e.participant_id = p.id and e.event = 'receipt_retry' and e.props->>'receipt' = r.id::text
             and e.at < now() - interval '10 minutes')
         and (${only}::uuid is null or p.id = ${only})`;
-    for (const l of paused ? [] : lost) await each("receipt given up", () => giveUpReceipt(l, l.receipt_id, "last_try"));
+    for (const l of paused ? [] : lost) await each("receipt given up", () => withPush(ASKS, () => giveUpReceipt(l, l.receipt_id, "last_try")));
 
     // A receipt that couldn't be read because the AI service was down is
     // tried once more, between 10 minutes and 48 hours after it arrived.
@@ -137,7 +138,7 @@ export async function runJobs(only: string | null = null) {
         and (${only}::uuid is null or p.id = ${only})`;
     for (const s of paused ? [] : stuck) {
       await logEvent(s.id, "receipt_retry", { receipt: s.receipt_id });
-      if (await each("receipt retry", () => processReceipt(s, s.receipt_id, { lastTry: true }))) done.retried++;
+      if (await each("receipt retry", () => withPush(ASKS, () => processReceipt(s, s.receipt_id, { lastTry: true })))) done.retried++;
     }
 
     // A planned meal with no [Cooked] or [Back] after 12 hours counts as cooked, once the day it was
@@ -237,7 +238,7 @@ export async function runJobs(only: string | null = null) {
       await each("daily decay", () => dailyDecay(p.id, p.time_zone));
       // 15:00, dinner-only people: "Did you have lunch at home today?"
       // In the app this waits in the feed without a notification of its own.
-      await each("lunch check", () => withoutPush(() => lunchCheck(p)));
+      await each("lunch check", () => withoutPush(() => withPush(ASKS, () => lunchCheck(p))));
     }
 
     // From 22:30: tomorrow's dishes for everyone, from the cookbook (night.ts). Nothing is sent.

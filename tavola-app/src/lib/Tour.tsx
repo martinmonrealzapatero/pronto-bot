@@ -11,11 +11,11 @@ import { useFeed } from "./feed";
 import { Action, T } from "./ui";
 import { color, font, glow, radius, size, space } from "./theme";
 
-// tab: which tab the arrow points at (0 Home, 1 Kitchen, 2 Pronto, 3 Profile).
+// tab: which tab the arrow points at (0 Home, 1 Kitchen, 2 Profile, 3 Report).
 const STEPS = [
   { tab: 1, go: "/fridge", title: "1 · Add a receipt", text: "In Kitchen, tap this button at the top right and take a photo of your supermarket receipt. Pronto fills your kitchen for you.", pill: true },
   { tab: 0, go: "/", title: "2 · What to eat", text: "On Home, say when and how you feel. Pronto shows dishes from your food, with the recipe and a step-by-step mode." },
-  { tab: 2, go: "/pronto", title: "3 · Talk to Pronto", text: "Type or say what you ate, opened or threw away, or ask anything about your food." },
+  { tab: 0, go: "/", title: "3 · Stuck? Ask Pronto", text: "Tap his face, on any screen, whenever you have a question. You can drag him wherever you like." },
 ];
 const TAB_BAR = 84; // the floating bar and its margin
 
@@ -50,7 +50,8 @@ export function Tour() {
               setN(n + 1);
             }} />
         </View>
-        <View style={[s.arrow, { left: `${(step.tab + 0.5) * 20}%` }]} />
+        {/* Pronto isn't in the menu: no arrow for him. */}
+        {n < STEPS.length - 1 && <View style={[s.arrow, { left: `${(step.tab + 0.5) * 25}%` }]} />}
       </View>
     </View>
   );
@@ -64,7 +65,7 @@ const s = StyleSheet.create({
   },
   title: { fontFamily: font.bodyBold, fontSize: size.l, color: color.text },
   pillRow: { flexDirection: "row", alignItems: "center", gap: space(3), marginTop: space(3) },
-  pill: { height: 40, borderRadius: 20, paddingHorizontal: space(4), justifyContent: "center", backgroundColor: "#FFFFFF", borderWidth: 1.5, borderColor: color.text },
+  pill: { height: 40, borderRadius: radius.btn, paddingHorizontal: space(4), justifyContent: "center", backgroundColor: "#FFFFFF", borderWidth: 1.5, borderColor: color.text },
   pillText: { fontFamily: font.bodyBold, fontSize: size.s, color: color.text },
   pillWhere: { fontFamily: font.body, fontSize: size.xs, color: color.muted },
   row: { flexDirection: "row", alignItems: "center", marginTop: space(4), gap: space(3) },

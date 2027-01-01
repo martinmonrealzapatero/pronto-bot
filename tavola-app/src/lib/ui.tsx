@@ -1,10 +1,11 @@
 // Shared pieces: text, buttons, Pronto's messages, glass cards, chips.
-import { ReactNode } from "react";
-import { ActivityIndicator, Image, Linking, Pressable, StyleSheet, Text, TextStyle, View, ViewStyle } from "react-native";
+import { ReactNode, useEffect, useState } from "react";
+import { AccessibilityInfo, ActivityIndicator, Animated, Easing, Image, Linking, Pressable, StyleSheet, Text, TextStyle, View, ViewStyle } from "react-native";
 import { router } from "expo-router";
 import { Button as B, FeedItem } from "./api";
 import { color, font, glow, radius, size, space, web } from "./theme";
 import { usingKeyboard } from "./keyboard";
+import { TYPING } from "./typing";
 
 // Focus rings for keyboard users only (see keyboard.ts).
 export const ring = (focused: boolean) => (focused && usingKeyboard() ? styles.focus : null);
@@ -169,7 +170,34 @@ export function Chip({ value, label, tone = color.text, onPress, hint }: { value
   );
 }
 
+// Pronto writing an answer: three dots that move, as in a chat app, with no words and no circle
+// (Martin, 28 Dec). They stand still for people who turned motion off on their phone.
+export function Typing() {
+  const [t] = useState(() => new Animated.Value(0));
+  useEffect(() => {
+    let loop: Animated.CompositeAnimation | null = null, over = false;
+    AccessibilityInfo.isReduceMotionEnabled().catch(() => false).then((still) => {
+      if (over || still) return;
+      loop = Animated.loop(Animated.timing(t, { toValue: 1, duration: 1300, easing: Easing.linear, useNativeDriver: false }));
+      loop.start();
+    });
+    return () => { over = true; loop?.stop(); };
+  }, []);
+  return (
+    <View style={styles.typing} accessible accessibilityRole="text" accessibilityLabel="Pronto is typing" accessibilityLiveRegion="polite">
+      {[0, 1, 2].map((i) => {
+        const at = [0, 0.12 * i, 0.12 * i + 0.17, 0.12 * i + 0.36, 1].map((x, n) => x + n * 1e-4);
+        return <Animated.View key={i} style={[styles.dot, {
+          opacity: t.interpolate({ inputRange: at, outputRange: [0.4, 0.4, 1, 0.4, 0.4] }),
+          transform: [{ translateY: t.interpolate({ inputRange: at, outputRange: [0, 0, -5, 0, 0] }) }],
+        }]} />;
+      })}
+    </View>
+  );
+}
+
 export function Busy({ label, on = "dark" }: { label: string; on?: "dark" | "cream" }) {
+  if (label === TYPING) return <Typing />;
   return (
     <View style={styles.busy} accessibilityLiveRegion="polite">
       <ActivityIndicator color={on === "cream" ? color.ink : color.mint} />
@@ -180,7 +208,7 @@ export function Busy({ label, on = "dark" }: { label: string; on?: "dark" | "cre
 
 export const styles = StyleSheet.create({
   action: {
-    paddingVertical: space(2.5), paddingHorizontal: space(4), borderRadius: radius.pill,
+    paddingVertical: space(2.5), paddingHorizontal: space(4), borderRadius: radius.btn,
     borderWidth: 1, minHeight: 44, justifyContent: "center", alignItems: "center",
   },
   plain: { borderColor: color.edgeStrong, backgroundColor: color.glass },
@@ -192,7 +220,7 @@ export const styles = StyleSheet.create({
   focusRound: { outlineStyle: "solid", outlineWidth: 3, outlineColor: color.mint, borderRadius: radius.m } as any,
   actionText: { fontFamily: font.bodyBold, fontSize: size.s, color: color.text },
   row: { flexDirection: "row", alignItems: "flex-end", gap: space(2), marginTop: space(4) },
-  seeDishes: { minHeight: 48, borderRadius: radius.pill, backgroundColor: color.mint, alignItems: "center", justifyContent: "center", paddingHorizontal: space(5) },
+  seeDishes: { minHeight: 48, borderRadius: radius.btn, backgroundColor: color.mint, alignItems: "center", justifyContent: "center", paddingHorizontal: space(5) },
   seeDishesText: { fontFamily: font.bodyBold, fontSize: size.m, color: color.onMint },
   bubble: {
     flexShrink: 1, maxWidth: 480, backgroundColor: "#FFFFFF", borderRadius: 20, borderBottomLeftRadius: 6,
@@ -205,6 +233,8 @@ export const styles = StyleSheet.create({
   },
   buttons: { flexDirection: "row", flexWrap: "wrap", gap: space(2) },
   busy: { flexDirection: "row", alignItems: "center", gap: space(2), paddingVertical: space(3) },
+  typing: { flexDirection: "row", alignItems: "center", gap: 5, height: 44, alignSelf: "flex-start" },
+  dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: color.muted },
   card: {
     backgroundColor: color.glass, borderRadius: radius.l, borderWidth: 1, borderColor: color.edge,
     padding: space(5), gap: space(2),

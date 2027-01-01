@@ -12,7 +12,7 @@ import { photoFor, SECTION } from "./kitchen";
 import { MOOD, ownPhoto } from "./dishes";
 import { spot } from "./food";
 import { ring, ringRound } from "./ui";
-import { color, font, space, web } from "./theme";
+import { color, font, space, web, radius } from "./theme";
 
 // kind "look" (Martin, 24 Dec, canvas "Look check"): loose fruit and veg have
 // no printed date, so Pronto asks how they look: a question that names what to
@@ -255,9 +255,9 @@ const s = StyleSheet.create({
   link: { fontFamily: font.bodyBold, fontSize: 14, color: color.mint },
   bar: { height: 6, borderRadius: 3, backgroundColor: "#E4F4EA", overflow: "hidden" },
   barFill: { height: 6, borderRadius: 3, backgroundColor: color.mint },
-  ready: { height: 52, borderRadius: 26, backgroundColor: color.mint, flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingLeft: space(4.5), paddingRight: 6 },
+  ready: { height: 52, borderRadius: radius.btn, backgroundColor: color.mint, flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingLeft: space(4.5), paddingRight: 6 },
   readyText: { fontFamily: font.bodyBold, fontSize: 15, color: "#FFFFFF" },
-  readyArrow: { width: 40, height: 40, borderRadius: 20, backgroundColor: "#FFFFFF", alignItems: "center", justifyContent: "center" },
+  readyArrow: { width: 40, height: 40, borderRadius: radius.btn, backgroundColor: "#FFFFFF", alignItems: "center", justifyContent: "center" },
   readyArrowText: { fontFamily: font.bodyBold, fontSize: 18, color: "#0F5C36" },
   h1: { fontFamily: font.display, fontSize: 26, color: color.text, letterSpacing: -0.5 },
   lead: { fontFamily: font.body, fontSize: 15, color: "#3E4B44" },
@@ -270,7 +270,7 @@ const s = StyleSheet.create({
   count: { position: "absolute", top: 12, right: 12, paddingHorizontal: 10, height: 28, lineHeight: 28, borderRadius: 14, overflow: "hidden", backgroundColor: "rgba(255,255,255,0.92)", fontFamily: font.bodyBold, fontSize: 12, color: "#0B4A30" },
   food: { fontFamily: font.display, fontSize: 22, color: "#FFFFFF" },
   foodSub: { fontFamily: font.body, fontSize: 13, color: "#DCEFE3" },
-  save: { height: 56, borderRadius: 28, backgroundColor: "#0F5C36", alignItems: "center", justifyContent: "center" },
+  save: { height: 56, borderRadius: radius.btn, backgroundColor: "#0F5C36", alignItems: "center", justifyContent: "center" },
   saveOff: { backgroundColor: "#E4EAE6" },
   saveText: { fontFamily: font.bodyBold, fontSize: 16, color: "#FFFFFF" },
   question: { fontFamily: font.bodyBold, fontSize: 17, lineHeight: 23, color: color.text },

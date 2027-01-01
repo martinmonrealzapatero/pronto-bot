@@ -15,7 +15,7 @@ import { dishImages } from "./DishPicture";
 import { askedThisOpen, noteAsked } from "./one-question";
 import { track } from "./track";
 import { ring, ringRound } from "./ui";
-import { color, font, size, space, web } from "./theme";
+import { color, font, size, space, web, radius } from "./theme";
 
 type Taste = { key: string; question: string; options: { v: string; label: string }[] };
 type Meal = { id: string; dish: string; when: string; photo: string | null; uses?: Dish["uses"]; cook?: string };
@@ -235,13 +235,13 @@ const s = StyleSheet.create({
   line: { alignSelf: "stretch", height: 1, backgroundColor: color.edge, marginVertical: space(4) },
   ask: { fontFamily: font.bodyBold, fontSize: size.s, color: DARK },
   chips: { flexDirection: "row", flexWrap: "wrap", justifyContent: "center", gap: space(2), marginTop: space(3) },
-  chip: { minHeight: 44, paddingHorizontal: 15, borderRadius: 999, borderWidth: 1.5, borderColor: color.edgeStrong, backgroundColor: "#FFFFFF", justifyContent: "center" },
+  chip: { minHeight: 44, paddingHorizontal: 15, borderRadius: radius.btn, borderWidth: 1.5, borderColor: color.edgeStrong, backgroundColor: "#FFFFFF", justifyContent: "center" },
   chipOn: { backgroundColor: DARK, borderColor: DARK },
   chipText: { fontFamily: font.bodyBold, fontSize: size.s, color: DARK },
   error: { fontFamily: font.body, fontSize: size.s, color: color.danger, marginTop: space(3), textAlign: "center" },
-  done: { alignSelf: "stretch", minHeight: 54, borderRadius: 999, backgroundColor: color.mint, alignItems: "center", justifyContent: "center", marginTop: space(5) },
+  done: { alignSelf: "stretch", minHeight: 54, borderRadius: radius.btn, backgroundColor: color.mint, alignItems: "center", justifyContent: "center", marginTop: space(5) },
   doneText: { fontFamily: font.bodyBold, fontSize: size.m, color: color.onMint },
-  no: { alignSelf: "stretch", minHeight: 54, borderRadius: 999, borderWidth: 1.5, borderColor: color.edgeStrong, backgroundColor: "#FFFFFF", alignItems: "center", justifyContent: "center", marginTop: space(2.5) },
+  no: { alignSelf: "stretch", minHeight: 54, borderRadius: radius.btn, borderWidth: 1.5, borderColor: color.edgeStrong, backgroundColor: "#FFFFFF", alignItems: "center", justifyContent: "center", marginTop: space(2.5) },
   noText: { fontFamily: font.bodyBold, fontSize: size.m, color: DARK },
   tasteOpt: { alignSelf: "stretch", minHeight: 54, borderRadius: 16, borderWidth: 1.5, borderColor: color.edgeStrong, alignItems: "center", justifyContent: "center", marginTop: space(2.5), paddingHorizontal: space(3) },
   tasteText: { fontFamily: font.bodyBold, fontSize: size.s, color: "#0F2A1D" },

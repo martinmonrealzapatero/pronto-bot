@@ -6,7 +6,7 @@
 approved.json: [{"key": "need_...", "file": "/path/photo.png", "source": "pixabay" | "chatgpt",
   and, only where the picture shows something else than was asked for: "form", "see", "shape", "sauce",
   "smooth", "cold", "only", and "crop" [x0,y0,x1,y1] as fractions of the centre square}]. UPLOAD_DIR: a checkout of the branch photos/dish-files.
-Writes the note for each photo (seen-notes.txt), three sizes into UPLOAD_DIR/dishes and its manifest.
+Writes the note for each photo (seen-notes.txt), two sizes (l and m) into UPLOAD_DIR/dishes and its manifest.
 Then run build_seen.py and the tests."""
 import io, json, os, re, sys
 from PIL import Image, ImageCms, ImageOps
@@ -35,7 +35,7 @@ for a in ok:
         im = im.crop((max(0, round(ox + c[0] * q)), max(0, round(oy + c[1] * q)), min(im.width, round(ox + c[2] * q)), min(im.height, round(oy + c[3] * q))))
         if min(im.size) < 600: print("small after cropping:", k, im.size)
     os.makedirs(f"{out}/dishes/{k}", exist_ok=True)
-    for s, w in (("l", 1200), ("m", 600), ("s", 160)):
+    for s, w in (("l", 1200), ("m", 600)):
         w = min(w, im.width); im.resize((w, round(im.height * w / im.width)), Image.LANCZOS).save(f"{out}/dishes/{k}/{s}.jpg", quality=84, progressive=True, optimize=True)
     lines.append(f"{k} | {' '.join(bits)}"); man.append({"key": k})
 if lines:

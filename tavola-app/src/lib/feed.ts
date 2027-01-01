@@ -7,12 +7,15 @@ import { backText, doneText, Failed, failText, Gone, isOp, onePack, Op, Patch, s
 import { daysTo } from "./time-left";
 import { answerReading, finishReading, Reading, startReading } from "./reading";
 import { setMeasurement } from "./track";
+import { TYPING } from "./typing";
 
 let shared: FeedItem[] = [];
 // What the person typed this visit, shown in the chat on this device only.
 // Pronto never stores it; it is gone when the app is closed.
 export type MineItem = { after: number; text: string; key: number };
 let mine: MineItem[] = [];
+// Answers on their way, whichever screen asked: the chat shows its dots for a question sent from Profile too.
+let typing = 0;
 let status = "";
 // Remembered on this phone from the last visit, so Home shows straight away
 // while the server answers (17 Dec: Home waited about 13 seconds). Only
@@ -281,6 +284,7 @@ export function useFeed() {
     const at = line ? null : now();
     setBusy(label);
     setError("");
+    if (label === TYPING) { typing++; emit(); }
     try {
       const out = await (line ? inLine(fn) : fn());
       take(out, at);
@@ -294,6 +298,7 @@ export function useFeed() {
       throw e;
     } finally {
       setBusy("");
+      if (label === TYPING) { typing--; emit(); }
     }
   }, []);
 
@@ -326,6 +331,7 @@ export function useFeed() {
     left,
     reading,
     busy,
+    typing: typing > 0,
     error,
     refresh: () => run("Checking for news…", async () => {
       const out = await call<Reply & { push_key: string | null; has_receipt?: boolean }>("me");
@@ -339,14 +345,15 @@ export function useFeed() {
     dateNow, countNow, haveNow, checkNow, allGoneNow, bringBackNow, // shown at once, saved behind (instant.ts)
     // Everyday foods to try Tavola with, without a receipt; clear = take them away again.
     exampleKitchen: (clear = false) => run(clear ? "" : "Filling your kitchen…", () => call<Reply>("example_kitchen", { clear })),
-    say: (text: string, show = true) => {
+    // where: the screen that shows the answer, when it isn't the chat (then no notification about it).
+    say: (text: string, show = true, where?: "fridge") => {
       if (show) {
         mine = [...mine, { after: shared.length ? shared[shared.length - 1].id : 0, text, key: Date.now() }];
         emit();
       }
-      return run("Pronto is thinking…", () => kitchenSaved().then(() => call("say", { text })));
+      return run(TYPING, () => kitchenSaved().then(() => call("say", { text, ...(where ? { where } : {}) })));
     },
-    tap: (item: FeedItem, b: Button) => run("Pronto is thinking…", () => call("tap", { id: item.id, data: b.data })),
+    tap: (item: FeedItem, b: Button) => run(TYPING, () => call("tap", { id: item.id, data: b.data })),
     // The reading goes on if the person changes tab; the answer waits for them.
     upload: async (media_type: string, base64: string) => {
       reading = startReading(shared.length ? shared[shared.length - 1].id : 0);
@@ -370,7 +377,7 @@ export function useFeed() {
     // A Kitchen change by tap: done at once, no waiting for an answer to be written.
     change: (item: Item, change: Change) => run(UPDATING, () => call("item", { id: item.id, change }, true), true),
     resume: () => run("Starting again…", () => call("resume")),
-    continueSetup: () => run("One moment…", () => call("setup")),
+    continueSetup: () => run(TYPING, () => call("setup")),
     // Going away: the last day away (YYYY-MM-DD), or "back". Then the state again.
     away: (until: string, from?: string) => run("Saving…", async () => {
       const out = await call<Reply>("away", { until, ...(from ? { from } : {}) });
@@ -388,7 +395,7 @@ export function useFeed() {
     setSettings: (change: Partial<Settings>) => run("Saving…", () => call("settings", change)),
     // The Fridge card: a quick check, or marking old fresh food as gone. The
     // question arrives in the chat, where it is answered.
-    quickCheck: () => run("One moment…", () => call("check")),
+    quickCheck: () => run(TYPING, () => call("check")),
     clearOld: () => run("One moment…", () => call("clear_old")),
     // Keep a food on the counter or in the fridge; remembered for next time.
     move: (item: Item, to: "counter" | "fridge") => run("Moving…", () => call("move", { id: item.id, to }, true), true),

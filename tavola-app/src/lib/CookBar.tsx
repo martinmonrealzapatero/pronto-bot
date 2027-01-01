@@ -86,7 +86,7 @@ export function CookBar() {
 
 const st = StyleSheet.create({
   wrap: { paddingHorizontal: space(4), paddingTop: space(2), backgroundColor: color.night },
-  bar: { flexDirection: "row", alignItems: "center", gap: space(3), minHeight: 52, borderRadius: radius.pill, backgroundColor: "#0B4A30", paddingHorizontal: space(5), width: "100%", maxWidth: 520, alignSelf: "center" },
+  bar: { flexDirection: "row", alignItems: "center", gap: space(3), minHeight: 52, borderRadius: radius.btn, backgroundColor: "#0B4A30", paddingHorizontal: space(5), width: "100%", maxWidth: 520, alignSelf: "center" },
   time: { fontFamily: font.display, fontSize: size.l, color: "#FFFFFF" },
   what: { flex: 1, fontFamily: font.body, fontSize: size.xs, color: "#CDEBD8" },
   go: { fontFamily: font.bodyBold, fontSize: size.s, color: "#FFFFFF" },

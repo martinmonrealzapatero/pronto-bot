@@ -451,9 +451,9 @@ export default function Profile() {
             <>
               <Open title="Improvements for Pronto"><IdeaBox /></Open>
               <Open title="Tell a friend"><TellAFriend /></Open>
-              <Line title="What Pronto can do" hint="Opens the chat with Pronto" onPress={() => ask("help")} />
+              <Line title="Ask Pronto a question" hint="Opens the chat with Pronto" onPress={() => router.navigate("/pronto")} />
               <Line title="Report a problem" hint="Opens the Report tab" onPress={() => router.navigate("/report")} />
-              <Line title="Show the tour again" hint="Three quick steps on how Pronto works" onPress={() => { feed.tourAgain().then(() => router.navigate("/pronto")).catch(() => {}); }} />
+              <Line title="Show the tour again" hint="Three quick steps on how Pronto works" onPress={() => { feed.tourAgain().then(() => router.navigate("/fridge")).catch(() => {}); }} />
             </>
           )}
 
@@ -477,7 +477,7 @@ export default function Profile() {
   }
 
   return (
-    <ScrollView style={styles.page} contentContainerStyle={[styles.column, { paddingTop: space(12), paddingBottom: space(10) }]}>
+    <ScrollView style={styles.page} contentContainerStyle={[styles.column, { paddingTop: space(16), paddingBottom: space(10) }]}>
       <View style={s.header}>
         <ChefAvatar chefKey={feed.chef} onPress={openChef} />
         <View style={{ flex: 1, minWidth: 0 }}>
@@ -634,11 +634,11 @@ const s = StyleSheet.create({
   pendingDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: "#F28C38" },
   pendingText: { flex: 1, fontFamily: font.bodyBold, fontSize: 16, color: "#6B3206" },
   avatar: { width: 76, height: 76, borderRadius: 38, alignItems: "center", justifyContent: "center", overflow: "hidden", backgroundColor: color.mint, ...({ backgroundImage: "radial-gradient(circle at 50% 38%, #1E8A50, #13703F 62%, #0E5A32)", boxShadow: "0 0 0 3px #FFFFFF, 0 6px 16px rgba(19,112,63,0.35)" } as any) },
-  pill: { alignSelf: "flex-start", marginTop: space(2), paddingHorizontal: 10, paddingVertical: 5, borderRadius: 999, backgroundColor: color.leaf, maxWidth: "100%" },
+  pill: { alignSelf: "flex-start", marginTop: space(2), paddingHorizontal: 10, paddingVertical: 5, borderRadius: radius.btn, backgroundColor: color.leaf, maxWidth: "100%" },
   pillText: { fontFamily: font.bodyBold, fontSize: 13, color: color.mint },
   chefGlow: { width: 230, height: 230, borderRadius: 115, alignItems: "center", justifyContent: "center", ...({ backgroundImage: "radial-gradient(circle at 50% 45%, #C9EBD6, #E4F4EA 72%)" } as any) },
   chefName: { fontFamily: font.display, fontSize: 28, lineHeight: 32, color: color.text, textAlign: "center", marginTop: space(1) },
-  chip: { marginTop: space(4), paddingHorizontal: 12, paddingVertical: 7, borderRadius: 999, backgroundColor: color.leaf },
+  chip: { marginTop: space(4), paddingHorizontal: 12, paddingVertical: 7, borderRadius: radius.btn, backgroundColor: color.leaf },
   chipText: { fontFamily: font.bodyBold, fontSize: 13, color: color.mint },
   shareBtn: { height: 54, borderRadius: 16, backgroundColor: color.mint, alignItems: "center", justifyContent: "center" },
   shareText: { fontFamily: font.bodyBold, fontSize: 17, color: "#FFFFFF" },

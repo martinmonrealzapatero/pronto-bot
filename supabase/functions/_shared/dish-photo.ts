@@ -1,5 +1,5 @@
 // A real photo for each dish idea (21 Dec 2026). Every cookbook recipe has its
-// own photo in the public "photos" bucket (dishes/<photo_key>/{l,m,s}.jpg).
+// own photo in the public "photos" bucket (dishes/<photo_key>/{l,m}.jpg).
 // Matched on what each photo really SHOWS (photo-seen.ts: all 759 looked at one by one), not on
 // its recipe (Martin, 26 Dec: "it needs to be spot on"). In order:
 //  1. the cookbook dish itself, or an idea built on it that still looks like it: its own photo;

@@ -6,7 +6,8 @@ import { useCallback, useEffect, useState } from "react";
 import { Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { router, useFocusEffect, usePathname } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Dish, lastAskFor, nothingNew, wordsKept, useBriefError, useDishes } from "../lib/dishes";
+import { useProntoRoom } from "../lib/ProntoBubble";
+import { Dish, lastAskFor, nothingNew, wordsKept, takeCookWith, useBriefError, useDishes } from "../lib/dishes";
 import { useFeed } from "../lib/feed";
 import { DateWhichCard } from "../lib/DateWhichCard";
 import { takeArrival } from "../lib/arrival";
@@ -16,7 +17,7 @@ import { StillHave } from "../lib/StillHave";
 import { track } from "../lib/track";
 import { cameFrom } from "../lib/back";
 import { Action, Busy, T, ring } from "../lib/ui";
-import { color, font, size, space, web } from "../lib/theme";
+import { color, font, size, space, web, radius } from "../lib/theme";
 
 const BAND = "#0F2A1D";
 const LEAF = "#9FE0B8";
@@ -41,7 +42,7 @@ export default function Dishes() {
   const feed = useFeed();
   // Nothing to cook from: say so, with the two ways to fill the kitchen.
   const bare = feed.kitchen !== null && feed.kitchen.length === 0;
-  const insets = useSafeAreaInsets();
+  const insets = useSafeAreaInsets(), prontoRoom = useProntoRoom(space(4), true);
   const [tweak, setTweak] = useState(false);
   const [chips, setChips] = useState<string[]>([]);
   const [words, setWords] = useState("");
@@ -67,7 +68,7 @@ export default function Dishes() {
     // The app builds this screen twice while it starts: only the one on show may ask.
     let here = true;
     if (!feed.kitchen) feed.loadKitchen().catch(() => {});
-    d.load().then(() => { if (here && takeArrival() === "ideas" && d.nudgeFoods()?.length) return fromFoods(true); })
+    d.load().then(() => { if (here && (takeCookWith() || (takeArrival() === "ideas" && d.nudgeFoods()?.length))) return fromFoods(true); })
       .catch(() => {}).finally(() => { if (here) setFresh(true); });
     return () => { here = false; setFresh(false); };
   }, []));
@@ -107,7 +108,7 @@ export default function Dishes() {
       <ScrollView contentContainerStyle={{ paddingBottom: space(10) }}>
         <View style={[s.band, { height: insets.top + 300 }]} />
         <View style={[s.column, { paddingTop: insets.top + space(3) }]}>
-          <View style={s.top}>
+          <View style={[s.top, { paddingRight: prontoRoom }]}>
             <Pressable accessibilityRole="button" accessibilityLabel="Back" onPress={() => router.navigate(cameFrom(["/dishes", "/dish", "/cook", "/receipt"]) as any)} style={({ focused }: any) => [s.back, ring(focused)]}>
               <Text style={s.backText}>←</Text>
             </Pressable>
@@ -128,7 +129,7 @@ export default function Dishes() {
                   <T style={{ textAlign: "center" }}>{d.emptyWhy ?? (bare ? "Your kitchen is empty, so there's nothing to cook from yet." : "No ideas yet today.")}</T>
                   <View style={{ alignSelf: "stretch", gap: space(3) }}>
                     <Action kind="strong" label="Add a receipt" onPress={() => router.navigate("/receipt")} />
-                    <Action label="Tell Pronto what I have" onPress={() => router.navigate("/pronto")} />
+                    <Action label="Type what I have" onPress={() => router.navigate({ pathname: "/fridge", params: { add: "1" } })} />
                     {bare && <Action kind="plain" label="No receipt? Try an example kitchen" disabled={!!feed.busy} onPress={() => { feed.exampleKitchen().then(() => router.navigate("/")).catch(() => {}); }} />}
                     {!!feed.kitchen?.length && <Action label="Check my kitchen" onPress={() => router.navigate("/fridge")} />}
                   </View>
@@ -279,7 +280,7 @@ const s = StyleSheet.create({
   tagText: { fontFamily: font.bodyBold, fontSize: size.xs, color: BAND },
   dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: color.danger },
   buttons: { flexDirection: "row", gap: space(3) },
-  btn: { flex: 1, minHeight: 52, borderRadius: 999, alignItems: "center", justifyContent: "center" },
+  btn: { flex: 1, minHeight: 52, borderRadius: radius.btn, alignItems: "center", justifyContent: "center" },
   btnDark: { backgroundColor: BAND },
   btnLine: { backgroundColor: "#FFFFFF", borderWidth: 1.5, borderColor: BAND },
   btnGrey: { backgroundColor: "#FFFFFF", borderWidth: 1.5, borderColor: color.edgeStrong },
@@ -288,7 +289,7 @@ const s = StyleSheet.create({
   grip: { alignSelf: "center", width: 40, height: 4, borderRadius: 2, backgroundColor: color.edgeStrong },
   sheetTitle: { fontFamily: font.display, fontSize: 22, color: BAND },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: space(2) },
-  chip: { minHeight: 44, paddingHorizontal: 14, borderRadius: 999, borderWidth: 1.5, borderColor: color.edgeStrong, justifyContent: "center", backgroundColor: "#FFFFFF" },
+  chip: { minHeight: 44, paddingHorizontal: 14, borderRadius: radius.btn, borderWidth: 1.5, borderColor: color.edgeStrong, justifyContent: "center", backgroundColor: "#FFFFFF" },
   chipOn: { backgroundColor: BAND, borderColor: BAND },
   chipText: { fontFamily: font.bodyBold, fontSize: size.s, color: BAND },
   label: { fontFamily: font.bodyBold, fontSize: size.xs, color: color.muted },
