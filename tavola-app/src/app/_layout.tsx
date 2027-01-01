@@ -25,7 +25,7 @@ import { rateIsOpen } from "../lib/RateMeal";
 import { clearUntold, useCook, useDishes, useDishNews, useUntold, timeLeft } from "../lib/dishes";
 import { showReadNote } from "../lib/reading";
 import { DateAsk, WaitDates } from "../lib/WaitDates";
-import { ProntoBubble, ProntoDock } from "../lib/ProntoBubble";
+import { ProntoBubble } from "../lib/ProntoBubble";
 
 // Redesign (Martin, 21 Nov): Home asks what you feel like eating and shows
 // dishes; Kitchen holds the food (and Add a receipt); Pronto is the chat;
@@ -33,7 +33,7 @@ import { ProntoBubble, ProntoDock } from "../lib/ProntoBubble";
 // mockup, a floating white pill with line icons, no emoji. Report is the
 // tab again (Martin, 22 Nov: important for the pilot). Pronto has no tab since
 // 28 Dec (Martin): he is help, not the way in. He opens from his face, which
-// sits beside the menu or floats where they drag it (ProntoBubble.tsx, 1 Jan), and from Profile, Help and feedback.
+// floats over every screen (ProntoBubble.tsx, 1 Jan), and from Profile, Help and feedback.
 const TABS = [
   { href: "/", label: "Home", say: "Home: what to eat", icon: require("../../assets/tabs/home.png") },
   { href: "/fridge", label: "Kitchen", say: "Your kitchen", icon: require("../../assets/tabs/kitchen.png") },
@@ -48,7 +48,6 @@ function TabBar() {
   const insets = useSafeAreaInsets();
   return (
     <View style={[s.wrap, { paddingBottom: Math.max(insets.bottom, space(3)) }]}>
-      <View style={s.row}>
       <View style={[s.bar, glow.tabBar]} accessibilityRole="tablist">
         {TABS.map((t) => {
           const on = t.href === "/" ? HOME.includes(path) : path.startsWith(t.href);
@@ -62,8 +61,6 @@ function TabBar() {
             </Pressable>
           );
         })}
-      </View>
-      <ProntoDock />
       </View>
     </View>
   );
@@ -129,7 +126,7 @@ export default function Root() {
           <Onboarding />
         ) : signedIn ? (
           <>
-            <View style={{ flex: 1 }}><Slot /></View>
+            <View style={{ flex: 1 }}><Slot /><ProntoBubble /></View>
             <DishNote />
             <CookedNote />
             <ReadNote />
@@ -139,7 +136,6 @@ export default function Root() {
             <CookBar />
             <StreakBarGate />
             <TabBar />
-            <ProntoBubble />
             {(win === "" || win === "1") && <Tour />}
             <FirstFoodsWatch />
             <MeetPronto />
@@ -157,10 +153,9 @@ export default function Root() {
 
 const s = StyleSheet.create({
   wrap: { backgroundColor: color.night, paddingTop: space(2), paddingHorizontal: space(4) },
-  row: { flexDirection: "row", alignItems: "center", width: "100%", maxWidth: 520, alignSelf: "center" },
   bar: {
     flexDirection: "row", alignItems: "center", justifyContent: "space-around", backgroundColor: "#FFFFFF",
-    borderRadius: radius.l, minHeight: 68, paddingHorizontal: 6, flex: 1,
+    borderRadius: radius.l, minHeight: 68, paddingHorizontal: 6, width: "100%", maxWidth: 520, alignSelf: "center",
   },
   tab: { alignItems: "center", gap: 2, minHeight: 52, width: 58, flexShrink: 1, justifyContent: "center", borderRadius: radius.m, paddingHorizontal: space(1) },
   tabOn: { backgroundColor: color.leaf },

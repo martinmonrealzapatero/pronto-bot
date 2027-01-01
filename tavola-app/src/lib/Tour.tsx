@@ -8,7 +8,6 @@ import { StyleSheet, Text, View } from "react-native";
 import { router } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useFeed } from "./feed";
-import { useDocked } from "./ProntoBubble";
 import { Action, T } from "./ui";
 import { color, font, glow, radius, size, space } from "./theme";
 
@@ -16,7 +15,7 @@ import { color, font, glow, radius, size, space } from "./theme";
 const STEPS = [
   { tab: 1, go: "/fridge", title: "1 · Add a receipt", text: "In Kitchen, tap this button at the top right and take a photo of your supermarket receipt. Pronto fills your kitchen for you.", pill: true },
   { tab: 0, go: "/", title: "2 · What to eat", text: "On Home, say when and how you feel. Pronto shows dishes from your food, with the recipe and a step-by-step mode." },
-  { tab: 0, go: "/", title: "3 · Stuck? Ask Pronto", text: "Tap him, beside the menu, whenever you have a question. You can drag him anywhere you like." },
+  { tab: 0, go: "/", title: "3 · Stuck? Ask Pronto", text: "Tap his face, on any screen, whenever you have a question. You can drag him wherever you like." },
 ];
 const TAB_BAR = 84; // the floating bar and its margin
 
@@ -24,7 +23,6 @@ export function Tour() {
   const feed = useFeed();
   const insets = useSafeAreaInsets();
   const [n, setN] = useState(0);
-  const docked = useDocked();
   if (!feed.tour) return null;
   const step = STEPS[n];
   const finish = (reached: number) => { feed.tourDone(reached).catch(() => {}); setN(0); };
@@ -52,8 +50,8 @@ export function Tour() {
               setN(n + 1);
             }} />
         </View>
-        {/* The menu gives up a fifth of the width to Pronto while he sits beside it. */}
-        {(n < STEPS.length - 1 || docked) && <View style={[s.arrow, { left: n === STEPS.length - 1 ? "92%" : `${(step.tab + 0.5) * (docked ? 20.4 : 25)}%` }]} />}
+        {/* Pronto isn't in the menu: no arrow for him. */}
+        {n < STEPS.length - 1 && <View style={[s.arrow, { left: `${(step.tab + 0.5) * 25}%` }]} />}
       </View>
     </View>
   );
