@@ -25,8 +25,10 @@ const SHADE = "linear-gradient(180deg, rgba(8,24,16,0) 40%, rgba(8,24,16,0.9) 10
 // The quick choices under Tweak; the keys are the server's (app/index.ts TWEAKS).
 const CHIPS: [string, string][] = [["quicker", "Quicker"], ["lighter", "Lighter"], ["filling", "More filling"], ["warm", "Something warm"], ["different", "Surprise me"]];
 
+// Next to a dish that is what they tapped: one that isn't quite, said on the photo (Martin, 1 Jan).
+const OFF: Record<string, string> = { light: "Not as light", filling: "Also ready", warm: "Also ready" };
 const badge = (o: Dish) =>
-  o.role === "use" && o.role_food ? `Use up your ${o.role_food}` : o.role === "fast" ? "Fastest" : o.role === "new" ? "Something new" : o.role === "long" ? "A bit longer" : null;
+  o.role === "use" && o.role_food ? `Use up your ${o.role_food}` : o.role === "fast" ? "Fastest" : o.role === "new" ? "Something new" : o.role === "long" ? OFF[o.role_food ?? ""] ?? "A bit longer" : null;
 const goesOff = (o: Dish) =>
   o.role !== "use" || !o.role_food ? null
     : `Your ${o.role_food} goes off ${o.role_days === 0 ? "today" : o.role_days === 1 ? "tomorrow" : `in ${o.role_days} days`}.`;

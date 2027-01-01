@@ -57,6 +57,9 @@ type Item = {
   id: string; name: string; raw_text: string | null; food_group: string; storage: string;
   est_use_by: Date | null; is_staple: boolean;
 };
+// What a button asks for besides speed, and the cookbook moods that are really that.
+export type Lean = "light" | "filling" | "warm";
+const LEAN: Record<Lean, string[]> = { light: ["light", "fresh"], filling: ["filling", "hearty", "comfort"], warm: ["warm"] };
 export type Option = {
   title: string; emoji: string; minutes: number; reason: string; item_ids: string[];
   uses_urgent: boolean; may_have: string[]; note?: string; hedge?: string;
@@ -67,7 +70,8 @@ export type Option = {
   starter?: boolean; // the one dish of a notification, picked in code; two more are made when it is opened
   english?: string; // a few plain English words for a dish named in another language
   ask?: { id: string; name: string }; // the food Pronto isn't sure they still have: asked on the dish (26 Dec)
-  longer?: boolean; // Quick: a ready dish a bit over the limit, next to at least one inside it (1 Jan)
+  longer?: boolean; // a ready dish that isn't quite the button they tapped, next to at least one that is (1 Jan)
+  lean?: Lean; // which button that was; none: Quick, so it takes a bit longer
   asked?: boolean; // made for a special wish ("no nuts, a guest is allergic"): only an idea of the same round may replace it
   out?: boolean; // a food for it is gone and nothing could replace it: never shown again
   recipe?: { ingredients: { name: string; amount: string }[]; steps: string[]; doneness: string; cards?: any[] }; recipe_servings?: number; // written once, kept with the idea
@@ -193,6 +197,7 @@ export async function sendIdeas(
     request?: string; scheduled?: boolean; servings?: number; minutes?: number; longer?: boolean;
     avoid?: string[]; allowBuying?: boolean; tomorrow?: boolean; lead?: string;
     mood?: "anything" | "quick" | "light" | "custom";
+    lean?: Lean; // the Light button, or Lighter, More filling, Something warm under Tweak
     // The dish of the notification they opened: it stays first and two more join it (24 Dec).
     complete?: { id: string; first: Option };
     // Nothing on the list to cook with: do this instead of saying so (foods they typed, typed-dinner.ts).
@@ -267,7 +272,8 @@ export async function sendIdeas(
   // Not when the sentence names something someone can't have ("my guest is allergic to peanuts"):
   // that food could be the one to keep out (27 Dec). The AI still gets the whole sentence.
   // "Something light and fresh" is the Light button: no food is named in it.
-  const button = opts.mood === "quick" || opts.mood === "light";
+  const lean: Lean | null = opts.lean ?? (opts.mood === "light" ? "light" : null);
+  const button = opts.mood === "quick" || !!lean;
   const asked = button || opts.noFrozen || namesLimit(opts.request ?? "") ? "" : (opts.request ?? "").toLowerCase();
   const askedFor = asked ? known.filter((i) => asksFor(asked, i.name)) : opts.foods?.length ? known.filter((i) => opts.foods!.includes(i.id)) : [];
   // A frozen food they ask for ("a quick recipe with the shrimp") is used too,
@@ -391,7 +397,7 @@ export async function sendIdeas(
   const limited = !!opts.request && (mustStay(opts.request) || namesLimit(opts.request));
   let wish: Wish | null | undefined;
   const mayBeReady = slot !== "breakfast" && !opts.allowBuying && !opts.longer && !frozenAsked.length && !(typed && (limited || feltNeed));
-  const readyFrom = async (list: Item[], within = minutes): Promise<ReadyCand[]> => {
+  const readyFrom = async (list: Item[], within = minutes, strict = true): Promise<ReadyCand[]> => {
     try {
       // The night run also sees the dishes that only wait for their photo, so it never has the same one written twice.
       const book = opts.night ? [...await loadCookbook(), ...await loadCookbook(true)] : await loadCookbook();
@@ -404,7 +410,7 @@ export async function sendIdeas(
         }
         const w = wish ?? null;
         return all.filter((b) => (!askedFor.length || b.have.some((h) => askedIds.has(list[h.index].id)))
-          && (mood !== "light" || b.recipe.moods.some((m) => m === "light" || m === "fresh")) && (!typed || usable(w) && fitsWish(b.recipe, w)));
+          && (!lean || !strict || b.recipe.moods.some((m) => LEAN[lean].includes(m))) && (!typed || usable(w) && fitsWish(b.recipe, w)));
       });
       return baseCands(picks, list, tz, daysLeft).map((c) => ({ ...c, pictured: true as const }));
     } catch (e) { logError("ready dishes", e); return []; }
@@ -484,6 +490,23 @@ export async function sendIdeas(
       const note = T.quickNote(minutes, all.map((o) => o.minutes), !!opts.avoid?.length || readyCands.some((c) => justNow.has(c.title.toLowerCase())));
       if (note) opts.said?.(note);
       return await sendOptions(p, slot, servings, tz, all, urgent, true, false, !!opts.tomorrow, note ?? opts.lead, plan, { spares: got.rest });
+    }
+  }
+  // The other buttons the same way (Martin, 1 Jan): always 3, at least one really light (or filling, or warm). Ready
+  // dishes fill up, for Light the ones that aren't rich or fried first, and say so. The AI only when none is.
+  if (lean && mayBeReady && !keep && !opts.scheduled && !opts.replace && got.picked.length < wanted3) {
+    const has = new Set(got.picked.map((o) => o.base)), need3 = wanted3 - got.picked.length;
+    const free = (l: ReadyCand[]) => l.filter((c) => !has.has(c.base) && !readyCands.some((x) => x.base === c.base) && !justNow.has(c.title.toLowerCase()));
+    let near = free(await readyFrom(safe, minutes, false));
+    if (near.length < need3 && known.length > safe.length) near = [...near, ...free(await readyFrom(known, minutes, false)).filter((c) => !near.some((x) => x.base === c.base))];
+    const pick = (l: ReadyCand[], k: number) => k > 0 && l.length ? choose(l, ctx, k, { ...scoring, balancedMin: 0 }).picked : [];
+    const close = lean === "light" ? near.filter((c) => !c.tags.rich && !c.tags.fried) : near, a = pick(close, need3);
+    const next = [...a, ...pick(near.filter((c) => !close.includes(c)), need3 - a.length)];
+    slow = next.map((x) => withDoubts(fromCookbook(x, urgent), x.used, unsureIds, belief, basics));
+    for (const o of slow) { o.longer = true; o.lean = lean; }
+    if (got.picked.length && got.picked.length + slow.length >= wanted3) {
+      await logEvent(p.id, "ideas_ready", { mood, lean, ready: readyCands.length, shown: wanted3, how: "near", filled: false, near: slow.length });
+      return await sendOptions(p, slot, servings, tz, [...got.picked, ...slow], urgent, true, false, !!opts.tomorrow, opts.lead, plan, { spares: got.rest });
     }
   }
   if (mayBeReady) await logEvent(p.id, "ideas_ready", { mood, ready: readyCands.length, shown: got.picked.length, how: got.how, filled: got.picked.length < wanted3, ...(typed ? { understood: usable(wish ?? null) } : {}) });
@@ -692,7 +715,7 @@ export async function sendIdeas(
   let lead = opts.lead;
   if (slow.length && chosen.length < wanted3) {
     chosen.push(...slow.filter((o) => !chosen.some((c) => sameDish(c, o))).slice(0, wanted3 - chosen.length));
-    const note = T.quickNote(minutes, chosen.map((o) => o.minutes), !!opts.avoid?.length);
+    const note = lean ? (chosen.every((o) => o.longer) ? T.leanNote(lean) : null) : T.quickNote(minutes, chosen.map((o) => o.minutes), !!opts.avoid?.length);
     if (note) { opts.said?.(note); lead = note; }
   }
   const sent = await sendOptions(p, slot, servings, tz, chosen, urgent, !!opts.request, !!opts.scheduled, !!opts.tomorrow, lead, plan,

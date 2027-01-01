@@ -416,6 +416,7 @@ export const T = {
     const time = slow[0] === slow[slow.length - 1] ? `${slow[0]} minutes` : `${slow[0]} to ${slow[slow.length - 1]} minutes`;
     return `${more ? "No more dishes" : "Nothing"} in ${limit} minutes with what you have. The ${more ? "next " : ""}fastest ${slow.length === 1 ? "takes" : "take"} ${time}.`;
   },
+  leanNote: (what: string): string => `Nothing ${what} with what you have right now. These are the closest.`,
   noIdeas: "I couldn't find a good meal in your list this time. Did you shop since your last receipt? Add it, or tell me what you feel like.",
   resend: "I can't open that receipt any more. Could you send it again?",
   ownerTotalMismatch: (code: string, lines: string, discounts: string, total: string) =>
