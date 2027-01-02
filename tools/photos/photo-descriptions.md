@@ -933,9 +933,12 @@ What the picture shows, not what the recipe says. Notes made by eye on 26 Dec 20
 | need_dish_salmon_courgette_lemon_pan | Plate. You can see: salmon, courgette. |
 | need_dish_salmon_spinach_rice_bowl | Bowl. You can see: salmon, spinach, rice. |
 | need_dish_sausage_fennel_short_pasta | Pasta, short pasta, without a coloured sauce. You can see: dry pasta, sausage, fennel. |
+| need_dish_sausage_persimmon_radicchio_salad | Salad. You can see: sausage, persimmon, radicchio. |
 | need_dish_sausage_pineapple_coconut_curry | Curry. You can see: sausage, pineapple. |
 | need_dish_sausage_pineapple_rice_pan | Rice. You can see: sausage, pineapple, rice. |
 | need_dish_sausage_potato_broccoli_tray | Tray. You can see: sausage, potato, broccoli. |
+| need_dish_sausage_radicchio_chestnut_pasta | Pasta, short pasta, without a coloured sauce. You can see: dry pasta, sausage, radicchio, chestnuts. |
+| need_dish_sausage_sprouts_chilli_hash | Hash. You can see: sausage, brussels sprouts. |
 | need_dish_spiced_beef_aubergine_rice | Rice. You can see: minced beef, aubergine, rice. |
 | need_dish_spiced_chickpeas_tomato | Stew, in a red tomato sauce. You can see: chickpeas. |
 | need_dish_spicy_bean_tomato_soup | Soup, in a red tomato sauce. You can see: beans. |
@@ -944,7 +947,10 @@ What the picture shows, not what the recipe says. Notes made by eye on 26 Dec 20
 | need_dish_sweetcorn_tomato_egg_cup | Scramble. You can see: eggs, sweetcorn, cherry tomato. |
 | need_dish_sweetcorn_tuna_egg_salad | Salad. You can see: tuna tin, eggs, sweetcorn. |
 | need_dish_tofu_cabbage_carrot_pan | Stir fry. You can see: tofu, cabbage, carrot. |
+| need_dish_tofu_fennel_persimmon_salad | Salad. You can see: tofu, fennel, persimmon. |
+| need_dish_tofu_pineapple_radicchio_salad | Salad. You can see: tofu, pineapple, radicchio. |
 | need_dish_tofu_pineapple_sprouts_stirfry | Stir fry. You can see: tofu, pineapple, brussels sprouts. |
+| need_dish_tofu_sprouts_coconut_curry | Curry. You can see: tofu, brussels sprouts, rice. |
 | need_dish_tomato_broccoli_soup_crushed | Soup, in a red tomato sauce. You can see: tomato, broccoli. |
 | need_dish_tuna_bean_pepper_salad | Salad. You can see: tuna tin, beans, bell pepper. |
 | need_dish_tuna_bean_sweetcorn_salad | Salad. You can see: tuna tin, beans, sweetcorn, onion. |
@@ -1277,6 +1283,7 @@ What the picture shows, not what the recipe says. Notes made by eye on 26 Dec 20
 | need_plate_leaves_tuna_steak | Plate. You can see: tuna steak, salad leaves. |
 | need_plate_lentils_salmon | Plate. You can see: salmon, lentils. |
 | need_plate_lentils_sausage | Plate. You can see: sausage, lentils. |
+| need_plate_liver_radicchio_veal | Plate. You can see: veal, liver, radicchio. |
 | need_plate_mashed_chicken_potato | Plate. You can see: chicken breast, mashed potato. |
 | need_plate_mashed_pork_loin_potato | Plate. You can see: pork loin, mashed potato, cauliflower. |
 | need_plate_mashed_potato_salmon | Plate. You can see: salmon, mashed potato. |

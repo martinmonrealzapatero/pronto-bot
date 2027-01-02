@@ -1309,3 +1309,10 @@ need_dish_couscous_chickpea_cucumber_feta | form=salad see=couscous,chickpeas,cu
 need_dish_carrot_potato_egg_hash | form=hash see=carrot,potato,eggs
 need_dish_chicken_pepper_cucumber_bowl | form=bowl see=chicken_breast,bell_pepper,rice,cucumber
 need_dish_avocado_tomato_salad_garlic | form=salad see=avocado,tomato
+need_dish_sausage_sprouts_chilli_hash | form=hash see=sausage,brussels_sprouts
+need_dish_tofu_fennel_persimmon_salad | form=salad see=tofu,fennel,persimmon
+need_dish_sausage_radicchio_chestnut_pasta | short plain form=pasta see=dry_pasta,sausage,radicchio,chestnuts
+need_dish_tofu_sprouts_coconut_curry | form=curry see=tofu,brussels_sprouts,rice
+need_dish_tofu_pineapple_radicchio_salad | form=salad see=tofu,pineapple,radicchio
+need_dish_sausage_persimmon_radicchio_salad | form=salad see=sausage,persimmon,radicchio
+need_plate_liver_radicchio_veal | form=plate see=veal,liver,radicchio
