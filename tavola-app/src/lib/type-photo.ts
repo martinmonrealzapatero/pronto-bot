@@ -64,6 +64,7 @@ const MADE: [RegExp, string][] = [
   [/^\s*((still|sparkling|mineral|natural|cold|warm|hot|boiling|tap|pasta|cooking) )*water\s*$|\bacqua\b/i, f("water")],
   [/\btea\b|\btè(?![a-z])|tisana|camomill/i, f("tea")],
   // Dishes and ready food.
+  [/\b(cooked|steamed|boiled|saut[eé]ed|stir[- ]fried) (mixed )?(vegetables|veg|veggies)\b|(vegetables|verdur[ae]) ?\(?(cooked|steamed|cott[ae]|lessat[ae]|al vapore)/i, f("cooked_veg")],
   [/(uncooked|raw|frozen) (mixed )?(minestrone|vegetables)|minestrone mix|soffritto|(mixed|frozen mixed) (frozen )?vegetables|verdure miste/i, f("mixed_vegetables")],
   [/onigiri|rice triangle/i, f("onigiri")], [/sushi|\bmaki\b|nigiri|uramaki/i, f("sushi")], [/gyoza|dumpling|wonton/i, f("dumplings")], [/noodle|ramen|pad thai|\budon\b/i, f("noodles")],
   [/vellutat|velout|cream of|(pumpkin|carrot|squash) soup|crema di (zucca|verdur|carot)/i, f("cream_soup")], [/\bsoups?\b|zupp|minestr|ribollita/i, f("vegetable_soup")],

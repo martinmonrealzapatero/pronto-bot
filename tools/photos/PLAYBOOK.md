@@ -60,6 +60,9 @@ Limits: no other code, no migrations, no secrets, no app publish (photos don't n
 
 ## Sizes (1 Jan 2027)
 Only `l` (1200 px wide) and `m` (600). The small `s` (160 px) was never shown anywhere and was removed from storage (Martin, 1 Jan): don't make it again.
+**WebP (Martin, 2 Jan 2027):** the files in storage are WebP, quality 80, a third smaller than JPEG. Their names still end in `.jpg`, so the
+app and its older versions keep working. `add_new.py` makes them from ChatGPT's PNG by itself; never save them as JPEG. ChatGPT keeps delivering
+PNG, and its originals stay on GitHub. To look at such a file yourself, first save a copy as PNG.
 
 ## Photos of one pasta shape (28 Dec)
 A need with `"pasta": "fusilli"` (or penne, trofie) in needs.json must show that very shape. When it goes live, also add its key to

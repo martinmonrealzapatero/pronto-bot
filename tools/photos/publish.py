@@ -6,7 +6,7 @@
 Reads tools/photos/picks.json: {"candidates": "<path to candidates.json>",
 "picks": {"<photo_key>": {"cell": "001-A3", "reason": "clear"} or {"cell": null, "reason": "lookalike"}}}.
 For each pick: downloads the Pixabay large image, stores 2 sizes (1200 and 600 px wide,
-JPEG) in the public Supabase Storage bucket "photos" under dishes/<photo_key>/, and records
+WebP, at an address ending in .jpg) in the public Supabase Storage bucket "photos" under dishes/<photo_key>/, and records
 the photo with its credit and licence in tools/photos/library.json. Rejections are recorded
 in tools/photos/rejected.json so the gap list knows. Uploads go through the photos-admin function with a one-run token
 (PHOTOS_UPLOAD_TOKEN, set by the workflow); never printed.
@@ -52,7 +52,7 @@ def main():
             im = img.copy()
             if im.width > w:
                 im = im.resize((w, round(im.height * w / im.width)), Image.LANCZOS)
-            buf = io.BytesIO(); im.save(buf, "JPEG", quality=82, optimize=True)
+            buf = io.BytesIO(); im.save(buf, "WEBP", quality=80, method=6)
             path = f"dishes/{key}/{name}.jpg"
             code, msg = upload(path, buf.getvalue())
             if code >= 300:

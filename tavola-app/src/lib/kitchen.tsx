@@ -164,8 +164,10 @@ function exactPhoto(i: Item, size: Size): ImageSourcePropType | null {
 }
 
 // The food page: the large photo, and the small version of that same photo to show until it is there.
+// Foods with a photo that fills the page better than the one in the ingredient set (Martin, 2 Jan).
+const FULLER: Record<string, string> = { "ingredients/bell_peppers": "foods/bell_pepper", "ingredients/avocado": "foods/avocado", "ingredients/aubergines": "foods/aubergine" };
 export function largePhoto(i: Item): { small: ImageSourcePropType | null; large: string | null } {
-  const large = (photoFor(i, "l") as { uri?: string } | null)?.uri ?? null;
+  const large = (photoFor(i, "l") as { uri?: string } | null)?.uri?.replace(/ingredients\/[a-z_]+(?=\/l\.jpg$)/, (k) => FULLER[k] ?? k) ?? null;
   if (!large?.endsWith("/l.jpg") || large.includes("/own_")) return { small: photoFor(i), large };
   return { small: { uri: large.replace("/l.jpg", large.includes("/foods/") ? "/m.jpg" : "/t.jpg") }, large };
 }
