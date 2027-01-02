@@ -1316,3 +1316,5 @@ need_dish_tofu_sprouts_coconut_curry | form=curry see=tofu,brussels_sprouts,rice
 need_dish_tofu_pineapple_radicchio_salad | form=salad see=tofu,pineapple,radicchio
 need_dish_sausage_persimmon_radicchio_salad | form=salad see=sausage,persimmon,radicchio
 need_plate_liver_radicchio_veal | form=plate see=veal,liver,radicchio
+need_dish_crispy_gnocchi_radicchio_sausage_salad | form=salad see=gnocchi,sausage,radicchio,fennel,yogurt
+need_dish_sausage_persimmon_fennel_pan | form=plate see=sausage,persimmon,fennel

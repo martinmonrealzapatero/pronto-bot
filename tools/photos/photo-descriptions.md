@@ -885,6 +885,7 @@ What the picture shows, not what the recipe says. Notes made by eye on 26 Dec 20
 | need_dish_courgette_egg_toast | Toast. You can see: courgette, eggs, bread. |
 | need_dish_courgette_tuna_lemon_pasta | Pasta, short pasta, without a coloured sauce. You can see: dry pasta, tuna tin, courgette. |
 | need_dish_couscous_chickpea_cucumber_feta | Salad. You can see: couscous, chickpeas, cucumber, feta. |
+| need_dish_crispy_gnocchi_radicchio_sausage_salad | Salad. You can see: gnocchi, sausage, radicchio, fennel, yogurt. |
 | need_dish_egg_chickpea_spinach_pan | Fried egg. You can see: eggs, chickpeas, spinach. |
 | need_dish_egg_pepper_potato_tomato | Eggs sauce. You can see: eggs, potato. |
 | need_dish_egg_potato_spinach_salad | Salad. You can see: potato, eggs, spinach. |
@@ -933,6 +934,7 @@ What the picture shows, not what the recipe says. Notes made by eye on 26 Dec 20
 | need_dish_salmon_courgette_lemon_pan | Plate. You can see: salmon, courgette. |
 | need_dish_salmon_spinach_rice_bowl | Bowl. You can see: salmon, spinach, rice. |
 | need_dish_sausage_fennel_short_pasta | Pasta, short pasta, without a coloured sauce. You can see: dry pasta, sausage, fennel. |
+| need_dish_sausage_persimmon_fennel_pan | Plate. You can see: sausage, persimmon, fennel. |
 | need_dish_sausage_persimmon_radicchio_salad | Salad. You can see: sausage, persimmon, radicchio. |
 | need_dish_sausage_pineapple_coconut_curry | Curry. You can see: sausage, pineapple. |
 | need_dish_sausage_pineapple_rice_pan | Rice. You can see: sausage, pineapple, rice. |
