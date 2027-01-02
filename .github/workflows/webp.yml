@@ -1,0 +1,66 @@
+name: Photos to WebP
+on:
+  push:
+    branches: [photos/webp]
+permissions:
+  contents: write
+concurrency: photos
+env:
+  PROJECT_REF: icriegnfvpktzfllagnt
+  PHOTOS_UPLOAD_TOKEN: none
+jobs:
+  webp:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+        with: {path: job}
+      - uses: actions/checkout@v4
+        with: {path: ing, ref: photos/ingredient-files}
+      - uses: actions/checkout@v4
+        with: {path: dish, ref: photos/dish-files}
+      - uses: supabase/setup-cli@v1
+        with: {version: 3.8.0}
+      - run: pip install -q pillow numpy
+      - name: Copies first
+        working-directory: job
+        run: |
+          set -eo pipefail
+          if ! git ls-remote --exit-code --heads origin photos/jpeg-originals > /dev/null; then
+            mkdir -p /tmp/keep; python3 -u convert.py keep 2>&1 | tee /tmp/status.log
+            git worktree add -q --detach /tmp/k; cd /tmp/k; git checkout -q --orphan photos/jpeg-originals; git rm -rqf .; cp -r /tmp/keep/. .
+            git add -A; git -c user.name="photos bot" -c user.email="actions@users.noreply.github.com" commit -qm "JPEG originals that were only in storage (2 Jan 2027)"
+            git push -q origin photos/jpeg-originals
+            echo "saved $(git ls-files | wc -l) copies on photos/jpeg-originals" >> /tmp/status.log
+          fi
+      - uses: actions/checkout@v4
+        with: {path: copies, ref: photos/jpeg-originals}
+      - name: One-run upload token
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          t=$(openssl rand -hex 32)
+          echo "::add-mask::$t"
+          echo "PHOTOS_UPLOAD_TOKEN=$t" >> "$GITHUB_ENV"
+          printf 'PHOTOS_UPLOAD_TOKEN=%s\n' "$t" > /tmp/t.env
+          supabase secrets set --env-file /tmp/t.env --project-ref "$PROJECT_REF" --yes > /dev/null 2>&1 || { rm -f /tmp/t.env; echo "secrets set failed" >> /tmp/status.log; exit 1; }
+          rm -f /tmp/t.env; sleep 20
+      - name: Convert
+        working-directory: job
+        run: set -o pipefail; python3 -u convert.py 2>&1 | tee -a /tmp/status.log
+      - name: Replace the token
+        if: always()
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          printf 'PHOTOS_UPLOAD_TOKEN=%s\n' "$(openssl rand -hex 32)" > /tmp/t.env
+          supabase secrets set --env-file /tmp/t.env --project-ref "$PROJECT_REF" --yes > /dev/null 2>&1
+          rm -f /tmp/t.env
+      - name: Status for Claude (branch photos/status, same as the other photo jobs)
+        if: always()
+        working-directory: job
+        run: |
+          git config user.name "photos bot"; git config user.email "actions@users.noreply.github.com"
+          git checkout -q --orphan st; git rm -rqf . > /dev/null 2>&1 || true
+          tail -40 /tmp/status.log | grep -v -i "token" > status.log; git add status.log; git commit -qm "webp status $(date -u +%F-%H%M)"
+          git push -qf origin st:photos/status
